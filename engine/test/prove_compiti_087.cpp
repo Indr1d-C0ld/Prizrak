@@ -537,6 +537,47 @@ TEST_CASE("compiti 0.87: «Poligono in casa» volata sui tratti. La tabella coin
     CHECK(rp->configurazione() == "baia chiusa, torretta dentro, di fronte");
     CHECK(rb->configurazione().rfind("baia aperta, torretta dentro, di fronte", 0) == 0);
     CHECK(rc->configurazione().rfind("baia chiusa, torretta fuori, di coda", 0) == 0);
+    // --- 0.88 (correzione D68): ogni cosa detta nella `configurazione` d'un tratto è misurata, e l'aereo era così ---
+    // Alla 0.87 il quarto tratto («virata col ventre», chiesto a baia chiusa) cominciava nel passo in cui finiva il terzo, a baie aperte, e non
+    // misurava le baie: valeva a baia aperta, e la tabella diceva «BAIA AP.» in cinque righe su sei. Ora fra i due c'è un transito per chiuderle,
+    // il tratto misura baie e torretta dal primo passo, e alla prima battuta di ogni radar la baia è chiusa
+    {
+        const RigaDistanze* rv = mi.distanza_del_tratto(ventre);
+        REQUIRE(rv);
+        CHECK_FALSE(rv->baia_aperta);
+        CHECK_FALSE(rv->torretta_fuori);
+        CHECK(rv->configurazione().rfind("baia chiusa, torretta dentro", 0) == 0);
+        const int chiudi = tratto_di(mi, "Baie chiuse");
+        REQUIRE(chiudi >= 0);
+        CHECK(chiudi == ventre - 1);
+        CHECK_FALSE(mi.dati().compiti.tratti[static_cast<std::size_t>(chiudi)].conta());
+        int righe_ventre = 0;
+        for (const RigaDistanze& r : mi.distanze()) {
+            CAPTURE(r.radar);
+            CAPTURE(r.tratto);
+            // la colonna del debriefing: la riga più lunga sta nel foglio (46 lettere da x = 380 finiscono prima del bordo)
+            CHECK(conta_lettere(r.configurazione_corta()) <= 46);
+            if (!r.visto()) continue;
+            if (r.tratto == ventre) ++righe_ventre;
+            if (r.tratto == ventre || r.tratto == pulito || r.tratto == coda) CHECK_FALSE(r.baia_aperta);
+            if (r.tratto == baia) CHECK(r.baia_aperta);
+            if (r.tratto == ventre || r.tratto == pulito || r.tratto == baia) CHECK_FALSE(r.torretta_fuori);
+            if (r.tratto == coda) CHECK(r.torretta_fuori);
+        }
+        CHECK(righe_ventre >= 4);
+        // le misure che il foglio ora chiede, prese e a zero secondi fuori posto
+        const auto presa = [&](int k, C cosa) {
+            for (const auto& e : mi.compiti().risultati()[static_cast<std::size_t>(k)].elementi)
+                if (e.m.cosa == cosa) return e.voto > 0 ? e.peggio : -2.0;
+            return -1.0;
+        };
+        CHECK(presa(pulito, C::configurazione) == doctest::Approx(0.0));
+        CHECK(presa(coda, C::baie_aperte) == doctest::Approx(0.0));
+        CHECK(presa(coda, C::torretta_dentro) >= 0.0);
+        CHECK(presa(baia, C::torretta_fuori) == doctest::Approx(0.0));
+        CHECK(presa(baia, C::baie_chiuse) >= 0.0);
+        CHECK(presa(ventre, C::configurazione) == doctest::Approx(0.0));
+    }
     // --- la stazione: una frase per tratto, coi numeri della tabella, corta sul vetro e intera nel registro ---
     const auto frasi = registro_con(v, "POLIGONO: TRATTO ");
     REQUIRE(frasi.size() == 4);

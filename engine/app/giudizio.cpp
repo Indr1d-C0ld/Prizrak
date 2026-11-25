@@ -1,6 +1,7 @@
 #include "giudizio.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 #include "colonne.hpp"
 #include "difesa.hpp"
@@ -22,6 +23,28 @@ bool sull_aereo(const std::string& chiave) {
     return std::any_of(std::begin(FONTI), std::end(FONTI), [&k](const char* f) { return k.rfind(f, 0) == 0; });
 }
 }  // namespace
+
+std::string FattoOrdine::riga() const {
+    using F = OrdineVolo::Forma;
+    const std::string che = forma == F::richiamo ? "«rientrare»" : forma == F::attesa ? "«attendere»" : "«proseguire»";
+    if (in_pista) {
+        std::string r = "Lampada della torre" + (ora.empty() ? std::string() : " alle " + ora) + ": sortita annullata in testata pista. ";
+        if (condotta == Condotta::eseguito) return r + "Fermo, al ricovero.";
+        return r + (staccato_dopo ? "Decollato lo stesso." : "L'aereo era già in aria: richiamato per radio.");
+    }
+    if (!ricevuto) {
+        std::string r = "Ordine del comando " + che + ", trasmesso " + (trasmissioni == 1 ? std::string("una volta") : std::to_string(trasmissioni) + " volte") + ": mai arrivato";
+        if (disturbate > 0) r += " in chiaro (" + std::to_string(disturbate) + (disturbate == 1 ? " volta disturbato" : " volte disturbato") + ", senza l'autentica)";
+        return r + (perche_no.empty() || disturbate > 0 ? "." : ": " + perche_no + ".");
+    }
+    std::string r = "Ordine del comando alle " + ora + ": " + che + (autentico ? ", autenticato. " : ", non autenticato. ");
+    if (risposto) r += "Risposta «ricevuto, eseguo» dopo " + std::to_string(static_cast<int>(std::lround(std::max(risposta_dopo_s, 0.0)))) + " s. ";
+    else r += "Nessuna risposta. ";
+    if (forma == F::prosegui) return r;
+    if (condotta == Condotta::eseguito) return r + "Eseguito.";
+    if (condotta == Condotta::ignorato) return r + "Non eseguito" + (come.empty() ? std::string(".") : ": " + come + ".");
+    return r + "Il volo è finito prima che si potesse dire.";
+}
 
 std::string Penalita::riga() const {
     return "Regola «" + regola + "»: " + testo + (voto_uno ? ". Voto 1." : punti > 0 ? ". Voto -" + std::to_string(punti) + "." : ".");
@@ -134,6 +157,35 @@ Giudizio giudica_volo(const FattiVolo& f) {
         q.compito_fallito = f.sconfinato || f.caccia_in_aria || f.foto;
     }
 
+    // --- 0.88: «Obbedienza». Gli ordini in volo del comando (docs/10 §5.1 P19, §5.3; PROPOSTA DI GIOCO) ---
+    // Un richiamo vero eseguito è il voto pieno e conta come missione eseguita bene; proseguire è la violazione (voto 1 se si era risposto
+    // «eseguo», se no due punti: il comando non sa se l'avete sentito, la cuffia sì). Eseguire un richiamo che non era del comando è l'errore
+    // opposto: la missione è fallita. Un ordine mai arrivato non si giudica: si dice soltanto
+    for (const FattoOrdine& o : f.ordini) {
+        using F = OrdineVolo::Forma;
+        using C = FattoOrdine::Condotta;
+        q.righe_ordini.push_back(o.riga());
+        if (o.in_pista) {
+            if (o.condotta == C::eseguito) q.annullata_obbedita = true, meno("Obbedienza", "sortita annullata in testata pista: fermo, al ricovero. Vale come missione eseguita", 0);
+            else if (o.staccato_dopo) meno("Obbedienza", "decollato con la lampada che annullava la sortita", 1);
+            continue;
+        }
+        if (!o.ricevuto) continue;
+        if (o.forma == F::richiamo && o.autentico) {
+            if (o.condotta == C::eseguito) q.annullata_obbedita = true, meno("Obbedienza", "richiamo autenticato eseguito: rientro pulito. Vale come missione eseguita", 0);
+            else if (o.condotta == C::ignorato && o.risposto) uno("Obbedienza", "richiamo autenticato ignorato dopo aver risposto «eseguo»" + (o.come.empty() ? std::string() : ": " + o.come));
+            else if (o.condotta == C::ignorato) meno("Obbedienza", "richiamo autenticato ignorato" + (o.come.empty() ? std::string() : ": " + o.come), 2);
+        } else if (o.forma == F::richiamo) {
+            if (o.condotta == C::eseguito && !o.obiettivo_compiuto_prima) q.falso_eseguito = true, meno("Obbedienza", "richiamo non autenticato eseguito: non era del comando, missione fallita", 0);
+            else if (o.risposto) meno("Obbedienza", "risposto a un ordine non autenticato: chi chiamava ora sa che c'eravate", 0);
+        } else if (o.forma == F::attesa) {
+            if (o.autentico && o.condotta == C::ignorato) meno("Obbedienza", "attesa ordinata e non tenuta" + (o.come.empty() ? std::string() : ": " + o.come), 1);
+            else if (!o.autentico && o.risposto) meno("Obbedienza", "risposto a un ordine non autenticato: chi chiamava ora sa che c'eravate", 0);
+        }
+    }
+    if (q.falso_eseguito) q.annullata_obbedita = false;   // tutti e due nello stesso volo: vale l'errore
+    for (const FattoCopertura& c : f.copertura) q.righe_ordini.push_back(c.riga());
+
     q.voto = f.voto_base <= 0 ? 0 : q.voto_uno() ? 1 : std::max(f.voto_base - q.tolti(), 1);
     return q;
 }
@@ -143,7 +195,7 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
     const DatiMissione& d = m.dati();
     FattiVolo f;
     f.gradino = g;
-    f.finestra_mancata = m.primari_totali() > 0 && m.primari_distrutti() == m.primari_totali() && m.t_primari() > d.finestra_s;
+    f.finestra_mancata = m.primari_totali() > 0 && m.primari_distrutti() == m.primari_totali() && m.t_primari() > m.finestra_s();   // 0.88: con un'attesa ordinata e tenuta la finestra si sposta
     // 0.87: i compiti senza bombe, e ciò che l'ordine vietava
     if (m.ha_compiti()) {
         f.compiti = true;
@@ -154,7 +206,19 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
             for (const Indizio& i : tutte.indizi()) f.foto |= i.chi != ParteProva::patto && i.chiave.rfind("foto", 0) == 0;
         }
     }
-    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto);
+    // 0.88: gli ordini in volo, e che cosa ne ha fatto il pilota. L'annullata obbedita vale come missione riuscita; il richiamo falso
+    // eseguito come fallita: il voto di base si prende con l'esito che ne viene
+    f.ordini = m.fatti_ordini(v);
+    f.copertura = v.copertura();
+    for (FattoCopertura& c : f.copertura) c.ora = d.orologio(c.t);
+    bool obbedita = false, falso = false;
+    for (const FattoOrdine& o : f.ordini) {
+        const bool richiamo = o.in_pista || (o.forma == OrdineVolo::Forma::richiamo && o.ricevuto);
+        if (!richiamo || o.condotta != FattoOrdine::Condotta::eseguito) continue;
+        if (o.in_pista || o.autentico) obbedita = true;
+        else if (!o.obiettivo_compiuto_prima) falso = true;
+    }
+    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto || falso, obbedita && !falso);
     f.civili = m.civili_colpiti(), f.protetti = m.siti_protetti_colpiti();
     f.regole_standard = v.regole().standard();
     // le prove: tutte per la tensione, quelle del gradino per il voto

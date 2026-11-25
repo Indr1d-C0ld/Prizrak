@@ -276,6 +276,17 @@ dieci dell'angolo, e una è nuova.
 | **VISTO**, **PRIMA**, **LONTANO**, **ULTIMA**, **T** | Le colonne di quella tabella. VISTO: battute su passaggi del fascio («19/23»), o i secondi di traccia per un radar di tiro (il numero seguito da «S»). PRIMA, LONTANO, ULTIMA: i chilometri alla prima battuta del tratto, alla più lontana, all'ultima. T: i chilometri a cui si è aperta la traccia, o a cui il tratto è cominciato se c'era già. Distanze oblique del modello | debriefing | 12 (§12.5) |
 | **VALIDO**, **FUORI TOLLERANZA**, **SCADUTO**, **NON VOLATO** | In testa a ogni tratto di quella tabella: com'è andato | debriefing | 12 (§12.5) |
 | **NON HA VISTO**, **NESSUN RADAR HA VISTO**, **E ALTRI n RADAR HANNO VISTO** | Nella stessa tabella: il radar dell'ordine che non ha visto; un tratto senza righe; i radar oltre il sesto | debriefing | 12 (§12.5) |
+| **BAIA CH.**, **BAIA AP.**, **TORR. DENTRO**, **TORR. FUORI**, **DI FRONTE**, **DI SBIECO**, **TRAVERSO**, **3/4 CODA**, **DI CODA**, **VENTRE**, **DORSO**, **IFF** | Dalla 0.88.0, le parole corte della colonna «COM'ERA L'AEREO ALLA PRIMA BATTUTA» di quella tabella: baia chiusa o aperta, torretta dentro o fuori, l'aspetto, il ventre o il dorso al radar, l'IFF acceso | debriefing | 12 (§12.5) |
+| **GRANIT** | Dalla 0.88.0, il nominativo del comando che dà gli ordini in volo, sul canale 20. Inventato | registro, striscia della radio | 12 (§12.1.9) |
+| **281** | Il nominativo del pilota negli ordini del comando e nella risposta. Inventato | registro, striscia della radio | 12 (§12.1.9) |
+| **RIENTRARE**, **ATTENDERE n MIN**, **PROSEGUIRE** | Dalla 0.88.0, la prima riga d'un ordine del comando sul vetro: il richiamo, l'attesa, ciò che scioglie l'attesa. Nel registro la frase intera: «GRANIT: 281, RIENTRARE ALLA BASE. AUTENTICO SFIDA 6: 6706» | HUD, registro | 12 (§12.1.9) |
+| **AUT. n: cccc** | La seconda riga d'un ordine: l'autentica. `n` è la sfida, una riga della carta del giorno; `cccc` il codice d'emergenza di quella riga a quell'ora. Si controlla sul foglio CARTA del blocco (`V`): il vetro non dice se è giusta | HUD, registro | 12 (§12.1.9) |
+| **SENZA AUTENTICA** | L'ordine non porta l'autentica: non è del comando, non si esegue | HUD, registro | 12 (§12.1.9) |
+| **AUTENTICA PERSA** | La voce è arrivata disturbata e l'autentica non si capisce: non è un ordine ricevuto, e il comando ripete | HUD, registro | 12 (§12.1.9) |
+| **COMANDO: SOLO / CON L'AUTENTICA** | L'avviso d'una notte di radio agitate. Nel registro: «GRANIT: A TUTTI, DISTURBO SULLA RETE. ORDINI SOLO CON L'AUTENTICA». Non chiede risposta | HUD, registro | 12 (§12.1.9) |
+| **AL COMANDO: / RICEVUTO, ESEGUO** | La vostra risposta a un ordine, col tasto 5 delle manette. Nel registro: «RADIO: 281, RICEVUTO, ESEGUO» | HUD, registro | 12 (§12.1.9) |
+| **TORRE: ROSSO A / LAMPI, ANNULLATA** | In testata pista, a 20 secondi, al posto della lampada verde: la sortita è annullata, si resta fermi. Nel registro: «TORRE: LAMPADA ROSSA A LAMPI, SORTITA ANNULLATA. FERMO, AL RICOVERO» | HUD, registro | 12 (§12.1.9) |
+| **COMANDO IN VOLO: CANALE 20.** | Dalla 0.88.0, a matita rossa nel margine in alto dell'ordine: dove ascoltare il comando. Sotto, se ci sono, le righe dell'evento del giorno e della copertura | briefing, foglio 1 | 12 (§12.1.9) |
 
 ## Sigle dei pannelli cambiate con la 0.83.1
 

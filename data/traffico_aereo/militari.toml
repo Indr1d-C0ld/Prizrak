@@ -960,3 +960,188 @@ missile_ms = 800.0
 p_colpo = 0.3
 missili = 8
 modelli = ["unita/u397_2k11_krug_1s32", "unita/u396_2k11_krug_2p24"]
+
+# --- nodo 88 (regola eventi_088; docs/10_progetto_missioni_traffico_conflitto.md §5.1 P20 e P13): i voli degli eventi di teatro ---
+# Tutto ciò che sta qui sotto si legge sempre e vola solo a regola accesa: a regola spenta, e per i nastri di prima, il calendario è quello
+# di sopra, volo per volo (lo controlla la prova «a regola spenta il calendario è quello di prima»). I voli di questi eventi nascono dopo
+# tutti gli altri e prendono le code che restano: accenderli non cambia un numero a quelli di sempre.
+#
+# La base riservata: l'Oggetto «Sosna» (dossier 26: 50,810 N, 10,840 E, pista 06/24; INVENZIONE DI PROGETTO). Non sta fra le [[base]]: chi
+# guida un caccia a un campo e chi cerca la pista più vicina non la conosce.
+[[base_riservata]]
+id = "SOSNA"
+nome = "Sosna"
+lat = 50.810
+lon = 10.840
+pista = 60
+patto = true
+
+# P20 «L'aereo di copertura» (U13: cacciabombardieri). Una squadriglia di Su-17M4 distaccata alla Sosna, che spiega la pista, i ricoveri e i
+# voli di notte a chi guarda dall'alto e dai corridoi. Il tipo: nella RDT del 1986 il Su-17M4 è in servizio al 730° APIB di Neuruppin (il
+# primo è confermato dalla missione militare americana nel luglio 1982); al 20° gv. APIB di Groß Dölln arriva solo nel 1989, prima erano
+# Su-17M3 (16va.be, https://16va.be/3.3_appui_tactique_part8_eng.html, letto il 25/11/2026 [M]; il dossier 13 §2.2 dava l'M4 a tutti e due).
+# Che una squadriglia stesse a Ohrdruf è INVENZIONE DI PROGETTO, come la base. Orari, quote e zona sono STIMA sul modello degli altri
+# reggimenti di qui sopra (§3.14): coppie, 25–30 minuti, un turno di giorno e uno di notte, due o tre
+# giorni di volo la settimana. Il turno di notte c'è perché la pista deve avere una ragione d'essere accesa di notte.
+[[missione_evento]]
+evento = "copertura"
+id = "COPERTURA"
+radio = "GCI_PATTO"
+tipo = "area"
+basi = ["SOSNA"]
+aerei = ["SU17"]
+nominativi = ["470"]
+formazioni = 4.0
+ore = [9.5, 16.5]
+giorni = "feriali"
+turno = 0.55
+aerei_formazione = 2
+scarto_s = 60.0
+lato_m = 600.0
+quota_agl_m = 400.0
+transito_m = 2000.0
+tratto_min = 25.0
+zona = [50.75, 10.55, 51.15, 11.45]
+[[missione_evento]]
+evento = "copertura"
+id = "COPERTURA"
+radio = "GCI_PATTO"
+tipo = "area"
+basi = ["SOSNA"]
+aerei = ["SU17"]
+nominativi = ["470"]
+formazioni = 6.0
+ore = [20.5, 27.0]          # il turno di notte: dalle 20:30 alle 03:00 del giorno dopo
+giorni = "feriali"
+turno = 0.55
+aerei_formazione = 2
+scarto_s = 90.0
+lato_m = 1500.0
+quota_m = 2500.0            # di notte in quota: la Selva di Turingia arriva a 980 m
+tratto_min = 25.0
+zona = [50.85, 10.55, 51.25, 11.45]
+
+# P13 «Allarme generale»: un'alba in cui l'armata aerea decolla e atterra altrove. Fonte debole (dossier 35; il «flush» d'un reggimento è nel
+# dossier 23 §3.14: 15–40 aerei in 11–15 minuti). Ogni reggimento esce a zveno di quattro e va a posarsi sul campo d'un altro: le coppie di
+# basi sono STIMA (nessuna fonte dice chi andava dove), come i 24 aerei per reggimento e i 12 della squadriglia della Sosna.
+# `ore`: ore dopo l'inizio dell'allarme, che viene dal generatore degli eventi (data/scenari/eventi_teatro.toml).
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["KOETHEN"]
+a = "ALTENBURG"
+aerei = ["MIG23"]
+nominativi = ["400"]
+formazioni = 6.0
+ore = [0.0, 0.25]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 3000.0
+guasti = false
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["MERSEBURG"]
+a = "ZERBST"
+aerei = ["MIG23"]
+nominativi = ["420"]
+formazioni = 6.0
+ore = [0.0, 0.25]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 3600.0
+guasti = false
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["ZERBST"]
+a = "GROSSENHAIN"
+aerei = ["MIG23"]
+nominativi = ["440"]
+formazioni = 6.0
+ore = [0.0, 0.25]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 4200.0
+guasti = false
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["ALTENBURG"]
+a = "ALLSTEDT"
+aerei = ["MIG27"]
+nominativi = ["460"]
+formazioni = 6.0
+ore = [0.0, 0.25]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 2400.0
+guasti = false
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["ALLSTEDT"]
+a = "HOLZDORF"
+aerei = ["SU17"]
+nominativi = ["480"]
+formazioni = 6.0
+ore = [0.0, 0.25]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 1800.0
+guasti = false
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["GROSSENHAIN"]
+a = "KOETHEN"
+aerei = ["SU24"]
+nominativi = ["520"]
+formazioni = 6.0
+ore = [0.0, 0.25]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 4800.0
+guasti = false
+# anche la squadriglia di copertura esce: la Sosna resta un campo vuoto, come dev'essere per chi ci passa sopra
+[[missione_evento]]
+evento = "allarme_generale"
+id = "ALLARME"
+radio = "GCI_PATTO"
+tipo = "trasferta"
+basi = ["SOSNA"]
+a = "MERSEBURG"
+aerei = ["SU17"]
+nominativi = ["470"]
+formazioni = 3.0
+ore = [0.0, 0.2]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 1200.0
+guasti = false

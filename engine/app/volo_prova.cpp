@@ -1860,6 +1860,16 @@ void VoloProva::riparti() {
     a_terra_prima_ = parte_a_terra_;
     freno_stazionamento_ = parte_a_terra_;
     torre_verde_ = senza_verde_ = coda_toccata_ = ala_a_terra_ = false;
+    // 0.88: gli ordini di questa sortita ripartono da capo (chi li ha dati li ridà al decollo dopo)
+    for (OrdineVolo& o : ordini_) {
+        OrdineVolo pulito;
+        pulito.forma = o.forma, pulito.t_s = o.t_s, pulito.autentico = o.autentico, pulito.senza_autentica = o.senza_autentica, pulito.durata_s = o.durata_s, pulito.testo = o.testo;
+        o = pulito;
+    }
+    t_lampada_annullata_ = fermo_da_ = t_stacco_annullata_ = -1.0;
+    annullata_ferma_ = false;
+    copertura_.clear();
+    copertura_a_terra_ = parte_a_terra_;
     visiera_giu_ = viso_ = false;
     visiera_pos_ = abbaglio_ = 0.0;
     eiezione_ = {};
@@ -2746,6 +2756,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
     // 0.84: le difese del Patto con le armi vere, sotto la loro catena
     if (regole_.patto_084 && regole_.nato_082 && difesa_) passo_patto(dt, nel_cielo || con_missili);
+    // 0.88: gli ordini in volo del comando, la lampada che annulla, la finestra di copertura. Non toccano il volo: registro, radio e fatti
+    if (eventi_accesi_) ordini_passo(static_cast<double>(passi_) / 60.0);
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
@@ -3125,8 +3137,18 @@ bool VoloProva::prepara_calendario() {
     const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
     // anche il cielo da cui si legge chi è sotto i minimi: dopo una missione col regime fissato, una col tempo del teatro ha un altro calendario (0.71: prima teneva quello di prima, e il nastro non tornava)
     // 0.84.2: con la regola accesa le basi militari stanno dov'è la pista disegnata (Köthen); coi nastri di prima dov'erano
+    // 0.88 (regola eventi_088): il reparto di copertura della Sosna coi suoi turni (P20) e, se è il giorno, l'alba dell'allarme generale (P13).
+    // A regola spenta niente, e il calendario è quello di prima volo per volo. In guerra convenzionale il reparto non fa i suoi turni di pace
+    // (che cosa vola in guerra è del nodo 98)
+    EventiCalendario ev;
+    if (eventi_accesi_) {
+        ev.copertura = !(gradino_ && *gradino_ == Gradino::guerra_convenzionale) && !eventi_.senza_copertura;
+        ev.allarme_generale = eventi_.allarme_generale;
+        ev.allarme_ora_s = eventi_.allarme_generale ? eventi_.allarme_ora_s : 0.0;
+    }
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
-        calendario_->basi_corrette() != regole_.segnali_0842) {
+        calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
+        calendario_->eventi(ev);
         calendario_->correggi_basi(regole_.segnali_0842);
         regime_calendario_ = regime_fisso_;
         // sotto i minimi: col meteo del giorno, per chi sta dentro il teatro. RVR 550 m, cat. I: dossier 23 §1.2
@@ -4980,7 +5002,9 @@ void VoloProva::ruote_passo(const ComandiBanco& c, double dt) {
     // la torre: la Sosna non parla, ha una lampada. Rossa, poi verde. Partire prima non ferma nessuno, ma resta scritto (dossier 26)
     if (parte_a_terra_ && !torre_verde_) {
         if (passi_ == 60) annota("TORRE: LAMPADA ROSSA, ASPETTA");
-        if (passi_ >= 20 * 60) {
+        if (passi_ >= 20 * 60 && eventi_accesi_ && eventi_.annullata && eventi_.in_pista) {
+            // 0.88 (P19): la sortita è annullata in testata pista. Il verde non arriva: al suo posto il rosso a lampi (volo_ordini.cpp)
+        } else if (passi_ >= 20 * 60) {
             torre_verde_ = true;
             annota("TORRE: LAMPADA VERDE, PISTA LIBERA. RADIO MUTA");
         } else if (v > 30.0 && !senza_verde_) {

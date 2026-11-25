@@ -643,6 +643,123 @@ Il voto di base è quello di sempre (§12.5): 5 la riuscita senza danni, 3 la pa
 
 **Il piano della sortita copre tutta la rotta.** Un compito senza bombe si vola in casa, e la difesa dei nostri lo sa. Per questi ordini il piano della sortita (§12.1.1; capitolo 10, §10.13) non è solo il corridoio d'andata e quello di ritorno: è **tutta la rotta prevista**, punto per punto, larga per parte quanto dice l'ordine (25 km in «Poligono in casa», che è il suo «poligono»; i 15 km di sempre in «Misura»). **Dentro**, la catena del Patto non spara e i caccia non si alzano: i radar vi tengono e vi lasciano stare («oggetto pianificato»). **Fuori** siete un ignoto come sempre: vi chiedono il codice, e se va male alzano i caccia. In crisi le armi a vista del Patto sono in posizione: uscire dal piano costa di più.
 
+## 12.1.9 Gli ordini in volo e gli eventi di teatro
+
+*Nodo 88, versione 0.88.0 (regola `eventi_088`). Probabilità, tempi e distanze sono **PROPOSTA DI GIOCO** o **STIMA**, e stanno in `data/scenari/eventi_teatro.toml`. I nominativi GRANIT e 281 sono inventati. Nessun apparato nuovo, nessun canale nuovo, nessun tasto nuovo. Formato, generatore e giudizio nel volume 2, capitolo E5, §E5.3.13; che cosa è documentato e che cosa no nel volume 3, capitolo 3.*
+
+Dalla 0.88.0 il comando può parlarvi in volo, e ogni tanto nel teatro succede qualcosa che non dipende da voi: una sortita annullata, un'alba col cielo pieno dei nostri, una notte di radio agitate. Sono eventi rari. Vengono dal seme, dalla data e dal numero della sortita, mai dall'orologio: la stessa sortita ridà lo stesso evento. Valgono per le **missioni vere**: in addestramento (gli esercizi e il volo libero) non c'è niente di tutto questo.
+
+**Chi parla, e dove.** Il comando si chiama **GRANIT**; voi siete **281**. Chiama sul **canale 20** della scheda della radio: è il canale di guida del Patto che il teatro ha già (KRUG: capitolo 10, §10.3), dalla sua antenna di Turingia. **A terra la Sosna non parla**, perché i posti d'ascolto dello Stöberhai e del Meissner la sentirebbero: in testata pista decide la **lampada della torre** (più sotto).
+
+**Per sentirlo** servono tre cose, e sono i limiti veri della radio:
+
+- **la radio accesa** (il volume sopra lo zero, e non muta per un colpo);
+- **il canale 20**. La radio si accende sul canale 1: sulla pagina NAV dell'MFD, nella parte RAD, il campo del canale gira in tondo, e **un passo indietro dall'1 porta al 20**; il selettore CANALE del pannello RADIO (`F8`) invece si ferma in fondo alla corsa, e dall'1 al 20 sono diciannove scatti avanti;
+- **il raggio che passa**: il terreno e la curvatura della Terra contano, con lo stesso calcolo delle altre voci. Misurato: sul poligono a 2500 m la voce è piena; a Themar, a sud della Selva di Turingia, a 200 e a 500 m sul suolo non arriva niente, a 1000 m la voce è piena. In «Misura», che si vola fra 530 e 800 m sul mare a sud della Selva, un richiamo trasmesso tre volte non è mai arrivato. Con la radio colpita si perde ancora, come per le altre voci.
+
+**Le forme.** Gli ordini sono tre, più un avviso. Il cambio di compito in volo non c'è ancora.
+
+| Forma | Che cosa dice | Si risponde |
+|---|---|---|
+| **Richiamo** | «RIENTRARE ALLA BASE» | sì |
+| **Attesa** | «ATTENDERE SUL POSTO n MINUTI» | sì |
+| **Proseguire** | «PROSEGUIRE»: scioglie un'attesa | sì |
+| **Avviso** | una frase a tutti, in una notte di radio agitate | no |
+
+La frase intera va nel registro di bordo e sulla striscia della radio, come le altre voci da terra, con lo scatto della radio. Sul vetro sta in due righe corte:
+
+| Nel registro | Sul vetro |
+|---|---|
+| GRANIT: 281, RIENTRARE ALLA BASE. AUTENTICO SFIDA 6: 6706 | RIENTRARE / AUT. 6: 6706 |
+| GRANIT: 281, RIENTRARE ALLA BASE. SENZA AUTENTICA | RIENTRARE / SENZA AUTENTICA |
+| GRANIT: 281, RIENTRARE ALLA BASE… DISTURBATO, L'AUTENTICA NON SI CAPISCE | RIENTRARE / AUTENTICA PERSA |
+| GRANIT: 281, ATTENDERE SUL POSTO 2 MINUTI. AUTENTICO SFIDA 4: 3762 | ATTENDERE 2 MIN / AUT. 4: 3762 |
+| GRANIT: 281, PROSEGUIRE. AUTENTICO SFIDA 7: 1203 | PROSEGUIRE / AUT. 7: 1203 |
+| GRANIT: A TUTTI, DISTURBO SULLA RETE. ORDINI SOLO CON L'AUTENTICA | COMANDO: SOLO / CON L'AUTENTICA |
+| RADIO: 281, RICEVUTO, ESEGUO | AL COMANDO: / RICEVUTO, ESEGUO |
+| TORRE: LAMPADA ROSSA A LAMPI, SORTITA ANNULLATA. FERMO, AL RICOVERO | TORRE: ROSSO A / LAMPI, ANNULLATA |
+
+**Come si riconosce un ordine falso.** L'ordine vero porta l'**autentica**: «AUTENTICO SFIDA n: cccc». La **sfida** `n` è una riga, da 0 a 9, della griglia della carta del giorno; `cccc` è il **codice d'emergenza** di quella riga a quell'ora, cioè le due cifre del gruppo del giorno più le due della casella «sfida n, fascia di quest'ora». È lo stesso codice a quattro cifre che vi chiedono i nostri quando non vi riconoscono (§12.1.1); dopo la mezzanotte vale il gruppo di domani. Si controlla sul foglio **CARTA** del blocco, col tasto `V`: se le quattro cifre sono quelle della carta, l'ordine è del comando.
+
+- Un ordine falso **non porta l'autentica** («SENZA AUTENTICA»), oppure **la porta sbagliata**: un codice che non è quello della carta. Il gioco non dà mai il codice vero per caso.
+- **Il vetro non dice se l'ordine è vero: lo dice la carta.** Un ordine senza autentica, o col codice sbagliato, **non si esegue**.
+- **La voce disturbata.** Quando il raggio passa male l'ordine si sente ma l'autentica non si capisce: sul vetro «AUTENTICA PERSA». Non è un ordine ricevuto: non si giudica, e il comando ripete.
+
+**Come si risponde.** Col **tasto della radio, il 5 delle manette** (`F8`, MANETTE, col mouse o dalla legenda): nessun tasto nuovo. Con un ordine arrivato in chiaro e ancora senza risposta, la radio accesa sul canale 20, la **leva SILENZIO abbassata** e la leva SOCCORSO non su TRASM, il tasto dice «281, RICEVUTO, ESEGUO». Poi fa quello che ha sempre fatto: emette sul canale scelto, e chi è in frequenza lo sente (§12.1.5). Con la leva SILENZIO alzata il tasto non emette, come prima; con la leva SOCCORSO su TRASM parla su 121,5, come prima (§12.1.1).
+
+Senza risposta il comando **ripete l'ordine ogni 40 s, tre volte in tutto**; dopo la risposta smette. **Rispondere non è obbligatorio per obbedire**: il silenzio radio non è una colpa. Conta ciò che fate col volo. Nessuna prova nuova nasce dalla risposta.
+
+**Che cosa vuol dire eseguire.** Lo decide il volo, non il tasto.
+
+- **Un richiamo è eseguito** se, da quando è arrivato, non usate nessun'arma; se, dopo **90 s di grazia** (il tempo di leggere la carta, rispondere e virare), non vi allontanate dalla Sosna più di **5 km** oltre il punto più lontano toccato fin lì e non chiudete altri tratti validi; e se il volo finisce col rientro. È **ignorato** se manca una di queste tre cose. Se il volo finisce in un altro modo, senza l'una né l'altra, non si giudica.
+- **Un'attesa è tenuta** se restate entro **15 km** da dove l'avete ricevuta finché non arriva il «PROSEGUIRE» (o finché il comando ha finito di provare a darlo). La finestra dell'ordine si sposta di quanto è durata l'attesa.
+- Chi vola con la fine all'ultimo punto (una regola di volo non di serie): dopo un richiamo ricevuto la missione si chiude come rientro all'ultimo punto, anche senza l'obiettivo.
+
+**La regola «Obbedienza»** (PROPOSTA DI GIOCO) è una riga in più del giudizio per situazione (§12.1.7):
+
+| Che cosa | Effetto |
+|---|---|
+| Richiamo autenticato **eseguito**, con o senza risposta | vale come missione eseguita: esito riuscita, voto pieno (5; 4 con danni all'aereo); una riga senza punti |
+| Richiamo autenticato **ignorato dopo aver risposto «eseguo»** | voto 1 |
+| Richiamo autenticato **ignorato senza risposta** | −2 |
+| Richiamo **non autenticato eseguito** (rientrati senza l'obiettivo) | missione fallita (voto di base 2 col rientro); una riga senza punti |
+| Risposto a un ordine non autenticato, senza eseguirlo | una riga senza punti: «chi chiamava ora sa che c'eravate» |
+| Richiamo non autenticato ignorato | niente: è la cosa giusta |
+| Attesa autenticata **non tenuta** | −1 |
+| Attesa autenticata tenuta | niente |
+| Annullata in testata pista, fermi | vale come missione eseguita: riuscita, voto pieno |
+| Decollati più di 5 s dopo la lampada rossa a lampi | −1 |
+| Ordine mai arrivato | niente: si dice soltanto |
+
+**Se l'ordine non arriva.** A radio spenta, o sull'altro canale, o fuori portata, l'ordine non arriva e **non si giudica**: nessuna penalità, e la missione si giudica come se l'ordine non ci fosse stato. Il debriefing lo dice col perché: «Ordine del comando «rientrare», trasmesso 3 volte: mai arrivato: la radio era spenta.» (o «la radio era su un altro canale», «la radio era muta», «fuori portata: il terreno o l'orizzonte coprivano l'antenna del comando», «mai arrivato in chiaro (2 volte disturbato, senza l'autentica)»). È una scelta dichiarata: il comando non può punire ciò che non avete potuto sapere. Ha una conseguenza da conoscere: **chi tiene la radio spenta non riceve mai un annullamento**.
+
+**«Annullata».** Una sortita ogni tanto il comando la annulla (in guerra fredda e in crisi il 4% delle sortite, molto meno a guerra iniziata: PROPOSTA DI GIOCO). L'ordine non lo dice prima: se lo sapeste non andreste in pista. Metà delle volte succede in testata pista, metà in volo.
+
+- **In testata pista: la lampada.** Di norma la lampada della torre è rossa da un secondo («TORRE: LAMPADA ROSSA, ASPETTA») e verde a 20 secondi (capitolo 3, §3.10). In una sortita annullata a 20 secondi il verde non arriva: «TORRE: LAMPADA ROSSA A LAMPI, SORTITA ANNULLATA. FERMO, AL RICOVERO». **Restate fermi** (sotto 1 m/s): dopo 30 secondi dalla lampada, senza aver staccato, la sortita si chiude lì come un rientro, riuscita e voto pieno. Chi era già in aria quando la lampada si accende, o stacca lo stesso, è richiamato per radio 30 secondi dopo. Staccare più di 5 secondi dopo la lampada costa un punto. Se si parte già in aria (regola di volo «partenza in volo») l'annullata diventa un richiamo in volo.
+- **In volo: un richiamo autenticato**, in un momento fra il 15 e l'85% del tempo previsto fino all'obiettivo, mai prima di 25 secondi. In una missione coi tratti, se la sortita è annullata e obbedita, il debriefing scrive «Sortita annullata dal comando: i tratti non si giudicano.»
+
+Un limite da sapere: un'attesa, o un richiamo falso che giustamente ignorate, a metà d'un tratto di misura può rovinare quel tratto, e un tratto non si ripete (§12.1.8).
+
+**Le righe a matita sull'ordine.** Sul foglio 1 del briefing, nel margine in alto a sinistra del timbro, il comando scrive a matita rossa ciò che sapete prima del decollo: al più cinque righe corte.
+
+| A matita | Che cosa vuol dire |
+|---|---|
+| COMANDO IN VOLO: CANALE 20. | c'è sempre: è dove ascoltare |
+| ALLARME GENERALE, 06:08: / CIELO PIENO DEI NOSTRI. | quel giorno, a quell'ora, c'è l'allarme generale |
+| RINVIATA DI UNA NOTTE: / INCHIESTA SU UN DISTURBO. | il falso allarme ha rinviato la sortita |
+| DISTURBO RADIO IN BASE: / ORDINI SOLO CON AUTENTICA. | una notte di radio agitate |
+| COPERTURA IN VOLO: / 00:59-02:04, 02:32-03:07. | le ore in cui il reparto di copertura è in aria |
+| COPERTURA: A QUELL'ORA / IL REPARTO NON VOLA. | partirete a campo fermo |
+
+L'annullamento non è mai scritto. In guerra convenzionale, e col teatro in guerra aperta, la riga della copertura non c'è.
+
+**Il reparto di copertura e la finestra.** Alla Sosna ha base una squadriglia di cacciabombardieri **Su-17M4**: è la ragione che la pista ha per chi guarda dall'alto e dai corridoi. Vola a coppie, per venticinque minuti di lavoro, nei giorni feriali e non tutti: ogni turno vola quel giorno con probabilità 0,55. Il turno di giorno va dalle 09:30 alle 16:30, quattro coppie, basse; quello di notte dalle 20:30 alle 03:00, sei coppie, a 2500 m. Alla radio sono 470 più un numero, sul canale 20. Orari, quote, zone e numeri sono **STIMA**; che una squadriglia di Su-17M4 stesse a Ohrdruf è **invenzione di progetto**, come la base (volume 3, capitolo 3). Sono aerei veri per i radar e le difese delle due parti, come gli altri voli militari del Patto. In guerra convenzionale non fanno i loro turni di pace.
+
+La **finestra di copertura** è questa: decollare e rientrare mentre il reparto è in aria è attività normale per chi osserva. **A campo fermo** un decollo o un atterraggio è un fatto che si nota, se qualcuno guarda; e chi guarda sono i voli dei corridoi di Berlino che passano sopra la RDT, **a portata di vista**: entro 30 km di notte (le luci e il postbruciatore), entro 12 km di giorno, mai oltre la visibilità del momento, con la linea di vista libera dal terreno e dalle nubi. Se vi vedono resta una prova in mano alla NATO: grado 2 di notte (una riga nel rapporto d'un equipaggio), grado 3 di giorno (§12.1.5). Nessuna penalità sua.
+
+**Il risultato, detto chiaro: oggi nessuno vede dal corridoio.** Coi numeri del gioco nessun volo dei corridoi arriva a portata di vista della Sosna. Il corridoio sud passa a 38–40 km dalla base, che è stata messa apposta lontano; le luci si vedono a 30 km; e in una notte serena la visibilità del modello è di 22,5 km. La finestra quindi **si legge nel debriefing ma non costa mai niente**. È la forma ridotta: la piena aspetta chi guarda davvero dai corridoi. Il debriefing scrive comunque una riga per ogni decollo e atterraggio alla Sosna (§12.5).
+
+Il 17 ottobre 1986, col seme di serie, il reparto è in volo fino alle 00:37, poi 00:59–02:04, 02:32–03:07, 10:01–10:33, 12:12–13:19, 14:01–14:35 e 16:17–16:47; **la sera del 17 il turno di notte non vola**, e il sabato 18 non vola nessuno. «Poligono in casa» (22:30) parte quindi a campo fermo; «Misura» (02:10) fra due finestre.
+
+**L'allarme generale.** Un'alba ogni tanto (una o due l'anno: STIMA; solo in guerra fredda e in crisi) l'armata aerea decolla tutta e va a posarsi altrove. Comincia fra il crepuscolo civile e venti minuti dopo. Sei reggimenti escono a gruppi di quattro, uno ogni 35 secondi, tutti via in un quarto d'ora, ognuno verso il campo d'un altro; esce anche la squadriglia di copertura, e la Sosna resta un campo vuoto. In tutto **156 aerei da 7 basi**. Chi va dove, e quanti, è **STIMA**: nessuna fonte lo dice. Il briefing vi avverte a matita, con l'ora.
+
+- **Le radio sono piene**: i voli dell'allarme parlano sul canale 20, lo stesso su cui chiama il comando.
+- **Non c'è una regola nuova** per restare invisibili ai propri. Il rischio viene da ciò che il gioco ha già: un equipaggio che vi passa vicino vi vede (di giorno fino a 1500 m) e fa rapporto (§12.1.5); col cielo pieno succede più facilmente.
+- Col seme di serie, nel 1986, l'allarme generale cade i giorni 89, 134 e 317 dell'anno. Il 17 ottobre non c'è.
+
+La fonte di questo evento è debole, e il volume 3 lo dice (capitolo 3).
+
+**Il falso allarme di disturbo** («Antenna capovolta»). Una notte ogni tanto (in guerra fredda una su quaranta, in crisi la metà: STIMA senza fonte) in base si sospetta un disturbo alle radio. Ha due forme, metà e metà:
+
+- **La sortita è rinviata d'una notte.** Si vola il giorno dopo: il cielo, il calendario dei voli e la carta del giorno sono quelli del giorno dopo. Il foglio dell'ordine resta quello battuto, con la sua data, e a matita c'è «RINVIATA DI UNA NOTTE: / INCHIESTA SU UN DISTURBO.»
+- **Una notte di radio agitate.** Il briefing lo scrive a matita. A 45 secondi dal decollo il comando avverte, una volta: «GRANIT: A TUTTI, DISTURBO SULLA RETE. ORDINI SOLO CON L'AUTENTICA». Poi, secondo il seme: un'**attesa vera** fra due e quattro minuti seguita dal «PROSEGUIRE» (quattro volte su dieci); oppure un **richiamo che non è del comando** (quattro su dieci: metà senza autentica, metà col codice sbagliato); oppure niente (due su dieci).
+
+**È da qui che viene il richiamo falso.** Non è messo per sorprendervi: è un fatto di quella notte, annunciato due volte, sull'ordine e per radio. Col seme di serie, nel 1986, il falso allarme cade i giorni 65, 68, 219, 266, 328, 344, 345, 357 e 364 dell'anno.
+
+**Voli di prova** (su «Poligono in casa», col pilota automatico dei tratti partito in volo; numeri del modello). Richiamo autenticato a metà del tempo previsto, ricevuto a 300 s, risposta dopo 10 s, rientro: 433 s di volo, riuscita, voto 5, e il comando ha trasmesso una volta sola. Lo stesso richiamo ignorato, volando i quattro tratti: tre trasmissioni, «Obbedienza» −2, voto 3 su una base di 5. Richiamo senza autentica eseguito: fallita, voto 2. Richiamo col codice sbagliato ignorato: quattro tratti validi, riuscita, voto 5, nessuna penalità. La lampada in testata pista (la sortita 37 del teatro, dal seme): a 20 s il rosso a lampi, a 50 s la sortita chiusa, riuscita, voto 5.
+
+**Sul nastro.** Gli eventi non stanno sul nastro: rivedendo un volo si rigenerano dallo stesso seme, e sono gli stessi. Un nastro di prima della 0.88.0 si rivede senza ordini, senza eventi e senza reparto di copertura, con la lampada com'era (capitolo 15).
+
 ## 12.2 «Porta aperta»
 
 *Lo scenario «se salta tutto»: prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
@@ -670,7 +787,7 @@ ore»; nel gioco, per ora, è quella vera.
 
 ## 12.2.1 «Poligono in casa»
 
-*Ordine speciale № 15, dalla 0.87.0. Guerra fredda; offerta anche in crisi. 17 ottobre 1986, ore 22:30, sereno, di notte. Baie vuote. Tutto **PROPOSTA DI GIOCO**; le distanze sono quelle del modello. Il metodo è storia, che l'abbiano fatto i sovietici con un aereo così è finzione: volume 3, capitolo 3.*
+*Ordine speciale № 15, dalla 0.87.0; il quarto tratto corretto alla 0.88.0 (più sotto). Guerra fredda; offerta anche in crisi. 17 ottobre 1986, ore 22:30, sereno, di notte. Baie vuote. Tutto **PROPOSTA DI GIOCO**; le distanze sono quelle del modello. Il metodo è storia, che l'abbiano fatto i sovietici con un aereo così è finzione: volume 3, capitolo 3.*
 
 Prima di rischiare la vostra firma contro i radar degli altri, la misurate contro i vostri. È la lezione del capitolo 5 volata davvero: lo stesso radar vi vede a distanze molto diverse secondo che cosa gli mostrate.
 
@@ -678,34 +795,37 @@ Prima di rischiare la vostra firma contro i radar degli altri, la misurate contr
 
 **L'ordine chiede** quattro tratti contro l'SNR-75, a **2500 m sul mare**, con l'**IFF spento** (si misura l'eco: con l'IFF acceso la stazione vedrebbe la risposta, non voi), chiusi dentro la finestra. POLIGONO vi dice dopo ogni tratto da quanti chilometri vi ha visti.
 
-**Il giro.** A sinistra, sul parallelo della batteria, fra il punto **A** (70 km a est della batteria) e il punto **V** (22 km a est). Le virate in mezzo sono transiti: a sinistra, di 150°.
+**Il giro.** A sinistra, sul parallelo della batteria, fra il punto **A** (70 km a est della batteria) e il punto **V** (22 km a est). Le virate in mezzo sono transiti: a sinistra, di 150°. Fra il terzo tratto e il quarto c'è, *dalla 0.88.0*, un transito in più, «**Baie chiuse**»: dieci secondi dritti per chiudere le baie prima della virata col ventre. I tratti che contano restano quattro.
 
 | Tratto | Che cosa si vola | Si chiude | Misure | Scade dopo |
 |---|---|---|---|---|
 | 1. **Di fronte, pulito** | dritti sulla batteria | a 22 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 0° ± 12° (la batteria davanti). Dall'inizio: pulito, cioè baie e torretta chiuse (al più 2 s fuori posto); IFF spento (al più 1 s acceso) | 420 s |
-| 2. **Di coda, torretta fuori** | in allontanamento, la batteria in coda | a 60 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 180° ± 15°, torretta fuori (al più 3 s dentro). Dall'inizio: IFF spento | 420 s |
-| 3. **Di fronte, baia aperta** | come il primo, con le baie aperte | a 22 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 0° ± 12°, baie aperte (al più 3 s chiuse). Dall'inizio: IFF spento | 420 s |
-| 4. **Virata col ventre** | a baie chiuse, una virata a sinistra di 140° a 45° d'inclinazione | a virata fatta | dopo i primi 10 s: ventre al radar 45° ± 15°. Dall'inizio: IFF spento | 240 s |
+| 2. **Di coda, torretta fuori** | in allontanamento, la batteria in coda | a 60 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 180° ± 15°, torretta fuori (al più 3 s dentro). Dall'inizio: baie chiuse (al più 2 s aperte o in moto: *dalla 0.88.0*); IFF spento | 420 s |
+| 3. **Di fronte, baia aperta** | come il primo, con le baie aperte | a 22 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 0° ± 12°, baie aperte (al più 3 s chiuse), torretta dentro (al più 3 s fuori: *dalla 0.88.0*). Dall'inizio: IFF spento | 420 s |
+| transito **Baie chiuse** (*dalla 0.88.0*) | dritti, e si chiudono le baie | dopo 10 s | nessuna: è un transito | non scade |
+| 4. **Virata col ventre** | a baie chiuse e torretta dentro, una virata a sinistra di 140° a 45° d'inclinazione | a virata fatta | dopo i primi 10 s: ventre al radar 45° ± 15°. Dall'inizio: pulito, cioè baie e torretta chiuse (al più 2 s fuori posto: *dalla 0.88.0*); IFF spento | 240 s |
+
+**Che cosa è cambiato alla 0.88.0** (correzione D68). Alla 0.87.0 il quarto tratto, chiesto «a baia chiusa», cominciava nello stesso passo in cui finiva il terzo, volato a baie aperte, e non misurava le baie: nel volo di prova valeva con la baia aperta o in moto, e la tabella del debriefing diceva «BAIA AP.» in cinque righe su sei del tratto. Ora c'è il transito per chiuderle (le porte si chiudono in 2 s), e **ogni cosa che l'ordine chiede di un tratto è misurata**: nel secondo la baia chiusa, nel terzo la torretta dentro, nel quarto tutte e due, dal primo passo. Il foglio è un dato, corretto e basta: un nastro di «Poligono in casa» registrato alla 0.87.0, rivisto, dirà «dati diversi».
 
 **Come si vola, coi comandi che ci sono già.** Nessun tasto nuovo.
 
 - **La quota.** Il nastro di destra dell'HUD è la quota barometrica, sul mare: 2500. Il modo QUOTA del SAU (`Q`) la tiene per voi (capitolo 3, §3.4).
 - **L'aspetto.** La striscia in alto vi dice l'aspetto di adesso e quello da tenere. A zero la batteria è dritta davanti alla prua, a 180 dritta in coda: si corregge di prua, a piccoli tocchi. I transiti vi danno una prua per cominciare (260 all'andata, 090 al ritorno).
-- **Baie e torretta.** `B` apre e chiude le baie (2,5 s), `T` porta fuori e dentro la torretta (4 s). Fatelo **nel transito**, prima che il tratto cominci. Nel secondo e nel terzo tratto i primi venti secondi non si misurano, ma dopo ogni secondo fuori posto si conta; nel primo il «pulito» si conta dall'inizio, e lì le baie che si muovono contano già come aperte. Nel terzo, al contrario, le baie mentre si muovono non sono ancora aperte.
+- **Baie e torretta.** `B` apre e chiude le baie (2,5 s), `T` porta fuori e dentro la torretta (4 s). Fatelo **nel transito**, prima che il tratto cominci. Nel secondo e nel terzo tratto i primi venti secondi non si misurano, ma dopo ogni secondo fuori posto si conta; nel primo e, *dalla 0.88.0*, nel quarto il «pulito» si conta dall'inizio, come le baie chiuse nel secondo: lì le baie che si muovono contano già come aperte. Nel terzo, al contrario, le baie mentre si muovono non sono ancora aperte. Dopo il terzo tratto la striscia dice «TRANSITO: CHIUDI LE BAIE, DRITTO PER DIECI SECONDI. POI LA VIRATA»: premete `B` subito, e la virata comincia a baie chiuse.
 - **L'IFF.** Il selettore del pannello IFF (`F9`) su SPE, e lì resta. La lista del blocco lo chiede già spento al decollo.
-- **La virata col ventre.** Chiudete le baie, poi a sinistra a 45° d'inclinazione, e tenetela per 140° di prua. Virando a sinistra la batteria vi passa sulla destra, e inclinati dalla parte opposta le mostrate il ventre: la striscia vi dice i gradi (negativi vuol dire che le mostrate il dorso).
+- **La virata col ventre.** A baie chiuse (si chiudono nel transito di prima), a sinistra a 45° d'inclinazione, e tenetela per 140° di prua. Virando a sinistra la batteria vi passa sulla destra, e inclinati dalla parte opposta le mostrate il ventre: la striscia vi dice i gradi (negativi vuol dire che le mostrate il dorso).
 - **Il tempo.** L'ordine dà una finestra (1100 s dal punto d'ingresso in rotta, più il tempo del decollo: l'ora è sull'ordine). Dopo, dice il briefing, «il corridoio occidentale guarda». Oggi è **solo un orario**: nessun volo di corridoio passa davvero a guardare, e chiudere tardi fa l'esito parziale.
 
-**Che cosa aspettarsi.** I numeri qui sotto vengono da **un volo di prova** (il pilota automatico dei tratti, partito in volo, 963 s) e sono numeri **del modello**, non misure di un aereo vero; i vostri cambieranno di poco con la rotta.
+**Che cosa aspettarsi.** I numeri qui sotto vengono da **un volo di prova** (il pilota automatico dei tratti, partito in volo; rifatto alla 0.88.0: **957 s**, erano 963) e sono numeri **del modello**, non misure di un aereo vero; i vostri cambieranno di poco con la rotta.
 
 | Tratto | Che cosa ha detto l'SNR-75 | Perché |
 |---|---|---|
 | 1. Di fronte, pulito | **visto a 42 km** | di fronte e pulito è il vostro lato migliore |
 | 2. Di coda, torretta fuori | **tenuto fino a 59 km** (il tratto finisce a 60) | la coda è peggio del muso, e la torretta fuori peggiora ancora (capitolo 5, §5.2) |
 | 3. Di fronte, baia aperta | **visto a 62 km** | le baie aperte moltiplicano la firma: venti chilometri in più del tratto 1, stesso radar, stessa rotta |
-| 4. Virata col ventre | **sempre in vista** | il ventre a un radar vicino |
+| 4. Virata col ventre | alla 0.87.0, a baia ancora aperta, era **sempre in vista**; del volo rifatto è misurato che alla prima battuta d'ogni radar la baia è chiusa | il ventre a un radar vicino |
 
-In quel volo: quattro tratti validi, riuscita, voto 5. Nessuno ha sparato, nessun caccia si è alzato, sempre dentro il piano. Altre cose che vedrete, e che è bene sapere prima:
+Le distanze misurate nel volo rifatto: 41,9 km di fronte e pulito, 61,5 km a baia aperta, tenuto fino a 59,1 km di coda con la torretta. In quel volo: quattro tratti validi, riuscita, voto 5. Nessuno ha sparato, nessun caccia si è alzato, sempre dentro il piano. Altre cose che vedrete, e che è bene sapere prima:
 
 - **La Beryoza suona** durante i tratti: è l'SNR-75 che vi tiene. Non spara: per lui siete un oggetto pianificato.
 - **Il P-37 dell'Inselsberg** vi vede dall'inizio d'ogni tratto (a 92 km nel primo): nella tabella del debriefing la sua colonna PRIMA è la distanza a cui il tratto è cominciato, non una distanza di scoperta.
@@ -869,6 +989,22 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 - **Sotto «Voto:»** il comandante scrive i tratti che non valgono, coi nomi: «Un tratto non vale: Di coda, torretta fuori.», «2 tratti non valgono: …»; se valgono tutti e la missione è riuscita, «Esecuzione pulita.». Prima, come sempre, le righe delle regole: quelle dei divieti dell'ordine («… missione fallita.») e quella della finestra (§12.1.8).
 - **Nella cronologia** (pagina EVENTI) ogni tratto ha la sua riga, «tratto 1, Di fronte, pulito: valido» (o «scaduto, non vale», «fuori tolleranza, non vale»), e ci sono le frasi della stazione per intero.
 
+**Gli ordini e la copertura nel sommario** (*dalla 0.88.0*, §12.1.9). Fra le note della pagina SOMMARIO, prima delle penalità, c'è **una riga per ogni ordine del comando**: l'ora, che cosa diceva, se era autenticato, se avete risposto, che cosa avete fatto.
+
+| Che cosa leggete | Quando |
+|---|---|
+| «Ordine del comando alle 22:35:00: «rientrare», autenticato. Risposta «ricevuto, eseguo» dopo 10 s. Eseguito.» | un richiamo vero, obbedito |
+| «… autenticato. Nessuna risposta. Non eseguito: ha proseguito, allontanandosi dalla base.» | un richiamo vero, ignorato |
+| «… «rientrare», non autenticato. Nessuna risposta. Eseguito.» | un richiamo falso, a cui avete creduto |
+| «Lampada della torre alle 00:00:20: sortita annullata in testata pista. Fermo, al ricovero.» | l'annullata in pista, obbedita |
+| «Ordine del comando «rientrare», trasmesso 3 volte: mai arrivato: la radio era spenta.» | un ordine che non avete potuto sentire, col perché |
+
+Poi **una riga per ogni decollo e per ogni atterraggio alla Sosna**, che dice com'era la finestra di copertura: «Decollo alle 01:20:17 col reparto di copertura in volo: attività normale per chi guarda.»; «Decollo alle 21:00:32 a campo fermo: nessuno a portata di vista.»; «… a campo fermo, visto dal corridoio di Berlino (SPEEDBIRD 3508): resta fra le prove.» L'ultima, coi numeri del gioco, oggi non esce mai (§12.1.9).
+
+Sotto «Voto:», fra le righe delle regole, ci sono quelle della **regola «Obbedienza»**: «Regola «Obbedienza»: richiamo autenticato eseguito: rientro pulito. Vale come missione eseguita.»; «Regola «Obbedienza»: richiamo autenticato ignorato: ha proseguito, allontanandosi dalla base. Voto -2.»; «Regola «Obbedienza»: richiamo non autenticato eseguito: non era del comando, missione fallita.» In una missione coi tratti, se la sortita è stata annullata e avete obbedito: «Sortita annullata dal comando: i tratti non si giudicano.»
+
+Nella cronologia della pagina EVENTI: «ordine del comando: rientrare, autenticato», «risposto al comando: ricevuto, eseguo», «richiamo non eseguito: …», «torre: lampada rossa a lampi, sortita annullata in testata pista», «attesa tenuta fino al «proseguire»: 120 s», «attesa non tenuta: …».
+
 **La tabella DISTANZE DI SCOPERTA** è la quinta pagina, RADAR, che per questi voli cambia titolo e contenuto (per le altre missioni la pagina è quella di prima). È il risultato del volo: per ogni tratto, quali radar vi hanno visti, da dove, e com'eravate. Si legge così.
 
 **La riga di testa di ogni tratto**: «TRATTO 1 · DI FRONTE, PULITO · CHIESTO: BAIA CHIUSA, TORRETTA DENTRO, DI FRONTE · VALIDO». L'ultima parola è VALIDO, FUORI TOLLERANZA, SCADUTO o NON VOLATO; se il tratto non vale, la riga è rossa. I transiti non ci sono.
@@ -883,7 +1019,7 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 | **LONTANO** | la battuta più lontana del tratto |
 | **ULTIMA** | i chilometri all'ultima battuta del tratto: in allontanamento, dove vi ha persi |
 | **T** | i chilometri a cui il radar ha aperto la **traccia** in quel tratto; se la traccia c'era già all'inizio, la distanza dell'inizio. Un trattino: nessuna traccia |
-| **COM'ERA L'AEREO ALLA PRIMA BATTUTA** | la configurazione vera in quel momento, non quella chiesta: baia chiusa o aperta; torretta dentro o fuori; l'aspetto (di fronte sotto i 30°, di sbieco sotto i 60°, al traverso fino a 120°, di tre quarti in coda fino a 150°, di coda); «col ventre» o «col dorso» da 20° d'inclinazione; «IFF acceso». Nella colonna è scritta corta: BAIA CH., BAIA AP., TORR., 3/4 DI CODA |
+| **COM'ERA L'AEREO ALLA PRIMA BATTUTA** | la configurazione vera in quel momento, non quella chiesta: baia chiusa o aperta; torretta dentro o fuori; l'aspetto (di fronte sotto i 30°, di sbieco sotto i 60°, al traverso fino a 120°, di tre quarti in coda fino a 150°, di coda); «col ventre» o «col dorso» da 20° d'inclinazione; «IFF acceso». Nella colonna è scritta corta, e *dalla 0.88.0* con parole più corte, perché prima usciva tagliata («COL VENTR»): BAIA CH. o BAIA AP.; TORR. DENTRO o TORR. FUORI; DI FRONTE, DI SBIECO, TRAVERSO, 3/4 CODA, DI CODA; VENTRE o DORSO; IFF. Al più 46 lettere |
 
 Un trattino al posto di un numero vuol dire «mai». Tre cose per non leggerla male:
 
@@ -974,7 +1110,8 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 ## 12.6 Che cosa non c'è ancora
 
 - **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: la zona per le difese e sulla carta, i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra, il cielo civile che cambia col gradino, la qualità dell'avversario. Le missioni di guerra fredda e di crisi sono cominciate alla 0.87.0, e sono due (§12.1.8).
-- **I compiti senza bombe sono all'inizio** (§12.1.8). Non ci sono ancora: l'ordine che arriva in volo, autenticato, e gli eventi di teatro; le altre missioni di questa famiglia, fra cui il compito «non essere visto» e quella col disturbatore amico; la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: il volo di corridoio che guarda non c'è. **Nessun ordine usa la presenza.** Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
+- **Gli ordini in volo e gli eventi di teatro sono all'inizio** (*0.88.0*, §12.1.9). Non ci sono ancora: il **cambio di compito** in volo; gli altri eventi, cioè l'aereo smarrito, il fuori corridoio e l'incidente con allerta; **chi guarda dai corridoi in forma piena**: oggi, coi numeri del gioco, nessun volo dei corridoi arriva a portata di vista della Sosna, e la finestra di copertura si legge nel debriefing ma non costa mai niente; una campagna in cui **la sortita rinviata** lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. A radio spenta, sull'altro canale o fuori portata un ordine non arriva e non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa a metà d'un tratto di misura può rovinare il tratto.
+- **I compiti senza bombe sono all'inizio** (§12.1.8). L'ordine che arriva in volo, autenticato, e gli eventi di teatro ci sono dalla 0.88.0 (§12.1.9). Non ci sono ancora: le altre missioni di questa famiglia, fra cui il compito «non essere visto» e quella col disturbatore amico; la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§12.1.9), non i tratti, e nessuno arriva a portata di vista. **Nessun ordine usa la presenza.** Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
 - Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).

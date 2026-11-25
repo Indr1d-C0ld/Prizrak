@@ -45,6 +45,8 @@ constexpr NomeCosa COSE[] = {
     {MisuraEsercizio::Cosa::baie_chiuse, "baie_chiuse", "baie chiuse", "s"},
     {MisuraEsercizio::Cosa::torretta_dentro, "torretta_dentro", "torretta dentro", "s"},
     {MisuraEsercizio::Cosa::iff_acceso, "iff_acceso", "IFF acceso", "s"},
+    {MisuraEsercizio::Cosa::baie_aperte, "baie_aperte", "baie aperte", "s"},
+    {MisuraEsercizio::Cosa::torretta_fuori, "torretta_fuori", "torretta fuori", "s"},
 };
 
 constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo",
@@ -219,6 +221,8 @@ double Esercizio::misura(const MisuraEsercizio& m, const VoloProva& v, double t,
         case C::baie_chiuse: return v.baie_aperte() ? 0.0 : 1.0;
         case C::torretta_dentro: return v.torretta_fuori() ? 0.0 : 1.0;
         case C::iff_acceso: return v.iff_risponde() ? 1.0 : 0.0;
+        case C::baie_aperte: return v.baie_aperte() || v.baie_in_moto() ? 1.0 : 0.0;   // 0.88: aperte o in moto, come le conta la tabella
+        case C::torretta_fuori: return v.torretta_fuori() ? 1.0 : 0.0;
     }
     return 0.0;
 }

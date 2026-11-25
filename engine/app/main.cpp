@@ -163,6 +163,11 @@ std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiav
 std::string schermata_scelta;    // --schermata: con --istantanea-ordini, «rapida» o «editor» invece della scheda
 std::vector<double> bombe_scelte;   // --bomba: lat e lon, a coppie
 double chiudi_scelto = -1.0;        // --chiudi: il secondo a cui la missione è interrotta
+std::vector<std::string> eventi_scelti;   // --evento: un evento di teatro imposto (0.88, app/eventi_teatro.hpp)
+int canale_scelto = 0;              // --canale: il canale della radio al decollo, da 1 a 20 (il 20 è quello del comando)
+double risponde_scelto = -1.0;      // --risponde: a quel secondo il pilota abbassa SILENZIO e preme il tasto della radio
+bool obbedisce_scelto = false;      // --obbedisce: a un richiamo ricevuto il pilota di prova vira verso la base e la passa
+double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro dalla mezzanotte del 17 ottobre (dopo una sortita): la missione vola a quell'ora di quel giorno, coi suoi eventi dal seme
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
@@ -294,6 +299,18 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         m.imposta_gradino(g);
     }
     m.foglio_regole(foglio_regole_scelto);
+    // 0.88: il teatro a un'altra ora (un altro giorno): per vedere gli eventi che escono dal seme in quel giorno, e averli sul nastro
+    if (teatro_ore >= 0.0) {
+        StatoTeatro st;
+        st.sortite = 1, st.ora_h = teatro_ore;
+        m.imposta_stato(st);
+        m.ricarica();
+    }
+    // 0.88: un evento di teatro imposto, per vederlo senza aspettare il caso. Vale dal prossimo briefing: si ricarica la missione
+    if (!eventi_scelti.empty()) {
+        for (const std::string& e : eventi_scelti) m.forza_evento(e);
+        m.ricarica();
+    }
     if (secondi == 0.0 && schermata_scelta.rfind("carico", 0) == 0) {
         // 0.86: la schermata del carico. Col gradino imposto da riga di comando il carico resta quello dell'ordine (e la schermata avvisa);
         // «carico_consigliato» preme il bottone, che propone quello del gradino
@@ -313,12 +330,19 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         m.passo(c, 1.0 / 60.0);
         scegli(m.volo(), vista);
         if (vista.sau) m.volo().comando_rotta();
+        if (canale_scelto > 0) m.volo().radio_sintonia(canale_scelto - 1);   // 0.88: il canale del comando è il 20
+        if (obbedisce_scelto) pilota_tratti.obbedisce = true;
         const int n = static_cast<int>((secondi > 0.0 ? secondi : compiti ? 1500.0 : 900.0) * 60.0);   // 0.87: «Poligono in casa» dura più di 15 minuti
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
             ComandiBanco cp = vista.sau ? ComandiBanco{} : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo());
             if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
+            if (risponde_scelto >= 0.0 && i == static_cast<int>(risponde_scelto * 60.0)) {
+                // 0.88: la risposta a un ordine in volo, col tasto della radio (il 5 delle manette); prima va abbassata la leva SILENZIO
+                m.volo().radio_leve(true, false, 2);
+                m.volo().prova_comando("man_radio", cp);
+            }
             if (i == 60)
                 for (std::size_t k = 0; k + 1 < bombe_scelte.size(); k += 2) {
                     double x = 0, y = 0;
@@ -529,6 +553,11 @@ int main(int argc, char** argv) {
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
             else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
             else if (a == "--foglio-regole") foglio_regole_scelto = true;
+            else if (a == "--evento" && i + 1 < argc) eventi_scelti.push_back(argv[++i]);
+            else if (a == "--canale" && i + 1 < argc) canale_scelto = std::stoi(argv[++i]);
+            else if (a == "--risponde" && i + 1 < argc) risponde_scelto = std::stod(argv[++i]);
+            else if (a == "--obbedisce") obbedisce_scelto = true;
+            else if (a == "--teatro-ore" && i + 1 < argc) teatro_ore = std::stod(argv[++i]);
             else if (a == "--bomba" && i + 1 < argc) {
                 double la = 0, lo = 0;
                 if (std::sscanf(argv[++i], "%lf,%lf", &la, &lo) != 2) throw std::runtime_error("--bomba: lat,lon");

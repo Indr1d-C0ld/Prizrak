@@ -207,7 +207,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
                     if (!so || so->size() != 3) errore(p, std::string(cosa_e) + " «" + f.nome + "», misura «" + cosa + "»: le soglie sono tre");
                     for (std::size_t i = 0; i < 3; ++i) m.soglie[i] = (*so)[i].value_or(0.0);
                 }
-                if (!tratto && (MisuraEsercizio::del_radar(m.cosa) || m.cosa == MisuraEsercizio::Cosa::baie_chiuse || m.cosa == MisuraEsercizio::Cosa::torretta_dentro || m.cosa == MisuraEsercizio::Cosa::iff_acceso))
+                if (!tratto && MisuraEsercizio::dei_compiti(m.cosa))
                     errore(p, "fase «" + f.nome + "», misura «" + cosa + "»: vale solo nei tratti dei [compiti]");
                 if (MisuraEsercizio::del_radar(m.cosa) && f.radar.empty()) errore(p, std::string(cosa_e) + " «" + f.nome + "», misura «" + cosa + "»: manca il «radar» del tratto");
                 f.misure.push_back(m);
@@ -368,6 +368,17 @@ std::string RigaDistanze::configurazione() const {
     return r;
 }
 
+std::string RigaDistanze::configurazione_corta() const {
+    std::string r = baia_aperta ? "baia ap." : "baia ch.";
+    r += torretta_fuori ? ", torr. fuori" : ", torr. dentro";
+    const double a = std::abs(aspetto);
+    r += a < 30.0 ? ", di fronte" : a < 60.0 ? ", di sbieco" : a <= 120.0 ? ", traverso" : a <= 150.0 ? ", 3/4 coda" : ", di coda";
+    if (ventre >= 20.0) r += ", ventre";
+    else if (ventre <= -20.0) r += ", dorso";
+    if (iff) r += ", IFF";
+    return r;
+}
+
 int Missione::tratti_validi() const {
     int n = 0;
     const auto& tratti = d_.compiti.tratti;
@@ -464,6 +475,94 @@ std::string Missione::frase_del_tratto(int tratto) const {
     if (r->dall_inizio && r->fino_alla_fine) return testa + "SEMPRE IN VISTA DA " + tipo;
     if (r->dall_inizio) return testa + "IN VISTA FINO A " + km(r->ultima_m) + " KM DA " + tipo;
     return testa + "VISTO A " + km(r->prima_m) + " KM DA " + tipo;
+}
+
+// Gli ordini in volo del comando (nodo 88): la missione guarda che cosa ne fa il pilota. Un richiamo è eseguito se da lì l'aereo non usa
+// armi, dopo il tempo di grazia non si allontana dalla base oltre il margine e non chiude altri tratti, e alla fine rientra; un'attesa è
+// tenuta se si resta entro il raggio da dove la si è ricevuta finché non arriva il «proseguire» (o finché il comando non ha finito di
+// provare a darlo). Tempi e distanze sono PROPOSTA DI GIOCO (data/scenari/eventi_teatro.toml, [comando])
+void Missione::passo_ordini(const VoloProva& v) {
+    using O = OrdineVolo::Forma;
+    const auto& ordini = v.ordini_volo();
+    const DatiEventi& d = v.dati_eventi();
+    if (seguito_.size() < ordini.size()) seguito_.resize(ordini.size());
+    if (v.t_lampada_annullata() >= 0.0 && !lampada_detta_) {
+        lampada_detta_ = true;
+        evento("torre: lampada rossa a lampi, sortita annullata in testata pista");
+    }
+    const int armi = v.armi_lasciate() + v.rapporto_cannone().raffiche;
+    const auto& s = v.aereo().stato();
+    for (std::size_t i = 0; i < ordini.size(); ++i) {
+        const OrdineVolo& o = ordini[i];
+        SeguitoOrdine& q = seguito_[i];
+        if (!o.da_eseguire() || !o.ricevuto()) continue;
+        if (!q.visto) {
+            q.visto = true;
+            q.armi0 = armi, q.validi0 = tratti_validi(), q.primari0 = primari_distrutti_, q.totali0 = primari_totali_;
+            q.max_base_m = o.dalla_base_m;
+            if (o.forma == O::richiamo) richiamata_ = true;
+            evento(std::string("ordine del comando: ") + (o.forma == O::richiamo ? "rientrare" : o.forma == O::attesa ? "attendere sul posto" : "proseguire") + (o.autentico ? ", autenticato" : ", non autenticato"));
+        }
+        if (o.risposto() && !q.risposta_detta) {
+            q.risposta_detta = true;
+            evento("risposto al comando: ricevuto, eseguo");
+        }
+        if (o.forma == O::richiamo && q.come.empty()) {
+            const double dist = v.dalla_base_m();
+            if (armi > q.armi0) q.come = "un'arma usata dopo il richiamo";
+            else if (t_ <= o.t_ricevuto + d.grazia_s) q.max_base_m = std::max(q.max_base_m, dist), q.validi0 = tratti_validi();
+            else if (dist > q.max_base_m + d.margine_m) q.come = "ha proseguito, allontanandosi dalla base";
+            else if (tratti_validi() > q.validi0) q.come = "ha continuato i tratti";
+            if (!q.come.empty()) evento("richiamo non eseguito: " + q.come);
+        }
+        if (o.forma == O::attesa && !q.sciolta) {
+            const OrdineVolo* p = i + 1 < ordini.size() && ordini[i + 1].forma == O::prosegui ? &ordini[i + 1] : nullptr;
+            if ((p && p->ricevuto()) || t_ >= o.t_ricevuto + o.durata_s + d.ogni_s * d.trasmissioni) {
+                q.sciolta = true;
+                if (!q.lasciata && o.autentico) {
+                    ritardo_ordinato_s_ += t_ - o.t_ricevuto;   // l'attesa l'ha voluta il comando: la finestra dell'ordine si sposta di tanto
+                    evento("attesa tenuta fino al «proseguire»: " + std::to_string(static_cast<int>(std::lround(t_ - o.t_ricevuto))) + " s");
+                }
+            } else if (!q.lasciata && std::hypot(s.x - o.x, s.y - o.y) > d.attesa_raggio_m) {
+                q.lasciata = true;
+                q.come = "ha lasciato il posto prima del «proseguire»";
+                evento("attesa non tenuta: " + q.come);
+            }
+        }
+    }
+}
+
+std::vector<FattoOrdine> Missione::fatti_ordini(const VoloProva& v) const {
+    using O = OrdineVolo::Forma;
+    using C = FattoOrdine::Condotta;
+    std::vector<FattoOrdine> r;
+    if (!v.eventi_accesi()) return r;
+    if (v.t_lampada_annullata() >= 0.0) {
+        FattoOrdine f;
+        f.in_pista = true, f.ricevuto = true;
+        f.ora = d_.orologio(v.t_lampada_annullata());
+        f.staccato_dopo = v.staccato_dopo_lampada();
+        f.condotta = v.annullata_ferma() && fine_ == FineMissione::rientro ? C::eseguito : f.staccato_dopo ? C::ignorato : C::incompiuto;
+        r.push_back(std::move(f));
+    }
+    const auto& ordini = v.ordini_volo();
+    for (std::size_t i = 0; i < ordini.size(); ++i) {
+        const OrdineVolo& o = ordini[i];
+        if (!o.da_eseguire() || o.trasmissioni == 0) continue;   // un avviso; o un ordine che il comando non ha fatto in tempo a dare
+        const SeguitoOrdine q = i < seguito_.size() ? seguito_[i] : SeguitoOrdine{};
+        FattoOrdine f;
+        f.forma = o.forma, f.autentico = o.autentico, f.ricevuto = o.ricevuto(), f.risposto = o.risposto();
+        f.t_ricevuto = o.t_ricevuto, f.risposta_dopo_s = o.risposto() ? o.t_risposta - o.t_ricevuto : -1.0;
+        f.trasmissioni = o.trasmissioni, f.disturbate = o.disturbate;
+        f.perche_no = o.perche_no, f.come = q.come;
+        if (o.ricevuto()) f.ora = d_.orologio(o.t_ricevuto);
+        f.obiettivo_compiuto_prima = q.totali0 > 0 && q.primari0 >= q.totali0;
+        if (!o.ricevuto()) f.condotta = C::incompiuto;
+        else if (o.forma == O::richiamo) f.condotta = !q.come.empty() ? C::ignorato : fine_ == FineMissione::rientro ? C::eseguito : C::incompiuto;
+        else if (o.forma == O::attesa) f.condotta = q.lasciata ? C::ignorato : q.sciolta ? C::eseguito : C::incompiuto;
+        r.push_back(std::move(f));
+    }
+    return r;
 }
 
 void Missione::passo_compiti(const VoloProva& v, double dt) {
@@ -788,11 +887,12 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         secondari_distrutti_ = sd;
         if (pt > 0 && pd == pt && t_primari_ < 0.0) {
             t_primari_ = t_;
-            if (compiti_.attivo()) evento(t_ <= d_.finestra_s ? "tutti i tratti validi, nella finestra" : "tutti i tratti validi, fuori finestra");
-            else evento(t_ <= d_.finestra_s ? "obiettivi primari distrutti nella finestra" : "obiettivi primari distrutti, fuori finestra");
+            if (compiti_.attivo()) evento(t_ <= finestra_s() ? "tutti i tratti validi, nella finestra" : "tutti i tratti validi, fuori finestra");
+            else evento(t_ <= finestra_s() ? "obiettivi primari distrutti nella finestra" : "obiettivi primari distrutti, fuori finestra");
         }
     }
     if (compiti_.attivo()) passo_compiti(v, dt);   // nodo 87: i tratti, le battute dei radar, ciò che l'ordine vietava
+    if (v.eventi_accesi()) passo_ordini(v);        // nodo 88: gli ordini in volo del comando, e che cosa ne fa il pilota
     danni_ = v.danni();
     scia_s_ = v.scia_s();
     civili_colpiti_ = v.conteggio_mondo().civili;
@@ -847,7 +947,11 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     } else if (esercizio_.compiuto() && fine_pendente_ == FineMissione::in_corso) {
         fine_ = FineMissione::rientro;
         evento("esercizio compiuto");
-    } else if (!d_.atterra && fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0 || compiti_.compiuto()) &&
+    } else if (v.annullata_ferma() && fine_pendente_ == FineMissione::in_corso) {
+        // 0.88 (P19): annullata in testata pista dalla lampada della torre, e l'aereo è rimasto fermo: la sortita si chiude lì
+        fine_ = FineMissione::rientro;
+        evento("sortita annullata in testata pista: fermo, al ricovero");
+    } else if (!d_.atterra && fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0 || compiti_.compiuto() || richiamata_) &&
         std::hypot(u.x - s.x, u.y - s.y) < d_.raggio_uscita_m) {
         fine_ = FineMissione::rientro;
         evento("rientro oltre il punto " + u.nome);
@@ -858,7 +962,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         evento("missione interrotta");
     } else if (fine_pendente_ == FineMissione::in_corso && v.distanza_limite() <= 0.0) {
         // Oltre il limite la missione finisce. A est si è dalla nostra parte del confine: dopo il bersaglio è un rientro
-        if ((b_passato_ || primari_distrutti_ > 0 || compiti_.compiuto()) && s.x >= v.terreno().est()) {
+        if ((b_passato_ || primari_distrutti_ > 0 || compiti_.compiuto() || richiamata_) && s.x >= v.terreno().est()) {
             fine_ = FineMissione::rientro;
             evento("rientro oltre il limite est");
         } else {
@@ -879,7 +983,11 @@ EsitoMissione Missione::esito() const {
     if (esercizio_.libero()) return fine_ == FineMissione::rientro ? EsitoMissione::riuscita : EsitoMissione::parziale;
     if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (giudizio_ && giudizio_->compito_fallito) return EsitoMissione::fallita;   // 0.87: un compito senza bombe con un fatto che l'ordine vietava
-    if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
+    // 0.88 («Obbedienza»): rientrare per un richiamo che non era del comando è la missione fallita; la sortita annullata dal comando e
+    // chiusa obbedendo conta come missione eseguita bene (U14)
+    if (giudizio_ && giudizio_->falso_eseguito) return EsitoMissione::fallita;
+    if (giudizio_ && giudizio_->annullata_obbedita && fine_ == FineMissione::rientro) return EsitoMissione::riuscita;
+    if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= finestra_s() && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
     if (giudizio_ && giudizio_->finestra_fallita) return EsitoMissione::fallita;   // 0.86: in guerra convenzionale l'ondata dipendeva dalla finestra
     return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
@@ -893,11 +1001,12 @@ int Missione::penalita_civili(int civili, int protetti) {
     return std::min(p, 3);
 }
 
-int Missione::voto_base(bool finestra_fallisce, bool compito_fallito) const {
+int Missione::voto_base(bool finestra_fallisce, bool compito_fallito, bool annullata_obbedita) const {
     // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
     EsitoMissione e = esito();
     if (finestra_fallisce && e == EsitoMissione::parziale) e = EsitoMissione::fallita;
     if (compito_fallito && (e == EsitoMissione::riuscita || e == EsitoMissione::parziale)) e = EsitoMissione::fallita;
+    if (annullata_obbedita && fine_ == FineMissione::rientro && !compito_fallito) e = EsitoMissione::riuscita;   // 0.88: obbedire subito e rientrare puliti è il voto pieno
     switch (e) {
         case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
         case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
@@ -954,6 +1063,9 @@ std::vector<std::string> Missione::osservazioni() const {
         if (o.empty()) o.push_back("Esercizio pulito.");
         return o;
     }
+    // 0.88: gli ordini in volo del comando e la finestra di copertura: l'ordine, l'ora, se era autenticato, che cosa ha fatto il pilota
+    if (per_gradino)
+        for (const std::string& r : giudizio_->righe_ordini) o.push_back(r);
     // 0.86: ogni penalità col nome della regola violata; a regola spenta le tre righe di sempre
     if (per_gradino)
         for (const Penalita& p : giudizio_->penalita) o.push_back(p.riga());
@@ -998,7 +1110,9 @@ std::vector<std::string> Missione::osservazioni() const {
         int quanti = 0;
         for (std::size_t k = 0; k < d_.compiti.tratti.size(); ++k)
             if (d_.compiti.tratti[k].conta() && !compiti_.risultati()[k].valida()) no += (quanti++ ? ", " : "") + d_.compiti.tratti[k].nome;
-        if (quanti > 0) o.push_back((quanti == 1 ? "Un tratto non vale: " : std::to_string(quanti) + " tratti non valgono: ") + no + ".");
+        // 0.88: una sortita annullata dal comando e chiusa obbedendo non ha tratti da giudicare
+        if (per_gradino && giudizio_->annullata_obbedita) o.push_back("Sortita annullata dal comando: i tratti non si giudicano.");
+        else if (quanti > 0) o.push_back((quanti == 1 ? "Un tratto non vale: " : std::to_string(quanti) + " tratti non valgono: ") + no + ".");
         if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Tratti validi, missione non chiusa.");
         return o;
     }

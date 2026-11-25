@@ -115,7 +115,8 @@ void VoloProva::sorgenti_ir_aggiorna() {
             const double pr = p.prua * G, vo = std::sqrt(std::max(p.velocita * p.velocita - p.vz * p.vz, 0.0));
             b.vx = std::sin(pr) * vo, b.vy = std::cos(pr) * vo, b.vz = p.vz;
             b.avanti = {std::sin(pr), std::cos(pr), 0.0};
-            const std::string base = v.patto && v.base >= 0 && v.base < static_cast<int>(basi.size()) ? basi[static_cast<std::size_t>(v.base)].id : std::string();
+            const std::string base = v.patto && v.base >= 0 && v.base < static_cast<int>(basi.size()) ? basi[static_cast<std::size_t>(v.base)].id
+                                     : v.patto && v.base >= static_cast<int>(basi.size()) ? calendario_->base_di(v.base).id : std::string();   // 0.88: una base riservata (la Sosna)
             sorgente_ir(b, tipo.id, tipo.apertura_m, base, p.vz > 1.5 ? rg.salita : p.vz < -1.5 ? rg.discesa : rg.crociera, tipo.sigma_m2);
         }
         if (reazione_)

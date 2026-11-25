@@ -72,6 +72,18 @@ public:
     // 0.87 (regola compiti_087): i compiti senza bombe. Hanno bisogno del giudizio per gradino: a regola spenta, o senza il voto della 0.86, il
     // foglio vola senza compiti (e dalla scheda non è offerto)
     bool compiti_accesi() const { return opzioni_.regole.compiti_087 && voto_acceso(); }
+    // 0.88 (regola eventi_088; app/eventi_teatro.hpp): gli ordini in volo e gli eventi di teatro. Hanno bisogno del giudizio («Obbedienza») e
+    // dei compiti: a regola spenta, o in addestramento, non c'è niente
+    bool eventi_accesi() const { return opzioni_.regole.eventi_088 && compiti_accesi(); }
+    // Gli eventi di questa sortita: generati dal seme, dalla data e dal numero della sortita, con sopra quelli imposti (riga di comando
+    // `--evento`, e le prove). Li rifà `nuova`, cioè a ogni briefing e a ogni decollo: sono una funzione pura, tornano uguali
+    const EventiTeatro& eventi_teatro() const { return eventi_; }
+    void forza_evento(const std::string& che_cosa) { eventi_forzati_.push_back(che_cosa); }
+    void ricarica() { nuova(); }   // dal briefing: rifà il volo alla partenza con gli eventi imposti (le righe a matita cambiano)
+    // Le righe a matita nel margine dell'ordine: il canale del comando, l'evento del giorno che il pilota sa prima di partire, e quando
+    // vola il reparto di copertura. Corte: al più 27 lettere l'una
+    std::vector<std::string> righe_evento() const { return righe_evento_; }
+    int giorno_del_volo() const { return giorno_volo_; }
     // l'avviso della schermata del carico, se il carico di adesso è contro le regole della notte; vuoto se no
     std::string avviso_del_carico() const;
     double pavimento_del_volo() const { return conflitto_acceso() ? std::max(dm_.tensione_minima, pavimento_tensione(gradino_del_volo())) : dm_.tensione_minima; }
@@ -229,6 +241,13 @@ private:
     std::size_t visti_missione_ = 0, visti_registro_ = 0;
     int impatti_visti_ = 0;
     bool guerra_forzata_ = false;
+    // 0.88: gli eventi di teatro della sortita
+    EventiTeatro eventi_;
+    DatiEventi dati_eventi_;
+    bool dati_eventi_letti_ = false;
+    std::vector<std::string> eventi_forzati_, righe_evento_;
+    int giorno_volo_ = 290;
+    void prepara_eventi(int giorno, Gradino gradino, int sortite);   // genera gli eventi, dà gli ordini al volo, scrive le righe a matita
     Gradino situazione_ = Gradino::guerra_fredda;
     bool foglio_regole_ = false;   // sul briefing: il foglio 2 dell'ordine, con le regole di quella notte
     int dir_situazione_ = 0;

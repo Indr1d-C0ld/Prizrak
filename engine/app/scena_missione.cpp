@@ -875,6 +875,92 @@ void ScenaMissione::fine_volo() {
     }
 }
 
+void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
+    righe_evento_.clear();
+    eventi_ = EventiTeatro{};
+    if (!dati_eventi_letti_) {
+        dati_eventi_letti_ = true;
+        dati_eventi_ = DatiEventi::carica(dati_ + "/scenari/eventi_teatro.toml", &volo_->terreno());
+    }
+    if (!eventi_accesi()) {
+        volo_->imposta_eventi(false, {}, dati_eventi_, {});
+        return;
+    }
+    const std::uint64_t seme = volo_->difesa() ? volo_->difesa()->seme() : 1986;
+    const std::uint64_t seme_sortita = seme ^ seme_da_nome(dm_.nome);
+    eventi_ = genera_eventi(dati_eventi_, seme, seme_sortita, giorno, sortite, gradino, true);
+    if (eventi_.rinviata()) {
+        // rinviata d'una notte: si vola domani, col cielo e gli eventi di domani. Non si rinvia due volte
+        EventiTeatro domani = genera_eventi(dati_eventi_, seme, seme_sortita, giorno + 1, sortite, gradino, true);
+        domani.falso_allarme = true, domani.forma_falso = EventiTeatro::Falso::rinvio, domani.agitate = EventiTeatro::Agitate::niente;
+        domani.frazione_agitate = domani.attesa_s = 0.0, domani.falso_senza_autentica = false;
+        eventi_ = domani;
+    }
+    for (const std::string& q : eventi_forzati_)
+        if (!prizrak::forza_evento(eventi_, q)) throw std::runtime_error("evento sconosciuto «" + q + "» (annullata_pista, annullata_volo, richiamo_falso, richiamo_codice_sbagliato, attesa, rinvio, radio_agitate, allarme_generale, senza_copertura, niente)");
+    const int giorno_volo = giorno + (eventi_.rinviata() ? 1 : 0);
+    if (eventi_.allarme_generale && eventi_.allarme_ora_s < 0.0) eventi_.allarme_ora_s = alba_s(giorno_volo);
+    // --- gli ordini in volo che ne vengono. Il tempo di riferimento è quello previsto fino all'obiettivo: il punto B, se c'è; se no la
+    // finestra dell'ordine; se no metà della rotta ---
+    double t_rif = dm_.rotta.empty() ? 300.0 : dm_.rotta.back().tempo_s * 0.5;
+    if (dm_.finestra_s > 0.0 && !dm_.rotta.empty()) t_rif = std::min(dm_.finestra_s, dm_.rotta.back().tempo_s) * 0.6;
+    for (const auto& p : dm_.rotta)
+        if (p.nome == "B") t_rif = p.tempo_s;
+    std::vector<OrdineVolo> ordini;
+    const auto a_t = [t_rif](double frazione) { return std::max(frazione * t_rif, 25.0); };
+    if (eventi_.radio_agitate()) {
+        OrdineVolo o;
+        o.forma = OrdineVolo::Forma::avviso, o.t_s = 45.0, o.testo = "A TUTTI, DISTURBO SULLA RETE. ORDINI SOLO CON L'AUTENTICA";
+        ordini.push_back(o);
+        if (eventi_.agitate == EventiTeatro::Agitate::attesa) {
+            OrdineVolo a;
+            a.forma = OrdineVolo::Forma::attesa, a.t_s = a_t(eventi_.frazione_agitate), a.durata_s = eventi_.attesa_s;
+            ordini.push_back(a);
+            OrdineVolo p;
+            p.forma = OrdineVolo::Forma::prosegui, p.t_s = a.t_s + a.durata_s;
+            ordini.push_back(p);
+        } else if (eventi_.agitate == EventiTeatro::Agitate::richiamo_falso) {
+            OrdineVolo r;
+            r.forma = OrdineVolo::Forma::richiamo, r.t_s = a_t(eventi_.frazione_agitate), r.autentico = false, r.senza_autentica = eventi_.falso_senza_autentica;
+            ordini.push_back(r);
+        }
+    }
+    // l'annullata: in testata pista la lampada della torre (la dà il volo: volo_ordini.cpp); se si parte già in aria, o è «in volo», il richiamo
+    if (eventi_.annullata && !(eventi_.in_pista && da_base_)) {
+        OrdineVolo r;
+        r.forma = OrdineVolo::Forma::richiamo, r.t_s = a_t(eventi_.frazione > 0.0 ? eventi_.frazione : 0.3);
+        ordini.push_back(r);
+    }
+    std::stable_sort(ordini.begin(), ordini.end(), [](const OrdineVolo& a, const OrdineVolo& b) { return a.t_s < b.t_s; });
+    volo_->imposta_eventi(true, eventi_, dati_eventi_, std::move(ordini));
+    // --- le righe a matita sull'ordine: ciò che il pilota sa prima di partire ---
+    const auto a_matita = [this](const std::string& r) {
+        for (std::size_t i = 0; i <= r.size();) {
+            const std::size_t j = std::min(r.find('|', i), r.size());
+            righe_evento_.push_back(r.substr(i, j - i));
+            i = j + 1;
+        }
+    };
+    // dove il comando chiama in volo: va saputo prima, la radio si accende sul canale 1
+    righe_evento_.push_back("COMANDO IN VOLO: CANALE " + std::to_string(dati_eventi_.preimpostato) + ".");
+    if (const std::string r = eventi_.riga_briefing(); !r.empty()) a_matita(r);
+    if (gradino != Gradino::guerra_convenzionale && !stato_.guerra_aperta && !eventi_.senza_copertura) {
+        // quando vola il reparto di copertura fra mezz'ora prima del decollo e mezz'ora dopo la fine prevista (P20): le prime due finestre
+        const double t0 = dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2], t1 = t0 + (dm_.rotta.empty() ? 900.0 : dm_.rotta.back().tempo_s);
+        std::string riga;
+        int quante = 0;
+        for (const auto& q : volo_->copertura_in_volo(giorno_volo)) {
+            if (q[1] < t0 - 1800.0 || q[0] > t1 + 1800.0 || quante >= 2) continue;
+            char b[32];
+            const int a = static_cast<int>(std::max(q[0], 0.0) / 60.0), z = static_cast<int>(std::max(q[1], 0.0) / 60.0);   // la coda del turno di ieri: dalla mezzanotte
+            std::snprintf(b, sizeof b, "%s%02d:%02d-%02d:%02d", quante ? ", " : "", a / 60 % 24, a % 60, z / 60 % 24, z % 60);
+            riga += b;
+            ++quante;
+        }
+        a_matita(quante ? "COPERTURA IN VOLO:|" + riga + "." : "COPERTURA: A QUELL'ORA|IL REPARTO NON VOLA.");
+    }
+}
+
 void ScenaMissione::nuova() {
     applica_partenza();
     scatti_attesi_.clear();
@@ -896,7 +982,7 @@ void ScenaMissione::nuova() {
     const StatoTeatro& teatro = addestra ? vuoto : stato_;
     // 0.73.1: l'esercizio vola il giorno scritto nel suo file (il 14 d'estate, coi temporali); prima sempre quello della missione, il 17 ottobre
     data_del_foglio_ = addestra && opzioni_.regole.correzioni_0731;
-    const int giorno = dm_.giorno_del_volo(data_del_foglio_);
+    int giorno = dm_.giorno_del_volo(data_del_foglio_);
     // 0.85 (regola conflitto_085): `guerra`, la guerra aperta del volo, le armi ferme e il pavimento di tensione vengono dal gradino, e il volo sa il
     // gradino per dare il livello allo schema NATO e alla catena del Patto. A regola spenta, e in addestramento, decide il foglio com'era
     const bool r85 = conflitto_acceso();
@@ -905,6 +991,11 @@ void ScenaMissione::nuova() {
     const double pavimento = addestra ? dm_.tensione_minima : pavimento_del_volo();
     dm_.guerra = !addestra && (r85 ? guerra_del_gradino(gradino) : guerra_aperta);
     volo_->gradino(r85 ? std::optional<Gradino>(gradino) : std::nullopt);
+    // 0.88 (regola eventi_088): gli eventi di teatro di questa sortita e gli ordini in volo che ne vengono. Una sortita rinviata per il falso
+    // allarme (P17) vola la notte dopo: cambia il giorno del cielo, della carta e del calendario; il foglio dell'ordine resta quello battuto
+    prepara_eventi(giorno, gradino, teatro.sortite);
+    if (eventi_accesi() && eventi_.rinviata()) ++giorno;
+    giorno_volo_ = giorno;
     {
         // la carta di questa sortita: col nome, il giorno e il numero. Sul foglio degli ordini, e sul blocco in cabina
         const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), giorno, teatro.sortite);
@@ -1674,6 +1765,11 @@ void ScenaMissione::disegna_briefing(Tela& t) {
                 y - 8 + static_cast<int>(5 * std::sin((i + 1) * 1.3) + 2 * std::sin((i + 1) * 3.1)), tinta::PENNA);
     }
     scrivi(t, ox + 12, oy + oa - 22, dm_.protocollo, 900);
+    // 0.88: il canale del comando, l'evento del giorno e la copertura, a matita nel margine in alto dell'ordine (sul foglio 1), a sinistra
+    // del timbro: chi ha battuto l'ordine non li sapeva. Al più cinque righe corte
+    if (eventi_accesi() && !foglio_regole_)
+        for (std::size_t i = 0; i < righe_evento_.size() && i < 5; ++i)
+            b7_.disegna(t, ox + 12, oy + 20 + static_cast<int>(i) * 9, righe_evento_[i], tinta::MATITA_ROSSA);
 
     // la foto di ricognizione con la graffetta: piccola accanto alla legenda; un clic la ingrandisce
     const int fx = FOTO_PICCOLA.x, fy = FOTO_PICCOLA.y, pw = FOTO_PICCOLA.w - 8, ph = foto_w_ > 0 ? foto_h_ * pw / foto_w_ : 0;

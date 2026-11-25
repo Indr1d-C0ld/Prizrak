@@ -67,6 +67,8 @@ struct RigaDistanze {
     double aspetto = 0.0, ventre = 0.0;   // gradi fra la prua e il radar (0 davanti, 180 in coda); gradi d'inclinazione che gli mostrano il ventre
     bool visto() const { return battute > 0; }
     std::string configurazione() const;   // «baia aperta, torretta dentro, di fronte»
+    // 0.88: la stessa cosa nelle parole corte della colonna del debriefing («baia ap., torr. dentro, traverso, ventre, IFF»): al più 46 lettere
+    std::string configurazione_corta() const;
 };
 
 struct DatiMissione {
@@ -167,7 +169,8 @@ public:
     // 0.86 (regola voto_086, app/giudizio.hpp): il voto dell'esito e della fine del volo, prima di ogni penalità. `finestra_fallisce`: in guerra
     // convenzionale i primari caduti fuori dalla finestra fanno fallita la missione, non parziale
     // 0.87: `compito_fallito`: un compito senza bombe fallito per un fatto che l'ordine vietava (sconfinamento, caccia in aria, una foto)
-    int voto_base(bool finestra_fallisce = false, bool compito_fallito = false) const;
+    // 0.88: `annullata_obbedita`: la sortita annullata dal comando e chiusa obbedendo vale come riuscita (docs/10 §5.1 P19, U14)
+    int voto_base(bool finestra_fallisce = false, bool compito_fallito = false, bool annullata_obbedita = false) const;
     // Il giudizio secondo il gradino, da chi chiude il volo. Se c'è, voto, esito e osservazioni vengono da lui; se no (regola spenta, un nastro di
     // prima, l'addestramento) vale il voto della 0.85
     void giudizio_del_gradino(Giudizio g) { giudizio_ = std::move(g); }
@@ -211,11 +214,27 @@ public:
     double caccia_avversari_s() const { return caccia_avversari_s_; }
     std::string prendi_frase() { std::string f; f.swap(frase_); return f; }   // ciò che la stazione dice adesso: la scena lo passa alla radio
     std::string riga_compiti() const;                                         // «Tratti validi 3 su 4.»
+    // --- gli ordini in volo del comando (nodo 88, regola eventi_088; app/eventi_teatro.hpp, app/volo_ordini.cpp) ---
+    // Che cosa ha fatto il pilota di ogni ordine: la missione lo segue passo per passo, e alla chiusura lo dà al giudizio
+    std::vector<FattoOrdine> fatti_ordini(const VoloProva& v) const;
+    // La finestra dell'ordine, spostata di quanto è durata un'attesa ordinata dal comando e tenuta
+    double finestra_s() const { return d_.finestra_s + ritardo_ordinato_s_; }
+    bool richiamata() const { return richiamata_; }   // è arrivato un richiamo: chi vola con la fine all'ultimo punto chiude lì anche senza l'obiettivo
 
 private:
     void evento(const std::string& testo) { eventi_.push_back({t_, testo}); }
 
     void passo_compiti(const VoloProva& v, double dt);
+    void passo_ordini(const VoloProva& v);
+    struct SeguitoOrdine {
+        bool visto = false, risposta_detta = false, lasciata = false, sciolta = false;
+        int armi0 = 0, validi0 = 0, primari0 = 0, totali0 = 0;
+        double max_base_m = 0.0;
+        std::string come;   // come non è stato eseguito
+    };
+    std::vector<SeguitoOrdine> seguito_;
+    double ritardo_ordinato_s_ = 0.0;
+    bool richiamata_ = false, lampada_detta_ = false;
     void registra_distanze(const VoloProva& v, int tratto, double dt);
     std::string frase_del_tratto(int tratto) const;
 

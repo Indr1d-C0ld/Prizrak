@@ -95,6 +95,8 @@ raggio_uscita_m = 3000.0
 # transito), `radar` (un pezzo del nome che il radar ha nel volo), `configurazione` (due parole per la scheda e la tabella), `entro_s`.
 # Le misure nuove: distanza_radar (m), aspetto_radar (gradi fra la prua e il radar: 0 davanti, 180 in coda), ventre_radar (gradi d'inclinazione
 # che mostrano il ventre al radar), e i secondi di baie_chiuse, torretta_dentro, iff_acceso. `tolleranza`: dentro vale, fuori no.
+# Dalla 0.88 anche baie_aperte e torretta_fuori (i secondi con le baie aperte o in moto, o con la torretta fuori), perché ogni cosa detta
+# nella `configurazione` d'un tratto sia misurata: nel secondo tratto la baia chiusa, nel terzo la torretta dentro, nel quarto tutte e due.
 # Tutte le tolleranze sono PROPOSTA DI GIOCO. `stazione`: chi, dopo ogni tratto di misura, dice per radio se il radar del tratto ha visto.
 [compiti]
 stazione = "POLIGONO"
@@ -150,6 +152,7 @@ misure = [
   { cosa = "quota", valore = 2500, tolleranza = 150, dopo_s = 20 },
   { cosa = "aspetto_radar", valore = 180, tolleranza = 15, dopo_s = 20 },
   { cosa = "torretta_dentro", tolleranza = 3, dopo_s = 20 },
+  { cosa = "baie_aperte", tolleranza = 2 },
   { cosa = "iff_acceso", tolleranza = 1 },
 ]
 
@@ -173,20 +176,33 @@ misure = [
   { cosa = "quota", valore = 2500, tolleranza = 150, dopo_s = 20 },
   { cosa = "aspetto_radar", valore = 0, tolleranza = 12, dopo_s = 20 },
   { cosa = "baie_chiuse", tolleranza = 3, dopo_s = 20 },
+  { cosa = "torretta_fuori", tolleranza = 3, dopo_s = 20 },
   { cosa = "iff_acceso", tolleranza = 1 },
 ]
+
+# 0.88 (correzione D68): fra il terzo tratto e il quarto c'è un transito per chiudere le baie. Alla 0.87 il quarto tratto cominciava nel passo
+# in cui finiva il terzo, con le baie ancora aperte, e non misurava se fossero chiuse: nel volo di prova valeva a baia aperta. Le porte si
+# chiudono in 2 s (data/aerei/prizrak/configurazione.toml, t_chiusura_s): dieci secondi dritti bastano al comando e al movimento. Poi il
+# tratto misura la baia chiusa e la torretta dentro dal primo passo (`configurazione`: i secondi con le une o con l'altra fuori posto).
+[[compiti.tratto]]
+nome = "Baie chiuse"
+compito = "CHIUDI LE BAIE, DRITTO PER DIECI SECONDI. POI LA VIRATA"
+genere = "transito"
+fine = "durata"
+valore = 10
 
 [[compiti.tratto]]
 nome = "Virata col ventre"
 compito = "BAIE CHIUSE. VIRA A SINISTRA A 45°: IL VENTRE ALLA BATTERIA"
 genere = "misura"
 radar = "Seebergen SNR-75"
-configurazione = "baia chiusa, virata col ventre al radar"
+configurazione = "baia chiusa, torretta dentro, virata col ventre"
 fine = "virata"
 valore = -140
 entro_s = 240
 misure = [
   { cosa = "ventre_radar", valore = 45, tolleranza = 15, dopo_s = 10 },
+  { cosa = "configurazione", tolleranza = 2 },
   { cosa = "iff_acceso", tolleranza = 1 },
 ]
 

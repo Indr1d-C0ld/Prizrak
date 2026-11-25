@@ -527,7 +527,8 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             throw std::runtime_error(f.string() + ": riga " + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
         }
         leggi_tipi(m);
-        if (const auto* a = m["base"].as_array())
+        for (const char* quali : {"base", "base_riservata"})
+          if (const auto* a = m[quali].as_array())
             for (const auto& n : *a) {
                 const auto& t = *n.as_table();
                 BaseMilitare b;
@@ -544,9 +545,11 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
                     b.z_c = terreno.quota(b.x_c, b.y_c);
                     b.pista_c = t["pista_0842"].value_or(b.pista_deg);
                 }
-                c.basi_.push_back(std::move(b));
+                // nodo 88: una base riservata (la Sosna) sta a parte: i suoi voli la conoscono, chi scorre le basi no
+                (std::string(quali) == "base" ? c.basi_ : c.basi_riservate_).push_back(std::move(b));
             }
-        if (const auto* a = m["missione"].as_array())
+        for (const char* quali : {"missione", "missione_evento"})
+          if (const auto* a = m[quali].as_array())
             for (const auto& n : *a) {
                 const auto& t = *n.as_table();
                 MissioneMilitare k;
@@ -592,7 +595,9 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
                         terreno.metri((*w)[0].value_or(0.0), (*w)[1].value_or(0.0), x, y);
                         k.via.push_back({x, y});
                     }
-                c.missioni_.push_back(std::move(k));
+                // nodo 88: le missioni d'un evento di teatro (il reparto di copertura, l'allarme generale) si generano solo a evento acceso
+                k.evento = t["evento"].value_or(std::string{});
+                (std::string(quali) == "missione" ? c.missioni_ : c.missioni_eventi_).push_back(std::move(k));
             }
     }
     return c;
@@ -601,6 +606,8 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
 int CalendarioAereo::indice_base(const std::string& id) const {
     for (std::size_t i = 0; i < basi_.size(); ++i)
         if (basi_[i].id == id) return static_cast<int>(i);
+    for (std::size_t i = 0; i < basi_riservate_.size(); ++i)   // nodo 88: dopo quelle di sempre
+        if (basi_riservate_[i].id == id) return static_cast<int>(basi_.size() + i);
     throw std::runtime_error("traffico aereo: base sconosciuta «" + id + "»");
 }
 
@@ -946,11 +953,19 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
     std::vector<Coda> flotta;
     for (const int quale : {-1, 0, 1}) {
         genera_giorno(giorno_anno + quale, quale, flotta);
-        if (militari > 0.0) genera_militari(giorno_anno + quale, quale);
+        if (militari > 0.0) genera_militari(giorno_anno + quale, quale, missioni_, 0, seme_, militari_x_, eventi_, voli_, code_);
         for (Coda& c : flotta) c.pronto -= 86400.0;
     }
-    std::sort(voli_.begin(), voli_.end(), [](const VoloCalendario& a, const VoloCalendario& b) { return a.t_partenza != b.t_partenza ? a.t_partenza < b.t_partenza : a.nominativo < b.nominativo; });
+    const auto per_ora = [](const VoloCalendario& a, const VoloCalendario& b) { return a.t_partenza != b.t_partenza ? a.t_partenza < b.t_partenza : a.nominativo < b.nominativo; };
+    std::sort(voli_.begin(), voli_.end(), per_ora);
     separa_livelli();
+    // nodo 88: i voli degli eventi di teatro, dopo tutti gli altri e dopo la separazione dei livelli (che guarda solo i civili, ma conta il
+    // tempo dal primo volo che c'è): prendono le code che restano, e quelli di sempre non cambiano d'un numero né d'un livello. Poi si
+    // rimettono in ordine d'orario senza scambiare fra loro quelli che c'erano
+    if (militari > 0.0 && (eventi_.copertura || eventi_.allarme_generale)) {
+        for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_EVENTI, seme_, militari_x_, eventi_, voli_, code_);
+        std::stable_sort(voli_.begin(), voli_.end(), per_ora);
+    }
 }
 
 void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta) {
@@ -1191,7 +1206,7 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda
 }
 
 void CalendarioAereo::prepara_militare(VoloCalendario& v, const MissioneMilitare& m, std::uint64_t h) const {
-    const BaseMilitare& b = basi_[static_cast<std::size_t>(v.base)];
+    const BaseMilitare& b = base_di(v.base);
     const TipoAereo& k = tipi_[static_cast<std::size_t>(v.tipo)];
     const double pr = b.pista_deg * G_RAD, ax = std::sin(pr), ay = std::cos(pr);
     const double vel = k.tas_ms, z_aria = m.quota_m > 0.0 ? m.quota_m : m.transito_m > 0.0 ? m.transito_m : 0.0;
@@ -1332,12 +1347,12 @@ void CalendarioAereo::prepara_militare(VoloCalendario& v, const MissioneMilitare
             vola(q[0], q[1], m.quota_m, vel, false);
         }
     } else if (m.tipo == MissioneMilitare::Tipo::trasferta && m.a >= 0) {
-        const BaseMilitare& d = basi_[static_cast<std::size_t>(m.a)];
+        const BaseMilitare& d = base_di(m.a);
         const double l = std::hypot(d.x - x, d.y - y);
         if (l > 40000.0) vola(x + (d.x - x) * (l - 30000.0) / l, y + (d.y - y) * (l - 30000.0) / l, m.quota_m, vel, false);
     }
     // Il ritorno: alla sua base, o a quella dove doveva arrivare, per il suo asse
-    const BaseMilitare& d = m.tipo == MissioneMilitare::Tipo::trasferta && m.a >= 0 ? basi_[static_cast<std::size_t>(m.a)] : b;
+    const BaseMilitare& d = m.tipo == MissioneMilitare::Tipo::trasferta && m.a >= 0 ? base_di(m.a) : b;
     if (k.elicottero) {
         vola(d.x, d.y, 0.0, vel, true);
         v.punti.push_back({t += 30.0, d.x, d.y, d.z});
@@ -1363,7 +1378,7 @@ void CalendarioAereo::prepara_militare(VoloCalendario& v, const MissioneMilitare
 }
 
 void CalendarioAereo::abort_militare(VoloCalendario& v, double t) const {
-    const BaseMilitare& d = basi_[static_cast<std::size_t>(v.base)];
+    const BaseMilitare& d = base_di(v.base);
     const TipoAereo& k = tipi_[static_cast<std::size_t>(v.tipo)];
     const PosaVolo p = v.posa(t);
     std::vector<VoloCalendario::Punto> nuovi;
@@ -1404,31 +1419,38 @@ std::vector<std::vector<std::array<double, 2>>> CalendarioAereo::vie_missione(co
     return v;
 }
 
-void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
+void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vector<MissioneMilitare>& lista, std::uint64_t sale, std::uint64_t seme, double militari,
+                                      const EventiCalendario& eventi, std::vector<VoloCalendario>& dove, int& code) const {
     const double scarto = quale * 86400.0;
     const int settimana = ((giorno_anno + 2) % 7 + 7) % 7;
     const bool feriale = settimana != 0 && settimana != 6;
     const bool inverno = giorno_anno < 91 || giorno_anno > 304;     // l'ora legale del 1986, più o meno: gli orari sovietici d'inverno, STIMA
     const bool pausa_estiva = giorno_anno >= 121 && giorno_anno <= 304;   // dal 1/5/1986, maggio–ottobre, 12:30–13:30: §3.5
     const double autunno = giorno_anno >= 244 && giorno_anno <= 304 ? 1.25 : 1.0;   // le manovre: nel §3.17 ×2–3, qui prudente perché non si conoscono le aree. STIMA
-    for (std::size_t n = 0; n < missioni_.size(); ++n) {
-        const MissioneMilitare& m = missioni_[n];
+    for (std::size_t n = 0; n < lista.size(); ++n) {
+        const MissioneMilitare& m = lista[n];
         if (m.giorni == 1 && !feriale) continue;
-        const std::uint64_t base_h = seme_ ^ (static_cast<std::uint64_t>(giorno_anno) << 24) ^ ((n + 1) * 0x9E3779B97F4A7C15ull);
+        // nodo 88: una missione d'evento vola solo col suo evento; l'allarme generale è di quel giorno e non del giorno prima o dopo
+        const bool allarme = m.evento == "allarme_generale";
+        if (m.evento == "copertura" && !eventi.copertura) continue;
+        if (allarme && (!eventi.allarme_generale || quale != 0)) continue;
+        if (!m.evento.empty() && m.evento != "copertura" && !allarme) continue;
+        const std::uint64_t base_h = seme ^ sale ^ (static_cast<std::uint64_t>(giorno_anno) << 24) ^ ((n + 1) * 0x9E3779B97F4A7C15ull);
         for (std::size_t q = 0; q < m.basi.size(); ++q) {
             const std::uint64_t h0 = base_h ^ ((q + 1) * 0xC2B2AE3D27D4EB4Full);
             if (uniforme(h0, 1) >= m.turno) continue;   // quel reparto oggi fa parco
-            const double quante = m.formazioni * militari_x_ * autunno / static_cast<double>(m.basi.size());
+            const double quante = m.formazioni * militari * (allarme ? 1.0 : autunno) / static_cast<double>(m.basi.size());
             const int f_n = static_cast<int>(quante) + (uniforme(h0, 2) < quante - std::floor(quante) ? 1 : 0);
             const double o0 = inverno && m.inverno0 >= 0.0 ? m.inverno0 : m.ora0, o1 = inverno && m.inverno1 >= 0.0 ? m.inverno1 : m.ora1;
             for (int f = 0; f < f_n; ++f) {
                 const std::uint64_t h = h0 ^ (static_cast<std::uint64_t>(f + 1) * 0x100000001B3ull);
                 double via = (o0 + (o1 - o0) * (f + uniforme(h, 3)) / std::max(f_n, 1)) * 3600.0;
+                if (allarme) via += eventi.allarme_ora_s;   // le sue ore sono ore dopo l'inizio dell'allarme
                 // la pausa di mezzogiorno: chi cadrebbe lì decolla prima, così il tratto basso le sta fuori
                 if (m.pausa && pausa_estiva && via > 11.0 * 3600.0 && via < 13.5 * 3600.0) via = 13.5 * 3600.0 + (via - 11.0 * 3600.0) / 2.0;
                 const int tipo = m.tipi[static_cast<std::size_t>(uniforme(h, 4) * static_cast<double>(m.tipi.size())) % m.tipi.size()];
                 const std::string& sigla = m.nominativi[static_cast<std::size_t>(uniforme(h, 5) * static_cast<double>(m.nominativi.size())) % m.nominativi.size()];
-                const bool patto = basi_[static_cast<std::size_t>(m.basi[q])].patto;
+                const bool patto = base_di(m.basi[q]).patto;
                 const int numero = 10 + static_cast<int>(uniforme(h, 6) * 80.0);
                 VoloCalendario capo;
                 for (int a = 0; a < m.aerei; ++a) {
@@ -1439,7 +1461,7 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
                     v.base = m.basi[q];
                     v.patto = patto;
                     v.tipo = m.tipi.size() >= static_cast<std::size_t>(m.aerei) ? m.tipi[static_cast<std::size_t>(a)] : tipo;
-                    v.coda = code_++;
+                    v.coda = code++;
                     v.noto_est = patto;
                     v.da = v.a = 0;
                     v.codice_ssr = patto ? 6000 + (v.coda % 8) * 100 + (v.coda % 64) : 7500 + (v.coda % 8) * 10 + (v.coda / 8) % 8;   // Rhein OAT 7500–7577: §5.3. Il Patto: STIMA
@@ -1464,7 +1486,7 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
                         // il gregario: lo stesso piano, un po' dopo e di lato. Dossier 23 §3.3: 1,5 NM al lato; §3.14: 1'20" fra un decollo e l'altro
                         const auto spost = uniforme(h, 10 + static_cast<std::uint64_t>(a)) < 0.5 ? -1.0 : 1.0;
                         const double piu = m.scarto_s * a, lato = m.lato_m * spost * ((a + 1) / 2);
-                        const double pr = basi_[static_cast<std::size_t>(v.base)].pista_deg * G_RAD;
+                        const double pr = base_di(v.base).pista_deg * G_RAD;
                         v.t_partenza = capo.t_partenza + piu, v.t_arrivo = capo.t_arrivo + piu, v.t_stacco = capo.t_stacco + piu, v.t_contatto = capo.t_contatto + piu, v.fermo_fino = v.t_arrivo;
                         v.decolla = capo.decolla, v.atterra = capo.atterra, v.terra_testa = capo.terra_testa, v.terra_coda = capo.terra_coda;
                         v.punti = capo.punti;
@@ -1485,11 +1507,30 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
                     v.t_partenza += scarto, v.t_arrivo += scarto, v.t_stacco += scarto, v.t_contatto += scarto, v.fermo_fino += scarto;
                     for (auto& w : v.punti) w.t += scarto;
                     v.oggi = quale == 0;
-                    voli_.push_back(std::move(v));
+                    dove.push_back(std::move(v));
                 }
             }
         }
     }
+}
+
+std::vector<std::array<double, 2>> CalendarioAereo::in_volo(const std::string& missione, int giorno_anno, std::uint64_t seme, double militari) const {
+    // gli stessi voli che `genera` metterebbe nel cielo di quel giorno (anche la coda di ieri e l'inizio di domani), senza toccare il calendario
+    std::vector<VoloCalendario> voli;
+    int code = 0;
+    EventiCalendario e;
+    e.copertura = true;
+    for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_EVENTI, seme, militari, e, voli, code);
+    std::vector<std::array<double, 2>> r;
+    for (const VoloCalendario& v : voli)
+        if (v.missione == missione && v.t_contatto > v.t_stacco) r.push_back({v.t_stacco, v.t_contatto});
+    std::sort(r.begin(), r.end());
+    std::vector<std::array<double, 2>> fuse;
+    for (const auto& q : r) {
+        if (!fuse.empty() && q[0] <= fuse.back()[1]) fuse.back()[1] = std::max(fuse.back()[1], q[1]);
+        else fuse.push_back(q);
+    }
+    return fuse;
 }
 
 std::uint64_t CalendarioAereo::impronta() const {

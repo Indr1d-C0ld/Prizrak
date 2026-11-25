@@ -43,6 +43,7 @@ std::unique_ptr<ScenaMissione> sull_hunsruck(bool regola, const std::string& nom
     RegoleVolo& r = m->opzioni_gioco().regole;
     r.firma = 1000.0, r.danni = 1, r.guasti_avionica = false;
     r.caccia_0850 = regola;
+    r.eventi_088 = false;   // 0.88: il caso è quello misurato nel cielo della 0.85. Col reparto di copertura della Sosna in volo il quadro ha altre tracce e la storia della pratica cambia
     m->imposta_gradino(Gradino::guerra_fredda);
     ComandiBanco via;
     via.conferma = true;

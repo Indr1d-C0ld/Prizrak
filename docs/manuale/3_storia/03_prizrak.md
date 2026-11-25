@@ -1,6 +1,6 @@
 # Capitolo 3 — Il Prizrak
 
-*Fonti: dossier 01 §2–3, §5–7 e dossier 09 §5, con la confidenza indicata lì; dossier 35 §4 per la sezione sulla misura della firma (dalla 0.87.0); visione del progetto §3. Le cifre
+*Fonti: dossier 01 §2–3, §5–7 e dossier 09 §5, con la confidenza indicata lì; dossier 35 §4 per la sezione sulla misura della firma (dalla 0.87.0); dossier 35, 26 e 13 per la sezione sugli ordini in volo e gli eventi di teatro (dalla 0.88.0); visione del progetto §3. Le cifre
 dell'aereo sono quelle dei file di `data/aerei/prizrak/`; il volume 2 le spiega una per una.*
 
 ## Un aereo che non è mai esistito
@@ -171,6 +171,24 @@ L'aereo vive all'**Oggetto «Sosna»**, una pista di 2,6 km nel poligono di Ohrd
 Il poligono è vero, sovietico nel 1986; pista, hangar e reparto sono invenzione di progetto (dossier 26 §1). Il modello
 è Tonopah, dove l'F-117 volò soltanto di notte fino al novembre 1988: si nasconde l'aereo, si spiega la pista, si vola solo di notte. Sulla carta
 la Sosna è un campo di riserva con un «deposito speciale»; per i villaggi attorno, i russi sparano e provano di notte.
+
+## Ordini in volo ed eventi di teatro: che cosa è documentato, e che cosa no
+
+*Dalla 0.88.0, per gli ordini in volo e i quattro eventi del volume 1, capitolo 12, §12.1.9 (volume 2, capitolo E5, §E5.3.13). Fonti: dossier 35, 26 e 13, e una ricerca in rete fatta per il nodo (16va.be), con le confidenze indicate. Qui c'è soltanto ciò che quelle fonti dicono; frequenze, orari e numeri del gioco sono PROPOSTA DI GIOCO o STIMA, e stanno negli altri due volumi.*
+
+| Nel gioco | Che cosa è documentato | Confidenza | Che cosa è inventato o non documentato |
+|---|---|---|---|
+| **«Annullata»**: la sortita annullata in testata pista o richiamata in volo | Gli F-117 e la Libia, aprile 1986: la partecipazione annullata a meno di un'ora dal decollo, per non svelare l'aereo. Il Libano, ottobre 1983: annullata circa 45 minuti prima | [M] la Libia; [B] il Libano, una sola fonte (dossier 35) | È **storia americana**. Che i sovietici annullassero così un aereo a bassa firma è finzione, come l'aereo. La percentuale delle sortite annullate è PROPOSTA DI GIOCO |
+| **L'ordine autenticato**: sfida e risposta da una tabella, a voce | L'autentica a voce con sfida e risposta da tabella è pratica documentata **dall'altra parte** (DRYAD, dossier 26 §3) | — | Per i sovietici **non si è trovata una fonte**: è licenza di gioco, come le quattro ruote in cabina. I nominativi GRANIT e 281 sono inventati |
+| **«L'aereo di copertura»**: il reparto che spiega la pista | Gli A-7 parcheggiati in vista a Tonopah, come spiegazione del reparto degli F-117 | [A] (dossier 35 e 26) | Che una squadriglia di Su-17M4 stesse a Ohrdruf è **invenzione di progetto**, come la base. Orari, quote, zone e numeri dei turni sono STIMA |
+| **«Allarme generale»**: un'alba in cui l'armata decolla e atterra altrove | 16ª armata aerea, estate 1979: un allarme all'alba per quasi tutta l'armata, centinaia d'aerei in volo, reggimenti fatti atterrare su campi non loro; un MiG-27 distrutto in atterraggio a Brand (pilota salvo), una quasi collisione, radio perse | [B]: una **memoria anonima** (16va.be), che i curatori stessi dicono imprecisa (dossier 35) | **Che sia successo nel 1986 non lo dice nessuno**: nel gioco è un evento raro del calendario. Chi andava dove, e in quanti, è STIMA: nessuna fonte lo dice |
+| **«Antenna capovolta»**: il falso allarme di disturbo | Estate 1978, il «disturbo dei Foxbat»: i MiG-25 di Werneuchen sentono in finale l'eco ritardata delle proprie trasmissioni e sospettano un disturbo alleato; s'indaga; la causa era un'antenna d'ascolto francese a Tegel montata capovolta, che rifletteva il segnale | [B]: **fonte unica** (16va.be; dossier 35) | Spostato al 1986 e alla Sosna: **finzione dichiarata**. La frequenza è una STIMA senza fonte |
+
+**Il tipo del reparto di copertura.** Il progetto chiedeva cacciabombardieri, come «stima da confermare». Dalla ricerca in rete del nodo: secondo 16va.be (pagina «appui tactique», https://16va.be/3.3_appui_tactique_part8_eng.html) il primo Su-17M4 a **Neuruppin** (730° APIB) è confermato dalla missione militare americana nel **luglio 1982**; a **Groß Dölln** (20° gv. APIB) i Su-17M4 arrivano solo nel **1989**, e prima c'erano i Su-17M3. Nel 1986 quindi il Su-17M4 è in servizio nella RDT, a Neuruppin: il tipo è d'epoca, [M]. Il dossier 13 dava il Su-17M4 anche a Groß Dölln per quegli anni: per il 1986, secondo questa fonte, lì erano M3.
+
+**Due fonti deboli, e va detto.** L'allarme generale e l'antenna capovolta poggiano ciascuno su una fonte sola, di confidenza [B]: la prima è una memoria anonima. Il gioco le usa come spunto per due eventi rari, e non le presenta come fatti accertati.
+
+**Un fatto trovato cercando, non ancora usato.** Secondo la stessa fonte, nell'estate 1986 il reggimento di Neuruppin (Su-17) fu incaricato dal comandante del Gruppo di forze di controllare la prontezza della difesa contraerea locale: formazioni di Su-17 sorvolarono a bassa quota le zone di confine cogliendo di sorpresa i difensori. È **una sola fonte**: da ricontrollare prima di farne testo di gioco.
 
 ## Che cosa non c'è ancora
 

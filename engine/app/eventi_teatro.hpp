@@ -1,0 +1,130 @@
+#pragma once
+// Il generatore di eventi di teatro e gli ordini in volo, come dati (nodo 88, regola eventi_088; docs/10_progetto_missioni_traffico_conflitto.md
+// §5.1 P13, P17, P19, P20, §5.3, §7). Pochi eventi rari che cambiano il calendario d'un giorno o la sorte d'una sortita. Sono una funzione pura
+// del seme, della data e d'un contatore (il numero della sortita): niente viene dall'orologio, e gli eventi non stanno sul nastro, si rigenerano.
+// Ogni genere d'evento estrae da una serie sua (il numero del genere entra nell'estrazione): chi ne aggiunge uno (l'aereo smarrito del nodo 89,
+// il fuori corridoio del 95, l'incidente con allerta del 96) non sposta quelli che ci sono per uno stesso seme.
+// Probabilità e tempi stanno in data/scenari/eventi_teatro.toml, e sono PROPOSTA DI GIOCO o STIMA dichiarate.
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "conflitto.hpp"
+
+namespace prizrak {
+
+class Terreno;
+
+// I numeri sono fissi: entrano nelle estrazioni. I prossimi generi prendono i numeri liberi dal 4 in su
+enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3 };
+
+struct DatiEventi {
+    // per gradino: guerra fredda, crisi, guerra limitata, guerra convenzionale
+    std::array<double, N_GRADINI> p_annullamento{0.04, 0.04, 0.01, 0.005};
+    double in_pista = 0.5;
+    std::array<double, 2> frazione_annullata{0.15, 0.85};
+    std::array<double, N_GRADINI> p_falso_allarme{0.025, 0.0125, 0.0, 0.0};
+    double rinvio = 0.5, agitate_attesa = 0.4, agitate_falso = 0.4;
+    std::array<double, 2> attesa_s{120.0, 240.0}, frazione_agitate{0.20, 0.60};
+    std::array<double, N_GRADINI> p_allarme_generale{0.004, 0.004, 0.0, 0.0};
+    std::array<double, 2> dopo_alba_min{0.0, 20.0};
+    // il comando che parla in volo
+    std::string comando = "GRANIT", pilota = "281";
+    int preimpostato = 20;   // il canale della scheda dell'R-862, da 1
+    double khz = 130000.0;
+    std::vector<std::array<double, 3>> antenne_geo;   // lat, lon, quota sul mare
+    std::vector<std::array<double, 3>> antenne;       // nel piano locale, se c'è il terreno
+    int trasmissioni = 3;
+    double ogni_s = 40.0;
+    double grazia_s = 90.0, margine_m = 5000.0, attesa_raggio_m = 15000.0, pista_fermo_s = 30.0;
+    // la finestra di copertura
+    std::string missione_copertura = "COPERTURA";
+    double vista_notte_m = 30000.0, vista_giorno_m = 12000.0;
+    std::vector<std::string> corridoi{"TXL"};
+    // Lancia std::runtime_error se il file c'è ed è sbagliato; se non c'è restano i valori di serie. Col terreno, le antenne nel piano locale
+    static DatiEventi carica(const std::string& file, const Terreno* terreno);
+};
+
+// Gli eventi d'una sortita: quelli del giorno (ci sono anche se il giocatore è altrove: dipendono solo dal seme del teatro e dalla data) e
+// quelli suoi (dal seme della sortita, dalla data e dal contatore)
+struct EventiTeatro {
+    // --- del giorno ---
+    bool allarme_generale = false;   // P13: all'alba di questo giorno
+    double allarme_ora_s = 0.0;      // secondi dalla mezzanotte
+    bool falso_allarme = false;      // P17
+    enum class Falso : std::uint8_t { rinvio, radio_agitate } forma_falso = Falso::rinvio;
+    enum class Agitate : std::uint8_t { niente, attesa, richiamo_falso } agitate = Agitate::niente;
+    double frazione_agitate = 0.0, attesa_s = 0.0;
+    bool falso_senza_autentica = false;   // il richiamo falso: senza autentica, o col codice sbagliato
+    // --- della sortita ---
+    bool annullata = false;          // P19
+    bool in_pista = false;           // in testata pista (la lampada), o richiamata in volo
+    double frazione = 0.0;           // del tempo previsto fino all'obiettivo
+    // --- solo imposto (`forza_evento`, «senza_copertura»): il reparto di copertura quel giorno resta a terra, e il cielo è quello di prima ---
+    bool senza_copertura = false;
+    bool qualcuno() const { return allarme_generale || falso_allarme || annullata; }
+    bool rinviata() const { return falso_allarme && forma_falso == Falso::rinvio; }
+    bool radio_agitate() const { return falso_allarme && forma_falso == Falso::radio_agitate; }
+    // Ciò che il pilota sa prima del decollo, per la riga a matita sull'ordine: l'allarme generale, il rinvio, le radio agitate. L'annullamento
+    // no: se lo si sapesse prima non si andrebbe in pista. Vuota: niente da dire. Due righe corte, divise da «|» (al più 27 lettere l'una:
+    // stanno a matita nel margine in alto dell'ordine, a sinistra del timbro)
+    std::string riga_briefing() const;
+    bool operator==(const EventiTeatro&) const = default;
+};
+
+// Un'estrazione fra 0 e 1, sempre la stessa per (seme, giorno, contatore, genere, k): la serie d'ogni genere è indipendente dalle altre
+double caso_evento(std::uint64_t seme, int giorno, int contatore, GenereEventoTeatro genere, int k);
+std::uint64_t seme_da_nome(const std::string& nome);   // FNV-1a: il nome della missione nel seme della sortita, uguale su ogni macchina
+// Il crepuscolo civile del mattino alla Sosna (Sole a −6°), in secondi dalla mezzanotte dell'ora del gioco
+double alba_s(int giorno_anno);
+
+// `seme_teatro`: quello del calendario (la difesa dello scenario). `seme_sortita`: lo stesso con dentro il nome della missione.
+// `contatore`: le sortite già volate nel teatro. `missione_vera`: non un esercizio d'addestramento (lì nessun annullamento, mai)
+EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita, int giorno, int contatore, Gradino g, bool missione_vera);
+
+// Un ordine in volo del comando (§5.3). Tre forme: richiamo, attesa, e il «proseguire» che scioglie un'attesa (il cambio di compito è dei
+// nodi dopo). Un avviso è una frase del comando a cui non si risponde. L'ordine vero porta l'autentica: la sfida (una riga della carta del
+// giorno) e il codice d'emergenza di quella riga a quell'ora; quello falso non la porta, o la porta sbagliata. Lo stato lo scrive il volo
+// (app/volo_ordini.cpp): quante volte è stato trasmesso, se e quando è arrivato, se e quando il pilota ha risposto col tasto della radio
+struct OrdineVolo {
+    enum class Forma : std::uint8_t { richiamo, attesa, prosegui, avviso };
+    Forma forma = Forma::richiamo;
+    double t_s = 0.0;                // quando il comando lo trasmette la prima volta, in secondi dal decollo
+    bool autentico = true;           // del comando vero
+    bool senza_autentica = false;    // falso: non porta l'autentica; se no la porta sbagliata
+    double durata_s = 0.0;           // attesa: per quanto
+    std::string testo;               // avviso: che cosa dice
+    // --- lo stato, dal volo ---
+    int sfida = -1, codice = 0;      // ciò che dice: la riga della carta e il codice
+    int trasmissioni = 0, arrivate = 0, disturbate = 0;
+    double t_prossima = 0.0;
+    double t_ricevuto = -1.0;        // la prima volta che è arrivato in chiaro
+    double t_risposta = -1.0;        // quando il pilota ha risposto «ricevuto, eseguo»
+    double x = 0.0, y = 0.0, dalla_base_m = 0.0;   // dov'era l'aereo quando l'ha ricevuto
+    std::string perche_no;           // perché l'ultima trasmissione non è arrivata: «radio spenta», «un altro canale», «fuori portata»
+    bool ricevuto() const { return t_ricevuto >= 0.0; }
+    bool risposto() const { return t_risposta >= 0.0; }
+    bool da_eseguire() const { return forma != Forma::avviso; }
+    std::string frase(const DatiEventi& d, bool disturbata = false) const;   // per il registro, intera
+    std::vector<std::string> breve(bool disturbata = false) const;          // per il vetro: due righe di sedici lettere
+};
+
+// Decollare e rientrare mentre il reparto di copertura vola (P20): che cosa è successo a ogni decollo e a ogni atterraggio alla Sosna
+struct FattoCopertura {
+    double t = 0.0;
+    bool decollo = false;
+    bool reparto_in_volo = false;    // attività normale per chi guarda
+    int osservatori = 0;             // voli dei corridoi a portata di vista, a campo fermo
+    std::string primo;               // il primo che ha visto
+    std::string ora;                 // «22:31:04», per il debriefing: la scrive chi raccoglie i fatti
+    std::string riga() const;        // per il debriefing
+};
+
+// Per provare e vedere senza aspettare il caso (riga di comando `--evento`, e le prove): impone un evento sopra quelli generati.
+// «annullata_pista», «annullata_volo[:frazione]», «richiamo_falso[:frazione]», «richiamo_codice_sbagliato[:frazione]», «attesa[:frazione[:secondi]]»,
+// «rinvio», «radio_agitate», «allarme_generale[:ora]», «senza_copertura», «niente» (toglie tutto). Falso se la parola non si capisce
+bool forza_evento(EventiTeatro& e, const std::string& che_cosa);
+
+}  // namespace prizrak

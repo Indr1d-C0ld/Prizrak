@@ -32,15 +32,19 @@ struct MisuraEsercizio {
     // parte opposta al radar, cioè quanto ventre gli si mostra (negativi: gli si mostra il dorso). Secondi accumulati nel tratto: baie_chiuse (le
     // baie non del tutto aperte, per i tratti che le vogliono aperte), torretta_dentro (la torretta non fuori), iff_acceso (il Parol' che risponde:
     // la stazione vedrebbe la risposta e non l'eco)
+    // Dalla 0.88 (correzione D68): i due contrari, perché ogni cosa detta nella `configurazione` d'un tratto si possa misurare. baie_aperte: i
+    // secondi con le baie aperte o in moto, per i tratti che le vogliono chiuse con la torretta fuori; torretta_fuori: i secondi con la torretta
+    // fuori, per i tratti che la vogliono dentro con le baie aperte. (`configurazione` conta già i secondi con le une o con l'altra fuori posto)
     enum class Cosa : std::uint8_t { quota, altezza, sulla_pista, velocita, inclinazione, prua, vz, asse, sentiero, course, contatto, soglia, tempo,
                                      traccia_awacs, in_traccia, emissioni, fuori_sau, fuori_corridoio, configurazione, aspetto_awacs, errore_nav, scarto_bomba, dbz,
-                                     distanza_radar, aspetto_radar, ventre_radar, baie_chiuse, torretta_dentro, iff_acceso };
+                                     distanza_radar, aspetto_radar, ventre_radar, baie_chiuse, torretta_dentro, iff_acceso, baie_aperte, torretta_fuori };
     Cosa cosa = Cosa::quota;
     double valore = 0.0;
     std::array<double, 3> soglie{};   // gli scarti massimi per il 5, il 4 e il 3
     double dopo_s = 0.0;              // si comincia a misurare tanti secondi dopo l'inizio della fase
     static bool alla_fine(Cosa c) { return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo || c == Cosa::errore_nav || c == Cosa::scarto_bomba; }
-    static bool accumula(Cosa c) { return (c >= Cosa::traccia_awacs && c <= Cosa::configurazione) || (c >= Cosa::baie_chiuse && c <= Cosa::iff_acceso); }   // secondi in cui la cosa è vera
+    static bool accumula(Cosa c) { return (c >= Cosa::traccia_awacs && c <= Cosa::configurazione) || (c >= Cosa::baie_chiuse && c <= Cosa::torretta_fuori); }   // secondi in cui la cosa è vera
+    static bool dei_compiti(Cosa c) { return c >= Cosa::distanza_radar; }   // dal nodo 87: valgono solo nei tratti dei [compiti]
     static bool del_radar(Cosa c) { return c >= Cosa::distanza_radar && c <= Cosa::ventre_radar; }   // serve il radar del tratto
     static const char* nome(Cosa c);        // per la scheda
     static const char* nome_file(Cosa c);   // com'è nel file

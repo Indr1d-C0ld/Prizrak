@@ -17,6 +17,10 @@ namespace prizrak {
 
 struct PilotaTratti {
     double dritto_dopo_s = 0.0;   // a compiti chiusi tira dritto per tanti secondi prima di andare all'uscita (per sconfinare apposta, nelle prove)
+    // 0.88: che cosa fa d'un ordine in volo del comando arrivato in chiaro. Obbedendo: a un richiamo lascia i tratti e va all'ultimo punto;
+    // a un'attesa gira sul posto finché non è sciolta (il «proseguire», o il tempo detto più due minuti). Non guarda l'autentica: per le
+    // prove dell'ordine falso basta dirgli di obbedire o no. Di serie non obbedisce a niente, come alla 0.87
+    bool obbedisce = false;
 
     ComandiBanco comandi(const VoloProva& v, const Missione& m) {
         constexpr double GR = std::numbers::pi / 180.0;
@@ -40,20 +44,36 @@ struct PilotaTratti {
             vuole_torretta = misura(*prossimo, C::torretta_dentro) != nullptr;
         }
         quota_prima_ = quota;
+        // 0.88: gli ordini del comando
+        bool richiamato = false, in_attesa = false;
+        if (obbedisce) {
+            const auto& ordini = v.ordini_volo();
+            for (std::size_t i = 0; i < ordini.size(); ++i) {
+                const OrdineVolo& o = ordini[i];
+                if (!o.ricevuto()) continue;
+                if (o.forma == OrdineVolo::Forma::richiamo) richiamato = true;
+                if (o.forma == OrdineVolo::Forma::attesa) {
+                    const bool sciolta = (i + 1 < ordini.size() && ordini[i + 1].forma == OrdineVolo::Forma::prosegui && ordini[i + 1].ricevuto()) || v.tempo() > o.t_ricevuto + o.durata_s + 120.0;
+                    in_attesa = !sciolta;
+                }
+            }
+        }
+        if (richiamato) in_corso = nullptr;
         // la prua voluta
         double voluta = v.aereo().prua(), inclinazione = 1e9;
         const auto verso = [&](double x, double y) { return std::atan2(x - s.x, y - s.y) / GR; };
         double rx = 0.0, ry = 0.0;
         const bool ha_radar = in_corso && v.posto_del_radar(in_corso->radar, rx, ry);
-        if (in_corso && in_corso->fine == F::Fine::virata) inclinazione = in_corso->valore < 0.0 ? -45.0 : 45.0;
+        if (in_attesa && !richiamato) inclinazione = -55.0;   // sul posto: un cerchio di quattro o cinque chilometri di raggio
+        else if (in_corso && in_corso->fine == F::Fine::virata) inclinazione = in_corso->valore < 0.0 ? -45.0 : 45.0;
         else if (in_corso && in_corso->fine == F::Fine::entro_radar && ha_radar) voluta = verso(rx, ry);
         else if (in_corso && in_corso->fine == F::Fine::oltre_radar && ha_radar) voluta = verso(rx, ry) + 180.0;
         else if (in_corso && in_corso->fine == F::Fine::punto) {
             for (const auto& p : m.dati().rotta)
                 if (p.nome == in_corso->punto) voluta = verso(p.x, p.y);
         } else if (!in_corso) {
-            // a compiti chiusi: all'uscita; prima, se è chiesto, ancora dritti
-            if (dritto_ < 0) dritto_ = static_cast<int>(dritto_dopo_s * 60.0), prua_dritto_ = v.aereo().prua();
+            // a compiti chiusi (o richiamati): all'uscita; prima, se è chiesto, ancora dritti
+            if (dritto_ < 0) dritto_ = static_cast<int>(richiamato ? 0.0 : dritto_dopo_s * 60.0), prua_dritto_ = v.aereo().prua();
             if (dritto_ > 0) --dritto_, voluta = prua_dritto_;
             else if (!m.dati().rotta.empty()) voluta = verso(m.dati().rotta.back().x, m.dati().rotta.back().y);
         }

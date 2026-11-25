@@ -555,7 +555,9 @@ void ScenaMissione::pagina_distanze(Tela& t) {
     const auto& tratti = m.dati().compiti.tratti;
     b7_.disegna(t, 626, 30, "DISTANZE OBLIQUE DEL MODELLO, IN KM · «T» LA TRACCIA · IN ROSSO CHI NON È DEI NOSTRI", tinta::S_GRIGIO, Allinea::destra);
     b7_.disegna(t, 12, 44, "RADAR", tinta::S_GRIGIO);
-    b7_.disegna(t, 190, 44, "VISTO   PRIMA  LONTANO  ULTIMA    T   COM'ERA L'AEREO ALLA PRIMA BATTUTA", tinta::S_GRIGIO);
+    constexpr int X_COM_ERA = 380;   // 0.88: la colonna comincia poco dopo quella della traccia, e la riga più lunga finisce dentro il foglio (prova)
+    b7_.disegna(t, 190, 44, "VISTO   PRIMA  LONTANO  ULTIMA    T", tinta::S_GRIGIO);
+    b7_.disegna(t, X_COM_ERA, 44, "COM'ERA L'AEREO ALLA PRIMA BATTUTA", tinta::S_GRIGIO);
     const auto km = [](double metri) {
         char b[16];
         if (metri < 0.0) return std::string("    —");
@@ -593,14 +595,10 @@ void ScenaMissione::pagina_distanze(Tela& t) {
             std::string riga = std::string(q) + "  " + km(r.prima_m) + "    " + km(r.massima_m) + "   " + km(r.ultima_m) + " " + km(r.traccia_m);
             b7_.disegna(t, 190, y, riga, tinta::S_NERO);
             if (r.visto()) {
-                // nella colonna la frase intera non ci sta: le stesse parole, accorciate
-                std::string com = r.configurazione();
-                for (const auto& [lunga, corta] : {std::pair<const char*, const char*>{"baia chiusa", "baia ch."}, {"baia aperta", "baia ap."}, {"torretta", "torr."}, {"di tre quarti in coda", "3/4 di coda"}})
-                    if (const std::size_t p = com.find(lunga); p != std::string::npos) com.replace(p, std::string(lunga).size(), corta);
-                com = maiuscolo_it(com);
-                while (b7_.misura(com) > 232 && com.size() > 4) com.pop_back();
-                b7_.disegna(t, 394, y, com, tinta::GRAFITE);
-            } else b7_.disegna(t, 394, y, "NON HA VISTO", tinta::S_GRIGIO);
+                // 0.88 (correzione D68): nella colonna la frase intera non ci sta, e alla 0.87 la più lunga usciva dal foglio tagliata («COL VENTR»).
+                // Le stesse cose in parole più corte (RigaDistanze::configurazione_corta, al più 46 lettere): ci sta sempre
+                b7_.disegna(t, X_COM_ERA, y, maiuscolo_it(r.configurazione_corta()), tinta::GRAFITE);
+            } else b7_.disegna(t, X_COM_ERA, y, "NON HA VISTO", tinta::S_GRIGIO);
             y += 10;
         }
         if (righe.size() > RIGHE_PER_TRATTO && y <= 424) b7_.disegna(t, 18, y, "E ALTRI " + std::to_string(righe.size() - RIGHE_PER_TRATTO) + " RADAR HANNO VISTO", tinta::S_GRIGIO), y += 10;

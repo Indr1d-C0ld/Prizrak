@@ -122,6 +122,15 @@ struct ConfineInterno {
     double distanza(double x, double y) const;   // dalla linea, metri; senza linea, infinita
 };
 
+// Gli eventi di teatro che cambiano il calendario d'un giorno (nodo 88, regola eventi_088; app/eventi_teatro.hpp): il reparto di copertura
+// della Sosna coi suoi turni (P20) e l'alba dell'allarme generale (P13). Di serie niente: il calendario è quello di prima, volo per volo
+struct EventiCalendario {
+    bool copertura = false;
+    bool allarme_generale = false;
+    double allarme_ora_s = 0.0;   // secondi dalla mezzanotte del giorno chiesto
+    bool operator==(const EventiCalendario&) const = default;
+};
+
 class CalendarioAereo {
 public:
     static CalendarioAereo carica(const std::string& file, const Terreno& terreno);   // lancia std::runtime_error
@@ -135,6 +144,17 @@ public:
     double militari() const { return militari_x_; }
     void rifai() { genera(giorno_, seme_, scala_, imprevisti_x_, sotto_minimi_, militari_x_); }
     const std::vector<BaseMilitare>& basi() const { return basi_; }
+    // --- nodo 88 ---
+    // Gli eventi del giorno: valgono dalla prossima `genera`. I voli che ne nascono si aggiungono in coda a quelli di sempre (con le code
+    // dopo le loro), così i voli di sempre restano gli stessi anche a eventi accesi
+    void eventi(const EventiCalendario& e) { eventi_ = e; }
+    const EventiCalendario& eventi() const { return eventi_; }
+    // Una base di un volo: quelle di sempre, e dopo di loro quelle riservate ([[base_riservata]] in militari.toml: la Sosna). Le riservate non
+    // stanno in basi(): chi guida i caccia a un campo, e chi cerca il campo più vicino, non le conosce
+    const BaseMilitare& base_di(int i) const { return i < static_cast<int>(basi_.size()) ? basi_[static_cast<std::size_t>(i)] : basi_riservate_[static_cast<std::size_t>(i) - basi_.size()]; }
+    // Quando è in aria il reparto di quella missione d'evento in quel giorno, da seme e data, senza toccare il calendario: coppie (stacco del
+    // primo, contatto dell'ultimo) in secondi dalla mezzanotte, in ordine, fuse dove si toccano. Vuoto: quel giorno il reparto non vola
+    std::vector<std::array<double, 2>> in_volo(const std::string& missione, int giorno_anno, std::uint64_t seme, double militari = 1.0) const;
     // 0.84.2 (regola segnali_0842): le basi che hanno una posizione corretta (militari.toml: lat_0842, lon_0842, pista_0842) la prendono, o
     // tornano a quella di prima. Di serie, appena caricato, valgono quelle di prima. Poi va rifatto il calendario (genera)
     void correggi_basi(bool si);
@@ -204,11 +224,18 @@ private:
         bool pausa = false, guasti = true;
         std::string radio;
         std::vector<std::array<double, 2>> via;   // x, y
+        std::string evento;   // nodo 88: «copertura», «allarme_generale». Le ore dell'allarme sono ore dopo il suo inizio
     };
-    void genera_militari(int giorno_anno, int quale);
+    // `lista`: le missioni di sempre, o quelle degli eventi (nodo 88), che estraggono con un loro sale e dicono a quale evento appartengono
+    void genera_militari(int giorno_anno, int quale, const std::vector<MissioneMilitare>& lista, std::uint64_t sale, std::uint64_t seme, double militari,
+                         const EventiCalendario& eventi, std::vector<VoloCalendario>& dove, int& code) const;
     void prepara_militare(VoloCalendario& v, const MissioneMilitare& m, std::uint64_t h) const;
     void abort_militare(VoloCalendario& v, double t) const;   // un guasto: da lì dritto alla sua base
     std::vector<BaseMilitare> basi_;
+    std::vector<BaseMilitare> basi_riservate_;        // nodo 88: la Sosna, per i voli del reparto di copertura
+    std::vector<MissioneMilitare> missioni_eventi_;   // nodo 88: [[missione_evento]] in militari.toml
+    EventiCalendario eventi_;
+    static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro
     bool basi_corrette_ = false;
     std::vector<MissioneMilitare> missioni_;
     std::vector<std::array<double, 2>> confine_;   // la linea, senza la chiusura verso est

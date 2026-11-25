@@ -60,6 +60,8 @@ i comandi sono diversi da quelli dell'ultima; il comando di un passo è quello d
 (capitolo E5, §E5.3.2). Il briefing e la pausa non sono sul nastro: il nastro comincia al decollo e non vede i passi
 fermi.
 
+**Gli eventi di teatro non stanno sul nastro** (*dalla 0.88.0*, regola `eventi_088`; capitolo E5, §E5.3.13). L'annullamento, il falso allarme, l'allarme generale, gli ordini in volo che ne vengono e i turni del reparto di copertura **si rigenerano** dal seme, dalla data e dal numero della sortita: rivedendo il nastro sono gli stessi (provato sull'annullata in testata pista: il nastro rivisto è fedele e ridà lo stesso evento). La regola non è scritta sul nastro e non aggiunge bit: il formato resta `PRZRPLY9`, e la risposta a un ordine è il tasto della radio di sempre. Un nastro di versione più bassa della 0.88.0 si rivede a regola spenta: senza ordini, senza eventi, senza reparto di copertura, col calendario di allora. **Un evento forzato da riga di comando** (`--evento`) non sta sul nastro: un nastro registrato così, rivisto, non lo ritrova. Un nastro di «Poligono in casa» registrato alla 0.87.0 dice «dati diversi»: il foglio è stato corretto alla 0.88.0 (D68), e un foglio è un dato.
+
 ### E6.3.2 Il file `.prz`
 
 Formato in fondo a `replay.cpp:434–442`, scritto da `in_byte` (`:280`) e letto da `da_byte` (`:325`). Tutti i numeri

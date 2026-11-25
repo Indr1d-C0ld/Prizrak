@@ -582,7 +582,12 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
             // situazione chiede (WILCO, CAN NOT, e in ogni altro caso MAYDAY); su ascolto o spenta parla sul canale scelto, sempre.
             // 0.84.2 (a regola spenta): con l'ascolto di soccorso inserito e un intercettore accanto risponde su 121,5; se no sul canale scelto
             const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
-            if (!risposta_soccorso(t_s, static_cast<double>(passi_) / 60.0)) radio_tasto(t_s, static_cast<double>(passi_) / 60.0);
+            if (!risposta_soccorso(t_s, static_cast<double>(passi_) / 60.0)) {
+                // 0.88 (regola eventi_088): con un ordine del comando ricevuto e senza risposta, sul canale del comando, il tasto dice
+                // «ricevuto, eseguo». Poi fa quello che ha sempre fatto: emette sul canale scelto, e chi è in frequenza lo sente
+                ordine_risposta(static_cast<double>(passi_) / 60.0);
+                radio_tasto(t_s, static_cast<double>(passi_) / 60.0);
+            }
         }
     }
     if (id == "soccorso" && regole_.radio_0843) {

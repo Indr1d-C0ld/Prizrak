@@ -9,12 +9,34 @@
 #include <vector>
 
 #include "conflitto.hpp"
+#include "eventi_teatro.hpp"
 #include "prove.hpp"
 
 namespace prizrak {
 
 class Missione;
 class VoloProva;
+
+// 0.88 (regola eventi_088; docs/10 §5.1 P19, §5.3): un ordine in volo del comando, e che cosa ne ha fatto il pilota. Lo riempie la missione
+// guardando il volo (Missione::fatti_ordini); le prove lo riempiono anche a mano
+struct FattoOrdine {
+    OrdineVolo::Forma forma = OrdineVolo::Forma::richiamo;
+    bool autentico = true;             // del comando vero, con l'autentica giusta
+    bool in_pista = false;             // non per radio: la lampada della torre in testata pista
+    bool ricevuto = false;             // arrivato in chiaro almeno una volta (la lampada: accesa con l'aereo ancora a terra)
+    bool risposto = false;             // col tasto della radio: «ricevuto, eseguo»
+    // eseguito: richiamo, rientrato senza proseguire; attesa, tenuta fino al «proseguire». ignorato: ha proseguito, o ha lasciato l'attesa.
+    // incompiuto: il volo è finito in un altro modo senza che si possa dire né l'una né l'altra cosa
+    enum class Condotta : std::uint8_t { eseguito, ignorato, incompiuto } condotta = Condotta::incompiuto;
+    bool obiettivo_compiuto_prima = false;   // l'obiettivo era già fatto quando l'ordine è arrivato: rientrare era comunque la cosa da fare
+    bool staccato_dopo = false;        // la lampada: ha staccato con la lampada già accesa
+    double t_ricevuto = -1.0, risposta_dopo_s = -1.0;
+    int trasmissioni = 0, disturbate = 0;
+    std::string ora;                   // «22:41:07», per il debriefing
+    std::string perche_no;             // mai arrivato: perché
+    std::string come;                  // ignorato: come («un'arma dopo il richiamo», «si è allontanato dalla base»)
+    std::string riga() const;          // per il debriefing: l'ordine, l'ora, se era autenticato, che cosa ha fatto il pilota
+};
 
 // Ciò che il giudizio guarda. Lo riempie `raccogli_fatti` alla fine del volo; le prove lo riempiono anche a mano
 struct FattiVolo {
@@ -45,6 +67,10 @@ struct FattiVolo {
     // 0.87: un compito senza bombe (i tratti al posto dei bersagli), e i fatti che l'ordine vietava e che lo fanno fallire comunque
     bool compiti = false;
     bool sconfinato = false, caccia_in_aria = false, foto = false;
+    // 0.88: gli ordini in volo del comando (P19 «Annullata» e l'attesa), nell'ordine in cui sono stati dati
+    std::vector<FattoOrdine> ordini;
+    // 0.88: i decolli e gli atterraggi alla Sosna e la finestra di copertura (P20). Non hanno penalità loro: ciò che si è visto è fra le prove
+    std::vector<FattoCopertura> copertura;
 };
 
 struct Penalita {
@@ -61,6 +87,10 @@ struct Giudizio {
     std::vector<Penalita> penalita;
     bool finestra_fallita = false;     // in guerra convenzionale la finestra mancata fa fallita la missione
     bool compito_fallito = false;      // 0.87: un compito senza bombe fallito per un fatto che l'ordine vietava (sconfinamento, caccia in aria, una foto)
+    // 0.88 (regola «Obbedienza», PROPOSTA DI GIOCO): la sortita annullata dal comando e chiusa obbedendo conta come missione eseguita bene
+    // (U14); chi rientra per un richiamo che non era del comando ha fallito la sua
+    bool annullata_obbedita = false, falso_eseguito = false;
+    std::vector<std::string> righe_ordini;   // per il debriefing: ogni ordine, l'ora, se era autenticato, che cosa ha fatto il pilota
     // Il passaggio di gradino per colpa nostra (§3.6): generalizza la «guerra scatenata». Il voto è 1, e il debriefing lo dice per primo
     bool passaggio = false;
     std::string passaggio_testo;

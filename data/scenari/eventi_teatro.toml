@@ -1,0 +1,58 @@
+# Gli eventi di teatro e gli ordini in volo (nodo 88, regola eventi_088; docs/10_progetto_missioni_traffico_conflitto.md §5.1 P13, P17, P19, P20,
+# §5.3, §7). Letto da engine/app/eventi_teatro.cpp. Tutto ciò che è una probabilità o un tempo è PROPOSTA DI GIOCO o STIMA, e lo dice riga
+# per riga: nessuna fonte dà una frequenza per un annullamento, un falso allarme o un allarme generale del 1986.
+# Gli eventi nascono dal seme, dalla data e dal numero della sortita (mai dall'orologio) e non stanno sul nastro: si rigenerano.
+# Le liste per gradino sono nell'ordine: guerra fredda, crisi, guerra limitata, guerra convenzionale.
+
+# --- P19 «Annullata» (U14, variante A) ---
+[annullamento]
+probabilita = [0.04, 0.04, 0.01, 0.005]   # PROPOSTA DI GIOCO: fra il 3 e il 5% delle missioni vere in guerra fredda e in crisi; molto più rara a guerra iniziata. Mai in addestramento
+in_pista = 0.5                            # PROPOSTA DI GIOCO: metà in testata pista (la lampada della torre), metà richiamate in volo
+frazione_volo = [0.15, 0.85]              # PROPOSTA DI GIOCO: dove cade il richiamo, come frazione del tempo previsto fino all'obiettivo
+
+# --- P17 «Antenna capovolta»: il falso allarme di disturbo. Un fatto del giorno: c'è anche se non si vola ---
+[falso_allarme]
+probabilita = [0.025, 0.0125, 0.0, 0.0]   # STIMA senza fonte: una notte su quaranta in guerra fredda, la metà in crisi (docs/10 §6.1: ammessa)
+rinvio = 0.5                              # PROPOSTA DI GIOCO: metà delle volte la sortita è rinviata di una notte; l'altra metà si vola in una notte di radio agitate
+# In una notte di radio agitate (PROPOSTA DI GIOCO): il comando vero ordina un'attesa e poi il «proseguire»; oppure arriva un richiamo che
+# non è del comando (senza autentica, o col codice sbagliato); oppure niente, solo l'etere nervoso
+attesa = 0.4
+richiamo_falso = 0.4
+attesa_s = [120.0, 240.0]                 # quanto dura l'attesa ordinata
+frazione_volo = [0.20, 0.60]
+
+# --- P13 «Allarme generale»: un'alba in cui l'armata aerea decolla e atterra altrove. Fonte debole (dossier 35): il manuale lo dice ---
+[allarme_generale]
+probabilita = [0.004, 0.004, 0.0, 0.0]    # STIMA: una o due albe l'anno (il «flush» d'un reggimento è 1–2 l'anno, dossier 23 §3.14; per l'armata intera nessun dato)
+dopo_alba_min = [0.0, 20.0]               # comincia fra il crepuscolo civile (Sole a −6°) e venti minuti dopo. STIMA
+
+# --- Il comando che parla al pilota in volo (§5.3) ---
+# La Sosna a terra non parla (dossier 26: i posti d'ascolto dello Stöberhai e del Meissner la sentirebbero): in testata pista decide la lampada
+# della torre. In volo il comando chiama sul canale di guida del Patto, il 20 della scheda dell'R-862 (data/traffico_aereo/radio.toml,
+# GCI_PATTO: 130,000 MHz, STIMA di quel file), dall'antenna di Turingia di quel canale. Nominativi inventati, dichiarati.
+# Arriva solo a radio accesa, sul canale 20, e se il raggio passa (terreno e Terra curva: lo stesso calcolo delle altre voci, radio.cpp).
+[comando]
+nominativo = "GRANIT"                     # inventato
+pilota = "281"                            # inventato: tre cifre, come i nominativi del Patto nel calendario
+preimpostato = 20
+khz = 130000
+antenne = [[51.0, 11.3, 400.0]]           # la stessa di GCI_PATTO in Turingia (STIMA di radio.toml)
+trasmissioni = 3                          # PROPOSTA DI GIOCO: quante volte ripete un ordine senza risposta
+ogni_s = 40.0                             # e ogni quanto
+# Il giudizio «Obbedienza» (PROPOSTA DI GIOCO)
+grazia_s = 90.0                           # dopo un richiamo ricevuto: il tempo per leggere la carta, rispondere e virare
+margine_m = 5000.0                        # dopo la grazia non ci si allontana dalla base più di tanto oltre il punto più lontano toccato fin lì
+attesa_raggio_m = 15000.0                 # un'attesa «sul posto»: entro tanto da dove la si è ricevuta
+pista_fermo_s = 30.0                      # annullata in testata pista: fermi per tanto dopo la lampada, e la sortita è chiusa
+
+# --- P20: la finestra di copertura, forma ridotta (la piena aspetta G11) ---
+# Decollare e rientrare mentre il reparto di copertura è in volo è attività normale per chi osserva. A campo fermo è un fatto che si nota, e
+# chi osserva sono i voli dei corridoi di Berlino a portata di vista. Le portate sono quelle che il gioco usa già per un occhio che sa dove
+# guardare (volo_radio.cpp, dossier 23 §6, STIMA): le luci e il postbruciatore di notte a 30 km, un aereo militare di giorno a 12 km; mai oltre
+# la visibilità del momento, e con la linea di vista libera. Ciò che resta è una prova della scala del nodo 54, non un numero nuovo:
+# grado 2 (traccia: una nota nel rapporto d'un equipaggio) di notte, grado 3 di giorno.
+[copertura]
+missione = "COPERTURA"                    # l'id della missione del reparto in data/traffico_aereo/militari.toml
+vista_notte_m = 30000.0
+vista_giorno_m = 12000.0
+corridoi = ["TXL"]                        # chi va o viene da qui (Berlino Tegel, in data/traffico_aereo/rete.toml) vola in un corridoio di Berlino

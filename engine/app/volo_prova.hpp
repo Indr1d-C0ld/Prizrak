@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "guida_atterraggio.hpp"
+#include "eventi_teatro.hpp"
 #include "eiezione.hpp"
 #include "ricerca.hpp"
 #include "fisiologia.hpp"
@@ -1645,6 +1646,18 @@ private:
     std::vector<Istanza> foto_io_;
     static constexpr int CODICE_PAROL = 3000, IFF_GIUSTO = 017;   // il codice del giorno: quello con cui si parte. STIMA
     std::string nome_proprio_ = "PROPRIO";
+    // nodo 88: gli ordini in volo, la lampada che annulla, la finestra di copertura
+    bool eventi_accesi_ = false;
+    EventiTeatro eventi_;
+    DatiEventi dati_eventi_;
+    std::vector<OrdineVolo> ordini_;
+    double t_lampada_annullata_ = -1.0, fermo_da_ = -1.0, t_stacco_annullata_ = -1.0;
+    bool annullata_ferma_ = false, copertura_a_terra_ = true, copertura_vista_ = false;
+    std::vector<FattoCopertura> copertura_;
+    std::uint64_t ordini_righe_ = 0;
+    void ordini_passo(double t);
+    void ordine_trasmetti(OrdineVolo& o, std::size_t quale, double t);
+    void copertura_passo(double t);
     bool guerra_aperta_ = false, armi_ferme_ = false;
     std::optional<Gradino> gradino_;
     bool iff_acceso() const;
@@ -1790,6 +1803,29 @@ public:
     SuonoRadio suono_radio() const override;
     void suoni(StatoSuoni& s) override;
     void annota_per_prova(const std::string& riga) { annota(riga); }
+    // --- gli ordini in volo e gli eventi di teatro (nodo 88, regola eventi_088; volo_ordini.cpp, app/eventi_teatro.hpp) ---
+    // Dalla scena, al decollo: gli eventi di questa sortita, i dati del comando e gli ordini che ne vengono. `acceso` falso (regola spenta, un
+    // nastro di prima, l'addestramento): niente di tutto questo esiste, e il calendario è quello di prima
+    void imposta_eventi(bool acceso, const EventiTeatro& e, const DatiEventi& d, std::vector<OrdineVolo> ordini);
+    bool eventi_accesi() const { return eventi_accesi_; }
+    const EventiTeatro& eventi_teatro() const { return eventi_; }
+    const DatiEventi& dati_eventi() const { return dati_eventi_; }
+    DatiEventi& dati_eventi_prova() { return dati_eventi_; }   // per le prove: una portata di vista diversa da quella del gioco
+    const std::vector<OrdineVolo>& ordini_volo() const { return ordini_; }
+    // Il tasto della radio (il 5 delle manette) con un ordine ricevuto e senza risposta: «ricevuto, eseguo», sul canale del comando. Vero se
+    // ha risposto a un ordine
+    bool ordine_risposta(double t);
+    // La lampada della torre che annulla la sortita in testata pista (P19): quando si è accesa (−1 mai), se l'aereo ha staccato lo stesso,
+    // e se è rimasto fermo quanto basta perché la sortita sia chiusa lì
+    double t_lampada_annullata() const { return t_lampada_annullata_; }
+    bool decollato_dopo_lampada() const { return t_lampada_annullata_ >= 0.0 && decollato_; }
+    bool staccato_dopo_lampada() const { return t_stacco_annullata_ > t_lampada_annullata_ + 5.0 && t_lampada_annullata_ >= 0.0; }   // ha staccato a lampada già accesa da cinque secondi (PROPOSTA DI GIOCO: chi era in rotazione non si ferma più)
+    bool annullata_ferma() const { return annullata_ferma_; }
+    // La finestra di copertura (P20): i decolli e gli atterraggi alla Sosna, e chi guardava
+    const std::vector<FattoCopertura>& copertura() const { return copertura_; }
+    // Quando vola il reparto di copertura nel giorno del volo: coppie di secondi dalla mezzanotte. Vuoto: non vola, o non c'è un calendario
+    std::vector<std::array<double, 2>> copertura_in_volo(int giorno_anno);
+    double dalla_base_m() const;        // quanto dista l'aereo dalla pista della Sosna, in pianta
     // --- i compiti senza bombe (nodo 87, regola compiti_087; volo_compiti.cpp). Tutte letture, salvo la frase della stazione ---
     // I radar che il volo ha, coi nomi con cui un foglio li chiama: la difesa della slice, i radar dei centri, i reparti delle due parti, gli E-3
     struct RadarDelVolo {

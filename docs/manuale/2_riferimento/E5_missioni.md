@@ -29,7 +29,8 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Il gradino di conflitto: `[conflitto]` nel foglio, la scelta sulla scheda, il livello dato alle difese, il gradino sul nastro | *nel gioco* | nodo 85 (0.85.0), regola `conflitto_085`; §E5.3.10 |
 | Voto e regole nostre per gradino: penalità col nome della regola, passaggio di gradino, coefficiente della sortita, carico di serie, la zona della guerra limitata come poligono per il giudizio | *nel gioco* | nodo 86 (0.86.0), regola `voto_086`; §E5.3.11 |
 | Compiti senza bombe: `[compiti]` nel foglio, i tratti (misura, presenza, transito) sul giudice degli esercizi, i tratti validi al posto dei bersagli, i divieti dell'ordine, la tabella delle distanze di scoperta, le frasi della stazione; due fogli («Poligono in casa», «Misura»); la scheda con otto ordini; l'autodifesa contro il solo fuoco dell'avversario (D67) | *nel gioco* | nodo 87 (0.87.0), regola `compiti_087`; §E5.3.12 |
-| L'ordine in volo autenticato e gli eventi di teatro; gli altri compiti (fra cui «non essere visto»), il disturbatore amico, «segui e riferisci»; il volo di corridoio che guarda | *concept* | `docs/10` §5; nodi 88, 89 e seguenti |
+| L'ordine in volo autenticato (richiamo, attesa, «proseguire») con la regola «Obbedienza»; il generatore di eventi di teatro (annullamento, falso allarme, allarme generale); il reparto di copertura alla Sosna e la finestra di copertura in forma ridotta; `baie_aperte` e `torretta_fuori` nei tratti, e «Poligono in casa» corretta (D68) | *nel gioco* | nodo 88 (0.88.0), regola `eventi_088`; §E5.3.13 |
+| Il cambio di compito in volo; gli altri compiti (fra cui «non essere visto»), il disturbatore amico, «segui e riferisci»; l'aereo smarrito, il fuori corridoio, l'incidente con allerta; chi guarda dai corridoi in forma piena | *concept* | `docs/10` §5; nodi 89, 95, 96 e seguenti; G11 |
 | Criteri d'identificazione e autorizzazione per radio, zona per le difese e sulla carta, qualità dell'avversario | *concept* | `docs/10` §3.4–§3.7; nodi 92 e 93 |
 | Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
 | Pacchetti (un file con missione, foto, anteprima, controllo d'integrità, dipendenze) | *concept* | visione §10.8 |
@@ -637,8 +638,10 @@ misure = [
 | `baie_chiuse` | i secondi in cui le baie **non sono del tutto aperte** (per i tratti che le vogliono aperte): in moto contano come chiuse | s |
 | `torretta_dentro` | i secondi in cui la torretta non è fuori | s |
 | `iff_acceso` | i secondi in cui il Parol' risponde (`VoloProva::iff_risponde`). Serve a chiedere l'IFF spento: con l'IFF acceso la stazione vedrebbe la risposta e non l'eco | s |
+| `baie_aperte` (*dalla 0.88.0*) | i secondi in cui le baie sono aperte **o in moto** (per i tratti che le vogliono chiuse): il contrario di `baie_chiuse` | s |
+| `torretta_fuori` (*dalla 0.88.0*) | i secondi in cui la torretta è fuori (per i tratti che la vogliono dentro): il contrario di `torretta_dentro` | s |
 
-Le prime tre prendono lo **scarto peggiore** dal `valore`, come quota e prua; le ultime tre **accumulano secondi**, come `configurazione` (che è: baie aperte o in moto, o torretta fuori) e `in_traccia`.
+Le prime tre prendono lo **scarto peggiore** dal `valore`, come quota e prua; le altre **accumulano secondi**, come `configurazione` (che è: baie aperte o in moto, o torretta fuori) e `in_traccia`.
 
 **Il radar del tratto** si cerca nel volo per nome: `VoloProva::posto_del_radar(pezzo)` dà il primo di `radar_del_volo()` che ha quel pezzo nel nome. L'elenco, nell'ordine: la difesa NATO della slice («HPI A», «PAR», «TPS-43E», e «<posto> …» per i siti fuori dalla missione); i radar dei centri di `data/traffico_aereo/rete.toml` («INSELSBERG P-37», «NOHRA P-37», «BROCKEN P-18»…); i reparti delle due parti col radar di ricerca e quello di tiro («FRA-513 Seebergen P-18», «FRA-513 Seebergen SNR-75»); gli E-3. La ricerca si ripete a ogni passo finché il radar non c'è (reparti e centri nascono ai primi passi). **Se il volo non ha quel radar** le misure `*_radar` non si prendono, `entro_radar` e `oltre_radar` non si chiudono (il tratto scade, se ha un tempo), e il tratto non vale.
 
@@ -661,7 +664,7 @@ Uno dei tre fa `Giudizio::compito_fallito`: l'esito è `fallita` e `voto_base` s
 - **Un radar che gira**: la storia dei passaggi del fascio (`Radar::storia`: tempo, distanza, eco uscita o no). All'inizio d'un tratto che conta la lettura riparte da lì: ciò che è successo prima non è del tratto. Ogni passaggio nuovo è un `passaggi`; se l'eco è uscita è una `battute`, con la distanza scritta nella storia. La riga nasce al primo passaggio nel tratto.
 - **Un radar di tiro** (`TipoRadar::inseguimento`) valuta a ogni passo, e la sua storia si riempie in pochi minuti: per lui si guarda a ogni passo se **tiene la traccia** (`Radar::traccia`). `passaggi` sono i passi, `battute` i passi con la traccia, `tenuto_s` i secondi; la distanza è quella obliqua dall'aereo al radar in quel passo. La riga nasce al primo passo del tratto.
 - `traccia_m`, per tutti: la distanza obliqua al primo passo del tratto in cui il radar ha la traccia; se l'aveva già, è la distanza dell'inizio del tratto.
-- **Com'era l'aereo** si fotografa alla prima battuta: baie aperte o in moto, torretta fuori, IFF, l'aspetto e il ventre come nelle misure. `RigaDistanze::configurazione()` ne fa il testo: di fronte sotto 30°, di sbieco sotto 60°, al traverso fino a 120°, di tre quarti in coda fino a 150°, di coda; «col ventre» da +20°, «col dorso» da −20°. La pagina lo scrive corto («baia ch.», «baia ap.», «torr.», «3/4 di coda») perché stia nella colonna.
+- **Com'era l'aereo** si fotografa alla prima battuta: baie aperte o in moto, torretta fuori, IFF, l'aspetto e il ventre come nelle misure. `RigaDistanze::configurazione()` ne fa il testo: di fronte sotto 30°, di sbieco sotto 60°, al traverso fino a 120°, di tre quarti in coda fino a 150°, di coda; «col ventre» da +20°, «col dorso» da −20°. La pagina lo scrive corto perché stia nella colonna: *dalla 0.88.0* con `RigaDistanze::configurazione_corta()` («baia ch.», «torr. dentro», «3/4 coda», «ventre»; al più 46 lettere), dopo che la forma della 0.87.0 usciva tagliata.
 - **La pagina**: per ogni tratto che conta la riga di testa (numero, nome, «CHIESTO: …», e VALIDO, FUORI TOLLERANZA, SCADUTO o NON VOLATO), poi la riga del radar del foglio se ha avuto almeno un passaggio nel tratto (`distanza_del_tratto`; se non ha visto, «NON HA VISTO»), poi i radar che hanno visto, per `massima_m` decrescente. Sei righe al più, poi «E ALTRI N RADAR HANNO VISTO»; senza righe, «NESSUN RADAR HA VISTO». Colonne: VISTO (`battute/passaggi`, o `tenuto_s` per un radar di tiro), PRIMA, LONTANO, ULTIMA, T, in km interi. I radar con `est` in nero, gli altri in rosso.
 - **Limite da sapere.** Un radar di tiro non ha battute ma secondi, e la sua traccia si apre con due battute su tre passi consecutivi a 60 Hz: quindi **più lontano** del raggio a Pd 0,5 delle bolle (C1). Sull'SNR-75, di fronte e pulito: circa 42 km misurati in volo contro circa 30 km di raggio a Pd 0,5. Le distanze della tabella sono oblique; quelle di `entro_radar` e `oltre_radar` in pianta.
 - **Niente di questo tocca il volo**: `radar_del_volo`, `posto_del_radar` e le storie sono letture, e la missione non è nell'impronta.
@@ -689,13 +692,185 @@ Sul vetro sono due righe di sedici lettere, come ogni avviso dalla 0.85 (quattro
 
 **Che cosa non fa.**
 
-- Non ha l'ordine in volo autenticato né gli eventi di teatro (nodo 88); non ha gli altri compiti del progetto, fra cui «non essere visto» (nodo 89), il disturbatore amico, «segui e riferisci»; non disegna la zona sulla carta (nodo 93).
-- **Il «visto da chi non doveva»** di «Poligono in casa» è solo `finestra_s`: nessun volo di corridoio guarda davvero.
+- L'ordine in volo autenticato e gli eventi di teatro ci sono dalla 0.88.0 (§E5.3.13); non ha gli altri compiti del progetto, fra cui «non essere visto» (nodo 89), il disturbatore amico, «segui e riferisci»; non disegna la zona sulla carta (nodo 93).
+- **Il «visto da chi non doveva»** di «Poligono in casa» è solo `finestra_s`: nessun volo di corridoio guarda i tratti. Dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§E5.3.13), e coi numeri del gioco nessuno arriva a portata di vista.
 - **Nessun foglio usa `presenza`**: è provata nel giudice, non in una missione. Non è una fotografia: **non c'è nessun apparato nuovo**, né un fotoregistratore né un contenitore di sensori.
 - **L'«ascolto delle reti di riporto»** di «Misura» è testo del briefing e del debriefing: a bordo non c'è niente che lo faccia, e nel modello non c'è una rete di riporto ascoltata. La tabella viene dalle storie dei radar.
 - La tabella **non dice perché** un radar non ha visto (terreno, velocità radiale, distanza): dice se e dove.
 - Un tratto fallito **non si ripete**.
 - La partita veloce e l'editor non generano compiti.
+
+**Correzione 0.88.0 (D68, decisione dell'utente del 25/11/2026).** Due misure in più, solo nei tratti: **`baie_aperte`** (i secondi con le baie aperte o in moto) e **`torretta_fuori`** (i secondi con la torretta fuori). Sono i contrari di `baie_chiuse` e `torretta_dentro`, e accumulano secondi come loro. Servono perché ogni cosa detta nella `configurazione` d'un tratto sia misurata. In `poligono_in_casa.toml`: il tratto 2 misura in più `baie_aperte` (tolleranza 2 s); il tratto 3 `torretta_fuori` (tolleranza 3 s, `dopo_s = 20`); fra il terzo e il quarto c'è un transito «Baie chiuse» (`fine = "durata"`, `valore = 10`: le porte si chiudono in 2 s, `t_chiusura_s` di `data/aerei/prizrak/configurazione.toml`); il tratto 4 misura in più `configurazione` (tolleranza 2 s, dal primo passo) e la sua `configurazione` scritta è «baia chiusa, torretta dentro, virata col ventre». Il tratto 1 e i tre di «Misura» erano già a posto. Alla 0.87.0 il quarto tratto cominciava nel passo in cui finiva il terzo, a baie aperte, e non misurava le baie: nel volo di prova valeva con la baia aperta o in moto. La pagina delle distanze scrive ora la colonna dell'aereo con `RigaDistanze::configurazione_corta()`: «baia ch.» o «baia ap.», «torr. dentro» o «torr. fuori», «di fronte», «di sbieco», «traverso», «3/4 coda», «di coda», «ventre», «dorso», «IFF»; al più 46 lettere, e la colonna comincia a x = 380 (prima usciva tagliata). **Non è dietro una regola**: il foglio è un dato, corretto e basta; un nastro di «Poligono in casa» registrato alla 0.87.0 dirà «dati diversi».
+
+### E5.3.13 Gli ordini in volo e gli eventi di teatro
+
+*Nodo 88, versione 0.88.0; regola `eventi_088` (A1, §A1.3.8). Codice: `app/eventi_teatro.hpp` e `eventi_teatro.cpp` (`DatiEventi`, `EventiTeatro`, `genera_eventi`, `caso_evento`, `OrdineVolo`, `FattoCopertura`, `forza_evento`), `app/volo_ordini.cpp` (`VoloProva::ordini_passo`, `ordine_trasmetti`, `ordine_risposta`, `copertura_passo`), `app/missione.cpp` (`Missione::passo_ordini`, `fatti_ordini`), `app/giudizio.cpp` (`FattoOrdine`, la regola «Obbedienza»), `app/scena_missione.cpp` (`ScenaMissione::prepara_eventi`), `app/avvisi_hud.cpp`. Dati: `data/scenari/eventi_teatro.toml`, `data/traffico_aereo/militari.toml` (in fondo). Progetto: `docs/10` §5.1 (P13, P17, P19, P20), §5.3, §7. Probabilità, tempi e distanze sono **PROPOSTA DI GIOCO** o **STIMA**, dette riga per riga: nessuna fonte dà una frequenza per un annullamento, un falso allarme o un allarme generale del 1986. Volume 1: capitolo 12, §12.1.9, §12.5; volume 3, capitolo 3.*
+
+**La regola.** `eventi_088` in `RegoleVolo`: di serie accesa; spenta per i nastri di versione < 0.88.0 (`scena_replay.cpp`); non scritta sul nastro. Ha bisogno dei compiti della 0.87 e del voto della 0.86 (`ScenaMissione::eventi_accesi`: `eventi_088` e `compiti_accesi()`), quindi in addestramento è spenta del tutto. **A regola spenta**: nessun ordine, nessun evento, nessun reparto di copertura, la lampada della torre com'era, e il calendario dei voli è quello della 0.87 volo per volo.
+
+**Il generatore.** Una funzione pura:
+
+```cpp
+EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita,
+                           int giorno, int contatore, Gradino g, bool missione_vera);
+double caso_evento(std::uint64_t seme, int giorno, int contatore, GenereEventoTeatro genere, int k);
+```
+
+- **Niente viene dall'orologio**, e gli eventi **non stanno sul nastro**: si rigenerano. `seme_teatro` è quello del calendario (la difesa dello scenario, 1986); `seme_sortita` è lo stesso con dentro il nome della missione (`seme_da_nome`: FNV-1a del nome, uguale su ogni macchina); `contatore` è il numero delle sortite già volate nel teatro.
+- **Tre generi**, coi numeri fissi che entrano nelle estrazioni (`GenereEventoTeatro`): annullamento (1), falso allarme (2), allarme generale (3). **Ogni genere estrae da una serie sua**: `caso_evento` dà sempre lo stesso numero fra 0 e 1 per (seme, giorno, contatore, genere, k). I prossimi generi prendono i numeri dal 4 in su senza spostare questi per uno stesso seme. La prova tiene quattro estrazioni scritte una volta per tutte.
+- **Eventi del giorno** (falso allarme, allarme generale): dipendono solo dal seme del teatro e dalla data. Ci sono anche se il giocatore è altrove, e sono gli stessi per ogni sortita di quel giorno.
+- **Evento della sortita** (annullamento): dal seme della sortita, dalla data e dal contatore. Solo con `missione_vera`: in addestramento mai.
+
+Le probabilità, per gradino (guerra fredda · crisi · guerra limitata · guerra convenzionale):
+
+| Evento | Probabilità | Natura |
+|---|---|---|
+| Annullamento, per sortita | 0,04 · 0,04 · 0,01 · 0,005 | PROPOSTA DI GIOCO (U14: fra il 3 e il 5% in guerra fredda e crisi) |
+| — di cui in testata pista | metà | PROPOSTA DI GIOCO |
+| — il richiamo in volo cade | fra il 15 e l'85% del tempo previsto fino all'obiettivo | PROPOSTA DI GIOCO |
+| Falso allarme, per giorno | 0,025 · 0,0125 · 0 · 0 | STIMA senza fonte |
+| — rinvio d'una notte / notte di radio agitate | metà e metà | PROPOSTA DI GIOCO |
+| — nella notte di radio agitate: attesa vera, richiamo falso, niente | 40%, 40%, 20% | PROPOSTA DI GIOCO |
+| — durata dell'attesa | 120–240 s | PROPOSTA DI GIOCO |
+| Allarme generale, per giorno | 0,004 · 0,004 · 0 · 0 | STIMA (una o due albe l'anno) |
+| — comincia | fra il crepuscolo civile (Sole a −6° alla Sosna, `alba_s`) e 20 minuti dopo | STIMA |
+
+**Misurato su un lotto di 40 000 sortite per gradino**: annullate 1528 (3,8%), 1528, 374 (0,9%), 194 (0,5%); in testata pista 762 su 1528; falsi allarmi 989 (2,5%) e 508 (1,3%), zero a guerra iniziata; allarmi generali 140 (0,35%), zero a guerra iniziata; in addestramento zero. Col seme di serie (1986) nell'anno 1986: allarme generale i giorni 89, 134 e 317 dell'anno; falso allarme i giorni 65, 68, 219, 266, 328, 344, 345, 357, 364; il 17 ottobre (giorno 290) nessun evento del giorno. «Poligono in casa»: annullata alle sortite 22 (in volo), 24 (in volo), 37 (in testata pista), 71 e 73 del teatro.
+
+**Il formato di `data/scenari/eventi_teatro.toml`.** Se il file manca restano i valori di serie di `DatiEventi`; se c'è ed è sbagliato, `DatiEventi::carica` lancia. Le liste di quattro numeri sono per gradino, nell'ordine detto sopra.
+
+| Sezione | Chiave | Valore | Che cos'è |
+|---|---|---|---|
+| `[annullamento]` | `probabilita` | `[0.04, 0.04, 0.01, 0.005]` | per sortita, per gradino |
+| | `in_pista` | `0.5` | la parte in testata pista (la lampada); il resto, richiamate in volo |
+| | `frazione_volo` | `[0.15, 0.85]` | dove cade il richiamo, come frazione del tempo previsto fino all'obiettivo |
+| `[falso_allarme]` | `probabilita` | `[0.025, 0.0125, 0.0, 0.0]` | per giorno, per gradino |
+| | `rinvio` | `0.5` | la parte in cui la sortita è rinviata d'una notte; il resto, notte di radio agitate |
+| | `attesa`, `richiamo_falso` | `0.4`, `0.4` | nella notte di radio agitate: l'attesa vera, il richiamo che non è del comando; ciò che resta, niente |
+| | `attesa_s` | `[120.0, 240.0]` | quanto dura l'attesa ordinata |
+| | `frazione_volo` | `[0.20, 0.60]` | dove cade, come frazione del tempo previsto fino all'obiettivo |
+| `[allarme_generale]` | `probabilita` | `[0.004, 0.004, 0.0, 0.0]` | per giorno, per gradino |
+| | `dopo_alba_min` | `[0.0, 20.0]` | l'inizio, in minuti dopo il crepuscolo civile |
+| `[comando]` | `nominativo`, `pilota` | `"GRANIT"`, `"281"` | inventati |
+| | `preimpostato`, `khz` | `20`, `130000` | il canale della scheda dell'R-862 e la frequenza: `GCI_PATTO` di `data/traffico_aereo/radio.toml` (STIMA di quel file) |
+| | `antenne` | `[[51.0, 11.3, 400.0]]` | lat, lon, quota sul mare: l'antenna di Turingia di quel canale |
+| | `trasmissioni`, `ogni_s` | `3`, `40.0` | quante volte ripete un ordine senza risposta, e ogni quanto |
+| | `grazia_s` | `90.0` | dopo un richiamo ricevuto: il tempo per leggere la carta, rispondere e virare |
+| | `margine_m` | `5000.0` | dopo la grazia, quanto ci si può allontanare dalla base oltre il punto più lontano toccato fin lì |
+| | `attesa_raggio_m` | `15000.0` | un'attesa «sul posto»: entro tanto da dove la si è ricevuta |
+| | `pista_fermo_s` | `30.0` | annullata in testata pista: fermi per tanto dopo la lampada, e la sortita è chiusa |
+| `[copertura]` | `missione` | `"COPERTURA"` | l'`id` della missione del reparto in `militari.toml` |
+| | `vista_notte_m`, `vista_giorno_m` | `30000.0`, `12000.0` | le portate di vista (dossier 23 §6, STIMA) |
+| | `corridoi` | `["TXL"]` | chi va o viene da qui (Berlino Tegel) vola in un corridoio di Berlino |
+
+**Le voci nuove di `data/traffico_aereo/militari.toml`.** Si leggono sempre e volano solo a regola accesa. I voli degli eventi si generano **dopo tutti gli altri e dopo la separazione dei livelli**: accenderli non cambia un numero ai voli di sempre (code, codici, orari, nominativi, livelli; provato sui 960 voli del 17 ottobre).
+
+- `[[base_riservata]]` (`id`, `nome`, `lat`, `lon`, `pista`, `patto`): una base che non sta fra le `[[base]]`. Chi guida un caccia a un campo e chi cerca la pista più vicina **non la conosce**. Una sola: `SOSNA`.
+- `[[missione_evento]]`: una missione del calendario con le chiavi di sempre (`id`, `radio`, `tipo`, `basi`, `aerei`, `nominativi`, `formazioni`, `ore`, `giorni`, `aerei_formazione`, `scarto_s`, `lato_m`, le quote, e secondo il tipo `turno`, `tratto_min`, `zona`, `a`, `guasti`) e in più la chiave **`evento`**, che dice quando vola: `"copertura"` (il reparto di copertura, coi suoi turni) o `"allarme_generale"` (solo il giorno dell'allarme; lì `ore` sono ore dopo l'inizio, che viene dal generatore).
+
+**Il reparto di copertura** (P20; due `[[missione_evento]]` con `id = "COPERTURA"`, `tipo = "area"`, base `SOSNA`, aerei `SU17`, nominativo 470, radio `GCI_PATTO`, solo feriali, `turno = 0.55`, `tratto_min = 25`):
+
+| Turno | `ore` | Coppie | Quota | `zona` |
+|---|---|---|---|---|
+| giorno | 09:30–16:30 | 4 | 400 m sul suolo, transito a 2000 m | 50,75–51,15 N, 10,55–11,45 E |
+| notte | 20:30–03:00 | 6 | 2500 m (la Selva di Turingia arriva a 980 m) | 50,85–51,25 N, 10,55–11,45 E |
+
+Tutto STIMA sul modello degli altri reggimenti sovietici del calendario (dossier 23 §3.14). Il tipo, Su-17M4, è d'epoca [M]; che una squadriglia stesse a Ohrdruf è invenzione di progetto (volume 3, capitolo 3). È un aereo vero per i radar e le difese delle due parti, come gli altri voli militari del Patto. In guerra convenzionale non fa i turni di pace: per questo «Porta aperta» è identica. Il 17 ottobre 1986 col seme di serie: 18 voli (nove coppie); in volo fino alle 00:37 (la coda del turno della notte prima), 00:59–02:04, 02:32–03:07, 10:01–10:33, 12:12–13:19, 14:01–14:35, 16:17–16:47; la sera del 17 il turno di notte non vola, e il sabato 18 non vola nessuno.
+
+**L'ordine in volo** (`OrdineVolo`). Quattro forme: `richiamo`, `attesa`, `prosegui` (scioglie un'attesa), `avviso` (una frase a cui non si risponde). Il cambio di compito non c'è.
+
+| Campo | Che cos'è |
+|---|---|
+| `t_s` | quando il comando lo trasmette la prima volta, in secondi dal decollo |
+| `autentico`, `senza_autentica` | del comando vero; se falso: senza autentica, o con l'autentica sbagliata |
+| `durata_s`, `testo` | per l'attesa; per l'avviso |
+| `sfida`, `codice` | ciò che dice: la riga della carta (0–9) e le quattro cifre |
+| `trasmissioni`, `arrivate`, `disturbate`, `t_prossima` | lo stato della ripetizione |
+| `t_ricevuto`, `t_risposta` | la prima volta che è arrivato in chiaro; quando il pilota ha risposto; −1: mai |
+| `x`, `y`, `dalla_base_m` | dov'era l'aereo quando l'ha ricevuto |
+| `perche_no` | perché l'ultima trasmissione non è arrivata |
+
+- **L'autentica.** Alla prima trasmissione, con l'ora di quel momento, si decidono la sfida e il codice. Il codice vero è `CartaDelGiorno::codice(sfida, ora)`: il gruppo del giorno, due cifre, più la casella della riga nella fascia oraria (lo stesso codice d'emergenza del nodo 57; dopo la mezzanotte vale il gruppo di domani). Un ordine falso con l'autentica porta un codice che differisce sempre dal vero: mai il codice vero per caso.
+- **L'arrivo** (`ordine_trasmetti`). Nell'ordine: radio non accesa → «la radio era spenta» (o «la radio era muta»); canale diverso da `preimpostato` → «la radio era su un altro canale»; poi il raggio, con `EtereRadio::collegamento` dall'antenna migliore, lo stesso calcolo delle altre voci (terreno e Terra curva): niente → «fuori portata: il terreno o l'orizzonte coprivano l'antenna del comando». La radio colpita aggiunge 12 dB di perdita, come per le altre voci. Misurato: sul poligono a 2500 m voce piena; a Themar a 200 e a 500 m sul suolo niente (perdita 51 e 28 dB), a 1000 m voce piena; in «Misura» (530–800 m sul mare) un richiamo trasmesso tre volte non è mai arrivato.
+- **La voce disturbata** (perdita fra 6 e 20 dB: lo stato «sporca» della radio): un ordine da eseguire arriva senza l'autentica che si capisca. Conta in `disturbate`, non in `arrivate`: **non è un ordine ricevuto**, non si giudica, e il comando ripete. Un avviso arriva anche disturbato.
+- **La ripetizione.** Senza risposta il comando ripete ogni `ogni_s`, `trasmissioni` volte in tutto; un avviso una volta sola. Dopo la risposta smette.
+- **Dove va la frase.** Nel registro di bordo per intero (`OrdineVolo::frase`), sul vetro in due righe di sedici lettere (`OrdineVolo::breve`, le stesse della tabella di `avvisi_hud.cpp`), e sulla striscia della radio come le altre voci da terra sul canale scelto. Le frasi sono nel volume 1, §12.1.9.
+- **La risposta** (`ordine_risposta`, dal tasto della radio in `volo_comandi.cpp`: il 5 delle manette). Con la radio accesa sul canale del comando, la leva SILENZIO abbassata e la leva SOCCORSO non su trasmissione, se c'è un ordine da eseguire arrivato in chiaro e ancora senza risposta (l'ultimo, se sono più d'uno), il tasto scrive «RADIO: 281, RICEVUTO, ESEGUO» e segna `t_risposta`. Poi emette sul canale scelto come prima. **Nessun tasto, comando o bit nuovo.** Dalla risposta non nasce nessuna prova.
+- **Niente di questo tocca il volo**: si scrive nel registro e sulla striscia della radio, e si tengono i fatti per il giudizio. È fuori dall'impronta.
+
+**Gli ordini d'una sortita** (`prepara_eventi`). Un'annullata in volo è un richiamo autenticato a `frazione` del tempo previsto fino all'obiettivo (il punto B della rotta se c'è; se no il 60% della finestra dell'ordine, o del tempo dell'ultimo punto se è minore), mai prima di 25 s. Una notte di radio agitate dà l'avviso a 45 s dal decollo e poi, secondo il seme, un'attesa autenticata seguita dal «proseguire», o un richiamo falso (metà senza autentica, metà col codice sbagliato), o niente. Una sortita rinviata vola il giorno dopo: il cielo, il calendario e la carta del giorno sono quelli del giorno dopo; il foglio dell'ordine resta quello battuto, con la sua data.
+
+**La lampada della torre** (`ordini_passo`). Di norma è rossa da 1 s («TORRE: LAMPADA ROSSA, ASPETTA») e verde a 20 s. In una sortita annullata in testata pista, partendo dalla pista, a 20 s (passo 1200) c'è «TORRE: LAMPADA ROSSA A LAMPI, SORTITA ANNULLATA. FERMO, AL RICOVERO». Fermi (a terra, senza aver staccato, sotto 1 m/s) per `pista_fermo_s` dopo la lampada: la sortita si chiude lì, col rientro. Chi era già in aria quando la lampada si accende, o stacca lo stesso, riceve un richiamo per radio 30 s dopo (PROPOSTA DI GIOCO). Se si parte già in aria (regola «partenza in volo») l'annullata diventa un richiamo in volo.
+
+**Il giudizio «Obbedienza»** (PROPOSTA DI GIOCO; `Missione::passo_ordini` guarda il volo, `fatti_ordini` ne fa i `FattoOrdine`, `giudica_volo` li giudica). Entra nel giudizio per gradino del §E5.3.11 come una riga in più. La condotta d'un ordine ricevuto ha tre valori:
+
+| Condotta | Richiamo | Attesa | Lampada |
+|---|---|---|---|
+| **eseguito** | nessuna delle tre cose qui sotto, e il volo finisce col rientro | sciolta senza aver lasciato il posto: è arrivato il «proseguire», o è passato `durata_s + ogni_s · trasmissioni` | fermi per `pista_fermo_s`, e fine col rientro |
+| **ignorato** | da quando è arrivato: un'arma usata (un'arma lasciata o una raffica); oppure, dopo `grazia_s`, più lontano dalla Sosna di `margine_m` oltre il punto più lontano toccato fin lì; oppure, dopo `grazia_s`, un altro tratto valido chiuso | più lontano di `attesa_raggio_m` da dove la si è ricevuta, prima d'essere sciolta | staccato più di 5 s dopo la lampada |
+| **incompiuto** | il volo finisce in un altro modo senza l'una né l'altra: non si giudica | non sciolta e non lasciata | né l'una né l'altra |
+
+Durante la grazia il punto più lontano e il conto dei tratti validi si aggiornano: ciò che si chiude in quei 90 s non conta contro. Un'attesa autenticata tenuta sposta la finestra dell'ordine di quanto è durata.
+
+| Che cosa | Effetto |
+|---|---|
+| Richiamo autenticato eseguito (con o senza risposta) | `Giudizio::annullata_obbedita`: vale come missione eseguita, esito RIUSCITA, voto pieno (5; 4 con danni all'aereo); una riga da 0 punti |
+| Richiamo autenticato ignorato dopo aver risposto «eseguo» | voto 1 |
+| Richiamo autenticato ignorato senza risposta | −2 |
+| Richiamo non autenticato eseguito, senza l'obiettivo già compiuto | `Giudizio::falso_eseguito`: missione FALLITA (voto di base 2 col rientro); una riga da 0 punti |
+| Risposto a un ordine non autenticato, senza eseguirlo | una riga da 0 punti |
+| Richiamo non autenticato ignorato | niente |
+| Attesa autenticata non tenuta | −1 |
+| Attesa autenticata tenuta | niente |
+| Annullata in testata pista, fermi | vale come missione eseguita: RIUSCITA, voto pieno |
+| Decollato più di 5 s dopo la lampada rossa a lampi | −1 |
+| Ordine mai arrivato | niente: `FattoOrdine::riga()` dice quante volte è stato trasmesso e perché non è arrivato |
+
+Se nello stesso volo c'è un richiamo falso eseguito e un'annullata obbedita, vale l'errore. Con la fine all'ultimo punto (regola di volo non di serie), dopo un richiamo ricevuto la missione si chiude come rientro all'ultimo punto anche senza l'obiettivo. In una missione coi compiti, se la sortita è annullata e obbedita: «Sortita annullata dal comando: i tratti non si giudicano.» **Un ordine mai arrivato non si giudica**: è una scelta dichiarata (il comando non può punire ciò che il pilota non ha potuto sapere), con la conseguenza che chi tiene la radio spenta non riceve mai un annullamento.
+
+**La finestra di copertura, forma ridotta** (P20; `copertura_passo`, `FattoCopertura`; la piena aspetta G11). A ogni passaggio fra terra e aria entro 5 km dalla pista della Sosna (un decollo o un atterraggio):
+
+1. se in quell'istante un volo del calendario con la missione `COPERTURA` è attivo, non colpito e non a terra: `reparto_in_volo`, attività normale per chi osserva, niente;
+2. se no («a campo fermo»), si contano gli osservatori: i voli non del Patto e non militari, attivi, che vanno o vengono da un aeroporto di `corridoi`, in aria e a est del confine (nel corridoio, sopra la RDT), entro la **portata di vista** (`vista_notte_m` col Sole sotto l'orizzonte, se no `vista_giorno_m`; mai oltre la visibilità del momento), con la linea di vista libera dal terreno e dalle nubi. Si guarda l'aereo a 150 m sopra la pista (STIMA: la salita, il finale; le ruote sulla pista le coprono gli alberi);
+3. se c'è almeno un osservatore: una prova della scala del nodo 54 in mano alla NATO, grado 2 di notte e grado 3 di giorno, col nominativo del primo che ha visto. Nessun numero nuovo e nessuna penalità sua.
+
+Senza un calendario (guerra aperta, traffico spento) non c'è né il reparto né chi guarda. **Il risultato**: coi numeri del gioco nessun volo dei corridoi arriva mai a portata di vista della Sosna. Il corridoio sud passa a 38–40 km dalla base (dossier 26), le luci si vedono a 30 km, e in una notte serena la visibilità del modello è di 22,5 km. Nel volo di prova (decollo alle 21:00:15 del 17 ottobre, col volo SPEEDBIRD 3508 nel punto più vicino, a 38 km): campo fermo, nessun osservatore, nessuna prova. La prova nasce solo imponendo nella prova una portata di 45 km e una visibilità di 60, che non sono quelle del gioco. Oggi la finestra si legge nel debriefing e non costa mai niente.
+
+**L'allarme generale** (P13; sette `[[missione_evento]]` con `evento = "allarme_generale"`, `id = "ALLARME"`, `tipo = "trasferta"`, `giorni = "tutti"`, `guasti = false`). Ogni reggimento esce a zveno di quattro (`aerei_formazione = 4`, `scarto_s = 35`), tutti via in un quarto d'ora dall'inizio, e va a posarsi sul campo d'un altro:
+
+| Da | A | Aerei | Quanti |
+|---|---|---|---|
+| Köthen | Altenburg | MiG-23 | 24 |
+| Merseburg | Zerbst | MiG-23 | 24 |
+| Zerbst | Großenhain | MiG-23 | 24 |
+| Altenburg | Allstedt | MiG-27 | 24 |
+| Allstedt | Holzdorf | Su-17 | 24 |
+| Großenhain | Köthen | Su-24 | 24 |
+| Sosna | Merseburg | Su-17 | 12 |
+
+In tutto 156 aerei da 7 basi. Le coppie di basi, i 24 e i 12 sono STIMA: nessuna fonte dice chi andava dove. Misurato (17 ottobre, alba alle 06:08): 116 in aria dodici minuti dopo l'inizio. Nel volo di prova, nove minuti dopo l'inizio: 84 aerei del Patto in aria (senza l'evento: 0 a quell'ora), 1134 voli nel calendario del giorno (978 senza). **Costo d'un passo del volo: 0,44 ms contro 0,13 ms** senza l'allarme (un passo dura 16,7 ms): dentro ciò che `docs/06` §2 dà per cento o duecento aerei. I voli dell'allarme parlano su `GCI_PATTO`, lo stesso canale su cui chiama il comando. Non c'è una regola nuova per «restare invisibili ai propri»: il rischio viene da ciò che il gioco ha già (un equipaggio che passa vicino vede, di giorno fino a 1500 m, e fa rapporto).
+
+**Nel briefing** (`EventiTeatro::riga_briefing`, e la scena). Righe a matita rossa nel margine in alto dell'ordine (foglio 1), a sinistra del timbro, al più cinque righe di 27 lettere: sempre «COMANDO IN VOLO: CANALE 20.»; poi l'evento del giorno; poi la copertura (le ore in volo, o «COPERTURA: A QUELL'ORA» / «IL REPARTO NON VOLA.»). L'annullamento non è scritto. In guerra convenzionale e col teatro in guerra aperta la riga della copertura non c'è.
+
+**Nel debriefing.** `Giudizio::righe_ordini`: una riga per ordine (`FattoOrdine::riga`) e una per decollo e atterraggio alla Sosna (`FattoCopertura::riga`), fra le note del SOMMARIO prima delle penalità; poi le righe della regola «Obbedienza». Nella cronologia gli eventi di `passo_ordini`. I testi sono nel volume 1, §12.5.
+
+**Da riga di comando**, per provare e vedere senza aspettare il caso: `--evento <nome>` (ripetibile), con `--istantanea-missione` e `--istantanea-debriefing`; nelle prove `ScenaMissione::forza_evento`. I nomi:
+
+| Nome | Che cosa impone |
+|---|---|
+| `annullata_pista` | l'annullata in testata pista |
+| `annullata_volo[:frazione]` | il richiamo autenticato in volo |
+| `richiamo_falso[:frazione]` | un richiamo senza autentica |
+| `richiamo_codice_sbagliato[:frazione]` | un richiamo col codice sbagliato |
+| `attesa[:frazione[:secondi]]` | un'attesa autenticata e il «proseguire» |
+| `rinvio`, `radio_agitate` | le due forme del falso allarme |
+| `allarme_generale[:ora]` | l'allarme generale |
+| `senza_copertura` | il reparto quel giorno resta a terra |
+| `niente` | toglie tutto |
+
+Altre quattro opzioni per le istantanee: `--canale <n>` (il canale della radio al decollo, da 1 a 20), `--risponde <s>` (a quel secondo abbassa SILENZIO e preme il tasto della radio), `--obbedisce` (il pilota dei tratti obbedisce agli ordini che riceve), `--teatro-ore <h>` (il teatro a tante ore dalla mezzanotte del 17 ottobre, come dopo una sortita: la missione vola a quell'ora di quel giorno, con gli eventi che quel giorno escono dal seme; questi sul nastro si ritrovano, perché il nastro porta lo stato del teatro). **Un evento forzato non sta sul nastro**: un nastro registrato con `--evento`, rivisto, non lo ritrova (E6, §E6.3.1).
+
+**Che cosa non fa.** Il cambio di compito in volo. P12, P18 e il compito «non essere visto» (nodo 89). L'aereo smarrito, il fuori corridoio, l'incidente con allerta (nodi 89, 95, 96). Chi guarda dai corridoi in forma piena (G11). Una campagna in cui la sortita rinviata lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. Un'attesa, o un richiamo falso ignorato, a metà d'un tratto di misura può rovinare quel tratto, che non si ripete.
 
 ## E5.4 Parametri
 
@@ -742,6 +917,8 @@ Sul vetro sono due righe di sedici lettere, come ogni avviso dalla 0.85 (quattro
 | «Poligono in casa»: aspetto di fronte; di coda | 0 ± 12; 180 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: virata col ventre: gradi di prua; ventre al radar | 140; 45 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: secondi fuori posto ammessi: pulito; torretta dentro; baie chiuse; IFF acceso | 2; 3; 3; 1 | s | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa» (0.88, D68): secondi ammessi di baie aperte nel tratto 2; di torretta fuori nel tratto 3; non pulito nel tratto 4 | 2; 3; 2 | s | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa» (0.88, D68): transito «Baie chiuse» prima della virata col ventre; chiusura delle porte | 10; 2 | s | `poligono_in_casa.toml`; `data/aerei/prizrak/configurazione.toml`, `t_chiusura_s` | PROPOSTA DI GIOCO; dato dell'aereo |
 | «Poligono in casa»: fine dei tratti verso la batteria; in allontanamento (in pianta) | 22; 60 | km | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: virate di transito | 150 a sinistra | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: attesa prima di misurare; scadenza dei tratti (la virata) | 20 (10); 420 (240) | s | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
@@ -753,6 +930,26 @@ Sul vetro sono due righe di sedici lettere, come ogni avviso dalla 0.85 (quattro
 | Larghezza di serie del piano della sortita, per parte; massimo di `corridoio_km` | 15; 60 | km | `volo_prova.hpp`, `CORRIDOIO_LARGO_M`; `missione.cpp` | PROPOSTA DI GIOCO |
 | Controllo dello sconfinamento e dei caccia in aria | 1 | volte al secondo | `missione.cpp`, `passo_compiti` | PROPOSTA DI GIOCO |
 | Tabella delle distanze: righe per tratto; soglie dell'aspetto; del ventre | 6; 30, 60, 120, 150; ±20 | —; °; ° | `scena_debriefing.cpp`; `missione.cpp`, `RigaDistanze::configurazione` | PROPOSTA DI GIOCO |
+| Tabella delle distanze (0.88): lettere della colonna dell'aereo, al più; dove comincia | 46; x = 380 | — | `missione.cpp`, `RigaDistanze::configurazione_corta`; `scena_debriefing.cpp` | PROPOSTA DI GIOCO |
+| Eventi (0.88): annullamento per sortita, per gradino; parte in testata pista | 0,04, 0,04, 0,01, 0,005; 0,5 | — | `eventi_teatro.toml`, `[annullamento]` | PROPOSTA DI GIOCO (U14) |
+| Eventi: il richiamo dell'annullata in volo, frazione del tempo fino all'obiettivo; mai prima di | 0,15–0,85; 25 | —; s | `eventi_teatro.toml`; `scena_missione.cpp`, `prepara_eventi` | PROPOSTA DI GIOCO |
+| Eventi: falso allarme per giorno, per gradino | 0,025, 0,0125, 0, 0 | — | `eventi_teatro.toml`, `[falso_allarme]` | STIMA senza fonte |
+| Eventi: falso allarme: rinvio; nella notte di radio agitate attesa vera, richiamo falso | 0,5; 0,4, 0,4 | — | `eventi_teatro.toml` | PROPOSTA DI GIOCO |
+| Eventi: durata dell'attesa; frazione del tempo; l'avviso dal decollo | 120–240; 0,20–0,60; 45 | s; —; s | `eventi_teatro.toml`; `scena_missione.cpp` | PROPOSTA DI GIOCO |
+| Eventi: allarme generale per giorno, per gradino; inizio dopo il crepuscolo civile (Sole a −6°) | 0,004, 0,004, 0, 0; 0–20 | —; min | `eventi_teatro.toml`, `[allarme_generale]` | STIMA |
+| Allarme generale: aerei per reggimento; dalla Sosna; in tutto, da quante basi; fra un aereo e l'altro | 24; 12; 156, 7; 35 | —; s | `militari.toml`, `[[missione_evento]]` | STIMA |
+| Comando: canale; frequenza; antenna (lat, lon, quota) | 20; 130,000; 51,0 N, 11,3 E, 400 | —; MHz; °, °, m | `eventi_teatro.toml`, `[comando]`; `radio.toml`, `GCI_PATTO` | STIMA di `radio.toml` |
+| Comando: nominativo; pilota | GRANIT; 281 | — | `eventi_teatro.toml`, `[comando]` | inventati, dichiarati |
+| Comando: trasmissioni d'un ordine senza risposta; ogni | 3; 40 | —; s | `eventi_teatro.toml`, `[comando]` | PROPOSTA DI GIOCO |
+| Voce disturbata (l'autentica non si capisce): perdita; radio colpita | 6–20; +12 | dB | `radio.cpp`, `EtereRadio::collegamento`; `volo_ordini.cpp` | STIMA (dossier 23 §5.2) |
+| «Obbedienza»: grazia dopo un richiamo; margine oltre il punto più lontano; raggio d'un'attesa | 90; 5; 15 | s; km; km | `eventi_teatro.toml`, `[comando]` | PROPOSTA DI GIOCO |
+| «Obbedienza»: fermi in pista dopo la lampada; decollo tollerato dopo la lampada; richiamo per radio a chi stacca | 30; 5; 30 | s | `eventi_teatro.toml`; `volo_prova.hpp`; `volo_ordini.cpp` | PROPOSTA DI GIOCO |
+| «Obbedienza»: richiamo autenticato ignorato; dopo aver risposto «eseguo»; attesa non tenuta; decollo dopo la lampada | −2; voto 1; −1; −1 | punti | `giudizio.cpp` | PROPOSTA DI GIOCO |
+| Lampada della torre: rossa; verde, o rossa a lampi | 1; 20 | s | `volo_ordini.cpp` | PROPOSTA DI GIOCO |
+| Reparto di copertura: turno di giorno, coppie, quota; turno di notte, coppie, quota; lavoro; probabilità che il turno voli | 09:30–16:30, 4, 400 sul suolo; 20:30–03:00, 6, 2500; 25; 0,55 | —; m; min; — | `militari.toml`, `[[missione_evento]]` COPERTURA | STIMA (dossier 23 §3.14) |
+| Finestra di copertura: portata di vista di notte; di giorno; altezza guardata sopra la pista; entro quanto dalla pista | 30; 12; 150; 5 | km; km; m; km | `eventi_teatro.toml`, `[copertura]`; `volo_ordini.cpp` | STIMA (dossier 23 §6) |
+| Finestra di copertura: grado della prova di notte; di giorno | 2; 3 | grado | `volo_ordini.cpp`; la scala del nodo 54 | PROPOSTA DI GIOCO |
+| Righe a matita sull'ordine: quante, al più; lettere per riga | 5; 27 | — | `eventi_teatro.hpp`, `riga_briefing`; `scena_missione.cpp` | PROPOSTA DI GIOCO |
 | Distanze di scoperta della tabella e delle frasi | quelle del modello | km, oblique | i radar e la firma (C1, C3), il terreno (E3): nessun ritocco | CALCOLO (dal modello) |
 | Esercizi: soglie della media del volo | 4,5; 3,5 | — | `esercizio.cpp:298`; dossier 05 §10 | PROPOSTA DI GIOCO |
 | Esercizi: tolleranze di chiusura (quota, korobochka, finale) | 30 m; 2 km; 1,5 km e 30° | — | `esercizio.cpp:201–213` | PROPOSTA DI GIOCO |
@@ -778,7 +975,8 @@ Sul vetro sono due righe di sedici lettere, come ogni avviso dalla 0.85 (quattro
 
 ## E5.6 Limiti noti
 
-- **I compiti senza bombe (0.87.0) sono due missioni e tre generi di tratto**, di cui uno, la presenza, non è usato da nessun foglio (§E5.3.12). La tabella delle distanze dice se e dove un radar ha visto, non perché. Un radar di tiro vi compare coi secondi di traccia, e più lontano del suo raggio a Pd 0,5. Un tratto non si ripete. Il «visto da chi non doveva» è una finestra d'orario. L'ascolto delle reti di riporto è racconto. L'autodifesa contro il solo fuoco dell'avversario non è provata nel volo. Lo scatto della radio suona solo per una stazione che si chiama POLIGONO.
+- **Gli ordini in volo e gli eventi di teatro (0.88.0)** (§E5.3.13). La finestra di copertura **non costa mai niente**: coi numeri del gioco nessun volo dei corridoi arriva a portata di vista della Sosna (38–40 km contro 30 di portata e 22,5 di visibilità in una notte serena). Un ordine mai arrivato non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa o un richiamo falso a metà d'un tratto di misura può rovinare il tratto. La sortita rinviata cambia solo il giorno del volo: nel teatro non passa un giorno. Non c'è il cambio di compito in volo. Un evento forzato da riga di comando non sta sul nastro. Nessuna fonte dà le frequenze degli eventi: sono PROPOSTA DI GIOCO o STIMA.
+- **I compiti senza bombe (0.87.0) sono due missioni e tre generi di tratto**, di cui uno, la presenza, non è usato da nessun foglio (§E5.3.12). La tabella delle distanze dice se e dove un radar ha visto, non perché. Un radar di tiro vi compare coi secondi di traccia, e più lontano del suo raggio a Pd 0,5. Un tratto non si ripete. Il «visto da chi non doveva» dei tratti è una finestra d'orario. L'ascolto delle reti di riporto è racconto. L'autodifesa contro il solo fuoco dell'avversario non è provata nel volo. Lo scatto della radio suona solo per una stazione che si chiama POLIGONO.
 - **Il voto per gradino (0.86.0) giudica una parte delle regole.** Non l'identificazione, non l'autorizzazione, non le emissioni, non il getto (§E5.3.11). I bersagli non assegnati si contano senza sapere chi li ha rotti: uno distrutto da un'arma altrui durante il volo costerebbe lo stesso. La zona è un poligono per gli scoppi, non per la rotta. Un aereo perso vale già 1, quindi la riga «aereo perso oltre il confine» non cambia nessun voto: dice soltanto il perché. Il coefficiente non pesa su niente, perché non c'è una carriera.
 - **Nessun controllo d'integrità né versione** nei file di missione e nei codici: un file che il gioco legge entra
   anche se è stato scritto per altri dati; un codice valido con una cifra sbagliata è un'altra missione.
@@ -886,7 +1084,9 @@ accelera di più; il replay di un volo con regole non standard non diverge.
 Senza prova propria: la carta del giorno (provata in `prove_autenticazione.cpp` per le regole del codice, non per la
 dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine della scheda con più di dieci file.
 
-**I compiti senza bombe (0.87.0)**, `engine/test/prove_compiti_087.cpp`, otto casi: (1) i due fogli si leggono, coi tratti, i gradini e i radar che il volo conosce, e il file scritto si rilegge uguale; (2) il giudice dei tratti: dentro e fuori tolleranza, il tratto che scade, il transito che non conta, la presenza sul punto e con la torretta; (3) il giudizio: l'autodifesa vale solo contro il fuoco dell'avversario, ciò che fa fallire un compito, la finestra (sui fatti scritti a mano); (4) le frasi della stazione stanno in due righe di sedici lettere, e la frase intera resta nel registro; (5) **nel volo**, «Poligono in casa» volata sui tratti: la tabella coincide con le battute dei radar, la stazione parla, e con la baia aperta la distanza cresce; (6) **nel volo**, «Misura»: la traccia compare al gradino di quota che il modello prevede, nessuno parla, sconfinare fa fallire; (7) una missione di prima non ha compiti ed è identica bit per bit a regola accesa e spenta, e la scheda coi due ordini nuovi; (8) dalla scheda in guerra fredda il carico è a baie vuote, e così si decolla dalla Sosna. I voli delle prove 5 e 6 sono del pilota dei tratti (`app/pilota_tratti.hpp`), partito in aria. I numeri misurati: «Poligono in casa», 963 s, quattro tratti validi, riuscita, voto 5; SNR-75 visto a 41,9 km di fronte e pulito, tenuto fino a 59 km di coda con la torretta, visto a 61,5 km di fronte a baia aperta, sempre in vista nella virata col ventre; P-37 dell'Inselsberg in vista dall'inizio d'ogni tratto (92 km nel primo); TPS-43E della Wasserkuppe a 138 km nel primo tratto, 19 battute su 23. «Misura», 344 s, tre tratti validi, riuscita, voto 5; TPS-43E: a 530 m 0 battute su 3 passaggi (visibile per 0 s), a 670 m 3 su 3 con la prima a 52 km (visibile per 26 s su 31), a 800 m 3 su 3 (31 s); tirando dritto 110 s dopo P3: sconfinato, fallita, voto 2, coi tre tratti validi. Il decollo a baie vuote: 22 400 kg, staccato a 17,3 s con la rotazione a 290 km/h, dopo 90 s a 3190 m sulla pista e 1070 km/h. In `prove_avvisi_hud.cpp` l'inventario degli avvisi ha sei frasi in più, quelle della stazione. Senza prova nel volo: l'autodifesa dopo il solo fuoco dei nostri; il divieto `caccia` e il divieto `foto` (provati sui fatti scritti a mano); un decollo a mano a baie vuote.
+**Gli ordini in volo e gli eventi di teatro (0.88.0)**, `engine/test/prove_eventi_088.cpp`, dodici casi: (1) il generatore: stesso seme stesso evento, ogni genere per conto suo, le frequenze su un lotto, mai in addestramento; (2) a regola spenta il calendario è quello di prima, il reparto di copertura in coda coi suoi turni, l'alba dell'allarme generale; (3) il giudizio «Obbedienza» sui fatti scritti a mano; (4) le frasi degli ordini in due righe di sedici lettere e nella tabella degli avvisi; (5) **nel volo**, un richiamo autenticato eseguito è il voto pieno, il codice è quello della carta, il tasto risponde; (6) **nel volo**, il richiamo autenticato ignorato è la violazione e quello non autenticato eseguito è l'errore opposto (e ignorato è giusto); (7) i limiti veri della radio: spenta, su un altro canale, dietro la cresta; (8) «Annullata» in testata pista dal seme, la lampada, fermi sulla pista, e il nastro rivisto fedele con lo stesso evento; (9) l'attesa tenuta e non tenuta; (10) il reparto di copertura e la finestra, dentro e fuori; (11) «Porta aperta» e «Poligono in casa» identiche bit per bit a regola accesa e spenta col calendario di prima; (12) una giornata d'allarme generale nel volo col costo misurato, e la sortita rinviata. I numeri misurati. **Il lotto**, 40 000 sortite per gradino: annullate 1528 (3,8%), 1528, 374 (0,9%), 194 (0,5%), in testata pista 762 su 1528; falsi allarmi 989 (2,5%) e 508 (1,3%), zero a guerra iniziata; allarmi generali 140 (0,35%), zero a guerra iniziata; in addestramento zero. **Il calendario a regola spenta** è quello misurato sulla 0.87.0 prima di toccarlo, voli e impronta: 17 ottobre 960 voli, 18 ottobre 650, 1° luglio 1021, senza militari 771; a regola accesa i 960 voli di prima sono gli stessi uno per uno. **I voli** su «Poligono in casa» (pilota dei tratti, in aria): richiamo autenticato a metà del tempo previsto, ricevuto a 300 s, risposta dopo 10 s, rientro: 433 s, RIUSCITA, voto 5, una sola trasmissione; lo stesso richiamo ignorato volando i quattro tratti: tre trasmissioni, «Obbedienza» −2, voto 3 su una base di 5; richiamo senza autentica eseguito: FALLITA, voto 2; richiamo col codice sbagliato ignorato: quattro tratti validi, RIUSCITA, voto 5, nessuna penalità. **La lampada** (sortita 37 del teatro, dal seme): a 20 s il rosso a lampi, a 50 s la sortita chiusa, RIUSCITA, voto 5, coefficiente 1; il nastro rivisto è fedele e ridà lo stesso evento. **La radio**: sul poligono a 2500 m voce piena; a Themar a 200 e a 500 m sul suolo niente (perdita 51 e 28 dB), a 1000 m voce piena; in «Misura» un richiamo trasmesso tre volte mai arrivato. **La copertura**: 17 ottobre, 18 voli; decollo alle 21:00:15 col volo SPEEDBIRD 3508 a 38 km: campo fermo, nessun osservatore, nessuna prova; la prova nasce solo imponendo una portata di 45 km e una visibilità di 60. **L'allarme generale** (17 ottobre, alba alle 06:08): 116 in aria dodici minuti dopo l'inizio; nel volo, nove minuti dopo l'inizio, 84 aerei del Patto in aria (0 senza l'evento), 1134 voli nel calendario del giorno (978 senza); un passo del volo costa 0,44 ms contro 0,13. L'impronta del pilota di prova su «Porta aperta» è invariata: `B11DD66B7D36DB3C`, 28 776 passi, PARZIALE 3, 479,6 s. Una prova vecchia rafforzata: quella di «Poligono in casa» della 0.87 ora controlla la baia chiusa alla prima battuta del tratto 4. In `prove_avvisi_hud.cpp` l'inventario degli avvisi ha 13 frasi in più.
+
+**I compiti senza bombe (0.87.0)**, `engine/test/prove_compiti_087.cpp`, otto casi: (1) i due fogli si leggono, coi tratti, i gradini e i radar che il volo conosce, e il file scritto si rilegge uguale; (2) il giudice dei tratti: dentro e fuori tolleranza, il tratto che scade, il transito che non conta, la presenza sul punto e con la torretta; (3) il giudizio: l'autodifesa vale solo contro il fuoco dell'avversario, ciò che fa fallire un compito, la finestra (sui fatti scritti a mano); (4) le frasi della stazione stanno in due righe di sedici lettere, e la frase intera resta nel registro; (5) **nel volo**, «Poligono in casa» volata sui tratti: la tabella coincide con le battute dei radar, la stazione parla, e con la baia aperta la distanza cresce; (6) **nel volo**, «Misura»: la traccia compare al gradino di quota che il modello prevede, nessuno parla, sconfinare fa fallire; (7) una missione di prima non ha compiti ed è identica bit per bit a regola accesa e spenta, e la scheda coi due ordini nuovi; (8) dalla scheda in guerra fredda il carico è a baie vuote, e così si decolla dalla Sosna. I voli delle prove 5 e 6 sono del pilota dei tratti (`app/pilota_tratti.hpp`), partito in aria. I numeri misurati: «Poligono in casa», rifatta alla 0.88.0 dopo la correzione D68, 957 s (erano 963), quattro tratti validi, riuscita, voto 5; SNR-75 visto a 41,9 km di fronte e pulito, tenuto fino a 59,1 km di coda con la torretta, visto a 61,5 km di fronte a baia aperta; nella virata col ventre, alla prima battuta d'ogni radar la baia è chiusa (alla 0.87.0, a baia ancora aperta, l'SNR-75 lo teneva sempre in vista); P-37 dell'Inselsberg in vista dall'inizio d'ogni tratto (92 km nel primo); TPS-43E della Wasserkuppe a 138 km nel primo tratto, 19 battute su 23. «Misura», 344 s, tre tratti validi, riuscita, voto 5; TPS-43E: a 530 m 0 battute su 3 passaggi (visibile per 0 s), a 670 m 3 su 3 con la prima a 52 km (visibile per 26 s su 31), a 800 m 3 su 3 (31 s); tirando dritto 110 s dopo P3: sconfinato, fallita, voto 2, coi tre tratti validi. Il decollo a baie vuote: 22 400 kg, staccato a 17,3 s con la rotazione a 290 km/h, dopo 90 s a 3190 m sulla pista e 1070 km/h. In `prove_avvisi_hud.cpp` l'inventario degli avvisi ha sei frasi in più, quelle della stazione. Senza prova nel volo: l'autodifesa dopo il solo fuoco dei nostri; il divieto `caccia` e il divieto `foto` (provati sui fatti scritti a mano); un decollo a mano a baie vuote.
 
 **Il voto per gradino (0.86.0)**, `engine/test/prove_voto_086.cpp`, otto casi: la tabella delle penalità sui fatti scritti a mano, gradino per gradino (voto di base 5); le prove che contano a ogni gradino e il peso della tensione; la zona nei quattro fogli (i bersagli dentro, Francoforte, Magonza e Waldheide fuori, il foglio 2 entro 22 righe, il foglio riscritto e riletto uguale); **nel volo**, su «Cintura nord» ferma sulla pista con una KAB di prova fatta scoppiare dove serve e la missione interrotta a comando: lo stesso sgancio sui due HPI assegnati dà voto 1 in guerra fredda e in crisi e nessuna penalità a guerra iniziata; un colpo fuori zona in guerra limitata dà voto 1 e il passaggio detto per primo, e in guerra convenzionale niente; il TPS-43E della Wasserkuppe, non assegnato e dentro la zona, costa −1 in guerra limitata e niente in guerra convenzionale; una foto e una sagoma pesano 2, 2, 1, 0 ai quattro gradini; a regola spenta il voto è quello della 0.85; in crisi la tensione aggiunta pesa una volta e mezza e fa precipitare la crisi dove a regola spenta non la fa; il carico di serie e l'avviso. Il voto di base di quei voli è 2 (interrotti): il «voto pieno» sul bersaglio assegnato è provato come «nessuna penalità», e col 5 solo nella tabella.
 
@@ -902,7 +1102,8 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine dell
 - Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
   §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
 - Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
-- `engine/README.md`: «Compiti senza bombe: «Poligono in casa» e «Misura» (nodo 87)», «La missione e la vista esterna (nodo 6)», «La scelta della missione (nodo 26)», «Partita
+- Per gli ordini in volo e gli eventi di teatro (0.88.0): dossier 35 (P13, P17, P19, P20, con le confidenze), dossier 26 (la Sosna che a terra non parla, il corridoio lontano dalla base; §3 per l'autentica a voce), dossier 23 (§3.14 i reggimenti del calendario, §5.2 la voce, §6 le portate di vista); volume 3, capitolo 3.
+- `engine/README.md`: «Ordini in volo ed eventi di teatro (nodo 88)», «Compiti senza bombe: «Poligono in casa» e «Misura» (nodo 87)», «La missione e la vista esterna (nodo 6)», «La scelta della missione (nodo 26)», «Partita
   veloce ed editor (nodo 64)», «L'editor cresce (0.70.0)», «L'addestramento e il volo libero (nodo 71)», «L'E-3 e gli
   esercizi (nodo 72)».
 - Volume 1: capitolo 12 (§12.1.1, §12.1.2, §12.5), capitolo 13, capitolo 14. Volume 2: E6 (il nastro), A1 (passo

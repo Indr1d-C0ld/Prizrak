@@ -272,7 +272,7 @@ void EtereRadio::militare_passo(int i, const VoloCalendario& v, double t) {
     };
     // chi ha un guasto lo dice sul soccorso, e il gregario gli sta dietro: si sente da lontano
     if (v.imprevisto == Imprevisto::rientro)
-        dice(canale_soccorso(), 12, v.t_imprevisto, "PAN PAN, PAN PAN, " + n + ", GUASTO, RIENTRO A " + maiuscolo(calendario_->basi()[static_cast<std::size_t>(v.base)].nome) + (v.patto ? ", QUOTA " + std::to_string(static_cast<int>(std::lround(p.z / 100.0)) * 100) : ", " + quota(p.z)), "");
+        dice(canale_soccorso(), 12, v.t_imprevisto, "PAN PAN, PAN PAN, " + n + ", GUASTO, RIENTRO A " + maiuscolo(calendario_->base_di(v.base).nome) + (v.patto ? ", QUOTA " + std::to_string(static_cast<int>(std::lround(p.z / 100.0)) * 100) : ", " + quota(p.z)), "");
     // la torre di una base con un canale: decollo e atterraggio
     if (v.patto)
         for (std::size_t q = 0; q < canali_.size(); ++q)
