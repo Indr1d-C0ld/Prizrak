@@ -4399,7 +4399,13 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         schermo(scia_[i][0], scia_[i][1], bx, by);
         t.linea(ax, ay, bx, by, inchiostro);
     }
-    // la rotta della missione a matita rossa, coi punti
+    // la rotta della missione a matita rossa, coi punti. 0.88.1 (D68): le sigle non si coprono fra loro (posto_sigla, luoghi.hpp)
+    NomiSullaCarta sigle;
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        int px, py;
+        schermo(rotta_[i].x, rotta_[i].y, px, py);
+        sigle.libero(px - 3, py - 3, 7, 7);
+    }
     for (std::size_t i = 0; i < rotta_.size(); ++i) {
         int px, py;
         schermo(rotta_[i].x, rotta_[i].y, px, py);
@@ -4409,7 +4415,9 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
             t.linea(qx, qy, px, py, timbro);
         }
         t.cornice(px - 3, py - 3, 7, 7, timbro);
-        scrivi_con_alone(t, b7_, px + 6, py - 3, rotta_[i].nome, timbro, alone);
+        const int w = b7_.misura(rotta_[i].nome) + 2;
+        const auto q = posto_sigla(sigle, px, py, w, 9, std::array<std::array<int, 2>, 5>{{{6, -3}, {-w / 2, -13}, {-w / 2, 5}, {-6 - w, -3}, {6, -13}}});
+        scrivi_con_alone(t, b7_, q[0], q[1], rotta_[i].nome, timbro, alone);
     }
     disegna_tracciato_sau(t, schermo, inchiostro);
     disegna_annotazioni_carta(t, schermo, timbro, alone);
@@ -4527,7 +4535,13 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
         schermo(scia_[i][0], scia_[i][1], bx, by);
         t.linea(ax, ay, bx, by, tenue);
     }
-    // la rotta: segmenti e punti, il prossimo pieno
+    // la rotta: segmenti e punti, il prossimo pieno. 0.88.1 (D68): le sigle non si coprono fra loro (posto_sigla, luoghi.hpp)
+    NomiSullaCarta sigle;
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        int px, py;
+        schermo(rotta_[i].x, rotta_[i].y, px, py);
+        sigle.libero(px - 2, py - 2, 5, 5);
+    }
     for (std::size_t i = 0; i < rotta_.size(); ++i) {
         int px, py;
         schermo(rotta_[i].x, rotta_[i].y, px, py);
@@ -4538,7 +4552,9 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
         }
         if (static_cast<int>(i) == prossimo_) t.rettangolo_pieno(px - 2, py - 2, 5, 5, verde);
         else t.cornice(px - 2, py - 2, 5, 5, verde);
-        fosforo_.disegna(t, px + 4, py - 3, rotta_[i].nome, verde);
+        const int w = fosforo_.misura(rotta_[i].nome) + 1;
+        const auto q = posto_sigla(sigle, px, py, w, 7, std::array<std::array<int, 2>, 5>{{{4, -3}, {-w / 2, -11}, {-w / 2, 4}, {-4 - w, -3}, {4, -11}}});
+        fosforo_.disegna(t, q[0], q[1], rotta_[i].nome, verde);
     }
     disegna_tracciato_sau(t, schermo, verde);
     disegna_annotazioni(t, schermo, verde);

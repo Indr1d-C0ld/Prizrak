@@ -456,7 +456,7 @@ void ScenaMissione::scegli_ordine(int i) {
 
 void ScenaMissione::disegna_opzioni(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
+    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
     a14_.disegna(t, 320, 32, "OPZIONI", tinta::S_NERO, Allinea::centro);
     const PaginaOpzioni& g = *pagina_opzioni_;
     static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "GRAFICA", "IMMAGINE", "VOLO", "MONDO", "TORRETTA", "TASTI", "JOYSTICK"};
@@ -629,7 +629,7 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
 
 void ScenaMissione::disegna_scelta(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
+    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
     stampino_.disegna(t, 320, 34, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
     a14_.disegna(t, 320, 52, "ORDINI", tinta::S_NERO, Allinea::centro);
     {
@@ -1521,6 +1521,14 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
     volo_->disegna_annotazioni_carta(t, [&](double x, double y, int& px, int& py) { carta(x, y, px, py); }, tinta::T_ANNOTA, tinta::FOGLIO + 14);
     // la rotta a matita rossa, coi punti e le sigle; quella cambiata dal pilota, nel briefing e in volo
     const auto& rotta = volo_->rotta();
+    // 0.88.1 (D68): le sigle dei punti non si coprono fra loro (posto_sigla, luoghi.hpp). Prima i segni dei punti, poi ogni sigla nel primo
+    // posto libero attorno al suo punto: in alto a destra, come prima; poi sotto, a sinistra, più su, più giù
+    NomiSullaCarta sigle;
+    for (const auto& p : rotta) {
+        int px, py;
+        carta(p.x, p.y, px, py);
+        sigle.libero(px - 5, py - 5, 10, 10);
+    }
     for (std::size_t i = 0; i < rotta.size(); ++i) {
         int px, py;
         carta(rotta[i].x, rotta[i].y, px, py);
@@ -1548,7 +1556,9 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
             cerchio(t, px, py, 4, tinta::MATITA_ROSSA);
         }
         if (!debriefing && static_cast<int>(i) == volo_->punto_scelto()) cerchio(t, px, py, 8, tinta::MATITA_ROSSA);
-        scrivi_chiaro(t, b10i_, px + 6, py - 12, rotta[i].nome, tinta::MATITA_ROSSA);
+        const int w = b10i_.misura(rotta[i].nome) + 2;
+        const auto q = posto_sigla(sigle, px, py, w, 11, std::array<std::array<int, 2>, 6>{{{6, -12}, {6, 3}, {-6 - w, -12}, {-6 - w, 3}, {-w / 2, -24}, {-w / 2, 8}}});
+        scrivi_chiaro(t, b10i_, q[0], q[1], rotta[i].nome, tinta::MATITA_ROSSA);
     }
     if (debriefing) {
         // il volo vero, a penna; gli impatti delle bombe

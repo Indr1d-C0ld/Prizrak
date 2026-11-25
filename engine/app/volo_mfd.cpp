@@ -5,6 +5,7 @@
 // Pagine e livelli non toccano la simulazione: un tasto che agisce sui sistemi diventa un comando del passo (laser, baie,
 // campo, asservimento), come se fosse arrivato dal suo tasto.
 
+#include <array>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -1197,6 +1198,12 @@ void VoloProva::pagina_piano() {
         t.linea(qx, qy, px, py, colore(static_cast<int>(i) < prossimo_ ? 3 : 5));
         qx = px, qy = py;
     }
+    // 0.88.1 (D68): le sigle non si coprono fra loro (posto_sigla, luoghi.hpp): a destra come prima, poi sopra, sotto, a sinistra
+    NomiSullaCarta sigle;
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        griglia(rotta_[i].x, rotta_[i].y, px, py);
+        sigle.libero(px - 2, py - 2, 5, 5);
+    }
     for (std::size_t i = 0; i < rotta_.size(); ++i) {
         griglia(rotta_[i].x, rotta_[i].y, px, py);
         const int k = static_cast<int>(i);
@@ -1204,7 +1211,10 @@ void VoloProva::pagina_piano() {
         if (k == prossimo_) t.rettangolo_pieno(px - 1, py - 1, 3, 3, colore(g));
         else t.cornice(px - 1, py - 1, 3, 3, colore(g));
         if (k == selezionato_) t.cornice(px - 3, py - 3, 7, 7, colore(7));
-        fosforo_.disegna(t, std::min(px + 4, PIANO_W - 12), py - 3, rotta_[i].nome, colore(g));
+        const int w = fosforo_.misura(rotta_[i].nome) + 1;
+        auto q = posto_sigla(sigle, px, py, w, 7, std::array<std::array<int, 2>, 5>{{{4, -3}, {-w / 2, -11}, {-w / 2, 4}, {-4 - w, -3}, {4, -11}}});
+        if (q[0] == px + 4 && q[1] == py - 3) q[0] = std::min(px + 4, PIANO_W - 12);   // a destra, dentro la pagina come prima
+        fosforo_.disegna(t, q[0], q[1], rotta_[i].nome, colore(g));
     }
     disegna_tracciato_sau(t, griglia, colore(5));
     disegna_annotazioni(t, griglia, colore(6));

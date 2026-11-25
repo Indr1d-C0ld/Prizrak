@@ -213,6 +213,9 @@ public:
     // In pace nessuno lancia per una traccia: la catena lavora, l'ordine di fuoco non arriva. Finché non cade una bomba, poi l'allarme fa il giro. Dossier 23 §8.1
     void armi_ferme(bool si) { armi_ferme_ = si; }
     bool armi_libere() const { return !armi_ferme_ || t_ >= colpita_da_; }
+    // 0.88.1 (D31): i dati dei due apparati, per la prova che ciascuno ha il suo «else»
+    const DatiRelyef& dati_rsbn() const { return rsbn_; }
+    const DatiRelyef& dati_radar_meteo() const { return radar_meteo_; }
     // 0.82 (regola nato_082): lo schema d'ingaggio del dossier 30 §8.2 al posto dell'allarme che fa il giro in 20 s. Il sito attaccato risponde subito
     // (autodifesa); gli altri passano a WEAPONS TIGHT col ritardo dello schema. nullptr: come alla 0.81
     void schema_nato(const SchemaNato* s) { schema_ = s; }

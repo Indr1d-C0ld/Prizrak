@@ -74,7 +74,8 @@ def segno(v):
     if v["tipo"] == "radar":
         return "ascolto" if "ascolto" in u and "radar" not in u else "radar"
     if v["tipo"] == "sam":
-        return "sam_comando" if "reggimento" in n or "brigata" in n else "sam"
+        # FRR: Fla-Raketen-Regiment, il reggimento della RDT (dossier 32 §2.4)
+        return "sam_comando" if "reggimento" in n or "brigata" in n or n.startswith("frr-") else "sam"
     if v["tipo"] != "base":
         return v["tipo"]
     if any(k in n for k in ("pershing", "glcm", "brigata missili")):
@@ -138,8 +139,18 @@ def ponti_sulle_colonne():
     return voci
 
 
+class Cifre(str):
+    """Un numero scritto com'è nel catalogo, cifra per cifra (50.810 e non 50.81): nel file va senza virgolette."""
+
+
 def stringa(s):
     return '"' + s.replace('"', "'") + '"'
+
+
+def valore(x):
+    if isinstance(x, Cifre):
+        return str(x)
+    return stringa(x) if isinstance(x, str) else x
 
 
 def main():
@@ -165,6 +176,10 @@ def main():
             if nome in C.PISTE_NOTE:
                 v["pista_prua"], v["pista_m"] = C.PISTE_NOTE[nome]
         voci.append(v)
+    # 0.88.1 (D63): la Sosna, che dal nodo 57 stava solo nel file scritto a mano. Il segno prima della pista, com'era nel file
+    for nome, la, lo, faz, uso, r, conf, fonte, prua, lung in C.BASI_DEL_PROGETTO:
+        voci.append(dict(nome=nome, tipo="aeroporto", lat=Cifre(la), lon=Cifre(lo), rango=r, fazione=faz, uso=uso, conf=conf, fonte=fonte, segno="aeroporto",
+                         pista_prua=prua, pista_m=lung))
     for nome, la, lo, faz, uso, r, _, conf, fonte in C.AEROPORTI_SENZA_POLIGONO:
         voci.append(dict(nome=nome, tipo="aeroporto", lat=la, lon=lo, rango=r, fazione=faz, uso=uso, conf=conf, fonte=fonte))
     lontane = 0
@@ -200,7 +215,7 @@ def main():
     nomi = {}
     errori = []
     for v in voci:
-        if not dentro(v["lat"], v["lon"]):
+        if not dentro(float(v["lat"]), float(v["lon"])):
             errori.append(f"fuori dal teatro: {v['nome']} {v['lat']} {v['lon']}")
         k = (v["tipo"], v["nome"])
         if k in nomi:
@@ -212,7 +227,7 @@ def main():
     for v in voci:
         r.append("[[luogo]]")
         for k, x in v.items():
-            r.append(f"{k} = {stringa(x) if isinstance(x, str) else x}")
+            r.append(f"{k} = {valore(x)}")
         r.append("")
     for nome, la, lo, genere, rango in C.TOPONIMI:
         if not dentro(la, lo):

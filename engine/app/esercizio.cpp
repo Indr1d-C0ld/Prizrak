@@ -57,8 +57,16 @@ double a_prua(const VoloProva& v) { return v.aereo().prua(); }
 // il modo del SAU come numero dell'esercizio: 0 spento, 1 orizzonte, 2 quota, 3 circuito, 4 rotta, 5 sul suolo
 int modo_sau(const VoloProva& v) { return v.segue_suolo() ? 5 : static_cast<int>(v.aereo().modo_sau()); }
 
+// 0.88.1 (D68): anche le accentate, come maiuscole() di avvisi_hud.cpp. Fino alla 0.88.0 la striscia scriveva «VELOCITà»: in UTF-8 la «à» è
+// C3 A0 e il confronto con 'a'…'z' non la vedeva. Il carattere a fosforo ha le maiuscole di à, è, é, ì, ò, ù (e ä, ö, ü); il «÷» (C3 B7) resta
 std::string maiuscolo(std::string s) {
-    for (auto& ch : s) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        if (c >= 'a' && c <= 'z') s[i] = static_cast<char>(c - 32);
+        else if (c == 0xC3 && i + 1 < s.size() && static_cast<unsigned char>(s[i + 1]) >= 0xA0 && static_cast<unsigned char>(s[i + 1]) <= 0xBC &&
+                 static_cast<unsigned char>(s[i + 1]) != 0xB7)
+            s[i + 1] = static_cast<char>(static_cast<unsigned char>(s[i + 1]) - 0x20), ++i;
+    }
     return s;
 }
 

@@ -64,7 +64,7 @@ Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci
 ## 14.3 Il file di una missione
 
 Una missione è un file TOML, lo stesso per le sei del gioco (`data/missioni`), per la partita veloce, per l'editor e
-per gli esercizi (`data/addestramento`, capitolo 13, §13.6). L'editor lo scrive da solo (tutto tranne `[carico]`, §14.6); a mano si può fare tutto
+per gli esercizi (`data/addestramento`, capitolo 13, §13.6). L'editor lo scrive da solo (`[carico]` compreso dalla 0.88.1, ma senza una pagina per cambiarlo: §14.6); a mano si può fare tutto
 quello che l'editor non fa, partendo da `data/missioni/porta_aperta.toml`, che lo spiega riga per riga. Il gioco lo
 legge con `engine/app/missione.cpp` e, se qualcosa non va, dice il file e la riga. Posizioni in gradi (lat, lon),
 quote in metri sul terreno, tempi in secondi dalla partenza.
@@ -136,8 +136,9 @@ Dalla visione (§10.8), non ancora nel gioco:
 - **Condizioni di vittoria e di sconfitta, trigger ed eventi** scritti a mano: l'esito lo decidono gli obiettivi.
 - **Foto e carta del briefing** proprie. Il **carico consigliato** di una missione, dalla 0.75, si può scrivere nel suo file
   (`[carico]`, valido se le armi ci sono alla data: capitolo 9, §9.9), ma **solo a mano**: l'editor non ha una pagina per il
-  carico e non scrive `[carico]`, né con SALVA né copiando la missione negli appunti. Una missione che lo aveva, aperta e
-  salvata dall'editor, lo perde e torna al carico di serie: va riscritto a mano nel file nuovo.
+  carico. Dalla 0.88.1 però **lo conserva**: una missione che lo aveva, aperta e salvata dall'editor o copiata negli appunti,
+  lo riscrive com'era, riga per riga (un numero resta un numero, `colpi = 150`; il resto resta testo, `B1 = "kab500l*1"`).
+  Fino alla 0.88.0 lo perdeva e tornava al carico di serie.
 - **Il codice partita** per una missione fatta a mano: c'è il nastro che porta il file, non un codice da scambiarsi.
 - **I pacchetti**: un solo file con missione, foto, anteprima e controllo d'integrità. Oggi la missione è un file di
   testo da sola, e si controlla soltanto che il gioco la sappia leggere.

@@ -49,6 +49,16 @@ private:
     std::vector<Rettangolo> presi_;
 };
 
+// 0.88.1 (D68): dove scrivere la sigla d'un punto di rotta (larga w, alta h) accanto al suo segno in (px, py): il primo dei posti dati che non
+// copre una sigla o un segno già preso; se nessuno è libero, il primo. Fino alla 0.88.0 le sigle stavano tutte nel primo posto, e i punti
+// vicini di «Misura» davano «P321». Si usa su tutte le carte con la rotta: briefing e debriefing, F3, CART e PIAN dell'MFD
+template <std::size_t N>
+std::array<int, 2> posto_sigla(NomiSullaCarta& n, int px, int py, int w, int h, const std::array<std::array<int, 2>, N>& posti) {
+    for (const auto& q : posti)
+        if (n.libero(px + q[0], py + q[1], w, h)) return {px + q[0], py + q[1]};
+    return {px + posti[0][0], py + posti[0][1]};
+}
+
 // Un nome geografico: solo una scritta sulla carta, monti in maiuscolo spaziato e fiumi in corsivo
 struct Toponimo {
     std::string nome;

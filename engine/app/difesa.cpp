@@ -134,9 +134,12 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
     else radioalt_.f_ghz = 0.0;
     if (const std::string f = dati + "/sensori/doppler.toml"; std::filesystem::exists(f)) doppler_ = DatiRelyef::carica(f);
     else doppler_.f_ghz = 0.0;
+    // 0.88.1 (D31): ogni «else» sotto il suo file. Fino alla 0.88.0 quello dell'RSBN stava sotto il radar meteo: senza radar_meteo.toml si
+    // azzerava l'RSBN, e senza rsbn.toml l'RSBN restava coi valori del Relyef. Coi dati del gioco ci sono tutti e due: niente cambia
     if (const std::string f = dati + "/sensori/rsbn.toml"; std::filesystem::exists(f)) rsbn_ = DatiRelyef::carica(f);
-    if (const std::string f = dati + "/sensori/radar_meteo.toml"; std::filesystem::exists(f)) radar_meteo_ = DatiRelyef::carica(f);
     else rsbn_.f_ghz = 0.0;
+    if (const std::string f = dati + "/sensori/radar_meteo.toml"; std::filesystem::exists(f)) radar_meteo_ = DatiRelyef::carica(f);
+    else radar_meteo_.f_ghz = 0.0;
     if (const std::string f = dati + "/sensori/iff_parol.toml"; std::filesystem::exists(f)) iff_ = DatiRelyef::carica(f);   // l'interrogatore Parol' (0.78)
     else iff_.f_ghz = 0.0;
     if (const auto* c = sc["centro"].as_table()) {

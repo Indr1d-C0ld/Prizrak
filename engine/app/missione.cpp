@@ -1,6 +1,7 @@
 #include "missione.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <stdexcept>
@@ -1190,6 +1191,24 @@ std::string DatiMissione::in_toml() const {
     t += "[meteo]\nvento_m_s = " + numero(vento_m_s) + "\n";
     if (!regime.empty()) t += "regime = " + tra_virgolette(regime) + "\n";
     if (tensione_minima > 0.0) t += "[forze]\ntensione = " + numero(tensione_minima) + "\n";
+    // 0.88.1 (D26): il carico consigliato della missione, riga per riga com'era nel file. Fino alla 0.88.0 l'editor non lo scriveva, e una
+    // missione che l'aveva lo perdeva al primo salvataggio. Un valore di sole cifre è un numero (colpi = 150), il resto è testo (B1 = "kab500l*1")
+    if (!carico.empty()) {
+        t += "[carico]\n";
+        std::size_t i = 0;
+        while (i < carico.size()) {
+            std::size_t f = carico.find('\n', i);
+            if (f == std::string::npos) f = carico.size();
+            const std::string riga = carico.substr(i, f - i);
+            i = f + 1;
+            const std::size_t u = riga.find('=');
+            if (u == std::string::npos || u == 0) continue;
+            const std::string k = riga.substr(0, u), x = riga.substr(u + 1);
+            const bool nuda = std::all_of(k.begin(), k.end(), [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-'; });
+            const bool cifre = !x.empty() && x.size() < 18 && std::all_of(x.begin() + (x[0] == '-' && x.size() > 1 ? 1 : 0), x.end(), [](char c) { return c >= '0' && c <= '9'; });
+            t += (nuda ? k : tra_virgolette(k)) + " = " + (cifre ? x : tra_virgolette(x)) + "\n";
+        }
+    }
     if (conflitto.nel_foglio) {
         // il gradino (nodo 85): gli ammessi, quello di serie, e per gradino il punto 1 dell'ordine e il perché di una missione non offerta
         std::vector<std::string> amm;

@@ -33,6 +33,10 @@ inline double rumore(std::uint64_t a, std::uint64_t b, std::uint64_t seme) {
 }
 
 
+// L'altezza dei quattro fogli grandi sul tavolo (ordini, opzioni, editor, addestramento), da y = 22. Fino alla 0.88.0 era 436 e il foglio finiva
+// a 458: la riga «OPZIONI: CLIC QUI O TASTO O» degli ordini, a 454, ne usciva per metà (D66). Ora finisce a 466
+constexpr int FOGLIO_H = 444;
+
 inline void ombra_e_foglio(Tela& t, int x, int y, int w, int h, std::uint8_t carta) {
     t.rettangolo_pieno(x + 4, y + 4, w, h, tinta::LEGNO + 2);
     t.rettangolo_pieno(x, y, w, h, carta);

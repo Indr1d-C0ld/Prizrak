@@ -155,7 +155,7 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
 
 void ScenaMissione::disegna_rapida(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
+    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
     stampino_.disegna(t, 320, 34, "SEGЯETISSIMO", tinta::PENNA + 1, Allinea::centro);
     a14_.disegna(t, 320, 60, "PARTITA VELOCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, 80, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE, Allinea::centro);

@@ -174,6 +174,14 @@ AEROPORTI = [
     ("Halle-Oppin", 51.553, 12.055, "civile_rdt", "aviosuperficie, uso nel 1986 da verificare", 3, 0, "B", F_CLC),
     ("Magdeburgo Sud", 52.076, 11.624, "civile_rdt", "aviosuperficie, uso nel 1986 da verificare", 3, 0, "B", F_CLC),
 ]
+# La base del Prizrak (nodo 57, dossier 26): un campo inventato nel poligono di Ohrdruf, che c'è davvero. Non ha un poligono CORINE: posizione,
+# direzione e lunghezza della pista sono del progetto (le stesse di engine/app/scena_missione.cpp). Le coordinate restano scritte come nel
+# file, con tre decimali. nome, lat, lon, fazione, uso, rango, conf, fonte, pista_prua, pista_m
+BASI_DEL_PROGETTO = [
+    ("Oggetto «Sosna»", "50.810", "10.840", "patto", "la base del Prizrak; sulla carta, campo di riserva della 16ª armata aerea, con un «deposito speciale»", 1, "B",
+     "INVENZIONE DI PROGETTO, dossier 26: il poligono di Ohrdruf è vero, pista, hangar e reparto no", 60.0, 2600.0),
+]
+
 # senza poligono CORINE: posizione dalla conoscenza, da verificare. Nohra è nel 16va.be: base di elicotteri con una breve pista dura
 AEROPORTI_SENZA_POLIGONO = [
     ("Nohra", 50.982, 11.256, "patto", "base di elicotteri sovietica", 2, 0, "B", F_16VA),

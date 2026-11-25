@@ -142,7 +142,7 @@ void ScenaMissione::passo_addestramento(const ComandiBanco& c) {
 
 void ScenaMissione::disegna_addestramento(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
+    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
     stampino_.disegna(t, 320, 34, "PER SERVIZIO", tinta::PENNA + 1, Allinea::centro);
     a14_.disegna(t, 320, 60, "ADDESTRAMENTO", tinta::S_NERO, Allinea::centro);
     const int n = static_cast<int>(esercizi_.size());

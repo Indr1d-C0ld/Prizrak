@@ -3,13 +3,15 @@
 // attacchi (pilota_prova.hpp), ma legge il tratto in corso dai compiti della missione e fa ciò che il tratto chiede. Tiene la quota sul mare
 // della misura «quota» (mai sotto 60 m dal suolo dei prossimi 3 km), la prua verso il punto, verso il radar o via dal radar, l'inclinazione
 // di una virata prescritta, la velocità se è chiesta, e mette baie e torretta come le vuole il tratto (o il prossimo, durante un transito).
-// A compiti chiusi va all'ultimo punto della rotta. Non decolla e non atterra: si usa con la partenza in volo e la fine all'ultimo punto.
+// A compiti chiusi va all'ultimo punto della rotta. Di serie si usa con la partenza in volo e la fine all'ultimo punto; dalla 0.88.1, se il volo
+// comincia fermo sulla Sosna, decolla e, arrivato all'ultimo punto, rientra e atterra (pilota_pista.hpp). In aria vola come prima.
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 
 #include "missione.hpp"
+#include "pilota_pista.hpp"
 #include "scena.hpp"
 #include "volo_prova.hpp"
 
@@ -30,6 +32,8 @@ struct PilotaTratti {
         const auto& s = v.aereo().stato();
         const int k = m.compiti().fase(), n = static_cast<int>(tratti.size());
         ComandiBanco c;
+        pista_.guarda(v);
+        if (pista_.decollo(v, c)) return c;
         // il tratto che decide la configurazione e la quota: quello in corso se misura, se no il prossimo che misura
         int q = k;
         while (q < n && !tratti[static_cast<std::size_t>(q)].conta()) ++q;
@@ -59,12 +63,19 @@ struct PilotaTratti {
             }
         }
         if (richiamato) in_corso = nullptr;
+        // 0.88.1: dalla Sosna, a compiti chiusi e all'ultimo punto (o a piano finito), si torna a casa
+        if (!in_corso && !m.dati().rotta.empty() &&
+            (std::hypot(m.dati().rotta.back().x - s.x, m.dati().rotta.back().y - s.y) < 3000.0 || v.prossimo_punto() >= static_cast<int>(v.rotta().size())))
+            pista_.rientra();
+        if (pista_.rientro(v, c)) return c;
         // la prua voluta
         double voluta = v.aereo().prua(), inclinazione = 1e9;
         const auto verso = [&](double x, double y) { return std::atan2(x - s.x, y - s.y) / GR; };
         double rx = 0.0, ry = 0.0;
         const bool ha_radar = in_corso && v.posto_del_radar(in_corso->radar, rx, ry);
-        if (in_attesa && !richiamato) inclinazione = -55.0;   // sul posto: un cerchio di quattro o cinque chilometri di raggio
+        double cx = 0.0, cy = 0.0;
+        if (pista_.verso_concordato(v, cx, cy)) voluta = verso(cx, cy);   // 0.88.1: dalla Sosna, prima il punto concordato
+        else if (in_attesa && !richiamato) inclinazione = -55.0;   // sul posto: un cerchio di quattro o cinque chilometri di raggio
         else if (in_corso && in_corso->fine == F::Fine::virata) inclinazione = in_corso->valore < 0.0 ? -45.0 : 45.0;
         else if (in_corso && in_corso->fine == F::Fine::entro_radar && ha_radar) voluta = verso(rx, ry);
         else if (in_corso && in_corso->fine == F::Fine::oltre_radar && ha_radar) voluta = verso(rx, ry) + 180.0;
@@ -95,6 +106,7 @@ struct PilotaTratti {
             c.volo.manetta = std::clamp(0.55 + 0.01 * (velocita - kmh), 0.0, 1.0);
             c.aerofreno = kmh > velocita + 40.0;
         }
+        pista_.crociera(v, c);   // 0.88.1: solo dalla Sosna, e solo se il tratto non chiede una velocità
         // baie e torretta: un comando alla volta, poi si aspetta che il movimento finisca
         if (attesa_ > 0) --attesa_;
         else if (v.torretta_fuori() != vuole_torretta) c.torretta = true, attesa_ = 360;
@@ -102,12 +114,15 @@ struct PilotaTratti {
         return c;
     }
 
+    const PilotaPista& pista() const { return pista_; }
+
 private:
     static const MisuraEsercizio* misura(const FaseEsercizio& f, MisuraEsercizio::Cosa cosa) {
         for (const auto& m : f.misure)
             if (m.cosa == cosa) return &m;
         return nullptr;
     }
+    PilotaPista pista_;   // 0.88.1
     int attesa_ = 0, dritto_ = -1;
     double quota_prima_ = -1.0, prua_dritto_ = 0.0;
 };

@@ -5,12 +5,15 @@
 // al consenso dell'HUD, baie chiuse e laser acceso. Poi non vira: sale a 45° a manetta ridotta, così
 // resta indietro rispetto alla bomba e la linea di mira gira più piano del servo (passando sopra il bersaglio gira a
 // V/h, oltre i 15°/s; in virata il bersaglio in coda va oltre i −160° del brandeggio). Dopo l'impatto, verso l'uscita.
+// 0.88.1: una missione che parte dalla Sosna la decolla e, finito il piano, rientra e atterra fino a fermarsi (pilota_pista.hpp). Chi parte
+// in aria («Porta aperta», l'impronta) vola come prima, comando per comando: la parte nuova guarda solo se al primo passo si è a terra.
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <string>
 
+#include "pilota_pista.hpp"
 #include "scena.hpp"
 #include "volo_prova.hpp"
 
@@ -30,15 +33,37 @@ public:
         constexpr double G = std::numbers::pi / 180.0;
         ComandiBanco c;
         ++passi_;
+        pista_.guarda(v);
+        if (pista_.decollo(v, c)) return c;
         const auto& s = v.aereo().stato();
         const auto& rotta = v.rotta();
         const int k = v.prossimo_punto();
+        // 0.88.1: dalla Sosna, a piano finito si torna a casa
+        if (k >= static_cast<int>(rotta.size())) pista_.rientra();
+        if (pista_.rientro(v, c)) return c;
         // il bersaglio della missione: il punto «B» e l'elemento scelto della difesa
         double bx = 0, by = 0, bz = 0, dist_b = 1e18;
         const Istanza* el = nullptr;
-        if (const DifesaAerea* d = v.difesa())
+        // 0.88.1: l'elemento col nome scelto, anche d'un altro sito del teatro («Flechtdorf: HPI della sezione A»); se sono più d'uno, il più
+        // vicino al punto B. Fino alla 0.88.0 valeva solo il nome esatto, che con gli altri siti accesi è l'HPI di Reiterswiesen anche quando il
+        // bersaglio è un altro: «Cintura nord» volava sopra Flechtdorf senza attaccare. Con un solo elemento di quel nome è lo stesso di prima
+        bool ha_b = false;
+        double pbx = 0.0, pby = 0.0;
+        for (const auto& q : rotta)
+            if (q.nome == "B") ha_b = true, pbx = q.x, pby = q.y;
+        if (const DifesaAerea* d = v.difesa()) {
+            const std::string coda = ": " + bersaglio_;
+            double meglio = 1e300;
             for (const auto& e : d->elementi())
-                if (e.nome == bersaglio_) el = &d->istanze()[e.istanza];
+                if (e.nome == bersaglio_ || (e.nome.size() > coda.size() && e.nome.compare(e.nome.size() - coda.size(), coda.size(), coda) == 0)) {
+                    const Istanza& q = d->istanze()[e.istanza];
+                    const double dd = ha_b ? std::hypot(q.x - pbx, q.y - pby) : 0.0;
+                    if (dd <= meglio) meglio = dd, el = &q;
+                }
+            // dalla Sosna: un HPI a più di 5 km dal punto B non è il bersaglio della missione (Lauda, Waldheide, la colonna, la Wasserkuppe):
+            // allora la colonna o il punto B, come per chi non ha un HPI. Fino alla 0.88.0 su quelle missioni il pilota passava B senza attaccare
+            if (pista_.da_terra() && ha_b && meglio > 5000.0) el = nullptr;
+        }
         // una colonna: il suo primo mezzo ancora intero. Un bersaglio senza nome nella difesa: il punto B della rotta
         bool mobile = false;
         if (!el && v.colonne())
@@ -62,7 +87,8 @@ public:
         // rotta: virata coordinata verso il prossimo punto (o il bersaglio in attacco)
         double tx = s.x + std::sin(v.aereo().prua() * G), ty = s.y + std::cos(v.aereo().prua() * G);
         if (in_attacco) tx = bx, ty = by;
-        else if (k < static_cast<int>(rotta.size())) tx = rotta[static_cast<std::size_t>(k)].x, ty = rotta[static_cast<std::size_t>(k)].y;
+        else if (pista_.verso_concordato(v, tx, ty)) {   // 0.88.1: dalla Sosna, prima il punto concordato
+        } else if (k < static_cast<int>(rotta.size())) tx = rotta[static_cast<std::size_t>(k)].x, ty = rotta[static_cast<std::size_t>(k)].y;
         const double voluta = std::atan2(tx - s.x, ty - s.y) / G;
         const double errore = std::remainder(voluta - v.aereo().prua(), 360.0);
         // 0.75: dopo lo sgancio, in picchiata oltre 10°, non più di 20° d'inclinazione, così la richiamata tira su invece di girare. Col carico
@@ -117,9 +143,17 @@ public:
                 c.volo.manetta = 0.8;
             }
         }
+        // 0.88.1, solo dalla Sosna: dopo l'impatto si esce bassi, alla quota d'attacco (120 m dal suolo), finché il bersaglio è entro 30 km. Con la
+        // salita del rientro a 200 m l'HPI rimasto di «Cintura nord» lo agganciava, e le schegge di due MIM-23B gli toglievano l'idraulica
+        if (pista_.da_terra() && dopo_ >= 0 && !v.impatti().empty() && dist_b < 30000.0) {
+            nz = std::clamp(1.0 / std::cos(std::clamp(v.aereo().rollio(), -60.0, 60.0) * G) + 0.004 * (suolo + quota_attacco_ - s.z) - 0.05 * v.aereo().velocita_verticale(), -1.0, 4.0);
+        }
         c.volo.cloche_y = nz >= 1.0 ? (nz - 1.0) / 6.0 : (nz - 1.0) / 3.5;
+        pista_.crociera(v, c);   // 0.88.1: solo dalla Sosna
         return c;
     }
+
+    const PilotaPista& pista() const { return pista_; }
 
 private:
     std::string bersaglio_;
@@ -127,6 +161,7 @@ private:
     std::uint64_t passi_ = 0;
     long long dopo_ = -1;   // passo dello sgancio
     bool torretta_chiesta_ = false, puntata_ = false, cabrata_ = false;
+    PilotaPista pista_;   // 0.88.1: decollo e rientro, solo per chi parte fermo sulla pista
 };
 
 }  // namespace prizrak

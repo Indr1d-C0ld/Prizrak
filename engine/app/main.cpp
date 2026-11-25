@@ -40,6 +40,12 @@
 //   prizrak --chiudi <s> ...                   con le stesse: a quel secondo la missione è interrotta a comando, e si va al debriefing; le regole di volo restano di serie
 //   prizrak --schermata carico ...             con --istantanea-missione e s = 0: la schermata del carico (carico_consigliato: dopo il bottone CARICO CONSIGLIATO)
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
+//   prizrak --intero ...                       con le stesse, per un foglio coi compiti: il volo intero dalla Sosna, decollo e atterraggio (0.88.1)
+//   prizrak --evento <nome> ...                con le stesse: un evento di teatro imposto (0.88; app/eventi_teatro.cpp, forza_evento); non sta sul nastro
+//   prizrak --canale <n> ...                   con le stesse: la radio su quel canale al decollo (il 20 è quello del comando)
+//   prizrak --risponde <s> ...                 con le stesse: a quel secondo SILENZIO giù e il tasto della radio, la risposta a un ordine
+//   prizrak --obbedisce ...                    con le stesse: il pilota dei tratti obbedisce agli ordini in volo ricevuti
+//   prizrak --teatro-ore <h> ...               con le stesse: il teatro a tante ore dalla mezzanotte del 17 ottobre, dopo una sortita
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
 //   prizrak --replay <file.prz>                finestra: rivede un volo
 //   prizrak --istantanea-replay <file> <nastro.prz> [s]   senza finestra: il replay all'istante s, in vista divina o --vista
@@ -166,6 +172,7 @@ double chiudi_scelto = -1.0;        // --chiudi: il secondo a cui la missione è
 std::vector<std::string> eventi_scelti;   // --evento: un evento di teatro imposto (0.88, app/eventi_teatro.hpp)
 int canale_scelto = 0;              // --canale: il canale della radio al decollo, da 1 a 20 (il 20 è quello del comando)
 double risponde_scelto = -1.0;      // --risponde: a quel secondo il pilota abbassa SILENZIO e preme il tasto della radio
+bool intero_scelto = false;         // --intero: un foglio coi compiti volato dalla Sosna fino a fermarsi sulla pista (0.88.1)
 bool obbedisce_scelto = false;      // --obbedisce: a un richiamo ricevuto il pilota di prova vira verso la base e la passa
 double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro dalla mezzanotte del 17 ottobre (dopo una sortita): la missione vola a quell'ora di quel giorno, coi suoi eventi dal seme
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
@@ -289,11 +296,13 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
                         const std::string& salva_nastro) {
     ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
     PilotaProva pilota;
-    // 0.87: un compito senza bombe lo vola il pilota dei tratti, che non decolla e non atterra: si parte in aria e si finisce all'ultimo punto
+    // 0.87: un compito senza bombe lo vola il pilota dei tratti: di serie si parte in aria e si finisce all'ultimo punto. Dalla 0.88.1, con
+    // --intero, dalla Sosna fino a fermarsi sulla pista (pilota_pista.hpp)
     PilotaTratti pilota_tratti;
     const bool compiti = m.dati_missione().compiti.attivo() && secondi != 0.0 && chiudi_scelto < 0.0;
-    if (compiti) m.opzioni_gioco().regole.partenza_in_volo = m.opzioni_gioco().regole.fine_al_punto = true;
-    else if (chiudi_scelto < 0.0) PilotaProva::regole(m.opzioni_gioco().regole);   // con --chiudi il volo dura pochi secondi: le regole di volo restano di serie, e il coefficiente della sortita si vede a 1
+    if (compiti) {
+        if (!intero_scelto) m.opzioni_gioco().regole.partenza_in_volo = m.opzioni_gioco().regole.fine_al_punto = true;   // con --intero, le regole di serie e basta
+    } else if (chiudi_scelto < 0.0) PilotaProva::regole(m.opzioni_gioco().regole);   // con --chiudi il volo dura pochi secondi: le regole di volo restano di serie, e il coefficiente della sortita si vede a 1
     if (Gradino g{}; !situazione_scelta.empty()) {
         if (!gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto (guerra_fredda, crisi, guerra_limitata, guerra_convenzionale)");
         m.imposta_gradino(g);
@@ -332,7 +341,9 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         if (vista.sau) m.volo().comando_rotta();
         if (canale_scelto > 0) m.volo().radio_sintonia(canale_scelto - 1);   // 0.88: il canale del comando è il 20
         if (obbedisce_scelto) pilota_tratti.obbedisce = true;
-        const int n = static_cast<int>((secondi > 0.0 ? secondi : compiti ? 1500.0 : 900.0) * 60.0);   // 0.87: «Poligono in casa» dura più di 15 minuti
+        // 0.87: «Poligono in casa» dura più di 15 minuti. 0.88.1: dalla Sosna, col decollo e il rientro, fino a un'ora
+        const bool da_pista = m.volo().a_terra();
+        const int n = static_cast<int>((secondi > 0.0 ? secondi : da_pista ? 3600.0 : compiti ? 1500.0 : 900.0) * 60.0);
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
@@ -557,6 +568,7 @@ int main(int argc, char** argv) {
             else if (a == "--canale" && i + 1 < argc) canale_scelto = std::stoi(argv[++i]);
             else if (a == "--risponde" && i + 1 < argc) risponde_scelto = std::stod(argv[++i]);
             else if (a == "--obbedisce") obbedisce_scelto = true;
+            else if (a == "--intero") intero_scelto = true;
             else if (a == "--teatro-ore" && i + 1 < argc) teatro_ore = std::stod(argv[++i]);
             else if (a == "--bomba" && i + 1 < argc) {
                 double la = 0, lo = 0;
