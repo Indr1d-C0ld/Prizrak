@@ -77,6 +77,8 @@ struct LineaCarta {
 
 struct Ostacolo {
     double x = 0, y = 0, raggio = 0, cima = 0;   // la cima è una quota sul mare
+    int indice = -1;                             // 0.88.2: la voce di data/mondo/ostacoli.bin, per il nome (Luoghi::nome_ostacolo)
+    int istanza = -1;                            // 0.88.2: o l'istanza d'un luogo del catalogo con la sua pianta
 };
 
 class Luoghi {
@@ -105,6 +107,10 @@ public:
     bool sulla_pista(double x, double y) const { double z = 0.0; return suolo_pista(x, y, z); }
     const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
     double cima(double x, double y, double margine) const;                 // la cima più alta entro il margine da lì, −∞ se non ce n'è
+    // 0.88.2: il nome di un ostacolo, quello del suo modello («Hattorf, Philippsthal»; per un luogo del catalogo anche il luogo, «… · nome»);
+    // vuoto se non si trova. Per il resto del mondo legge mondo.bin e il modello ogni volta: serve una volta sola, quando il volo finisce
+    // contro l'ostacolo, ed è solo testo
+    std::string nome_ostacolo(const Ostacolo& o) const;
     static bool si_vede(const Luogo& l, double metri_per_pixel) {
         return metri_per_pixel > 400.0 ? l.rango <= 1 : metri_per_pixel > 120.0 ? l.rango <= 2 : true;
     }
@@ -123,6 +129,7 @@ private:
     std::vector<Proprieta> proprieta_;
     std::vector<NodoRete> nodi_rete_;
     std::vector<Ostacolo> ostacoli_;
+    std::string dati_;   // 0.88.2: la cartella dei dati, per nome_ostacolo
     std::map<std::pair<int, int>, std::vector<int>> griglia_ostacoli_;   // gli ostacoli per riquadro da 1 km: sono decine di migliaia
 };
 

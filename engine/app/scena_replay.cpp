@@ -133,6 +133,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // gli ordini in volo, gli eventi di teatro e il reparto di copertura della Sosna sono della 0.88: un nastro di prima si rivede col
         // calendario di allora e senza ordini (regola eventi_088)
         if (letti >= 2 && a == 0 && b < 88) live_->opzioni_gioco().regole.eventi_088 = false;
+        // l'urto col suolo o con un ostacolo scritto nel registro e negli eventi è della 0.88.2: un nastro di prima si rivede col registro di allora
+        if (letti >= 2 && a == 0 && (b < 88 || (b == 88 && k < 2))) live_->opzioni_gioco().regole.correzione_0882 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

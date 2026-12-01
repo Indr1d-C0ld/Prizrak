@@ -347,7 +347,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
-            ComandiBanco cp = vista.sau ? ComandiBanco{} : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo());
+            ComandiBanco cp = vista.sau ? ComandiBanco{} : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo(), m.missione());   // 0.88.2: col foglio, per la colonna assegnata
             if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
             if (risponde_scelto >= 0.0 && i == static_cast<int>(risponde_scelto * 60.0)) {
                 // 0.88: la risposta a un ordine in volo, col tasto della radio (il 5 delle manette); prima va abbassata la leva SILENZIO

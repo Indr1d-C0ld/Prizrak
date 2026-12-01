@@ -255,6 +255,8 @@ private:
     std::uint64_t passi_ = 0;
     int pancia_classe_ = -1;
     std::vector<std::string> righe_ricerca_;   // chi arriva, dopo: il debriefing
+    bool urto_ostacolo_ = false;   // 0.88.2: il volo è finito contro un ostacolo del mondo, non contro il suolo (regola correzione_0882)
+    std::string urto_nome_;
     bool fuoco_a_bordo_ = false;
     FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;

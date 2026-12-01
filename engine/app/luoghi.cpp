@@ -5,6 +5,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <limits>
 #include <numbers>
 #include <stdexcept>
@@ -23,6 +24,7 @@ constexpr double RIQUADRO_OSTACOLI_M = 1000.0;
 
 std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terreno& terreno) {
     auto out = std::make_shared<Luoghi>();
+    out->dati_ = dati;
     const std::string percorso = dati + "/luoghi/luoghi.toml";
     if (!std::filesystem::exists(percorso)) return out;
     toml::table t;
@@ -50,7 +52,10 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
             zmax = std::max(zmax, m->vertici[k + 2]);
             rmax = std::max(rmax, std::hypot(m->vertici[k], m->vertici[k + 1]));
         }
-        if (zmax >= OSTACOLO_MIN_M) d.ostacoli_.push_back({x, y, rmax, z + zmax});
+        if (zmax >= OSTACOLO_MIN_M) {
+            d.ostacoli_.push_back({x, y, rmax, z + zmax});
+            d.ostacoli_.back().istanza = static_cast<int>(d.istanze_.size()) - 1;   // 0.88.2: per il nome
+        }
     };
     const auto* lista = t["luogo"].as_array();
     if (!lista) throw std::runtime_error(percorso + ": manca [[luogo]]");
@@ -224,7 +229,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         for (std::size_t i = 0; i < n; ++i) {
             const double x = v[i * 4], y = v[i * 4 + 1];
             if (terreno.spianata(x, y)) continue;   // una pista non ha tralicci in mezzo: il catalogo non lo sa
-            d.ostacoli_.push_back({x, y, v[i * 4 + 2], terreno.quota(x, y) + v[i * 4 + 3]});
+            d.ostacoli_.push_back({x, y, v[i * 4 + 2], terreno.quota(x, y) + v[i * 4 + 3], static_cast<int>(i)});
         }
     }
     for (int i = 0; i < static_cast<int>(d.ostacoli_.size()); ++i) {
@@ -447,6 +452,75 @@ double Luoghi::cima(double x, double y, double margine) const {
             }
         }
     return c;
+}
+
+std::string Luoghi::nome_ostacolo(const Ostacolo& o) const {
+    // ostacoli.bin e mondo.bin escono insieme da tools/mondo/genera.py: ogni ostacolo è anche un punto del mondo (Mondo.metti), nello stesso
+    // ordine e alle stesse coordinate a 32 bit. Si scorrono i due elenchi insieme fino all'ostacolo cercato: il suo punto dà il modello
+    // un pezzo d'un luogo del catalogo (una pianta): il nome del modello e del luogo
+    if (o.istanza >= 0 && static_cast<std::size_t>(o.istanza) < istanze_.size()) {
+        const Istanza& i = istanze_[static_cast<std::size_t>(o.istanza)];
+        const int l = proprieta_[static_cast<std::size_t>(o.istanza)].luogo;
+        std::string n = i.modello ? i.modello->nome : std::string{};
+        if (l >= 0 && static_cast<std::size_t>(l) < luoghi_.size() && !luoghi_[static_cast<std::size_t>(l)].nome.empty())
+            n += (n.empty() ? "" : " · ") + luoghi_[static_cast<std::size_t>(l)].nome;
+        return n;
+    }
+    if (o.indice < 0 || dati_.empty()) return {};
+    try {
+        std::ifstream fo(dati_ + "/mondo/ostacoli.bin", std::ios::binary), fm(dati_ + "/mondo/mondo.bin", std::ios::binary);
+        if (!fo || !fm) return {};
+        char testa[4];
+        std::uint32_t n = 0;
+        fo.read(testa, 4);
+        fo.read(reinterpret_cast<char*>(&n), 4);
+        if (!fo || std::memcmp(testa, "OST1", 4) != 0 || static_cast<std::uint32_t>(o.indice) >= n) return {};
+        std::vector<float> ost((static_cast<std::size_t>(o.indice) + 1) * 4);
+        fo.read(reinterpret_cast<char*>(ost.data()), static_cast<std::streamsize>(ost.size() * sizeof(float)));
+        if (!fo) return {};
+        const std::string buf((std::istreambuf_iterator<char>(fm)), std::istreambuf_iterator<char>());
+        std::size_t p = 0;
+        const auto leggi = [&](void* dove, std::size_t quanti) {
+            if (p + quanti > buf.size()) throw std::runtime_error("mondo.bin corto");
+            std::memcpy(dove, buf.data() + p, quanti);
+            p += quanti;
+        };
+        leggi(testa, 4);
+        if (std::memcmp(testa, "MON1", 4) != 0) return {};
+        std::uint32_t nm = 0, nc = 0, np = 0;
+        leggi(&nm, 4);
+        std::vector<std::string> modelli(nm);
+        for (auto& m : modelli) {
+            std::uint16_t l = 0;
+            leggi(&l, 2);
+            if (p + l > buf.size()) return {};
+            m.assign(buf.data() + p, l);
+            p += l;
+        }
+        leggi(&nc, 4);
+        p += static_cast<std::size_t>(nc) * 4;
+        leggi(&np, 4);
+        if (p + static_cast<std::size_t>(np) * 12 > buf.size()) return {};
+        std::size_t j = 0;
+        for (int i = 0; i <= o.indice; ++i, ++j) {
+            const float ox = ost[static_cast<std::size_t>(i) * 4], oy = ost[static_cast<std::size_t>(i) * 4 + 1];
+            for (;; ++j) {
+                if (j >= np) return {};
+                float px = 0.0f, py = 0.0f;
+                std::memcpy(&px, buf.data() + p + j * 12 + 4, 4);
+                std::memcpy(&py, buf.data() + p + j * 12 + 8, 4);
+                if (px == ox && py == oy) break;
+            }
+        }
+        --j;   // il punto dell'ostacolo cercato
+        std::uint16_t m = 0;
+        std::memcpy(&m, buf.data() + p + j * 12, 2);
+        if (m >= modelli.size()) return {};
+        const toml::table t = toml::parse_file(dati_ + "/modelli/" + modelli[m] + ".toml");
+        return t["nome"].value_or(std::string{});
+    } catch (const std::exception&) {
+    }
+    return {};
 }
 
 void disegna_legenda_carta(Tela& t, const Carattere& f, int x, int y, std::uint8_t inchiostro, std::uint8_t timbro, int passo, int passo_simboli) {

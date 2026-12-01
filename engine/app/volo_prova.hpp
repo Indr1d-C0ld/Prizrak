@@ -172,6 +172,10 @@ public:
     bool ostacolo_abbattuto(const Ostacolo* o) const { return std::find(abbattuti_.begin(), abbattuti_.end(), o) != abbattuti_.end(); }
     const Aereo& aereo() const { return aereo_; }
     bool schiantato() const { return schianto_; }
+    // 0.88.2 (regola correzione_0882): come è finito il volo contro il mondo, e il nome dell'ostacolo se si sa. Nessuno: non è finito così, o regola spenta
+    enum class FineUrto { nessuno, suolo, ostacolo };
+    FineUrto urto() const { return urto_; }
+    const std::string& urto_nome() const { return urto_nome_; }
     const Torretta& torretta() const { return torretta_; }
     const std::optional<std::array<double, 3>>& punto_stabilizzato() const { return punto_; }
     // appena uscita, o col tasto SERV (A), la torretta guarda avanti e in basso (el_riposo) rispetto alla fusoliera, senza agganciare
@@ -1937,6 +1941,8 @@ private:
     ComandiVolo volo_;                 // cloche, pedaliera e manetta dopo le rampe dei tasti
     double cloche_kx_ = 0.0, cloche_ky_ = 0.0, pedale_k_ = 0.0;   // contributo dei tasti
     bool schianto_ = false;
+    FineUrto urto_ = FineUrto::nessuno;   // 0.88.2
+    std::string urto_nome_;
     Brandeggio brandeggio_;
     ComandoBrandeggio ultimo_brandeggio_;
     Torretta torretta_, precedente_;

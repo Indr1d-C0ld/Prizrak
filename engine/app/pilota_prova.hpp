@@ -13,6 +13,7 @@
 #include <numbers>
 #include <string>
 
+#include "missione.hpp"
 #include "pilota_pista.hpp"
 #include "scena.hpp"
 #include "volo_prova.hpp"
@@ -28,6 +29,14 @@ public:
     // il primo MIM-23B, a 11 m, gli incendia un motore che esplode un minuto dopo, e il riferimento deve coprire tutta la missione. I colpi
     // ai sistemi restano; il volo coi danni veri è una prova a parte (prove_effetti.cpp). I nastri di prima tengono le loro regole
     static void regole(RegoleVolo& r) { r.danni = 1; }
+
+    // 0.88.2: col foglio della missione il pilota sa quale colonna gli è assegnata ([obiettivi] colonna). Fino alla 0.88.1 la cercava col
+    // nome del bersaglio («HPI della sezione A»), non la trovava mai e in «Colonna di Hersfeld» bombardava il punto B. Senza colonna nel
+    // foglio («Porta aperta» e le altre) vola come con comandi(v), comando per comando
+    ComandiBanco comandi(VoloProva& v, const Missione& m) {
+        colonna_ = m.dati().colonna;
+        return comandi(v);
+    }
 
     ComandiBanco comandi(VoloProva& v) {
         constexpr double G = std::numbers::pi / 180.0;
@@ -64,12 +73,13 @@ public:
             // allora la colonna o il punto B, come per chi non ha un HPI. Fino alla 0.88.0 su quelle missioni il pilota passava B senza attaccare
             if (pista_.da_terra() && ha_b && meglio > 5000.0) el = nullptr;
         }
-        // una colonna: il suo primo mezzo ancora intero. Un bersaglio senza nome nella difesa: il punto B della rotta
+        // una colonna: il suo primo mezzo ancora intero (dalla 0.88.2 anche quella assegnata dal foglio). Un bersaglio senza nome nella
+        // difesa: il punto B della rotta
         bool mobile = false;
         if (!el && v.colonne())
             for (std::size_t q = 0; q < v.colonne()->mezzi().size() && !el; ++q) {
                 const auto& mz = v.colonne()->mezzi()[q];
-                if (!mz.distrutto && v.colonne()->colonne()[static_cast<std::size_t>(mz.colonna)].nome == bersaglio_) el = &v.colonne()->istanze()[q], mobile = true;
+                if (!mz.distrutto && (v.colonne()->colonne()[static_cast<std::size_t>(mz.colonna)].nome == bersaglio_ || (!colonna_.empty() && v.colonne()->colonne()[static_cast<std::size_t>(mz.colonna)].nome == colonna_))) el = &v.colonne()->istanze()[q], mobile = true;
             }
         Istanza punto_b;
         if (!el)
@@ -146,6 +156,10 @@ public:
         // 0.88.1, solo dalla Sosna: dopo l'impatto si esce bassi, alla quota d'attacco (120 m dal suolo), finché il bersaglio è entro 30 km. Con la
         // salita del rientro a 200 m l'HPI rimasto di «Cintura nord» lo agganciava, e le schegge di due MIM-23B gli toglievano l'idraulica
         if (pista_.da_terra() && dopo_ >= 0 && !v.impatti().empty() && dist_b < 30000.0) {
+            // 0.88.2: qui, a 120 m, anche la cima degli ostacoli del mondo sugli stessi 3 km (torri, ciminiere, tralicci, cumuli: ciò che è
+            // alto 25 m o più). Senza, in «Colonna di Hersfeld» il volo finiva nel cumulo di potassa di Hattorf, alto 120 m (diagnosi di
+            // Hersfeld). Solo in quest'uscita bassa: in tutto il volo dalla Sosna cambia dove passa «Cintura nord» prima della bomba
+            for (double d = 0.0; d <= 3000.0; d += 250.0) suolo = std::max(suolo, v.luoghi().cima(s.x + vel[0] / vh * d, s.y + vel[1] / vh * d, 150.0));
             nz = std::clamp(1.0 / std::cos(std::clamp(v.aereo().rollio(), -60.0, 60.0) * G) + 0.004 * (suolo + quota_attacco_ - s.z) - 0.05 * v.aereo().velocita_verticale(), -1.0, 4.0);
         }
         c.volo.cloche_y = nz >= 1.0 ? (nz - 1.0) / 6.0 : (nz - 1.0) / 3.5;
@@ -157,6 +171,7 @@ public:
 
 private:
     std::string bersaglio_;
+    std::string colonna_;   // 0.88.2: la colonna del foglio, se c'è
     double quota_, quota_attacco_;
     std::uint64_t passi_ = 0;
     long long dopo_ = -1;   // passo dello sgancio

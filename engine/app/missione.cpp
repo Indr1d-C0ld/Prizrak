@@ -922,8 +922,13 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
     } else if (fine_pendente_ == FineMissione::in_corso) {
         if (v.abbattuto()) fine_pendente_ = FineMissione::abbattuto;
-        else if (v.schiantato()) fine_pendente_ = FineMissione::schianto;
-        else if (v.affondato()) fine_pendente_ = FineMissione::ammaraggio;
+        else if (v.schiantato()) {
+            fine_pendente_ = FineMissione::schianto;
+            // 0.88.2 (regola correzione_0882): contro che cosa, negli eventi e poi nel debriefing. A regola spenta il volo non lo dice
+            urto_ostacolo_ = v.urto() == VoloProva::FineUrto::ostacolo, urto_nome_ = v.urto_nome();
+            if (v.urto() == VoloProva::FineUrto::suolo) evento("urto col suolo");
+            else if (urto_ostacolo_) evento(urto_nome_.empty() ? std::string("urto contro un ostacolo") : "urto contro un ostacolo: " + urto_nome_);
+        } else if (v.affondato()) fine_pendente_ = FineMissione::ammaraggio;
         if (fine_pendente_ != FineMissione::in_corso) t_fine_ = t_ + 4.0;
     }
     if (fine_pendente_ != FineMissione::in_corso && t_ < t_fine_) righe_ricerca_ = v.esito_ricerca().righe;
@@ -1040,7 +1045,11 @@ std::vector<std::string> Missione::osservazioni() const {
     const bool per_gradino = giudizio_ && !esercizio_.attivo();   // 0.86
     if (per_gradino && giudizio_->passaggio) o.push_back(giudizio_->passaggio_testo);   // il passaggio di gradino per colpa nostra: per primo
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
-    if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
+    // 0.88.2 (regola correzione_0882): contro un ostacolo del mondo non è «contro il terreno», e si dice quale
+    if (fine_ == FineMissione::schianto)
+        o.push_back(!urto_ostacolo_ ? std::string("Aereo perso contro il terreno.")
+                    : urto_nome_.empty()               ? std::string("Aereo perso contro un ostacolo.")
+                                                       : "Aereo perso contro un ostacolo: " + urto_nome_ + ".");
     if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
     if (fine_ == FineMissione::altrove) o.push_back("Non è tornato alla base: atterrato altrove.");
     if (fine_ == FineMissione::eiezione) o.push_back("Aereo perso: il pilota è uscito col sedile.");

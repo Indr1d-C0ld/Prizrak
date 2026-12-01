@@ -100,6 +100,9 @@ constexpr Voce TABELLA[] = {
     {"LANCIO DI MISSILE", "LANCIO", "DI MISSILE"},
     {"COLPITI DAL CANNONE", "COLPITI", "DAL CANNONE"},
     {"COLLISIONE CON *", "COLLISIONE CON", "{1}"},
+    // 0.88.2 (regola correzione_0882): la fine del volo contro il suolo o un ostacolo del mondo; il nome dell'ostacolo resta nel registro
+    {"URTO COL SUOLO"},
+    {"URTO CONTRO UN OSTACOLO*", "URTO CONTRO UN", "OSTACOLO"},
 
     // --- le difese: la NATO, il Patto, la batteria di prima (volo_nato.cpp, volo_patto.cpp, volo_prova.cpp)
     {"DIFESE DEL PATTO: ABBATTUTO *", "PATTO: ABBATTUTO", "{1}"},

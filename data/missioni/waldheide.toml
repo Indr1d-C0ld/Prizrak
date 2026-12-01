@@ -65,11 +65,23 @@ lat = 49.4
 lon = 9.6
 tempo_s = 994
 
+# 0.88.2: il ritorno oltre i 15 km dalla I-HAWK di Kitzingen (49,752 N 10,190 E, data/scenari/slice_fulda.toml), come promette il briefing.
+# Fino alla 0.88.1 la gamba 3→U, dritta, le passava a 6,6 km (diagnosi di Hersfeld §3). Il punto 4, a nord di Bad Windsheim, fa tornare per
+# il sud, come all'andata: 3→4 passa a 26,5 km da Kitzingen e 4→U a 28,6, e nessuna gamba si avvicina a Schweinfurt (51 km o più). Il varco
+# fra Kitzingen e Schweinfurt è largo 34 km: passarci dopo l'attacco vorrebbe dire 15–16 km da due batterie. 7 km più del ritorno dritto;
+# bersaglio, andata e U non cambiano. Il briefing ora dice «a sud», dove passano andata e ritorno: «a ovest» non era vero di nessuna delle
+# due. PROPOSTA DI GIOCO, come il resto del foglio
+[[rotta]]
+nome = "4"
+lat = 49.55
+lon = 10.45
+tempo_s = 1261
+
 [[rotta]]
 nome = "U"
 lat = 50.15
 lon = 11.2
-tempo_s = 1589
+tempo_s = 1619
 
 [obiettivi]
 luogo = "Pershing II di Waldheide"
@@ -103,7 +115,7 @@ righe = [
   "   fuori uso entro le {finestra}.",
   "3. Armi: 2 KAB-500L, laser.",
   "4. Lontano: guarda il carburante. A",
-  "   ovest di Kitzingen, oltre i suoi",
+  "   sud di Kitzingen, oltre i suoi",
   "   15 km.",
   "5. Emissioni vietate. Solo questo",
   "   bersaglio: il resto non si tocca.",

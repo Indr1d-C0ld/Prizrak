@@ -163,7 +163,15 @@ Il caccia della NATO, di giorno, fa anche quello che facevano davvero sopra il m
 
 *Dalla 0.88.1* il pilota di prova decolla dalla Sosna e ci torna, fino a fermarsi sulla pista (prima restava fermo in testata). Le missioni d'attacco volate per intero, al loro gradino di serie, coi danni «non ti abbattono» (che tolgono le abbattute, non i sistemi colpiti): **Cintura nord** parziale, voto 3, in guerra limitata e in convenzionale (un HPI su due: il pilota sgancia una bomba sola; rientro dopo 44 minuti con un colpo di MIM-23B che gli ha bruciato un impianto idraulico); **Occhio spento** riuscita, voto 5; **Colonna di Hersfeld** fallita: la bomba colpisce, poi il pilota cade tre minuti dopo, basso, senza che il volo dica perché; **Lauda** e **Waldheide** fallite: la bomba cade, poi le schegge dei missili gli tolgono l'idraulica e i comandi. Sono i numeri d'un pilota solo e d'una tattica sola, non un giudizio sulle missioni.
 
-Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge, non cambia rotta e non si difende: un voto basso suo non dice che la missione è impossibile, e uno alto non dice che è facile a mano.
+*Dalla 0.88.2* tre cose sono cambiate, e i voli sono stati rifatti. **Colonna di Hersfeld:** il pilota cadeva perché guardava avanti solo il terreno, e uscendo a 120 m dal suolo entrava nel cumulo di potassa di Hattorf, alto 120 m; ora, in quell'uscita bassa, guarda anche la cima degli ostacoli. Cercava poi la colonna col nome sbagliato e bombardava il punto B: ora attacca la colonna dell'ordine. Riuscita, voto 5: una bomba, due carri M1 fuori uso, rientro alla Sosna. **Lauda** e **Waldheide** hanno le rotte nuove (qui sotto): **Lauda** è ancora fallita, voto 1, perché dopo la bomba Kitzingen spara anche da 25 km e quattro MIM-23B gli tolgono l'idraulica; **Waldheide** passa Kitzingen con un solo colpo e lo perde il circuito d'atterraggio della Sosna, che esce dalla zona della base: in guerra aperta la difesa nostra spara a chi è fuori dal piano. Fallita, voto 1.
+
+**Le rotte di Lauda e Waldheide** (*dalla 0.88.2*). I due ordini promettevano di stare oltre i 15 km dalla batteria di Kitzingen, e le rotte non lo facevano: Lauda le passava a 10 km, il ritorno di Waldheide a 7. Ora:
+- **Lauda:** si entra fra Schweinfurt e Kitzingen dal punto 1, nel varco fra le due batterie, poi a ovest fino al punto 2, a nord di Würzburg, e di lì verso sud sul bersaglio: il punto iniziale (PI) è a nord di Lauda, così la corsa d'attacco è dritta. Il ritorno rifà la stessa strada (punti 3 e 4). Il più vicino a Kitzingen è 16,4 km.
+- **Waldheide:** l'andata è quella di prima; il ritorno passa per il punto 4, a nord di Bad Windsheim, a sud di Kitzingen come l'andata, a 26 km da Kitzingen. L'ordine ora dice «a sud di Kitzingen», dove passano andata e ritorno.
+
+Il bersaglio non cambia. Oltre i 15 km non vuol dire fuori tiro: dopo l'attacco le batterie della NATO sono libere di sparare, e una I-HAWK arriva più lontano.
+
+Il voto pieno è venuto solo da Occhio spento e, dalla 0.88.2, da Colonna di Hersfeld. Il pilota non corregge, non cambia rotta e non si difende: un voto basso suo non dice che la missione è impossibile, e uno alto non dice che è facile a mano.
 
 ## 12.1.2 Le sortite si seguono
 
@@ -984,6 +992,8 @@ Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfoglian
 La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era allora, col fumo e gli aerei di quel momento. Sempre con la luce del giorno, per poterla leggere.
 
 **Nel replay** la linea del tempo ha le stesse tacche, sopra le strisce dei radar. Quando passa un evento grave, in basso a sinistra sulla carta compare per sei secondi la sua figurina (§15.3).
+
+**Contro che cosa** (*dalla 0.88.2*). Quando il volo finisce contro il suolo o contro un ostacolo (una torre, un traliccio, una ciminiera, un cumulo: ciò che è alto 25 m o più), il registro di bordo lo scrive, «URTO COL SUOLO» o «URTO CONTRO UN OSTACOLO» col nome e l'altezza, per esempio «URTO CONTRO UN OSTACOLO: Hattorf, Philippsthal, ALTO 120 M»; la cronologia ha l'evento, e le osservazioni dicono «Aereo perso contro un ostacolo: Hattorf, Philippsthal.» invece di «contro il terreno». Sull'HUD la riga corta è «URTO CONTRO UN / OSTACOLO». Il nome è quello del modello; per un luogo del catalogo anche quello del luogo. I nastri di prima della 0.88.2 si rivedono col registro di allora, che taceva.
 
 **L'intercettazione nel sommario** (*dalla 0.84.1*). Fra le osservazioni c'è una riga: quanti segnali sono a verbale, quanti non sono stati visti o capiti, e il perché del primo. Le righe del verbale stanno anche nella cronologia della pagina EVENTI, abbreviate. Fra le prove (pagina PROVE) entrano: la fotografia del ventre fatta da un caccia della NATO, grado 6; la sagoma vista di notte, grado 3; le luci che avete acceso per rispondere, grado 4 se le ha viste la NATO e 2 se le hanno viste i nostri; il verbale nel fascicolo dei nostri, grado 4, se siete atterrati su un loro campo.
 

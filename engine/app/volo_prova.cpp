@@ -1847,6 +1847,7 @@ void VoloProva::riparti() {
     volo_.manetta = aereo_.manetta_equilibrio();
     cloche_kx_ = cloche_ky_ = pedale_k_ = 0.0;
     schianto_ = false;
+    urto_ = FineUrto::nessuno, urto_nome_.clear();
     torretta_ = Torretta{};
     torretta_.punta(0.0, -20.0);
     precedente_ = torretta_;
@@ -2609,6 +2610,24 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     } else if (s.z < terreno_.quota(s.x, s.y) + (regole_.ruote ? 0.2 : 1.0) || contro || ala_a_terra_) {
         schianto_ = true;
         effetti_.esplosione(s.x, s.y, terreno_.quota(s.x, s.y), 20.0, true);
+        // 0.88.2 (regola correzione_0882): il registro dice contro che cosa. Il suolo vince quando ci sono tutti e due (sotto il suolo, o
+        // l'ala che tocca); un ostacolo col nome del suo modello e l'altezza sul suolo al centro. Fino alla 0.88.1 il registro taceva
+        if (regole_.correzione_0882) {
+            if (contro && !ala_a_terra_ && s.z >= terreno_.quota(s.x, s.y) + (regole_.ruote ? 0.2 : 1.0)) {
+                urto_ = FineUrto::ostacolo;
+                urto_nome_ = luoghi_->nome_ostacolo(*contro);
+                std::string riga = "URTO CONTRO UN OSTACOLO";
+                if (!urto_nome_.empty()) {
+                    char b[48];
+                    std::snprintf(b, sizeof b, ", ALTO %.0f M", contro->cima - terreno_.quota(contro->x, contro->y));
+                    riga += ": " + urto_nome_ + b;
+                }
+                annota(riga);
+            } else {
+                urto_ = FineUrto::suolo;
+                annota("URTO COL SUOLO");
+            }
+        }
     }
 
     if (colonne_) colonne_->aggiorna(static_cast<double>(passi_) / 60.0);

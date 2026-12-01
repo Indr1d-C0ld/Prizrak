@@ -46,6 +46,17 @@ lon = 11.20
 sul_terreno_m = 300.0
 prua = 225.0
 
+# 0.88.2: la rotta come la promette il briefing, «fra Schweinfurt e Kitzingen, oltre i 15 km» (I-HAWK di Kitzingen a 49,752 N 10,190 E;
+# Schweinfurt a 50,056 N 10,160 E; data/scenari/slice_fulda.toml). Fino alla 0.88.1 la gamba 1→PI passava a 9,9 km da Kitzingen e la B→3
+# a 11,9 (diagnosi di Hersfeld §3). Il punto 1 resta nel varco fra le due batterie (16,4 km da Kitzingen, 15,1 da Schweinfurt sulla gamba
+# d'ingresso); di lì a ovest fino al 2, 8 km a nord di Würzburg (la città non si sorvola), e dal 2 verso sud sul bersaglio: PI e B stanno su
+# una linea quasi nord-sud, a est della Tauber, così la corsa d'attacco comincia dritta. La linea d'attacco di prima, da nord-est, puntava
+# su Kitzingen; con un PI raggiunto da nord e girato di 80° il pilota di prova arrivava sul bersaglio ancora in virata, e non sganciava
+# (provato). Il ritorno rifà la stessa strada, B→3 (= 2)→4 (= 1)→U, come prima rifaceva il punto 1. Più vicino a Kitzingen in rotta:
+# 16,4 km (gambe 1→2 e 3→4); calcolo sulle coordinate, e prove_correzione_0882.cpp lo rifà coi metri del terreno. Bersaglio e U non
+# cambiano; il PI si sposta 10 km a nord-ovest, a 15,5 km dal bersaglio come prima. I tempi seguono le gambe nuove alla velocità di prima
+# (238 m/s). Dopo l'attacco Kitzingen spara anche da 25 km: un ritorno più a sud, provato, non lo salva (consegna della 0.88.2). PROPOSTA
+# DI GIOCO, come il resto del foglio
 [[rotta]]
 nome = "1"
 lat = 49.9
@@ -53,28 +64,40 @@ lon = 10.17
 tempo_s = 361
 
 [[rotta]]
+nome = "2"
+lat = 49.85
+lon = 9.75
+tempo_s = 490
+
+[[rotta]]
 nome = "PI"
-lat = 49.62
-lon = 9.9
-tempo_s = 516
+lat = 49.70
+lon = 9.73
+tempo_s = 560
 
 [[rotta]]
 nome = "B"
 lat = 49.5605
 lon = 9.7095
-tempo_s = 579
+tempo_s = 625
 
 [[rotta]]
 nome = "3"
+lat = 49.85
+lon = 9.75
+tempo_s = 760
+
+[[rotta]]
+nome = "4"
 lat = 49.9
 lon = 10.17
-tempo_s = 790
+tempo_s = 889
 
 [[rotta]]
 nome = "U"
 lat = 50.28
 lon = 11.15
-tempo_s = 1134
+tempo_s = 1232
 
 [obiettivi]
 primari = ["mcc_antenne"]
