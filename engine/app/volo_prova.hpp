@@ -699,6 +699,10 @@ public:
     const DifesaPatto* patto_contro_nato() const { return patto_nato_.get(); }
     Protezione protezione_patto() const;        // che cosa protegge il Prizrak in questo passo
     bool nel_piano_patto() const;
+    // la zona della base del piano della sortita: il raggio che vale in questo volo (0.88.3, regola zona_base_0883) e se il Prizrak ci sta
+    // adesso (entro il raggio dalla Sosna e sotto zona_base_quota_m sul campo). Senza la catena del Patto: 0 e falso
+    double raggio_zona_base() const;
+    bool nella_zona_base() const;
     std::string riga_patto() const;             // per il debriefing: che cosa non ha funzionato, se i nostri hanno sparato
     std::uint64_t impronta_patto() const;
     int patto_intruso() const { return patto_intruso_; }

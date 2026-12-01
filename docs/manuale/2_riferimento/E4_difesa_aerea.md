@@ -1475,7 +1475,7 @@ cade lo dice il seme della sortita.
 | `fattore_esercitazione` | 3 | un'esercitazione in corso: la risposta di Wünsdorf e l'ordine della divisione tardano tre volte | [M] il fatto (Rust, 1987), STIMA il numero |
 | `divisore_crisi` | 5 | in crisi le probabilità delle armi a vista si dividono | PROPOSTA DI GIOCO (32 §8.5) |
 | `incontro_s` | 60 s | un'arma a vista che perde il bersaglio per più di tanto ricomincia un incontro: un'estrazione nuova | STIMA |
-| `zona_base_m`, `zona_base_quota_m` | 12 000 m, 3000 m | la zona della base, che il piano copre | STIMA (32 §8.4) |
+| `zona_base_m`, `zona_base_quota_m` | 20 000 m, 3000 m | la zona della base, che il piano copre. *Dalla 0.88.3* (regola `zona_base_0883`) copre la korobochka della Sosna: misurata fino a 17,2 km dalla base (la virata verso la quarta di «Waldheide», arrivando da sud; i punti della guida arrivano a 15,0 km, la terza virata), più 2 km per il vento in virata e un giro rifatto. Fino alla 0.88.2 erano 12 000 m, e i nastri di prima li tengono (`DatiCatena::ZONA_BASE_PRIMA_0883_M`, nel codice). La korobochka vola a 600 m: la quota resta | STIMA (32 §8.4; 25 §E2 la korobochka) |
 | `iff_portata_m` | 80 000 m | fin dove un interrogatore interroga: come il Parol' di bordo | STIMA |
 | `iff_ogni_s` | 20 s | ogni quanto interroga chi tiene il bersaglio | STIMA |
 | `letale_per_raggio` | 0,4 | su un aereo che non è il Prizrak: entro questa parte del raggio di scoppio cade di sicuro | STIMA |
@@ -1551,7 +1551,7 @@ non sente il Parol' non ne sa niente.
 
 | Campo | Quando è vero |
 |---|---|
-| `corridoio` | su una via sicura sotto la sua quota (`in_corridoio_geometria(true)`), o dentro un corridoio della missione (`in_corridoio_geometria`: la sola geometria, senza l'orario), oppure nella zona della base: entro `zona_base_m` dalla Sosna e non più di `zona_base_quota_m` sopra il campo |
+| `corridoio` | su una via sicura sotto la sua quota (`in_corridoio_geometria(true)`), o dentro un corridoio della missione (`in_corridoio_geometria`: la sola geometria, senza l'orario), oppure nella zona della base (`VoloProva::nella_zona_base`): entro `raggio_zona_base()` dalla Sosna, cioè `zona_base_m` (20 km) o, a regola `zona_base_0883` spenta, i 12 km di prima, e non più di `zona_base_quota_m` sopra il campo |
 | `finestra` | su una via sicura sempre: le vie sicure valgono a qualunque ora, come dal nodo 57. Se no, il tempo di volo non ha passato la fine della finestra (`corridoio_fino_s_`): la fine prevista del piano più 1800 s. La finestra vale dunque per i corridoi della missione e per la zona della base |
 | `codice_respinto` | l'autenticazione è stata respinta (`Autenticazione::respinto`): codice sbagliato, scaduto, o nessuna risposta |
 | `riconosciuto` | codice accettato, o rollio d'ala capito da un caccia: vale mezz'ora (`Autenticazione::riconosciuto`) |
@@ -1565,6 +1565,19 @@ non sente il Parol' non ne sa niente.
 chiede a chi è fuori dal piano. Prima si chiedeva a chi era fuori dal corridoio; di nuovo c'è la zona della base. Le vie
 sicure valgono a qualunque ora, come prima. I caccia non si alzano per un oggetto protetto nemmeno in una missione di guerra
 (`volo_prova.cpp`: la traccia del Prizrak esce dalla lista dei sospetti dell'est).
+
+**La zona della base dalla 0.88.3** (regola `zona_base_0883`, D71; `VoloProva::raggio_zona_base`, `nella_zona_base`). Il
+circuito d'atterraggio della guida (C7, la korobochka: 5 km oltre la pista, 7 km di lato, finale da 12 km) arriva con la terza
+virata a 15,0 km dal centro della pista, con l'una e con l'altra prua; i voli interi del pilota di prova sono arrivati fino a
+17,2 km («Waldheide», che arriva alla terza virata da sud e deve girare quasi su se stesso), e con i 12 km di prima
+«Waldheide» era abbattuta dai nostri in guerra convenzionale. La zona è ora di 20 km (STIMA: 17,2 più 2 di margine), la quota
+resta 3000 m (il circuito vola a 600). Quello che la zona più larga copre anche, misurato: nei nove voli interi della suite
+(Cintura nord ai due gradini, Poligono in casa ai due, Misura, Colonna di Hersfeld, Lauda, Waldheide, Occhio spento) nessun
+decollo né uscita passa fra 12 e 22 km dalla base fuori dai corridoi; nel rientro solo «Waldheide», 53 s fra 15,0 e 17,2 km.
+Dentro i 20 km ci sono anche l'S-75 di Seebergen (13,3 km) e i Kub, gli Strela-10, le Shilka e gli Igla-1 di Ohrdruf (6–10 km),
+come prima; la pista civile di Erfurt-Bindersleben resta fuori di poco (20,5 km), il Buk di Gotha a 21,5, il confine interno a
+46 km. Un ingresso o un'uscita bassi entro 20 km dalla Sosna, nella finestra, sono ora nel piano anche fuori dal corridoio: non
+si chiede il codice e nessuno spara.
 
 ### E4.10.4 I reparti e i loro sensi
 

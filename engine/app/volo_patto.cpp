@@ -69,13 +69,8 @@ bool VoloProva::esercitazione_patto() const { return esercitazione_prova_ >= 0 ?
 Protezione VoloProva::protezione_patto() const {
     Protezione p;
     p.livello = livello_nato();
-    const auto& s = aereo_.stato();
     const double t = tempo();
-    bool zona_base = false;
-    if (patto_) {
-        const DatiCatena& d = patto_->catena().dati();
-        zona_base = std::hypot(s.x - patto_base_x_, s.y - patto_base_y_) <= d.zona_base_m && s.z - terreno_.quota(patto_base_x_, patto_base_y_) <= d.zona_base_quota_m;
-    }
+    const bool zona_base = nella_zona_base();   // 0.88.3: il raggio dipende dalla regola zona_base_0883
     // le vie sicure valgono a qualunque ora, sotto la loro quota (nodo 57: la difesa le conosce sempre); i corridoi della missione e la zona
     // della base valgono dentro la finestra oraria della sortita
     const bool via = in_corridoio_geometria(true);
@@ -93,6 +88,20 @@ Protezione VoloProva::protezione_patto() const {
 }
 
 bool VoloProva::nel_piano_patto() const { return protezione_patto().nel_piano(); }
+
+// 0.88.3 (regola zona_base_0883, D71): la zona copre la korobochka della Sosna (zona_base_m di patto_fulda.toml); i nastri di prima la
+// rivedono coi 12 km di allora
+double VoloProva::raggio_zona_base() const {
+    if (!patto_) return 0.0;
+    return regole_.zona_base_0883 ? patto_->catena().dati().zona_base_m : DatiCatena::ZONA_BASE_PRIMA_0883_M;
+}
+
+bool VoloProva::nella_zona_base() const {
+    if (!patto_) return false;
+    const auto& s = aereo_.stato();
+    return std::hypot(s.x - patto_base_x_, s.y - patto_base_y_) <= raggio_zona_base() &&
+           s.z - terreno_.quota(patto_base_x_, patto_base_y_) <= patto_->catena().dati().zona_base_quota_m;
+}
 
 void VoloProva::passo_patto(double dt, bool con_cielo) {
     if (!patto_provato_) crea_patto();

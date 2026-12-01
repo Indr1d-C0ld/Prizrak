@@ -512,8 +512,9 @@ dalla tensione e da chi vi sta guardando.
 **Il piano della sortita.** Siete «oggetto pianificato» quando valgono tutte e due le cose:
 
 - **siete nel posto giusto:** dentro un **corridoio** della missione, o su una **via sicura** (S-1 OVEST, S-2 SUD, S-3 NORD,
-  sotto i 2000 m), o nella **zona della base**, cioè entro 12 km dalla Sosna e non più di 3000 m sopra il campo (STIMA): è la
-  zona che copre il decollo e l'atterraggio;
+  sotto i 2000 m), o nella **zona della base**, cioè entro 20 km dalla Sosna e non più di 3000 m sopra il campo (STIMA): è la
+  zona che copre il decollo e l'atterraggio, korobochka compresa. *Dalla 0.88.3*: prima erano 12 km, e la terza e la quarta
+  virata del circuito (15 e 13 km dalla base) ne restavano fuori;
 - **siete nell'ora giusta:** dentro la **finestra oraria**, che finisce mezz'ora dopo la fine prevista del piano di volo. La
   finestra vale per i corridoi della missione e per la zona della base. **Le vie sicure valgono a qualunque ora**, sotto la
   loro quota, come dal nodo 57: la difesa le conosce sempre.
@@ -641,8 +642,11 @@ nel volume 2, §E4.10.5.
 - **Se siete in ritardo, rientrate per una via sicura**, sotto i 2000 m: vale a qualunque ora, anche a radio muta.
 - **Se siete in ritardo o fuori rotta, fatevi riconoscere:** rispondete al codice quando lo chiedono (`D`). Accettato il
   codice avete mezz'ora.
-- **L'ultimo tratto dentro la zona della base:** entro 12 km dalla Sosna e sotto i 3000 m sul campo siete nel piano anche
-  fuori dal corridoio, se la finestra non è scaduta.
+- **L'ultimo tratto dentro la zona della base:** entro 20 km dalla Sosna e sotto i 3000 m sul campo siete nel piano anche
+  fuori dal corridoio, se la finestra non è scaduta. Ci sta tutta la korobochka della guida: i punti delle virate arrivano
+  a 15 km, e le virate vere, anche girate a 600 km/h sul punto, a 18 km. Attenti a chi arriva alla terza virata dalla
+  parte opposta (da sud, con la pista per 60°) e deve girare quasi su se stesso: a 450 km/h si arriva a 17–18 km,
+  a 500 km/h a quasi 21, a 600 a più di 23, fuori dalla zona. Rallentate prima, o entrate nel circuito dal suo verso.
 
 **IFF PERICOLO.** La leva PERICOLO (capitolo 9, §9.16.7) fa rispondere il Parol' come aereo in emergenza, con qualunque codice.
 Chi lo sente non spara, e Wünsdorf avvia il soccorso: lo trovate nel registro. Vale per chi sente il Parol': un S-75 della RDT
@@ -655,7 +659,7 @@ va male, «ABBATTUTO DAI NOSTRI».
 
 **Consigli pratici.**
 1. Volate il piano: è quello che vi protegge da tutti, a qualsiasi tensione.
-2. Al decollo e all'atterraggio non allargatevi oltre i 12 km dalla base fuori dal corridoio.
+2. Al decollo e all'atterraggio non allargatevi oltre i 20 km dalla base fuori dal corridoio (fino alla 0.88.2: 12 km).
 3. Con la tensione alta non sorvolate le colonne amiche fuori dal corridoio.
 4. Se un caccia dei nostri vi si mette davanti a sinistra e dondola le ali, dondolate le vostre **e seguitelo**: è il tempo
    che serve alla terra per trovare chi sa. Di notte accendete prima le luci.

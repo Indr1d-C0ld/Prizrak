@@ -29,7 +29,9 @@ struct DatiCatena {
     double rdt_richiede_ogni = 600.0;
     std::array<double, 2> ordine_divisione{60.0, 180.0};
     double fattore_esercitazione = 3.0, divisore_crisi = 5.0, incontro_s = 60.0;
-    double zona_base_m = 12000.0, zona_base_quota_m = 3000.0, iff_ogni_s = 20.0;
+    double zona_base_m = 20000.0, zona_base_quota_m = 3000.0, iff_ogni_s = 20.0;
+    // la zona della base fino alla 0.88.2 (STIMA da 32 §8.4): la usano i nastri di prima, a regola zona_base_0883 spenta. Non è un dato da cambiare
+    static constexpr double ZONA_BASE_PRIMA_0883_M = 12000.0;
     double letale_per_raggio = 0.4, iff_portata_m = 80000.0;
     double base_lat = 50.810, base_lon = 10.840;   // la base «Sosna» (dossier 26)
     static DatiCatena carica(const std::string& percorso);   // lancia std::runtime_error

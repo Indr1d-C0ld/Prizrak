@@ -73,11 +73,12 @@ struct Volo {
     std::unique_ptr<ScenaMissione> m;
     double kitz_prima_m = 1e18, kitz_dopo_m = 1e18;
 };
-Volo vola(const std::string& foglio) {
+Volo vola(const std::string& foglio, bool zona_0883 = true) {
     Volo r;
     r.m = std::make_unique<ScenaMissione>(DATI, DATI + "/missioni/" + foglio + ".toml");
     ScenaMissione& m = *r.m;
     PilotaProva::regole(m.opzioni_gioco().regole);
+    m.opzioni_gioco().regole.zona_base_0883 = zona_0883;   // 0.88.3: spenta, la zona della base di 12 km della 0.88.2
     m.passo(invio(), DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     REQUIRE(m.volo().a_terra());
@@ -349,8 +350,10 @@ TEST_CASE("volo intero 0.88.2: «Waldheide» dalla Sosna con la rotta nuova: l'a
     // FALLITA 1, misurato: il ritorno nuovo passa a 26,5 km da Kitzingen, che lancia una volta (scoppio a 13 m, l'aereo resta in volo).
     // Lo perde il circuito d'atterraggio della Sosna: a 14,5 km a ovest della base esce dalla zona della base e dal corridoio, e in guerra
     // convenzionale la difesa del Patto spara sugli ignoti fuori dai corridoi (Kub, Buk, S-75). È del pilota della pista della 0.88.1, non di
-    // questa correzione: lo dice la consegna. Fino alla 0.88.1 il volo non ci arrivava, lo abbatteva prima Kitzingen
-    const Volo r = vola("waldheide");
+    // questa correzione: lo dice la consegna. Fino alla 0.88.1 il volo non ci arrivava, lo abbatteva prima Kitzingen.
+    // 0.88.3: la zona della base ora copre il circuito (regola zona_base_0883; il volo di adesso è in prove_correzione_0883.cpp). Qui il volo
+    // della 0.88.2, a regola spenta come per i suoi nastri: deve restare quello di allora
+    const Volo r = vola("waldheide", false);
     ScenaMissione& m = *r.m;
     const VoloProva& v = m.volo();
     const Missione& mi = m.missione();
