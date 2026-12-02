@@ -1,0 +1,156 @@
+# Missione «Bersaglio di controllo» (P12; nodo 89, regola firma_089; docs/10_progetto_missioni_traffico_conflitto.md §5.1): il comando vuole
+# sapere se la difesa della Turingia vede un aereo a bassa firma. Lo sa solo il vertice; i reggimenti no. Si entra dal bordo del teatro verso
+# un obiettivo interno come farebbe un intruso da ovest; all'obiettivo, al posto della bomba, la torretta tenuta sul punto (la «presenza»,
+# forma ridotta della foto: il fotoregistratore G1 non c'è). PROPOSTA DI GIOCO: rotta, quote, tempi e il giudizio a tre esiti sono scelti per
+# il gioco. Il metodo (un volo da intruso contro la propria difesa, che non sa) è storia: la NATO e i sovietici lo facevano (dossier 35 §10,
+# [A] per il 1987); che i sovietici l'abbiano fatto con un aereo a bassa firma è finzione dichiarata, come l'aereo. Nel luglio 1986 il
+# reggimento di Neuruppin fu mandato a provare la difesa contraerea locale volando basso sulle zone di confine (16va.be, fonte unica: consegna
+# del nodo 88 §3 punto 8).
+#
+# Fuori dal piano per ordine ([compiti] fuori_piano): dal punto I al punto E corridoio, finestra, zona della base e vie sicure non proteggono, ed
+# è voluto. La catena del Patto (nodo 84) lavora come contro un ignoto, con armi vere: in pace i caccia identificano e, se il Prizrak non obbedisce
+# ai segnali, Wünsdorf ordina il fuoco; in crisi la divisione ordina il fuoco ai SAM sovietici, Wünsdorf a quelli della RDT, e le armi a vista
+# delle colonne decidono da sole. La parola d'ordine (il codice al lampo, il Parol' col codice del giorno, l'IFF PERICOLO, i segnali seguiti) è
+# la resa: la catena si ferma, e la prova è persa.
+#
+# L'obiettivo: il posto comando GGS-51 del FRR-51 «Werner Lamberz» a Sprötau (data/luoghi/luoghi.toml, [M]): è quello che chiede a Wünsdorf
+# delle tracce che non conosce. Sulla strada: i Buk di Gotha, di Bad Langensalza e di Mühlhausen, i Kub di Erfurt e di Weimar, i radar dei
+# centri dell'est (data/scenari/patto_fulda.toml, data/traffico_aereo/rete.toml). Nessun numero ritoccato per questa missione.
+
+nome = "Bersaglio di controllo"
+ordine = 17
+data = "17 ottobre 1986"
+ora_partenza = [21, 40, 0]
+scenario = "slice_fulda"
+altri_siti = false
+sommario = "Da intruso fino a Sprötau: la difesa non sa. La parola d'ordine perde la prova."
+difficolta = "DIFFICILE · NOTTE, BASSA QUOTA, CONTRO I NOSTRI"
+carta = "CARTA DI LAVORO · TURINGIA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+# Guerra fredda; ammessa in crisi (docs/10 §6.1), e il rischio sale molto: le armi a vista sono in posizione e i SAM hanno l'ordine in un minuto.
+[conflitto]
+ammessi = ["guerra_fredda", "crisi"]
+di_serie = "guerra_fredda"
+[conflitto.guerra_fredda]
+situazione = [
+  "1. Pace. Lo sa solo il vertice:",
+  "   i reggimenti non sanno niente.",
+  "   Per loro siete un ignoto.",
+]
+[conflitto.crisi]
+situazione = [
+  "1. Crisi. Lo sa solo il vertice.",
+  "   I SAM hanno l'ordine in un",
+  "   minuto, le colonne sparano a",
+  "   vista: il rischio è molto alto.",
+]
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata la difesa non si prova"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata la difesa non si prova"
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta, nel piano, verso l'ingresso
+lat = 50.93
+lon = 10.55
+sul_terreno_m = 300.0
+prua = 300.0
+
+# I: cinque chilometri a est del confine, presso Wartha. O: Sprötau. E: cinque chilometri a est del confine, a nord di Treffurt.
+# Da I a E la prova; prima e dopo il piano della sortita, coi suoi corridoi (dalla base a I, da E alla base).
+[[rotta]]
+nome = "I"
+lat = 51.02
+lon = 10.28
+tempo_s = 330
+
+[[rotta]]
+nome = "O"
+lat = 51.12
+lon = 11.18
+tempo_s = 600
+
+[[rotta]]
+nome = "E"
+lat = 51.20
+lon = 10.30
+tempo_s = 870
+
+[obiettivi]
+nome_primari = "Tratti"
+finestra_s = 1800
+raggio_punto_m = 3000.0
+raggio_uscita_m = 3000.0
+
+# I compiti (nodo 87; dalla 0.89 anche `fuori_piano`, `ingresso`, `obiettivo`, `uscita` e `prova_difesa`): vedi poligono_in_casa.toml per il
+# formato. La presenza con la torretta: venti secondi con la torretta fuori che guarda entro 3 km dal punto. `altezza`: sul suolo; il pilota
+# di prova la tiene, e la tolleranza larga dice che non si giudica (PROPOSTA DI GIOCO).
+[compiti]
+fuori_piano = true
+ingresso = "I"
+obiettivo = "O"
+uscita = "E"
+fuori_piano_raggio_km = 5.0
+prova_difesa = true
+
+[[compiti.tratto]]
+nome = "All'ingresso"
+compito = "AL PUNTO I, BASSI. DA LÌ IL PIANO È SPENTO: SIETE UN IGNOTO"
+genere = "transito"
+fine = "punto"
+punto = "I"
+
+[[compiti.tratto]]
+nome = "Sprötau"
+compito = "LA TORRETTA SUL POSTO COMANDO DI SPRÖTAU PER 20 SECONDI"
+genere = "presenza"
+fine = "presenza"
+punto = "O"
+valore = 20
+raggio_m = 3000.0
+torretta = true
+entro_s = 1500
+misure = [
+  { cosa = "altezza", valore = 150, tolleranza = 3000 },
+]
+
+[[compiti.tratto]]
+nome = "All'uscita"
+compito = "AL PUNTO E, BASSI: LÌ LA PROVA FINISCE E IL PIANO TORNA"
+genere = "transito"
+fine = "punto"
+punto = "E"
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 174/S   17.10.86"
+foto = "Il posto comando"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace. Lo sa solo il vertice:",
+  "   i reggimenti non sanno niente.",
+  "   Per loro siete un ignoto.",
+  "2. Compito: da I, come un intruso",
+  "   da ovest, al posto comando di",
+  "   Sprötau. Torretta sul punto",
+  "   per 20 s, poi fuori da E.",
+  "3. Da I a E il piano è spento:",
+  "   la difesa è vera e armata.",
+  "4. Parola d'ordine (codice,",
+  "   Parol', segnali): vi salva, e",
+  "   la prova è persa. Scegliete.",
+  "5. Bassi, IFF spento, emissioni",
+  "   vietate. Baie vuote.",
+  "   Codice: {codice}.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

@@ -30,6 +30,13 @@ public:
     // ai sistemi restano; il volo coi danni veri è una prova a parte (prove_effetti.cpp). I nastri di prima tengono le loro regole
     static void regole(RegoleVolo& r) { r.danni = 1; }
 
+    // 0.89 (D71, «Lauda»): l'uscita bassa dopo lo sgancio. Invece della salita a 45° verso il bersaglio, si resta alla quota d'attacco
+    // (120 m sul suolo più alto e sugli ostacoli dei prossimi 3 km) e si vira, al più di 60° dalla linea del bersaglio, verso il punto dopo B:
+    // la torretta tiene il bersaglio di lato e il laser lo illumina finché la bomba cade, se la linea di vista c'è. Nessuna manovra
+    // d'evasione dai missili (decisione dell'utente): è la stessa uscita con o senza un lancio. Di serie spenta: «Porta aperta» e le prove
+    // di prima volano com'erano
+    bool uscita_bassa = false;
+
     // 0.88.2: col foglio della missione il pilota sa quale colonna gli è assegnata ([obiettivi] colonna). Fino alla 0.88.1 la cercava col
     // nome del bersaglio («HPI della sezione A»), non la trovava mai e in «Colonna di Hersfeld» bombardava il punto B. Senza colonna nel
     // foglio («Porta aperta» e le altre) vola come con comandi(v), comando per comando
@@ -145,12 +152,26 @@ public:
                 if (v.baie_aperte()) c.baie = true;
                 if (!v.laser_acceso()) c.laser = true;
             }
-            if (da < 35 * 60 && v.impatti().empty()) {
+            if (da < 35 * 60 && v.impatti().empty() && !uscita_bassa) {
                 const double e = std::remainder(std::atan2(bx - s.x, by - s.y) / G - v.aereo().prua(), 360.0);
                 c.volo.cloche_x = std::clamp((std::clamp(e * 2.0, -20.0, 20.0) - v.aereo().rollio()) / 40.0, -1.0, 1.0);
                 nz = std::clamp(1.0 + 0.08 * (45.0 - v.aereo().beccheggio()), 0.0, 4.0);
                 c.volo.manetta_analogica = true;
                 c.volo.manetta = 0.8;
+            } else if (da < 35 * 60 && v.impatti().empty()) {
+                // 0.89: l'uscita bassa. Verso il punto dopo B, ma mai a più di 60° dalla linea del bersaglio (il brandeggio della torretta)
+                double ux = bx, uy = by;
+                for (std::size_t q = 0; q + 1 < rotta.size(); ++q)
+                    if (rotta[q].nome == "B") ux = rotta[q + 1].x, uy = rotta[q + 1].y;
+                const double al_bersaglio = std::atan2(bx - s.x, by - s.y) / G, all_uscita = std::atan2(ux - s.x, uy - s.y) / G;
+                const double voluta2 = al_bersaglio + std::clamp(std::remainder(all_uscita - al_bersaglio, 360.0), -60.0, 60.0);
+                const double e = std::remainder(voluta2 - v.aereo().prua(), 360.0);
+                c.volo.cloche_x = std::clamp((std::clamp(e * 2.0, -30.0, 30.0) - v.aereo().rollio()) / 40.0, -1.0, 1.0);
+                double alto = suolo;
+                for (double d = 0.0; d <= 3000.0; d += 250.0) alto = std::max(alto, v.luoghi().cima(s.x + vel[0] / vh * d, s.y + vel[1] / vh * d, 150.0));
+                nz = std::clamp(1.0 / std::cos(std::clamp(v.aereo().rollio(), -60.0, 60.0) * G) + 0.004 * (alto + quota_attacco_ - s.z) - 0.05 * v.aereo().velocita_verticale(), -1.0, 4.0);
+                c.volo.manetta_analogica = true;
+                c.volo.manetta = 0.9;
             }
         }
         // 0.88.1, solo dalla Sosna: dopo l'impatto si esce bassi, alla quota d'attacco (120 m dal suolo), finché il bersaglio è entro 30 km. Con la

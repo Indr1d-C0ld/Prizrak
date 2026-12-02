@@ -188,7 +188,33 @@ la Sosna è un campo di riserva con un «deposito speciale»; per i villaggi att
 
 **Due fonti deboli, e va detto.** L'allarme generale e l'antenna capovolta poggiano ciascuno su una fonte sola, di confidenza [B]: la prima è una memoria anonima. Il gioco le usa come spunto per due eventi rari, e non le presenta come fatti accertati.
 
-**Un fatto trovato cercando, non ancora usato.** Secondo la stessa fonte, nell'estate 1986 il reggimento di Neuruppin (Su-17) fu incaricato dal comandante del Gruppo di forze di controllare la prontezza della difesa contraerea locale: formazioni di Su-17 sorvolarono a bassa quota le zone di confine cogliendo di sorpresa i difensori. È **una sola fonte**: da ricontrollare prima di farne testo di gioco.
+**Un fatto trovato cercando, non ancora usato.** Secondo la stessa fonte, nell'estate 1986 il reggimento di Neuruppin (Su-17) fu incaricato dal comandante del Gruppo di forze di controllare la prontezza della difesa contraerea locale: formazioni di Su-17 sorvolarono a bassa quota le zone di confine cogliendo di sorpresa i difensori. È **una sola fonte**: da ricontrollare prima di farne testo di gioco. *Dalla 0.89.0 è uno spunto di «Bersaglio di controllo», detto come tale (qui sotto).*
+
+## La firma messa alla prova: che cosa è documentato, e che cosa no
+
+*Dalla 0.89.0, per «Bersaglio di controllo» e «Ospite a Nohra», il piano spento per ordine, il compito «non essere visto» e l'aereo smarrito (volume 1, capitolo 12, §12.1.10, §12.2.3 e §12.2.4; volume 2, capitolo E5, §E5.3.14). Fonti: dossier 35 (§10 e §11) e dossier 23 (§4.5), con le confidenze indicate lì, e la ricerca in rete del nodo 88 (16va.be). Qui c'è soltanto ciò che quelle fonti dicono; i numeri del gioco sono PROPOSTA DI GIOCO o STIMA, e stanno negli altri due volumi.*
+
+**Gli aerei da turismo dell'ovest nella RDT** (dossier 23 §4.5, dossier 35 §11). Sono casi veri, e il gioco ne prende la forma: un piccolo aereo che passa il confine, gli elicotteri sovietici che lo raggiungono, un campo dove lo fanno scendere.
+
+| Quando | Che cosa | Confidenza |
+|---|---|---|
+| 17/2/1980 | Un aereo da turismo con pilota olandese entra presso Worbis ed è costretto a terra **a Nohra** da un Mi-24 sovietico | [M] |
+| 21/5/1983 | Un Piper, volo clandestino: elicotteri sovietici, razzi, raffica di sbarramento, poi colpi mirati; esce radente, danneggiato. Non è un aereo perso: è chi ci entra apposta | [A] |
+| 4/8/1983 | Un Fuji con tre civili entra presso **Treffurt** e si perde, a 800–1000 m; elicotteri sovietici, due raffiche d'avvertimento; atterra. Rimpatrio, spese al pilota, protesta formale | [A] |
+| 13/9/1985 | Una Cessna 150 accompagnata da un **Mi-8TV e un Mi-24 del 336°** da Nohra fino a Eisenach | [M] |
+
+Nei casi civili fra il 1979 e il 1985 l'esito è il rimpatrio e il conto delle spese. **Nohra** era la base del 336° reggimento elicotteri dell'8ª armata della Guardia [M].
+
+**Provare la propria difesa con un volo da intruso.** La pratica è documentata **per il 1987 e per la NATO** [A] (dossier 35 §10): il giorno di Rust, nel distretto di Mosca, si lavorava proprio su «bersagli di controllo», e la segnalazione dell'intruso vero fu trascurata. Prima del 1987, e per la parte sovietica, i dettagli non si trovano. C'è una fonte unica, 16va.be: nel luglio 1986 il reggimento di Neuruppin fu mandato a provare la difesa contraerea locale volando basso sulle zone di confine. È **da ricontrollare**, e il gioco la usa come spunto, non come fatto.
+
+**Che cosa ne fa il gioco**, e che cosa dichiara:
+
+| Vero | STIMA | Inventato (PROPOSTA DI GIOCO o finzione) |
+|---|---|---|
+| Gli aerei da turismo costretti a terra o scortati dagli elicotteri; Nohra e il suo reggimento; il Mi-24 e il Mi-8 insieme (1985); il passaggio presso Treffurt e la quota del Fuji (1983) | La distanza di Nohra dalla base: «una trentina di chilometri» nel dossier 35, **34 km** dalle coordinate del gioco; i tempi degli elicotteri (dieci minuti dal passaggio del confine); le quote dell'aereo; i tre passaggi del confine (Treffurt, Wartha, Geisa); la frequenza dell'evento, dai sei o sette casi del dossier in dieci anni su tutto il confine | Che i sovietici abbiano provato così **un aereo a bassa firma**: finzione, come l'aereo. Il **piano spento per ordine**. Il **giudizio a tre esiti** (mai tracciato, tracciato, arreso). Il compito **«non essere visto»**. **L'ora serale** dell'evento (i casi veri sono quasi tutti di giorno) e la sua frequenza nel gioco. I nominativi **341** e **342**, le marche **D-E…** del Cessna. Il **comando che ordina l'attesa** a chi è in volo |
+| La pratica di provare la propria difesa con un intruso, [A] per il 1987 e la NATO | | Le rotte, le quote, i tempi, il posto comando di Sprötau come obiettivo, la Wachsenburg come compito di copertura |
+
+**La foto.** In «Bersaglio di controllo» il comando vorrebbe una fotografia del posto comando. Il gioco non ha una macchina che registri un punto (volume 1, capitolo 8), e non ne inventa una: la «foto» è la torretta tenuta sul punto, una forma ridotta, dichiarata tale.
 
 ## Che cosa non c'è ancora
 

@@ -84,6 +84,9 @@ Protezione VoloProva::protezione_patto() const {
     p.notte = notte_ || sole_el_ <= 0.0;
     p.ordine_caccia = reazione_ && !reazione_->ordinati_patto().empty();
     p.segnali = segnali_attivi();
+    // 0.89 (regola firma_089, P12): la sortita fuori dal piano per ordine. Durante la prova niente di ciò che il piano dà protegge: corridoio,
+    // finestra, zona della base, vie sicure. Il codice, il Parol' e il riconoscimento a vista restano: sono la parola d'ordine
+    if (piano_spento()) p.corridoio = p.finestra = false, p.piano_spento = true;
     return p;
 }
 
@@ -290,6 +293,9 @@ void VoloProva::esiti_patto(DifesaPatto& dp, int intruso) {
             case TipoFattoPatto::a_vista_si: annota("A TERRA CI HANNO PRESI PER NEMICI"); break;
             default: break;
         }
+        // 0.89: chi l'ha visto a occhio (le armi a vista: lo vedono, non lo riconoscono), la parola d'ordine del risponditore
+        if (regole_.firma_089 && (f.tipo == TipoFattoPatto::a_vista_si || f.tipo == TipoFattoPatto::a_vista_no)) firma_avvistamento(t, f.chi, 3, "a vista", 0.0);
+        if (regole_.firma_089 && (f.tipo == TipoFattoPatto::iff_risposta || f.tipo == TipoFattoPatto::soccorso)) firma_arreso(t, protezione_patto().iff_pericolo ? "IFF PERICOLO" : "il Parol' ha risposto");
     }
     dp.catena().fatti().clear();
     if (intruso == 0) {
@@ -313,6 +319,7 @@ void VoloProva::esiti_patto(DifesaPatto& dp, int intruso) {
                 suono_a("esplosione_grande", e.x, e.y, e.z, 2000.0, 0.8);
                 lampo(e.x, e.y, e.z, 1200.0, 12.0, 0.8);
                 if (intruso == 0) {
+                    if (regole_.firma_089) firma_sparato(t, e.chi);
                     annota("LANCIO " + e.arma + " DA " + e.chi);
                     if (patto_causa_.empty()) patto_causa_ = dp.catena().causa();
                     prove_.aggiungi(6, ParteProva::patto, t, "spari:patto:" + e.chi, e.chi + " ha lanciato su un aereo che non conosceva");
@@ -323,6 +330,7 @@ void VoloProva::esiti_patto(DifesaPatto& dp, int intruso) {
                 effetti_.fiamma(e.x, e.y, e.z);
                 suono_a("esplosione", e.x, e.y, e.z, 800.0, 0.4);
                 if (intruso == 0) {
+                    if (regole_.firma_089) firma_sparato(t, e.chi);
                     annota("FUOCO DA " + e.chi + " · " + e.arma);
                     if (patto_causa_.empty()) patto_causa_ = dp.catena().causa();
                     prove_.aggiungi(6, ParteProva::patto, t, "spari:patto:" + e.chi, e.chi + " ha aperto il fuoco su un aereo che non conosceva");

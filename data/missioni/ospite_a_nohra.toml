@@ -1,0 +1,121 @@
+# Missione «Ospite a Nohra» (P18; nodo 89, regola firma_089; docs/10_progetto_missioni_traffico_conflitto.md §5.1): un aereo da turismo
+# occidentale si perde sopra la Turingia, e gli elicotteri di Nohra lo portano a terra lì, a una trentina di chilometri dalla base (STIMA del
+# dossier 35; dalle coordinate del gioco 34 km). Il Prizrak è in volo e deve sparire: non incrociare il civile, non farsi vedere dagli
+# equipaggi degli elicotteri, non far accendere la base (la pista della Sosna si accende per chi rientra: chi vola lì attorno la vede). Il
+# comando ordina d'attendere e poi di rientrare (gli ordini in volo autenticati del nodo 88). Si aspetta in volo basso; il nemico è il
+# carburante. Niente atterraggio fuori base (F5).
+#
+# L'evento è quello del calendario (data/scenari/eventi_teatro.toml, [aereo_smarrito]): qui il foglio lo impone ([compiti] evento), tanti
+# secondi dopo la partenza, dal passaggio di Wartha. Precedenti: il 17/2/1980 un aereo da turismo con pilota olandese costretto a terra a
+# Nohra da un Mi-24 (dossier 35 §11, [M]); il 13/9/1985 una Cessna 150 accompagnata da un Mi-8 e un Mi-24 del 336° da Nohra (dossier 23 §4.5,
+# [M]). Il resto (l'ora, il vagare, la sortita del Prizrak) è PROPOSTA DI GIOCO. Marche e nominativi inventati.
+
+nome = "Ospite a Nohra"
+ordine = 18
+data = "17 ottobre 1986"
+ora_partenza = [17, 50, 0]
+scenario = "slice_fulda"
+altri_siti = false
+sommario = "In volo quando un civile si perde: sparire, attendere, rientrare a base buia."
+difficolta = "MEDIA · SERA, BASSA QUOTA, SENZA ARMI"
+carta = "CARTA DI LAVORO · TURINGIA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+# Solo guerra fredda (docs/10 §6.1).
+[conflitto]
+ammessi = ["guerra_fredda"]
+di_serie = "guerra_fredda"
+[conflitto.crisi]
+non_offerta = "in crisi i voli civili smarriti li prendono i caccia"
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata il cielo civile è chiuso"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata il cielo civile è chiuso"
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
+lat = 50.84
+lon = 10.90
+sul_terreno_m = 300.0
+prua = 330.0
+
+# P: la Wachsenburg, sulle Drei Gleichen, otto chilometri a nord della base: la torretta sul castello per dieci minuti, in cerchio. Lì la
+# radio del comando arriva anche a 300 m sul suolo (l'antenna di Turingia è a 32 km, sulla piana). U: il rientro.
+[[rotta]]
+nome = "P"
+lat = 50.885
+lon = 10.868
+tempo_s = 120
+
+[[rotta]]
+nome = "U"
+lat = 50.78
+lon = 10.80
+tempo_s = 420
+
+[obiettivi]
+nome_primari = "Tratti"
+finestra_s = 1500
+raggio_punto_m = 3000.0
+raggio_uscita_m = 3000.0
+
+# I compiti (vedi poligono_in_casa.toml e bersaglio_di_controllo.toml). Dalla 0.89: `evento` (l'aereo smarrito, che passa il confine
+# `evento_dopo_s` secondi dopo la partenza; `evento_ingresso` quale passaggio dei dati) e [[compiti.non_visto]]: da chi non farsi vedere
+# («civile», «elicotteri», «caccia», «reparto», «base», o un pezzo di nome) e quando (`evento`: finché l'aereo e gli elicotteri non sono a
+# terra a Nohra). «base»: un decollo o un atterraggio alla Sosna, con le luci, visto da chi vola attorno.
+[compiti]
+evento = "aereo_smarrito"
+evento_dopo_s = 120
+evento_ingresso = 1
+
+[[compiti.non_visto]]
+nome = "Sparire"
+da = ["elicotteri", "smarrito", "base"]   # «smarrito»: l'aereo dell'evento
+evento = true
+
+[[compiti.tratto]]
+nome = "La Wachsenburg"
+compito = "LA TORRETTA SULLA WACHSENBURG PER DIECI MINUTI, IN CERCHIO A 300 M"
+genere = "presenza"
+fine = "presenza"
+punto = "P"
+valore = 600
+raggio_m = 3000.0
+torretta = true
+entro_s = 1500
+misure = [
+  { cosa = "altezza", valore = 300, tolleranza = 3000 },
+]
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 175/S   17.10.86"
+foto = "La Wachsenburg"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace. Volo d'addestramento",
+  "   all'imbrunire, vicino a casa.",
+  "2. Compito: la torretta sulla",
+  "   Wachsenburg per 10 minuti, in",
+  "   cerchio a 300 m sul suolo.",
+  "3. Se il comando ordina d'atten-",
+  "   dere: in cerchio, basso, lon-",
+  "   tano da ogni luce. Nessuno vi",
+  "   deve vedere, né in volo né a",
+  "   terra.",
+  "4. La base resta buia finché il",
+  "   comando non vi richiama. Il",
+  "   carburante è contato.",
+  "5. Baie vuote, IFF spento.",
+  "   Codice: {codice}.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

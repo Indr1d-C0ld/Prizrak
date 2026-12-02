@@ -56,3 +56,17 @@ missione = "COPERTURA"                    # l'id della missione del reparto in d
 vista_notte_m = 30000.0
 vista_giorno_m = 12000.0
 corridoi = ["TXL"]                        # chi va o viene da qui (Berlino Tegel, in data/traffico_aereo/rete.toml) vola in un corridoio di Berlino
+
+# --- 0.89 (regola firma_089): P18, l'aereo leggero smarrito (docs/10 §5.1, dossier 35 §11, dossier 23 §4.5) ---
+# Un aereo da turismo dell'ovest passa il confine della Turingia, si perde, e due elicotteri di Nohra (un Mi-24 e un Mi-8, come il
+# 13/9/1985: dossier 23 §4.5 [M]) lo raggiungono e lo portano a terra lì (il 17/2/1980 a Nohra, dossier 35 §11 [M]). È un fatto del giorno
+# nel calendario, coi suoi voli: c'è anche se nessuno vola. Gli elicotteri identificano e accompagnano: nessuna arma. Nomi e marche inventati.
+[aereo_smarrito]
+probabilita = [0.003, 0.0015, 0.0, 0.0]   # STIMA: i casi del dossier sono sei o sette in dieci anni su tutto il confine (1979–85), più o meno uno l'anno; qui per la Turingia, un giorno su trecento in guerra fredda, la metà in crisi; mai a guerra iniziata
+rispetto_al_tramonto_min = [-60.0, 30.0]  # PROPOSTA DI GIOCO: verso sera, quando chi vola a vista perde i riferimenti (i casi veri sono quasi tutti di giorno: dossier 23 §4.5)
+# dove passa il confine (lat, lon sulla linea di data/traffico_aereo/rete.toml): presso Treffurt (il 4/8/1983, dossier 23 §4.5 [A]), Wartha, Geisa. STIMA
+ingressi = [[51.12, 10.20], [51.05, 10.16], [50.78, 9.95]]
+elicotteri_dopo_s = 600.0                 # STIMA: la traccia sul quadro (3 min), l'ordine, i 7 minuti di prontezza del sito di Nohra (militari.toml, NOHRA_ELI)
+quota_m = 900.0                           # STIMA: «800–1000 m», il Fuji del 4/8/1983 (dossier 23 §4.5)
+attesa_dopo_s = 180.0                     # PROPOSTA DI GIOCO: il comando ordina a chi è in volo di attendere tre minuti dopo che l'aereo ha passato il confine
+rientro_dopo_s = 120.0                    # PROPOSTA DI GIOCO: e lo richiama (o lo lascia proseguire) due minuti dopo che sono tutti a terra a Nohra

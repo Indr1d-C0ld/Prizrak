@@ -41,7 +41,7 @@
 //   prizrak --schermata carico ...             con --istantanea-missione e s = 0: la schermata del carico (carico_consigliato: dopo il bottone CARICO CONSIGLIATO)
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
 //   prizrak --intero ...                       con le stesse, per un foglio coi compiti: il volo intero dalla Sosna, decollo e atterraggio (0.88.1)
-//   prizrak --evento <nome> ...                con le stesse: un evento di teatro imposto (0.88; app/eventi_teatro.cpp, forza_evento); non sta sul nastro
+//   prizrak --evento <nome> ...                con le stesse: un evento di teatro imposto (0.88; app/eventi_teatro.cpp, forza_evento); non sta sul nastro (0.89: anche aereo_smarrito[:ora[:passaggio]])
 //   prizrak --canale <n> ...                   con le stesse: la radio su quel canale al decollo (il 20 è quello del comando)
 //   prizrak --risponde <s> ...                 con le stesse: a quel secondo SILENZIO giù e il tasto della radio, la risposta a un ordine
 //   prizrak --obbedisce ...                    con le stesse: il pilota dei tratti obbedisce agli ordini in volo ricevuti

@@ -966,6 +966,155 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
         for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_EVENTI, seme_, militari_x_, eventi_, voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
+    // 0.89 (regola firma_089): l'aereo smarrito e gli elicotteri, dopo tutti gli altri come gli eventi del nodo 88: quelli di sempre non cambiano
+    code_smarrito_ = {-1, -1, -1};
+    tempi_smarrito_ = {};
+    if (militari > 0.0 && eventi_.smarrito) {
+        genera_smarrito(voli_, code_);
+        std::stable_sort(voli_.begin(), voli_.end(), per_ora);
+    }
+}
+
+// 0.89 (regola firma_089; docs/10 §5.1 P18, dossier 35 §11, dossier 23 §4.5): un aereo da turismo dell'ovest passa il confine della Turingia e
+// si perde; il Mi-24 e il Mi-8 di Nohra decollano, lo raggiungono e lo portano a terra a Nohra. Tutto dal seme e dall'ora, come ogni volo del
+// calendario: senza stato, c'è anche se nessuno è lì a vederlo. Le quote, i tempi e il vagare sono STIMA o PROPOSTA DI GIOCO (eventi_teatro.toml)
+void CalendarioAereo::genera_smarrito(std::vector<VoloCalendario>& dove, int& code) {
+    const EventiCalendario& e = eventi_;
+    const int t_ga = indice_tipo("C172"), t_m24 = indice_tipo("MI24"), t_m8 = indice_tipo("MI8"), nb = indice_base("NOHRA");
+    if (t_ga < 0 || t_m24 < 0 || t_m8 < 0 || nb < 0 || !terreno_) return;
+    const BaseMilitare& nohra = basi_[static_cast<std::size_t>(nb)];
+    const double vg = std::max(tipi_[static_cast<std::size_t>(t_ga)].tas_ms, 30.0);
+    const double vh = std::max(std::min(tipi_[static_cast<std::size_t>(t_m24)].tas_ms, tipi_[static_cast<std::size_t>(t_m8)].tas_ms) * 0.9, 30.0);
+    const std::uint64_t h = seme_ ^ 0x5A4A11F089ull ^ (static_cast<std::uint64_t>(giorno_) << 20) ^ static_cast<std::uint64_t>(e.smarrito_u * 1.0e9);
+    const auto quota = [&](double x, double y) { return std::max(e.smarrito_quota_m, terreno_->quota(x, y) + 500.0); };
+    double cx = 0.0, cy = 0.0;
+    terreno_->metri(e.smarrito_lat, e.smarrito_lon, cx, cy);
+    // dove vaga: dentro la Turingia, a est del confine e a ovest di Nohra (un riquadro: STIMA)
+    double x_min = 0.0, y_min = 0.0, x_max = 0.0, y_max = 0.0;
+    terreno_->metri(50.70, 10.30, x_min, y_min);
+    terreno_->metri(51.30, 11.10, x_max, y_max);
+    // --- l'aereo: viene da 25 km a ovest del confine, passa all'ora dell'evento, e poi vaga a tratti di 6–12 km ---
+    std::vector<std::array<double, 3>> via;   // x, y, tempo
+    const double prua0 = (80.0 + 20.0 * uniforme(h, 1)) * G_RAD;
+    via.push_back({cx - std::sin(prua0) * 25000.0, cy - std::cos(prua0) * 25000.0, e.smarrito_ora_s - 25000.0 / vg});
+    via.push_back({cx, cy, e.smarrito_ora_s});
+    double prua = prua0;
+    for (int i = 0; i < 60 && via.back()[2] < e.smarrito_ora_s + 7200.0; ++i) {
+        const double l = 6000.0 + 6000.0 * uniforme(h, 10 + 3 * static_cast<std::uint64_t>(i));
+        prua += (uniforme(h, 11 + 3 * static_cast<std::uint64_t>(i)) - 0.5) * 140.0 * G_RAD;
+        double nx = via.back()[0] + std::sin(prua) * l, ny = via.back()[1] + std::cos(prua) * l;
+        if (nx < x_min || nx > x_max || ny < y_min || ny > y_max || !a_est(nx, ny)) {
+            // fuori dal riquadro, o di nuovo verso ovest: gira verso il mezzo del riquadro
+            prua = std::atan2((x_min + x_max) * 0.5 - via.back()[0], (y_min + y_max) * 0.5 - via.back()[1]) + (uniforme(h, 12 + 3 * static_cast<std::uint64_t>(i)) - 0.5) * 60.0 * G_RAD;
+            nx = via.back()[0] + std::sin(prua) * l, ny = via.back()[1] + std::cos(prua) * l;
+        }
+        via.push_back({nx, ny, via.back()[2] + l / vg});
+    }
+    const auto dove_e = [&via](double t) {
+        for (std::size_t i = 0; i + 1 < via.size(); ++i)
+            if (t <= via[i + 1][2]) {
+                const double f = std::clamp((t - via[i][2]) / std::max(via[i + 1][2] - via[i][2], 1e-6), 0.0, 1.0);
+                return std::array<double, 2>{via[i][0] + (via[i + 1][0] - via[i][0]) * f, via[i][1] + (via[i + 1][1] - via[i][1]) * f};
+            }
+        return std::array<double, 2>{via.back()[0], via.back()[1]};
+    };
+    // --- gli elicotteri: decollano tanto dopo il passaggio del confine, e vanno dove l'aereo sarà quando ci arrivano ---
+    const double t_decollo = e.smarrito_ora_s + e.smarrito_decollo_s, t_su = t_decollo + 30.0;
+    double t_inc = -1.0;
+    for (double t = t_su; t < via.back()[2]; t += 10.0) {
+        const auto q = dove_e(t);
+        if (std::hypot(q[0] - nohra.x, q[1] - nohra.y) / vh <= t - t_su) {
+            t_inc = t;
+            break;
+        }
+    }
+    if (t_inc < 0.0) t_inc = via.back()[2];
+    const auto p_inc = dove_e(t_inc);
+    // --- da lì a Nohra, insieme: il finale da 5 km sull'asse della pista, a 3°, il contatto, la corsa ---
+    const double pd = nohra.pista_deg * G_RAD, ax = std::sin(pd), ay = std::cos(pd);
+    const double fx = nohra.x - ax * 5000.0, fy = nohra.y - ay * 5000.0;
+    VoloCalendario g;
+    g.genere = GenereVolo::generale;
+    g.tipo = t_ga, g.coda = code++, g.da = g.a = 0;
+    g.codice_ssr = -1;   // STIMA: senza transponder, come molti piccoli del 1986 (TipoAereo::modo_c: «i piccoli spesso no»)
+    g.decolla = false, g.atterra = true;
+    {
+        // marche tedesche inventate: D-E e tre lettere dal seme (nessuna marca vera: docs/10 §9.2)
+        char m[8];
+        std::snprintf(m, sizeof m, "D-E%c%c%c", static_cast<char>('A' + static_cast<int>(uniforme(h, 2) * 26.0) % 26), static_cast<char>('A' + static_cast<int>(uniforme(h, 3) * 26.0) % 26),
+                      static_cast<char>('A' + static_cast<int>(uniforme(h, 4) * 26.0) % 26));
+        g.nominativo = m;
+    }
+    g.missione = "SMARRITO";
+    const auto passa = [&](VoloCalendario& v, double x0, double y0, double z0, double x1, double y1, double z1, double t0, double vel, bool sul_suolo) {
+        const double d = std::hypot(x1 - x0, y1 - y0);
+        const int n = std::max(static_cast<int>(std::ceil(d / 1500.0)), 1);
+        for (int i = 1; i <= n; ++i) {
+            const double f = static_cast<double>(i) / n, qx = x0 + (x1 - x0) * f, qy = y0 + (y1 - y0) * f;
+            v.punti.push_back({t0 + d * f / vel, qx, qy, sul_suolo ? quota(qx, qy) : z0 + (z1 - z0) * f});
+        }
+        return t0 + d / vel;
+    };
+    g.punti.push_back({via[0][2], via[0][0], via[0][1], quota(via[0][0], via[0][1])});
+    for (std::size_t i = 1; i < via.size() && via[i - 1][2] < t_inc; ++i) {
+        const bool ultimo = via[i][2] >= t_inc;
+        const double x1 = ultimo ? p_inc[0] : via[i][0], y1 = ultimo ? p_inc[1] : via[i][1];
+        passa(g, g.punti.back().x, g.punti.back().y, 0.0, x1, y1, 0.0, g.punti.back().t, vg, true);
+    }
+    const double z_inc = g.punti.back().z;
+    const std::size_t da_qui = g.punti.size() - 1;   // da qui volano insieme
+    const double zf = nohra.z + 5000.0 * std::tan(3.0 * G_RAD);
+    double t = passa(g, g.punti.back().x, g.punti.back().y, z_inc, fx, fy, zf, g.punti.back().t, vg, false);
+    t = passa(g, fx, fy, zf, nohra.x - ax * 200.0, nohra.y - ay * 200.0, nohra.z, t, vg * 0.85, false);
+    g.t_contatto = t;
+    g.punti.push_back({t + 300.0 / 15.0, nohra.x + ax * 100.0, nohra.y + ay * 100.0, nohra.z});
+    g.terra_coda = 1;
+    g.t_partenza = g.t_stacco = g.punti.front().t;
+    g.t_arrivo = g.fermo_fino = g.punti.back().t;
+    // --- i due elicotteri: un Mi-24 davanti a sinistra, un Mi-8 dietro a destra (STIMA) ---
+    std::array<VoloCalendario, 2> eli;
+    for (int k = 0; k < 2; ++k) {
+        VoloCalendario& v = eli[static_cast<std::size_t>(k)];
+        v.genere = GenereVolo::militare;
+        v.missione = "SCORTA_SMARRITO";
+        v.base = nb, v.patto = true, v.noto_est = true, v.da = v.a = 0;
+        v.tipo = k == 0 ? t_m24 : t_m8;
+        v.coda = code++;
+        v.codice_ssr = 6000 + (v.coda % 8) * 100 + (v.coda % 64);
+        char b[8];
+        std::snprintf(b, sizeof b, "%03d", 341 + k);   // inventati, accanto al numero del sito d'allarme di Nohra (militari.toml)
+        v.nominativo = b;
+        v.decolla = v.atterra = false;
+        const double lato = k == 0 ? -150.0 : 150.0, avanti = k == 0 ? 60.0 : -120.0;
+        v.punti.push_back({t_decollo, nohra.x + lato, nohra.y, nohra.z});
+        v.punti.push_back({t_su, nohra.x + lato, nohra.y, nohra.z + 120.0});
+        // dove sta accanto all'aereo, lungo il suo cammino
+        const auto accanto = [&](std::size_t i) {
+            const auto& a = g.punti[i];
+            const auto& b2 = g.punti[std::min(i + 1, g.punti.size() - 1)];
+            const auto& a0 = g.punti[i > 0 ? i - 1 : 0];
+            double dx = b2.x - a0.x, dy = b2.y - a0.y;
+            const double l = std::max(std::hypot(dx, dy), 1.0);
+            dx /= l, dy /= l;
+            return std::array<double, 3>{a.x + dx * avanti + dy * lato, a.y + dy * avanti - dx * lato, a.z};
+        };
+        const auto q0 = accanto(da_qui);
+        passa(v, nohra.x + lato, nohra.y, nohra.z + 120.0, q0[0], q0[1], q0[2], t_su, vh, false);
+        v.punti.back().t = std::max(v.punti.back().t, g.punti[da_qui].t);
+        for (std::size_t i = da_qui + 1; i + 1 < g.punti.size(); ++i) {
+            const auto q = accanto(i);
+            v.punti.push_back({std::max(g.punti[i].t, v.punti.back().t + 1.0), q[0], q[1], i + 2 >= g.punti.size() ? nohra.z + 30.0 : q[2]});
+        }
+        v.punti.push_back({g.t_contatto + 40.0 + 10.0 * k, nohra.x + lato * 2.0, nohra.y - 150.0, nohra.z + 10.0});
+        v.punti.push_back({g.t_contatto + 70.0 + 10.0 * k, nohra.x + lato * 2.0, nohra.y - 150.0, nohra.z});
+        v.t_partenza = v.punti.front().t, v.t_stacco = t_su;
+        v.t_arrivo = v.fermo_fino = v.t_contatto = v.punti.back().t;
+    }
+    code_smarrito_ = {g.coda, eli[0].coda, eli[1].coda};
+    tempi_smarrito_.confine = e.smarrito_ora_s, tempi_smarrito_.decollo = t_decollo, tempi_smarrito_.incontro = t_inc;
+    tempi_smarrito_.a_terra = std::max({g.t_arrivo, eli[0].t_arrivo, eli[1].t_arrivo});
+    dove.push_back(std::move(g));
+    for (auto& v : eli) dove.push_back(std::move(v));
 }
 
 void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta) {

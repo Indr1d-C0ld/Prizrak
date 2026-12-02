@@ -18,7 +18,8 @@ namespace prizrak {
 class Terreno;
 
 // I numeri sono fissi: entrano nelle estrazioni. I prossimi generi prendono i numeri liberi dal 4 in su
-enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3 };
+// 0.89 (regola firma_089): il 4, l'aereo leggero smarrito (P18), con la sua serie: gli eventi di prima, per uno stesso seme, non cambiano
+enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3, aereo_smarrito = 4 };
 
 struct DatiEventi {
     // per gradino: guerra fredda, crisi, guerra limitata, guerra convenzionale
@@ -43,6 +44,15 @@ struct DatiEventi {
     std::string missione_copertura = "COPERTURA";
     double vista_notte_m = 30000.0, vista_giorno_m = 12000.0;
     std::vector<std::string> corridoi{"TXL"};
+    // 0.89 (regola firma_089): l'aereo leggero smarrito (P18; dossier 35 §11, dossier 23 §4.5). Un aereo da turismo dell'ovest passa il confine
+    // della Turingia, si perde, e gli elicotteri di Nohra lo portano a terra lì. Per gradino; quando, rispetto al tramonto alla Sosna; dove passa
+    // il confine (lat, lon sulla linea); quanto vaga prima che gli elicotteri decollino e dopo; e gli ordini del comando a chi è in volo
+    std::array<double, N_GRADINI> p_smarrito{0.003, 0.0015, 0.0, 0.0};
+    std::array<double, 2> smarrito_tramonto_min{-60.0, 30.0};
+    std::vector<std::array<double, 2>> smarrito_ingressi{{51.12, 10.20}, {51.05, 10.16}, {50.78, 9.95}};
+    double smarrito_decollo_s = 600.0;   // dopo il passaggio del confine: traccia, ordine e prontezza degli elicotteri di Nohra
+    double smarrito_quota_m = 900.0;     // sul mare, almeno 500 m sul suolo
+    double smarrito_attesa_dopo_s = 180.0, smarrito_rientro_dopo_s = 120.0;
     // Lancia std::runtime_error se il file c'è ed è sbagliato; se non c'è restano i valori di serie. Col terreno, le antenne nel piano locale
     static DatiEventi carica(const std::string& file, const Terreno* terreno);
 };
@@ -62,9 +72,15 @@ struct EventiTeatro {
     bool annullata = false;          // P19
     bool in_pista = false;           // in testata pista (la lampada), o richiamata in volo
     double frazione = 0.0;           // del tempo previsto fino all'obiettivo
+    // --- 0.89: l'aereo leggero smarrito (P18). Del giorno: c'è anche se nessuno vola. L'ora è quella in cui passa il confine, in secondi
+    // dalla mezzanotte; `smarrito_ingresso` quale dei passaggi dei dati; `smarrito_u` sceglie il suo vagare (un numero fra 0 e 1) ---
+    bool smarrito = false;
+    double smarrito_ora_s = 0.0, smarrito_u = 0.0;
+    int smarrito_ingresso = 0;
+    bool smarrito_dal_foglio = false;   // imposto dal foglio (P18): il comando ordina di attendere e poi di rientrare
     // --- solo imposto (`forza_evento`, «senza_copertura»): il reparto di copertura quel giorno resta a terra, e il cielo è quello di prima ---
     bool senza_copertura = false;
-    bool qualcuno() const { return allarme_generale || falso_allarme || annullata; }
+    bool qualcuno() const { return allarme_generale || falso_allarme || annullata || smarrito; }
     bool rinviata() const { return falso_allarme && forma_falso == Falso::rinvio; }
     bool radio_agitate() const { return falso_allarme && forma_falso == Falso::radio_agitate; }
     // Ciò che il pilota sa prima del decollo, per la riga a matita sull'ordine: l'allarme generale, il rinvio, le radio agitate. L'annullamento
@@ -79,10 +95,13 @@ double caso_evento(std::uint64_t seme, int giorno, int contatore, GenereEventoTe
 std::uint64_t seme_da_nome(const std::string& nome);   // FNV-1a: il nome della missione nel seme della sortita, uguale su ogni macchina
 // Il crepuscolo civile del mattino alla Sosna (Sole a −6°), in secondi dalla mezzanotte dell'ora del gioco
 double alba_s(int giorno_anno);
+// 0.89: il tramonto alla Sosna (Sole a 0°), in secondi dalla mezzanotte dell'ora del gioco
+double tramonto_s(int giorno_anno);
 
 // `seme_teatro`: quello del calendario (la difesa dello scenario). `seme_sortita`: lo stesso con dentro il nome della missione.
 // `contatore`: le sortite già volate nel teatro. `missione_vera`: non un esercizio d'addestramento (lì nessun annullamento, mai)
-EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita, int giorno, int contatore, Gradino g, bool missione_vera);
+// `firma_089`: con la regola della 0.89 anche l'aereo smarrito, dalla sua serie (gli altri eventi restano quelli di prima, estrazione per estrazione)
+EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita, int giorno, int contatore, Gradino g, bool missione_vera, bool firma_089 = false);
 
 // Un ordine in volo del comando (§5.3). Tre forme: richiamo, attesa, e il «proseguire» che scioglie un'attesa (il cambio di compito è dei
 // nodi dopo). Un avviso è una frase del comando a cui non si risponde. L'ordine vero porta l'autentica: la sfida (una riga della carta del
@@ -96,6 +115,10 @@ struct OrdineVolo {
     bool senza_autentica = false;    // falso: non porta l'autentica; se no la porta sbagliata
     double durata_s = 0.0;           // attesa: per quanto
     std::string testo;               // avviso: che cosa dice
+    // 0.89 (P18): un ordine legato all'aereo smarrito. Il suo tempo (e la durata d'un'attesa) li fissa il volo dal calendario, quando l'evento
+    // si vede: l'attesa poco dopo che l'aereo ha passato il confine, il richiamo (o il «proseguire») dopo che tutti sono a terra a Nohra
+    bool smarrito = false;
+    bool scioglie_attesa = false;    // un richiamo che chiude l'attesa ordinata prima (come il «proseguire»)
     // --- lo stato, dal volo ---
     int sfida = -1, codice = 0;      // ciò che dice: la riga della carta e il codice
     int trasmissioni = 0, arrivate = 0, disturbate = 0;
@@ -124,7 +147,8 @@ struct FattoCopertura {
 
 // Per provare e vedere senza aspettare il caso (riga di comando `--evento`, e le prove): impone un evento sopra quelli generati.
 // «annullata_pista», «annullata_volo[:frazione]», «richiamo_falso[:frazione]», «richiamo_codice_sbagliato[:frazione]», «attesa[:frazione[:secondi]]»,
-// «rinvio», «radio_agitate», «allarme_generale[:ora]», «senza_copertura», «niente» (toglie tutto). Falso se la parola non si capisce
+// «rinvio», «radio_agitate», «allarme_generale[:ora]», «senza_copertura», «niente» (toglie tutto). 0.89: «aereo_smarrito[:ora[:ingresso]]»
+// (l'ora in ore dalla mezzanotte; senza, chi la applica mette la sua). Falso se la parola non si capisce
 bool forza_evento(EventiTeatro& e, const std::string& che_cosa);
 
 }  // namespace prizrak

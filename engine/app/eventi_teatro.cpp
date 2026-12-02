@@ -43,6 +43,13 @@ double alba_s(int giorno_anno) {
     return 6.0 * 3600.0;
 }
 
+double tramonto_s(int giorno_anno) {
+    // dal pomeriggio verso il buio: il primo minuto col Sole sotto lo 0°
+    for (int m = 13 * 60; m < 22 * 60; ++m)
+        if (posizione_sole(giorno_anno, m / 60.0, SOSNA_LAT, SOSNA_LON).el_gradi < 0.0) return m * 60.0;
+    return 18.0 * 3600.0;
+}
+
 std::string EventiTeatro::riga_briefing() const {
     char b[96];
     if (allarme_generale) {
@@ -98,7 +105,7 @@ std::string FattoCopertura::riga() const {
     return che + " a campo fermo, visto dal corridoio di Berlino (" + primo + (osservatori > 1 ? " e altri " + std::to_string(osservatori - 1) : "") + "): resta fra le prove.";
 }
 
-EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita, int giorno, int contatore, Gradino g, bool missione_vera) {
+EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita, int giorno, int contatore, Gradino g, bool missione_vera, bool firma_089) {
     using E = GenereEventoTeatro;
     EventiTeatro e;
     const auto k = static_cast<std::size_t>(g);
@@ -118,6 +125,14 @@ EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::
             e.frazione_agitate = d.frazione_agitate[0] + (d.frazione_agitate[1] - d.frazione_agitate[0]) * caso_evento(seme_teatro, giorno, 0, E::falso_allarme, 3);
         if (e.agitate == EventiTeatro::Agitate::attesa) e.attesa_s = d.attesa_s[0] + (d.attesa_s[1] - d.attesa_s[0]) * caso_evento(seme_teatro, giorno, 0, E::falso_allarme, 4);
         if (e.agitate == EventiTeatro::Agitate::richiamo_falso) e.falso_senza_autentica = caso_evento(seme_teatro, giorno, 0, E::falso_allarme, 5) < 0.5;
+    }
+    // 0.89: l'aereo leggero smarrito, dalla sua serie (il genere 4): le estrazioni qui sopra non lo vedono. Del giorno, come l'allarme
+    if (firma_089 && !d.smarrito_ingressi.empty() && caso_evento(seme_teatro, giorno, 0, E::aereo_smarrito, 0) < d.p_smarrito[k]) {
+        e.smarrito = true;
+        const double m0 = d.smarrito_tramonto_min[0], m1 = d.smarrito_tramonto_min[1];
+        e.smarrito_ora_s = tramonto_s(giorno) + 60.0 * (m0 + (m1 - m0) * caso_evento(seme_teatro, giorno, 0, E::aereo_smarrito, 1));
+        e.smarrito_ingresso = static_cast<int>(caso_evento(seme_teatro, giorno, 0, E::aereo_smarrito, 2) * static_cast<double>(d.smarrito_ingressi.size())) % static_cast<int>(d.smarrito_ingressi.size());
+        e.smarrito_u = caso_evento(seme_teatro, giorno, 0, E::aereo_smarrito, 3);
     }
     // --- della sortita: una missione vera, mai un esercizio ---
     if (missione_vera && caso_evento(seme_sortita, giorno, contatore, E::annullamento, 0) < d.p_annullamento[k]) {
@@ -151,6 +166,10 @@ bool forza_evento(EventiTeatro& e, const std::string& che_cosa) {
     else if (n == "radio_agitate") e.falso_allarme = true, e.forma_falso = EventiTeatro::Falso::radio_agitate, e.agitate = EventiTeatro::Agitate::niente;
     else if (n == "senza_copertura") e.senza_copertura = true;
     else if (n == "allarme_generale") e.allarme_generale = true, e.allarme_ora_s = numero(1, -1.0) * 3600.0;   // negativa: chi la applica mette l'alba del giorno
+    else if (n == "aereo_smarrito") {
+        // negativa: chi la applica mette la sua (il foglio di P18: tanto dopo la partenza)
+        e.smarrito = true, e.smarrito_ora_s = numero(1, -1.0) * 3600.0, e.smarrito_ingresso = static_cast<int>(numero(2, 0.0)), e.smarrito_u = 0.5;
+    }
     else return false;
     return true;
 }
@@ -205,6 +224,21 @@ DatiEventi DatiEventi::carica(const std::string& file, const Terreno* terreno) {
             for (const auto& n : *a)
                 if (const auto s = n.value<std::string>()) d.corridoi.push_back(*s);
         }
+        // 0.89: l'aereo leggero smarrito
+        const auto sm = t["aereo_smarrito"];
+        lista(sm["probabilita"], d.p_smarrito);
+        lista(sm["rispetto_al_tramonto_min"], d.smarrito_tramonto_min);
+        if (const auto* a = sm["ingressi"].as_array()) {
+            d.smarrito_ingressi.clear();
+            for (const auto& n : *a)
+                if (const auto* q = n.as_array(); q && q->size() == 2) d.smarrito_ingressi.push_back({(*q)[0].value_or(0.0), (*q)[1].value_or(0.0)});
+        }
+        d.smarrito_decollo_s = sm["elicotteri_dopo_s"].value_or(d.smarrito_decollo_s);
+        d.smarrito_quota_m = sm["quota_m"].value_or(d.smarrito_quota_m);
+        d.smarrito_attesa_dopo_s = sm["attesa_dopo_s"].value_or(d.smarrito_attesa_dopo_s);
+        d.smarrito_rientro_dopo_s = sm["rientro_dopo_s"].value_or(d.smarrito_rientro_dopo_s);
+        for (const double p : d.p_smarrito)
+            if (p < 0.0 || p > 1.0) throw std::runtime_error(file + ": [aereo_smarrito] probabilita fuori da 0–1");
         for (const double p : d.p_annullamento)
             if (p < 0.0 || p > 1.0) throw std::runtime_error(file + ": [annullamento] probabilita fuori da 0–1");
         if (d.preimpostato < 1 || d.preimpostato > 20) throw std::runtime_error(file + ": [comando] preimpostato fuori da 1–20");

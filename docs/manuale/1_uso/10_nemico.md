@@ -652,6 +652,13 @@ nel volume 2, §E4.10.5.
 Chi lo sente non spara, e Wünsdorf avvia il soccorso: lo trovate nel registro. Vale per chi sente il Parol': un S-75 della RDT
 o uno Strela-2M non ne sanno niente. E il soccorso avviato è una prova, dalla parte del Patto.
 
+**Il piano spento per ordine** (*dalla 0.89.0*, regola `firma_089`; capitolo 12, §12.1.10). Un ordine può spegnere il piano
+apposta, fra un punto d'ingresso e uno d'uscita: è «Bersaglio di controllo» (§12.2.3), la prova della vostra difesa. Lì in mezzo
+corridoio, finestra, zona della base e vie sicure non valgono: siete un ignoto per tutti, la terra vi chiede il codice, e la
+catena va avanti come qui sopra, fino al fuoco. Vi salvano soltanto il codice accettato o il riconoscimento, che fermano tutti
+per mezz'ora; il Parol' e l'IFF PERICOLO fermano solo chi li sente, cioè i Buk. Nel debriefing, se vi hanno sparato, la riga
+del fuoco amico dice «piano spento per ordine» al posto di «fuori dal corridoio; fuori dalla finestra oraria».
+
 **Se vi sparano lo stesso.** Vale quel che vale contro la NATO (§10.11, §10.12). L'SPO-15 sente i loro radar. L'avvisatore di
 lancio vede anche le fiamme dei missili dei nostri. I bengala ingannano uno Strela-2M come un Redeye. Schegge, soffio e colpi
 diretti fanno gli stessi danni. Sul registro compaiono «LANCIO … DA …», «FUOCO DA …», «COLPITI DAI NOSTRI», e alla fine, se

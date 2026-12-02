@@ -39,15 +39,18 @@ struct PilotaTratti {
         while (q < n && !tratti[static_cast<std::size_t>(q)].conta()) ++q;
         const F* in_corso = k < n ? &tratti[static_cast<std::size_t>(k)] : nullptr;
         const F* prossimo = q < n ? &tratti[static_cast<std::size_t>(q)] : nullptr;
-        double quota = quota_prima_ > 0.0 ? quota_prima_ : s.z, velocita = -1.0;
+        double quota = quota_prima_ > 0.0 ? quota_prima_ : s.z, velocita = -1.0, altezza = -1.0;
         bool vuole_baie = false, vuole_torretta = false;
         if (prossimo) {
             if (const auto* mq = misura(*prossimo, C::quota)) quota = mq->valore;
+            if (const auto* ma = misura(*prossimo, C::altezza)) altezza = ma->valore;   // 0.89: sul suolo, a ogni passo (P12, P18)
             if (const auto* mv = misura(*prossimo, C::velocita)) velocita = mv->valore;
             vuole_baie = misura(*prossimo, C::baie_chiuse) != nullptr;
             vuole_torretta = misura(*prossimo, C::torretta_dentro) != nullptr;
         }
         quota_prima_ = quota;
+        if (altezza < 0.0) altezza = altezza_prima_;
+        altezza_prima_ = altezza;
         // 0.88: gli ordini del comando
         bool richiamato = false, in_attesa = false;
         if (obbedisce) {
@@ -57,14 +60,17 @@ struct PilotaTratti {
                 if (!o.ricevuto()) continue;
                 if (o.forma == OrdineVolo::Forma::richiamo) richiamato = true;
                 if (o.forma == OrdineVolo::Forma::attesa) {
-                    const bool sciolta = (i + 1 < ordini.size() && ordini[i + 1].forma == OrdineVolo::Forma::prosegui && ordini[i + 1].ricevuto()) || v.tempo() > o.t_ricevuto + o.durata_s + 120.0;
+                    // 0.89: anche il richiamo che chiude l'attesa (P18)
+                    const bool sciolta = (i + 1 < ordini.size() && (ordini[i + 1].forma == OrdineVolo::Forma::prosegui || ordini[i + 1].scioglie_attesa) && ordini[i + 1].ricevuto()) ||
+                                         v.tempo() > o.t_ricevuto + o.durata_s + 120.0;
                     in_attesa = !sciolta;
                 }
             }
         }
         if (richiamato) in_corso = nullptr;
         // 0.88.1: dalla Sosna, a compiti chiusi e all'ultimo punto (o a piano finito), si torna a casa
-        if (!in_corso && !m.dati().rotta.empty() &&
+        // 0.89: non durante un'attesa ordinata (P18: la base resta buia finché il comando non richiama)
+        if (!in_corso && !m.dati().rotta.empty() && !(in_attesa && !richiamato) &&
             (std::hypot(m.dati().rotta.back().x - s.x, m.dati().rotta.back().y - s.y) < 3000.0 || v.prossimo_punto() >= static_cast<int>(v.rotta().size())))
             pista_.rientra();
         if (pista_.rientro(v, c)) return c;
@@ -79,6 +85,17 @@ struct PilotaTratti {
         else if (in_corso && in_corso->fine == F::Fine::virata) inclinazione = in_corso->valore < 0.0 ? -45.0 : 45.0;
         else if (in_corso && in_corso->fine == F::Fine::entro_radar && ha_radar) voluta = verso(rx, ry);
         else if (in_corso && in_corso->fine == F::Fine::oltre_radar && ha_radar) voluta = verso(rx, ry) + 180.0;
+        else if (in_corso && in_corso->fine == F::Fine::presenza) {
+            // 0.89: la presenza (P12): verso il punto; con la torretta, fuori a 15 km e puntata sul punto, fino in fondo al tratto
+            for (const auto& p : m.dati().rotta)
+                if (p.nome == in_corso->punto) {
+                    const double d = std::hypot(p.x - s.x, p.y - s.y);
+                    voluta = verso(p.x, p.y);
+                    if (in_corso->torretta && d < 20000.0) vuole_torretta = true, punto_presenza_ = {p.x, p.y, v.terreno().quota(p.x, p.y)}, presenza_ = true;
+                    // vicino al punto: un giro di 4 km di raggio col punto a sinistra, finché il tratto non è chiuso (la torretta lo tiene di lato)
+                    if (d < 6000.0) voluta = verso(p.x, p.y) + 90.0 - std::clamp((d - 4000.0) / 40.0, -45.0, 45.0);
+                }
+        }
         else if (in_corso && in_corso->fine == F::Fine::punto) {
             for (const auto& p : m.dati().rotta)
                 if (p.nome == in_corso->punto) voluta = verso(p.x, p.y);
@@ -97,7 +114,10 @@ struct PilotaTratti {
         const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0);
         double suolo = 0.0;
         for (double d = 0.0; d <= 3000.0; d += 250.0) suolo = std::max(suolo, v.terreno().quota(s.x + vel[0] / vh * d, s.y + vel[1] / vh * d));
-        const double z_voluta = std::max(quota, suolo + 60.0);
+        // 0.89: con l'altezza chiesta, sul suolo più alto dei prossimi 3 km (e i cumuli e le torri: luoghi().cima, come il pilota di prova a 120 m)
+        if (altezza > 0.0)
+            for (double d = 0.0; d <= 3000.0; d += 250.0) suolo = std::max(suolo, v.luoghi().cima(s.x + vel[0] / vh * d, s.y + vel[1] / vh * d, 150.0));
+        const double z_voluta = altezza > 0.0 ? suolo + altezza : std::max(quota, suolo + 60.0);
         const double nz = std::clamp(1.0 / std::cos(std::clamp(v.aereo().rollio(), -60.0, 60.0) * GR) + 0.012 * (z_voluta - s.z) - 0.10 * v.aereo().velocita_verticale(), -0.5, 3.0);
         c.volo.cloche_y = nz >= 1.0 ? (nz - 1.0) / 6.0 : (nz - 1.0) / 3.5;
         if (velocita > 0.0) {
@@ -111,6 +131,9 @@ struct PilotaTratti {
         if (attesa_ > 0) --attesa_;
         else if (v.torretta_fuori() != vuole_torretta) c.torretta = true, attesa_ = 360;
         else if (!v.baie_in_moto() && v.baie_aperte() != vuole_baie) c.baie = true, attesa_ = 360;
+        // 0.89: la torretta fuori si punta sul punto della presenza, una volta al secondo (il pilota di prova ha gli occhi buoni)
+        if (presenza_ && v.torretta_fuori() && ++punta_ % 60 == 1) c.punta = punto_presenza_;
+        presenza_ = false;
         return c;
     }
 
@@ -125,6 +148,11 @@ private:
     PilotaPista pista_;   // 0.88.1
     int attesa_ = 0, dritto_ = -1;
     double quota_prima_ = -1.0, prua_dritto_ = 0.0;
+    // 0.89
+    double altezza_prima_ = -1.0;
+    std::array<double, 3> punto_presenza_{};
+    bool presenza_ = false;
+    int punta_ = 0;
 };
 
 }  // namespace prizrak

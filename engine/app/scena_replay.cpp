@@ -137,6 +137,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 88 || (b == 88 && k < 2))) live_->opzioni_gioco().regole.correzione_0882 = false;
         // la zona della base larga quanto la korobochka è della 0.88.3: un nastro di prima si rivede coi 12 km di allora
         if (letti >= 2 && a == 0 && (b < 88 || (b == 88 && k < 3))) live_->opzioni_gioco().regole.zona_base_0883 = false;
+        // il piano spento per ordine, il compito «non essere visto», l'aereo smarrito e il giudizio a tre esiti sono della 0.89: un nastro di prima
+        // si rivede col calendario e col giudizio di allora (regola firma_089)
+        if (letti >= 2 && a == 0 && b < 89) live_->opzioni_gioco().regole.firma_089 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

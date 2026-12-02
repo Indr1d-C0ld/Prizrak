@@ -1,9 +1,9 @@
 # Capitolo 12 — Missioni
 
-*Stato: nel gioco otto missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, e dalla 0.87.0 due senza bombe), la
-tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
+*Stato: nel gioco dieci missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, dalla 0.87.0 due senza bombe, dalla 0.89.0 altre due), la
+tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), gli ordini in volo e gli eventi di teatro (nodo 88, §12.1.9), la firma messa alla prova (nodo 89, §12.1.10, §12.2.3, §12.2.4), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
-`data/missioni/porta_aperta.toml`; i due fogli senza bombe sono `poligono_in_casa.toml` e `misura.toml`.*
+`data/missioni/porta_aperta.toml`; i due fogli senza bombe sono `poligono_in_casa.toml` e `misura.toml`, e dalla 0.89.0 `bersaglio_di_controllo.toml` e `ospite_a_nohra.toml`.*
 
 ## 12.1 Come si svolge una missione
 
@@ -34,6 +34,8 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 | 14 | Lauda | 02:15, Luna piena | le tre antenne del centro di controllo | tutto acceso |
 | 15 | Poligono in casa (*dalla 0.87.0*) | 22:30, di notte, sereno | **niente da colpire**: quattro tratti di misura contro il radar di tiro della batteria di Seebergen, in Turingia (§12.2.1) | le altre batterie spente |
 | 16 | Misura (*dalla 0.87.0*) | 02:10, di notte, sereno | **niente da colpire**: tre tratti a quote crescenti verso il confine, senza passarlo, davanti al radar della Wasserkuppe (§12.2.2) | le altre batterie spente |
+| 17 | Bersaglio di controllo (*dalla 0.89.0*) | 21:40, di notte, sereno | **niente da colpire**: da intruso, col piano spento, fino al posto comando di Sprötau, con la torretta sul punto per 20 s; la nostra difesa non sa (§12.2.3) | le altre batterie spente |
+| 18 | Ospite a Nohra (*dalla 0.89.0*) | 17:50, all'imbrunire, sereno | **niente da colpire**: la torretta sulla Wachsenburg per dieci minuti; un aereo da turismo si perde, e non dovete farvi vedere (§12.2.4) | le altre batterie spente |
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
@@ -43,7 +45,13 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Le righe sono strette.** Con otto ordini ogni riga porta il nome e il sommario; la terza riga, quella con la situazione, non c'è più (la situazione la dice la riga SITUAZIONE in testa). Su un ordine non offerto, al posto del sommario c'è in rosso il perché: per i due nuovi «A GUERRA INIZIATA NON SI FANNO MISURE», e per «Misura» in crisi «IN CRISI NON SI VA A FARSI VEDERE AL CONFINE».
 - **I tasti.** `1`…`8` scelgono l'ordine, `9` è la partita veloce, `0` l'editor: sono i tasti di prima, con due ordini in più.
 
-**In pace e in guerra** (*nodo 55, versione 0.55.0; rivisto alla 0.85.0*). Fino alla 0.84.3 tutti gli ordini, tranne «Porta aperta», si volavano «in pace», come azioni da negare. Erano però tutti attacchi con le bombe, e bombardare un sito della NATO in pace contraddice la regola di questo gioco: l'escalation è il fallimento. Dalla 0.85.0 ogni ordine dice a quali **situazioni** è offerto (§12.1.6): Cintura nord, Occhio spento, Colonna di Hersfeld e Lauda in guerra limitata e in guerra convenzionale; Waldheide e «Porta aperta» solo in guerra convenzionale. «Porta aperta» resta lo scenario «se salta tutto»: dopo averla volata il teatro resta in guerra aperta. Dalla 0.87.0 la guerra fredda e la crisi hanno ordini loro, senza bombe: «Poligono in casa» in guerra fredda e in crisi, «Misura» solo in guerra fredda (§12.1.8). La tabella qui sotto vale ancora: «in pace» è la guerra fredda, «in guerra aperta» la guerra convenzionale; che cosa c'è in mezzo lo dice il §12.1.6.
+**La scheda con dieci ordini** (*dalla 0.89.0*, regola `firma_089`). Con «Bersaglio di controllo» e «Ospite a Nohra» gli ordini sono dieci, e la scheda non ne tiene di più.
+
+- **I tasti non bastano.** `1`…`8` scelgono i primi otto ordini, come prima; **il nono e il decimo** (№ 17 e № 18) **si scelgono col clic**. Sulla loro riga, al posto del numero del tasto, c'è un punto: «·   № 17  Bersaglio di controllo». Il `9` e lo `0` restano la partita veloce e l'editor: nessun tasto cambia (appendice A).
+- **Quanti ce ne sono.** In guerra fredda la riga SITUAZIONE dice «ORDINI 4 DI 10»: «Poligono in casa», «Misura», «Bersaglio di controllo» e «Ospite a Nohra». In crisi due: «Poligono in casa» e «Bersaglio di controllo». A guerra iniziata nessuno dei due nuovi; al posto del sommario, in rosso, «A GUERRA INIZIATA LA DIFESA NON SI PROVA» per il № 17 e «A GUERRA INIZIATA IL CIELO CIVILE È CHIUSO» per il № 18, e in crisi, per il № 18, «IN CRISI I VOLI CIVILI SMARRITI LI PRENDONO I CACCIA».
+- **Le missioni dell'editor non trovano più posto.** La scheda tiene le prime dieci per numero d'ordine, e il gioco ne ha dieci: un ordine scritto con l'editor, o una partita veloce salvata, che ha un numero più alto, non compare. Si vola dall'editor (capitolo 14).
+
+**In pace e in guerra** (*nodo 55, versione 0.55.0; rivisto alla 0.85.0*). Fino alla 0.84.3 tutti gli ordini, tranne «Porta aperta», si volavano «in pace», come azioni da negare. Erano però tutti attacchi con le bombe, e bombardare un sito della NATO in pace contraddice la regola di questo gioco: l'escalation è il fallimento. Dalla 0.85.0 ogni ordine dice a quali **situazioni** è offerto (§12.1.6): Cintura nord, Occhio spento, Colonna di Hersfeld e Lauda in guerra limitata e in guerra convenzionale; Waldheide e «Porta aperta» solo in guerra convenzionale. «Porta aperta» resta lo scenario «se salta tutto»: dopo averla volata il teatro resta in guerra aperta. Dalla 0.87.0 la guerra fredda e la crisi hanno ordini loro, senza bombe: «Poligono in casa» in guerra fredda e in crisi, «Misura» solo in guerra fredda (§12.1.8); dalla 0.89.0 anche «Bersaglio di controllo», in guerra fredda e in crisi, e «Ospite a Nohra», solo in guerra fredda (§12.1.10). La tabella qui sotto vale ancora: «in pace» è la guerra fredda, «in guerra aperta» la guerra convenzionale; che cosa c'è in mezzo lo dice il §12.1.6.
 
 | | In pace | In guerra aperta |
 |---|---|---|
@@ -167,11 +175,15 @@ Il caccia della NATO, di giorno, fa anche quello che facevano davvero sopra il m
 
 *Dalla 0.88.3* la zona della base è di 20 km e copre il circuito d'atterraggio della guida (prima 12 km: la terza virata della korobochka è a 15 km dalla Sosna; i limiti nel capitolo 10). **Waldheide** ora rientra: riuscita, voto 4, perché lo scoppio del missile di Kitzingen al ritorno ha fatto danni.
 
+*Alla 0.89.0* **Lauda** è stata volata per intero dalla Sosna con un'uscita diversa, l'**uscita bassa**, solo per misurarla: dopo lo sgancio il pilota resta a 120 m sul suolo e sugli ostacoli e vira, al più di 60° dalla linea del bersaglio, verso il punto dopo B, invece di salire a 45°. È andata peggio. Da bassi la torretta non tiene il bersaglio mentre la bomba cade, la guida laser si perde, e **la KAB cade a 661 m dal punto**; al ritorno dal varco, a 16,3 km da Kitzingen, la batteria lancia cinque MIM-23B, il primo da 27,9 km: idraulica persa, urto col suolo, **fallita, voto 1**. Con la salita a 45° della 0.88.2 la bomba colpisce (impatto a 0 m), e l'aereo si perde lo stesso per Kitzingen: fallita, voto 1. L'uscita bassa non è la tecnica giusta per Lauda, e il pilota di prova resta com'era: sale.
+
 **Le rotte di Lauda e Waldheide** (*dalla 0.88.2*). I due ordini promettevano di stare oltre i 15 km dalla batteria di Kitzingen, e le rotte non lo facevano: Lauda le passava a 10 km, il ritorno di Waldheide a 7. Ora:
 - **Lauda:** si entra fra Schweinfurt e Kitzingen dal punto 1, nel varco fra le due batterie, poi a ovest fino al punto 2, a nord di Würzburg, e di lì verso sud sul bersaglio: il punto iniziale (PI) è a nord di Lauda, così la corsa d'attacco è dritta. Il ritorno rifà la stessa strada (punti 3 e 4). Il più vicino a Kitzingen è 16,4 km.
 - **Waldheide:** l'andata è quella di prima; il ritorno passa per il punto 4, a nord di Bad Windsheim, a sud di Kitzingen come l'andata, a 26 km da Kitzingen. L'ordine ora dice «a sud di Kitzingen», dove passano andata e ritorno.
 
 Il bersaglio non cambia. Oltre i 15 km non vuol dire fuori tiro: dopo l'attacco le batterie della NATO sono libere di sparare, e una I-HAWK arriva più lontano.
+
+**L'ordine di Lauda lo dice** (*dalla 0.89.0*, correzione D71). Fino alla 0.88.3 il punto 4 dell'ordine diceva soltanto «Fra Schweinfurt e Kitzingen, oltre i 15 km», e si poteva leggere come una promessa. Ora dice: «Fra Schweinfurt e Kitzingen. Oltre i 15 km le HAWK tirano: fino a 25.» (dopo l'attacco Kitzingen lancia da 25 km) La rotta e il bersaglio non cambiano: è una riga del briefing, e il volo è lo stesso.
 
 Il voto pieno è venuto solo da Occhio spento e, dalla 0.88.2, da Colonna di Hersfeld. Il pilota non corregge, non cambia rotta e non si difende: un voto basso suo non dice che la missione è impossibile, e uno alto non dice che è facile a mano.
 
@@ -528,7 +540,7 @@ A ogni gradino l'escalation resta il fallimento: cambia che cosa vuol dire. **La
 **La riga SITUAZIONE.** Sta in testa alla scheda degli ordini, battuta a macchina. Si cambia con le **frecce a sinistra e a destra**, o con un clic a sinistra o a destra della riga. A destra dice quanti ordini ci sono a quella situazione.
 
 - **Il filtro.** Gli ordini offerti restano neri; gli altri sbiadiscono, e in rosso dicono perché non ci sono: «NON IN PACE: SI COLPISCE SOLO A GUERRA INIZIATA», «NON OFFERTA: SOLO IN GUERRA CONVENZIONALE», e per Waldheide «IN GUERRA LIMITATA NON SI TOCCA: COLPIRLO VUOL DIRE ALLARGARLA» (un sito di missili a medio raggio è il bersaglio che una guerra limitata lascia stare). Su un ordine non offerto `Invio` non fa niente.
-- **In guerra fredda e in crisi si vola senza bombe** (*dalla 0.87.0*). Le sei missioni d'attacco restano a guerra iniziata: in pace non si colpisce. Fino alla 0.86 ai due gradini bassi non c'era nessun ordine, e si guardavano soltanto. Ora ci sono i **compiti senza bombe** (§12.1.8): «Poligono in casa» in guerra fredda e in crisi, «Misura» solo in guerra fredda. Sono due; gli altri luoghi del gioco non sono ancora tornati come compiti senza bombe. Per questo la scheda si apre adesso sulla situazione più bassa che il mondo lascia (§12.1.1).
+- **In guerra fredda e in crisi si vola senza bombe** (*dalla 0.87.0*). Le sei missioni d'attacco restano a guerra iniziata: in pace non si colpisce. Fino alla 0.86 ai due gradini bassi non c'era nessun ordine, e si guardavano soltanto. Ora ci sono i **compiti senza bombe** (§12.1.8): «Poligono in casa» in guerra fredda e in crisi, «Misura» solo in guerra fredda. Erano due; *dalla 0.89.0* sono quattro, con «Bersaglio di controllo» (guerra fredda e crisi) e «Ospite a Nohra» (solo guerra fredda): §12.1.10. Gli altri luoghi del gioco non sono ancora tornati come compiti senza bombe. Per questo la scheda si apre adesso sulla situazione più bassa che il mondo lascia (§12.1.1).
 - **Sotto lo stato del mondo non si scende.** Le sortite si seguono (§12.1.2), e il mondo si ricorda: con la tensione da «allerta» in su la situazione più bassa è la crisi; col teatro in guerra aperta è una sola, la guerra convenzionale, e la riga lo mostra soltanto («È LO STATO DEL MONDO»). Non c'è ancora una campagna: quando ci sarà, lì la situazione non si sceglierà affatto.
 
 **Che cosa cambia in volo, per ora.** In questa versione il gradino dice alle difese delle due parti a che livello stare, e niente altro: le difese fanno ciò che facevano già (capitolo 10; la tabella del §12.1.1).
@@ -614,7 +626,7 @@ Fino alla 0.86 l'obiettivo di una missione era sempre qualcosa da distruggere. D
 | **Presenza** | stare su un punto, o tenervi la torretta, per tanti secondi anche non di seguito | sì |
 | **Transito** | porta al tratto dopo: una virata, l'arrivo a un punto | no |
 
-Nessuna delle due missioni di oggi usa la **presenza**: il pezzo c'è ed è provato, e servirà più avanti. **Non è una fotografia**: a bordo non c'è un fotoregistratore, e il gioco non ne finge uno (capitolo 8).
+Alla 0.87.0 nessuna missione usava la **presenza**; *dalla 0.89.0* la usano «Bersaglio di controllo» (la torretta sul posto comando di Sprötau per 20 s) e «Ospite a Nohra» (la torretta sulla Wachsenburg per dieci minuti). **Non è una fotografia**: a bordo non c'è un fotoregistratore che registri un punto, e il gioco non ne finge uno (capitolo 8; §12.2.3).
 
 **La striscia in alto.** È la stessa degli esercizi (capitolo 13, §13.3), sopra il cruscotto e sotto l'HUD. Dice il tratto e che cosa fare: «TRATTO 2 DI 4: IN ALLONTANAMENTO A 2500 M, TORRETTA FUORI, FINO A 60 KM», oppure «TRANSITO: VIRA A SINISTRA: LA BATTERIA IN CODA, PRUA 090. TORRETTA FUORI». Sotto, le misure del tratto com'è adesso, col valore da tenere fra parentesi. I tratti si contano senza i transiti: «2 DI 4» è il secondo dei quattro che contano. Per una presenza la riga sotto dice «SUL PUNTO 3 S (5 S)» o «TORRETTA SUL PUNTO …». A compiti chiusi: «COMPITI CHIUSI: 4 TRATTI VALIDI SU 4. RIENTRARE». La striscia è solo scritta: non va sul nastro e non tocca il volo.
 
@@ -669,7 +681,7 @@ Dalla 0.88.0 il comando può parlarvi in volo, e ogni tanto nel teatro succede q
 - **il canale 20**. La radio si accende sul canale 1: sulla pagina NAV dell'MFD, nella parte RAD, il campo del canale gira in tondo, e **un passo indietro dall'1 porta al 20**; il selettore CANALE del pannello RADIO (`F8`) invece si ferma in fondo alla corsa, e dall'1 al 20 sono diciannove scatti avanti;
 - **il raggio che passa**: il terreno e la curvatura della Terra contano, con lo stesso calcolo delle altre voci. Misurato: sul poligono a 2500 m la voce è piena; a Themar, a sud della Selva di Turingia, a 200 e a 500 m sul suolo non arriva niente, a 1000 m la voce è piena. In «Misura», che si vola fra 530 e 800 m sul mare a sud della Selva, un richiamo trasmesso tre volte non è mai arrivato. Con la radio colpita si perde ancora, come per le altre voci.
 
-**Le forme.** Gli ordini sono tre, più un avviso. Il cambio di compito in volo non c'è ancora.
+**Le forme.** Gli ordini sono tre, più un avviso. Il cambio di compito in volo non c'è ancora. *Dalla 0.89.0* il comando li usa anche per l'aereo smarrito (§12.1.10): un'attesa, poi un richiamo o un «proseguire».
 
 | Forma | Che cosa dice | Si risponde |
 |---|---|---|
@@ -756,7 +768,7 @@ Il 17 ottobre 1986, col seme di serie, il reparto è in volo fino alle 00:37, po
 **L'allarme generale.** Un'alba ogni tanto (una o due l'anno: STIMA; solo in guerra fredda e in crisi) l'armata aerea decolla tutta e va a posarsi altrove. Comincia fra il crepuscolo civile e venti minuti dopo. Sei reggimenti escono a gruppi di quattro, uno ogni 35 secondi, tutti via in un quarto d'ora, ognuno verso il campo d'un altro; esce anche la squadriglia di copertura, e la Sosna resta un campo vuoto. In tutto **156 aerei da 7 basi**. Chi va dove, e quanti, è **STIMA**: nessuna fonte lo dice. Il briefing vi avverte a matita, con l'ora.
 
 - **Le radio sono piene**: i voli dell'allarme parlano sul canale 20, lo stesso su cui chiama il comando.
-- **Non c'è una regola nuova** per restare invisibili ai propri. Il rischio viene da ciò che il gioco ha già: un equipaggio che vi passa vicino vi vede (di giorno fino a 1500 m) e fa rapporto (§12.1.5); col cielo pieno succede più facilmente.
+- **Non c'è una regola nuova** per restare invisibili ai propri. Il rischio viene da ciò che il gioco ha già: un equipaggio che vi passa vicino vi vede (di giorno fino a 1500 m) e fa rapporto (§12.1.5); col cielo pieno succede più facilmente. Dalla 0.89.0 il «non farsi vedere» c'è, ma solo come compito d'un ordine che lo chiede (§12.1.10).
 - Col seme di serie, nel 1986, l'allarme generale cade i giorni 89, 134 e 317 dell'anno. Il 17 ottobre non c'è.
 
 La fonte di questo evento è debole, e il volume 3 lo dice (capitolo 3).
@@ -771,6 +783,93 @@ La fonte di questo evento è debole, e il volume 3 lo dice (capitolo 3).
 **Voli di prova** (su «Poligono in casa», col pilota automatico dei tratti partito in volo; numeri del modello). Richiamo autenticato a metà del tempo previsto, ricevuto a 300 s, risposta dopo 10 s, rientro: 433 s di volo, riuscita, voto 5, e il comando ha trasmesso una volta sola. Lo stesso richiamo ignorato, volando i quattro tratti: tre trasmissioni, «Obbedienza» −2, voto 3 su una base di 5. Richiamo senza autentica eseguito: fallita, voto 2. Richiamo col codice sbagliato ignorato: quattro tratti validi, riuscita, voto 5, nessuna penalità. La lampada in testata pista (la sortita 37 del teatro, dal seme): a 20 s il rosso a lampi, a 50 s la sortita chiusa, riuscita, voto 5.
 
 **Sul nastro.** Gli eventi non stanno sul nastro: rivedendo un volo si rigenerano dallo stesso seme, e sono gli stessi. Un nastro di prima della 0.88.0 si rivede senza ordini, senza eventi e senza reparto di copertura, con la lampada com'era (capitolo 15).
+
+**Il rientro dentro la zona della base** (*dalla 0.89.0*). Dopo un richiamo, chi si allontana dalla Sosna più di 5 km oltre il punto più lontano toccato lo ignora. Ma la korobochka della guida arriva a 17 km dalla base, e chi entra nel circuito da lontano «si allontana» girando: dentro la zona della base (20 km) il rientro non conta più come allontanarsi.
+
+## 12.1.10 La firma messa alla prova: il piano spento e il non farsi vedere
+
+*Nodo 89, versione 0.89.0 (regola `firma_089`). **PROPOSTA DI GIOCO**: il piano spento per ordine, il giudizio a tre esiti, il compito «non essere visto», l'ora e la frequenza dell'aereo smarrito, gli ordini del comando che ne vengono. **STIMA**: i tempi degli elicotteri, le quote, i passaggi del confine, la frequenza. Le marche D-E… e i nominativi 341 e 342 sono inventati. Nessun apparato nuovo, nessun sensore nuovo, nessun canale nuovo, nessun tasto nuovo. Formato, giudizio e numeri nel volume 2, capitolo E5, §E5.3.14; che cosa è documentato e che cosa no nel volume 3, capitolo 3.*
+
+Fino alla 0.88 la difesa dei nostri sapeva sempre della sortita: dentro il piano nessuno sparava, e i compiti senza bombe si volavano in casa. Dalla 0.89.0 due ordini mettono la firma alla prova sul serio. In **«Bersaglio di controllo»** (§12.2.3) il piano si spegne per ordine, e la difesa della Turingia lavora contro di voi come contro un intruso, con le armi vere: la domanda è se vi vede. In **«Ospite a Nohra»** (§12.2.4) la difesa vi conosce, e chi non deve vedervi sono gli altri che volano: un aereo da turismo dell'ovest che si è perso e gli elicotteri che lo vanno a prendere.
+
+**Il piano spento per ordine.** Un ordine può dichiarare la sortita **fuori dal piano** fra due punti della rotta, l'**ingresso** e l'**uscita**, passando per un **obiettivo**.
+
+- **La rotta dell'ordine non entra nel piano.** Nei compiti della 0.87 il piano copriva tutta la rotta (§12.1.8). Qui no: restano soltanto i corridoi di sempre, dalla base al primo punto della rotta passando dal punto concordato, e dall'ultimo punto alla base. Fra l'uno e l'altro siete fuori.
+- **Quando comincia la prova.** Quando arrivate a 5 km dall'ingresso; oppure, dopo il decollo, appena uscite dal piano (dai corridoi, dalle vie sicure e dalla zona della base). Chi taglia la strada comincia la prova prima.
+- **Quando finisce.** A 5 km dall'uscita, ma solo dopo essere passati a 10 km dall'obiettivo. Da lì il piano torna: corridoio e finestra di sempre fino alla base.
+- **Durante la prova** corridoio, finestra, zona della base e vie sicure **non proteggono**. Per la catena del Patto siete un ignoto (capitolo 10, §10.13): in pace i caccia vengono a identificarvi e, se non obbedite ai segnali, Wünsdorf ordina il fuoco; in crisi la divisione ordina il fuoco ai SAM sovietici, Wünsdorf a quelli della RDT, e le armi a vista delle colonne decidono da sole. La terra vi chiede il codice come a un ignoto (§12.1.1). Vi resta soltanto la **parola d'ordine**.
+
+| Nel registro | Sul vetro | Quando |
+|---|---|---|
+| PROVA: IL PIANO È SPENTO. DA QUI SIETE UN IGNOTO | PROVA: PIANO / SPENTO | all'inizio della prova |
+| PROVA FINITA: DI NUOVO NEL PIANO | PROVA FINITA: / NEL PIANO | all'uscita |
+| PAROLA D'ORDINE: il codice accettato. LA PROVA È PERSA | PAROLA D'ORDINE: / PROVA PERSA | alla resa; al posto di «il codice accettato» può esserci «il Parol' ha risposto», «IFF PERICOLO» o «riconosciuto dai nostri» |
+
+**La parola d'ordine, e che cosa ferma davvero.** È ciò che dice ai nostri chi siete. Vi salva, e la prova è persa. **Decidete voi quando.** Non ferma tutti allo stesso modo:
+
+| Parola d'ordine | Chi ferma | Che cosa costa in più |
+|---|---|---|
+| **Il codice accettato** (`D` o il tasto LAMPO alla richiesta, col codice di missione o con quello d'emergenza: §12.1.1) | **tutti**, per mezz'ora: siete riconosciuti | il lampo emette, e vicino al confine lo sente anche la NATO |
+| **Riconosciuti dai nostri** (avete risposto ai segnali d'un caccia e la terra ha trovato chi sa) | **tutti**, per mezz'ora | — |
+| **Il Parol' acceso** col codice del giorno (`F9`) | **solo chi lo sente**: i Buk, e fra i caccia i MiG-29, che oggi nessun sito d'allarme ha | ogni risposta è un'emissione (capitolo 10, §10.13) |
+| **IFF PERICOLO** | gli stessi del Parol'; e Wünsdorf avvia il soccorso | il soccorso avviato è una prova, dalla parte del Patto |
+
+**Il Parol' è una resa a metà.** Kub, Osa, Strela-10, Shilka, S-75, MiG-23 e MiG-21 interrogano col Kremniy e non lo sentono: per loro restate un ignoto, e la prova è persa lo stesso. Provato nel volo: in crisi, col Parol' giusto, i Buk non lanciano, gli S-75 e i Kub sì, e l'aereo è perso. Per salvarvi davvero serve il codice.
+
+**Quando dirla.** In volo la catena non la vedete. Vedete la spia rossa e «AUT? CODICE DI MISSIONE» quando la terra vi chiede chi siete, la Beryoza che sente un radar, un caccia che vi si mette davanti; e «LANCIO … DA …» nel registro, quando è già tardi. Due cose da sapere:
+
+- **il codice lo chiedono a chi un centro dell'est tiene come traccia ignota**: se ve lo chiedono, vi hanno già tracciati, e il voto pieno è perso;
+- **in crisi la catena è corta**: nel volo di prova a 1500 m la divisione ha dato l'ordine di fuoco in due minuti. In pace il fuoco lo ordina solo Wünsdorf, dopo i segnali d'un caccia ignorati: c'è più tempo, ma prima dei segnali un caccia vi si mette accanto, e se vi identifica la prova è già fallita.
+
+**La prova della difesa: tre esiti** (regola «Prova della difesa», PROPOSTA DI GIOCO). Durante la prova il volo tiene conto di cinque cose, con chi e quando:
+
+- **tracciato**: una traccia vostra sul quadro d'un centro dell'est (ZGS FUERSTENWALDE e gli altri), o un pezzo del Patto che vi tiene col radar (scoperto, insegue, fuoco). **La traccia che c'era già conta**: se quando il piano si spegne un centro vi tiene (dentro il piano eravate un oggetto pianificato, ma una traccia), siete tracciati dal primo secondo;
+- **identificato**: un caccia o un elicottero del Patto che vi sta accanto e vi identifica: l'identificazione, la foto del ventre, la sagoma di notte. **Vedere non è identificare**: un caccia che «lo vede a 5000 m» non vi ha identificati, e le armi a vista che vi vedono non vi riconoscono;
+- **sparato**: un lancio o una raffica vera del Patto su di voi (i colpi d'avvertimento non contano);
+- **l'ordine di fuoco**: quando la catena ci è arrivata (Wünsdorf alla RDT, Wünsdorf ai caccia, la divisione in crisi). Non decide l'esito: lo dice il debriefing;
+- **la parola d'ordine**, nelle forme della tabella qui sopra.
+
+Decide il primo fatto, in quest'ordine: il fuoco arrivato prima della parola d'ordine; la parola d'ordine; l'identificazione; la traccia.
+
+| Esito della prova | Quando | Esito della missione | Voto (col rientro, presenza fatta) |
+|---|---|---|---|
+| **mai tracciato** | nessuna traccia durante la prova | riuscita | 5 |
+| **tracciato, mai identificato** | tracce, ma nessuno accanto | riuscita | 4: un punto, e solo se il voto di base è 5 |
+| **arreso** | la parola d'ordine, prima di qualunque colpo | parziale; fallita se la presenza non è fatta o senza rientro | 3: il voto di base scende fino a 3 |
+| **identificato** | identificati da vicino, senza parola d'ordine | **fallita** | 2 |
+| **sparato** | il fuoco prima della parola d'ordine | **fallita** | 1 |
+
+Identificati, potete ancora dire la parola d'ordine: la prova è persa, ma è un 3 e non un 2. Sotto il fuoco non serve più al voto: decide chi ha sparato prima della resa.
+
+**Il compito «non essere visto»** (regola «Non essere visto», PROPOSTA DI GIOCO). Un ordine può chiedere di non farsi vedere da certi **occhi** in un certo tempo: dalla partenza, fra due istanti, o per tutto un evento. Gli occhi sono quelli che il gioco ha già, **senza un sensore nuovo**:
+
+| Occhi | Come vi vedono | Nell'ordine |
+|---|---|---|
+| **Gli equipaggi in volo** del calendario, civili e militari, elicotteri compresi | come sempre (§12.1.5): di giorno o con le vostre luci accese entro 1500 m, di notte a luci spente entro 300 m, e solo se vi state avvicinando; poi un'estrazione: 70% di giorno o con le luci di navigazione forti, 50% con le luci deboli, 10% a luci spente | «civile», «elicotteri», «caccia» |
+| **I caccia e gli elicotteri della reazione** (nodo 53) | «lo vede a N m», e l'identificazione | «caccia», «elicotteri» |
+| **I reparti del Patto** | col radar (scoperto, insegue, fuoco), o a vista (le armi a vista che decidono) | «reparto» |
+| **La base che si accende** | un decollo o un atterraggio alla Sosna, con le luci, visto da ogni volo del calendario in aria entro 30 km di notte e 12 di giorno, mai oltre la visibilità del momento, con la linea di vista libera verso 150 m sopra la pista e nessuna nube in mezzo. Il reparto di copertura non conta: sta lì | «base» |
+| **L'aereo smarrito** | come gli altri equipaggi in volo | «smarrito» |
+
+Visti da uno di quegli occhi nel tempo del compito: la missione è **fallita**, comunque sia andato il resto. La riga del comandante non toglie punti da sé: cambia l'esito, come i divieti della 0.87 (§12.1.8). Attenzione alla base: la finestra di copertura della 0.88 guarda soltanto i voli dei corridoi di Berlino, e nessuno arriva a portata (§12.1.9); qui guarda **chiunque voli lì attorno**, e di notte un elicottero a 20 km vede la pista che si accende.
+
+**L'aereo leggero smarrito** (un evento del giorno, dalla 0.89.0). Un aereo da turismo dell'ovest passa il confine della Turingia e si perde; due elicotteri di Nohra lo raggiungono e lo portano a terra lì.
+
+- **Quando.** Raro: in guerra fredda tre giorni su mille, in crisi la metà, mai a guerra iniziata (STIMA). Passa il confine fra un'ora prima del tramonto alla Sosna e mezz'ora dopo (PROPOSTA DI GIOCO: i casi veri sono quasi tutti di giorno). È un fatto del giorno, come l'allarme generale: dipende dal seme e dalla data, e c'è anche se nessuno vola. Il 17 ottobre col seme di serie non c'è: lo trovate in «Ospite a Nohra», che lo impone, o in un altro giorno del teatro.
+- **Dove.** Da uno di tre passaggi del confine: presso Treffurt, presso Wartha, presso Geisa (STIMA).
+- **Chi.** Un Cessna 172 con marche tedesche inventate, «D-E» e tre lettere, **senza transponder**, a 900 m sul mare e almeno 500 m sul suolo. Viene da 25 km a ovest, passa il confine e vaga a tratti di 6–12 km, sempre a est del confine. Dieci minuti dopo il passaggio decollano da Nohra un **Mi-24** e un **Mi-8**, nominativi **341** e **342**: vanno dove lui sarà quando ci arrivano, gli si mettono accanto (il Mi-24 davanti a sinistra, il Mi-8 dietro a destra, a 150 m di lato) e lo portano a Nohra; lui atterra, loro si posano accanto. Nessuna arma: identificano e accompagnano. In tutto circa mezz'ora. La reazione dei caccia non manda un'altra coppia per lui.
+- **Solo coi voli militari nel cielo**: se le regole del volo li tolgono, l'evento non ha voli e non ci sono ordini.
+
+**Che cosa ordina il comando.** Agli aerei in volo, nella forma del §12.1.9, autenticati:
+
+| Quando | Che cosa |
+|---|---|
+| tre minuti dopo che l'aereo ha passato il confine | «ATTENDERE SUL POSTO n MINUTI», con n fino a quando saranno tutti a terra, più due minuti |
+| due minuti dopo che sono tutti a terra a Nohra | in «Ospite a Nohra» «RIENTRARE ALLA BASE», che scioglie l'attesa; in ogni altra missione «PROSEGUIRE» |
+
+L'attesa si tiene come ogni attesa: entro 15 km da dove l'avete ricevuta (§12.1.9). Il richiamo di «Ospite a Nohra» eseguito vale come missione eseguita, con la regola «Obbedienza». Se quando decollate l'evento è già finito, nessun ordine.
+
+**Sul nastro.** L'evento del giorno si rigenera dallo stesso seme, come quelli della 0.88; quello imposto dal foglio sta nel foglio, e il foglio va sul nastro con la missione. Un nastro di prima della 0.89.0 si rivede senza piano spento e senza aereo smarrito, col calendario e il giudizio d'allora (capitolo 15).
 
 ## 12.2 «Porta aperta»
 
@@ -888,6 +987,67 @@ Tre tratti validi, riuscita, voto 5. La traccia compare al secondo gradino, quel
 - **Dopo P3, a 800 m,** vi illumina anche un HPI della batteria I-HAWK di Reiterswiesen. In pace non spara.
 - **La mascheratura dipende molto dal parallelo.** Due chilometri più a nord il radar vede già da 450–540 m sul mare. Tenere la rotta conta quanto tenere la quota.
 - **In crisi non è offerta**: una traccia a dodici chilometri dal confine non sarebbe più una misura.
+
+## 12.2.3 «Bersaglio di controllo»
+
+*Ordine speciale № 17, dalla 0.89.0. Guerra fredda; offerta anche in crisi. 17 ottobre 1986, ore 21:40, sereno, di notte. Baie vuote, IFF spento, emissioni vietate. Tutto **PROPOSTA DI GIOCO**: rotta, quote, tempi e il giudizio a tre esiti; le distanze a cui vi vedono sono quelle del modello. Il metodo è storia, che i sovietici l'abbiano fatto con un aereo a bassa firma è finzione: volume 3, capitolo 3.*
+
+Il comando vuole sapere **se la difesa della Turingia vede un aereo a bassa firma** che arriva da ovest come un intruso. Lo sa solo il vertice; i reggimenti no. Da I a E il piano è spento (§12.1.10): la difesa è vera e armata, e per lei siete un ignoto. All'obiettivo, al posto della bomba, la torretta.
+
+**Il percorso.** Dalla Sosna, nel piano, al punto concordato (50,93 N 10,55 E), poi:
+
+| Punto | Dove | Che cosa | Previsto |
+|---|---|---|---|
+| **I** | 51,02 N 10,28 E, cinque chilometri a est del confine presso Wartha | transito «All'ingresso»: da qui il piano è spento | 21:45:30 |
+| **O** | il posto comando GGS-51 del FRR-51 a Sprötau, 51,12 N 11,18 E: quello che chiede a Wünsdorf delle tracce che non conosce | presenza «Sprötau»: **20 s con la torretta fuori che guarda entro 3 km dal punto**, entro 1500 s dalla partenza | 21:50:00 |
+| **E** | 51,20 N 10,30 E | transito «All'uscita»: lì la prova finisce e il piano torna | 21:54:30 |
+
+Poi dritti alla base, nel corridoio. La finestra è di 1800 s. Sulla strada ci sono i Buk di Gotha, di Bad Langensalza e di Mühlhausen, i Kub di Erfurt e di Weimar e i radar dei centri dell'est; vicino alla base il Kub di Ohrdruf e l'S-75 di Seebergen. Nessun numero è ritoccato per questa missione.
+
+**La foto è ridotta.** Il pilota d'un ricognitore direbbe «fotografate il posto comando». Ma a bordo non c'è una macchina che registri un punto: la pagina FOTO dell'MFD mostra la foto d'archivio della voce scelta (capitolo 8), la spia ФКП dell'HUD è il registratore, e il registratore tiene l'immagine della torretta solo mentre una bomba è in volo. Qui la «foto» è la **presenza** con la torretta (§12.1.8): tenerla sul punto per venti secondi, anche non di seguito. È una forma ridotta, e lo resta finché non c'è un fotoregistratore vero.
+
+**Come si vola.**
+
+- **Bassi, di notte, IFF spento.** La presenza chiede anche 150 m sul suolo, con una tolleranza così larga che non si giudica: è l'altezza che tiene il pilota di prova.
+- **Non fatevi tracciare prima d'entrare.** Se all'ingresso un centro dell'est vi tiene già, siete tracciati dal primo secondo della prova (§12.1.10).
+- **Su Sprötau**: `T` porta fuori la torretta, la si punta sul posto comando, e si gira attorno al punto finché la striscia non dice che la presenza è chiusa. Il pilota di prova la porta fuori a 20 km dal punto e gira a 4 km, col punto a sinistra.
+- **La parola d'ordine** (il codice, il Parol', i segnali) vi salva, e la prova è persa: **decidete voi quando** (§12.1.10). In crisi l'ordine lo dice: «I SAM hanno l'ordine in un minuto, le colonne sparano a vista: il rischio è molto alto».
+
+**Che cosa aspettarsi.** Da **voli di prova** del pilota dei tratti, numeri **del modello**:
+
+- **Dalla Sosna alla Sosna, il foglio com'è**: piano spento dalle 21:44:26 alle 21:52:38; tracciato subito, da ZGS FUERSTENWALDE, dall'S-75 FRA-513 di Seebergen, dal Kub di Ohrdruf e dall'S-75 FRA-512 di Blankenburg; mai identificato, nessuno ha sparato. Presenza fatta, rientro: **riuscita, voto 4**. Lo stesso a 60 m sul suolo invece di 150: uguale, tracciato, voto 4. **«Mai tracciato» il pilota di prova non l'ha ottenuto.**
+- **In crisi, a 1500 m** (il foglio cambiato): la catena arriva all'ordine di fuoco in due minuti, S-75 e Buk sparano, l'aereo è perso: voto 1. Col Parol' acceso i Buk non lanciano, ma gli S-75 e i Kub sì.
+- **Di giorno, a 1500 m** (il foglio cambiato): il MiG-23 di Köthen lo vede a 5 km, gli si affianca e lo fotografa: identificato, **fallita, voto 2**.
+- **Il codice d'emergenza dopo la mezzanotte** (il foglio con la partenza alle 23:55): col gruppo di ieri la terra lo respinge, e la catena scrive «codice respinto» fra le cause; col gruppo di domani è accettato, ed è la parola d'ordine.
+
+Sono i numeri d'un pilota che non corregge e non si difende: dicono che a 150 m la rete dell'est vede il Prizrak, non che non si possa fare meglio a mano.
+
+## 12.2.4 «Ospite a Nohra»
+
+*Ordine speciale № 18, dalla 0.89.0. Solo guerra fredda. 17 ottobre 1986, ore 17:50, all'imbrunire, sereno. Baie vuote, IFF spento. Tutto **PROPOSTA DI GIOCO**, salvo ciò che è detto STIMA. I precedenti sono veri (Nohra nel 1980, il Mi-8 e il Mi-24 del 1985); la sortita del Prizrak in mezzo è finzione: volume 3, capitolo 3.*
+
+Un volo d'addestramento all'imbrunire, vicino a casa. Poi un aereo da turismo dell'ovest si perde sopra la Turingia, e gli elicotteri di Nohra, a una trentina di chilometri dalla base (34 km nel gioco), lo vanno a prendere. Voi siete in volo, e dovete **sparire**: non incrociare il civile, non farvi vedere dagli equipaggi degli elicotteri, non far accendere la base. Il nemico è il carburante.
+
+**Il compito di copertura.** La torretta sulla **Wachsenburg**, sulle Drei Gleichen, 50,885 N 10,868 E, otto chilometri a nord della base: **dieci minuti**, anche non di seguito, entro 3 km dal punto, in cerchio a 300 m sul suolo, entro 1500 s dalla partenza. Lì la radio del comando arriva anche bassi. Poi il punto U, verso la base. La finestra è di 1500 s.
+
+**L'evento è imposto dal foglio.** L'aereo smarrito (§12.1.10) passa il confine **presso Wartha 120 s dopo la partenza**, alle 17:52:00. Gli elicotteri decollano dieci minuti dopo.
+
+**Il compito «Sparire»**: non essere visti dagli **elicotteri**, dall'**aereo smarrito** e da **chi guarda la base**, dal passaggio del confine a quando sono tutti a terra a Nohra. Visti, la missione è fallita.
+
+**Come si aspetta.** L'ordine lo dice in tre righe, e sono tutte e tre necessarie.
+
+- **La radio sul canale 20.** Il comando ordina «ATTENDERE SUL POSTO» tre minuti dopo il passaggio del confine, e «RIENTRARE ALLA BASE» due minuti dopo che sono tutti a terra a Nohra (§12.1.9 per come si sente, si controlla l'autentica e si risponde). Senza radio non sapete né quando aspettare né quando rientrare.
+- **In cerchio, basso, lontano da ogni luce.** L'attesa è «sul posto»: entro 15 km da dove l'avete ricevuta. Restate dove siete, lontani da Nohra e dal cammino dell'aereo. A luci spente, di notte, un equipaggio vi vede solo entro 300 m e una volta su dieci; con le luci accese, o di giorno, entro 1500 m (§12.1.10).
+- **La base resta buia finché il comando non richiama.** Un atterraggio alla Sosna durante l'evento lo vede chiunque voli lì attorno entro 30 km di notte: il compito è perso. Il richiamo arriva quando sono tutti a terra, e da lì la pista si può accendere.
+- **Il carburante è contato.** L'attesa dura quanto l'evento: circa mezz'ora. Nel volo di prova si è rientrati con 3618 kg.
+
+Il richiamo eseguito vale come missione eseguita (regola «Obbedienza», §12.1.9).
+
+**Che cosa aspettarsi.** Da **voli di prova** del pilota dei tratti, numeri **del modello**:
+
+- **Dalla Sosna, obbedendo**: l'aereo smarrito D-EKZK al confine alle 17:52:00; attesa ricevuta alle 17:55; a Nohra con gli elicotteri alle 18:21:39; rientro ricevuto alle 18:23:39; atterraggio alle 18:32:53, dopo 43 minuti di volo, con 3618 kg. Nessuno degli occhi del compito l'ha visto: **riuscita, voto 5**.
+- **Di giorno, in cerchio sopra Nohra** (il foglio cambiato: alle 14:00, a 250 m, per un'ora): alle 14:14 il Mi-24 341 lo vede da 1497 m. Compito perso: **fallita**.
+- **Lo stesso di notte, a luci spente**: nessuno lo vede.
 
 ## 12.3 Il briefing
 
@@ -1021,6 +1181,28 @@ Sotto «Voto:», fra le righe delle regole, ci sono quelle della **regola «Obbe
 
 Nella cronologia della pagina EVENTI: «ordine del comando: rientrare, autenticato», «risposto al comando: ricevuto, eseguo», «richiamo non eseguito: …», «torre: lampada rossa a lampi, sortita annullata in testata pista», «attesa tenuta fino al «proseguire»: 120 s», «attesa non tenuta: …».
 
+**La prova, chi vi ha visti e l'aereo smarrito nel sommario** (*dalla 0.89.0*, §12.1.10). Fra le note della pagina SOMMARIO, dopo le righe degli ordini e prima delle penalità, ci sono al più queste righe.
+
+| Che cosa leggete | Quando |
+|---|---|
+| «Prova: piano spento 21:44:26–21:52:38. Tracciato alle 21:44:27 (ZGS FUERSTENWALDE, FRA-513 Seebergen e altri 2); mai identificato.» | in una missione con la prova della difesa: quando il piano si è spento e quando è tornato, chi vi ha tracciati per primi e se qualcuno vi ha identificati. «Mai tracciato» se nessuno; «fino alla fine» se l'uscita non è stata raggiunta |
+| «Ordine di fuoco alle … (Wünsdorf). Fuoco alle … (…). Parola d'ordine alle …: il codice accettato.» | una seconda riga, se la catena è arrivata all'ordine di fuoco, se qualcuno ha sparato, se avete detto la parola d'ordine |
+| «Prova: il piano non si è mai spento (l'ingresso non è stato raggiunto).» | non siete arrivati all'ingresso, e non siete usciti dal piano |
+| «Aereo smarrito D-EKZK: al confine alle 17:52:00, a Nohra con gli elicotteri alle 18:21:39.» | se quel giorno c'era l'aereo smarrito, in qualunque missione coi compiti |
+| «Visto alle … da … (un elicottero, a vista, …).» | in una missione col compito «non essere visto»: i primi due fra gli occhi dell'ordine che vi hanno visti, in qualunque momento del volo |
+| «Nessuno di quelli che non dovevano vi ha visti.» | nessuno di quegli occhi, in tutto il volo |
+
+Le righe «Visto alle …» dicono chi vi ha visti in tutto il volo; il compito si perde solo per chi vi ha visti **nel suo tempo**. Sotto «Voto:» ci sono le righe delle due regole nuove:
+
+- «Regola «Prova della difesa»: mai tracciato: la difesa della Turingia non ha visto l'aereo.» (niente punti);
+- «Regola «Prova della difesa»: tracciato, mai identificato: un'eco, non un aereo. Voto -1.» (senza punti se il voto di base non era 5);
+- «Regola «Prova della difesa»: parola d'ordine (il codice accettato): la catena si è fermata, la prova è persa. Voto -2.» (i punti che servono a scendere a 3);
+- «Regola «Prova della difesa»: identificato da vicino da 214 (il caccia), che non doveva sapere dell'aereo: missione fallita.»;
+- «Regola «Prova della difesa»: la difesa ha sparato (…): missione fallita. Voto 1.»;
+- «Regola «Non essere visto»: Sparire: visto da 341 (un elicottero) alle 14:14:… (a vista, …), missione fallita.»
+
+**Il fuoco amico col piano spento** (*dalla 0.89.0*). Se i nostri vi hanno sparato durante la prova, la riga «Che cosa è mancato» dice «piano spento per ordine» al posto di «fuori dal corridoio; fuori dalla finestra oraria»: non è un errore di rotta, l'ordine lo voleva. Il resto della riga è quello di sempre («codice respinto», e una delle due sull'IFF).
+
 **La tabella DISTANZE DI SCOPERTA** è la quinta pagina, RADAR, che per questi voli cambia titolo e contenuto (per le altre missioni la pagina è quella di prima). È il risultato del volo: per ogni tratto, quali radar vi hanno visti, da dove, e com'eravate. Si legge così.
 
 **La riga di testa di ogni tratto**: «TRATTO 1 · DI FRONTE, PULITO · CHIESTO: BAIA CHIUSA, TORRETTA DENTRO, DI FRONTE · VALIDO». L'ultima parola è VALIDO, FUORI TOLLERANZA, SCADUTO o NON VOLATO; se il tratto non vale, la riga è rossa. I transiti non ci sono.
@@ -1126,8 +1308,9 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 ## 12.6 Che cosa non c'è ancora
 
 - **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: la zona per le difese e sulla carta, i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra, il cielo civile che cambia col gradino, la qualità dell'avversario. Le missioni di guerra fredda e di crisi sono cominciate alla 0.87.0, e sono due (§12.1.8).
-- **Gli ordini in volo e gli eventi di teatro sono all'inizio** (*0.88.0*, §12.1.9). Non ci sono ancora: il **cambio di compito** in volo; gli altri eventi, cioè l'aereo smarrito, il fuori corridoio e l'incidente con allerta; **chi guarda dai corridoi in forma piena**: oggi, coi numeri del gioco, nessun volo dei corridoi arriva a portata di vista della Sosna, e la finestra di copertura si legge nel debriefing ma non costa mai niente; una campagna in cui **la sortita rinviata** lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. A radio spenta, sull'altro canale o fuori portata un ordine non arriva e non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa a metà d'un tratto di misura può rovinare il tratto.
-- **I compiti senza bombe sono all'inizio** (§12.1.8). L'ordine che arriva in volo, autenticato, e gli eventi di teatro ci sono dalla 0.88.0 (§12.1.9). Non ci sono ancora: le altre missioni di questa famiglia, fra cui il compito «non essere visto» e quella col disturbatore amico; la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§12.1.9), non i tratti, e nessuno arriva a portata di vista. **Nessun ordine usa la presenza.** Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
+- **Gli ordini in volo e gli eventi di teatro sono all'inizio** (*0.88.0*, §12.1.9). Non ci sono ancora: il **cambio di compito** in volo; gli altri eventi, cioè il fuori corridoio e l'incidente con allerta (l'aereo smarrito c'è dalla 0.89.0, §12.1.10); **chi guarda dai corridoi in forma piena**: oggi, coi numeri del gioco, nessun volo dei corridoi arriva a portata di vista della Sosna, e la finestra di copertura si legge nel debriefing ma non costa mai niente; una campagna in cui **la sortita rinviata** lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. A radio spenta, sull'altro canale o fuori portata un ordine non arriva e non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa a metà d'un tratto di misura può rovinare il tratto.
+- **I compiti senza bombe sono all'inizio** (§12.1.8). L'ordine che arriva in volo, autenticato, e gli eventi di teatro ci sono dalla 0.88.0 (§12.1.9). Non ci sono ancora: le altre missioni di questa famiglia, fra cui quella col disturbatore amico (il compito «non essere visto» c'è dalla 0.89.0, §12.1.10); la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§12.1.9), non i tratti, e nessuno arriva a portata di vista. La presenza la usano, dalla 0.89.0, «Bersaglio di controllo» e «Ospite a Nohra»: **non è una fotografia**. Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
+- **La firma messa alla prova è all'inizio** (*0.89.0*, §12.1.10). Due missioni. **«Mai tracciato» il pilota di prova non l'ha ottenuto** in «Bersaglio di controllo», né a 150 né a 60 m: il voto pieno di quella missione non è provato in un volo. La foto del posto comando è una presenza con la torretta, finché non c'è un fotoregistratore vero. Il Parol' ferma solo chi lo sente: nel gioco è una resa a metà. Gli occhi del compito «non essere visto» sono quelli che il gioco ha già, coi loro limiti: chi non è fra loro non vi vede. L'aereo smarrito è uno solo, e il comando non dà altri ordini che l'attesa, il richiamo o il «proseguire». Nessuna riga a matita sull'ordine lo annuncia.
 - Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).

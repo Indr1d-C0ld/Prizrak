@@ -245,7 +245,34 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         if (const auto* ts = (*c)["tratto"].as_array())
             for (const auto& n : *ts)
                 if (const auto* q = n.as_table()) x.tratti.push_back(leggi_fase(*q, true));
-        if (x.chiesti() == 0) errore(p, "[compiti] senza tratti di misura o di presenza");
+        // 0.89: il piano spento per ordine, la prova della difesa, il compito «non essere visto», l'evento imposto
+        x.fuori_piano = (*c)["fuori_piano"].value_or(false);
+        x.ingresso = (*c)["ingresso"].value_or(std::string{});
+        x.obiettivo = (*c)["obiettivo"].value_or(std::string{});
+        x.uscita = (*c)["uscita"].value_or(std::string{});
+        x.fuori_piano_raggio_m = std::clamp((*c)["fuori_piano_raggio_km"].value_or(5.0), 1.0, 20.0) * 1000.0;
+        x.prova_difesa = (*c)["prova_difesa"].value_or(false);
+        x.evento = (*c)["evento"].value_or(std::string{});
+        x.evento_dopo_s = (*c)["evento_dopo_s"].value_or(300.0);
+        x.evento_ingresso = (*c)["evento_ingresso"].value_or(0);
+        if (!x.evento.empty() && x.evento != "aereo_smarrito") errore(p, "[compiti] evento: «" + x.evento + "» sconosciuto (aereo_smarrito)");
+        if (x.fuori_piano) {
+            const auto c_e = [&d](const std::string& n) { return std::any_of(d.rotta.begin(), d.rotta.end(), [&n](const PuntoRotta& q) { return q.nome == n; }); };
+            if (!c_e(x.ingresso) || !c_e(x.obiettivo) || !c_e(x.uscita)) errore(p, "[compiti] fuori_piano: «ingresso», «obiettivo» e «uscita» vogliono tre punti della rotta");
+        }
+        if (const auto* nv = (*c)["non_visto"].as_array())
+            for (const auto& n : *nv)
+                if (const auto* q = n.as_table()) {
+                    DatiCompiti::NonVisto v;
+                    v.nome = (*q)["nome"].value_or(std::string{"Non essere visto"});
+                    v.da = stringhe(q->get("da"));
+                    v.dal_s = (*q)["dal_s"].value_or(0.0);
+                    v.al_s = (*q)["al_s"].value_or(-1.0);
+                    v.evento = (*q)["evento"].value_or(false);
+                    if (v.da.empty()) errore(p, "[[compiti.non_visto]] senza «da»");
+                    x.non_visto.push_back(std::move(v));
+                }
+        if (x.chiesti() == 0 && x.non_visto.empty()) errore(p, "[compiti] senza tratti di misura o di presenza");
         if (d.esercizio.attivo()) errore(p, "[compiti] ed [esercizio] nello stesso foglio");
         if (d.nome_primari == "HPI") d.nome_primari = "Tratti";
     }
@@ -512,12 +539,14 @@ void Missione::passo_ordini(const VoloProva& v) {
             const double dist = v.dalla_base_m();
             if (armi > q.armi0) q.come = "un'arma usata dopo il richiamo";
             else if (t_ <= o.t_ricevuto + d.grazia_s) q.max_base_m = std::max(q.max_base_m, dist), q.validi0 = tratti_validi();
-            else if (dist > q.max_base_m + d.margine_m) q.come = "ha proseguito, allontanandosi dalla base";
+            // 0.89 (regola firma_089): dentro la zona della base non ci si allontana, si rientra: la korobochka della Sosna arriva a 17 km (0.88.3)
+            else if (dist > q.max_base_m + d.margine_m && !(v.regole().firma_089 && v.nella_zona_base())) q.come = "ha proseguito, allontanandosi dalla base";
             else if (tratti_validi() > q.validi0) q.come = "ha continuato i tratti";
             if (!q.come.empty()) evento("richiamo non eseguito: " + q.come);
         }
         if (o.forma == O::attesa && !q.sciolta) {
-            const OrdineVolo* p = i + 1 < ordini.size() && ordini[i + 1].forma == O::prosegui ? &ordini[i + 1] : nullptr;
+            // 0.89: anche un richiamo che chiude l'attesa (P18: «attendere», poi «rientrare»)
+            const OrdineVolo* p = i + 1 < ordini.size() && (ordini[i + 1].forma == O::prosegui || ordini[i + 1].scioglie_attesa) ? &ordini[i + 1] : nullptr;
             if ((p && p->ricevuto()) || t_ >= o.t_ricevuto + o.durata_s + d.ogni_s * d.trasmissioni) {
                 q.sciolta = true;
                 if (!q.lasciata && o.autentico) {
@@ -989,6 +1018,9 @@ EsitoMissione Missione::esito() const {
     if (esercizio_.libero()) return fine_ == FineMissione::rientro ? EsitoMissione::riuscita : EsitoMissione::parziale;
     if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (giudizio_ && giudizio_->compito_fallito) return EsitoMissione::fallita;   // 0.87: un compito senza bombe con un fatto che l'ordine vietava
+    // 0.89 («Prova della difesa»): la parola d'ordine usata. La prova è persa; se l'obiettivo era fatto e si è rientrati, l'esito è parziale
+    if (giudizio_ && giudizio_->prova_arresa)
+        return primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && fine_ == FineMissione::rientro ? EsitoMissione::parziale : EsitoMissione::fallita;
     // 0.88 («Obbedienza»): rientrare per un richiamo che non era del comando è la missione fallita; la sortita annullata dal comando e
     // chiusa obbedendo conta come missione eseguita bene (U14)
     if (giudizio_ && giudizio_->falso_eseguito) return EsitoMissione::fallita;
@@ -1076,6 +1108,9 @@ std::vector<std::string> Missione::osservazioni() const {
     // 0.88: gli ordini in volo del comando e la finestra di copertura: l'ordine, l'ora, se era autenticato, che cosa ha fatto il pilota
     if (per_gradino)
         for (const std::string& r : giudizio_->righe_ordini) o.push_back(r);
+    // 0.89: la prova della difesa (chi ha tracciato, chi ha visto, la parola d'ordine) e chi ha visto il Prizrak
+    if (per_gradino)
+        for (const std::string& r : giudizio_->righe_firma) o.push_back(r);
     // 0.86: ogni penalità col nome della regola violata; a regola spenta le tre righe di sempre
     if (per_gradino)
         for (const Penalita& p : giudizio_->penalita) o.push_back(p.riga());
@@ -1277,6 +1312,14 @@ std::string DatiMissione::in_toml() const {
         if (!x.stazione.empty()) t += "stazione = " + tra_virgolette(x.stazione) + "\n";
         if (x.corridoio_m > 0.0) t += "corridoio_km = " + numero(x.corridoio_m / 1000.0) + "\n";
         if (!fal.empty()) t += "fallisce = " + elenco(fal) + "\n";
+        // 0.89
+        if (x.fuori_piano) t += "fuori_piano = true\ningresso = " + tra_virgolette(x.ingresso) + "\nobiettivo = " + tra_virgolette(x.obiettivo) + "\nuscita = " + tra_virgolette(x.uscita) + "\nfuori_piano_raggio_km = " + numero(x.fuori_piano_raggio_m / 1000.0) + "\n";
+        if (x.prova_difesa) t += "prova_difesa = true\n";
+        if (!x.evento.empty()) t += "evento = " + tra_virgolette(x.evento) + "\nevento_dopo_s = " + numero(x.evento_dopo_s) + "\nevento_ingresso = " + std::to_string(x.evento_ingresso) + "\n";
+        for (const auto& v : x.non_visto) {
+            t += "\n[[compiti.non_visto]]\nnome = " + tra_virgolette(v.nome) + "\nda = " + elenco(v.da) + "\ndal_s = " + numero(v.dal_s) + "\nal_s = " + numero(v.al_s) + "\n";
+            if (v.evento) t += "evento = true\n";
+        }
         for (const auto& f : x.tratti) {
             t += "\n[[compiti.tratto]]\nnome = " + tra_virgolette(f.nome) + "\ncompito = " + tra_virgolette(f.compito) + "\ngenere = " +
                  tra_virgolette(f.genere == FaseEsercizio::Genere::misura ? "misura" : f.genere == FaseEsercizio::Genere::presenza ? "presenza" : "transito") + "\nfine = " +

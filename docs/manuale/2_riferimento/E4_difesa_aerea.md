@@ -1579,6 +1579,30 @@ come prima; la pista civile di Erfurt-Bindersleben resta fuori di poco (20,5 km)
 46 km. Un ingresso o un'uscita bassi entro 20 km dalla Sosna, nella finestra, sono ora nel piano anche fuori dal corridoio: non
 si chiede il codice e nessuno spara.
 
+**Il piano spento per ordine dalla 0.89.0** (regola `firma_089`; capitolo E5, §E5.3.14). Un foglio con `[compiti] fuori_piano`
+dichiara la sortita fuori dal piano fra un punto d'ingresso e uno d'uscita: la rotta non entra nel piano, e durante la prova
+(`VoloProva::piano_spento`) `protezione_patto` mette `corridoio` e `finestra` a falso, qualunque sia la posizione: corridoio,
+finestra, zona della base e vie sicure non proteggono. Il campo nuovo **`Protezione::piano_spento`** è vero in quel tempo, ed
+è **solo testo**: `CatenaPatto::causa` scrive «piano spento per ordine» al posto di «fuori dal corridoio» e «fuori dalla
+finestra oraria»; il resto della causa è quello di sempre («codice respinto», e una delle due sull'IFF). **La catena non è
+toccata altro che per questo**: lavora come contro un ignoto, con le stesse regole del §E4.10.1 a ogni gradino, e
+l'autenticazione chiede il codice perché «atteso» è `nel_piano`. `riconosciuto`, `iff_parol` e `iff_pericolo` restano, e sono
+la parola d'ordine con cui la prova si perde.
+
+**Che cosa ferma la catena col piano spento** (verificato sul codice, e nel volo con `prove_firma_089_volo.cpp`):
+
+| Parola d'ordine | Campo | Chi ferma |
+|---|---|---|
+| il codice accettato, o il riconoscimento dopo i segnali | `riconosciuto` (mezz'ora, `Autenticazione::riconosciuto`) | **tutti**: `protetto()` è vero |
+| il Parol' col codice giusto | `iff_parol` | **solo chi lo sente** (`sente_parol`: i Buk; fra i caccia il MiG-29, che nessun sito d'allarme ha): il controllo 1 del §E4.10.1 |
+| la leva PERICOLO | `iff_pericolo` | gli stessi del Parol'; e Wünsdorf avvia il soccorso (`est_catena:soccorso`, grado 4) |
+
+Kub, Osa, Strela-10, Shilka, S-75, MiG-23 e MiG-21 interrogano col Kremniy (§E4.10.2) e non sentono il Parol': per loro il
+Prizrak resta un ignoto. Nel gioco il Parol' è dunque una resa a metà. Misurato: «Bersaglio di controllo» in crisi a 1500 m,
+IFF spento, la divisione arriva all'ordine di fuoco in due minuti e sparano Buk e S-75; col Parol' giusto i Buk non lanciano,
+gli S-75 e i Kub sì, e l'aereo è perso. Dopo la mezzanotte il gruppo di ieri è respinto (`codice_respinto`, e la causa dice
+«codice respinto» insieme a «piano spento per ordine»); quello di domani è accettato.
+
 ### E4.10.4 I reparti e i loro sensi
 
 `DifesaPatto` tiene un `ArmiNato` (§E4.9.2) con lo scenario `patto_fulda.toml`, e al posto dello schema NATO chiede il
@@ -1777,6 +1801,7 @@ nostri; l'SPO-15 sente i loro radar.
 **`CatenaPatto::causa`**, la riga di che cosa mancava, messa in fila coi punti e virgola:
 
 ```
+«piano spento per ordine»        se piano_spento è vero (0.89.0), e allora non le due righe qui sotto
 «fuori dal corridoio»            se corridoio è falso
 «fuori dalla finestra oraria»    se finestra è falsa
 «codice respinto»                se l'autenticazione è stata respinta

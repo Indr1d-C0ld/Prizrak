@@ -186,8 +186,116 @@ Giudizio giudica_volo(const FattiVolo& f) {
     if (q.falso_eseguito) q.annullata_obbedita = false;   // tutti e due nello stesso volo: vale l'errore
     for (const FattoCopertura& c : f.copertura) q.righe_ordini.push_back(c.riga());
 
+    // --- 0.89: «Prova della difesa» (P12; docs/10 §5.1, PROPOSTA DI GIOCO). Tre esiti: mai tracciato (il voto pieno), tracciato ma mai
+    // identificato (un punto), arreso con la parola d'ordine (la prova è persa: parziale, voto 3 col rientro). Fallisce chi si fa sparare addosso
+    // (voto 1) o vedere da vicino da reparti che non dovevano sapere dell'aereo (fallita) ---
+    q.prova_difesa = f.prova_difesa, q.prova = f.prova;
+    if (f.prova_difesa) {
+        using P = FattiVolo::EsitoProva;
+        switch (f.prova) {
+            case P::mai_tracciato: meno("Prova della difesa", "mai tracciato: la difesa della Turingia non ha visto l'aereo", 0); break;
+            case P::tracciato: meno("Prova della difesa", "tracciato, mai identificato: un'eco, non un aereo", f.voto_base >= 5 ? 1 : 0); break;
+            case P::arreso:
+                q.prova_arresa = true;
+                meno("Prova della difesa", "parola d'ordine (" + f.prova_come + "): la catena si è fermata, la prova è persa", std::max(f.voto_base - 3, 0));
+                break;
+            case P::identificato: meno("Prova della difesa", "identificato da vicino da " + f.prova_chi + ", che non doveva sapere dell'aereo: missione fallita", 0); break;
+            case P::sparato: uno("Prova della difesa", "la difesa ha sparato (" + f.prova_chi + "): missione fallita"); break;
+        }
+        if (f.prova == P::identificato || f.prova == P::sparato) q.compito_fallito = true;
+    }
+    // --- 0.89: «Non essere visto» (P18). Visto da chi non doveva vederlo, nel tempo del compito: la missione è fallita ---
+    for (const FattiVolo::NonVistoFatto& n : f.non_visto)
+        if (n.perso) {
+            meno("Non essere visto", n.nome + ": visto da " + n.chi + (n.ora.empty() ? std::string() : " alle " + n.ora) + " (" + n.come + "), missione fallita", 0);
+            q.compito_fallito = true;
+        }
+    q.righe_firma = f.righe_firma;
+
     q.voto = f.voto_base <= 0 ? 0 : q.voto_uno() ? 1 : std::max(f.voto_base - q.tolti(), 1);
     return q;
+}
+
+// 0.89: i fatti della prova della difesa (P12) e del compito «non essere visto» (P18), dai registri del volo (volo_firma.cpp)
+static void raccogli_firma(const Missione& m, const VoloProva& v, FattiVolo& f) {
+    using P = FattiVolo::EsitoProva;
+    const DatiMissione& d = m.dati();
+    const auto elenco = [](const std::vector<std::string>& v2, std::size_t al_piu) {
+        std::string r;
+        for (std::size_t i = 0; i < v2.size() && i < al_piu; ++i) r += (i ? ", " : "") + v2[i];
+        if (v2.size() > al_piu) r += " e altri " + std::to_string(v2.size() - al_piu);
+        return r;
+    };
+    if (d.compiti.prova_difesa) {
+        const VoloProva::ProvaFirma& p = v.prova_firma();
+        f.prova_difesa = true;
+        const double arreso = p.t_arreso >= 0.0 ? p.t_arreso : 1e18;
+        if (p.t_sparato >= 0.0 && p.t_sparato < arreso) f.prova = P::sparato, f.prova_chi = elenco(p.sparato_da, 2);
+        else if (p.t_arreso >= 0.0) f.prova = P::arreso, f.prova_come = p.arreso_come;
+        else if (p.t_identificato >= 0.0) f.prova = P::identificato, f.prova_chi = elenco(p.identificato_da, 2);
+        else if (p.t_tracciato >= 0.0) f.prova = P::tracciato, f.prova_chi = elenco(p.tracciato_da, 2);
+        // al più due righe: il sommario del debriefing è corto (D53)
+        if (p.t_inizio < 0.0) f.righe_firma.push_back("Prova: il piano non si è mai spento (l'ingresso non è stato raggiunto).");
+        else {
+            std::string r = "Prova: piano spento " + d.orologio(p.t_inizio) + (p.t_fine >= 0.0 ? "–" + d.orologio(p.t_fine) : " fino alla fine") + ". ";
+            r += p.t_tracciato < 0.0 ? std::string("Mai tracciato") : "Tracciato alle " + d.orologio(p.t_tracciato) + " (" + elenco(p.tracciato_da, 2) + ")";
+            r += p.t_identificato < 0.0 ? std::string("; mai identificato.") : "; identificato alle " + d.orologio(p.t_identificato) + " (" + elenco(p.identificato_da, 2) + ").";
+            f.righe_firma.push_back(r);
+            std::string c;
+            if (p.t_ordine >= 0.0) c += "Ordine di fuoco alle " + d.orologio(p.t_ordine) + " (" + p.ordine_chi + "). ";
+            if (p.t_sparato >= 0.0) c += "Fuoco alle " + d.orologio(p.t_sparato) + " (" + elenco(p.sparato_da, 2) + "). ";
+            if (p.t_arreso >= 0.0) c += "Parola d'ordine alle " + d.orologio(p.t_arreso) + ": " + p.arreso_come + ".";
+            if (!c.empty()) f.righe_firma.push_back(c);
+        }
+    }
+    // l'aereo smarrito, se c'era
+    const auto sm = v.intervallo_smarrito();
+    const std::string marche = v.marche_smarrito();   // «smarrito» fra gli occhi del compito: l'aereo dell'evento
+    const bool c_e_smarrito = !marche.empty();
+    if (c_e_smarrito)
+        f.righe_firma.push_back("Aereo smarrito " + marche + ": al confine alle " + d.orologio(sm[0]) + ", a Nohra con gli elicotteri alle " + d.orologio(sm[1]) + ".");
+    // il compito «non essere visto»
+    static constexpr const char* GENERI[] = {"civile", "elicotteri", "caccia", "reparto", "base"};
+    static constexpr const char* NOMI[] = {"un equipaggio civile", "un elicottero", "un aereo militare", "un reparto", "chi vola attorno alla base"};
+    for (const DatiCompiti::NonVisto& n : d.compiti.non_visto) {
+        FattiVolo::NonVistoFatto r;
+        r.nome = n.nome;
+        double t0 = n.dal_s, t1 = n.al_s < 0.0 ? 1e18 : n.al_s;
+        if (n.evento) {
+            if (!c_e_smarrito) {
+                f.non_visto.push_back(r);   // l'evento non c'è stato: niente da non vedere
+                continue;
+            }
+            t0 = sm[0], t1 = sm[1];
+        }
+        for (const VoloProva::Avvistamento& a : v.avvistamenti()) {
+            if (a.t < t0 || a.t > t1) continue;
+            bool di_quelli = false;
+            for (const std::string& q : n.da) {
+                const auto g = std::find(std::begin(GENERI), std::end(GENERI), q);
+                di_quelli |= q == "smarrito" ? !marche.empty() && a.chi == marche : g != std::end(GENERI) ? a.genere == static_cast<int>(g - std::begin(GENERI)) : a.chi.find(q) != std::string::npos;
+            }
+            if (!di_quelli) continue;
+            r.perso = true, r.chi = a.chi + " (" + NOMI[std::clamp(a.genere, 0, 4)] + ")", r.come = a.come, r.ora = d.orologio(a.t);
+            break;
+        }
+        f.non_visto.push_back(r);
+    }
+    // chi ha visto il Prizrak fra gli occhi dei compiti, per il debriefing di P18: al più quattro righe, in ordine di tempo
+    if (!d.compiti.non_visto.empty()) {
+        int n = 0;
+        for (const VoloProva::Avvistamento& a : v.avvistamenti()) {
+            bool di_quelli = false;
+            for (const DatiCompiti::NonVisto& q : d.compiti.non_visto)
+                for (const std::string& k : q.da) {
+                    const auto g = std::find(std::begin(GENERI), std::end(GENERI), k);
+                    di_quelli |= k == "smarrito" ? !marche.empty() && a.chi == marche : g != std::end(GENERI) ? a.genere == static_cast<int>(g - std::begin(GENERI)) : a.chi.find(k) != std::string::npos;
+                }
+            if (!di_quelli || n++ >= 2) continue;
+            f.righe_firma.push_back("Visto alle " + d.orologio(a.t) + " da " + a.chi + " (" + NOMI[std::clamp(a.genere, 0, 4)] + ", " + a.come + ").");
+        }
+        if (n == 0) f.righe_firma.push_back("Nessuno di quelli che non dovevano vi ha visti.");
+    }
 }
 
 FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, double tensione_prima) {
@@ -218,7 +326,11 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
         if (o.in_pista || o.autentico) obbedita = true;
         else if (!o.obiettivo_compiuto_prima) falso = true;
     }
-    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto || falso, obbedita && !falso);
+    // 0.89 (regola firma_089): la prova della difesa e il compito «non essere visto»
+    if (v.regole().firma_089 && m.ha_compiti()) raccogli_firma(m, v, f);
+    bool firma_fallita = std::any_of(f.non_visto.begin(), f.non_visto.end(), [](const FattiVolo::NonVistoFatto& n) { return n.perso; });
+    firma_fallita |= f.prova_difesa && (f.prova == FattiVolo::EsitoProva::identificato || f.prova == FattiVolo::EsitoProva::sparato);
+    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto || falso || firma_fallita, obbedita && !falso);
     f.civili = m.civili_colpiti(), f.protetti = m.siti_protetti_colpiti();
     f.regole_standard = v.regole().standard();
     // le prove: tutte per la tensione, quelle del gradino per il voto

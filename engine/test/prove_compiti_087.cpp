@@ -731,13 +731,13 @@ TEST_CASE("compiti 0.87: una missione di prima non ha compiti ed è identica bit
         }
         REQUIRE(p4 >= 0);
         REQUIRE(p5 >= 0);
-        CHECK(quanti == 8);
+        CHECK(quanti == 10);   // dalla 0.89 anche P12 e P18
         CHECK(m.ordini().front().nome == "Porta aperta");
         CHECK(m.situazione() == G::guerra_fredda);
         CHECK(m.ordine_scelto() == p4);
         CHECK(m.ordine_offerto(p4));
         CHECK(m.ordine_offerto(p5));
-        CHECK(offerti == 2);
+        CHECK(offerti == 4);   // dalla 0.89 anche P12 e P18
         m.cambia_situazione(1);
         CHECK(m.situazione() == G::crisi);
         CHECK(m.ordine_offerto(p4));

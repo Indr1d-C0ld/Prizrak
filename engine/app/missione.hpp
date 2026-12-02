@@ -41,7 +41,29 @@ struct DatiCompiti {
     bool senza_caccia = false;         // i caccia dell'altra parte in aria per una traccia del Prizrak
     bool senza_foto = false;           // una foto dell'aereo in mano agli altri
     double corridoio_m = 0.0;          // [compiti] corridoio_km: quanto è largo per parte il piano della sortita attorno alla rotta (il poligono); 0: i 15 km di sempre
-    bool attivo() const { return !tratti.empty(); }
+    // --- 0.89 (regola firma_089; docs/10 §5.1 P12 e P18, §5.3) ---
+    // La sortita fuori dal piano per ordine (P12): fra il punto d'`ingresso` e quello d'`uscita` della rotta (passando a 10 km dall'`obiettivo`)
+    // corridoio, finestra, zona della base e vie sicure non proteggono, ed è voluto. Il piano della sortita resta per l'andata e il ritorno
+    bool fuori_piano = false;
+    std::string ingresso, obiettivo, uscita;
+    double fuori_piano_raggio_m = 5000.0;
+    // Il giudizio a tre esiti della prova della difesa (P12, regola «Prova della difesa»): mai tracciato, tracciato ma mai identificato, arreso;
+    // fallisce chi si fa sparare addosso o vedere da vicino da chi non doveva sapere
+    bool prova_difesa = false;
+    // Il compito «non essere visto» ([[compiti.non_visto]]): da chi (per nome, o per genere: «civile», «elicotteri», «caccia», «reparto», «base»)
+    // e quando (da `dal_s` ad `al_s` secondi dalla partenza, −1: fino alla fine; o per tutto l'evento dell'aereo smarrito). Visto, la missione fallisce
+    struct NonVisto {
+        std::string nome;
+        std::vector<std::string> da;
+        double dal_s = 0.0, al_s = -1.0;
+        bool evento = false;
+    };
+    std::vector<NonVisto> non_visto;
+    // L'evento che il foglio impone (P18): «aereo_smarrito», che passa il confine tanti secondi dopo la partenza, dal passaggio numero `evento_ingresso`
+    std::string evento;
+    double evento_dopo_s = 300.0;
+    int evento_ingresso = 0;
+    bool attivo() const { return !tratti.empty() || !non_visto.empty(); }
     int chiesti() const {
         int n = 0;
         for (const auto& f : tratti) n += f.conta();

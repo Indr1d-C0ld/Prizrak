@@ -287,6 +287,11 @@ dieci dell'angolo, e una è nuova.
 | **AL COMANDO: / RICEVUTO, ESEGUO** | La vostra risposta a un ordine, col tasto 5 delle manette. Nel registro: «RADIO: 281, RICEVUTO, ESEGUO» | HUD, registro | 12 (§12.1.9) |
 | **TORRE: ROSSO A / LAMPI, ANNULLATA** | In testata pista, a 20 secondi, al posto della lampada verde: la sortita è annullata, si resta fermi. Nel registro: «TORRE: LAMPADA ROSSA A LAMPI, SORTITA ANNULLATA. FERMO, AL RICOVERO» | HUD, registro | 12 (§12.1.9) |
 | **COMANDO IN VOLO: CANALE 20.** | Dalla 0.88.0, a matita rossa nel margine in alto dell'ordine: dove ascoltare il comando. Sotto, se ci sono, le righe dell'evento del giorno e della copertura | briefing, foglio 1 | 12 (§12.1.9) |
+| **PROVA: PIANO / SPENTO** | Dalla 0.89.0, in una missione col piano spento per ordine: la prova è cominciata, siete un ignoto per i nostri. Nel registro: «PROVA: IL PIANO È SPENTO. DA QUI SIETE UN IGNOTO» | HUD, registro | 12 (§12.1.10) |
+| **PROVA FINITA: / NEL PIANO** | Siete all'uscita della prova: il piano torna. Nel registro: «PROVA FINITA: DI NUOVO NEL PIANO» | HUD, registro | 12 (§12.1.10) |
+| **PAROLA D'ORDINE: / PROVA PERSA** | Avete detto ai nostri chi siete (il codice accettato, il Parol' che risponde, l'IFF PERICOLO, il riconoscimento): la catena si ferma, la prova è persa. Nel registro: «PAROLA D'ORDINE: il codice accettato. LA PROVA È PERSA» | HUD, registro | 12 (§12.1.10) |
+| **·** (al posto del numero) | Dalla 0.89.0, sulla scheda degli ordini: il nono e il decimo ordine non hanno un tasto, si scelgono col clic | scheda degli ordini | 12 (§12.1.1) |
+| **ORDINI n DI m** | Sulla riga SITUAZIONE della scheda: quanti ordini sono offerti a quella situazione, su quanti ce ne sono. Dalla 0.89.0 in guerra fredda «ORDINI 4 DI 10» | scheda degli ordini | 12 (§12.1.1) |
 
 ## Sigle dei pannelli cambiate con la 0.83.1
 

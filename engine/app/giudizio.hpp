@@ -71,6 +71,19 @@ struct FattiVolo {
     std::vector<FattoOrdine> ordini;
     // 0.88: i decolli e gli atterraggi alla Sosna e la finestra di copertura (P20). Non hanno penalità loro: ciò che si è visto è fra le prove
     std::vector<FattoCopertura> copertura;
+    // 0.89 (regola firma_089; docs/10 §5.1 P12): la prova della difesa, a tre esiti. Il primo fatto decide: chi ha sparato prima della parola
+    // d'ordine; la parola d'ordine; chi ha visto da vicino senza che la si usasse; chi ha soltanto tracciato; nessuno
+    enum class EsitoProva : std::uint8_t { mai_tracciato, tracciato, arreso, identificato, sparato };
+    bool prova_difesa = false;
+    EsitoProva prova = EsitoProva::mai_tracciato;
+    std::string prova_chi, prova_come;   // chi ha sparato, visto o tracciato per primo; com'è stata detta la parola d'ordine
+    // 0.89 (P18): il compito «non essere visto», uno per voce del foglio: perso se qualcuno di quegli occhi l'ha visto nel suo tempo
+    struct NonVistoFatto {
+        std::string nome, chi, come, ora;
+        bool perso = false;
+    };
+    std::vector<NonVistoFatto> non_visto;
+    std::vector<std::string> righe_firma;   // per il debriefing: chi ha tracciato e visto, quando; l'aereo smarrito
 };
 
 struct Penalita {
@@ -91,6 +104,12 @@ struct Giudizio {
     // (U14); chi rientra per un richiamo che non era del comando ha fallito la sua
     bool annullata_obbedita = false, falso_eseguito = false;
     std::vector<std::string> righe_ordini;   // per il debriefing: ogni ordine, l'ora, se era autenticato, che cosa ha fatto il pilota
+    // 0.89 (regola «Prova della difesa», PROPOSTA DI GIOCO): la parola d'ordine usata fa la prova persa (esito parziale, o fallita senza
+    // l'obiettivo); i tre esiti e chi ha visto il Prizrak, per il debriefing
+    bool prova_arresa = false;
+    FattiVolo::EsitoProva prova = FattiVolo::EsitoProva::mai_tracciato;
+    bool prova_difesa = false;
+    std::vector<std::string> righe_firma;
     // Il passaggio di gradino per colpa nostra (§3.6): generalizza la «guerra scatenata». Il voto è 1, e il debriefing lo dice per primo
     bool passaggio = false;
     std::string passaggio_testo;

@@ -654,7 +654,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
             t.rettangolo_pieno(q.x, q.y, q.w, q.h - 2, tinta::FOGLIO + 15);
             t.cornice(q.x, q.y, q.w, q.h - 2, tinta::MATITA_ROSSA);
         }
-        b10_.disegna(t, q.x + 6, q.y + 4, std::to_string(i + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);
+        b10_.disegna(t, q.x + 6, q.y + 4, (i < 8 ? std::to_string(i + 1) + ".  № " : std::string("·   № ")) + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);   // 0.89: dal nono, senza tasto: col clic
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
         b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
         // 0.85: a questa situazione l'ordine non c'è, e la riga dice perché. Sulle righe strette lo dice al posto del sommario
@@ -888,16 +888,25 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
     }
     const std::uint64_t seme = volo_->difesa() ? volo_->difesa()->seme() : 1986;
     const std::uint64_t seme_sortita = seme ^ seme_da_nome(dm_.nome);
-    eventi_ = genera_eventi(dati_eventi_, seme, seme_sortita, giorno, sortite, gradino, true);
+    eventi_ = genera_eventi(dati_eventi_, seme, seme_sortita, giorno, sortite, gradino, true, firma_accesa());
     if (eventi_.rinviata()) {
         // rinviata d'una notte: si vola domani, col cielo e gli eventi di domani. Non si rinvia due volte
-        EventiTeatro domani = genera_eventi(dati_eventi_, seme, seme_sortita, giorno + 1, sortite, gradino, true);
+        EventiTeatro domani = genera_eventi(dati_eventi_, seme, seme_sortita, giorno + 1, sortite, gradino, true, firma_accesa());
         domani.falso_allarme = true, domani.forma_falso = EventiTeatro::Falso::rinvio, domani.agitate = EventiTeatro::Agitate::niente;
         domani.frazione_agitate = domani.attesa_s = 0.0, domani.falso_senza_autentica = false;
         eventi_ = domani;
     }
+    // 0.89 (regola firma_089): il foglio che impone l'aereo smarrito (P18): passa il confine tanti secondi dopo la partenza
+    const double partenza_s = dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2];
+    if (firma_accesa() && dm_.compiti.evento == "aereo_smarrito") {
+        eventi_.smarrito = true, eventi_.smarrito_dal_foglio = true;
+        eventi_.smarrito_ora_s = partenza_s + dm_.compiti.evento_dopo_s;
+        eventi_.smarrito_ingresso = dm_.compiti.evento_ingresso, eventi_.smarrito_u = 0.5;
+    }
     for (const std::string& q : eventi_forzati_)
-        if (!prizrak::forza_evento(eventi_, q)) throw std::runtime_error("evento sconosciuto «" + q + "» (annullata_pista, annullata_volo, richiamo_falso, richiamo_codice_sbagliato, attesa, rinvio, radio_agitate, allarme_generale, senza_copertura, niente)");
+        if (!prizrak::forza_evento(eventi_, q)) throw std::runtime_error("evento sconosciuto «" + q + "» (annullata_pista, annullata_volo, richiamo_falso, richiamo_codice_sbagliato, attesa, rinvio, radio_agitate, allarme_generale, aereo_smarrito, senza_copertura, niente)");
+    if (!firma_accesa()) eventi_.smarrito = false;   // a regola spenta non c'è, nemmeno imposto
+    if (eventi_.smarrito && eventi_.smarrito_ora_s < 0.0) eventi_.smarrito_ora_s = partenza_s + dm_.compiti.evento_dopo_s;
     const int giorno_volo = giorno + (eventi_.rinviata() ? 1 : 0);
     if (eventi_.allarme_generale && eventi_.allarme_ora_s < 0.0) eventi_.allarme_ora_s = alba_s(giorno_volo);
     // --- gli ordini in volo che ne vengono. Il tempo di riferimento è quello previsto fino all'obiettivo: il punto B, se c'è; se no la
@@ -929,6 +938,16 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
     if (eventi_.annullata && !(eventi_.in_pista && da_base_)) {
         OrdineVolo r;
         r.forma = OrdineVolo::Forma::richiamo, r.t_s = a_t(eventi_.frazione > 0.0 ? eventi_.frazione : 0.3);
+        ordini.push_back(r);
+    }
+    // 0.89: l'aereo smarrito. Il comando ordina a chi è in volo d'attendere sul posto, poco dopo che l'aereo ha passato il confine, e quando sono
+    // tutti a terra a Nohra lo richiama (P18, dal foglio) o lo lascia proseguire. I tempi li fissa il volo dal calendario (volo_firma.cpp)
+    if (eventi_.smarrito) {
+        OrdineVolo a;
+        a.forma = OrdineVolo::Forma::attesa, a.t_s = 1e18, a.smarrito = true, a.durata_s = 600.0;
+        ordini.push_back(a);
+        OrdineVolo r;
+        r.forma = eventi_.smarrito_dal_foglio ? OrdineVolo::Forma::richiamo : OrdineVolo::Forma::prosegui, r.t_s = 1e18, r.smarrito = true, r.scioglie_attesa = true;
         ordini.push_back(r);
     }
     std::stable_sort(ordini.begin(), ordini.end(), [](const OrdineVolo& a, const OrdineVolo& b) { return a.t_s < b.t_s; });
@@ -1018,10 +1037,23 @@ void ScenaMissione::nuova() {
         // 0.87 (regola compiti_087): un compito senza bombe si vola in casa e la difesa lo sa. Il piano della sortita copre tutta la rotta
         // prevista, non solo l'andata e il ritorno: dentro, la catena del Patto non spara e i caccia non si alzano (nodo 84)
         const bool compiti = compiti_accesi() && dm_.compiti.attivo();
-        if (compiti && dm_.rotta.size() > 1) {
+        // 0.89 (regola firma_089, P12): una sortita fuori dal piano per ordine non ha la rotta nel piano: solo l'andata fino all'ingresso e il
+        // ritorno dall'uscita. Fra l'uno e l'altra il piano è spento (VoloProva::imposta_piano_spento)
+        const bool fuori_piano = compiti && firma_accesa() && dm_.compiti.fuori_piano;
+        if (compiti && !fuori_piano && dm_.rotta.size() > 1) {
             std::vector<std::array<double, 2>> tutta;
             for (const auto& p : dm_.rotta) tutta.push_back({p.x, p.y});
             linee.push_back(std::move(tutta));
+        }
+        if (fuori_piano) {
+            const auto punto = [this](const std::string& n) {
+                for (const auto& p : dm_.rotta)
+                    if (p.nome == n) return std::array<double, 2>{p.x, p.y};
+                return std::array<double, 2>{0.0, 0.0};
+            };
+            volo_->imposta_piano_spento(true, punto(dm_.compiti.ingresso), punto(dm_.compiti.obiettivo), punto(dm_.compiti.uscita), dm_.compiti.fuori_piano_raggio_m);
+        } else {
+            volo_->imposta_piano_spento(false);
         }
         volo_->corridoio_largo(compiti && dm_.compiti.corridoio_m > 0.0 ? dm_.compiti.corridoio_m : VoloProva::CORRIDOIO_LARGO_M);
         volo_->imposta_corridoi(std::move(linee), (dm_.rotta.empty() ? 0.0 : dm_.rotta.back().tempo_s) + 1800.0);
@@ -1194,7 +1226,8 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             passo_carico(c);
             break;
         case Fase::scelta:
-            if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
+            // 0.89: i tasti 1–8 scelgono gli ordini; il 9 e lo 0 sono la partita veloce e l'editor anche con dieci ordini (il nono e il decimo col clic)
+            if (c.mfd_tasto >= 0 && c.mfd_tasto < std::min(static_cast<int>(ordini_.size()), 8)) ordine_scelto_ = c.mfd_tasto;
             // la partita veloce e l'editor: i due bottoni in basso, o i tasti 9 e 0
             if (c.mfd_tasto == 8 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_VELOCE.x && c.clic.x < BOTTONE_VELOCE.x + BOTTONE_VELOCE.w && c.clic.y >= BOTTONE_VELOCE.y && c.clic.y < BOTTONE_VELOCE.y + BOTTONE_VELOCE.h)) {
                 ed_messaggio_.clear();

@@ -75,6 +75,9 @@ public:
     // 0.88 (regola eventi_088; app/eventi_teatro.hpp): gli ordini in volo e gli eventi di teatro. Hanno bisogno del giudizio («Obbedienza») e
     // dei compiti: a regola spenta, o in addestramento, non c'è niente
     bool eventi_accesi() const { return opzioni_.regole.eventi_088 && compiti_accesi(); }
+    // 0.89 (regola firma_089): il piano spento per ordine, la prova della difesa, il compito «non essere visto», l'aereo smarrito. Hanno bisogno
+    // degli ordini e degli eventi della 0.88
+    bool firma_accesa() const { return opzioni_.regole.firma_089 && eventi_accesi(); }
     // Gli eventi di questa sortita: generati dal seme, dalla data e dal numero della sortita, con sopra quelli imposti (riga di comando
     // `--evento`, e le prove). Li rifà `nuova`, cioè a ogni briefing e a ogni decollo: sono una funzione pura, tornano uguali
     const EventiTeatro& eventi_teatro() const { return eventi_; }

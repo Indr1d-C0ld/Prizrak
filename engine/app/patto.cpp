@@ -69,8 +69,11 @@ std::string CatenaPatto::causa() const {
     if (pr_.nato) return "aereo della NATO oltre il confine: nessuna risposta agli interrogatori";
     std::string c;
     const auto piu = [&c](const char* s) { c += (c.empty() ? "" : "; ") + std::string(s); };
-    if (!pr_.corridoio) piu("fuori dal corridoio");
-    if (!pr_.finestra) piu("fuori dalla finestra oraria");
+    if (pr_.piano_spento) piu("piano spento per ordine");
+    else {
+        if (!pr_.corridoio) piu("fuori dal corridoio");
+        if (!pr_.finestra) piu("fuori dalla finestra oraria");
+    }
     if (pr_.codice_respinto) piu("codice respinto");
     piu(pr_.iff_parol ? "IFF acceso, ma chi spara non sente il Parol'" : "IFF spento o col codice sbagliato");
     return c;

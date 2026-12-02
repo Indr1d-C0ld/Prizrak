@@ -380,6 +380,11 @@ void VoloProva::crea_difesa() {
     reazione_.reset();
     reazione_provata_ = false, piste_date_ = false;
     avvistati_.clear();
+    // 0.89: i registri della prova e di chi ha visto; la prova ricomincia da capo
+    prova_firma_ = {};
+    avvistamenti_.clear();
+    piano_spento_.fase = 0, piano_spento_.obiettivo_passato = false;
+    firma_a_terra_ = true, firma_ordini_fissati_ = false;
     caduti_visti_.clear();
     voli_piazzali_.clear();
     etere_.reset();
@@ -2775,6 +2780,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
     // 0.84: le difese del Patto con le armi vere, sotto la loro catena
     if (regole_.patto_084 && regole_.nato_082 && difesa_) passo_patto(dt, nel_cielo || con_missili);
+    // 0.89: la prova della firma, chi ha visto il Prizrak, le fasi del piano spento e il tempo degli ordini dell'aereo smarrito
+    if (regole_.firma_089) firma_passo(static_cast<double>(passi_) / 60.0);
     // 0.88: gli ordini in volo del comando, la lampada che annulla, la finestra di copertura. Non toccano il volo: registro, radio e fatti
     if (eventi_accesi_) ordini_passo(static_cast<double>(passi_) / 60.0);
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
@@ -3164,6 +3171,12 @@ bool VoloProva::prepara_calendario() {
         ev.copertura = !(gradino_ && *gradino_ == Gradino::guerra_convenzionale) && !eventi_.senza_copertura;
         ev.allarme_generale = eventi_.allarme_generale;
         ev.allarme_ora_s = eventi_.allarme_generale ? eventi_.allarme_ora_s : 0.0;
+        // 0.89 (regola firma_089): l'aereo smarrito, se è il giorno, coi due elicotteri di Nohra
+        if (regole_.firma_089 && eventi_.smarrito && !dati_eventi_.smarrito_ingressi.empty()) {
+            const auto& q = dati_eventi_.smarrito_ingressi[static_cast<std::size_t>(std::clamp(eventi_.smarrito_ingresso, 0, static_cast<int>(dati_eventi_.smarrito_ingressi.size()) - 1))];
+            ev.smarrito = true, ev.smarrito_ora_s = eventi_.smarrito_ora_s, ev.smarrito_lat = q[0], ev.smarrito_lon = q[1], ev.smarrito_u = eventi_.smarrito_u;
+            ev.smarrito_decollo_s = dati_eventi_.smarrito_decollo_s, ev.smarrito_quota_m = dati_eventi_.smarrito_quota_m;
+        }
     }
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
@@ -3404,6 +3417,12 @@ void VoloProva::reazione_sospetti(double t) {
     // I nostri sanno che c'è una sortita: per loro è un problema solo se non risponde (dossier 26). Oppure se la missione ha già fatto saltare tutto
     // 0.84: e dentro il piano della sortita, o riconosciuto, non lo è nemmeno in guerra (32 §8.2): i caccia non si alzano per un oggetto pianificato
     if ((!auth_.respinto() && !guerra_aperta_) || (patto_ && protezione_patto().protetto())) est.erase(std::remove_if(est.begin(), est.end(), [](const Sospetto& q) { return q.id_vero == 1; }), est.end());
+    // 0.89 (regola firma_089): l'aereo smarrito lo vanno a prendere gli elicotteri dell'evento, che sono voli del calendario: la reazione non
+    // manda una seconda coppia per la stessa traccia
+    if (regole_.firma_089 && calendario_->code_smarrito()[0] >= 0) {
+        const int id = 1000 + calendario_->code_smarrito()[0];
+        est.erase(std::remove_if(est.begin(), est.end(), [id](const Sospetto& q) { return q.id_vero == id; }), est.end());
+    }
     reazione_->sospetti(t, ovest, est, sole_el_ <= 0.0);
 }
 
@@ -3420,6 +3439,18 @@ void VoloProva::reazione_passo(double t, double dt) {
     for (const FattoCaccia& f : reazione_->fatti()) {
         fatti_cielo_.push_back({FattoCielo::Tipo::caccia, f.t, f.chi, f.testo, f.id_vero});
         if (f.id_vero != 1) continue;
+        // 0.89: chi l'ha visto da vicino, chi gli ha sparato (la prova della difesa e il compito «non essere visto»)
+        if (regole_.firma_089) {
+            const bool vede = f.tipo == FattoCaccia::Tipo::in_vista || f.tipo == FattoCaccia::Tipo::identificato || f.tipo == FattoCaccia::Tipo::tipo_notte || f.tipo == FattoCaccia::Tipo::foto_sotto;
+            bool elicottero = false;
+            for (const auto& c : reazione_->caccia())
+                if (c->nominativo == f.chi && calendario_) elicottero = calendario_->tipi()[static_cast<std::size_t>(c->tipo)].elicottero;
+            // vedere non è identificare: lo è stargli accanto e fotografarlo (l'identificazione del nodo 53, la foto del ventre, la sagoma di notte)
+            const bool identifica = f.tipo == FattoCaccia::Tipo::identificato || f.tipo == FattoCaccia::Tipo::tipo_notte || f.tipo == FattoCaccia::Tipo::foto_sotto;
+            if (vede) firma_avvistamento(f.t, f.chi, elicottero ? 1 : 2, f.tipo == FattoCaccia::Tipo::in_vista ? "a vista, " + f.testo : "da vicino, " + f.testo, 0.0);
+            if (identifica && reazione_->del_patto(f.chi)) firma_identificato(f.t, f.chi, elicottero ? "l'elicottero" : "il caccia");
+            if ((f.tipo == FattoCaccia::Tipo::fuoco || f.tipo == FattoCaccia::Tipo::colpito) && reazione_->del_patto(f.chi)) firma_sparato(f.t, f.chi);
+        }
         // chi l'ha fatto ha una prova: la sua. Dossier 23 §4.8
         {
             const bool patto = reazione_->del_patto(f.chi);
@@ -3625,6 +3656,10 @@ void VoloProva::cielo_incontri(double) {
                 const double vede = sole_el_ > 0.0 || (nav && luci_nav_ == 2) ? 0.7 : luci_formazione_ || nav ? 0.5 : 0.1;
                 const std::uint64_t z = (difesa_->seme() ^ (static_cast<std::uint64_t>(v.coda) << 16)) * 0x9E3779B97F4A7C15ull;
                 if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < vede) {
+                    // 0.89: per il compito «non essere visto», chi e come (nessuna estrazione nuova: è quella di sempre)
+                    if (regole_.firma_089)
+                        firma_avvistamento(t, v.nominativo, tipo.elicottero ? 1 : v.genere == GenereVolo::militare ? 2 : 0, sole_el_ > 0.0 ? "a vista, di giorno" : nav || luci_formazione_ ? "a vista, le luci" : "a vista, da vicino",
+                                           std::hypot(oriz, su));
                     const double capisce = 5.0 + 7.0 * static_cast<double>((z ^ (z >> 13)) & 0xFFFF) / 65536.0;   // FAA, AC 90-48: fino a 12,5 s
                     // dalla parte opposta a dove ti ha visto
                     if (voli_vivi_) voli_vivi_->evita(static_cast<int>(n), avanti_x * ry - avanti_y * rx > 0.0 ? 1.0 : -1.0, t_s + capisce, t_s + capisce + 20.0);

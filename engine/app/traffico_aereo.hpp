@@ -128,6 +128,11 @@ struct EventiCalendario {
     bool copertura = false;
     bool allarme_generale = false;
     double allarme_ora_s = 0.0;   // secondi dalla mezzanotte del giorno chiesto
+    // 0.89 (regola firma_089; P18): l'aereo leggero smarrito e i due elicotteri di Nohra che lo portano a terra. L'ora è quella in cui passa
+    // il confine, in secondi dalla mezzanotte del giorno chiesto; lat e lon dove lo passa; u sceglie il suo vagare
+    bool smarrito = false;
+    double smarrito_ora_s = 0.0, smarrito_lat = 0.0, smarrito_lon = 0.0, smarrito_u = 0.5;
+    double smarrito_decollo_s = 600.0, smarrito_quota_m = 900.0;
     bool operator==(const EventiCalendario&) const = default;
 };
 
@@ -149,6 +154,13 @@ public:
     // dopo le loro), così i voli di sempre restano gli stessi anche a eventi accesi
     void eventi(const EventiCalendario& e) { eventi_ = e; }
     const EventiCalendario& eventi() const { return eventi_; }
+    // 0.89: i voli dell'aereo smarrito (l'aereo e i due elicotteri), come code; −1 se oggi non c'è. Quando passa il confine, quando decollano gli
+    // elicotteri, quando lo raggiungono, e quando sono tutti a terra a Nohra: secondi dalla mezzanotte del giorno chiesto, −1 se non c'è
+    const std::array<int, 3>& code_smarrito() const { return code_smarrito_; }
+    struct TempiSmarrito {
+        double confine = -1.0, decollo = -1.0, incontro = -1.0, a_terra = -1.0;
+    };
+    const TempiSmarrito& tempi_smarrito() const { return tempi_smarrito_; }
     // Una base di un volo: quelle di sempre, e dopo di loro quelle riservate ([[base_riservata]] in militari.toml: la Sosna). Le riservate non
     // stanno in basi(): chi guida i caccia a un campo, e chi cerca il campo più vicino, non le conosce
     const BaseMilitare& base_di(int i) const { return i < static_cast<int>(basi_.size()) ? basi_[static_cast<std::size_t>(i)] : basi_riservate_[static_cast<std::size_t>(i) - basi_.size()]; }
@@ -235,6 +247,9 @@ private:
     std::vector<BaseMilitare> basi_riservate_;        // nodo 88: la Sosna, per i voli del reparto di copertura
     std::vector<MissioneMilitare> missioni_eventi_;   // nodo 88: [[missione_evento]] in militari.toml
     EventiCalendario eventi_;
+    std::array<int, 3> code_smarrito_{-1, -1, -1};
+    TempiSmarrito tempi_smarrito_;
+    void genera_smarrito(std::vector<VoloCalendario>& dove, int& code);   // 0.89
     static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro
     bool basi_corrette_ = false;
     std::vector<MissioneMilitare> missioni_;

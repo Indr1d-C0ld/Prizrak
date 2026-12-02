@@ -741,6 +741,7 @@ public:
     const CalendarioAereo* calendario_cielo() const { return calendario_.get(); }   // per le prove: le basi, il confine
     ReazioneAerea* reazione_per_prova() { return reazione_.get(); }                // per le prove: i numeri dei segnali
     void prova_luci(int nav) { luci_nav_ = nav; }                     // per le prove: le luci di navigazione, 0 spente
+    double ora_del_giorno_prova() const { return ora_del_giorno(); }  // 0.89, per le prove: l'ora del volo, in ore dalla mezzanotte (da 24 in poi, domani)
     static constexpr int IFF_CODICE_GIUSTO = 017;
     // per le prove: un aereo della NATO messo oltre il confine, che vola dritto. Nel gioco oggi nessun aereo NATO sconfina da sé (i caccia
     // tornano indietro al confine): questo serve a provare le difese del Patto contro la NATO dentro il volo vero, coi radar e il terreno veri
@@ -1666,6 +1667,21 @@ private:
     void ordini_passo(double t);
     void ordine_trasmetti(OrdineVolo& o, std::size_t quale, double t);
     void copertura_passo(double t);
+    // nodo 89: il piano spento per ordine, la prova della difesa, chi ha visto il Prizrak, gli ordini legati all'aereo smarrito (volo_firma.cpp)
+    struct PianoSpento {
+        bool acceso = false;
+        std::array<double, 2> ingresso{}, obiettivo{}, uscita{};
+        double raggio_m = 5000.0;
+        int fase = 0;               // 0 prima della prova, 1 la prova (il piano spento), 2 dopo l'uscita
+        bool obiettivo_passato = false;
+    };
+    PianoSpento piano_spento_;
+    void firma_passo(double t);
+    void firma_avvistamento(double t, const std::string& chi, int genere, const std::string& come, double distanza_m);
+    void firma_identificato(double t, const std::string& chi, const std::string& come);
+    void firma_sparato(double t, const std::string& chi);
+    void firma_arreso(double t, const std::string& come);
+    bool firma_a_terra_ = true, firma_ordini_fissati_ = false;
     bool guerra_aperta_ = false, armi_ferme_ = false;
     std::optional<Gradino> gradino_;
     bool iff_acceso() const;
@@ -1834,6 +1850,37 @@ public:
     // Quando vola il reparto di copertura nel giorno del volo: coppie di secondi dalla mezzanotte. Vuoto: non vola, o non c'è un calendario
     std::vector<std::array<double, 2>> copertura_in_volo(int giorno_anno);
     double dalla_base_m() const;        // quanto dista l'aereo dalla pista della Sosna, in pianta
+    // --- la firma messa alla prova (nodo 89, regola firma_089; volo_firma.cpp, docs/10 §5.1 P12 e P18). Letture e registri: niente di qui
+    // tocca il volo, salvo il piano spento, che cambia ciò che protegge il Prizrak per la catena del Patto (protezione_patto) ---
+    // Il piano spento per ordine (P12): dall'ingresso (a meno di `raggio_m` dal punto, o appena fuori dalla geometria del piano dopo il
+    // decollo) fino all'uscita (a meno di `raggio_m` dal punto, dopo essere passati a 10 km dall'obiettivo) corridoio, finestra, zona della
+    // base e vie sicure non proteggono. Spento (`acceso` falso) non c'è
+    void imposta_piano_spento(bool acceso, std::array<double, 2> ingresso = {}, std::array<double, 2> obiettivo = {}, std::array<double, 2> uscita = {}, double raggio_m = 5000.0);
+    bool piano_spento() const { return regole_.firma_089 && piano_spento_.acceso && piano_spento_.fase == 1; }
+    int fase_piano_spento() const { return piano_spento_.acceso ? piano_spento_.fase : -1; }
+    // Che cosa è successo durante la prova (il piano spento): chi ha tracciato, chi ha visto da vicino, chi ha sparato, la parola d'ordine.
+    // I nomi sono in ordine di tempo, una volta ciascuno
+    struct ProvaFirma {
+        double t_inizio = -1.0, t_fine = -1.0;
+        double t_tracciato = -1.0, t_identificato = -1.0, t_sparato = -1.0, t_arreso = -1.0, t_ordine = -1.0;
+        std::vector<std::string> tracciato_da, identificato_da, sparato_da;
+        std::string arreso_come, ordine_chi;
+    };
+    const ProvaFirma& prova_firma() const { return prova_firma_; }
+    // Chi ha visto il Prizrak, con gli occhi o col radar, dalle battute che il volo ha già (il compito «non essere visto»). Il genere: 0 un
+    // equipaggio civile, 1 un elicottero, 2 un caccia o un altro aereo militare, 3 un reparto a terra, 4 la base che si accende (un decollo o un
+    // atterraggio alla Sosna visto da chi vola lì attorno). `t` in secondi dalla partenza
+    struct Avvistamento {
+        double t = 0.0;
+        std::string chi;
+        int genere = 0;
+        std::string come;
+        double distanza_m = 0.0;
+    };
+    const std::vector<Avvistamento>& avvistamenti() const { return avvistamenti_; }
+    // L'aereo smarrito di questo volo, nei secondi della missione: quando passa il confine e quando sono tutti a terra a Nohra; −1 se non c'è
+    std::array<double, 2> intervallo_smarrito() const;
+    std::string marche_smarrito() const;   // «D-EKQW»; vuote se oggi non c'è
     // --- i compiti senza bombe (nodo 87, regola compiti_087; volo_compiti.cpp). Tutte letture, salvo la frase della stazione ---
     // I radar che il volo ha, coi nomi con cui un foglio li chiama: la difesa della slice, i radar dei centri, i reparti delle due parti, gli E-3
     struct RadarDelVolo {
@@ -1990,6 +2037,8 @@ private:
     bool nato_provato_ = false;
     std::vector<std::pair<int, int>> nato_colonne_;            // (pezzo, mezzo): le armi di reparto sui mezzi delle colonne
     std::vector<std::pair<double, std::string>> nato_fatti_;
+    ProvaFirma prova_firma_;                  // nodo 89
+    std::vector<Avvistamento> avvistamenti_;  // nodo 89
     std::vector<FuocoNato> nato_fuoco_hawk_;
     std::vector<int> nato_radar_spenti_, nato_arm_visti_;
     std::map<int, int> nato_missili_al_lancio_;
