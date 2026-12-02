@@ -30,6 +30,7 @@
 //   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
 //   prizrak --debriefing-pagina <n> ...        con --istantanea-debriefing: quella pagina, da 0
 //   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
+//   prizrak --pag-giu <n> ...                  con --istantanea-ordini: PagGiù n volte sulla scheda; con --istantanea-debriefing: sul sommario (0.89.1)
 //   prizrak --configura <km/h> ...             con --istantanea-volo: a quella velocità, col carrello giù, i flap a fondo e l'aerofreno
 //   prizrak --rompi <0–5> ...                  con --istantanea-volo: quella zona ceduta: ali interne, ali esterne, derive
 //   prizrak --blocco ...                       con --istantanea-volo: col blocco appunti aperto (--foglio n: 0 lista, 1 carta, 2 decollo)
@@ -164,6 +165,7 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
+int pag_giu_scelte = 0;   // --pag-giu: quante volte PagGiù sulla scheda degli ordini o sul sommario del debriefing (0.89.1)
 std::string missione_scelta = "porta_aperta";
 std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiave di app/conflitto.hpp); vuoto: quello di serie
 std::string schermata_scelta;    // --schermata: con --istantanea-ordini, «rapida» o «editor» invece della scheda
@@ -367,6 +369,12 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         }
     }
     if (m.fase() == ScenaMissione::Fase::debriefing) {
+        for (int k = 0; k < pag_giu_scelte; ++k) {   // sul sommario, prima di scegliere la pagina del debriefing
+            ComandiBanco giu, niente;
+            giu.bersaglio = 1;
+            m.passo(giu, 1.0 / 60.0);
+            m.passo(niente, 1.0 / 60.0);
+        }
         m.pagina_debriefing(pagina_debriefing_scelta);
         if (evento_debriefing_scelto >= 0) m.evento_debriefing(evento_debriefing_scelto);
     }
@@ -560,6 +568,7 @@ int main(int argc, char** argv) {
             else if (a == "--radio" && i + 1 < argc) radio_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-pagina" && i + 1 < argc) pagina_debriefing_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
+            else if (a == "--pag-giu" && i + 1 < argc) pag_giu_scelte = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
             else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
@@ -709,6 +718,11 @@ int main(int argc, char** argv) {
             ComandiBanco c;
             if (schermata_scelta == "rapida") c.mfd_tasto = 8;
             if (schermata_scelta == "editor") c.mfd_tasto = 9;
+            for (int k = 0; k < pag_giu_scelte; ++k) {   // 0.89.1: le pagine della scheda
+                ComandiBanco giu;
+                giu.bersaglio = 1;
+                m.passo(giu, 1.0 / 60.0);
+            }
             m.passo(c, 1.0 / 60.0);
             if (schermata_scelta == "rapida" && !situazione_scelta.empty()) m.rapida().gradino = g;
             Tela t;

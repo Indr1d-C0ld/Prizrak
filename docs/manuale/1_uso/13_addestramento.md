@@ -65,7 +65,7 @@ punto si misurano una volta, quando la fase si chiude.
 Il debriefing (capitolo 12, §12.5) cambia il foglio dei numeri: al posto di bombe e obiettivi c'è la **scheda
 dell'esercizio**, una riga per fase col suo voto e sotto lo scarto peggiore di ogni misura. Poi l'esito (riuscito, se
 compiuto con 3 almeno), il giudizio a penna e il voto cerchiato. Le note dicono dove ci si è fermati, o l'elemento
-**da curare**: il primo col voto più basso. Ogni fase chiusa va anche nella cronologia, col suo voto.
+**da curare**: il primo col voto più basso. Ogni fase chiusa va anche nella cronologia, col suo voto. Dalla 0.89.1, se le note non ci stanno fino al fondo del foglio, `PageDown` e `PageUp` mostrano le altre (capitolo 12, §12.5).
 
 ## 13.3 In volo: la striscia del compito
 

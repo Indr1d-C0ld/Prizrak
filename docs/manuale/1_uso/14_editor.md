@@ -59,7 +59,7 @@ Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l
 - La **verifica** dice lunghezza e durata della rotta, una stima del carburante (1,15 kg/s a 850 km/h e 200 m, misurati sul modello, contro 7000 kg di pieno e 800 di riserva), se la rotta passa il confine, se l'ultimo punto è di nuovo dalla nostra parte.
 - **SALVA** scrive in `replay/missioni`: le missioni del gioco non si sovrascrivono mai. **SALVA E PROVA IN VOLO** va al briefing.
 
-Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci in tutto.
+Le missioni salvate compaiono fra gli ordini dopo quelle del gioco. Fino alla 0.89.0 la scheda ne teneva dieci in tutto, e coi dieci ordini del gioco della 0.89.0 non ne restava posto; dalla 0.89.1 la scheda è a pagine di otto righe e le tiene tutte, dopo tutti gli ordini del gioco, con «DALL'EDITOR» sulla riga (`PageDown` e `PageUp` voltano pagina; capitolo 12, §12.1.1).
 
 ## 14.3 Il file di una missione
 

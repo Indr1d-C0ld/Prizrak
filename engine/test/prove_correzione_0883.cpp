@@ -17,6 +17,7 @@
 #include "pilota_prova.hpp"
 #include "replay.hpp"
 #include "scena_missione.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "scena_replay.hpp"
 #include "volo_prova.hpp"
 
@@ -233,5 +234,6 @@ TEST_CASE("volo intero 0.88.3: «Waldheide» dalla Sosna alla fine: il circuito 
     CHECK(negli_eventi(mi, "fermo sulla pista della Sosna"));
     CHECK(mi.esito() == EsitoMissione::riuscita);
     CHECK(mi.voto() == 4);
+    prova_0891::sommario_nel_foglio(m);   // 0.89.1: il sommario sta nel foglio, o a pagine
     foto(m, "debriefing_waldheide");
 }

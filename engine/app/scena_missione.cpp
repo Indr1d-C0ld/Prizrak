@@ -190,11 +190,13 @@ void ScenaMissione::apri_scelta() {
     std::vector<std::filesystem::path> file;
     for (const auto& e : std::filesystem::directory_iterator(dati_ + "/missioni"))
         if (e.path().extension() == ".toml") file.push_back(e.path());
-    // le missioni dell'editor (non le partite veloci, che sono tante): dopo quelle del gioco, finché c'è posto sul foglio
+    // le missioni dell'editor (non le partite veloci, che sono tante): dopo quelle del gioco. Dalla 0.89.1 tutte, a pagine
+    const std::size_t del_gioco = file.size();
     if (std::filesystem::exists(cartella_missioni()))
         for (const auto& e : std::filesystem::directory_iterator(cartella_missioni()))
             if (e.path().extension() == ".toml" && e.path().stem().string().rfind("rapida_", 0) != 0) file.push_back(e.path());
-    for (const auto& f : file) {
+    for (std::size_t k = 0; k < file.size(); ++k) {
+        const std::filesystem::path& f = file[k];
         DatiMissione q;
         try {
             q = DatiMissione::carica(f.string(), volo_->terreno());
@@ -205,17 +207,24 @@ void ScenaMissione::apri_scelta() {
         if (q.compiti.attivo() && !opzioni_.regole.compiti_087) continue;   // 0.87: senza la regola quei fogli non hanno un obiettivo
         VoceOrdine o;
         o.guerra = q.guerra_nel_foglio;
+        o.dell_editor = k >= del_gioco;
         o.conflitto = q.conflitto;
         o.file = f.string(), o.nome = q.nome, o.sommario = q.sommario, o.difficolta = q.difficolta, o.ordine = q.ordine, o.altri_siti = q.altri_siti;
         o.posto = q.posto, o.colonna = q.colonna, o.luogo = q.luogo, o.primari = q.primari, o.mezzi = q.mezzi, o.strutture = q.strutture, o.punto = q.punto_raggio_m > 0.0;
         ordini_.push_back(std::move(o));
     }
-    std::sort(ordini_.begin(), ordini_.end(), [](const VoceOrdine& a, const VoceOrdine& b) { return a.ordine < b.ordine; });
-    if (ordini_.size() > 10) ordini_.resize(10);   // dieci righe al più: oltre le sei del gioco si stringono
+    // per numero d'ordine; quelle dell'editor dopo tutte quelle del gioco, anche con un numero più basso (una copia di «Porta aperta» resta 9),
+    // e fra loro per numero e poi per file, perché l'ordine della cartella non è sempre lo stesso. Fino alla 0.89.0 si tenevano le prime dieci
+    std::sort(ordini_.begin(), ordini_.end(), [](const VoceOrdine& a, const VoceOrdine& b) {
+        if (a.dell_editor != b.dell_editor) return b.dell_editor;
+        if (a.ordine != b.ordine) return a.ordine < b.ordine;
+        return a.file < b.file;
+    });
     if (ordini_.size() < 2) {
         ordini_.clear();
         return;
     }
+    ordine_scelto_ = std::clamp(ordine_scelto_, 0, static_cast<int>(ordini_.size()) - 1);   // una missione dell'editor tolta nel frattempo
     carica_stato();
     carica_opzioni();
     aggiorna_ordini();
@@ -251,13 +260,61 @@ Gradino ScenaMissione::gradino_del_volo() const {
 void ScenaMissione::cambia_situazione(int verso) {
     const int minimo = static_cast<int>(situazione_minima());
     situazione_ = static_cast<Gradino>(std::clamp(static_cast<int>(situazione_) + verso, minimo, N_GRADINI - 1));
-    // la riga scelta resta su un ordine offerto, se ce n'è uno
+    // la riga scelta resta su un ordine offerto, se ce n'è uno: 0.89.1, prima sulla pagina che si vede, poi dal principio (e la pagina la segue)
     if (ordini_.empty() || ordine_offerto(ordine_scelto_)) return;
-    for (int i = 0; i < static_cast<int>(ordini_.size()); ++i)
+    const int n = static_cast<int>(ordini_.size()), da = pagina_ordini() * RIGHE_PAGINA_ORDINI, a = std::min(da + RIGHE_PAGINA_ORDINI, n);
+    for (int i = da; i < a; ++i)
         if (ordine_offerto(i)) {
             ordine_scelto_ = i;
             return;
         }
+    for (int i = 0; i < n; ++i)
+        if (ordine_offerto(i)) {
+            ordine_scelto_ = i;
+            return;
+        }
+}
+
+void ScenaMissione::volta_pagina_ordini(int verso) {
+    if (ordini_.empty()) return;
+    const int p = std::clamp(pagina_ordini() + verso, 0, pagine_ordini() - 1);
+    if (p == pagina_ordini()) return;
+    const int n = static_cast<int>(ordini_.size()), da = p * RIGHE_PAGINA_ORDINI, a = std::min(da + RIGHE_PAGINA_ORDINI, n);
+    ordine_scelto_ = da;
+    for (int i = da; i < a; ++i)
+        if (ordine_offerto(i)) {
+            ordine_scelto_ = i;
+            break;
+        }
+}
+
+std::string ScenaMissione::testo_riga_ordine(int i) const {
+    const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
+    return std::to_string(i % RIGHE_PAGINA_ORDINI + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome;
+}
+
+std::string ScenaMissione::etichetta_ordine(int i) const {
+    const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
+    // la missione dell'editor lo dice sempre (l'editor scrive «DALL'EDITOR» solo se la difficoltà era vuota o della partita veloce)
+    if (!o.dell_editor || o.difficolta.find("EDITOR") != std::string::npos) return o.difficolta;
+    const std::string e = o.difficolta.empty() ? std::string("DALL'EDITOR") : "DALL'EDITOR · " + o.difficolta;
+    // se col nome non ci sta (una copia d'un ordine con la difficoltà lunga), resta la sola provenienza
+    return b10_.misura(testo_riga_ordine(i)) + 12 + b7_.misura(e) > riga_ordine(i).w - 12 ? std::string("DALL'EDITOR") : e;
+}
+
+std::string ScenaMissione::sommario_ordine(int i) const {
+    // quelli del gioco ci stanno (lo misura una prova); uno scritto con l'editor può essere lungo: si taglia sulla larghezza vera, coi puntini
+    std::string s = ordini_[static_cast<std::size_t>(i)].sommario;
+    const int w = riga_ordine(i).w - 12;
+    if (b10i_.misura(s) <= w) return s;
+    while (!s.empty() && b10i_.misura(s + "...") > w) {
+        unsigned char c = 0;
+        do {   // un carattere intero, non un byte: si tolgono le continuazioni fino al primo byte
+            c = static_cast<unsigned char>(s.back());
+            s.pop_back();
+        } while (!s.empty() && (c & 0xC0) == 0x80);
+    }
+    return s + "...";
 }
 
 void ScenaMissione::applica_quando() {
@@ -647,16 +704,21 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b7_.disegna(t, r.x + r.w - 20, r.y + 4, (minimo == N_GRADINI - 1 ? std::string("È LO STATO DEL MONDO · ") : minimo > 0 ? std::string("IL MONDO NON SCENDE SOTTO LA CRISI · ") : std::string()) + "ORDINI " + std::to_string(offerti) + " DI " + std::to_string(ordini_.size()),
                     offerti > 0 ? tinta::GRAFITE : tinta::MATITA_ROSSA, Allinea::destra);
     }
-    for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
+    // 0.89.1: si vede una pagina, quella della riga scelta; i tasti 1–8 sono le sue righe
+    const int prima = pagina_ordini() * RIGHE_PAGINA_ORDINI, dopo = std::min(prima + RIGHE_PAGINA_ORDINI, static_cast<int>(ordini_.size()));
+    for (int i = prima; i < dopo; ++i) {
         const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
         const Rettangolo q = riga_ordine(i);
         if (i == ordine_scelto_) {
             t.rettangolo_pieno(q.x, q.y, q.w, q.h - 2, tinta::FOGLIO + 15);
             t.cornice(q.x, q.y, q.w, q.h - 2, tinta::MATITA_ROSSA);
         }
-        b10_.disegna(t, q.x + 6, q.y + 4, (i < 8 ? std::to_string(i + 1) + ".  № " : std::string("·   № ")) + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);   // 0.89: dal nono, senza tasto: col clic
-        b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
-        b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
+        // la prima missione dell'editor ha sopra un tratto a matita: da lì in giù non sono ordini del gioco
+        if (o.dell_editor && (i == 0 || !ordini_[static_cast<std::size_t>(i - 1)].dell_editor))
+            for (int xx = q.x + 4; xx < q.x + q.w - 4; xx += 6) t.linea(xx, q.y - 2, std::min(xx + 3, q.x + q.w - 5), q.y - 2, tinta::GRAFITE);
+        b10_.disegna(t, q.x + 6, q.y + 4, testo_riga_ordine(i), tinta::S_NERO);
+        b7_.disegna(t, q.x + q.w - 6, q.y + 6, etichetta_ordine(i), tinta::MATITA_ROSSA, Allinea::destra);
+        b10i_.disegna(t, q.x + 6, q.y + 20, sommario_ordine(i), tinta::GRAFITE);
         // 0.85: a questa situazione l'ordine non c'è, e la riga dice perché. Sulle righe strette lo dice al posto del sommario
         const std::string perche_no = o.conflitto.perche_no(situazione_);
         if (!perche_no.empty()) {
@@ -674,6 +736,14 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         if (q.h < 50) continue;   // strette: nome e sommario bastano
         if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, o.riparato_fra_h < 0.0 ? "OBIETTIVO FUORI USO: NON LO RIPARANO, SENZA SQUADRE O RICAMBI" : "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
         else b7_.disegna(t, q.x + 6, q.y + 38, std::string(situazione_ == Gradino::guerra_convenzionale ? "GUERRA APERTA · " : situazione_ == Gradino::guerra_limitata ? "GUERRA LIMITATA: NON VA ALLARGATA · " : situazione_ == Gradino::crisi ? "CRISI: DA NEGARE · " : "IN PACE: DA NEGARE · ") + (o.altri_siti ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DELLA MISSIONE"), tinta::S_NERO);
+    }
+    if (pagine_ordini() > 1) {
+        // 0.89.1: la riga della pagina, sotto l'ultima riga. PagSu e PagGiù, o un clic a sinistra o a destra; le frecce rosse dicono dove si può andare
+        const Rettangolo& r = RIGA_PAGINA_ORDINI;
+        const int p = pagina_ordini(), n = pagine_ordini();
+        if (p > 0) b10_.disegna(t, r.x + 6, r.y, "<", tinta::MATITA_ROSSA);
+        if (p < n - 1) b10_.disegna(t, r.x + r.w - 6, r.y, ">", tinta::MATITA_ROSSA, Allinea::destra);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 2, "PAGINA " + std::to_string(p + 1) + " DI " + std::to_string(n) + " · PAG SU E PAG GIÙ, O CLIC A SINISTRA E A DESTRA", tinta::S_NERO, Allinea::centro);
     }
     if (!stato_.vuoto()) {
         DatiMissione adesso = dm_;
@@ -1226,8 +1296,16 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             passo_carico(c);
             break;
         case Fase::scelta:
-            // 0.89: i tasti 1–8 scelgono gli ordini; il 9 e lo 0 sono la partita veloce e l'editor anche con dieci ordini (il nono e il decimo col clic)
-            if (c.mfd_tasto >= 0 && c.mfd_tasto < std::min(static_cast<int>(ordini_.size()), 8)) ordine_scelto_ = c.mfd_tasto;
+            // 0.89: i tasti 1–8 scelgono gli ordini; il 9 e lo 0 sono la partita veloce e l'editor. 0.89.1: 1–8 sono le righe della pagina che si
+            // vede; PagSu e PagGiù (bersaglio_prima e bersaglio_dopo, che sulla scheda non facevano niente) voltano pagina
+            if (c.mfd_tasto >= 0 && c.mfd_tasto < RIGHE_PAGINA_ORDINI) {
+                const int i = pagina_ordini() * RIGHE_PAGINA_ORDINI + c.mfd_tasto;
+                if (i < static_cast<int>(ordini_.size())) ordine_scelto_ = i;
+            }
+            if (c.bersaglio != 0) volta_pagina_ordini(c.bersaglio);
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && pagine_ordini() > 1 && c.clic.x >= RIGA_PAGINA_ORDINI.x && c.clic.x < RIGA_PAGINA_ORDINI.x + RIGA_PAGINA_ORDINI.w &&
+                c.clic.y >= RIGA_PAGINA_ORDINI.y && c.clic.y < RIGA_PAGINA_ORDINI.y + RIGA_PAGINA_ORDINI.h)
+                volta_pagina_ordini(c.clic.x < RIGA_PAGINA_ORDINI.x + RIGA_PAGINA_ORDINI.w / 2 ? -1 : 1);
             // la partita veloce e l'editor: i due bottoni in basso, o i tasti 9 e 0
             if (c.mfd_tasto == 8 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_VELOCE.x && c.clic.x < BOTTONE_VELOCE.x + BOTTONE_VELOCE.w && c.clic.y >= BOTTONE_VELOCE.y && c.clic.y < BOTTONE_VELOCE.y + BOTTONE_VELOCE.h)) {
                 ed_messaggio_.clear();
@@ -1249,11 +1327,14 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 fase_ = Fase::opzioni;
                 break;
             }
-            if (c.clic.tipo == ClicSchermo::Tipo::sinistro)
-                for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
+                // le righe della pagina che si vede (la pagina si legge prima del ciclo: la scelta la cambia)
+                const int prima = pagina_ordini() * RIGHE_PAGINA_ORDINI, dopo = std::min(prima + RIGHE_PAGINA_ORDINI, static_cast<int>(ordini_.size()));
+                for (int i = prima; i < dopo; ++i) {
                     const Rettangolo q = riga_ordine(i);
                     if (c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h) ordine_scelto_ = i;
                 }
+            }
             // 0.85: la situazione, con le frecce (un passo a ogni pressione) o con un clic a sinistra o a destra della sua riga
             if (c.volo.dir_x != 0 && dir_situazione_ == 0) cambia_situazione(c.volo.dir_x);
             dir_situazione_ = c.volo.dir_x;

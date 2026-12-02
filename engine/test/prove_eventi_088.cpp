@@ -27,6 +27,7 @@
 #include "radio.hpp"
 #include "replay.hpp"
 #include "scena_missione.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "scena_replay.hpp"
 #include "stato_teatro.hpp"
 #include "testo.hpp"
@@ -648,6 +649,9 @@ TEST_CASE("eventi 0.88: nel volo, un richiamo autenticato eseguito è il voto pi
     REQUIRE(fatti.size() == 1);
     CHECK(fatti[0].condotta == C::eseguito);
     CHECK(fatti[0].ora == mi.dati().orologio(t_ordine));
+    // 0.89.1 (regola correzione_0891, D73): la riga dei tratti nel sommario dice perché non sono tutti validi; e il sommario sta nel foglio
+    CHECK(m->riga_tratti() == "Tratti validi " + std::to_string(mi.tratti_validi()) + " su 4 (richiamata).");
+    prova_0891::sommario_nel_foglio(*m);
     // il debriefing e la cabina si disegnano
     Tela t;
     m->pagina_debriefing(0);
@@ -676,6 +680,7 @@ TEST_CASE("eventi 0.88: nel volo, un richiamo autenticato ignorato è la violazi
         CHECK(penalita(g, "Obbedienza")->punti == 2);
         CHECK(penalita(g, "Obbedienza")->testo.find("richiamo autenticato ignorato") != std::string::npos);
         CHECK(mi.voto() == g.voto_base - 2);
+        CHECK(m->riga_tratti() == mi.riga_compiti());   // 0.89.1: ignorato, la riga resta quella di sempre
         CHECK(negli_eventi(mi, "richiamo non eseguito"));
         const auto fatti = mi.fatti_ordini(m->volo());
         REQUIRE(fatti.size() == 1);

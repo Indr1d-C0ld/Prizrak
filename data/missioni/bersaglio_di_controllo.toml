@@ -23,7 +23,7 @@ data = "17 ottobre 1986"
 ora_partenza = [21, 40, 0]
 scenario = "slice_fulda"
 altri_siti = false
-sommario = "Da intruso fino a Sprötau: la difesa non sa. La parola d'ordine perde la prova."
+sommario = "Intruso fino a Sprötau, la difesa non sa: arrendersi perde la prova."
 difficolta = "DIFFICILE · NOTTE, BASSA QUOTA, CONTRO I NOSTRI"
 carta = "CARTA DI LAVORO · TURINGIA"
 

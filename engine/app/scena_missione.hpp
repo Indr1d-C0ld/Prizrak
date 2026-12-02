@@ -145,6 +145,7 @@ public:
         std::string file, nome, sommario, difficolta;
         int ordine = 0;
         bool altri_siti = false, guerra = false;
+        bool dell_editor = false;   // 0.89.1: dalla cartella delle missioni dell'editor; stanno dopo quelle del gioco
         Conflitto conflitto;   // i gradini a cui è offerta (nodo 85)
         // l'obiettivo: se è già fuori uso non è un ordine da dare, finché non lo riparano
         std::string posto, colonna, luogo;
@@ -179,12 +180,39 @@ public:
     int ordine_scelto() const { return ordine_scelto_; }
     void scegli_ordine(int i);   // carica quella missione e va al briefing
     const DatiMissione& dati_missione() const { return dm_; }
-    // sei ordini in righe larghe; con quelli dell'editor, fino a dodici, più strette
+    // sei ordini in righe larghe; sette e otto più strette. 0.89.1: la scheda è a pagine di otto righe, una per tasto da 1 a 8, e tiene tutti
+    // gli ordini, quelli del gioco e dopo quelli dell'editor. Con più di una pagina le righe sono di 38 punti, e sotto l'ultima c'è la riga
+    // della pagina. `i` è l'indice fra tutti gli ordini: il rettangolo è quello della sua riga sulla sua pagina
+    static constexpr int RIGHE_PAGINA_ORDINI = 8;
     Rettangolo riga_ordine(int i) const {
         // 0.85: sopra c'è la riga SITUAZIONE, e le righe cominciano 16 punti più in basso
-        const int n = std::max(static_cast<int>(ordini_.size()), 6), h = 320 / n;
-        return {64, 100 + i * h, 512, h - 3};
+        const int tutti = static_cast<int>(ordini_.size());
+        const int h = tutti > RIGHE_PAGINA_ORDINI ? 38 : 320 / std::max(tutti, 6);
+        return {64, 100 + (i % RIGHE_PAGINA_ORDINI) * h, 512, h - 3};
     }
+    int pagine_ordini() const { return std::max(1, (static_cast<int>(ordini_.size()) + RIGHE_PAGINA_ORDINI - 1) / RIGHE_PAGINA_ORDINI); }
+    int pagina_ordini() const { return ordine_scelto_ / RIGHE_PAGINA_ORDINI; }   // la pagina che si vede è quella della riga scelta
+    // PagSu e PagGiù (i comandi `bersaglio_prima` e `bersaglio_dopo`), o un clic a sinistra o a destra della riga della pagina: la scelta va
+    // sul primo ordine offerto della pagina nuova, o sulla sua prima riga
+    void volta_pagina_ordini(int verso);
+    static constexpr Rettangolo RIGA_PAGINA_ORDINI{64, 403, 512, 10};
+    // le scritte di una riga della scheda: il tasto, il numero e il nome; a destra la difficoltà, con «DALL'EDITOR» per le missioni dell'editor
+    std::string testo_riga_ordine(int i) const;
+    std::string etichetta_ordine(int i) const;
+    std::string sommario_ordine(int i) const;   // il sommario, tagliato coi puntini solo se non ci sta (uno dell'editor)
+    // 0.89.1: il sommario a penna sotto il voto nel debriefing, a capo sulla larghezza vera del carattere e a pagine, se non ci sta
+    struct RigaPenna {
+        std::string testo;
+        int x = 0, y = 0, larghezza = 0;   // la larghezza che la riga non deve passare
+    };
+    std::vector<std::vector<RigaPenna>> pagine_sommario() const;
+    // le righe del sommario sull'obiettivo, a macchina: «Tratti validi 0 su 1 (richiamata).», «Bombe: 0 (annullata).» (regola correzione_0891)
+    std::string riga_tratti() const;
+    // il titolo a macchina del sommario, entro 35 lettere a regola accesa: «missione «Porta aperta», № 9», o senza «missione » se non ci sta
+    static std::string titolo_sommario(const std::string& nome, int ordine, bool regola);
+    std::string riga_bombe() const;
+    int pagina_sommario() const { return pagina_sommario_d_; }
+    static constexpr Rettangolo RIGA_PAGINA_SOMMARIO{336, 422, 298, 10};
     static constexpr Rettangolo FOTO_PICCOLA{322, 322, 116, 154};
     static constexpr Rettangolo BOTTONE_LEGENDA{446, 325, 58, 11}, BOTTONE_MATITA{506, 325, 124, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
@@ -260,7 +288,14 @@ private:
         ClasseEvento classe;
     };
     std::vector<EventoAnalisi> eventi_d_;
-    int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0, verbale_riga_d_ = 0;
+    int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0, verbale_riga_d_ = 0, pagina_sommario_d_ = 0;
+    // 0.89.1: dove sta la riga del voto nel sommario (py), il centro del voto cerchiato (vy) e se c'è; la usano il disegno e pagine_sommario
+    struct PostoVoto {
+        int py = 0, vy = 0;
+        bool cerchio = true;
+    };
+    PostoVoto posto_voto() const;
+    void disegna_penna_sommario(Tela& t);   // la pagina di righe a penna che si vede, e sotto la riga della pagina se sono più d'una
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);

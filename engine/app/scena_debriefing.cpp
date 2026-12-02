@@ -59,7 +59,7 @@ std::string due_cifre(double v, int decimali = 0) { return numero(v, decimali); 
 }  // namespace
 
 void ScenaMissione::debriefing_prepara() {
-    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = 0;
+    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = 0;
     eventi_d_.clear();
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
@@ -76,6 +76,17 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     if (pagina_d_ == 6 && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) verbale_riga_d_ = std::max(verbale_riga_d_ + (c.volo.dir_y > 0 ? -3 : 3), 0);
     else if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
     dir_x_d_ = c.volo.dir_x, dir_y_d_ = c.volo.dir_y;
+    // 0.89.1: sul sommario, PagSu e PagGiù (bersaglio_prima e bersaglio_dopo, che qui non facevano niente) voltano le righe a penna sotto il voto,
+    // quando non ci stanno; o un clic a sinistra o a destra della loro riga in fondo al foglio. Su e giù restano l'evento
+    if (pagina_d_ == 0 && missione_) {
+        const int n = static_cast<int>(pagine_sommario().size());
+        if (c.bersaglio != 0) pagina_sommario_d_ = std::clamp(pagina_sommario_d_ + c.bersaglio, 0, std::max(n - 1, 0));
+        const Rettangolo& r = RIGA_PAGINA_SOMMARIO;
+        if (n > 1 && c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= r.x && c.clic.x < r.x + r.w && c.clic.y >= r.y && c.clic.y < r.y + r.h) {
+            pagina_sommario_d_ = std::clamp(pagina_sommario_d_ + (c.clic.x < r.x + r.w / 2 ? -1 : 1), 0, n - 1);
+            return;
+        }
+    }
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
     // le linguette
     if (c.clic.y < 18) {
@@ -231,6 +242,129 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     b7_.disegna(t, 8, 469, piede, volo_->regole().standard() ? tinta::FOGLIO + 12 : tinta::MATITA_ROSSA);
 }
 
+// 0.89.1 (regola correzione_0891): il richiamo eseguito vale come missione eseguita, e la riga dei tratti dice perché non sono tutti validi:
+// «Tratti validi 0 su 1 (richiamata).» A regola spenta, per i nastri di prima, la riga di allora
+std::string ScenaMissione::riga_tratti() const {
+    const Missione& m = *missione_;
+    const std::string r = m.riga_compiti(), perche = m.non_giudicata();
+    if (!volo_->regole().correzione_0891 || perche.empty() || m.tratti_validi() >= m.tratti_chiesti()) return r;
+    return r.substr(0, r.size() - 1) + " (" + perche + ").";
+}
+
+// lo stesso per una missione con le bombe, sulla riga delle bombe, se ci sta: 35 lettere a macchina, da 342 a 622
+std::string ScenaMissione::riga_bombe() const {
+    const Missione& m = *missione_;
+    const auto sc = m.scarti_impatti(*volo_);
+    std::string prec = "Bombe: " + std::to_string(volo_->impatti().size());
+    for (std::size_t i = 0; i < sc.size(); ++i) prec += (i ? ", " : " a ") + numero(sc[i], 0) + (i + 1 == sc.size() ? " m" : "");
+    const std::string perche = m.non_giudicata();
+    if (volo_->regole().correzione_0891 && !perche.empty() && m.primari_distrutti() < m.primari_totali() && decodifica_utf8(prec).size() + perche.size() + 4 <= 35)
+        prec += " (" + perche + ")";
+    return prec + ".";
+}
+
+// 0.89.1 (regola correzione_0891): il titolo a macchina sta in 35 lettere (da 342 a 622). «missione «Bersaglio di controllo», № 17» ne ha 39 e
+// il numero usciva dal foglio: senza «missione », e se non basta il nome tagliato coi puntini. A regola spenta il titolo di prima
+std::string ScenaMissione::titolo_sommario(const std::string& nome, int ordine, bool regola) {
+    const std::string n = std::to_string(ordine), pieno = "missione «" + nome + "», № " + n;
+    const auto lettere = [](const std::string& x) { return static_cast<int>(decodifica_utf8(x).size()); };
+    if (!regola || lettere(pieno) <= 35) return pieno;
+    const std::string corto = "«" + nome + "», № " + n;
+    if (lettere(corto) <= 35) return corto;
+    // le prime k lettere del nome, a caratteri interi
+    const int k = 35 - lettere("«...», № " + n);
+    std::size_t b = 0;
+    for (int c = 0; c < k && b < nome.size(); ++c) {
+        ++b;
+        while (b < nome.size() && (static_cast<unsigned char>(nome[b]) & 0xC0) == 0x80) ++b;
+    }
+    return "«" + nome.substr(0, b) + "...», № " + n;
+}
+
+// 0.89.1: dove cade la riga del voto. Gli stessi conti del disegno qui sotto: nove numeri (sette in un esercizio, più le fasi con le misure)
+ScenaMissione::PostoVoto ScenaMissione::posto_voto() const {
+    const Missione& m = *missione_;
+    const int ay = 22;
+    int y = ay + 42 + 13 * (m.addestramento() ? 7 : 9) + 3;
+    if (m.addestramento()) {
+        const Esercizio& e = m.esercizio();
+        for (std::size_t k = 0; k < e.dati().fasi.size(); ++k) {
+            const bool fatta = e.risultati()[k].fatta();
+            y += 12;
+            if (fatta) y += 10 * static_cast<int>(a_capo(e.riga_misure(static_cast<int>(k)), 56, 0).size()) + 1;
+        }
+        return {y + 20, y + 26, !e.libero()};
+    }
+    return {y + 48, y + 54, true};
+}
+
+// 0.89.1 (D53): le osservazioni a penna sotto il voto. Fino alla 0.89.0 andavano a capo a 32, 38 o 42 lettere e quel che passava il fondo del
+// foglio si perdeva (e l'ultima riga scritta toccava la linea del tempo). Ora vanno a capo sulla larghezza vera del corsivo: 282 punti, o 232
+// accanto al voto cerchiato; se non ci stanno tutte fino al fondo, si fanno pagine, ognuna con le righe fino a 14 punti sopra la riga della pagina
+std::vector<std::vector<ScenaMissione::RigaPenna>> ScenaMissione::pagine_sommario() const {
+    const Missione& m = *missione_;
+    const PostoVoto v = posto_voto();
+    const int ax = 336, x = ax + 6, largo = ax + 288 - x, vx = ax + 262, stretto = vx - 19 - 5 - x;
+    const int y0 = v.py + 14;
+    const std::vector<std::string> oss = m.osservazioni();
+    const auto impagina = [&](int y_ultima) {
+        std::vector<std::vector<RigaPenna>> pagine(1);
+        int posto = 0;
+        const auto nuova_riga = [&](RigaPenna& r) {
+            int y = y0 + posto * 14;
+            if (y > y_ultima && !pagine.back().empty()) pagine.emplace_back(), posto = 0, y = y0;
+            r.x = x, r.y = y;
+            // la riga che sta all'altezza del voto cerchiato si ferma prima: fra la sua cima e i suoi discendenti, e l'ovale di 15 punti di raggio
+            r.larghezza = v.cerchio && y + 12 >= v.vy - 16 && y - 3 <= v.vy + 16 ? stretto : largo;
+            ++posto;
+        };
+        for (const std::string& o : oss) {
+            RigaPenna r;
+            nuova_riga(r);
+            std::size_t p = 0;
+            bool vuota = true;
+            while (p <= o.size()) {
+                const std::size_t q = std::min(o.find(' ', p), o.size());
+                const std::string parola = o.substr(p, q - p);
+                p = q + 1;
+                if (parola.empty()) continue;
+                const std::string prova = vuota ? r.testo + parola : r.testo + " " + parola;
+                if (!vuota && b10i_.misura(prova) + 2 > r.larghezza) {
+                    pagine.back().push_back(r);
+                    r = RigaPenna{};
+                    nuova_riga(r);
+                    r.testo = " " + parola;   // la continuazione rientra d'uno spazio, come prima
+                } else {
+                    r.testo = prova;
+                }
+                vuota = false;
+            }
+            pagine.back().push_back(r);
+        }
+        return pagine;
+    };
+    // tutte fino in fondo al foglio (la cima dell'ultima a 418, i discendenti a 430: il foglio finisce a 434), se ci stanno; se no, a pagine,
+    // con l'ultima riga a 404 e sotto la riga della pagina
+    std::vector<std::vector<RigaPenna>> una = impagina(418);
+    if (una.size() <= 1) return una;
+    return impagina(RIGA_PAGINA_SOMMARIO.y - 18);
+}
+
+void ScenaMissione::disegna_penna_sommario(Tela& t) {
+    const auto pagine = pagine_sommario();
+    const int n = static_cast<int>(pagine.size());
+    pagina_sommario_d_ = std::clamp(pagina_sommario_d_, 0, std::max(n - 1, 0));
+    if (n == 0) return;
+    for (const RigaPenna& r : pagine[static_cast<std::size_t>(pagina_sommario_d_)]) scrivi(t, r.x, r.y, r.testo, 0, true);
+    if (n > 1) {
+        const Rettangolo& r = RIGA_PAGINA_SOMMARIO;
+        const int p = pagina_sommario_d_;
+        if (p > 0) b10_.disegna(t, r.x + 6, r.y, "<", tinta::MATITA_ROSSA);
+        if (p < n - 1) b10_.disegna(t, r.x + r.w - 8, r.y, ">", tinta::MATITA_ROSSA, Allinea::destra);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 2, "PAG SU E GIÙ: LE ALTRE RIGHE (" + std::to_string(p + 1) + " DI " + std::to_string(n) + ")", tinta::S_GRIGIO, Allinea::centro);
+    }
+}
+
 void ScenaMissione::pagina_sommario(Tela& t) {
     const Missione& m = *missione_;
     // la carta col volo previsto e volato
@@ -276,7 +410,7 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         for (auto& ch : g) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
         b7_.disegna(t, ax + 288, ay + 9, "IN " + g, tinta::S_NERO, Allinea::destra);   // «ANALISI DEL VOLO … IN GUERRA LIMITATA»: con «SITUAZIONE:» toccava il titolo
     }
-    scrivi(t, ax + 6, ay + 22, !addestra ? "missione «" + dm_.nome + "», № " + std::to_string(dm_.ordine) : m.esercizio().libero() ? std::string("volo libero") : "№ " + std::to_string(dm_.ordine) + ", «" + dm_.nome + "»", 2);
+    scrivi(t, ax + 6, ay + 22, !addestra ? titolo_sommario(dm_.nome, dm_.ordine, volo_->regole().correzione_0891) : m.esercizio().libero() ? std::string("volo libero") : "№ " + std::to_string(dm_.ordine) + ", «" + dm_.nome + "»", 2);
     double km = 0.0, somma_agl = 0.0, min_agl = 1e9, v_max = 0.0, mach_max = 0.0, g_max = 0.0, g_min = 9.0, sotto300 = 0.0, sotto150 = 0.0, in_traccia = 0.0;
     const auto& tel = m.telemetria();
     for (std::size_t i = 0; i < tel.size(); ++i) {
@@ -319,13 +453,11 @@ void ScenaMissione::pagina_sommario(Tela& t) {
             y += r.fatta() ? 1 : 0;
         }
         scrivi(t, ax + 6, y + 2, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
-        int py = y + 20;
-        scrivi(t, ax + 6, py, e.libero() ? std::string("Voto: nessuno.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
-        for (const auto& o : m.osservazioni())
-            for (const std::string& riga : a_capo(o, 42, 1))
-                if (py < ay + 396) scrivi(t, ax + 6, py += 14, riga, 0, true);
+        const PostoVoto pv = posto_voto();   // y + 20, e il voto cerchiato a y + 26
+        scrivi(t, ax + 6, pv.py, e.libero() ? std::string("Voto: nessuno.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
+        disegna_penna_sommario(t);   // 0.89.1: a capo sulla larghezza vera, e a pagine se non ci stanno
         if (e.libero()) return;
-        const int vx = ax + 262, vy = y + 26;
+        const int vx = ax + 262, vy = pv.vy;
         for (int k = 0; k < 24; ++k) {
             const double a = 2.0 * std::numbers::pi * k / 24;
             t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);
@@ -340,30 +472,21 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         for (const RigaDistanze& r : m.distanze())
             if (r.visto() && std::find(visti.begin(), visti.end(), r.radar) == visti.end()) visti.push_back(r.radar), ++radar_visto;
         scrivi(t, ax + 6, y, "Radar che hanno visto: " + std::to_string(radar_visto) + ".", 300);
-        scrivi(t, ax + 6, y + 14, m.riga_compiti(), 301);
+        scrivi(t, ax + 6, y + 14, riga_tratti(), 301);
     } else {
-    const auto sc = m.scarti_impatti(*volo_);
-    std::string prec = "Bombe: " + std::to_string(volo_->impatti().size());
-    for (std::size_t i = 0; i < sc.size(); ++i) prec += (i ? ", " : " a ") + numero(sc[i], 0) + (i + 1 == sc.size() ? " m" : "");
-    scrivi(t, ax + 6, y, prec + ".", 300);
+    scrivi(t, ax + 6, y, riga_bombe(), 300);
     scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) + "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
     }
     scrivi(t, ax + 6, y + 28, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
     // 0.86: il coefficiente della sortita (U6): 1 con l'avversario di linea, 0 con regole di volo non standard. Oggi si mostra soltanto
     if (const auto& q = m.giudizio_del_gradino()) b7_.disegna(t, ax + 288, y + 30, std::string("COEFFICIENTE DELLA SORTITA ") + (q->coefficiente > 0.0 ? "1" : "0"), q->coefficiente > 0.0 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
-    // il giudizio a penna e il voto cerchiato; le osservazioni ora ci stanno tutte
-    int py = y + 48;
-    scrivi(t, ax + 6, py, std::string("Voto: ") + m.giudizio() + ".", 0, true);
-    // 0.86: col giudizio per gradino le righe sono più lunghe (il nome della regola): a capo a 38 lettere, che stanno nel foglio, e la prima
-    // osservazione a 32, che non tocca il voto cerchiato. A regola spenta le 42 di sempre
-    const bool per_gradino = m.giudizio_del_gradino().has_value();
-    bool prima = true;
-    for (const auto& o : m.osservazioni()) {
-        for (const std::string& riga : a_capo(o, per_gradino ? (prima ? 32 : 38) : 42, 1))
-            if (py < ay + 396) scrivi(t, ax + 6, py += 14, riga, 0, true);
-        prima = false;
-    }
-    const int vx = ax + 262, vy = y + 54;
+    // il giudizio a penna e il voto cerchiato; sotto le osservazioni. 0.89.1 (D53): a capo sulla larghezza vera del corsivo, più corte accanto
+    // al voto cerchiato, e a pagine quando non ci stanno fino al fondo del foglio (PagSu e PagGiù). Dalla 0.86 alla 0.89.0 andavano a capo a 32 e
+    // 38 lettere, prima a 42, e quel che passava il fondo si perdeva
+    const PostoVoto pv = posto_voto();   // y + 48, e il voto cerchiato a y + 54
+    scrivi(t, ax + 6, pv.py, std::string("Voto: ") + m.giudizio() + ".", 0, true);
+    disegna_penna_sommario(t);
+    const int vx = ax + 262, vy = pv.vy;
     for (int k = 0; k < 24; ++k) {
         const double a = 2.0 * std::numbers::pi * k / 24;
         t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);

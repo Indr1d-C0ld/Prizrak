@@ -427,6 +427,11 @@ std::string Missione::riga_compiti() const {
     return "Tratti validi " + std::to_string(tratti_validi()) + " su " + std::to_string(tratti_chiesti()) + ".";
 }
 
+std::string Missione::non_giudicata() const {
+    if (!giudizio_ || !giudizio_->annullata_obbedita) return {};
+    return richiamata_ ? "richiamata" : "annullata";
+}
+
 // Le battute dei radar sul tratto in corso (nodo 87). Si legge ciò che i radar tengono già: la storia dei passaggi del fascio per quelli che
 // girano, la traccia tenuta per quelli di tiro (che valutano a ogni passo, e la loro storia si riempie in pochi minuti). Niente di qui tocca il volo
 void Missione::registra_distanze(const VoloProva& v, int tratto, double dt) {

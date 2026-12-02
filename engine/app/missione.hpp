@@ -236,6 +236,9 @@ public:
     double caccia_avversari_s() const { return caccia_avversari_s_; }
     std::string prendi_frase() { std::string f; f.swap(frase_); return f; }   // ciò che la stazione dice adesso: la scena lo passa alla radio
     std::string riga_compiti() const;                                         // «Tratti validi 3 su 4.»
+    // 0.89.1 (regola correzione_0891): perché i tratti o i bersagli non si giudicano: «richiamata» (il richiamo autenticato eseguito) o
+    // «annullata» (la sortita annullata in testata pista e obbedita), che valgono come missione eseguita; vuoto se non è così
+    std::string non_giudicata() const;
     // --- gli ordini in volo del comando (nodo 88, regola eventi_088; app/eventi_teatro.hpp, app/volo_ordini.cpp) ---
     // Che cosa ha fatto il pilota di ogni ordine: la missione lo segue passo per passo, e alla chiusura lo dà al giudizio
     std::vector<FattoOrdine> fatti_ordini(const VoloProva& v) const;

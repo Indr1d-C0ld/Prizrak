@@ -28,6 +28,7 @@
 #include "pilota_tratti.hpp"
 #include "replay.hpp"
 #include "scena_missione.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "scena_replay.hpp"
 #include "traffico_aereo.hpp"
 #include "volo_prova.hpp"
@@ -124,6 +125,7 @@ std::unique_ptr<ScenaMissione> vola(const Come& q) {
         if (q.ogni_passo) q.ogni_passo(*m, c);
         m->passo(c, DT);
     }
+    if (m->fase() == ScenaMissione::Fase::debriefing) prova_0891::sommario_nel_foglio(*m);   // 0.89.1: il sommario sta nel foglio, o a pagine
     return m;
 }
 const OrdineVolo* ordine(const VoloProva& v, OrdineVolo::Forma f) {
@@ -172,6 +174,9 @@ TEST_CASE("firma 0.89, P18 «Ospite a Nohra» dalla Sosna, obbedendo: «attender
     CHECK(nelle_osservazioni(mi, "Aereo smarrito " + v.marche_smarrito()));
     CHECK(mi.esito() == EsitoMissione::riuscita);
     CHECK(mi.voto() == 5);
+    // 0.89.1 (regola correzione_0891, D73): RIUSCITA 5 accanto a «Tratti validi 0 su 1» si leggeva come una contraddizione; ora dice perché
+    CHECK(mi.riga_compiti() == "Tratti validi 0 su 1.");
+    CHECK(m->riga_tratti() == "Tratti validi 0 su 1 (richiamata).");
     foto(*m, "debriefing_p18");
 }
 

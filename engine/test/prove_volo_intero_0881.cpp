@@ -16,6 +16,7 @@
 #include "pilota_prova.hpp"
 #include "pilota_tratti.hpp"
 #include "scena_missione.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -92,6 +93,7 @@ void dalla_sosna_alla_sosna(const Intero& r) {
     CHECK(m.volo().fermo() == VoloProva::Fermo::sosna);
     REQUIRE(mi.giudizio_del_gradino().has_value());
     CHECK(mi.giudizio_del_gradino()->gradino == m.gradino_del_volo());
+    prova_0891::sommario_nel_foglio(*r.m);   // 0.89.1: il sommario del debriefing sta nel foglio, o a pagine
 }
 
 void cintura_nord(Gradino g, bool di_serie) {

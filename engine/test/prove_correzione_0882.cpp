@@ -17,6 +17,7 @@
 #include "replay.hpp"
 #include "scena_replay.hpp"
 #include "scena_missione.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -103,6 +104,7 @@ Volo vola(const std::string& foglio, bool zona_0883 = true) {
             q.testo.find("SCOPPIO") != std::string::npos || q.testo.find("IDRAULICA PERSA") != std::string::npos || q.testo.find("URTO") != std::string::npos ||
             q.testo.find("COLPITI DAI NOSTRI") != std::string::npos || q.testo.find("FUORI USO") != std::string::npos)
             MESSAGE("  " << q.t << " s: " << q.testo);
+    if (m.fase() == ScenaMissione::Fase::debriefing) prova_0891::sommario_nel_foglio(m);   // 0.89.1: il sommario sta nel foglio, o a pagine
     return r;
 }
 

@@ -140,6 +140,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // il piano spento per ordine, il compito «non essere visto», l'aereo smarrito e il giudizio a tre esiti sono della 0.89: un nastro di prima
         // si rivede col calendario e col giudizio di allora (regola firma_089)
         if (letti >= 2 && a == 0 && b < 89) live_->opzioni_gioco().regole.firma_089 = false;
+        // la riga dei tratti che dice «(richiamata)» o «(annullata)» è della 0.89.1: un nastro di prima si rivede con la riga di allora
+        if (letti >= 2 && a == 0 && (b < 89 || (b == 89 && k < 1))) live_->opzioni_gioco().regole.correzione_0891 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

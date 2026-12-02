@@ -116,7 +116,7 @@ const std::vector<VoceAzione>& catalogo_azioni() {
         {A::lento, "MIRA LENTA, TENUTO", "LENTO", "TORRETTA"}, {A::campo_stretto, "CAMPO PIÙ STRETTO", "CAMPO +", "TORRETTA"}, {A::campo_largo, "CAMPO PIÙ LARGO", "CAMPO -", "TORRETTA"},
         {A::campo_ciclo, "CAMPO IN CICLO", "CAMPO", "TORRETTA"}, {A::asservire, "ASSERVIRE AL PUNTO; ORDINI: ADDESTRAMENTO", "ASSERVIRE ADDESTR.", "TORRETTA"}, {A::aggancio, "AGGANCIO, AREA POI PUNTO", "AGGANCIO", "TORRETTA"},
         {A::canale, "CANALE: TV, BL, TERMICO", "CANALE", "TORRETTA"}, {A::scatto, "SCATTO", "SCATTO", "TORRETTA"},
-        {A::bersaglio_dopo, "BERSAGLIO DOPO", "BERS. +", "TORRETTA"}, {A::bersaglio_prima, "BERSAGLIO PRIMA", "BERS. -", "TORRETTA"}, {A::bersaglio_vai, "VAI AL BERSAGLIO", "BERS. VAI", "TORRETTA"}, {A::segna_punto, "SEGNA IL PUNTO", "SEGNA", "TORRETTA"},
+        {A::bersaglio_dopo, "BERSAGLIO DOPO; ORDINI: PAGINA DOPO", "BERS. + PAG. +", "TORRETTA"}, {A::bersaglio_prima, "BERSAGLIO PRIMA; ORDINI: PAGINA PRIMA", "BERS. - PAG. -", "TORRETTA"}, {A::bersaglio_vai, "VAI AL BERSAGLIO", "BERS. VAI", "TORRETTA"}, {A::segna_punto, "SEGNA IL PUNTO", "SEGNA", "TORRETTA"},
         {A::vista_frontale, "VISTA FRONTALE", "FRONTALE", "VISTE"}, {A::vista_alta, "VISTA ALTA", "ALTA", "VISTE"}, {A::vista_carta, "CARTA", "CARTA", "VISTE"},
         {A::vista_sensore, "SENSORE", "SENSORE", "VISTE"}, {A::vista_pannello, "PANNELLO", "PANNELLO", "VISTE"}, {A::vista_console_sinistra, "CONSOLE SINISTRA", "CONSOLE S", "VISTE"},
         {A::vista_console_destra, "CONSOLE DESTRA", "CONSOLE D", "VISTE"}, {A::vista_fianco_sinistro, "VISTA A SINISTRA", "VISTA SX", "VISTE"}, {A::vista_fianco_destro, "VISTA A DESTRA", "VISTA DX", "VISTE"},

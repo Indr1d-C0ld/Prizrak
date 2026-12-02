@@ -16,7 +16,7 @@ data = "17 ottobre 1986"
 ora_partenza = [17, 50, 0]
 scenario = "slice_fulda"
 altri_siti = false
-sommario = "In volo quando un civile si perde: sparire, attendere, rientrare a base buia."
+sommario = "In volo, un civile si perde: sparire, attendere, rientrare a base buia."
 difficolta = "MEDIA · SERA, BASSA QUOTA, SENZA ARMI"
 carta = "CARTA DI LAVORO · TURINGIA"
 
