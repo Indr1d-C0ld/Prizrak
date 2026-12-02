@@ -41,6 +41,8 @@ sopra la RDT nel 1986 (§1.2, R1–R3).
 
 ### 1.2 Decisioni che spettano all'utente
 
+**Decise il 02/12/2026: l'utente accetta tutte e dodici le raccomandazioni (R1–R12, colonna «Raccomandazione»).**
+
 Le quattro di C14 per prime (R1–R4), poi quelle trovate scrivendo il progetto. Le motivazioni lunghe stanno nei paragrafi indicati.
 
 | # | Decisione | Alternative | Raccomandazione | Che cosa cambia nel progetto |
