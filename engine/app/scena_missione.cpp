@@ -1133,7 +1133,7 @@ void ScenaMissione::nuova() {
     volo_->armi_ferme(addestra || !guerra_aperta);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     // 0.90: il rifornimento dichiarato dal foglio (la regola la guarda il volo)
-    volo_->imposta_rifornimento(dm_.rifornimento.attivo, dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2] + dm_.rifornimento.dopo_s, dm_.rifornimento.quota_m, dm_.rifornimento.velocita_kmh);
+    volo_->imposta_rifornimento(dm_.rifornimento.attivo, dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2] + dm_.rifornimento.dopo_s, dm_.rifornimento.quota_m, dm_.rifornimento.velocita_kmh, dm_.rifornimento.kg);
     volo_->usa_meteo(dm_.regime, dm_.vento_076);
     volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);

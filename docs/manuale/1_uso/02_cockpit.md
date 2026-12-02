@@ -3,7 +3,8 @@
 *Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, SPO-15 e firma (nodo 5 del motore,
 3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
 la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9); le scritte dei pannelli rimesse in ordine alla
-0.83.1 (§2.9.1); la leva SONDA e il pulsante FARO SONDA del rifornimento in volo dalla 0.90.0 (§2.5, §2.7, §2.9; capitolo 16). Le figure sono le tavole della guida di stile.*
+0.83.1 (§2.9.1); la leva SONDA e il pulsante FARO SONDA del rifornimento in volo dalla 0.90.0 (§2.5, §2.7, §2.9; capitolo 16); la spia «СЦЕПКА» e il
+totalizzatore del travaso dalla 0.90.1 (§2.4), e la voce CONTATTO COL CESTELLO fra le regole (§2.10). Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -161,6 +162,10 @@ Sotto la fila principale:
   spia **BARIC.** si spegne oltre 15 cm (STIMA): si rimedia chiudendo le pompe dei serbatoi davanti (§2.9) o tornando su
   AUT, che da lì in poi non peggiora ma non raddrizza. Anche un serbatoio forato o chiuso sposta il baricentro, e la spia
   lo dice. Il selettore SEQ. sulle pompe, in `F8`, è lo stesso comando. *La sequenza non si guasta da sola.*
+  *Dalla 0.90.1*, sotto la spia BARIC., la **spia gialla «СЦЕПКА»** («aggancio»): accesa finché il cestello della cisterna è sulla
+  sonda. Sotto il display TOT, in piccolo, **«TRAVASO +n KG»**: i chili passati dalla sonda in questa sortita; compare solo quando
+  qualcosa è passato (PROPOSTA DI GIOCO: sul Su-24M non è documentato). Coi nastri di prima della 0.90.1 non si disegnano
+  (capitolo 16, §16.11).
 - **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
 
 In basso, la **cloche** con sette tasti: grilletto (uno solo per l'arma scelta: dalla 0.79 col ВПУ inserito è del cannone, se no lancia o sgancia; sulla tastiera `Alt` e `Ctrl` sinistri per il cannone e `Spazio` per lo sgancio, capitolo 9, §9.12 e §9.15.2), aggancio a due scatti, cappello del cursore,
@@ -389,7 +394,7 @@ Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. I bordi li
 
 **Volo e Mondo: le regole** (*nodo 47, versione 0.47.0*). Di serie sono quelle vere, e la pagina lo dice a destra. Cambiandole, si vola un'altra cosa:
 
-- **Volo:** spinta, resistenza, consumo; il limite dei G e dell'incidenza del fly-by-wire; danni al Prizrak (veri, non ti abbattono, nessuno); la struttura, col preset e la regolazione fine (capitolo 3, §3.9); il corpo del pilota (§3.12); motori e serbatoi a stadi; schianti; guasti all'avionica.
+- **Volo:** spinta, resistenza, consumo; il limite dei G e dell'incidenza del fly-by-wire; danni al Prizrak (veri, non ti abbattono, nessuno); la struttura, col preset e la regolazione fine (capitolo 3, §3.9); il corpo del pilota (§3.12); motori e serbatoi a stadi; schianti; guasti all'avionica; *dalla 0.90.1*, subito dopo, il CONTATTO COL CESTELLO, VERO o INDULGENTE (presa doppia, chiusura fra 0,4 e 3,5 m/s invece di 0,7–2,5: capitolo 16, §16.16).
 - **Mondo:** vento, turbolenza, temporali, ghiaccio, appannamento, scie. Firma radar, tempo di allerta delle batterie, tutte le batterie accese. Traffico, voli civili, imprevisti dei voli, voli militari, caccia d'allarme, fuoco che si allarga, strade interrotte.
 
 Valgono **dal decollo dopo**: cambiate in pausa, il volo in corso resta com'è. Stanno sul nastro, quindi il replay rifà il volo con le sue regole, non con quelle di adesso. Il debriefing scrive in rosso REGOLE NON STANDARD, e che cosa è cambiato; il voto si calcola uguale. Con «non ti abbattono» i colpi continuano a rompere, e la batteria continua a spararti.

@@ -1015,6 +1015,22 @@ void VoloProva::luci_della_scena() {
         const auto v = aereo_.verso_mondo({11.9, -1.5, -0.5});
         luci_ora_.push_back({static_cast<float>(q.x + v[0]), static_cast<float>(q.y + v[1]), static_cast<float>(q.z + v[2]), static_cast<std::uint8_t>(blocco::SPIE + 13), 1});
     }
+    // 0.90.1 (solo disegno; docs/11 §6.6, R4-A): le tre luci attorno alla finestra di coda del contenitore, rossa sopra, gialla a sinistra,
+    // verde a destra. Il verde «pronto» lampeggia; le altre fisse
+    if (cestello_attivo()) {
+        const Cestello::Luce l = cestello_.luce(static_cast<double>(passi_) / 60.0);
+        Cestello::PosaCisterna c;
+        if (l != Cestello::Luce::spente && posa_cisterna(c)) {
+            const auto& o = cestello_.uscita();
+            const auto punto = [&](double destra, double su, int colore) {
+                luci_ora_.push_back({static_cast<float>(o[0] + c.destra[0] * destra - c.giu[0] * su), static_cast<float>(o[1] + c.destra[1] * destra - c.giu[1] * su),
+                                     static_cast<float>(o[2] + c.destra[2] * destra - c.giu[2] * su), static_cast<std::uint8_t>(blocco::SPIE + colore), 2});
+            };
+            if (l == Cestello::Luce::rossa) punto(0.0, 0.32, 2);
+            if (l == Cestello::Luce::gialla) punto(-0.32, 0.0, 6);
+            if (l == Cestello::Luce::verde) punto(0.32, 0.0, 10);
+        }
+    }
     // 0.84.1 (solo disegno): i caccia che ti stanno accanto di notte hanno le luci di navigazione, che nella serie 1 lampeggiano a intervalli
     // irregolari; e un faro, quando ti cercano col solo radar o ti indicano la pista
     if (reazione_ && reazione_->segnali())
@@ -1853,6 +1869,9 @@ void VoloProva::riparti() {
         const std::uint64_t z = (seme_sortita_ ^ 0x50DA0090ull) * 0x9E3779B97F4A7C15ull;
         sonda_.azzera(regole_.rifornimento_090 && regole_.guasti_avionica && static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < sonda_.dati().p_usura);
         faro_sonda_ = false;
+        // 0.90.1: il cestello riparte con la sortita (le sue estrazioni e la sua turbolenza alla prima cisterna)
+        cestello_azzerato_ = false;
+        cestello_ = Cestello(cestello_.dati());
     }
     ir_acceso_ = ir_guasto_ = false;
     luce_rossa_ = 0;
@@ -2790,6 +2809,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         if (passi_ % 60 == 0) caduti_passo();
         if (passi_ % 12 == 0) radio_ascolta((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0);
     }
+    // 0.90.1 (regola rifornimento_0901): il tubo, il cestello, il contatto e il travaso. Senza la cisterna di un foglio col rifornimento non fa niente
+    if (nel_cielo) passo_cestello(dt);
     // 0.82: i reparti e le armi della NATO che il motore non aveva, sotto lo schema d'ingaggio
     if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
     // 0.84: le difese del Patto con le armi vere, sotto la loro catena
@@ -2934,6 +2955,7 @@ std::uint64_t VoloProva::impronta() const {
     h ^= impronta_nato();   // 0.82: zero finché la NATO del nodo 82 non ha sparato
     h ^= impronta_patto();  // 0.84: zero finché le difese del Patto non hanno sparato né ricevuto un ordine
     h ^= impronta_cm();     // 0.83: zero finché nessuno lancia contromisure e il disturbatore tace
+    h ^= impronta_rifornimento();   // 0.90.1: zero senza la cisterna di un foglio col rifornimento (regola rifornimento_0901)
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
@@ -3865,6 +3887,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
     disegna_sonda_dalla_cabina(t, cam);   // 0.90
+    disegna_cestello(t, cam);             // 0.90.1
     if (!luci_ora_.empty()) resa_->disegna_luci(t, cam, luci_ora_);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
 }
@@ -4714,6 +4737,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.luci_formazione = luci_formazione_;
     s.sonda_mostra = regole_.rifornimento_090;
     s.sonda_leva = sonda_.voluta(), s.sonda_fuori = sonda_.fuori(), s.faro_sonda = faro_sonda_;
+    s.sczepka_mostra = regole_.rifornimento_0901 && regole_.rifornimento_090, s.sczepka = spia_sczepka(), s.travaso_kg = cestello_attivo() ? cestello_.kg_dati() : 0.0;
     s.uv = uv_;
     s.sportello_modo = sportello_modo_;
     s.alfa_deg = aereo_.alfa();

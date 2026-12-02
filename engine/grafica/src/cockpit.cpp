@@ -950,6 +950,11 @@ void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     const bool seq = s.posizione("seq_aut") != 0;
     leva(p, x + 288, riga(y + 52), seq, "SEQ.", seq ? "AUT" : "MAN");
     spia_sotto(p, x + 288, Riga{y + 92, y + 92, y + 98}, VERDE, s.baricentro_ok, "BARIC.");
+    // 0.90.1: la spia «СЦЕПКА» sotto quella del baricentro, e i kg passati dalla sonda in piccolo sotto il totale (PROPOSTA DI GIOCO)
+    if (s.sczepka_mostra) {
+        spia_sotto(p, x + 288, Riga{y + 116, y + 116, y + 122}, GIALLO, s.sczepka, "СЦЕПКА");
+        if (s.travaso_kg > 0.0) scritta(p, x + 206, y + 135, "TRAVASO +" + intero(s.travaso_kg) + " KG", Allinea::centro);
+    }
 }
 
 // Bussola a tamburo: le decine di gradi scorrono sotto la linea di fede rossa

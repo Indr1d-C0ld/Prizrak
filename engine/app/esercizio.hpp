@@ -35,16 +35,28 @@ struct MisuraEsercizio {
     // Dalla 0.88 (correzione D68): i due contrari, perché ogni cosa detta nella `configurazione` d'un tratto si possa misurare. baie_aperte: i
     // secondi con le baie aperte o in moto, per i tratti che le vogliono chiuse con la torretta fuori; torretta_fuori: i secondi con la torretta
     // fuori, per i tratti che la vogliono dentro con le baie aperte. (`configurazione` conta già i secondi con le une o con l'altra fuori posto)
+    // Dalla 0.90.1 (regola rifornimento_0901; docs/11 §7.2), rispetto a un altro aereo, la cisterna del rifornimento: cisterna_dietro, cisterna_lato
+    // (a destra positivo), cisterna_sotto, metri del baricentro del Prizrak dall'origine della cisterna nei suoi assi. Alla fine della fase:
+    // chiusura (m/s dell'ultimo tentativo della fase, lungo l'asse del cestello), tentativi (quanti nella fase), arretramento (m/s all'ultimo
+    // distacco della fase), kg_ricevuti (dalla sonda nella fase). Secondi accumulati: fuori_verde (agganciati ma fuori dalle luci verdi), luci
+    // (le luci di navigazione accese: per la notte). Senza la cisterna le misure non si prendono
     enum class Cosa : std::uint8_t { quota, altezza, sulla_pista, velocita, inclinazione, prua, vz, asse, sentiero, course, contatto, soglia, tempo,
                                      traccia_awacs, in_traccia, emissioni, fuori_sau, fuori_corridoio, configurazione, aspetto_awacs, errore_nav, scarto_bomba, dbz,
-                                     distanza_radar, aspetto_radar, ventre_radar, baie_chiuse, torretta_dentro, iff_acceso, baie_aperte, torretta_fuori };
+                                     distanza_radar, aspetto_radar, ventre_radar, baie_chiuse, torretta_dentro, iff_acceso, baie_aperte, torretta_fuori,
+                                     cisterna_dietro, cisterna_lato, cisterna_sotto, chiusura, tentativi, fuori_verde, arretramento, kg_ricevuti, luci };
     Cosa cosa = Cosa::quota;
     double valore = 0.0;
     std::array<double, 3> soglie{};   // gli scarti massimi per il 5, il 4 e il 3
     double dopo_s = 0.0;              // si comincia a misurare tanti secondi dopo l'inizio della fase
-    static bool alla_fine(Cosa c) { return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo || c == Cosa::errore_nav || c == Cosa::scarto_bomba; }
-    static bool accumula(Cosa c) { return (c >= Cosa::traccia_awacs && c <= Cosa::configurazione) || (c >= Cosa::baie_chiuse && c <= Cosa::torretta_fuori); }   // secondi in cui la cosa è vera
-    static bool dei_compiti(Cosa c) { return c >= Cosa::distanza_radar; }   // dal nodo 87: valgono solo nei tratti dei [compiti]
+    static bool alla_fine(Cosa c) {
+        return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo || c == Cosa::errore_nav || c == Cosa::scarto_bomba || c == Cosa::chiusura || c == Cosa::tentativi ||
+               c == Cosa::arretramento || c == Cosa::kg_ricevuti;
+    }
+    static bool accumula(Cosa c) {   // secondi in cui la cosa è vera
+        return (c >= Cosa::traccia_awacs && c <= Cosa::configurazione) || (c >= Cosa::baie_chiuse && c <= Cosa::torretta_fuori) || c == Cosa::fuori_verde || c == Cosa::luci;
+    }
+    static bool dei_compiti(Cosa c) { return c >= Cosa::distanza_radar && c <= Cosa::torretta_fuori; }   // dal nodo 87: valgono solo nei tratti dei [compiti]
+    static bool della_cisterna(Cosa c) { return c >= Cosa::cisterna_dietro && c <= Cosa::kg_ricevuti; }   // 0.90.1: serve la cisterna d'un foglio col rifornimento
     static bool del_radar(Cosa c) { return c >= Cosa::distanza_radar && c <= Cosa::ventre_radar; }   // serve il radar del tratto
     static const char* nome(Cosa c);        // per la scheda
     static const char* nome_file(Cosa c);   // com'è nel file
@@ -61,8 +73,13 @@ struct FaseEsercizio {
     // Dal nodo 87: presenza (il compito «presenza»: tanti secondi, anche non di seguito, entro `raggio_m` dal punto della fase; con `torretta`,
     // tanti secondi con la torretta fuori che guarda entro `raggio_m` dal punto, da dovunque si sia); entro_radar e oltre_radar (arrivati a
     // meno, o a più, di `valore` metri in pianta dal radar del tratto: così un passaggio verso un radar si chiude a una distanza, da dovunque arrivi)
+    // Dalla 0.90.1 (regola rifornimento_0901; docs/11 §7.2): attesa (tanti secondi di seguito scalati a destra della cisterna, 100 m dietro e 100 di
+    // lato con 40 di tolleranza, 50 m sotto con 20), in_fila (tanti secondi di seguito dietro di lei, 100 m con 30 di tolleranza, sull'asse entro
+    // 20 m, 50 m sotto con 15), contatto_cestello (un aggancio nella fase), distacco (staccati dopo un aggancio, con la testa della sonda ad
+    // almeno `valore` metri dal cestello), travaso_kg (ricevuti nella fase almeno `valore` kg)
     enum class Fine : std::uint8_t { in_aria, quota, sulla_pista, virata, durata, punto, korobochka, finale_km, contatto, fermo,
-                                     fix, ark, sau, torretta, aggancio, identificato, impatto, presenza, entro_radar, oltre_radar };
+                                     fix, ark, sau, torretta, aggancio, identificato, impatto, presenza, entro_radar, oltre_radar,
+                                     attesa, in_fila, contatto_cestello, distacco, travaso_kg };
     // I compiti delle missioni (nodo 87): un tratto è una fase con un genere. Il transito porta al tratto dopo e non conta
     enum class Genere : std::uint8_t { fase, transito, misura, presenza };
     std::string nome, compito;   // breve, per la scheda; il compito per intero, nella striscia in volo
@@ -97,6 +114,7 @@ public:
     struct Elemento {
         MisuraEsercizio m;
         double peggio = -1.0;   // lo scarto peggiore; −1 se non misurato
+        double letto = -1e9;    // 0.90.1: il valore letto a fine fase (chiusura, tentativi, arretramento, kg), per la scheda
         int voto = 0;           // 0 se non misurato
     };
     struct Risultato {
@@ -150,6 +168,9 @@ private:
     std::vector<std::string> letture_;
     std::vector<std::array<double, 3>> rif_;     // nodo 87: per fase, il radar del tratto: x, y, e 1 se trovato
     double presenza_s_ = 0.0;
+    // 0.90.1: i conti del cestello all'inizio della fase, e i secondi di seguito nella posizione chiesta
+    int tentativi_inizio_ = 0, agganci_inizio_ = 0, distacchi_inizio_ = 0;
+    double kg_inizio_ = 0.0, posizione_s_ = 0.0;
 };
 
 }  // namespace prizrak

@@ -299,6 +299,16 @@ dieci dell'angolo, e una è nuova.
 | **SONDA: / TROPPO VELOCI** | Oltre 700 km/h indicati con lo sportello della sonda aperto. Nel registro «SONDA: TROPPO VELOCI, OLTRE 700 KM/H» | HUD, registro | 16 (§16.2) |
 | **SPORTELLO SONDA / DEFORMATO** | Oltre 800 km/h con lo sportello aperto: non si chiude più fino a terra. Nel registro «SPORTELLO DELLA SONDA DEFORMATO: NON SI CHIUDE PIÙ»; sull'Ekran «SPORTELLO SONDA» | HUD, registro, Ekran | 16 (§16.2) |
 | **SONDA / BLOCCATA** | La sonda non esce (un guasto d'usura, dal decollo). Nel registro «SONDA: NON ESCE, BLOCCATA»; sull'Ekran «SONDA BLOCCATA» finché la leva è su | HUD, registro, Ekran | 16 (§16.2) |
+| **СЦЕПКА** (spia) | Dalla 0.90.1, la spia gialla sotto BARIC.: il cestello della cisterna è sulla sonda | `F7`, MOTORI E CARBURANTE, gruppo CARBURANTE | 16 (§16.11) |
+| **TRAVASO +n KG** | Dalla 0.90.1, in piccolo sotto il display TOT: i chili passati dalla sonda in questa sortita; solo se qualcosa è passato | `F7`, MOTORI E CARBURANTE | 16 (§16.11) |
+| **СЦЕПКА** (sul vetro) | Dalla 0.90.1, l'aggancio col cestello. Nel registro «СЦЕПКА: AGGANCIATI, CHIUSURA n M/S» | HUD, registro | 16 (§16.13) |
+| **DISTACCO** | Il cestello s'è sfilato arretrando. Nel registro «DISTACCO, ARRETRANDO A n M/S» | HUD, registro | 16 (§16.14) |
+| **NIENTE AGGANCIO** | Un tentativo fallito: fuori dalla bocca, chiusura troppo lenta o di traverso. Nel registro «CESTELLO: NIENTE AGGANCIO, …» col perché | HUD, registro | 16 (§16.13) |
+| **SONDA: / TROPPO VELOCI** (al cestello) | Dalla 0.90.1 anche un tentativo fallito per chiusura troppo forte, o col tubo che frusta. Nel registro «CESTELLO: NIENTE AGGANCIO, chiusura troppo forte» o «…, il tubo ha frustato» | HUD, registro | 16 (§16.13) |
+| **CESTELLO: / INTERROTTO** | Il contenitore ha interrotto il contatto. Nel registro «CESTELLO: INTERROTTO, TROPPO VELOCI IN AVANTI», «…, TUBO TUTTO DENTRO» o «…, LA CISTERNA VIRA» | HUD, registro | 16 (§16.13) |
+| **CISTERNA: / HA CHIUSO** | Tre tentativi falliti di fila: la cisterna riavvolge e per oggi è finita. Nel registro «CISTERNA: TRE TENTATIVI FALLITI, PER OGGI È FINITA» | HUD, registro | 16 (§16.12) |
+| **TRAVASO FINITO** | La cisterna ha dato quel che doveva, o i serbatoi sono pieni. Nel registro «TRAVASO FINITO: PASSATI n KG» | HUD, registro | 16 (§16.14) |
+| **IN ATTESA n S (10 S)**, **IN FILA n S (15 S)** | Dalla 0.90.1, sulla striscia dell'esercizio: i secondi di seguito nella posizione chiesta rispetto alla cisterna, e quanti ne servono | striscia del compito | 13 (§13.6), 16 (§16.15) |
 
 ## Sigle dei pannelli cambiate con la 0.83.1
 

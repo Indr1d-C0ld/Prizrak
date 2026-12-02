@@ -1,0 +1,69 @@
+# Il contenitore UPAZ della cisterna Su-24M: tubo, cestello, tamburo, contatto, travaso e operatore (correzione 0.90.1, regola
+# rifornimento_0901; progetto docs/11 §6, dossier docs/ricerca/34_rifornimento_in_volo.md §3 e §5). Letto da engine/app/cestello.cpp.
+# Ogni riga ha il suo grado: [M] = sito specializzato, una fonte se detto (airwar.ru dal film «Иду на контакт» del 1989, sul Tu-95MS dietro
+# l'Il-78, o russianarms.ru sull'UPAZ); [A] = rapporto NASA, ma su un contenitore americano; STIMA = scelta di progetto senza fonte;
+# PROPOSTA DI GIOCO = regola del gioco. Metri, secondi, chilogrammi.
+
+[tubo]
+svolto_m = 28.0            # [M] tubo svolto prima del contatto: 26–28 m secondo la variante, 28 per l'UPAZ (dossier 34 §3.3)
+corsa_m = 14.0             # [M, una fonte] la zona di travaso: il tamburo recupera e ridà 14 m di tubo
+verde_margine_m = 2.0      # STIMA: le luci verdi lasciano 2 m ai due capi della corsa (il verde va da 16 a 26 m di tubo)
+sfila_m = 1.0              # STIMA: oltre il tubo tutto fuori, quanto si tende prima che il cestello si sfili dalla sonda
+svolgi_ms = 1.4            # STIMA: il tubo esce in 20 s
+riavvolgi_ms = 1.4         # STIMA: e rientra in 20 s
+tamburo_ms = 2.5           # [M, una fonte] il tamburo segue il ricevitore fino a ±2,5 m/s
+interrompe_ms = 3.0        # [M, due fonti] oltre 3 m/s di velocità relativa il contenitore interrompe; il ricevitore stacca arretrando a più di 3 m/s
+
+[equilibrio]
+angolo_lento_deg = 19.0    # [A, NASA, altro contenitore] il tubo pende 19° sotto la linea del volo a 170 nodi indicati...
+angolo_veloce_deg = 10.0   # [A, NASA, altro contenitore] ...e 10° a 250 nodi; in mezzo si interpola, fuori si ferma (ordine di grandezza: STIMA)
+nodi_lento = 170.0
+nodi_veloce = 250.0
+periodo_s = 3.0            # STIMA: l'oscillazione del cestello attorno all'equilibrio («qualche secondo»)
+smorzamento = 0.7          # STIMA: forte, l'UPAZ fu disegnato per stabilizzare il cestello [M]
+
+[contenitore]
+coda_x = -3.0              # la finestra di coda nel modello della cisterna (data/modelli/unita/u322_su_24m_upaz.toml): misure STIMA [B]
+coda_y = 0.0
+coda_z = 0.278
+
+[cestello]
+massa_kg = 40.0            # [M] pieghevole, a traliccio leggero
+bocca_m = 0.6              # STIMA: il diametro non è noto (dossier 34 §3.2)
+presa_m = 0.3              # STIMA: il raggio di presa, dalla bocca
+portata_m = 1.5            # STIMA: un passaggio più lontano dall'asse del cestello non conta come tentativo
+riarma_m = 2.0             # STIMA: dopo un tentativo si torna indietro di tanto prima del prossimo
+
+[chiusura]
+nominale_ms = 1.5          # [M, una fonte] la velocità di chiusura al contatto sull'UPAZ
+incompleta_ms = 0.7        # [M, analogia occidentale] sotto: aggancio incompleto, si ritenta
+buona_ms = 2.5             # STIMA: la forbice buona 0,7–2,5 m/s
+frusta_ms = 4.0            # STIMA: fra 2,5 e 4 m/s il tubo oscilla e una volta su quattro frusta; oltre, niente aggancio [M, analogia occidentale]
+p_frusta = 0.25            # STIMA. Le conseguenze della frusta (cestello strappato) sono del nodo 91: qui è «niente aggancio»
+traverso_ms = 1.0          # [M, analogia occidentale] di traverso oltre 1 m/s, niente aggancio
+
+[aiuto]
+# il livello «indulgente» (R6-A, regola rifornimento_aiuto): PROPOSTA DI GIOCO, e il debriefing lo dice
+presa_per = 2.0            # raggio di presa doppio
+incompleta_ms = 0.4        # forbice 0,4–3,5 m/s
+buona_ms = 3.5
+
+[spinte]
+onda_m = 0.5               # STIMA: l'onda di prua del ricevitore sposta il cestello fino a 0,5 m (analogia occidentale [M], da tarare volando)
+onda_raggio_m = 4.0        # STIMA: entro 4 m dalla punta del muso
+onda_su = 0.5              # STIMA: e un po' in su (ci si avvicina da dietro e da sotto)
+scia_ms = 0.5              # STIMA: la lieve corrente verso il basso dietro il contenitore di un Su-24M (il dossier non ha numeri)
+
+[travaso]
+portata_lmin = 1600.0      # [M] la portata dell'UPAZ
+densita_kgl = 0.8          # STIMA: il cherosene TS-1
+rallenta_kg = 500.0        # STIMA: negli ultimi 500 kg che il ricevitore può prendere la portata cala (dossier 34 §5.4, la curva no)
+portata_min = 0.2          # STIMA
+
+[operatore]
+tentativi = 3              # PROPOSTA DI GIOCO (dossier 34 §8.3): tre tentativi falliti di fila e la cisterna chiude (luce rossa fissa)
+vicino_m = 2000.0          # PROPOSTA DI GIOCO: svolge il tubo quando il ricevitore è più vicino
+dritto_s = 40.0            # PROPOSTA DI GIOCO: svolge solo con 40 s di tratto dritto davanti (in virata il tubo è dentro, STIMA)
+rossa_s = 25.0             # PROPOSTA DI GIOCO: 25 s prima della virata la rossa, «non agganciare» o «stacca»
+stacca_s = 10.0            # PROPOSTA DI GIOCO: 10 s prima interrompe da sé
+pavimento_m = 2000.0       # R2-A: sotto i 2000 m non svolge il tubo

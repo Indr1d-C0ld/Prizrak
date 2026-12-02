@@ -29,6 +29,7 @@
 #include "ricerca.hpp"
 #include "fisiologia.hpp"
 #include "regole.hpp"
+#include "cestello.hpp"
 #include "sonda.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/cockpit.hpp"
@@ -902,7 +903,28 @@ public:
     double prova_rifornisci(double kg) { return sistemi_.rifornisci(aereo_, kg); }   // per le prove: un travaso imposto (l'aggancio è della 0.90.1)
     // Il rifornimento dichiarato dal foglio (regola rifornimento_090): l'ora dell'incontro in secondi dalla mezzanotte del giorno del volo,
     // quota e velocità indicata (0: quelle dei dati). Spento: nessuna cisterna, nessuna zona riservata
-    void imposta_rifornimento(bool si, double ora_s = 0.0, double quota_m = 0.0, double kmh = 0.0) { rif_si_ = si, rif_ora_s_ = ora_s, rif_quota_m_ = quota_m, rif_kmh_ = kmh; }
+    // kg (0.90.1): quanto cede la cisterna in tutto; 0 è «a secco» (es16)
+    void imposta_rifornimento(bool si, double ora_s = 0.0, double quota_m = 0.0, double kmh = 0.0, double kg = 0.0) { rif_si_ = si, rif_ora_s_ = ora_s, rif_quota_m_ = quota_m, rif_kmh_ = kmh, rif_kg_ = kg; }
+    double rifornimento_kg() const { return rif_kg_; }
+    // --- correzione 0.90.1 (regola rifornimento_0901): tubo e cestello, il contatto, il travaso, le luci del contenitore (app/cestello.hpp) ---
+    const Cestello& cestello() const { return cestello_; }
+    bool cestello_attivo() const { return regole_.rifornimento_0901 && regole_.rifornimento_090 && cestello_azzerato_; }
+    bool spia_sczepka() const { return cestello_attivo() && cestello_.agganciato(); }   // la spia «СЦЕПКА» del pannello del carburante
+    // la testa della sonda e la punta del muso nel mondo, e la velocità della testa rispetto al suolo (per il contatto e per il pilota di prova)
+    std::array<double, 3> testa_sonda() const;
+    std::array<double, 3> vel_testa_sonda() const;
+    std::array<double, 3> punta_muso() const;
+    // la cisterna adesso, come la vede il cestello (posa, assi, velocità); falso se oggi non c'è o non è in aria
+    bool posa_cisterna(Cestello::PosaCisterna& c) const;
+    // il punto del piano della cisterna tanti secondi prima (negativi) o dopo il punto dove sta adesso (la strada che segue); falso se non c'è
+    bool piano_cisterna(double rispetto_s, PosaVolo& p) const;
+    // il baricentro del Prizrak negli assi della cisterna, dall'origine del suo modello: metri dietro, a destra, sotto; falso se non c'è
+    bool rispetto_cisterna(double& dietro, double& lato, double& sotto) const;
+    std::uint64_t impronta_rifornimento() const { return cestello_attivo() ? cestello_.impronta() : 0u; }
+    // per le prove: aggancia la sonda al cestello adesso, dovunque sia (dichiarato: è l'aggancio imposto)
+    void prova_aggancia();
+    static constexpr double SONDA_TESTA_CORPO[3] = {11.85, -1.50, -0.50};   // la testa, assi del corpo dal baricentro (x avanti, y a destra, z giù)
+    static constexpr double MUSO_CORPO[3] = {12.15, 0.0, 0.10};
     bool rifornimento_dichiarato() const { return rif_si_; }
     int volo_cisterna() const { return calendario_ ? calendario_->indice_cisterna() : -1; }
     static constexpr double SONDA_GIRO_DEG = 122.515;      // la parte «sonda» del modello, tutta fuori (tools/modelli/velivolo.py)
@@ -1434,9 +1456,16 @@ private:
     double sportello_ = 0.0;
     Sonda sonda_;                  // nodo 90
     bool rif_si_ = false;
-    double rif_ora_s_ = 0.0, rif_quota_m_ = 0.0, rif_kmh_ = 0.0;
+    double rif_ora_s_ = 0.0, rif_quota_m_ = 0.0, rif_kmh_ = 0.0, rif_kg_ = 0.0;
     bool faro_sonda_ = false;
     void passo_sonda(const ComandiBanco& c, double dt);
+    // 0.90.1 (regola rifornimento_0901)
+    Cestello cestello_;
+    bool cestello_carico_ = false, cestello_azzerato_ = false;
+    double dritto_cisterna(int volo, double t_s) const;   // i secondi di tratto dritto che la cisterna ha davanti, dal suo piano
+    void passo_cestello(double dt);
+    void disegna_cestello(Tela& t, const Camera& cam);
+    std::unique_ptr<Modello> mod_cestello_;   // 0.90.1: tubo e cestello, rifatti a ogni disegno dallo stato (solo disegno)
     static constexpr double SPORTELLO_S = 0.4;   // STIMA: nessun dato
     int luce_rossa_ = 0;
     int luci_nav_ = 0, uv_ = 2;    // le manopole del pannello LUCI: spente, deboli, forti; ultravioletto da 0 a 3

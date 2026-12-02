@@ -58,6 +58,10 @@ struct StrumentiVolo {
     bool luci_formazione = false;
     // 0.90: la leva SONDA del pannello POMPE E SEQUENZA e il pulsante FARO SONDA del pannello LUCI; senza la regola del nodo 90 non si disegnano
     bool sonda_mostra = false, sonda_leva = false, sonda_fuori = false, faro_sonda = false;
+    // 0.90.1: la spia «СЦЕПКА» del pannello del carburante (accesa a cestello agganciato) e il totalizzatore del travaso sotto il totale (PROPOSTA
+    // DI GIOCO, docs/11 §6.7); senza la regola della 0.90.1 non si disegnano
+    bool sczepka_mostra = false, sczepka = false;
+    double travaso_kg = 0.0;
     int sportello_modo = 0;   // lo sportello del cannone: 0 chiuso, 1 auto, 2 aperto
 
     // --- aggiunti col cockpit (nodo 5) ---

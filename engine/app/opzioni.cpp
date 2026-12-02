@@ -317,6 +317,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     interr(volo, "", "MOTORI E SERBATOI A STADI", "OLIO, CUSCINETTI, POMPAGGI, ARIETE IDRAULICO, FUOCO E VAPORI. SPENTI: UN COLPO ROMPE E BASTA. VALE DAL PROSSIMO DECOLLO.", g.motori_stadi, "ACCESI", "SPENTI");
     interr(volo, "", "SCHIANTI", "SPENTI, IL SUOLO TI REGGE E GLI OSTACOLI NON CI SONO. VALE DAL PROSSIMO DECOLLO.", g.schianto, "ACCESI", "SPENTI");
     interr(volo, "", "GUASTI ALL'AVIONICA", "LE SCHEGGE PRENDONO ANCHE GLI APPARATI. VALE DAL PROSSIMO DECOLLO.", g.guasti_avionica, "ACCESI", "SPENTI");
+    // 0.90.1 (R6-A): il livello indulgente del contatto col cestello. Va sul nastro, e il debriefing dice che il volo non è standard
+    interr(volo, "", "CONTATTO COL CESTELLO", "VERO: PRESA DI 0,3 M, CHIUSURA FRA 0,7 E 2,5 M/S. INDULGENTE: PRESA DOPPIA, CHIUSURA FRA 0,4 E 3,5 M/S. VALE DAL PROSSIMO DECOLLO.",
+           g.rifornimento_aiuto, "INDULGENTE", "VERO");
     // il tempo, la difesa, il mondo
     interr(mondo, "TEMPO", "VENTO", "IL VENTO SPOSTA L'AEREO E PIEGA IL FUMO. VALE DAL PROSSIMO DECOLLO.", g.vento);
     lista(mondo, "", "TURBOLENZA", "MOLTIPLICA GLI SCOSSONI. VALE DAL PROSSIMO DECOLLO.", g.turbolenza, {0.0, 0.5, 1.0, 1.5, 2.0}, 1);

@@ -3,7 +3,7 @@
 *Riferimenti: visione §10.8 (editor, seme e scambio), §10.2–10.3 e §10.7, §15 (nucleo deterministico); dossier 09 §1.3
 (la ricetta del determinismo), dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 05 §3.2 (il
 voto da 2 a 5). Codice: `engine/app/missione.*`, `missione_rapida.*`, `scena_editor.cpp`, `stato_teatro.*`,
-`regole.*`, `esercizio.*`, `giudizio.*`, `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
+`regole.*`, `esercizio.*`, `giudizio.*`, `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
 `engine/nucleo/include/nucleo/casuale.hpp`. Dati: `data/missioni/*.toml`, `data/addestramento/*.toml`,
 `data/scenari/*.toml`, `data/danni/riparazioni.toml`. Volume 1: capitoli 12, 13 e 14.*
 
@@ -33,7 +33,7 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Il piano spento per ordine; la prova della difesa a tre esiti (regola «Prova della difesa»); il compito «non essere visto» sulle battute che il volo ha già; l'evento «aereo leggero smarrito» con gli elicotteri di Nohra e gli ordini che ne vengono; due fogli («Bersaglio di controllo», «Ospite a Nohra»); la scheda con dieci ordini; il briefing di «Lauda» corretto (D71) | *nel gioco* | nodo 89 (0.89.0), regola `firma_089`; §E5.3.14 |
 | La scheda degli ordini a pagine e il sommario del debriefing a pagine | *nel gioco* | correzione 0.89.1, regola `correzione_0891`; §E5.3.15 |
 | Il rifornimento in volo, prima metà: la sonda del Prizrak (leva, `Alt+S` col bit 61, faro, tempi, limiti, usura, resistenza, `sonda_fuori`); i serbatoi che si riempiono (B2, §B2.3.10); `[rifornimento]` nel foglio; la cisterna Su-24M con l'UPAZ di Brand nel calendario, col circuito e la finestra; la zona riservata; l'urto per volumi e le esclusioni vicino alla cisterna; la scheda degli ordini senza puntini (D74) | *nel gioco* | nodo 90 (0.90.0), regola `rifornimento_090`; §E5.3.16 |
-| Tubo e cestello, il contatto, il travaso, la spia «СЦЕПКА», le luci del contenitore, `rifornimento_aiuto`, l'esercizio 16 a secco | *in arrivo* | correzione 0.90.1; `docs/11` §6, §7 |
+| Tubo e cestello con la loro fisica, il tamburo, l'operatore, il contatto con la tabella delle chiusure, il travaso, il distacco, la spia «СЦЕПКА» e il totalizzatore, le luci del contenitore, la cisterna che vola nell'aria col vento, le misure e le fini rispetto alla cisterna, l'esercizio 16 a secco, il contatto indulgente (`rifornimento_aiuto`, sul nastro), il pilota di prova che si aggancia | *nel gioco* | correzione 0.90.1, regola `rifornimento_0901`; §E5.3.16, «La correzione 0.90.1» |
 | L'appuntamento come ordine in volo, la notte e le luci minime, la radio, i guasti della cisterna, gli esercizi 17 e 18 | *in arrivo* | nodo 91, regola `rifornimento_091`; `docs/11` §4.5, §6.5–§6.8 |
 | Il cambio di compito in volo; gli altri compiti, il disturbatore amico, «segui e riferisci»; il fuori corridoio, l'incidente con allerta; chi guarda dai corridoi in forma piena | *concept* | `docs/10` §5; nodi 95, 96 e seguenti; G11 |
 | Criteri d'identificazione e autorizzazione per radio, zona per le difese e sulla carta, qualità dell'avversario | *concept* | `docs/10` §3.4–§3.7; nodi 92 e 93 |
@@ -100,8 +100,8 @@ partenza), `{finestra}` (hh:mm di partenza + `finestra_s`), `{codice}` (il codic
 | `lauda` | Lauda | 14 | 02:15 | no | Sosna | 7 (5 fino alla 0.88.1) | `mcc_antenne`; secondario `mcc_bunker` | 1200 |
 
 Tutte hanno `raggio_punto_m = 2000`, `raggio_uscita_m = 3000`, `vento_m_s = 4`; tutte tranne «Porta aperta» hanno
-`altri_siti = true`. In `data/addestramento` ci sono 15 esercizi (`es01_circuito` … `es15_poligono`, volume 1,
-capitolo 13, §13.4). Il volo libero non è un file di `data/`: lo scrive `scena_addestramento.cpp:66–80` in
+`altri_siti = true`. In `data/addestramento` ci sono 16 esercizi (`es01_circuito` … `es15_poligono`, e dalla 0.90.1
+`es16_sczepka`; volume 1, capitolo 13, §13.4). Il volo libero non è un file di `data/`: lo scrive `scena_addestramento.cpp:66–80` in
 `replay/addestramento/volo_libero.toml` a ogni partenza (ora 7, 11, 17 o 22, partenza 50,810° N 10,840° E, 1000 m,
 prua 60, un solo punto «SOSNA», `[esercizio] libero = true`).
 
@@ -437,7 +437,8 @@ sono una lista di regole in ordine fisso (`osservazioni`, `missione.cpp:498`), a
 
 **L'esercizio** (`esercizio.cpp`). Ogni misura continua tiene lo scarto peggiore `|x − valore|` (per la prua sul
 cerchio) dopo `dopo_s`; quelle a secondi accumulano `Σ x·dt` con x ∈ {0, 1}; contatto, punto di contatto, tempo,
-errore di navigazione e scarto della bomba si leggono a fine fase. Non contano: l'inclinazione negli ultimi 30° di una
+errore di navigazione e scarto della bomba (dalla 0.90.1 anche chiusura, tentativi, arretramento e kg ricevuti, §E5.3.16) si leggono a fine
+fase: lo scarto è `|x|`, salvo il tempo, il punto di contatto e (dalla 0.90.1) le misure della cisterna, dove è `|x − valore|` (`Esercizio::passo`). Non contano: l'inclinazione negli ultimi 30° di una
 virata, la vz negli ultimi 200 m prima della quota, il sentiero e la direzione sotto 1050 m (marker interno) o oltre
 12,5 km dalla soglia. Voto dell'elemento: 5 se scarto ≤ s₁, 4 se ≤ s₂, 3 se ≤ s₃, altrimenti 2. Voto del volo
 (`Esercizio::voto`, `esercizio.cpp:286`):
@@ -1037,7 +1038,7 @@ Le scritte d'una riga: `testo_riga_ordine` («3.  № 101  Nome»: il numero del
 
 **Che cosa non fa.** La rotella del mouse non volta pagina, né sulla scheda né nel sommario. Le partite veloci salvate non sono sulla scheda. Le pagine del sommario sono solo delle osservazioni: se i numeri d'un esercizio con molte fasi arrivassero da soli in fondo al foglio, non si impaginano. La riga «Bombe» con molti impatti non dice il perché, se non ci sta.
 
-### E5.3.16 Il rifornimento in volo, prima metà: la sonda, la cisterna, la zona riservata (nodo 90)
+### E5.3.16 Il rifornimento in volo: la sonda, la cisterna, la zona riservata (nodo 90); il cestello e il contatto (0.90.1)
 
 *Nodo 90, versione 0.90.0; regola `rifornimento_090` (A1, §A1.3.8). Progetto vincolante: `docs/11_progetto_rifornimento_in_volo.md`, decisioni R1–R12 accettate dall'utente il 02/12/2026 come raccomandate; dossier 34. **Il nodo è diviso** come prevede `docs/11` §9: la 0.90.0 è «il Prizrak e la cisterna»; la correzione 0.90.1 farà «il cestello e il contatto» (qui sotto, «Che cosa non fa»). Codice: `app/sonda.hpp` (`DatiSonda`, `Sonda`), `app/volo_rifornimento.cpp` (`VoloProva::passo_sonda`, `urto_cisterna`, `urto_cisterna_in`, la sonda vista dalla cabina), `app/volo_comandi.cpp` (la resistenza nel contributo, `firma_configurazione`, i clic `sonda` e `faro_sonda`, i cartellini), `app/volo_prova.cpp` (`cielo_incontri`, l'usura al decollo, l'Ekran, `angoli_prizrak`, il faro), `app/volo_tempo.cpp` (`luci_bordo`), `app/sistemi.{hpp,cpp}` (B2, §B2.3.10), `app/traffico_aereo.{hpp,cpp}` (`CalendarioAereo::genera_cisterna`, `riserva_zona`, `nella_riserva`, `cisterna`, `indice_cisterna`; `EventiCalendario::rifornimento`), `app/voli_vivi.cpp` (la virata a 35°), `app/missione.{hpp,cpp}` (`[rifornimento]`), `app/scena_missione.cpp` (`nuova`, `disegna_scelta`), `app/replay.cpp` (`B_SONDA`), `app/comandi_dati.cpp`, `grafica/src/cockpit.cpp`, `app/main.cpp` (`--sonda`, `--rifornimento`). Dati: `data/aerei/prizrak/firma.toml` (`sonda_fuori`), `data/modelli/prizrak.toml` (tre parti), `data/traffico_aereo/militari.toml` (il tipo `SU24M_UPAZ`, la base riservata `BRAND`, `[rifornimento]`), `data/modelli/unita/u322_su_24m_upaz.toml`, `data/comandi/comandi.toml`. Generatori: `tools/modelli/velivolo.py`, `tools/modelli/unita/cisterna_upaz.py`, `tools/radar/genera_firma.py`, `tools/stile/tavola_prizrak.py` e `prizrak_modello.py`. Ogni numero porta la sua natura. Volume 1: capitolo 16; capitolo 2, §2.9; capitolo 5, §5.2; capitolo 12, §12.1.1; capitolo 14, §14.3; appendici A e B. Volume 3, capitolo 3.*
 
@@ -1073,7 +1074,7 @@ La resistenza passa dal contributo del passo, non da `aggiungi_resistenza`: a so
 | Chiave | Valore | Che cosa |
 |---|---|---|
 | `incontro_dopo_s` | ≥ 0; di serie 1500 | l'incontro con la cisterna, tanti secondi dopo `ora_partenza` |
-| `kg` | di serie 3000 | quanto cede la cisterna: lo userà il travaso della 0.90.1; alla 0.90.0 non lo usa nessuno |
+| `kg` | di serie 3000 | quanto cede la cisterna: dalla 0.90.1 il travaso (0 è «a secco»); alla 0.90.0 non lo usava nessuno |
 | `quota_m` | facoltativa, fra 2000 e 7500 | sotto i 2000 m la cisterna non svolge il tubo (R2-A); senza, quella dei dati |
 | `velocita_kmh` | facoltativa, indicata, fra 400 e 600 | dossier 34 §3.3; senza, quella dei dati |
 
@@ -1126,7 +1127,133 @@ Molto lontano dal massimale secco: **nessun postbruciatore**, e la quota di nott
 
 **Istantanee da riga di comando** (fuori dal nastro): `--sonda`, con `--istantanea-volo`, tira la leva al primo passo e porta l'aereo a 520 km/h (la sonda si tira fuori sotto i 700); `--rifornimento <minuti>` dichiara un rifornimento con l'incontro tanti minuti dopo `--ora`.
 
-**Che cosa non fa** (alla 0.90.0). Il tubo e il cestello con la loro fisica (equilibrio dai numeri NASA, oscillatore, onda di prua, scia vicina), il contatto (raggio di presa 0,3 m, forbici di chiusura), il travaso (1600 l/min) e il distacco, la spia «СЦЕПКА», le luci del contenitore (verde lampeggiante «pronto», verde, giallo, rosso = non agganciare o stacca, PROPOSTA DI GIOCO R4-A), il livello «indulgente» (`rifornimento_aiuto`, che si scriverà sul nastro), le misure e le fini nuove degli esercizi, l'esercizio 16 «Сцепка» a secco, il pilota di prova che si aggancia: **correzione 0.90.1**. L'appuntamento come ordine in volo, la notte e le luci minime, la radio, i guasti della cisterna e dei contatti sbagliati, gli esercizi 17 e 18, la variante di guerra: **nodo 91** (regola `rifornimento_091`). Il kg del foglio non lo usa nessuno; `rifornisci` non lo chiama nessun volo.
+**Che cosa non fa** (alla 0.90.0). Il tubo e il cestello con la loro fisica (equilibrio dai numeri NASA, oscillatore, onda di prua, scia vicina), il contatto (raggio di presa 0,3 m, forbici di chiusura), il travaso (1600 l/min) e il distacco, la spia «СЦЕПКА», le luci del contenitore (verde lampeggiante «pronto», verde, giallo, rosso = non agganciare o stacca, PROPOSTA DI GIOCO R4-A), il livello «indulgente» (`rifornimento_aiuto`, che si scriverà sul nastro), le misure e le fini nuove degli esercizi, l'esercizio 16 «Сцепка» a secco, il pilota di prova che si aggancia: **correzione 0.90.1**. L'appuntamento come ordine in volo, la notte e le luci minime, la radio, i guasti della cisterna e dei contatti sbagliati, gli esercizi 17 e 18, la variante di guerra: **nodo 91** (regola `rifornimento_091`). Il kg del foglio non lo usa nessuno; `rifornisci` non lo chiama nessun volo. Dalla 0.90.1 quasi tutto questo c'è: qui sotto.
+
+#### La correzione 0.90.1: il cestello e il contatto
+
+*Correzione 0.90.1, 02/12/2026; regola `rifornimento_0901` (A1, §A1.3.8). Progetto: `docs/11` §4.3, §6.1–§6.7, §7.1–§7.3, decisioni R3-A, R4-A, R6-A, R9-A. Codice: `app/cestello.{hpp,cpp}` (`DatiUpaz`, `Cestello`: il tubo, il cestello, il tamburo, l'operatore, il contatto, il travaso, le luci), `app/volo_cestello.cpp` (`VoloProva::passo_cestello`, `posa_cisterna`, `dritto_cisterna`, `rispetto_cisterna`, `testa_sonda`, `vel_testa_sonda`, `punta_muso`, gli avvisi, `disegna_cestello`), `app/volo_prova.cpp` (`luci_della_scena`: le tre luci; `strumenti`: la spia e il totalizzatore; `impronta`; `riparti`), `app/voli_vivi.{hpp,cpp}` (`cisterna_0901`, `vento_cisterna`, `velocita`, `tempo_piano`, la guida della cisterna nell'aria), `app/esercizio.{hpp,cpp}` (le misure e le fini nuove), `app/regole.{hpp,cpp}`, `app/opzioni.cpp`, `app/scena_replay.cpp`, `app/scena_missione.cpp` (il `kg` del foglio al volo), `grafica/src/cockpit.cpp` (`pannello_motori`), `app/pilota_rifornimento.hpp` (solo per le prove). Dati: `data/aerei/cisterne/upaz.toml` (nuovo, ogni riga col suo grado), `data/addestramento/es16_sczepka.toml` (nuovo). Prove: `engine/test/prove_rifornimento_0901.cpp`, `prove_rifornimento_0901_volo.cpp` (§E5.7). Volume 1: capitolo 16, §16.9–§16.16; capitolo 13; capitolo 2, §2.4 e §2.10.*
+
+**Le regole.** `rifornimento_0901` in `RegoleVolo`: di serie accesa; spenta per i nastri di versione < 0.90.1 (`scena_replay.cpp`); **non scritta sul nastro**; ha bisogno di `rifornimento_090`. Spenta: la cisterna vola senza tubo, come alla 0.90.0; niente spia, totalizzatore né luci; le misure e le fini nuove non si prendono. `rifornimento_aiuto` (R6-A, PROPOSTA DI GIOCO), di serie spenta: il contatto «indulgente». **La sceglie il giocatore** (opzioni, scheda VOLO, voce CONTATTO COL CESTELLO sotto i guasti all'avionica: VERO o INDULGENTE) e **si scrive sul nastro** come le altre regole scelte, con la chiave `r_rifornimento_aiuto` nel testo delle regole: il formato resta `PRZRPLY9`, è una riga in più; un nastro senza la riga vale «vero». `differenze()` scrive «CONTATTO COL CESTELLO INDULGENTE» fra le regole non standard. Nessun tasto nuovo, nessun bit nuovo.
+
+**Il tubo e il cestello** (`DatiUpaz`, da `upaz.toml`). Due oggetti del mondo legati alla **finestra di coda del contenitore** (nel modello della cisterna x −3,0 m, y 0, z 0,278 m, STIMA [B]); lo stato nel passo: il tubo fuori, lo spostamento della bocca dall'equilibrio di lato e in su con la sua velocità, lo stato dell'operatore, se è sulla sonda.
+
+| Voce | Valore | Natura |
+|---|---|---|
+| Tubo svolto | 28 m | [M] (dossier 34 §3.3: 26–28 m secondo la variante) |
+| Svolgere e riavvolgere | 1,4 m/s (20 s) | STIMA |
+| Angolo sotto la linea del volo | 19° a 170 nodi indicati, 10° a 250; in mezzo interpolato, fuori fermo | [A] NASA, su un altro contenitore: ordine di grandezza, STIMA |
+| Oscillatore della bocca | periodo 3 s, smorzamento 0,7 | STIMA («qualche secondo»; l'UPAZ disegnato per stabilizzare il cestello [M]) |
+| Cestello | bocca 0,6 m; 40 kg (solo per il manuale) | bocca STIMA (il diametro non è noto); massa [M] |
+| Onda di prua del Prizrak | fino a 0,5 m entro 4 m dalla punta del muso, più una parte in su di 0,5 | STIMA, analogia occidentale [M], da tarare volando |
+| Corrente dietro il contenitore | 0,5 m/s verso il basso | STIMA: il dossier non ha numeri |
+| Freccia del tubo (disegno) | 4,5 m libero e tutto fuori, 1 m teso sulla sonda; col quadrato della frazione di tubo fuori | 4,5 m [M, una fonte]; 1 m STIMA |
+
+L'equilibrio (`Cestello::passo`): con f la direzione della velocità **rispetto all'aria** della cisterna, «lato» = f × alto e «su» = lato × f, θ l'angolo della tabella alla velocità indicata e L il tubo fuori,
+
+    bocca_eq = finestra − L·cos θ · f − L·sin θ · su
+
+A 550 km/h indicati (297 nodi) θ = 10°: la bocca è circa 27,6 m dietro e 4,9 m sotto la finestra (misurato nella prova). La bocca libera è bocca_eq + y·lato + z·su, con y e z da un oscillatore smorzato (ω = 2π/3 s, ζ = 0,7), integrato nel passo:
+
+    ÿ = −ω²(y − F_y) − 2ζω·ẏ        z̈ = −ω²(z − F_z) − 2ζω·ż
+    F_y = L·v_g / V                  F_z = −L·0,5 / V − L·w_g / V   (+ l'onda di prua)
+
+con V la velocità rispetto all'aria della cisterna (almeno 50 m/s), v_g e w_g le componenti di raffica della turbolenza di Dryden del modello di volo (nodo 39), in un `Turbolenza` del cestello col **seme suo** (`seme_sortita ^ 0xCE57E110`, poi `^ 0xC35E11E0`) e il vento a 6 m del giorno; spenta in aria calma. L'onda di prua: a distanza d < 4 m dalla punta del muso (12,15 m davanti al baricentro, 0,10 m sotto), k = 0,5·(1 − d/4)², spinge la bocca via dal muso nel piano lato–su, e in su di 0,5·k. La velocità della bocca è la differenza fra due passi. Dopo un distacco l'oscillatore riparte fermo da dove la bocca è.
+
+**La misura della turbolenza** (`docs/11`, primo passo, punto c; la prova «primo passo (c)»). Con la σ di oggi (quella dei 300 m: σ = 0,1 × vento a 6 m, STIMA del nodo 39), a 4000 m, in due minuti, la bocca si sposta in rms di **0,05 m di lato e 0,04 in quota con 3 m/s di vento a terra**, 0,08 / 0,06 con 5 m/s, 0,15 / 0,13 con 10 m/s, 0,23 / 0,19 con 15 m/s (al più 0,12, 0,19, 0,39, 0,58 m). Il Prizrak dietro la cisterna, con lo stesso vento, balla di più (in quota ±1–2,7 m a 5 m/s). Non è troppo forte: le probabilità di superamento della MIL-HDBK-1797 a 13 000 piedi danno circa 1,6 m/s per la turbolenza «leggera», e la σ del gioco coi venti dei fogli (3–5 m/s) è più debole. **Non cambiata.** La scia lontana del nodo 51 resta spenta entro 300 m dalla cisterna, come dalla 0.90.0.
+
+**L'operatore** (PROPOSTA DI GIOCO; `[operatore]`). Una macchina a stati: `dentro` → `svolge` → `pronto` → `agganciato` → `pronto` … → `riavvolge` → `dentro`.
+
+| Passaggio | Quando |
+|---|---|
+| dentro → svolge | non ha chiuso; la cisterna è nella finestra; la sua quota ≥ 2000 m (R2-A); il Prizrak a meno di **2000 m**; almeno **40 s** di tratto dritto davanti |
+| svolge → pronto | tubo tutto fuori (28 m) |
+| svolge o pronto → riavvolge | fuori dalla finestra, meno di **25 s** di tratto dritto, o ha chiuso |
+| agganciato → interrompe | meno di **10 s** di tratto dritto, o fuori dalla finestra («LA CISTERNA VIRA») |
+| chiude | dopo **tre tentativi falliti di fila** (un aggancio azzera il conto), o a travaso finito |
+
+**Il tratto dritto** (`VoloProva::dritto_cisterna`): dal piano della cisterna, dal punto dove sta, i secondi prima che la prua cambi di più di 2° (al più 180), **meno 13 s**, perché la cisterna viva punta un punto 12 s avanti e comincia a virare prima; zero se la sua inclinazione supera 10°. In virata il tubo è dentro (STIMA: il dossier non dice se si virasse agganciati).
+
+**Le luci** (R4-A; `Cestello::luce`; disegnate in `luci_della_scena` come punti a 0,32 m dalla finestra: rossa sopra, gialla a sinistra, verde a destra negli assi della cisterna; la posizione è una scelta del gioco). Una sola accesa.
+
+| Stato | Luce | Natura |
+|---|---|---|
+| dentro, o svolge | spente; **rossa** se ha chiuso ed è ancora nella finestra | PROPOSTA DI GIOCO |
+| pronto, tubo tutto fuori | **verde lampeggiante** (mezzo secondo accesa ogni secondo, sul tempo della missione: solo disegno) | PROPOSTA DI GIOCO |
+| pronto, tubo non tutto fuori (dopo un distacco, mentre il tamburo lo ridà) | **gialla** | così nel codice; il progetto dice gialla solo da agganciati |
+| agganciato, tubo fra 16 e 26 m (2 m dai capi della corsa) | **verde** | [M, una fonte]; il margine STIMA |
+| agganciato, fuori da lì | **gialla** | [M, una fonte] |
+| agganciato, ha chiuso o meno di 25 s di tratto dritto | **rossa** | PROPOSTA DI GIOCO |
+| riavvolge | **rossa** | PROPOSTA DI GIOCO |
+
+**Il contatto** (`docs/11` §6.4). La testa della sonda (`SONDA_TESTA_CORPO`: 11,85 m avanti, 1,50 a sinistra, 0,50 sopra il baricentro, dal modello) e la sua velocità (quella del baricentro più ω × r, nel mondo, col vento). Con a l'asse del cestello (dalla bocca alla finestra) e rel = testa − bocca: «lungo» = rel·a, «radiale» = |rel − lungo·a|. C'è un **tentativo** quando, a cestello pronto e sonda fuori, lungo passa da negativo a positivo con radiale ≤ **1,5 m** (STIMA) e il tentativo è «armato»: si riarma tornando a lungo < −**2 m** (STIMA). Allora, con la velocità relativa alla bocca, la **chiusura** (lungo a) e il **traverso** (il resto):
+
+| Nell'ordine | Esito | Natura |
+|---|---|---|
+| radiale > presa (0,3 m; indulgente 0,6) | `fuori_presa`, «fuori dalla bocca» | STIMA |
+| traverso > 1 m/s | `di_traverso`, «di traverso» | [M] analogia occidentale |
+| chiusura < 0,7 m/s (indulgente 0,4) | `incompleto`, «chiusura troppo lenta» | [M] analogia occidentale |
+| chiusura ≤ 2,5 m/s (indulgente 3,5) | **aggancio** | 1,5 m/s nominale [M, una fonte]; la forbice STIMA |
+| chiusura ≤ 4 m/s | `frusta` con probabilità 0,25, se no aggancio | STIMA |
+| oltre | `troppo_veloce`, «chiusura troppo forte» | [M] analogia occidentale |
+
+**Alla 0.90.1 ogni esito diverso dall'aggancio è solo «niente aggancio»** e conta come tentativo fallito; le conseguenze (cestello strappato sulla sonda, punta spezzata, cherosene sul parabrezza o nella presa) sono del nodo 91. L'estrazione della frusta (`Cestello::caso`) è un rimescolamento di tipo splitmix64 del seme del cestello, del numero del tentativo e d'un contatore: stessi comandi, stessi esiti. Su 400 semi a 3,2 m/s: 90 frustate, 310 agganci (prova). Ogni tentativo resta nella storia (`Tentativo`: tempo, chiusura, traverso, scarto, esito, aiuto).
+
+**Il tamburo e il distacco** [M, una fonte; `[tubo]`]. Agganciati, la bocca è la testa della sonda; la corda c = |finestra − testa| e la sua velocità v_c = ċ (positiva arretrando); il tubo fuori è min(c, 28). Nell'ordine:
+
+| Condizione | Che cosa | Nel registro |
+|---|---|---|
+| sonda non più fuori | si sfila | CESTELLO: SONDA RIENTRATA |
+| c ≥ 28 + 1 m (STIMA) o v_c > 3 m/s | **distacco** | DISTACCO, ARRETRANDO A n M/S (n = \|v_c\|) |
+| v_c < −3 m/s | interrompe | CESTELLO: INTERROTTO, TROPPO VELOCI IN AVANTI |
+| c ≤ 28 − 14 m | interrompe | CESTELLO: INTERROTTO, TUBO TUTTO DENTRO |
+| fuori dalla finestra o meno di 10 s di tratto dritto | interrompe | CESTELLO: INTERROTTO, LA CISTERNA VIRA |
+
+Il tamburo segue fino a ±2,5 m/s [M, una fonte]; oltre 3 m/s il contenitore interrompe [M, due fonti]. Ogni sfilata conta come distacco (`distacchi`), nessuna come tentativo fallito. Dopo, lo stato torna `pronto`, il tamburo ridà il tubo a 2,5 m/s, e per il prossimo tentativo bisogna tornare 2 m indietro.
+
+**Il travaso** (`[travaso]`). Agganciati, se la cisterna ha ancora da dare (`kg` del foglio, passato da `ScenaMissione::nuova` a `imposta_rifornimento`) e non ha chiuso:
+
+    portata = 1600 l/min × 0,8 kg/l / 60 × clamp(spazio / 500 kg, 0,2, 1)      [kg/s]
+    kg nel passo = min(portata·dt, kg − dati finora, spazio)
+
+1600 l/min [M]; 0,8 kg/l (TS-1) STIMA, quindi **circa 21,3 kg/s** (1280 kg/min); gli ultimi 500 kg e il minimo del 20% STIMA (la curva no). I kg vanno nei serbatoi con `SistemiAereo::rifornisci` (B2, §B2.3.10): il cestello conta solo quel che è entrato davvero (`ricevuti`). Il travaso **finisce** a `kg` dati o a serbatoi pieni (meno di mezzo chilo di spazio): «TRAVASO FINITO: PASSATI n KG», la cisterna chiude, rossa fissa. Con **`kg = 0`** il rifornimento è «a secco»: si aggancia e non passa niente, e l'operatore non chiude per il travaso. Provato: 3000 kg passati dopo un aggancio del pilota di prova; partendo con 7500 kg ne entrano meno, fino al tetto dei 9300.
+
+**Gli avvisi** (`annota` con le righe corte, sul vetro due righe; nel registro la frase intera). «СЦЕПКА: AGGANCIATI, CHIUSURA n M/S» (СЦЕПКА); «DISTACCO, ARRETRANDO A n M/S» (DISTACCO); «CESTELLO: NIENTE AGGANCIO, fuori dalla bocca / chiusura troppo lenta / di traverso» (NIENTE AGGANCIO); «CESTELLO: NIENTE AGGANCIO, chiusura troppo forte / il tubo ha frustato» (SONDA: / TROPPO VELOCI, la stessa coppia dei 700 km/h della 0.90.0); «CESTELLO: INTERROTTO, …» (CESTELLO: / INTERROTTO); «CISTERNA: TRE TENTATIVI FALLITI, PER OGGI È FINITA» (CISTERNA: / HA CHIUSO); «TRAVASO FINITO: PASSATI n KG» (TRAVASO FINITO); «CESTELLO: SONDA RIENTRATA», senza righe corte proprie. **Niente sull'HUD** (R3-A): nessun simbolo di guida.
+
+**La spia e il totalizzatore** (`StrumentiVolo::sczepka_mostra`, `sczepka`, `travaso_kg`; `pannello_motori`). Nel gruppo CARBURANTE del pannello MOTORI E CARBURANTE: la **spia gialla «СЦЕПКА»** sotto BARIC., accesa a cestello agganciato (il cartello che s'accende sui due aerei è documentato, dossier 34 §4.1); sotto il display TOT, in piccolo, «TRAVASO +n KG», i kg dati dal cestello nella sortita, solo se più di zero (PROPOSTA DI GIOCO: sul Su-24M non documentato). Senza la regola non si disegnano.
+
+**La cisterna nell'aria** (`docs/11` §4.3, rimandato dalla 0.90.0; `VoliVivi::passo_attivo`). Quando c'è il cestello, il volo con la missione `RIFORNIMENTO`, da volo «attivo» (entro 40 km; i militari non diventano mai «pieni»), vola rispetto all'aria: tiene la velocità vera del piano **rispetto all'aria**, e il suolo lo percorre col vento della sua quota (`vento_cisterna`, una volta al secondo dal meteo del giorno all'altezza della cisterna sul suolo; zero a regola `vento` spenta). **Segue la strada del piano, non l'orologio**: τ è il tempo del piano nel punto più vicino a dove sta, cercato a passi di 0,05 s fra τ − 1 e τ + 3 s; la guida punta il punto del piano a τ + clamp(v/15, 6, 20) s, con l'inclinazione voluta 1,5 × l'errore di rotta, fino a 35°, a 5°/s. Così col vento non resta indietro né va avanti, e vira dove il circuito vira; il tratto dritto si legge da τ. La turbolenza la sposta di **un quinto della raffica** (STIMA: è pesante), con un `Turbolenza` suo (`seme_sortita ^ 0xC15E7A00`). Il resto del calendario non cambia, e a regola spenta la cisterna segue l'orologio senza vento, come alla 0.90.0.
+
+**Le misure e le fini degli esercizi** (`docs/11` §7.2; generali, per ogni foglio con `[rifornimento]`). Le misure (`cosa = …`):
+
+| Misura | Che cosa | Quando | Unità |
+|---|---|---|---|
+| `cisterna_dietro`, `cisterna_lato`, `cisterna_sotto` | il baricentro del Prizrak dall'origine del modello della cisterna, nei suoi assi (lato a destra positivo); non presa con la cisterna in virata, oltre 10° d'inclinazione (PROPOSTA DI GIOCO) | continua | m |
+| `chiusura` | la chiusura dell'ultimo tentativo della fase | a fine fase; non presa senza tentativi | m/s |
+| `tentativi` | i tentativi nella fase | a fine fase | — |
+| `arretramento` | `v_c` all'ultimo distacco della fase (positiva arretrando) | a fine fase; non presa senza distacchi | m/s |
+| `kg_ricevuti` | i kg dati dal cestello nella fase | a fine fase | kg |
+| `fuori_verde` | secondi agganciati con la corda fuori da 16–26 m | accumulata | s |
+| `luci` | secondi con le luci di navigazione accese (per la notte del nodo 91) | accumulata | s |
+
+Senza cisterna (o a regola spenta) le misure della cisterna non si prendono e non danno voto. Le fini (`fine = …`):
+
+| Fine | Si chiude quando | Natura |
+|---|---|---|
+| `attesa` | `valore` secondi di seguito scalati a destra: \|dietro − 100\| ≤ 40, \|lato − 100\| ≤ 40, \|sotto − 50\| ≤ 20 m | posizione [M, una fonte: il film sul Tu-95MS]; tolleranze STIMA |
+| `in_fila` | `valore` secondi di seguito dietro: \|dietro − 100\| ≤ 30, \|lato\| ≤ 20, \|sotto − 50\| ≤ 15 m | come sopra |
+| `contatto_cestello` | un aggancio nella fase | — |
+| `distacco` | staccati, dopo un distacco nella fase, con la testa della sonda ad almeno `valore` m dalla bocca | — |
+| `travaso_kg` | ricevuti nella fase almeno `valore` kg (per il nodo 91) | — |
+
+Uscendo dalla posizione il conto dei secondi riparte da zero. In volo la striscia dice «IN ATTESA n S (10 S)» o «IN FILA n S (15 S)».
+
+**L'esercizio 16, «Сцепка a secco»** (R9-A; `es16_sczepka.toml`). 1ª classe; 17 ottobre 1986, partenza alle 10:30 dalla pista della Sosna; sereno, vento 3 m/s; `[rifornimento] incontro_dopo_s = 720, kg = 0` (alle 10:42, al capo sud del tratto est, 4000 m e 550 km/h di serie); punto «INCONTRO» a 50,91° N 12,20° E; zona di 75 km attorno a 51,00° N 11,57° E; il nome sulla scheda è «Scepka a secco» (i caratteri della scheda e del sommario non hanno il cirillico); undici fasi, perché il sommario del debriefing stia nel foglio (la tabella è nel volume 1, capitolo 16, §16.15), soglie PROPOSTA DI GIOCO. Voto con le regole del nodo 71 (§E5.3.8). **Non misurati** (come `docs/11` §7.3 chiederebbe in generale): le emissioni, la distanza prima di virare dopo il distacco, la riserva all'atterraggio (col nodo 91). La scheda d'addestramento ha diciassette righe.
+
+**Il pilota di prova che si aggancia** (`app/pilota_rifornimento.hpp`; solo per le prove e le istantanee). Vola es16 leggendo la fase dell'esercizio: decollo, incontro, attesa, fila, sonda fuori, poi tre anelli sullo stato vero (la manetta sulla distanza lungo la linea della cisterna, la cloche sull'errore verticale attraverso il fly-by-wire, il rollio sull'errore laterale); si ferma 8 m dietro la bocca sull'asse, poi chiude a 1,5 m/s; tiene il verde, arretra netto, tre volte; poi rientra e atterra. I risultati misurati (agganci e tentativi in aria calma e con la turbolenza) sono nel README del motore (`engine/README.md`). `VoloProva::prova_aggancia` aggancia d'imperio, dichiarato, per le prove del travaso.
+
+**Determinismo e nastro.** Il cestello avanza col passo; ogni estrazione viene dal seme della sortita; niente orologio. `Cestello::impronta` entra nell'impronta del volo (`impronta_rifornimento`): **zero** senza la cisterna d'un foglio col rifornimento, quindi «Porta aperta» è identica bit per bit a regola accesa e spenta (provato). Il cestello e la cisterna non stanno sul nastro: si rigenerano dal seme e dal foglio. `rifornimento_aiuto` sì (`r_rifornimento_aiuto`). Capitolo E6, §E6.3.1.
+
+**Che cosa non fa** (alla 0.90.1). Le conseguenze dei contatti sbagliati (cestello strappato, punta spezzata, cherosene); l'appuntamento come ordine in volo; la notte, le luci minime della cisterna e la quota di 4500 m; la radio e le frasi; i guasti della cisterna; es17 ed es18; la variante di guerra: **nodo 91**. Il battito d'ali di saluto dopo il distacco si può fare ma non è misurato. Visto scrivendo il manuale e corretto prima della consegna: il giudice a fine fase prendeva lo scarto `|x|` anche per `chiusura`, `tentativi` e `arretramento`, e `arretramento` era negativo; ora lo scarto è dal `valore` (§E5.3.8).
 
 ## E5.4 Parametri
 
@@ -1163,6 +1290,21 @@ Molto lontano dal massimale secco: **nessun postbruciatore**, e la quota di nott
 | Zona riservata: riquadro; fascia; margine | 50,85–51,25° N, 11,95–12,30° E; 2000–6000 m; ±900 s | — | `militari.toml` | PROPOSTA DI GIOCO (R8-A) |
 | Zona riservata: dove va chi ci entrerebbe | 6300 o 1700 | m | `traffico_aereo.cpp` (`riserva_zona`) | PROPOSTA DI GIOCO |
 | Urto per volumi: scatole della cisterna; sfere del Prizrak; dove si prova | 5; 27; entro 60 m e ±30 m | — | `volo_rifornimento.cpp` | STIMA (dai modelli) |
+| Tubo svolto; corsa del tamburo; margine del verde | 28; 14; 2 | m | `upaz.toml` `[tubo]` | [M]; [M, una fonte]; STIMA |
+| Svolgere e riavvolgere; tamburo; interruzione; tensione prima di sfilarsi | 1,4; ±2,5; 3; 1 | m/s; m/s; m/s; m | `upaz.toml` `[tubo]` | STIMA; [M, una fonte]; [M, due fonti]; STIMA |
+| Angolo del tubo sotto la linea del volo | 19° a 170 nodi, 10° a 250 | — | `upaz.toml` `[equilibrio]` | [A] NASA, altro contenitore: ordine di grandezza |
+| Oscillatore della bocca: periodo; smorzamento | 3; 0,7 | s; — | `upaz.toml` `[equilibrio]` | STIMA |
+| Finestra di coda nel modello della cisterna | x −3,0, y 0, z 0,278 | m | `upaz.toml` `[contenitore]` | STIMA [B] |
+| Cestello: bocca; massa; raggio di presa; portata del tentativo; riarmo | 0,6; 40; 0,3; 1,5; 2 | m; kg; m; m; m | `upaz.toml` `[cestello]` | STIMA; [M]; STIMA; STIMA; STIMA |
+| Chiusura: nominale; incompleta sotto; buona fino a; frusta fino a; probabilità della frusta; traverso | 1,5; 0,7; 2,5; 4; 0,25; 1 | m/s (la probabilità —) | `upaz.toml` `[chiusura]` | [M, una fonte]; [M] analogia occidentale; STIMA; STIMA; STIMA; [M] analogia occidentale |
+| Contatto indulgente: presa; forbice | ×2; 0,4–3,5 | —; m/s | `upaz.toml` `[aiuto]` | PROPOSTA DI GIOCO (R6-A) |
+| Onda di prua: spostamento; raggio; parte in su; corrente dietro il contenitore | 0,5; 4; 0,5; 0,5 | m; m; —; m/s | `upaz.toml` `[spinte]` | STIMA |
+| Travaso: portata; densità; rallenta negli ultimi; portata minima | 1600; 0,8; 500; 20% | l/min; kg/l; kg; — | `upaz.toml` `[travaso]` | [M]; STIMA (TS-1); STIMA; STIMA |
+| Operatore: tentativi falliti; vicino; tratto dritto per svolgere; rossa; interrompe; pavimento | 3; 2000 m; 40 s; 25 s; 10 s; 2000 m | — | `upaz.toml` `[operatore]` | PROPOSTA DI GIOCO; il pavimento R2-A |
+| Tratto dritto della cisterna: cambio di prua; anticipo tolto; virata da | 2°; 13 s; 10° d'inclinazione | — | `volo_cestello.cpp` (`dritto_cisterna`) | STIMA |
+| Cisterna nell'aria: parte della raffica | 0,2 | — | `voli_vivi.cpp` | STIMA |
+| Attesa: dietro, di lato, sotto | 100 ± 40, 100 ± 40, 50 ± 20 | m | `esercizio.cpp` | posizione [M, una fonte]; tolleranze STIMA |
+| In fila: dietro, di lato, sotto | 100 ± 30, 0 ± 20, 50 ± 15 | m | `esercizio.cpp` | posizione [M, una fonte]; tolleranze STIMA |
 | Fine dopo abbattimento; dopo il sedile a terra | 4; 8 | s | `missione.cpp:401`, `398` | PROPOSTA DI GIOCO |
 | PI fuori orario per l'osservazione | 15 | s | `missione.cpp:254` | PROPOSTA DI GIOCO |
 | Tempo fra le sortite (oltre al volo) | 4 | h | `data/danni/riparazioni.toml:24` | STIMA |
@@ -1254,9 +1396,11 @@ Molto lontano dal massimale secco: **nessun postbruciatore**, e la quota di nott
 
 ## E5.6 Limiti noti
 
-- **Il rifornimento in volo è a metà (0.90.0)** (§E5.3.16). Nessun foglio del gioco dichiara `[rifornimento]`; il contatto, il travaso e
-  l'esercizio 16 sono della 0.90.1. La cisterna non tiene la velocità rispetto all'aria (il calendario non ha vento), non ha i piccoli
-  errori della turbolenza e ha una quota sola, di giorno e di notte. Il faro della sonda conta per la difesa anche con la sonda dentro.
+- **Il rifornimento in volo c'è di giorno (0.90.0, 0.90.1)** (§E5.3.16). Solo l'esercizio 16 dichiara `[rifornimento]`, a secco;
+  nessun ordine di missione. Ogni contatto sbagliato è solo «niente aggancio»: le conseguenze sono del nodo 91, con la notte, la radio,
+  l'appuntamento e i guasti della cisterna. La cisterna tiene la velocità rispetto all'aria col vento solo da volo «attivo», entro 40 km
+  (più lontano il calendario non ha vento), e ha una quota sola, di giorno e di notte. Le luci del contenitore e il verde lampeggiante
+  sono scelte del gioco; dopo un distacco, mentre il tamburo ridà il tubo, la luce è gialla anche senza aggancio. Il faro della sonda conta per la difesa anche con la sonda dentro.
   `Aereo::inizia` dà 0 come manetta d'equilibrio a quote medie (visto, non toccato: è nell'impronta). Il caso di prova dei serbatoi dice
   nel titolo che un serbatoio isolato non si riempie, ma non lo controlla (il codice lo esclude: B2, §B2.3.10).
 - **La firma messa alla prova (0.89.0)** (§E5.3.14). «Mai tracciato» non è provato in un volo: il pilota di prova in «Bersaglio di controllo» è stato tracciato subito, a 150 e a 60 m. La foto del posto comando è una presenza con la torretta (forma ridotta, finché non c'è G1). Il Parol' ferma solo chi lo sente, cioè i Buk: una resa a metà. Gli occhi del compito «non essere visto» sono quelli che il volo ha già. L'aereo smarrito è sempre un Cessna con due elicotteri, e nessuna riga a matita lo annuncia. Un evento forzato da riga di comando non sta sul nastro; quello del foglio sì. La scheda tiene dieci ordini: le missioni dell'editor con un numero più alto non ci stanno.
@@ -1380,6 +1524,8 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 
 **Il rifornimento in volo, prima metà (0.90.0)**, `engine/test/prove_rifornimento_090.cpp`, quattordici casi: (1) i tempi della sonda con due impianti, uno, nessuno, senza corrente, e bloccata; (2) l'avviso a 700 km/h e la deformazione a 800: la sonda rientra, lo sportello no; (3) il riempimento: stessa frazione, tetto, baricentro fermo in AUT, MAN che riempie T0 per primo (B2, §B2.3.10); (4) il difetto del carburante che sale chiuso a regola accesa, com'era a regola spenta; (5) `sonda_fuori` in fondo alla firma, ×7 in banda X e ×1,2 in VHF di fronte, niente da sotto e da dietro, scoperta ×1,65; (6) la sonda nel volo: il tasto, la firma accesa già a sportello aperto, la resistenza solo fuori, il rientro; a regola spenta niente; (7) il bit 61 sul nastro, e un passo senza la leva scritto come prima; (8) il calendario con e senza il foglio: identico fuori dalla zona riservata (volo per volo, punto per punto), nessun volo militare nella zona riservata, nessun civile sotto i 6000 m; (9) la cisterna all'ora, alla quota e alla velocità del foglio, dentro la zona per la finestra, il rientro, il limite del teatro a più di 10 km anche in virata; (10) l'urto per volumi: in formazione stretta, ala a un metro dall'ala, il cilindro schiantava, i volumi no; (11) in volo accanto alla cisterna: niente schianto, niente «Vicino», nessun avvistamento; a regola spenta il cilindro; (12) «Porta aperta» identica bit per bit a regola accesa e spenta (180 s col pilota di prova); (13) D74: sotto la riga rossa del perché non resta inchiostro di grafite, e il rosso sta nella sua striscia; (14) la cella radar: 120 s col Prizrak 30 m dietro e 8 m sotto la cisterna, il TPS-43E della Wasserkuppe tiene in traccia la cisterna e non il Prizrak (9 passaggi coperti); da solo, il Prizrak lo vede. La misura della manetta d'equilibrio (§E5.3.16) è stata fatta col modello di volo, non è una prova automatica. **Non c'è** il pilota di prova che si aggancia: è della 0.90.1.
 
+**Il cestello e il contatto (0.90.1)**, `engine/test/prove_rifornimento_0901.cpp`, cinque casi: (1) il primo passo: dietro la cisterna a 4000 m e 550 km/h indicati il Prizrak si tiene nella finestra del travaso (+1/−3,5 m) con manetta e fly-by-wire veri, con 2500, 6000 e 9300 kg di carburante e vento a terra di 0, 5 e 10 m/s; (2) il tubo svolto in 20 s, la bocca a 28 m dalla finestra di coda e 10° sotto la linea del volo a 550 km/h, il verde lampeggiante; (3) la tabella delle chiusure: lenta, buona, troppo forte, di traverso, fuori dalla bocca, e l'indulgente che allarga raggio e forbice; (4) il tamburo: agganciati, il verde fra 16 e 26 m di tubo; oltre 3 m/s o col tubo tutto fuori ci si stacca; tre tentativi falliti e la cisterna chiude; (5) il primo passo (c): quanto la turbolenza sposta il cestello a 4000 m (i numeri nel §E5.3.16). E `engine/test/prove_rifornimento_0901_volo.cpp`, sette casi nel volo: (6) la cisterna svolge il tubo quando il Prizrak è vicino, il pilota di prova aggancia in aria calma, СЦЕПКА, il distacco; (7) es16 volato dal pilota di prova in aria calma: tre agganci entro tre tentativi l'uno, la spia accesa, nessuno schianto, il nastro che torna; (8) es16 con la turbolenza del giorno: i tentativi si contano, e dallo stesso seme gli esiti si ripetono; (9) un travaso vero di 3000 kg dopo un aggancio: massa, serbatoi alla stessa frazione, baricentro fermo in AUT, e il tetto dei 9300 kg; (10) «Porta aperta» identica bit per bit a regola `rifornimento_0901` accesa e spenta; (11) `rifornimento_aiuto` si scrive sul nastro e si rilegge, la 0.90.1 spenta per i nastri di prima e accesa per quelli di adesso; (12) la tabella di scoperta del nodo 87 volata con la sonda fuori: l'SNR-75 di fronte prende la traccia più lontano, fra 1,2 e 1,8 volte, come vuole la firma. I numeri dei voli del pilota di prova (agganci, tentativi, tempi) sono nel README del motore.
+
 **Gli ordini in volo e gli eventi di teatro (0.88.0)**, `engine/test/prove_eventi_088.cpp`, dodici casi: (1) il generatore: stesso seme stesso evento, ogni genere per conto suo, le frequenze su un lotto, mai in addestramento; (2) a regola spenta il calendario è quello di prima, il reparto di copertura in coda coi suoi turni, l'alba dell'allarme generale; (3) il giudizio «Obbedienza» sui fatti scritti a mano; (4) le frasi degli ordini in due righe di sedici lettere e nella tabella degli avvisi; (5) **nel volo**, un richiamo autenticato eseguito è il voto pieno, il codice è quello della carta, il tasto risponde; (6) **nel volo**, il richiamo autenticato ignorato è la violazione e quello non autenticato eseguito è l'errore opposto (e ignorato è giusto); (7) i limiti veri della radio: spenta, su un altro canale, dietro la cresta; (8) «Annullata» in testata pista dal seme, la lampada, fermi sulla pista, e il nastro rivisto fedele con lo stesso evento; (9) l'attesa tenuta e non tenuta; (10) il reparto di copertura e la finestra, dentro e fuori; (11) «Porta aperta» e «Poligono in casa» identiche bit per bit a regola accesa e spenta col calendario di prima; (12) una giornata d'allarme generale nel volo col costo misurato, e la sortita rinviata. I numeri misurati. **Il lotto**, 40 000 sortite per gradino: annullate 1528 (3,8%), 1528, 374 (0,9%), 194 (0,5%), in testata pista 762 su 1528; falsi allarmi 989 (2,5%) e 508 (1,3%), zero a guerra iniziata; allarmi generali 140 (0,35%), zero a guerra iniziata; in addestramento zero. **Il calendario a regola spenta** è quello misurato sulla 0.87.0 prima di toccarlo, voli e impronta: 17 ottobre 960 voli, 18 ottobre 650, 1° luglio 1021, senza militari 771; a regola accesa i 960 voli di prima sono gli stessi uno per uno. **I voli** su «Poligono in casa» (pilota dei tratti, in aria): richiamo autenticato a metà del tempo previsto, ricevuto a 300 s, risposta dopo 10 s, rientro: 433 s, RIUSCITA, voto 5, una sola trasmissione; lo stesso richiamo ignorato volando i quattro tratti: tre trasmissioni, «Obbedienza» −2, voto 3 su una base di 5; richiamo senza autentica eseguito: FALLITA, voto 2; richiamo col codice sbagliato ignorato: quattro tratti validi, RIUSCITA, voto 5, nessuna penalità. **La lampada** (sortita 37 del teatro, dal seme): a 20 s il rosso a lampi, a 50 s la sortita chiusa, RIUSCITA, voto 5, coefficiente 1; il nastro rivisto è fedele e ridà lo stesso evento. **La radio**: sul poligono a 2500 m voce piena; a Themar a 200 e a 500 m sul suolo niente (perdita 51 e 28 dB), a 1000 m voce piena; in «Misura» un richiamo trasmesso tre volte mai arrivato. **La copertura**: 17 ottobre, 18 voli; decollo alle 21:00:15 col volo SPEEDBIRD 3508 a 38 km: campo fermo, nessun osservatore, nessuna prova; la prova nasce solo imponendo una portata di 45 km e una visibilità di 60. **L'allarme generale** (17 ottobre, alba alle 06:08): 116 in aria dodici minuti dopo l'inizio; nel volo, nove minuti dopo l'inizio, 84 aerei del Patto in aria (0 senza l'evento), 1134 voli nel calendario del giorno (978 senza); un passo del volo costa 0,44 ms contro 0,13. L'impronta del pilota di prova su «Porta aperta» è invariata: `B11DD66B7D36DB3C`, 28 776 passi, PARZIALE 3, 479,6 s. Una prova vecchia rafforzata: quella di «Poligono in casa» della 0.87 ora controlla la baia chiusa alla prima battuta del tratto 4. In `prove_avvisi_hud.cpp` l'inventario degli avvisi ha 13 frasi in più.
 
 **I compiti senza bombe (0.87.0)**, `engine/test/prove_compiti_087.cpp`, otto casi: (1) i due fogli si leggono, coi tratti, i gradini e i radar che il volo conosce, e il file scritto si rilegge uguale; (2) il giudice dei tratti: dentro e fuori tolleranza, il tratto che scade, il transito che non conta, la presenza sul punto e con la torretta; (3) il giudizio: l'autodifesa vale solo contro il fuoco dell'avversario, ciò che fa fallire un compito, la finestra (sui fatti scritti a mano); (4) le frasi della stazione stanno in due righe di sedici lettere, e la frase intera resta nel registro; (5) **nel volo**, «Poligono in casa» volata sui tratti: la tabella coincide con le battute dei radar, la stazione parla, e con la baia aperta la distanza cresce; (6) **nel volo**, «Misura»: la traccia compare al gradino di quota che il modello prevede, nessuno parla, sconfinare fa fallire; (7) una missione di prima non ha compiti ed è identica bit per bit a regola accesa e spenta, e la scheda coi due ordini nuovi; (8) dalla scheda in guerra fredda il carico è a baie vuote, e così si decolla dalla Sosna. I voli delle prove 5 e 6 sono del pilota dei tratti (`app/pilota_tratti.hpp`), partito in aria. I numeri misurati: «Poligono in casa», rifatta alla 0.88.0 dopo la correzione D68, 957 s (erano 963), quattro tratti validi, riuscita, voto 5; SNR-75 visto a 41,9 km di fronte e pulito, tenuto fino a 59,1 km di coda con la torretta, visto a 61,5 km di fronte a baia aperta; nella virata col ventre, alla prima battuta d'ogni radar la baia è chiusa (alla 0.87.0, a baia ancora aperta, l'SNR-75 lo teneva sempre in vista); P-37 dell'Inselsberg in vista dall'inizio d'ogni tratto (92 km nel primo); TPS-43E della Wasserkuppe a 138 km nel primo tratto, 19 battute su 23. «Misura», 344 s, tre tratti validi, riuscita, voto 5; TPS-43E: a 530 m 0 battute su 3 passaggi (visibile per 0 s), a 670 m 3 su 3 con la prima a 52 km (visibile per 26 s su 31), a 800 m 3 su 3 (31 s); tirando dritto 110 s dopo P3: sconfinato, fallita, voto 2, coi tre tratti validi. Il decollo a baie vuote: 22 400 kg, staccato a 17,3 s con la rotazione a 290 km/h, dopo 90 s a 3190 m sulla pista e 1070 km/h. In `prove_avvisi_hud.cpp` l'inventario degli avvisi ha sei frasi in più, quelle della stazione. Senza prova nel volo: l'autodifesa dopo il solo fuoco dei nostri; il divieto `caccia` e il divieto `foto` (provati sui fatti scritti a mano); un decollo a mano a baie vuote.
@@ -1398,6 +1544,7 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 - Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
   §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
 - Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
+- Per il cestello e il contatto (0.90.1): `docs/11` §4.3, §6.1–§6.7, §7.1–§7.3 (R3-A, R4-A, R6-A, R9-A); dossier 34 §3 e §5 (UPAZ, tubo, portata), §4.1 (il cartello «Сцепка»); airwar.ru dal film «Иду на контакт» del 1989 sul Tu-95MS dietro l'Il-78 [M, una fonte] (attesa, fila, 1,5 m/s, 14 m, ±2,5 m/s, le luci verdi e gialle); russianarms.ru sull'UPAZ [M]; i numeri NASA d'un contenitore americano [A] (l'angolo del tubo); la MIL-HDBK-1797 per la turbolenza «leggera». Tutti i numeri sono in `data/aerei/cisterne/upaz.toml`, riga per riga col grado.
 - Per il rifornimento in volo (0.90.0): `docs/11_progetto_rifornimento_in_volo.md` (decisioni R1–R12; §3 la zona, §4 la cisterna, §5 la sonda e i serbatoi, §6.3 ciò che si spegne vicino alla cisterna, §8 il nastro, §9 il nodo diviso); dossier 34 (§2.3 il Su-24M come cisterna, §3.3 i regimi provati, §6 le sonde, §8.2 i tempi); dossier 01 §7.5 e §7.9 (la sonda e la sua firma); 16va.be per il Su-24M a Brand dal 1985 [M] (`docs/11` §11.1). Nessuna ricerca nuova nel nodo; volume 3, capitolo 3.
 - Per la firma messa alla prova (0.89.0): dossier 35 (§10 i «bersagli di controllo» e la prova della propria difesa, §11 gli aerei da turismo costretti a terra, Nohra), dossier 23 §4.5 (i casi del 1983 e del 1985, il Mi-8 e il Mi-24 del 336°); volume 3, capitolo 3.
 - Per gli ordini in volo e gli eventi di teatro (0.88.0): dossier 35 (P13, P17, P19, P20, con le confidenze), dossier 26 (la Sosna che a terra non parla, il corridoio lontano dalla base; §3 per l'autentica a voce), dossier 23 (§3.14 i reggimenti del calendario, §5.2 la voce, §6 le portate di vista); volume 3, capitolo 3.

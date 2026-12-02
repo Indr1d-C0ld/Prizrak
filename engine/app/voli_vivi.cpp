@@ -54,8 +54,72 @@ VoliVivi::VoliVivi(const CalendarioAereo& calendario, DatiAereo base, LeggiVolo 
     leggi_.sau_k_rollio = 1.0;
 }
 
-void VoliVivi::passo_attivo(Vivo& q, const VoloCalendario& v, double t, double dt) const {
+void VoliVivi::cisterna_0901(bool si, std::uint64_t seme, double w20) {
+    cisterna_0901_ = si;
+    tu_c_.imposta(si ? w20 : 0.0, seme ^ 0xC15E7A00ull);
+}
+
+bool VoliVivi::tempo_piano(int volo, double& tau) const {
+    const auto it = vivi_.find(volo);
+    if (it == vivi_.end() || it->second.tau < 0.0) return false;
+    tau = it->second.tau;
+    return true;
+}
+
+bool VoliVivi::velocita(int volo, std::array<double, 3>& suolo, std::array<double, 3>& aria) const {
+    const auto it = vivi_.find(volo);
+    if (it == vivi_.end()) return false;
+    const Vivo& q = it->second;
+    const double pr = q.prua * G;
+    aria = {std::sin(pr) * q.v, std::cos(pr) * q.v, q.vz};
+    const bool col_vento = cisterna_0901_ && calendario_->voli()[static_cast<std::size_t>(volo)].missione == "RIFORNIMENTO";
+    suolo = {aria[0] + (col_vento ? vento_c_[0] : 0.0), aria[1] + (col_vento ? vento_c_[1] : 0.0), aria[2]};
+    return true;
+}
+
+void VoliVivi::passo_attivo(Vivo& q, const VoloCalendario& v, double t, double dt, double px, double py) {
     const PosaVolo adesso = v.posa(t);
+    // 0.90.1 (regola rifornimento_0901): la cisterna del rifornimento vola nell'aria che si muove. Tiene la velocità vera del suo circuito
+    // rispetto all'aria quando il Prizrak è vicino (la fisica del cestello lavora nell'aria), la rotta sul suolo col vento, e la turbolenza la
+    // sposta poco: un quinto della raffica (STIMA, è pesante). Per tutti gli altri voli, e a regola spenta, niente cambia
+    if (cisterna_0901_ && v.missione == "RIFORNIMENTO") {
+        // segue la strada del suo piano, non l'orologio: il punto del piano più vicino a dove sta (tau), e quello 12 s più avanti. Col vento
+        // la velocità rispetto al suolo non è quella del piano, e la cisterna resterebbe indietro o andrebbe avanti; così vira dove il circuito
+        // vira, e chi le sta dietro sa quanto tratto dritto ha davanti
+        if (q.tau < 0.0) q.tau = t;
+        double migliore = q.tau, d_min = 1e30;
+        for (double s = q.tau - 1.0; s <= q.tau + 3.0; s += 0.05) {
+            const PosaVolo p = v.posa(s);
+            const double d = (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
+            if (d < d_min) d_min = d, migliore = s;
+        }
+        q.tau = migliore;
+        const PosaVolo qui = v.posa(q.tau);
+        const double va = std::max(orizzontale(qui), 40.0);
+        const double anticipo = std::clamp(q.v / 15.0, 6.0, 20.0);
+        const PosaVolo avanti = v.posa(q.tau + anticipo);
+        const double pr0 = q.prua * G;
+        const double gx = std::sin(pr0) * q.v + vento_c_[0], gy = std::cos(pr0) * q.v + vento_c_[1];
+        const double rotta = std::atan2(gx, gy) / G;
+        const double errore = angolo(std::atan2(avanti.x - q.x, avanti.y - q.y) / G - rotta);
+        const double rollio_vuole = std::clamp(1.5 * errore, -ROLLIO_CISTERNA, ROLLIO_CISTERNA);
+        q.rollio += std::clamp(rollio_vuole - q.rollio, -ROLLIO_S * dt, ROLLIO_S * dt);
+        const double v_giro = std::max(q.v, 40.0);
+        q.prua = std::fmod(q.prua + G0 * std::tan(q.rollio * G) / v_giro / G * dt + 360.0, 360.0);
+        (void)px, (void)py;
+        const double ax = std::sin(q.prua * G), ay = std::cos(q.prua * G);
+        q.v += std::clamp(va - q.v, -ACCEL * dt, ACCEL * dt);
+        const double vz_vuole = qui.vz + std::clamp((qui.z - q.z) / 8.0, -12.0, 12.0);
+        q.vz += std::clamp(vz_vuole - q.vz, -VZ_ACCEL * dt, VZ_ACCEL * dt);
+        double lato = 0.0, su = 0.0;
+        if (tu_c_.attiva()) {
+            tu_c_.avanza(std::max(q.z - 400.0, 1000.0), q.v, dt);
+            lato = 0.2 * tu_c_.v, su = -0.2 * tu_c_.w;
+        }
+        q.x += (ax * q.v + vento_c_[0] + ay * lato) * dt, q.y += (ay * q.v + vento_c_[1] - ax * lato) * dt, q.z += (q.vz + su) * dt;
+        q.beccheggio = std::atan2(q.vz, std::max(q.v, 1.0)) / G + 2.0;
+        return;
+    }
     const double va = std::max(orizzontale(adesso), 40.0);
     const double anticipo = std::clamp(q.v / 15.0, 6.0, 20.0);
     const PosaVolo avanti = v.posa(t + anticipo);
@@ -169,7 +233,7 @@ void VoliVivi::passo(double t, double dt, double px, double py, double pz) {
     for (auto& [i, q] : vivi_) {
         const VoloCalendario& v = voli[static_cast<std::size_t>(i)];
         if (q.livello == Livello::pieno) passo_pieno(q, v, t, dt);
-        else passo_attivo(q, v, t, dt);
+        else passo_attivo(q, v, t, dt, px, py);
     }
 }
 

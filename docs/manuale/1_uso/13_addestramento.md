@@ -2,7 +2,8 @@
 
 *Stato: nel gioco gli esercizi a fasi col voto e il volo libero (nodo 71 del motore, versione 0.71.0, 8/11/2026), e dal
 nodo 72 (versione 0.72.0) dieci esercizi in più su navigazione, radiofari, SAU, silenzio, torretta, E-3, rientro, emergenze,
-temporali e poligono; da
+temporali e poligono; dalla correzione 0.90.1 (02/12/2026, regola `rifornimento_0901`) l'esercizio 16
+«Сцепка a secco», il primo col rifornimento in volo, con le fini e le misure rispetto alla cisterna (§13.4, §13.6; capitolo 16); da
 scrivere la carriera: gradi, classi, decorazioni, statistiche (visione §10.6). Riferimenti: dossier 05 §3.2, §3.4 e §4
 (il ciclo di reparto, le fasce di quota, le classi), dossier 25 §E1–§E3 (la korobochka, il rientro, le velocità del
 T-6S); gli esercizi sono i file di `data/addestramento`, il giudice è `engine/app/esercizio.cpp`.*
@@ -16,7 +17,7 @@ il voto, da 2 a 5 (dossier 05 §3.2, §8.1). Le classi di pilota si conquistano 
 
 Dalla scheda degli ordini: **ADDESTRAMENTO**, in cima al centro, o il tasto **A**. A sinistra gli esercizi, poi il
 **volo libero**; clic, tasto del numero (fino al 10) o **frecce su e giù** per sceglierne uno. Con più di sette righe si
-stringono: numero, nome e classe. A destra la scheda dell'esercizio scelto: la difficoltà, di che si tratta, le fasi e, per
+stringono: numero, nome e classe. Dalla 0.90.1 le righe sono diciassette: sedici esercizi e il volo libero. A destra la scheda dell'esercizio scelto: la difficoltà, di che si tratta, le fasi e, per
 ogni misura, le tre soglie del 5, del 4 e del 3. **Invio** o **AL BRIEFING** va al briefing,
 **Esc** o **TORNA AGLI ORDINI** torna indietro.
 
@@ -97,6 +98,7 @@ le barre del PRMG: sono gli stessi punti con cui il giudice chiude le fasi del c
 | 13 | Un motore solo | 2ª · 14:00, alta pressione | in volo, in sottovento | l'istruttore spegne il motore destro; terza e quarta virata, finale e pista su un motore |
 | 14 | Fra i temporali | 2ª · 1° luglio, 15:00, fronte freddo | in volo, a 1700 m sul suolo | il radar meteo sulla pagina MET; al punto B girando attorno alle celle; fuori dal fronte. Conta la pioggia dove si vola. Dalla 0.73.1 si vola d'estate, il 1° luglio: il fronte fisso ha le celle della stagione, e nella zona ce n'è almeno una viva per tutte le fasi |
 | 15 | Il poligono | 2ª · 11:30, sereno | in volo, a est di Ohrdruf | al PI in orario; torretta, laser e baie, la KAB-500L al consenso dell'HUD; conta lo scarto della bomba dal bersaglio; poi baie chiuse e via |
+| 16 | Scepka a secco («Сцепка») | 1ª · 10:30, sereno, vento 3 m/s | dalla pista della Sosna | *dalla 0.90.1*: a 4000 m verso est, la cisterna 548 all'incontro alle 10:42; attesa scalati a destra, in fila, poi tre agganci «a secco» (la cisterna non cede niente), ognuno col suo distacco; rientro, finale e pista. Le quattordici fasi e le soglie nel capitolo 16, §16.15 |
 
 Da dove vengono i numeri:
 
@@ -114,6 +116,9 @@ Da dove vengono i numeri:
   1986 (`data/sensori/fari.toml`), sull'asse a 4 km dalla soglia; **l'E-3** (esercizio 11) è quello del capitolo 6, §6.4.1.
 - Gli esercizi 9 e 11 sono di notte anche per una ragione di gioco: di giorno, in un feriale, c'è anche l'E-3 di pace, e
   le misure non direbbero quel che insegnano.
+- **Le posizioni d'attesa e di fila** (esercizio 16: 100 m dietro, 100 di lato e 50 sotto; poi 100 dietro e 50 sotto, sull'asse) e la
+  chiusura di 1,5 m/s vengono dal film didattico del 1989 sul Tu-95MS dietro l'Il-78 [M, una fonte]: per un tattico dietro un Su-24M non
+  sono note (capitolo 16; volume 3, capitolo 3).
 - Le soglie dei voti, le zone, l'ora e il tempo di ogni esercizio sono **proposta di gioco**.
 
 ## 13.5 Il volo libero
@@ -168,6 +173,11 @@ misure = [
 | `sau` | il SAU è nel modo `valore`: 1 orizzonte, 2 quota, 3 circuito, 4 rotta, 5 sul suolo (SUO) |
 | `torretta`, `aggancio`, `identificato` | la torretta è fuori; un oggetto è inseguito; la voce guardata è riconosciuta |
 | `impatto` | una bomba è scoppiata |
+| `attesa` | *dalla 0.90.1*: si è stati `valore` secondi di seguito in attesa, scalati a destra della cisterna: 100 m dietro (±40), 100 di lato (±40), 50 sotto (±20) |
+| `in_fila` | *dalla 0.90.1*: `valore` secondi di seguito in fila: 100 m dietro la cisterna (±30), sul suo asse (±20), 50 sotto (±15) |
+| `contatto_cestello` | *dalla 0.90.1*: un aggancio col cestello |
+| `distacco` | *dalla 0.90.1*: staccati dopo un aggancio, con la testa della sonda ad almeno `valore` metri dal cestello |
+| `travaso_kg` | *dalla 0.90.1*: ricevuti dalla sonda, nella fase, almeno `valore` kg (per gli esercizi del nodo 91) |
 
 Le `cosa` delle misure: `quota`, `altezza` (sul suolo), `sulla_pista`, `velocita`, `inclinazione`, `prua`, `vz`, `asse`,
 `sentiero`, `course` (la direzione), `contatto`, `soglia` (dalla mira: `valore` è il punto di mira dopo la soglia),
@@ -181,6 +191,18 @@ Le `cosa` delle misure: `quota`, `altezza` (sul suolo), `sulla_pista`, `velocita
 - alla fine della fase: `errore_nav` (l'errore dell'inerziale, m) e `scarto_bomba` (dall'ultimo scoppio al punto della
   fase, m).
 
+Dalla 0.90.1, per i fogli con una cisterna (`[rifornimento]`, capitolo 16):
+
+- **dove si è rispetto alla cisterna**, metri del baricentro del Prizrak dal riferimento della cisterna, nei suoi assi: `cisterna_dietro`,
+  `cisterna_lato` (a destra positivo), `cisterna_sotto`; con la cisterna in virata (oltre 10° d'inclinazione) non si misurano;
+- **alla fine della fase**: `chiusura` (m/s, quella dell'ultimo tentativo della fase), `tentativi` (quanti nella fase), `arretramento`
+  (m/s, all'ultimo distacco della fase), `kg_ricevuti` (passati dalla sonda nella fase);
+- **secondi accumulati**: `fuori_verde` (agganciati, ma fuori dalle luci verdi), `luci` (luci di navigazione accese: servirà di notte,
+  col nodo 91).
+
+Senza la cisterna, o senza un tentativo o un distacco nella fase, la misura non si prende e non dà voto. Le tolleranze di `attesa` e
+`in_fila` sono STIMA.
+
 Una fase può avere `guasto = "motore_destro"`, `"motore_sinistro"` o `"doppler"`: all'inizio della fase l'istruttore spegne
 quel motore, o il Doppler, con l'interruttore, come negli esercizi 13 e 6. Le soglie sono sempre tre, crescenti. Un file sbagliato si dice all'apertura
 del foglio, con la fase e la misura.
@@ -189,5 +211,6 @@ del foglio, con la fase e la misura.
 
 - La carriera: i voti non vanno ancora in un libretto di volo, le classi non si conquistano e non sbloccano niente.
 - Il direttore dei voli che parla: il compito è scritto, non detto alla radio.
-- Il volo in coppia: nessun esercizio. Il rifornimento in volo è fuori dal progetto (decisione dell'utente dell'8/11/2026): non
-  ci sarà.
+- Il volo in coppia: nessun esercizio.
+- Il rifornimento in volo: dalla 0.90.1 c'è l'esercizio 16, «a secco» e di giorno; gli esercizi 17 e 18 (il travaso vero, la notte)
+  vengono col nodo 91 (capitolo 16, §16.17). Era stato escluso dal progetto (decisione dell'utente dell'8/11/2026), poi è stato riaperto: c'è dal nodo 90.

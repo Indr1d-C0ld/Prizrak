@@ -107,7 +107,10 @@ void VoloProva::disegna_sonda_dalla_cabina(Tela& t, const Camera& cam) {
     }
     Istanza io;
     io.modello = mod_sonda_.get();
-    const auto o2 = corpo_a_mondo(posa_.prua, posa_.becc, posa_.rollio, {-4.475, 0.0, 2.10});
+    // 0.90.1 (regola rifornimento_0901): la sonda dov'è davvero rispetto al baricentro, come il resto del mondo che la camera della cabina
+    // vede dal baricentro (l'origine del modello 1,4 m avanti e 1,2 m sotto): così la testa coincide col cestello agganciato. Prima, posata
+    // all'occhio, stava 5,9 m più vicina del mondo attorno
+    const auto o2 = regole_.rifornimento_0901 ? corpo_a_mondo(posa_.prua, posa_.becc, posa_.rollio, {1.4, 0.0, 1.2}) : corpo_a_mondo(posa_.prua, posa_.becc, posa_.rollio, {-4.475, 0.0, 2.10});
     io.x = cam.pos().x + o2[0], io.y = cam.pos().y + o2[1], io.z = cam.pos().z + o2[2];
     io.prua = posa_.prua, io.beccheggio = posa_.becc, io.rollio = posa_.rollio;
     io.angoli.assign(io.modello->parti.size(), 0.0);

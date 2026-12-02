@@ -1,6 +1,6 @@
 # B2 — Motori, carburante, baricentro
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0; il riempimento dei serbatoi per il rifornimento in volo (§B2.3.10) alla 0.90.0. Fonti: dossier 09 §4–5,
+*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0; il riempimento dei serbatoi per il rifornimento in volo (§B2.3.10) alla 0.90.0, e il travaso dal cestello che lo chiama alla 0.90.1. Fonti: dossier 09 §4–5,
 29 §13, 21 §10.2; codice in `engine/nucleo/src/volo.cpp`, `engine/app/sistemi.cpp`, `engine/app/volo_comandi.cpp`, `engine/app/carico.cpp`,
 `engine/app/volo_prova.cpp`; dati in `data/aerei/prizrak/aereo.toml`, `baie.toml` e `data/danni/prizrak.toml`. Nel volume 1: capitolo 3, §3.6 e §3.9; capitolo 2, §2.4.*
 
@@ -22,7 +22,7 @@ le inerzie seguono quel che resta a bordo, e il baricentro si sposta quando il c
 | Carburante chiuso che pesa (`Aereo::chiudi_carburante`), capacità corrette | *nel gioco* | nodo 58, 0.58.0 |
 | Motori e serbatoi a stadi: olio, grippaggio, pompaggio, ingestione, `dx_baricentro` | *nel gioco* | 0.58.1 |
 | Sequenza dei serbatoi AUT/MAN (leva SEQ.), spia BARIC. collegata | *nel gioco* | 0.72.4 |
-| Riempimento dei serbatoi alla stessa frazione col tetto (`rifornisci`), e il difetto del carburante che sale chiuso (§B2.3.10) | *nel gioco*; il travaso che lo chiama viene con la 0.90.1 | nodo 90, 0.90.0, regola `rifornimento_090` |
+| Riempimento dei serbatoi alla stessa frazione col tetto (`rifornisci`), e il difetto del carburante che sale chiuso (§B2.3.10) | *nel gioco*; dalla 0.90.1 lo chiama il travaso dal cestello (regola `rifornimento_0901`) | nodo 90, 0.90.0, regola `rifornimento_090` |
 | Temperatura davanti alla turbina, sovraregime, pompaggio di un motore sano, serbatoio-accumulatore a g negativi | *concept* (dossier 09 §4.2): non c'è | — |
 
 I colpi che danneggiano motori e serbatoi, cioè quanti, dove e con che probabilità, sono del capitolo E1. Qui c'è
@@ -291,7 +291,17 @@ numeri. `spazio_serbatoi()` dice quanti kg entrano ancora.
 **Provato** con un travaso imposto (`engine/test/prove_rifornimento_090.cpp`, caso 3): da 4000 kg, 3000 kg chiesti → 7000 kg, tutti i
 serbatoi a 7000/9300 della loro capacità, baricentro fermo, massa +3000 kg; poi 5000 kg chiesti → ne entrano 2300 (il tetto). Il
 travaso vero (dal cestello, 1600 l/min, con la portata che cala negli ultimi 500 kg) è della correzione 0.90.1: **alla 0.90.0 nessun
-volo chiama `rifornisci`**, e la parte del Prizrak è pronta e provata da sola.
+volo chiamava `rifornisci`**, e la parte del Prizrak era pronta e provata da sola.
+
+**Il travaso dal cestello** (*dalla 0.90.1*, regola `rifornimento_0901`; capitolo E5, §E5.3.16, «La correzione 0.90.1»). Agganciati,
+`Cestello::passo` dà a ogni passo i kg che la sonda manda: 1600 l/min [M] × 0,8 kg/l (TS-1, STIMA), circa **21,3 kg/s**, che negli ultimi
+**500 kg** di `spazio_serbatoi()` calano in proporzione fino al 20% (STIMA: la curva vera non si conosce); mai più di quel che la cisterna
+deve ancora dare (`kg` del foglio) né dello spazio. `VoloProva::passo_cestello` li passa a `rifornisci`, e il cestello conta come dati
+solo i kg **entrati davvero** (`Cestello::ricevuti`). Quindi valgono tutte le regole di qui sopra: i cinque interni alla stessa frazione,
+il baricentro fermo in AUT, il tetto di 9300 kg, il serbatoio di baia escluso. Il travaso finisce a `kg` dati o con meno di mezzo chilo di
+spazio. Provato nel volo (`engine/test/prove_rifornimento_0901_volo.cpp`): 3000 kg passati dopo un aggancio del pilota di prova, con la
+massa, i serbatoi alla stessa frazione e il baricentro fermo in AUT; partendo con 7500 kg ne entrano meno, fino ai 9300. I kg passati
+nella sortita si leggono sul pannello, sotto il display TOT («TRAVASO +n KG», volume 1, capitolo 2, §2.4).
 
 **Il difetto chiuso** (`docs/11` §2.1). Fino alla 0.89.1 `SistemiAereo::passo` ricavava il bruciato come «serbatoi aperti meno carburante
 dell'aereo» (§B2.3.6): se il carburante **saliva** senza passare da un riempimento, in AUT la differenza negativa gonfiava ogni serbatoio
@@ -448,8 +458,8 @@ segnaposto del file, tenuto perché dà la tangenza della §7.1.
 - `dx_baricentro` divide per 21 650 kg fissi; con l'aereo pieno lo spostamento è sovrastimato di circa il 20%, quasi
   vuoto sottostimato di circa il 25%.
 - Il baricentro non entra nel carico delle gambe del carrello. Dalla 0.75 il carico entra nelle inerzie come masse puntiformi (§B2.3.7), il carburante no.
-- **Il rifornimento in volo** (0.90.0, §B2.3.10): il riempimento è pronto e provato con un travaso imposto, ma alla 0.90.0 nessun volo lo
-  chiama (il travaso dal cestello è della 0.90.1). Il serbatoio di baia non si riempie, per scelta. Il baricentro mosso dalla sonda fuori
+- **Il rifornimento in volo** (0.90.0 e 0.90.1, §B2.3.10): dalla 0.90.1 il riempimento lo chiama il travaso dal cestello; la curva della
+  portata negli ultimi 500 kg è una STIMA. Il serbatoio di baia non si riempie, per scelta. Il baricentro mosso dalla sonda fuori
   (meno d'un centimetro) non è nel modello.
 
 **Che cosa non c'è** (dossier 09 §4.2): limite di temperatura davanti alla turbina (1665 K) e regolatore che riduce il
@@ -507,6 +517,7 @@ manetta sovietica con lo scatto fra massimale e postbruciatore.
 | `prove_danno.cpp` | «serbatoi: in sequenza MAN si vuota T0 per primo e il baricentro arretra; chiudendo T1 si prende dai serbatoi dietro e torna avanti (0.72.4)» | T0 per primo, gli altri fermi; dx < −0,05 m; chiusa P2 dx risale; in AUT \|dx\| non cresce |
 | `prove_struttura.cpp` | «massa: chi chiude un serbatoio non si alleggerisce; le capacità fanno il totale» | pieno: 9300 kg, T0 800, T3 2000; P2 chiusa: carburante −2000 kg, massa uguale |
 | `prove_rifornimento_090.cpp` | «0.90: il riempimento porta i serbatoi alla stessa frazione, col tetto; il baricentro resta fermo in AUT; l'isolato non si riempie» | 3000 kg imposti da 4000: 7000 kg, ogni serbatoio a 7000/9300, dx fermo, massa +3000; poi su 5000 chiesti ne entrano 2300; in MAN con T0 vuoto si riempie T0 per primo, e i più pieni non si toccano. Il serbatoio isolato è nel titolo della prova ma il caso non lo controlla |
+| `prove_rifornimento_0901_volo.cpp` | «0.90.1: un travaso vero di 3000 kg dopo un aggancio del pilota: massa, serbatoi alla stessa frazione, baricentro fermo in AUT; e il tetto dei 9300 kg» | 3000 kg passati dal cestello; partendo con 7500 kg ne entrano meno, fino ai 9300 |
 | `prove_rifornimento_090.cpp` | «0.90: il difetto di docs/11 §2.1…» | da 9000 kg, 1000 kg che salgono fuori da `rifornisci`: accesa, nessun serbatoio oltre la capacità, 9300 kg nei serbatoi e nell'aereo (il resto non c'è); spenta, 10 000 kg e i serbatoi pieni oltre la capacità, come prima |
 | `prove_pannelli.cpp` | «cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi (0.72.4)» | leva e selettore SEQ. insieme; dopo 60 s in MAN dx < 0 ma la spia ancora accesa; con `comandi_cabina` spenta non fa niente |
 

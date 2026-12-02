@@ -1,0 +1,171 @@
+# Esercizio 16 «Сцепка» a secco (correzione 0.90.1, regola rifornimento_0901; docs/11 §7.1–§7.3, decisione R9-A): il primo gradino reale del
+# rifornimento in volo (dossier 34 §4.3), di giorno e col buon tempo. Si decolla dalla Sosna, si sale a 4000 m verso est e si trova all'ora la
+# cisterna 548, un Su-24M di Brand col contenitore UPAZ, nel suo circuito nord-sud fra Zeitz, Gera e Altenburg; ci si mette in attesa scalati a
+# destra e 50 m sotto, poi in fila, poi tre agganci «a secco» (senza travaso: la cisterna non cede niente, kg = 0), ognuno col suo distacco; poi
+# si rientra basso e si atterra. Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitolo 16.
+# Le posizioni d'attesa e di fila vengono dal film «Иду на контакт» (Tu-95MS dietro l'Il-78, [M, una fonte]): per un tattico dietro un Su-24M
+# non sono note. Soglie e tempi sono PROPOSTA DI GIOCO, come in tutti gli esercizi.
+
+nome = "Scepka a secco"          # «Сцепка»: i caratteri della scheda e del sommario non hanno il cirillico
+ordine = 16
+data = "17 ottobre 1986"
+ora_partenza = [10, 30, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Di giorno: la cisterna di Brand a 4000 m, attesa, fila e tre agganci a secco col cestello, ognuno col suo distacco. Poi a casa."
+difficolta = "1ª CLASSE · GIORNO, RIFORNIMENTO A SECCO"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+[partenza]
+decollo = true
+lat = 50.810
+lon = 10.840
+sul_terreno_m = 0.0
+prua = 60.0
+
+[[rotta]]
+nome = "SOSNA"
+lat = 50.810
+lon = 10.840
+tempo_s = 0
+
+[[rotta]]
+nome = "INCONTRO"
+lat = 50.910
+lon = 12.200
+tempo_s = 720
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+# la cisterna: all'incontro 12 minuti dopo la partenza, alla quota e alla velocità di serie (4000 m, 550 km/h indicati), a secco
+[rifornimento]
+incontro_dopo_s = 720
+kg = 0
+
+[esercizio]
+numero = "16"
+classe = "1ª CLASSE"
+zona = { lat = 51.000, lon = 11.570, raggio_km = 75.0 }
+
+[[esercizio.fase]]
+nome = "Decollo"
+compito = "DECOLLA TENENDO L'ASSE DELLA PISTA"
+fine = "in_aria"
+valore = 30
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[[esercizio.fase]]
+nome = "Ritrovo e attesa"
+compito = "A 4000 M LA CISTERNA 548 SUL TRATTO EST: SCALATO A DESTRA, 100 M DIETRO, 100 DI LATO, 50 SOTTO"
+fine = "attesa"
+valore = 20
+
+[[esercizio.fase]]
+nome = "In fila"
+compito = "IN FILA: 100 M DIETRO LA CISTERNA, SULL'ASSE, 50 M SOTTO. SONDA FUORI"
+fine = "in_fila"
+valore = 15
+
+[[esercizio.fase]]
+nome = "Primo aggancio"
+compito = "SALI LUNGO IL TUBO E AGGANCIA: CHIUSURA NETTA E PICCOLA, 1,5 M/S"
+fine = "contatto_cestello"
+misure = [
+  { cosa = "chiusura", valore = 1.5, soglie = [0.3, 0.6, 1.0] },
+  { cosa = "tentativi", valore = 1, soglie = [0.5, 1.5, 2.5] },
+]
+
+[[esercizio.fase]]
+nome = "Primo distacco"
+compito = "TIENI LA DISTANZA NELLE LUCI VERDI, POI ARRETRA NETTO E STACCATI"
+fine = "distacco"
+valore = 20
+misure = [
+  { cosa = "fuori_verde", soglie = [3, 6, 12] },
+  { cosa = "arretramento", valore = 3.5, soglie = [1.0, 2.0, 3.0] },
+]
+
+[[esercizio.fase]]
+nome = "Secondo aggancio"
+compito = "DI NUOVO DIETRO IL CESTELLO, E AGGANCIA A 1,5 M/S"
+fine = "contatto_cestello"
+misure = [
+  { cosa = "chiusura", valore = 1.5, soglie = [0.3, 0.6, 1.0] },
+  { cosa = "tentativi", valore = 1, soglie = [0.5, 1.5, 2.5] },
+]
+
+[[esercizio.fase]]
+nome = "Secondo distacco"
+compito = "NEL VERDE, POI ARRETRA NETTO E STACCATI"
+fine = "distacco"
+valore = 20
+misure = [
+  { cosa = "fuori_verde", soglie = [3, 6, 12] },
+  { cosa = "arretramento", valore = 3.5, soglie = [1.0, 2.0, 3.0] },
+]
+
+[[esercizio.fase]]
+nome = "Terzo aggancio"
+compito = "IL TERZO: DIETRO IL CESTELLO, AGGANCIA A 1,5 M/S"
+fine = "contatto_cestello"
+misure = [
+  { cosa = "chiusura", valore = 1.5, soglie = [0.3, 0.6, 1.0] },
+  { cosa = "tentativi", valore = 1, soglie = [0.5, 1.5, 2.5] },
+]
+
+[[esercizio.fase]]
+nome = "Terzo distacco"
+compito = "NEL VERDE, POI ARRETRA NETTO, STACCATI, SCENDI E SCOSTATI"
+fine = "distacco"
+valore = 20
+misure = [
+  { cosa = "fuori_verde", soglie = [3, 6, 12] },
+  { cosa = "arretramento", valore = 3.5, soglie = [1.0, 2.0, 3.0] },
+]
+
+[[esercizio.fase]]
+nome = "Finale"
+compito = "RIENTRA ALLA SOSNA; SUL SENTIERO DI 2°40', 340 KM/H, TOCCA A 250 M DALLA SOGLIA"
+fine = "contatto"
+misure = [
+  { cosa = "contatto", soglie = [1.5, 2.5, 3.5] },
+]
+
+[[esercizio.fase]]
+nome = "Corsa"
+compito = "SULL'ASSE: PARACADUTE, FRENI, FERMATI SULLA PISTA"
+fine = "fermo"
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Cisterna 548 (Su-24M, UPAZ)",
+  "   alle 10.42, tratto est del",
+  "   circuito, 4000 m, 550 km/h.",
+  "2. Attesa scalato a destra,",
+  "   50 m sotto. Poi in fila.",
+  "3. Sonda fuori (ALT+S). Sali",
+  "   lungo il tubo, chiusura",
+  "   1,5 m/s. Verde: resta lì.",
+  "4. Tre agganci a secco, ognuno",
+  "   col distacco: arretra netto.",
+  "5. Rossa: non agganciare.",
+  "",
+  "Silenzio radio. Il voto: 2-5.",
+]

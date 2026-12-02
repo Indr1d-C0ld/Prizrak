@@ -47,10 +47,20 @@ constexpr NomeCosa COSE[] = {
     {MisuraEsercizio::Cosa::iff_acceso, "iff_acceso", "IFF acceso", "s"},
     {MisuraEsercizio::Cosa::baie_aperte, "baie_aperte", "baie aperte", "s"},
     {MisuraEsercizio::Cosa::torretta_fuori, "torretta_fuori", "torretta fuori", "s"},
+    {MisuraEsercizio::Cosa::cisterna_dietro, "cisterna_dietro", "dietro la cisterna", "m"},
+    {MisuraEsercizio::Cosa::cisterna_lato, "cisterna_lato", "di lato", "m"},
+    {MisuraEsercizio::Cosa::cisterna_sotto, "cisterna_sotto", "sotto", "m"},
+    {MisuraEsercizio::Cosa::chiusura, "chiusura", "chiusura", "m/s"},
+    {MisuraEsercizio::Cosa::tentativi, "tentativi", "tentativi", ""},
+    {MisuraEsercizio::Cosa::fuori_verde, "fuori_verde", "fuori dal verde", "s"},
+    {MisuraEsercizio::Cosa::arretramento, "arretramento", "arretramento", "m/s"},
+    {MisuraEsercizio::Cosa::kg_ricevuti, "kg_ricevuti", "ricevuti", "kg"},
+    {MisuraEsercizio::Cosa::luci, "luci", "luci accese", "s"},
 };
 
 constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo",
-                                "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto", "presenza", "entro_radar", "oltre_radar"};
+                                "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto", "presenza", "entro_radar", "oltre_radar",
+                                "attesa", "in_fila", "contatto_cestello", "distacco", "travaso_kg"};
 
 double a_prua(const VoloProva& v) { return v.aereo().prua(); }
 
@@ -73,7 +83,8 @@ std::string maiuscolo(std::string s) {
 // i gradi del sentiero e della direzione e il contatto con un decimale, il resto intero; la virgola, come sugli strumenti
 std::string numero(MisuraEsercizio::Cosa c, double x) {
     char b[24];
-    const bool fine = c == MisuraEsercizio::Cosa::sentiero || c == MisuraEsercizio::Cosa::course || c == MisuraEsercizio::Cosa::contatto;
+    const bool fine = c == MisuraEsercizio::Cosa::sentiero || c == MisuraEsercizio::Cosa::course || c == MisuraEsercizio::Cosa::contatto || c == MisuraEsercizio::Cosa::chiusura ||
+                      c == MisuraEsercizio::Cosa::arretramento;
     std::snprintf(b, sizeof b, fine ? "%.1f" : "%.0f", x);
     std::string s = b;
     std::replace(s.begin(), s.end(), '.', ',');
@@ -102,7 +113,7 @@ const char* MisuraEsercizio::unita(Cosa c) {
 
 std::string MisuraEsercizio::con_unita(Cosa c, const std::string& numero) {
     const std::string u = unita(c);
-    return u == "°" ? numero + u : numero + " " + u;
+    return u.empty() ? numero : u == "°" ? numero + u : numero + " " + u;
 }
 
 bool MisuraEsercizio::da_nome(const std::string& s, Cosa& c) {
@@ -231,6 +242,44 @@ double Esercizio::misura(const MisuraEsercizio& m, const VoloProva& v, double t,
         case C::iff_acceso: return v.iff_risponde() ? 1.0 : 0.0;
         case C::baie_aperte: return v.baie_aperte() || v.baie_in_moto() ? 1.0 : 0.0;   // 0.88: aperte o in moto, come le conta la tabella
         case C::torretta_fuori: return v.torretta_fuori() ? 1.0 : 0.0;
+        // 0.90.1 (regola rifornimento_0901): rispetto alla cisterna, e i conti del cestello nella fase
+        case C::cisterna_dietro:
+        case C::cisterna_lato:
+        case C::cisterna_sotto: {
+            double dietro = 0.0, lato = 0.0, sotto = 0.0;
+            Cestello::PosaCisterna cp;
+            // in virata la posizione si tiene come si può: si misura sui tratti dritti (PROPOSTA DI GIOCO)
+            if (!v.rispetto_cisterna(dietro, lato, sotto) || !v.posa_cisterna(cp) || std::abs(cp.destra[2]) > std::sin(10.0 * 3.14159265358979 / 180.0)) {
+                valida = false;
+                return 0.0;
+            }
+            return m.cosa == C::cisterna_dietro ? dietro : m.cosa == C::cisterna_lato ? lato : sotto;
+        }
+        case C::chiusura:
+        case C::tentativi:
+        case C::arretramento:
+        case C::kg_ricevuti:
+        case C::fuori_verde: {
+            if (!v.cestello_attivo()) {
+                valida = false;
+                return 0.0;
+            }
+            const Cestello& c = v.cestello();
+            const int n = c.tentativi() - tentativi_inizio_;
+            if (m.cosa == C::tentativi) return n;
+            if (m.cosa == C::chiusura) {
+                if (n <= 0) valida = false;
+                return n > 0 ? c.storia().back().chiusura : 0.0;
+            }
+            if (m.cosa == C::arretramento) {
+                if (c.distacchi() <= distacchi_inizio_) valida = false;
+                return c.ultimo_distacco_ms();   // positiva arretrando
+            }
+            if (m.cosa == C::kg_ricevuti) return c.kg_dati() - kg_inizio_;
+            const auto& d = c.dati();
+            return c.agganciato() && !(c.corda() >= d.tubo_m - d.corsa_m + d.verde_margine_m && c.corda() <= d.tubo_m - d.verde_margine_m) ? 1.0 : 0.0;
+        }
+        case C::luci: return v.luci_nav() > 0 ? 1.0 : 0.0;
     }
     return 0.0;
 }
@@ -266,6 +315,15 @@ bool Esercizio::chiusa(const FaseEsercizio& f, const VoloProva& v, double t) con
         case F::identificato: return v.identificazione().stato == VoloProva::Identificazione::Stato::identificato;
         case F::impatto: return static_cast<int>(v.impatti().size()) > impatti_inizio_;
         case F::presenza: return presenza_s_ >= f.valore;
+        case F::attesa:
+        case F::in_fila: return posizione_s_ >= f.valore;
+        case F::contatto_cestello: return v.cestello_attivo() && v.cestello().agganci() > agganci_inizio_;
+        case F::distacco: {
+            if (!v.cestello_attivo() || v.cestello().agganciato() || v.cestello().distacchi() <= distacchi_inizio_) return false;
+            const auto t = v.testa_sonda(), b = v.cestello().bocca();
+            return std::hypot(t[0] - b[0], t[1] - b[1], t[2] - b[2]) >= f.valore;
+        }
+        case F::travaso_kg: return v.cestello_attivo() && v.cestello().kg_dati() - kg_inizio_ >= f.valore;
         case F::entro_radar:
         case F::oltre_radar: {
             if (k >= rif_.size() || rif_[k][2] < 0.5) return false;   // senza il radar il tratto non si chiude: scade, se ha un tempo
@@ -301,6 +359,24 @@ void Esercizio::passo(const VoloProva& v, double t) {
         fix_inizio_ = v.fix_fatti(), impatti_inizio_ = static_cast<int>(v.impatti().size());
         guasto_ = f.guasto;
         presenza_s_ = 0.0;
+        posizione_s_ = 0.0;
+        if (v.cestello_attivo()) {
+            const Cestello& c = v.cestello();
+            tentativi_inizio_ = c.tentativi(), agganci_inizio_ = c.agganci(), distacchi_inizio_ = c.distacchi(), kg_inizio_ = c.kg_dati();
+        } else {
+            tentativi_inizio_ = agganci_inizio_ = distacchi_inizio_ = 0, kg_inizio_ = 0.0;
+        }
+    }
+    // 0.90.1: i secondi di seguito nella posizione chiesta dalla fase, rispetto alla cisterna (STIMA le tolleranze: docs/11 §7.2)
+    if (f.fine == FaseEsercizio::Fine::attesa || f.fine == FaseEsercizio::Fine::in_fila) {
+        double dietro = 0.0, lato = 0.0, sotto = 0.0;
+        bool ci_sono = v.rispetto_cisterna(dietro, lato, sotto);
+        if (ci_sono && f.fine == FaseEsercizio::Fine::attesa) ci_sono = std::abs(dietro - 100.0) <= 40.0 && std::abs(lato - 100.0) <= 40.0 && std::abs(sotto - 50.0) <= 20.0;
+        else if (ci_sono) ci_sono = std::abs(dietro - 100.0) <= 30.0 && std::abs(lato) <= 20.0 && std::abs(sotto - 50.0) <= 15.0;
+        posizione_s_ = ci_sono ? posizione_s_ + dt : 0.0;
+        char b[64];
+        std::snprintf(b, sizeof b, "%s %.0f S (%.0f S)", f.fine == FaseEsercizio::Fine::attesa ? "IN ATTESA" : "IN FILA", posizione_s_, f.valore);
+        letture_.push_back(b);
     }
     // nodo 87: il radar del tratto, cercato nel volo finché non c'è (i reparti e i centri nascono ai primi passi)
     if (auto& rif = rif_[static_cast<std::size_t>(fase_)]; !f.radar.empty() && rif[2] < 0.5) {
@@ -348,8 +424,10 @@ void Esercizio::passo(const VoloProva& v, double t) {
         if (MisuraEsercizio::alla_fine(e.m.cosa)) {
             bool valida = true;
             double x = misura(e.m, v, t, f, valida);
+            if (!valida && MisuraEsercizio::della_cisterna(e.m.cosa)) continue;   // 0.90.1: senza tentativi o distacchi nella fase, non presa
             if (e.m.cosa == MisuraEsercizio::Cosa::tempo) x -= e.m.valore < 0.0 ? punti_[static_cast<std::size_t>(fase_)][2] : e.m.valore;
             else if (e.m.cosa == MisuraEsercizio::Cosa::soglia) x -= e.m.valore;
+            else if (MisuraEsercizio::della_cisterna(e.m.cosa)) e.letto = x, x -= e.m.valore;   // 0.90.1: lo scarto dal valore voluto (1,5 m/s, un tentativo, 3,5 m/s)
             e.peggio = std::abs(x);
         }
         e.voto = e.peggio < 0.0 ? 0 : e.peggio <= e.m.soglie[0] ? 5 : e.peggio <= e.m.soglie[1] ? 4 : e.peggio <= e.m.soglie[2] ? 3 : 2;
@@ -386,7 +464,9 @@ std::string Esercizio::riga_misure(int fase) const {
     for (const auto& e : ris_[static_cast<std::size_t>(fase)].elementi) {
         if (e.voto == 0) continue;
         if (!r.empty()) r += " · ";
-        r += std::string(MisuraEsercizio::nome(e.m.cosa)) + " " + MisuraEsercizio::con_unita(e.m.cosa, numero(e.m.cosa, e.peggio));
+        // 0.90.1: delle misure della cisterna lette a fine fase si scrive il valore (1,6 m/s, 1 tentativo), non lo scarto
+        const double x = e.letto > -1e8 ? e.letto : e.peggio;
+        r += std::string(MisuraEsercizio::nome(e.m.cosa)) + " " + MisuraEsercizio::con_unita(e.m.cosa, numero(e.m.cosa, x));
     }
     return r;
 }
