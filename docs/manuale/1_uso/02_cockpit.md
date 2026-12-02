@@ -3,7 +3,7 @@
 *Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, SPO-15 e firma (nodo 5 del motore,
 3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
 la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9); le scritte dei pannelli rimesse in ordine alla
-0.83.1 (§2.9.1). Le figure sono le tavole della guida di stile.*
+0.83.1 (§2.9.1); la leva SONDA e il pulsante FARO SONDA del rifornimento in volo dalla 0.90.0 (§2.5, §2.7, §2.9; capitolo 16). Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -172,6 +172,8 @@ perdete), laser.
 **Console sinistra (F8)**: le **manette** con le posizioni ARR, MIN, MAX e il fermo del postbruciatore, e sei tasti
 (emissione del radar, freno aerodinamico, bengala, chaff, radio, campo della torretta); avviamento; pompe e
 sequenza; contromisure (programma, salva, cartucce rimaste); luci, da tenere spente in missione; la radio R-862.
+*Dalla 0.90.0* sul pannello POMPE E SEQUENZA c'è anche la leva **SONDA** del rifornimento in volo, e sul pannello LUCI il
+pulsante **FARO SONDA** (capitolo 16).
 
 **Console destra (F9)**: navigazione (punto di rotta, deriva dell'inerziale, FIX); radar (modo, settore, potenza
 ridotta, inseguimento del terreno); guerra elettronica (disturbo, sottobande del localizzatore, volume e prova dell'SPO-15);
@@ -204,6 +206,7 @@ in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gl
 - **NAVIG.**: luci di posizione spente, deboli, forti. Rosso a sinistra, verde a destra, bianco in coda. Di notte chi guarda da terra le vede da lontano, e dal tuo posto non te ne accorgi: fai attenzione.
 - **FORMAZ.**: luci fioche di formazione; da terra si vedono poco, ma si vedono.
 - **UV**: l'ultravioletto che fa brillare le scale degli strumenti. A 0, di notte, non leggi gli strumenti. A 3 fuori vedi un po' meno. Parte da 2.
+- **FARO SONDA** (*dalla 0.90.0*, un pulsante sotto le manopole): una luce bianca fioca sulla testa della sonda, quando è fuori. Per chi guarda da terra vale come le luci di formazione, da quando è acceso (capitolo 16, §16.4).
 
 ### Il radar meteo (pagina MET)
 
@@ -291,6 +294,8 @@ che cambiano a ogni fotogramma.
 | `F8`, CONTROMISURE | **PROGR.**, **SALVA**, **LANCIO** | Dalla 0.83: quante salve e ogni quanto (1 una; 2 due a 2 s; 3 quattro a 1 s; 4 otto a 0,5 s, e i bengala da sé all'avviso di lancio); quante cartucce per salva; LANCIO fa partire il programma, come `Bloc Maiusc` (capitolo 10, §10.12) |
 | `F9`, GUERRA EL. | **DISTURBO**, spie **PUSK** e **DIST.** | Dalla 0.83: il disturbatore, SPE, ATT (si scalda in un minuto), ING; PUSK lampeggia quando l'avvisatore di lancio vede la fiamma d'un missile dietro di voi; DIST. verde pronto, rossa emette (capitolo 10, §10.12) |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
+| `F8`, POMPE | **SONDA** | *Dalla 0.90.0*, la leva della sonda del rifornimento in volo, fra P4 e SEQ.: su fuori (5 s), giù dentro (7 s), come `Alt+S`. Fuori la firma sale di fronte e da sopra; non oltre 700 km/h (capitolo 16, §16.2). Per farle posto la spia del baricentro dice **BARIC. IN LIMITE** |
+| `F8`, LUCI | **FARO SONDA** | *Dalla 0.90.0*, il faro della sonda, acceso o spento (capitolo 16, §16.4) |
 | `F9`, NAVIGAZIONE | **PR-**, **PR+**, **FIX**, **CORR** | Sceglie il punto prima o dopo, corregge l'inerziale, apre la pagina NAV. Le due righe dicono il prossimo punto vero e con che cosa il calcolatore sa dove sei |
 | `F9`, NAVIGAZIONE | **NAV / ATT / RIT** | Il modo del calcolatore (0.72.4). NAV e ATT guidano al prossimo punto; RIT alla Sosna: HUD, righe del pannello, pagine NAV e SAU e SAU in ROTTA, che sopra la base ci gira attorno a 3 km. Il piano resta dov'era. ATT è come NAV: l'attacco sull'HUD lo decide il sistema d'arma. Capitolo 4, §4.8 |
 | `F7`, MOTORI, e `F8`, POMPE | **SEQ.** | La sequenza dei serbatoi, AUT o MAN: §2.4. La leva e il selettore si muovono insieme |
@@ -337,7 +342,7 @@ compilazione, con ogni selettore in ogni posizione e ogni spia accesa:
   posizione scelta sta sotto (MODO GOT). Lo stesso CANALE della radio, che ne scrive una ogni cinque.
 - **Una leva protetta ha il coperchio rosso.** Chiuso, copre la leva; aperto, sta ribaltato sopra la leva e sotto il nome,
   che non si sposta.
-- **Una spia col nome accanto** lo ha a destra, sulla stessa riga: PUSK, DIST., EMISSIONE, ACCENS., BARICENTRO IN LIMITE,
+- **Una spia col nome accanto** lo ha a destra, sulla stessa riga: PUSK, DIST., EMISSIONE, ACCENS., BARICENTRO IN LIMITE (dalla 0.90.0 **BARIC. IN LIMITE**, più corta per fare posto alla leva SONDA; coi nastri di prima resta com'era),
   TRASMISSIONE: EMETTE, e le tre dello sportello.
 - **Nessuna scritta esce dalla cornice del suo gruppo, ne tocca un'altra o sta sopra un comando.** Una parola ha una sola
   abbreviazione in tutta la cabina (appendice B); dove c'è posto è scritta intera.

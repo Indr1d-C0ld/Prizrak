@@ -390,6 +390,45 @@ def prizrak():
         m.solido(barra((x_cerniera - corda * 0.55, 0.0, z_dorso), (x_cerniera - corda * 0.55, 0.0, z_dorso - 1.0), 0.04), CROMO)
     with m.parte("aerofreno_vano", perno=(x_cerniera, 0.0, z_dorso), asse=(0, 1, 0), nascosta=True):
         m.scatola(x_cerniera - corda, x_cerniera, -largo, largo, z_dorso - 0.02, z_dorso + 0.005, "vano")
+
+    # La sonda del rifornimento in volo (nodo 90; docs/11 §5.1, R5-A): sul muso, a sinistra dell'asse, in una nicchia davanti al parabrezza chiusa
+    # da uno sportello. Lo sportello è incernierato sul lato interno e si alza di 95°: in piedi lungo l'asse, il pilota lo vede di taglio. La sonda
+    # è una L rigida (braccio e testa) col perno davanti alla nicchia: dentro sta distesa all'indietro; fuori il braccio va avanti, a sinistra e in
+    # su e la testa guarda avanti, a 14° a sinistra dell'occhio del pilota, fuori dal vetro dell'HUD (±13°), 3,8° sotto. Tutto STIMA [B]: la forma è
+    # quella a L del MiG-31B (dopo il 1986), le misure sono del gioco. In fondo al file, dopo l'aerofreno: le facce e le parti di prima non cambiano.
+    # Le quote del dorso del muso sono misurate sul file finale (come la spalla del cannone): qui si torna alle coordinate del generatore
+    def muso(x, y, sopra=0.0):
+        # il dorso del muso a y = −0,19 e −0,40 (file finale), fra x 7,2 e 9,0: lineare in x, lineare fra i due fianchi
+        z_in = 1.643 + (1.350 - 1.643) * (x - 7.2) / 1.8
+        z_fuori = 1.548 + (1.085 - 1.548) * (x - 7.2) / 1.8
+        f = (y + 0.19) / (-0.40 + 0.19)
+        return (x - 0.075, y, z_in + (z_fuori - z_in) * f + sopra - 0.98)
+
+    # il vano scuro, che si vede solo a sportello aperto
+    with m.parte("sonda_vano", perno=muso(8.9, -0.30), asse=(0, 1, 0), nascosta=True):
+        m.solido([muso(x, y, s) for x in (7.25, 8.95) for y in (-0.21, -0.38) for s in (-0.03, 0.004)], "vano")
+    with m.parte("sportello_sonda", perno=muso(7.25, -0.19, 0.012), asse=(-1, 0, 0), nascosta=True):   # + = il lato esterno sale
+        m.solido([muso(x, y, s) for x in (7.25, 8.95) for y in (-0.19, -0.40) for s in (0.006, 0.02)], "pelle")
+    # la sonda: perno P, gomito E, testa H (file finale); il braccio esce lungo la nicchia ruotando attorno a k = d_dentro × d_fuori
+    P, E, H = np.array([8.9, -0.30, 1.22]), np.array([9.9, -1.50, 1.70]), np.array([10.45, -1.50, 1.70])
+    d_fuori = _unita(E - P)
+    d_dentro = _unita(np.array([7.3, -0.30, 1.56]) - P)
+    k = _unita(np.cross(d_dentro, d_fuori))
+    giro = math.degrees(math.acos(float(np.clip(d_dentro @ d_fuori, -1.0, 1.0))))
+    sposta = np.array([0.075, 0.0, 0.98])
+
+    def dentro(q):   # dal file finale, sonda fuori, alla posa di riposo (dentro) nelle coordinate del generatore
+        return ruota(np.asarray(q, float) - sposta, P - sposta, k, -giro)[0]
+
+    with m.parte("sonda", perno=P - sposta, asse=k, nascosta=True):
+        m.solido([dentro(P + d) for d in ((0, -0.06, -0.06), (0, 0.06, -0.06), (0, -0.06, 0.06), (0, 0.06, 0.06))]
+                 + [dentro(E + d) for d in ((0, -0.05, -0.05), (0, 0.05, -0.05), (0, -0.05, 0.05), (0, 0.05, 0.05))], "porta")
+        m.solido([dentro(E + d) for d in ((0, -0.05, -0.05), (0, 0.05, -0.05), (0, -0.05, 0.05), (0, 0.05, 0.05))]
+                 + [dentro(H + d) for d in ((-0.08, -0.05, -0.05), (-0.08, 0.05, -0.05), (-0.08, -0.05, 0.05), (-0.08, 0.05, 0.05))], "porta")
+        # la testa: un ugello più largo, lucido
+        m.solido([dentro(H + d) for d in ((-0.12, -0.07, -0.07), (-0.12, 0.07, -0.07), (-0.12, -0.07, 0.07), (-0.12, 0.07, 0.07),
+                                          (0.0, -0.045, -0.045), (0.0, 0.045, -0.045), (0.0, -0.045, 0.045), (0.0, 0.045, 0.045))], CROMO)
+    print(f"sonda: giro {giro:.1f}°, asse {np.round(k, 4)}", file=sys.stderr)
     return m
 
 

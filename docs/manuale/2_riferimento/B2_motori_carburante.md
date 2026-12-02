@@ -1,6 +1,6 @@
 # B2 — Motori, carburante, baricentro
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0. Fonti: dossier 09 §4–5,
+*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0; il riempimento dei serbatoi per il rifornimento in volo (§B2.3.10) alla 0.90.0. Fonti: dossier 09 §4–5,
 29 §13, 21 §10.2; codice in `engine/nucleo/src/volo.cpp`, `engine/app/sistemi.cpp`, `engine/app/volo_comandi.cpp`, `engine/app/carico.cpp`,
 `engine/app/volo_prova.cpp`; dati in `data/aerei/prizrak/aereo.toml`, `baie.toml` e `data/danni/prizrak.toml`. Nel volume 1: capitolo 3, §3.6 e §3.9; capitolo 2, §2.4.*
 
@@ -22,6 +22,7 @@ le inerzie seguono quel che resta a bordo, e il baricentro si sposta quando il c
 | Carburante chiuso che pesa (`Aereo::chiudi_carburante`), capacità corrette | *nel gioco* | nodo 58, 0.58.0 |
 | Motori e serbatoi a stadi: olio, grippaggio, pompaggio, ingestione, `dx_baricentro` | *nel gioco* | 0.58.1 |
 | Sequenza dei serbatoi AUT/MAN (leva SEQ.), spia BARIC. collegata | *nel gioco* | 0.72.4 |
+| Riempimento dei serbatoi alla stessa frazione col tetto (`rifornisci`), e il difetto del carburante che sale chiuso (§B2.3.10) | *nel gioco*; il travaso che lo chiama viene con la 0.90.1 | nodo 90, 0.90.0, regola `rifornimento_090` |
 | Temperatura davanti alla turbina, sovraregime, pompaggio di un motore sano, serbatoio-accumulatore a g negativi | *concept* (dossier 09 §4.2): non c'è | — |
 
 I colpi che danneggiano motori e serbatoi, cioè quanti, dove e con che probabilità, sono del capitolo E1. Qui c'è
@@ -159,6 +160,8 @@ conta per i motori resta un numero solo, in `Aereo`; i serbatoi lo seguono a ogn
 - **AUT** (di serie): il sequenziatore prende da tutti i serbatoi aperti in proporzione a quel che contengono.
 - **MAN** (`SistemiAereo::sequenza_manuale`): il sequenziatore è escluso. Si vuota un serbatoio aperto alla volta,
   nell'ordine T0, T1, T2, T3, ali. L'ordine è PROPOSTA DI GIOCO.
+- **Se il bruciato viene negativo** (il carburante dell'aereo è salito): fino alla 0.89.1 la stessa formula gonfiava i serbatoi;
+  dalla 0.90.0, a regola `rifornimento_090` accesa, si riempiono come nel §B2.3.10.
 
 La leva SEQ. sui motori (`F7`) e il selettore SEQ. sulle pompe (`F8`) sono lo stesso comando (`volo_comandi.cpp:520`).
 
@@ -260,6 +263,47 @@ prende da tutti e due in proporzione. La pagina ARMA scrive SB e i chili rimasti
 `applica_carico`: massa, inerzie e baricentro cambiano nel passo stesso. Le armi gettate volano con la balistica della 0.73
 (capitolo D1) con una copia dei loro dati senza motore, freno né guida, e la spoletta che non si arma: toccano inerti
 (capitolo D2).
+
+### B2.3.10 Il rifornimento in volo: i serbatoi che si riempiono
+
+*Nodo 90, versione 0.90.0; regola `rifornimento_090` (A1, §A1.3.8); progetto `docs/11` §5.3, decisione R12-A. Codice:
+`SistemiAereo::rifornisci`, `spazio_serbatoi`, `riempi` (privata) e `riempimento_090` in `engine/app/sistemi.{hpp,cpp}`. Volume 1,
+capitolo 16, §16.8. La sonda, la cisterna e il resto del nodo sono nel capitolo E5, §E5.3.16.*
+
+**Il riempimento** (PROPOSTA DI GIOCO). `rifornisci(aereo, kg)` mette i kg arrivati nei serbatoi **aperti e non isolati** (T0 800,
+T1 2300, T2 2400, T3 2000, ali 1800 kg) e rimette nell'aereo (`Aereo::riprendi_carburante`) **solo ciò che è entrato**, che restituisce.
+`riempi` cerca per bisezione (60 passi) la frazione comune f a cui arrivano i serbatoi che si riempiono:
+
+    serve(f) = Σ max(0, C_i · f − dentro_i)        (sui serbatoi non isolati)
+    entra    = min(kg, Σ C_i − Σ dentro_i)
+    f tale che serve(f) = entra;  q_i = entra · max(0, C_i · f − dentro_i) / serve(f),  mai oltre C_i
+
+Così si riempiono **prima i più vuoti in proporzione**, finché tutti stanno alla stessa frazione della loro capacità, e poi tutti
+insieme; mai oltre la capacità: il tetto è 9300 kg coi cinque serbatoi aperti. Niente caso, niente ordine che dipenda da altro che dai
+numeri. `spazio_serbatoi()` dice quanti kg entrano ancora.
+
+- **In AUT** i serbatoi stanno già alla stessa frazione (§B2.3.6): il riempimento la conserva, e il baricentro (`dx_baricentro`, §B2.3.8)
+  resta fermo.
+- **In MAN**, dove il pilota ha vuotato T0 per primo, il riempimento comincia da T0 e riporta il baricentro verso il nominale.
+- **Un serbatoio isolato** (forato e chiuso) non si riempie: il carburante uscirebbe dal foro.
+- **Il serbatoio di baia** (§B2.3.9) no: è un carico, collegato all'uscita e non al collettore del rifornimento (STIMA: la fonte non c'è).
+
+**Provato** con un travaso imposto (`engine/test/prove_rifornimento_090.cpp`, caso 3): da 4000 kg, 3000 kg chiesti → 7000 kg, tutti i
+serbatoi a 7000/9300 della loro capacità, baricentro fermo, massa +3000 kg; poi 5000 kg chiesti → ne entrano 2300 (il tetto). Il
+travaso vero (dal cestello, 1600 l/min, con la portata che cala negli ultimi 500 kg) è della correzione 0.90.1: **alla 0.90.0 nessun
+volo chiama `rifornisci`**, e la parte del Prizrak è pronta e provata da sola.
+
+**Il difetto chiuso** (`docs/11` §2.1). Fino alla 0.89.1 `SistemiAereo::passo` ricavava il bruciato come «serbatoi aperti meno carburante
+dell'aereo» (§B2.3.6): se il carburante **saliva** senza passare da un riempimento, in AUT la differenza negativa gonfiava ogni serbatoio
+in proporzione a quel che conteneva, quelli pieni **oltre la capacità**, e in MAN non entrava da nessuna parte. Non scattava mai (solo il
+serbatoio di baia rimette, e rimette quel che s'è appena bruciato). Con la regola accesa (`riempimento_090(true)`, da
+`VoloProva::struttura_regole`), un bruciato negativo oltre `RIEMPIMENTO_MINIMO_KG` = 0,001 kg passa da `riempi`: stessa frazione, col
+tetto, e quel che non entra **non c'è** (`perdi_carburante`). Sotto il grammo (gli arrotondamenti del serbatoio di baia) resta il conto di
+sempre. A regola spenta il difetto è com'era, e non scatta mai: i nastri di prima tornano uguali. Prova: caso 4.
+
+**Massa e baricentro della sonda.** La sonda è **compresa** nei 15 300 kg a vuoto (dossier 09 §5.1, che non la separa): nessun numero
+cambia. Con la sonda fuori il baricentro si sposta di meno d'un centimetro (CALCOLO del progetto, `docs/11` §5.1): trascurato,
+dichiarato. La resistenza della sonda fuori sta nel `ContributoAero` del passo (capitolo E5, §E5.3.16), non qui.
 
 ## B2.4 Parametri
 
@@ -404,6 +448,9 @@ segnaposto del file, tenuto perché dà la tangenza della §7.1.
 - `dx_baricentro` divide per 21 650 kg fissi; con l'aereo pieno lo spostamento è sovrastimato di circa il 20%, quasi
   vuoto sottostimato di circa il 25%.
 - Il baricentro non entra nel carico delle gambe del carrello. Dalla 0.75 il carico entra nelle inerzie come masse puntiformi (§B2.3.7), il carburante no.
+- **Il rifornimento in volo** (0.90.0, §B2.3.10): il riempimento è pronto e provato con un travaso imposto, ma alla 0.90.0 nessun volo lo
+  chiama (il travaso dal cestello è della 0.90.1). Il serbatoio di baia non si riempie, per scelta. Il baricentro mosso dalla sonda fuori
+  (meno d'un centimetro) non è nel modello.
 
 **Che cosa non c'è** (dossier 09 §4.2): limite di temperatura davanti alla turbina (1665 K) e regolatore che riduce il
 carburante; sovraregime oltre il 103%; contatore d'usura per la manutenzione; pompaggio di un motore sano per
@@ -459,6 +506,8 @@ manetta sovietica con lo scatto fra massimale e postbruciatore.
 | `prove_danno.cpp` | «serbatoi: un foro piccolo a volte si richiude; uno pieno può squarciarsi; il baricentro si sposta se perde da una parte» | su 300 semi più di 1/8 richiusi; dx diverso da 0 con una perdita |
 | `prove_danno.cpp` | «serbatoi: in sequenza MAN si vuota T0 per primo e il baricentro arretra; chiudendo T1 si prende dai serbatoi dietro e torna avanti (0.72.4)» | T0 per primo, gli altri fermi; dx < −0,05 m; chiusa P2 dx risale; in AUT \|dx\| non cresce |
 | `prove_struttura.cpp` | «massa: chi chiude un serbatoio non si alleggerisce; le capacità fanno il totale» | pieno: 9300 kg, T0 800, T3 2000; P2 chiusa: carburante −2000 kg, massa uguale |
+| `prove_rifornimento_090.cpp` | «0.90: il riempimento porta i serbatoi alla stessa frazione, col tetto; il baricentro resta fermo in AUT; l'isolato non si riempie» | 3000 kg imposti da 4000: 7000 kg, ogni serbatoio a 7000/9300, dx fermo, massa +3000; poi su 5000 chiesti ne entrano 2300; in MAN con T0 vuoto si riempie T0 per primo, e i più pieni non si toccano. Il serbatoio isolato è nel titolo della prova ma il caso non lo controlla |
+| `prove_rifornimento_090.cpp` | «0.90: il difetto di docs/11 §2.1…» | da 9000 kg, 1000 kg che salgono fuori da `rifornisci`: accesa, nessun serbatoio oltre la capacità, 9300 kg nei serbatoi e nell'aereo (il resto non c'è); spenta, 10 000 kg e i serbatoi pieni oltre la capacità, come prima |
 | `prove_pannelli.cpp` | «cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi (0.72.4)» | leva e selettore SEQ. insieme; dopo 60 s in MAN dx < 0 ma la spia ancora accesa; con `comandi_cabina` spenta non fa niente |
 
 `tools/volo/prestazioni.py` (modello a punto-massa sulle stesse tabelle) dà alla 0.72.6: consumo 5,37 kg/km a 100 m e

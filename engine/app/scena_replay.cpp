@@ -142,6 +142,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 89) live_->opzioni_gioco().regole.firma_089 = false;
         // la riga dei tratti che dice «(richiamata)» o «(annullata)» è della 0.89.1: un nastro di prima si rivede con la riga di allora
         if (letti >= 2 && a == 0 && (b < 89 || (b == 89 && k < 1))) live_->opzioni_gioco().regole.correzione_0891 = false;
+        // la sonda, la cisterna, i serbatoi che si riempiono e l'urto per volumi: i nastri di prima non li hanno (regola rifornimento_090)
+        if (letti >= 2 && a == 0 && b < 90) live_->opzioni_gioco().regole.rifornimento_090 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

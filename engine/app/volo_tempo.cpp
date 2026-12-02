@@ -158,7 +158,7 @@ void VoloProva::passo_tempo(double dt) {
         }
     }
     // Le luci di bordo si vedono di notte: forti come la fiamma, deboli un quarto, quelle di formazione un decimo. STIMA [B]
-    if (difesa_ && passi_ % 60 == 0) difesa_->luci_bordo((luci_nav_ == 2 ? 1.0 : luci_nav_ == 1 ? 0.25 : 0.0) * 2000.0 + (luci_formazione_ ? 200.0 : 0.0));
+    if (difesa_ && passi_ % 60 == 0) difesa_->luci_bordo((luci_nav_ == 2 ? 1.0 : luci_nav_ == 1 ? 0.25 : 0.0) * 2000.0 + (luci_formazione_ ? 200.0 : 0.0) + (regole_.rifornimento_090 && faro_sonda_ ? 200.0 : 0.0));
 }
 
 }  // namespace prizrak

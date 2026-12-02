@@ -316,6 +316,16 @@ az_deg = [0.0, 30.0]
 el_deg = [-90.0, -10.0]
 db = [8.451, 8.451, 8.451, 8.451, 8.451, 8.451, 8.451]
 
+# Sonda del rifornimento in volo fuori, o il suo sportello aperto (nodo 90; docs/11 §5.2): sul muso a sinistra, davanti al parabrezza.
+# Il dossier 01 §7.9 dà +0,1–0,3 m² frontali [B], senza fonte: si prende +0,2 m² e lo si traduce in un fattore per banda sulla base
+# frontale di quella banda, 1 + 0,2 / σ_frontale (CALCOLO): in banda X circa ×7 (+8,6 dB), in VHF ×1,2 (+0,8 dB). Di fronte e da sopra, come
+# lo sportello del cannone; da sotto la copre il muso (STIMA).
+[[configurazioni]]
+nome = "sonda_fuori"
+az_deg = [0.0, 60.0]
+el_deg = [-10.0, 90.0]
+db = [0.792, 2.402, 3.334, 5.830, 7.569, 8.648, 9.069]
+
 # Non modellati (dossier 01 §7.9), lacune del formato o dei dati:
-# - piloni esterni, sonda, portello del cannone: addendi in m², il formato ha solo fattori;
+# - piloni esterni: addendi in m², il formato ha solo fattori (la sonda e lo sportello del cannone sì: fattori per banda, sopra);
 # - vernice danneggiata per zona (−5/−10 dB di RAM): dipende dal modello dei danni.

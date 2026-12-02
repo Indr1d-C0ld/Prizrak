@@ -14,7 +14,7 @@ aerei del gioco hanno una firma fissa per tipo.
 
 ## C3.2 Stato
 
-*Nel gioco*, versione 0.72.7 (8/11/2026).
+*Nel gioco*, versione 0.72.7 (8/11/2026); la sonda del rifornimento in volo alla 0.90.0 (2/12/2026; volume 1, capitolo 16).
 
 | Che cosa | Nodo, versione |
 |---|---|
@@ -26,6 +26,8 @@ aerei del gioco hanno una firma fissa per tipo.
 | Firme fisse per tipo degli altri aerei | nodo 49, 0.49.0 |
 | Carrello, flap e aerofreno nella firma | nodo 56, 0.56.0 |
 | Sul bordo fra due righe di una configurazione vale la prima | correzione 0.72.7 |
+| Porta laterale aperta (`porta_laterale`) | nodo 81, 0.81.0; dalla 0.90.0 scritta dal generatore |
+| Sonda del rifornimento fuori o sportello aperto (`sonda_fuori`), con un fattore per banda | nodo 90, 0.90.0, regola `rifornimento_090` |
 
 Regole: `RegoleVolo::firma` (`engine/app/regole.hpp:34`) moltiplica la σ del Prizrak, da 0,01 a 100; si cambia da
 OPZIONI, Volo e Mondo (volume 1, capitolo 2, §2.10), va sul nastro e il debriefing scrive «FIRMA X…». `firma.toml` è lo
@@ -34,7 +36,7 @@ nastro), spenta per i nastri < 0.72.7, rimette il calcolo dei bordi di prima (`F
 `volo_comandi.cpp:113`; capitolo A1, §A1.3.8).
 
 Non ci sono (*in arrivo* o lacune del formato, §C3.6): la firma asimmetrica (una baia laterale da un lato solo), i piloni
-e il carico esterno, la sonda, il rivestimento danneggiato zona per zona, la firma infrarossa (C4).
+e il carico esterno, il rivestimento danneggiato zona per zona, la firma infrarossa (C4). La sonda c'è dalla 0.90.0 (§C3.4.3).
 
 ## C3.3 Il modello
 
@@ -46,6 +48,11 @@ pulita, elevazione ±10°. Lo script `tools/radar/genera_firma.py` la trasforma 
 metodo del dossier 06 §4.4. **Il file è generato**: non si corregge a mano, si cambia lo script e si rigenera
 (`python3 -I tools/radar/genera_firma.py`). L'8/11/2026 lo script, fatto scrivere in una cartella a parte, ha dato un file
 identico a quello della 0.72.6.
+
+**Le configurazioni scritte a mano, fino alla 0.89.** Il nodo 81 aveva aggiunto `porta_laterale` **a mano** in fondo al file generato:
+rigenerare il file l'avrebbe persa. Dalla 0.90.0 la scrive lo script, uguale byte per byte, e dopo di lei la configurazione nuova
+`sonda_fuori` (§C3.4.3), **in fondo**, così gli indici delle configurazioni di prima non cambiano. Il commento in fondo al file elenca ora
+fra i non modellati solo i piloni esterni e la vernice danneggiata zona per zona.
 
 Come lo script costruisce il file (`genera_firma.py`, funzioni `valore_db`, `riga_el0`, `tabella_banda`,
 `ampiezza_picco`, `genera`):
@@ -151,6 +158,7 @@ accendono i bit delle configurazioni a ogni passo:
 | `carrello` | carrello non tutto su (`carrello_fuori`) | `volo_comandi.cpp:435` |
 | `aerofreno_1`, `_2`, `_3` | aerofreno oltre 5°, 20°, 35°; strappato: il primo gradino | `volo_comandi.cpp:436–440` |
 | `flap` | almeno un flap oltre 5° | `volo_comandi.cpp:441` |
+| `sonda_fuori` | *dalla 0.90.0*, a regola `rifornimento_090` accesa: lo sportello della sonda aperto anche di poco, **anche con la sonda ancora dentro** (`Sonda::aperta`), come la torretta col moto; resta accesa con lo sportello deformato | `VoloProva::firma_configurazione` (`volo_comandi.cpp`) e `VoloProva::bersaglio` (`volo_prova.cpp`) |
 
 Il fattore finale è `moltiplica_sigma = Sistemi::moltiplica_sigma() · RegoleVolo::firma` (`volo_prova.cpp:2327`): il
 primo è il rivestimento danneggiato, ×2 a colpo fino a ×30 (`data/danni/prizrak.toml`, `moltiplica_sigma` e
@@ -224,6 +232,14 @@ Confronto con il dossier 01 §7.9 (medie geometriche): frontale X 0,032 (0,02–
 | `flap` (oltre 5°) | 0–60°, −90…+10° | ×2,5 (+4 dB) | dossier 25 §P9 | STIMA [B] |
 | | 120–180°, −90…+10° | ×2 (+3 dB) | idem | STIMA [B] |
 | `sportello_cannone` | 0–60°, −10…+90° | ×4 (+6 dB) | dossier 01 §7.9 (+0,1–0,5 m²), tradotto in fattore | STIMA [B] |
+| `porta_laterale` (dalla 0.81.0) | 0–30°, ±10°; 30–180° e 0–30° da sotto | ×2 (+3 dB); ×7 (+8,45 dB) | dossier 01 §7.9 (×5–10); capitolo D3, §D3.4 | STIMA [B] |
+| `sonda_fuori` (dalla 0.90.0) | 0–60°, −10…+90° | **per banda**: +0,79 / +2,40 / +3,33 / +5,83 / +7,57 / **+8,65** / +9,07 dB a 0,15 / 0,75 / 1,3 / 3 / 5,5 / 10 / 15 GHz (×1,2 in VHF, ×7,3 in banda X) | dossier 01 §7.9 (+0,1–0,3 m² frontali); +0,2 m² tradotti in 1 + 0,2 / σ_frontale della banda | STIMA [B]; il fattore è CALCOLO |
+
+**La sonda** (*dalla 0.90.0*; capitolo E5, §E5.3.16; volume 1, capitolo 16, §16.3). Il dossier 01 §7.9 dà +0,1–0,3 m² frontali [B],
+senza fonte; il gioco prende 0,2 m² e, poiché il formato ha solo fattori, lo traduce per ogni banda in 1 + 0,2 / σ_frontale di quella
+banda (CALCOLO, in `genera_firma.py`): pesa molto dove la firma frontale è piccola (banda X, base 0,032 m²: ×7,3) e poco dove è grande
+(VHF, base 1 m²: ×1,2). Settore come lo sportello del cannone; da sotto la copre il muso (STIMA). Di fronte in banda X la distanza di
+scoperta cresce di 7,3^¼ ≈ **1,65** volte (`R ∝ σ^¼`, C1; non volato).
 
 Esempi in banda X, CALCOLO: baie aperte al traverso 774 m² invece di 14; di fianco 30 invece di 0,55; torretta fuori da
 sotto 0,87 invece di 0,17; carrello di fronte 1,7 invece di 0,032; baie e torretta insieme da sotto ×274; aerofreno tutto
@@ -277,8 +293,12 @@ F-117A 0,001–0,003; il Prizrak, proposta, 0,02–0,05.
   sportello è ×4: di fronte in banda X porta 0,032 a 0,13 m². *Discordanza con il dossier 01 §7.9, voluta e scritta nel
   file.*
 - **Mancano**, lacune del formato (commento in fondo a `firma.toml`): la baia laterale aperta da un lato solo (il formato è
-  simmetrico), i piloni e il carico esterno, la sonda (addendi in m²), la vernice danneggiata per zona. Il commento elenca
-  ancora «portello del cannone» fra i non modellati, ma lo sportello c'è dalla 0.36.1: il commento è rimasto indietro.
+  simmetrico), i piloni e il carico esterno, la vernice danneggiata per zona. Fino alla 0.89 il commento elencava ancora la sonda e il
+  «portello del cannone» fra i non modellati; dalla 0.90.0 il generatore lo scrive giusto (lo sportello c'è dalla 0.36.1, la sonda dalla
+  0.90.0).
+- **La sonda come fattore.** Il dossier la dà come addendo (+0,1–0,3 m² frontali); il formato ha solo fattori, e il fattore per banda è
+  esatto solo sulla base frontale: dove la firma pulita è già più alta (verso i 30° e da sopra) la sonda conta in proporzione, quindi
+  più di 0,2 m². È una conseguenza del formato, come per lo sportello del cannone; il fattore e il suo perché sono scritti nel file.
 - **Configurazioni ai bordi dei settori, fino alla 0.72.6.** Il motore applicava **tutte** le righe di una
   configurazione che contenevano (az, el), mentre `tools/radar/README.md`, il commento di `firma.toml` e `modello.py`
   applicano solo la prima. Sui bordi condivisi non era lo stesso: a az = 30° esatti, fra −10° e +10°, le baie aperte
@@ -321,6 +341,12 @@ carrello 143,2 km, torretta fuori a 75° 99,7 km (`R ∝ σ^¼`).
 - «configurazione nel volo: la firma sale, i tasti funzionano, il nastro sa dov'è»: col carrello che scende i bit di
   `BersaglioRadar::configurazioni` cambiano.
 
+**`engine/test/prove_rifornimento_090.cpp`** (0.90.0)
+- «0.90: «sonda_fuori» è in fondo alla firma; di fronte in banda X vale ×7, in VHF ×1,2; da sotto e da dietro niente»: l'indice è
+  quello dopo `porta_laterale` (gli altri non cambiano); la distanza di scoperta di fronte cresce di circa 1,65 volte.
+- «0.90: la sonda nel volo: la leva e il tasto, la firma accesa già a sportello aperto, la resistenza solo fuori; regola spenta,
+  niente».
+
 **`engine/test/prove_sistemi.cpp`**, «sistemi: il rivestimento, la torretta, le baie»: due colpi al rivestimento portano
 `moltiplica_sigma` a **4** e la σ della stima del primo radar a 4 volte quella di prima; l'indicatore e la pagina RCS
 cambiano; dodici colpi si fermano a **30**.
@@ -344,3 +370,4 @@ muso (prua 20°): `Radar::stima` ritrova la tabella attraverso gli assi del corp
 - Dati: `data/aerei/prizrak/firma.toml` (generato), `data/radar/FORMATO.md`, `data/danni/prizrak.toml`,
   `data/traffico_aereo/rete.toml` e `militari.toml`.
 - Strumenti: `tools/radar/genera_firma.py`, `modello.py`, `README.md`, `verifica.py`.
+- Per la sonda (0.90.0): dossier 01 §7.5 e §7.9, dossier 34 §6; progetto `docs/11_progetto_rifornimento_in_volo.md` §5.2.

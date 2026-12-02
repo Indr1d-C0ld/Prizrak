@@ -320,6 +320,7 @@ void VoloProva::struttura_regole() {
     // Il preset e la regolazione fine. L'indulgente non toglie la fisica: allarga i margini
     sistemi_.usa_stadi(regole_.motori_stadi);
     sistemi_.esplosione_una_volta(regole_.effetti_074);
+    sistemi_.riempimento_090(regole_.rifornimento_090);
     RegoleStruttura r;
     r.attiva = regole_.struttura != 2 && regole_.danni != 2;
     r.u = regole_.resistenza_struttura * (regole_.struttura == 1 ? 1.85 / 1.60 : 1.0);
@@ -368,6 +369,8 @@ void VoloProva::struttura_passo(double dt) {
     }
     // il paracadute: due vele da 25 m², D/q 35 m² (dossier 25 §B9), attaccate alla coda
     c.fx_q -= 35.0 * parac_f_;
+    // 0.90: la sonda fuori, nel contributo del passo (docs/11 §5.1): a sonda dentro e sportello chiuso non si tocca niente
+    if (regole_.rifornimento_090 && sonda_.cda_m2() > 0.0) c.dcd += sonda_.cda_m2() / aereo_.dati().superficie;
     aereo_.contributo(c);
     for (const std::string& f : struttura_.fatti()) annota(f);
     struttura_.fatti().clear();
@@ -465,6 +468,8 @@ unsigned VoloProva::firma_configurazione() const {
     if (gradino)
         if (const int k = firma_.indice_configurazione(gradino); k >= 0) m |= 1u << k;
     if (const int k = firma_.indice_configurazione("flap"); k >= 0 && (conf_.flap(0) > 5.0 || conf_.flap(1) > 5.0)) m |= 1u << k;
+    // 0.90 (docs/11 §5.2): la sonda fuori, e già lo sportello aperto con la sonda dentro
+    if (const int k = firma_.indice_configurazione("sonda_fuori"); k >= 0 && regole_.rifornimento_090 && sonda_.aperta()) m |= 1u << k;
     return m;
 }
 
@@ -515,6 +520,12 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         baie_chi_ = baie_aperte_;
     }
     if (id == "sportello") c.sportello = true;
+    // 0.90: la leva della sonda e il faro (regola rifornimento_090; a regola spenta il posto è vuoto come prima e il clic non fa niente)
+    if (id == "sonda" && regole_.rifornimento_090) c.sonda = true;
+    if (id == "faro_sonda" && regole_.rifornimento_090) {
+        faro_sonda_ = !faro_sonda_;
+        annota(faro_sonda_ ? "FARO DELLA SONDA ACCESO" : "FARO DELLA SONDA SPENTO");
+    }
     if (id == "carrello") c.carrello = true;
     if (id == "carr_em") c.carrello_emergenza = true;
     if (id == "aut_invia") c.autentica = true;
@@ -896,6 +907,8 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"lancio", "LANCIO: PARTE IL PROGRAMMA SCELTO, CHAFF E BENGALA INSIEME. ANCHE COL TASTO BLOC MAIUSC"},
         {"navig", "LUCI DI NAVIGAZIONE: SPENTE, DEBOLI, FORTI. DI NOTTE TI VEDONO DA DECINE DI KM"},
         {"formaz", "LUCI DI FORMAZIONE: PER CHI VOLA CON TE. DA TERRA SI VEDONO POCO, MA SI VEDONO"},
+        {"sonda", "SONDA DEL RIFORNIMENTO IN VOLO: FUORI O DENTRO, ANCHE ALT+S. FUORI LA FIRMA SALE DI FRONTE E DA SOPRA. NON OLTRE 700 KM/H"},
+        {"faro_sonda", "FARO DELLA SONDA: ILLUMINA LA TESTA E IL CESTELLO DI NOTTE. DA VICINO SI VEDE COME LE LUCI DI FORMAZIONE"},
         {"uv", "ULTRAVIOLETTO: FA BRILLARE LE SCALE DEGLI STRUMENTI. SPENTO, DI NOTTE NON LI LEGGI; ALTO, FUORI VEDI UN PO' MENO"},
         {"rossa", "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J"},
         {"canale", "CANALE RADIO: I 20 DELLA SCHEDA. LA LISTA È SULLA PAGINA NAV, RAD"},

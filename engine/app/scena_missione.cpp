@@ -718,9 +718,11 @@ void ScenaMissione::disegna_scelta(Tela& t) {
             for (int xx = q.x + 4; xx < q.x + q.w - 4; xx += 6) t.linea(xx, q.y - 2, std::min(xx + 3, q.x + q.w - 5), q.y - 2, tinta::GRAFITE);
         b10_.disegna(t, q.x + 6, q.y + 4, testo_riga_ordine(i), tinta::S_NERO);
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, etichetta_ordine(i), tinta::MATITA_ROSSA, Allinea::destra);
-        b10i_.disegna(t, q.x + 6, q.y + 20, sommario_ordine(i), tinta::GRAFITE);
-        // 0.85: a questa situazione l'ordine non c'è, e la riga dice perché. Sulle righe strette lo dice al posto del sommario
+        // 0.85: a questa situazione l'ordine non c'è, e la riga dice perché. Sulle righe strette lo dice al posto del sommario.
+        // 0.90 (D74): lì il sommario non si scrive affatto. Fino alla 0.89.1 si scriveva e poi si copriva con la striscia del perché, alta
+        // 12 punti: le code del corsivo (g, p, q, virgole) restavano fuori, sotto e a destra della riga rossa, come puntini. Solo disegno
         const std::string perche_no = o.conflitto.perche_no(situazione_);
+        if (perche_no.empty() || q.h >= 50) b10i_.disegna(t, q.x + 6, q.y + 20, sommario_ordine(i), tinta::GRAFITE);
         if (!perche_no.empty()) {
             for (int yy = q.y + 1; yy < q.y + q.h - 3; ++yy)
                 for (int xx = q.x + 1; xx < q.x + q.w - 1; ++xx)
@@ -1130,6 +1132,8 @@ void ScenaMissione::nuova() {
     }
     volo_->armi_ferme(addestra || !guerra_aperta);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
+    // 0.90: il rifornimento dichiarato dal foglio (la regola la guarda il volo)
+    volo_->imposta_rifornimento(dm_.rifornimento.attivo, dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2] + dm_.rifornimento.dopo_s, dm_.rifornimento.quota_m, dm_.rifornimento.velocita_kmh);
     volo_->usa_meteo(dm_.regime, dm_.vento_076);
     volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);

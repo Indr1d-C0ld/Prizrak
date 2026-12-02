@@ -292,6 +292,13 @@ dieci dell'angolo, e una è nuova.
 | **PAROLA D'ORDINE: / PROVA PERSA** | Avete detto ai nostri chi siete (il codice accettato, il Parol' che risponde, l'IFF PERICOLO, il riconoscimento): la catena si ferma, la prova è persa. Nel registro: «PAROLA D'ORDINE: il codice accettato. LA PROVA È PERSA» | HUD, registro | 12 (§12.1.10) |
 | **·** (al posto del numero) | Dalla 0.89.0, sulla scheda degli ordini: il nono e il decimo ordine non hanno un tasto, si scelgono col clic | scheda degli ordini | 12 (§12.1.1) |
 | **ORDINI n DI m** | Sulla riga SITUAZIONE della scheda: quanti ordini sono offerti a quella situazione, su quanti ce ne sono. Dalla 0.89.0 in guerra fredda «ORDINI 4 DI 10» | scheda degli ordini | 12 (§12.1.1) |
+| **SONDA** | Dalla 0.90.0, la leva della sonda del rifornimento in volo: su fuori, giù dentro (`Alt+S`) | `F8`, POMPE E SEQUENZA | 16 (§16.2) |
+| **BARIC. IN LIMITE** | Dalla 0.90.0, la spia del baricentro (era BARICENTRO IN LIMITE: più corta, per fare posto alla leva SONDA; coi nastri di prima resta com'era) | `F8`, POMPE E SEQUENZA | 2 (§2.4) |
+| **FARO SONDA** | Dalla 0.90.0, il faro della sonda: acceso, il pulsante è acceso | `F8`, LUCI | 16 (§16.4) |
+| **SONDA / FUORI**, **SONDA / DENTRO** | Dalla 0.90.0, la leva della sonda s'è mossa. Nel registro «SONDA: FUORI», «SONDA: DENTRO» | HUD, registro | 16 (§16.2) |
+| **SONDA: / TROPPO VELOCI** | Oltre 700 km/h indicati con lo sportello della sonda aperto. Nel registro «SONDA: TROPPO VELOCI, OLTRE 700 KM/H» | HUD, registro | 16 (§16.2) |
+| **SPORTELLO SONDA / DEFORMATO** | Oltre 800 km/h con lo sportello aperto: non si chiude più fino a terra. Nel registro «SPORTELLO DELLA SONDA DEFORMATO: NON SI CHIUDE PIÙ»; sull'Ekran «SPORTELLO SONDA» | HUD, registro, Ekran | 16 (§16.2) |
+| **SONDA / BLOCCATA** | La sonda non esce (un guasto d'usura, dal decollo). Nel registro «SONDA: NON ESCE, BLOCCATA»; sull'Ekran «SONDA BLOCCATA» finché la leva è su | HUD, registro, Ekran | 16 (§16.2) |
 
 ## Sigle dei pannelli cambiate con la 0.83.1
 

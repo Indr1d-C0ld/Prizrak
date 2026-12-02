@@ -125,6 +125,8 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "/" = "iff"
 # nodo 83: il lancio del programma delle contromisure (il pulsante LANCIO del pannello), bit 60 del nastro
 "CapsLock" = "contromisure"
+# nodo 90: la leva della sonda del rifornimento in volo, fuori o dentro (la leva SONDA del pannello POMPE E SEQUENZA, F8), bit 61 del nastro
+"Alt+S" = "sonda"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"

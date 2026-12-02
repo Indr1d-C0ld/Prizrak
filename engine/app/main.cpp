@@ -184,6 +184,8 @@ bool blocco_scelto = false;   // per le istantanee: col blocco aperto
 int foglio_scelto = -1;       // e su quale foglio
 bool a_terra_scelta = false;  // fermo sulla pista
 bool visiera_scelta = false;  // con la visiera giù
+bool sonda_scelta = false;    // 0.90: con la sonda fuori (la leva al primo passo)
+double rifornimento_scelto = -1.0;   // 0.90: un rifornimento dichiarato, con l'incontro tanti minuti dopo l'ora scelta (--ora)
 double configura_kmh = 0.0;   // per le istantanee: a quella velocità, col carrello giù, i flap e l'aerofreno
 std::vector<double> nubi_scelte;   // --nubi: base, cima, ottavi, scala a gruppi di quattro
 
@@ -192,12 +194,14 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     VoloProva volo(dati);
     if (!regola.empty()) volo.imposta_regole(RegoleVolo::da_testo(regola + "\n"));
     if (ora_h >= 0.0) volo.imposta_ora(ora_h * 3600.0);
+    if (rifornimento_scelto >= 0.0) volo.imposta_rifornimento(true, std::max(ora_h, 0.0) * 3600.0 + rifornimento_scelto * 60.0);
     if (da.size() == 4 && a_terra_scelta) volo.imposta_partenza_a_terra(da[0], da[1], da[3], 7000.0);
     else if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
     if (visiera_scelta) volo.cambia_visiera();
     if (ora_h >= 0.0 && da.size() == 4) volo.imposta_sole(290, ora_h, da[0], da[1]);   // il 17 ottobre, il giorno dell'eclissi
     scegli(volo, vista);
     if (configura_kmh > 0.0) volo.alla_velocita(configura_kmh);
+    else if (sonda_scelta) volo.alla_velocita(520.0);   // 0.90: la sonda si tira fuori sotto i 700 km/h
     if (blocco_scelto) volo.cambia_blocco();
     if (foglio_scelto >= 0) volo.foglio_blocco(foglio_scelto);
     if (rompi_scelto >= 0) volo.struttura().cedi_per_prova(static_cast<ZonaStruttura>(rompi_scelto));
@@ -237,6 +241,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
         c.torretta = i == 0;   // fuori: dopo 4 s l'immagine
         if (radio > 0 && i == 0) c.volo.quota = true;   // dritto, col SAU: si aspetta
         if (i >= 1 && i <= inquadratura_scelta) c.vista = "esterna";
+        if (sonda_scelta && i == 0) c.sonda = true;
         if (configura_kmh > 0.0) {
             c.volo.quota = i == 0;
             c.carrello = i == 0;
@@ -591,6 +596,8 @@ int main(int argc, char** argv) {
             else if (a == "--foglio" && i + 1 < argc) foglio_scelto = std::stoi(argv[++i]);
             else if (a == "--a-terra") a_terra_scelta = true;
             else if (a == "--visiera") visiera_scelta = true;
+            else if (a == "--sonda") sonda_scelta = true;
+            else if (a == "--rifornimento" && i + 1 < argc) rifornimento_scelto = std::stod(argv[++i]);
             else if (a == "--configura" && i + 1 < argc) configura_kmh = std::stod(argv[++i]);
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
             else if (a == "--nubi" && i + 1 < argc) {

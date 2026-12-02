@@ -548,6 +548,23 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
                 // nodo 88: una base riservata (la Sosna) sta a parte: i suoi voli la conoscono, chi scorre le basi no
                 (std::string(quali) == "base" ? c.basi_ : c.basi_riservate_).push_back(std::move(b));
             }
+        // 0.90: la cisterna del rifornimento in volo
+        if (const auto* q = m["rifornimento"].as_table()) {
+            DatiRifornimento& r = c.rif_;
+            r.ci_sono = true;
+            r.base = (*q)["base"].value_or(r.base), r.tipo = (*q)["tipo"].value_or(r.tipo), r.nominativo = (*q)["nominativo"].value_or(r.nominativo);
+            const auto coppia = [&](const char* k, double& a, double& b) {
+                if (const auto* l = (*q)[k].as_array(); l && l->size() == 2) a = (*l)[0].value_or(a), b = (*l)[1].value_or(b);
+            };
+            coppia("zona_lat", r.lat0, r.lat1), coppia("zona_lon", r.lon0, r.lon1);
+            coppia("circuito_lon", r.c_lon_ovest, r.c_lon_est), coppia("circuito_lat", r.c_lat_sud, r.c_lat_nord);
+            coppia("ingresso", r.ingresso_lat, r.ingresso_lon), coppia("riserva_m", r.riserva_bassa_m, r.riserva_alta_m);
+            r.quota_m = (*q)["quota_m"].value_or(r.quota_m), r.velocita_kmh = (*q)["velocita_kmh"].value_or(r.velocita_kmh);
+            r.trasferta_m = (*q)["trasferta_m"].value_or(r.trasferta_m), r.finestra_s = (*q)["finestra_s"].value_or(r.finestra_s);
+            r.riserva_margine_s = (*q)["riserva_margine_s"].value_or(r.riserva_margine_s), r.pavimento_m = (*q)["pavimento_m"].value_or(r.pavimento_m);
+            terreno.metri(r.lat0, r.lon0, r.x0, r.y0);
+            terreno.metri(r.lat1, r.lon1, r.x1, r.y1);
+        }
         for (const char* quali : {"missione", "missione_evento"})
           if (const auto* a = m[quali].as_array())
             for (const auto& n : *a) {
@@ -973,6 +990,141 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
         genera_smarrito(voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
+    // 0.90 (regola rifornimento_090): la zona riservata, poi la cisterna, dopo tutti gli altri. Senza un foglio col rifornimento niente cambia
+    cisterna_ = {};
+    if (militari > 0.0 && eventi_.rifornimento && rif_.ci_sono) {
+        riserva_zona();
+        genera_cisterna(voli_, code_);
+        std::stable_sort(voli_.begin(), voli_.end(), per_ora);
+    }
+}
+
+// --- 0.90: la cisterna del rifornimento in volo (docs/11 §3, §4; PROPOSTA DI GIOCO) ---
+
+int CalendarioAereo::indice_cisterna() const {
+    if (cisterna_.coda < 0) return -1;
+    for (std::size_t i = 0; i < voli_.size(); ++i)
+        if (voli_[i].coda == cisterna_.coda && voli_[i].missione == "RIFORNIMENTO") return static_cast<int>(i);
+    return -1;
+}
+
+bool CalendarioAereo::nella_riserva(double x, double y, double z, double t) const {
+    if (cisterna_.riserva0 < 0.0) return false;
+    return x >= rif_.x0 && x <= rif_.x1 && y >= rif_.y0 && y <= rif_.y1 && z >= rif_.riserva_bassa_m && z <= rif_.riserva_alta_m && t >= cisterna_.riserva0 && t <= cisterna_.riserva1;
+}
+
+// Nessun altro volo militare nel riquadro fra 2000 e 6000 m nell'ora del rifornimento (docs/11 §4.4): chi ci passerebbe, in quel tratto, sale
+// sopra la fascia (o scende sotto, se ci volava più vicino). Si guardano i punti e la metà d'ogni tratto; i voli che non entrano non si toccano
+// d'un bit. I civili non ci passano sotto i 6000 m (nessuna aerovia lì): restano come sono, e la prova lo conta
+void CalendarioAereo::riserva_zona() {
+    const double t0 = eventi_.rif_ora_s - rif_.riserva_margine_s, t1 = eventi_.rif_ora_s + rif_.finestra_s + rif_.riserva_margine_s;
+    cisterna_.riserva0 = t0, cisterna_.riserva1 = t1;
+    const double margine = 300.0;   // m: chi sale, sale oltre la fascia di tanto
+    const auto dentro = [&](double x, double y, double z, double t) {
+        return x >= rif_.x0 && x <= rif_.x1 && y >= rif_.y0 && y <= rif_.y1 && z >= rif_.riserva_bassa_m && z <= rif_.riserva_alta_m && t >= t0 && t <= t1;
+    };
+    for (VoloCalendario& v : voli_) {
+        if (v.genere != GenereVolo::militare || v.punti.size() < 2 || v.t_arrivo < t0 || v.t_partenza > t1) continue;
+        std::vector<char> sposta(v.punti.size(), 0);
+        for (std::size_t i = 0; i < v.punti.size(); ++i) {
+            const auto& p = v.punti[i];
+            if (dentro(p.x, p.y, p.z, p.t)) sposta[i] = 1;
+            if (i + 1 < v.punti.size()) {
+                const auto& q = v.punti[i + 1];
+                for (int k = 1; k < 4; ++k) {
+                    const double f = k / 4.0;
+                    if (dentro(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f, p.z + (q.z - p.z) * f, p.t + (q.t - p.t) * f)) sposta[i] = sposta[i + 1] = 1;
+                }
+            }
+        }
+        bool tocca = false;
+        for (std::size_t i = 0; i < v.punti.size(); ++i)
+            if (sposta[i]) {
+                auto& p = v.punti[i];
+                const double alto = rif_.riserva_alta_m + margine, basso = rif_.riserva_bassa_m - margine;
+                p.z = std::abs(p.z - alto) <= std::abs(p.z - basso) || !terreno_ || terreno_->quota(p.x, p.y) + 300.0 > basso ? alto : basso;
+                tocca = true;
+            }
+        if (tocca) ++cisterna_.spostati;
+    }
+}
+
+// La cisterna: un Su-24M di Brand. Decolla tanto prima che arrivi al circuito all'ora dell'incontro, sale alla quota di trasferta verso il
+// teatro, entra da est e scende alla quota del rifornimento; gira il circuito nord-sud con le virate a sinistra per tutta la finestra; poi torna
+// a Brand. La velocità del circuito è quella indicata del foglio, resa vera con l'aria tipo alla quota (il vento non c'è nel calendario: è una
+// semplificazione dichiarata). Un volo come gli altri: senza stato, dall'ora
+void CalendarioAereo::genera_cisterna(std::vector<VoloCalendario>& dove, int& code) {
+    const DatiRifornimento& r = rif_;
+    const int tipo = indice_tipo(r.tipo), base = indice_base(r.base);
+    const BaseMilitare& brand = base_di(base);
+    const double quota = std::max(eventi_.rif_quota_m > 0.0 ? eventi_.rif_quota_m : r.quota_m, r.pavimento_m);
+    const double ias = (eventi_.rif_kmh > 0.0 ? eventi_.rif_kmh : r.velocita_kmh) / 3.6;
+    const double rho = 1.225 * std::pow(1.0 - 2.25577e-5 * quota, 4.2559);   // ISA, troposfera
+    const double tas = ias * std::sqrt(1.225 / rho);
+    const double v_trasf = std::max(tipi_[static_cast<std::size_t>(tipo)].tas_ms, tas);
+    double xo = 0, yo = 0, xe = 0, ye = 0, xs = 0, ys = 0, xn = 0, yn = 0, xi = 0, yi = 0;
+    terreno_->metri(r.c_lat_sud, r.c_lon_ovest, xo, ys);
+    terreno_->metri(r.c_lat_nord, r.c_lon_est, xe, yn);
+    terreno_->metri(r.ingresso_lat, r.ingresso_lon, xi, yi);
+    (void)xs, (void)xn;
+    const double raggio = std::abs(xe - xo) / 2.0;
+    VoloCalendario v;
+    v.genere = GenereVolo::militare;
+    v.missione = "RIFORNIMENTO";
+    v.tipo = tipo, v.base = base, v.patto = true, v.noto_est = true, v.da = v.a = 0;
+    v.coda = code++;
+    v.codice_ssr = 6000 + (v.coda % 8) * 100 + (v.coda % 64);
+    v.nominativo = r.nominativo;
+    v.radio = "";   // a basso profilo: silenzio (docs/11 §6.8)
+    v.decolla = v.atterra = false;
+    // all'indietro dall'incontro: il punto d'incontro è il capo sud del tratto est, a quota; prima la discesa dall'ingresso, prima ancora la trasferta
+    const double t_inc = eventi_.rif_ora_s;
+    const double d_disc = std::hypot(xe - xi, ys - yi), t_disc = d_disc / tas;
+    const double d_trasf = std::hypot(xi - brand.x, yi - brand.y), t_trasf = d_trasf / v_trasf;
+    const double t_decollo = t_inc - t_disc - t_trasf - 240.0;   // più quattro minuti di salita (STIMA)
+    v.punti.push_back({t_decollo, brand.x, brand.y, brand.z + 300.0});
+    // salita a 6000 m nei primi 40 km, verso l'ingresso
+    const double ux = (xi - brand.x) / std::max(d_trasf, 1.0), uy = (yi - brand.y) / std::max(d_trasf, 1.0);
+    v.punti.push_back({t_decollo + 240.0, brand.x + ux * 40000.0, brand.y + uy * 40000.0, r.trasferta_m});
+    v.punti.push_back({t_inc - t_disc, xi, yi, r.trasferta_m});
+    v.punti.push_back({t_inc, xe, ys, quota});
+    // il circuito: su a nord sul tratto est, virata a sinistra, giù a sud sul tratto ovest, virata a sinistra; finché dura la finestra
+    double t = t_inc;
+    const double t_fine = t_inc + r.finestra_s;
+    const double cx = (xo + xe) / 2.0;
+    const auto tratto = [&](double x, double y0, double y1) {
+        const double l = std::abs(y1 - y0);
+        const int n = std::max(1, static_cast<int>(std::ceil(l / 1500.0)));
+        for (int i = 1; i <= n; ++i) {
+            const double f = static_cast<double>(i) / n;
+            v.punti.push_back({t + l * f / tas, x, y0 + (y1 - y0) * f, quota});
+        }
+        t += l / tas;
+    };
+    const auto virata = [&](double cy, bool a_nord) {
+        // mezzo giro a sinistra attorno a (cx, cy), da est a ovest se a nord, da ovest a est se a sud: 12 punti
+        for (int i = 1; i <= 12; ++i) {
+            const double a = std::numbers::pi * i / 12.0;
+            const double x = a_nord ? cx + raggio * std::cos(a) : cx - raggio * std::cos(a);
+            const double y = a_nord ? cy + raggio * std::sin(a) : cy - raggio * std::sin(a);
+            v.punti.push_back({t + raggio * std::numbers::pi * i / 12.0 / tas, x, y, quota});
+        }
+        t += raggio * std::numbers::pi / tas;
+    };
+    for (int giro = 0; giro < 20 && t < t_fine; ++giro) {
+        tratto(xe, ys, yn);
+        virata(yn, true);
+        tratto(xo, yn, ys);
+        virata(ys, false);
+    }
+    // il rientro: dal capo sud del tratto est verso l'ingresso salendo, poi a Brand
+    v.punti.push_back({t + d_disc / tas, xi, yi, r.trasferta_m});
+    t += d_disc / tas;
+    v.punti.push_back({t + d_trasf / v_trasf, brand.x, brand.y, brand.z + 300.0});
+    v.t_partenza = v.t_stacco = v.punti.front().t;
+    v.t_arrivo = v.t_contatto = v.fermo_fino = v.punti.back().t;
+    cisterna_.coda = v.coda, cisterna_.incontro = t_inc, cisterna_.fine = t, cisterna_.quota_m = quota, cisterna_.tas_ms = tas;
+    dove.push_back(std::move(v));
 }
 
 // 0.89 (regola firma_089; docs/10 §5.1 P18, dossier 35 §11, dossier 23 §4.5): un aereo da turismo dell'ovest passa il confine della Turingia e

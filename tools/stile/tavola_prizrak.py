@@ -159,10 +159,10 @@ def tecnica(f):
     t.linea(20 + 140 - 7.0 * 12.5, 378, 20 + 140 + 7.0 * 12.5, 378, EVID)
     b7.disegna(t, 160, 382, "14,0 M · ALA 62 M² · FRECCIA 48°", EVID, allinea="centro")
     # profilo: muso a destra, con le baie aperte e la torretta fuori
-    vista(PM.costruisci(baie_aperte=True, torretta_fuori=True, carico=True), 320, 40, 310, 110, 270, 0.0, 13.0)
+    vista(PM.costruisci(baie_aperte=True, torretta_fuori=True, carico=True, sonda_fuori=True), 320, 40, 310, 110, 270, 0.0, 13.0)
     # (camera da est verso ovest: il muso, a nord, sta a destra)
     t.linea(320 + 155 - 10.75 * 13, 152, 320 + 155 + 10.75 * 13, 152, EVID)
-    b7.disegna(t, 475, 155, "21,5 M · BAIE APERTE · TORRETTA FUORI", EVID, allinea="centro")
+    b7.disegna(t, 475, 155, "21,5 M · BAIE APERTE · TORRETTA E SONDA FUORI", EVID, allinea="centro")
     # fronte
     vista(mod, 320, 172, 310, 104, 180, 0.0, 13.0)   # camera da nord verso sud: il muso di fronte
     b7.disegna(t, 475, 278, "ALTEZZA 4,6 M COL CARRELLO · DERIVE A 30°", EVID, allinea="centro")

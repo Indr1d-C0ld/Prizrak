@@ -1613,7 +1613,7 @@ TEST_CASE("unità del censimento: il motore carica tutti i modelli") {
         ++quanti;
     }
     // le altre 40 voci delle 1151 (655 del censimento, 496 aggiunte) usano un modello che c'era già
-    CHECK(quanti == 1111);
+    CHECK(quanti == 1112);   // 0.90: più la cisterna, il Su-24M con l'UPAZ (u322_su_24m_upaz.toml)
 }
 
 TEST_CASE("corpi: ogni modello ha massa e volume, per il modello di danno") {
@@ -1627,7 +1627,7 @@ TEST_CASE("corpi: ogni modello ha massa e volume, per il modello di danno") {
             CHECK(m.volume_m3 > 0.0);
             ++quanti;
         }
-    CHECK(quanti == 1207);   // 0.84.1: più il carrello abbassato dei caccia (carrello_caccia.toml)
+    CHECK(quanti == 1208);   // 0.84.1: più il carrello abbassato dei caccia (carrello_caccia.toml); 0.90: più la cisterna con l'UPAZ
 }
 
 TEST_CASE("scoppio: Kingery-Bulmash dà la tabella del dossier 16 §2.4") {

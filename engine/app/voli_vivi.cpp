@@ -10,6 +10,7 @@ namespace prizrak {
 namespace {
 constexpr double G = std::numbers::pi / 180.0, G0 = 9.80665;
 // STIME di come vola una linea: 25° di inclinazione, 5°/s di rollio, niente accelerazioni che si sentano in cabina. Dossier 23 §6.10
+constexpr double ROLLIO_CISTERNA = 35.0;   // STIMA: il raggio del circuito della cisterna a 550 km/h indicati, 4000 m
 constexpr double ROLLIO_MAX = 25.0, ROLLIO_EVITA = 35.0, ROLLIO_S = 5.0, ACCEL = 1.5, VZ_ACCEL = 2.0;
 constexpr double QUOTA_MIN_PIENO_M = 600.0;   // non in finale: lì resta attivo
 
@@ -64,7 +65,10 @@ void VoliVivi::passo_attivo(Vivo& q, const VoloCalendario& v, double t, double d
         rollio_vuole = q.evita_verso * ROLLIO_EVITA;
     } else {
         const double errore = angolo(std::atan2(avanti.x - q.x, avanti.y - q.y) / G - q.prua);
-        rollio_vuole = std::clamp(1.5 * errore, -ROLLIO_MAX, ROLLIO_MAX);
+        // 0.90: la cisterna del rifornimento (docs/11 §4.2) vira il suo circuito a 35° come le chiede il piano; gli altri a 25°, da aereo di linea.
+        // Solo lei ha quella missione: per tutti gli altri voli niente cambia
+        const double massimo = v.missione == "RIFORNIMENTO" ? ROLLIO_CISTERNA : ROLLIO_MAX;
+        rollio_vuole = std::clamp(1.5 * errore, -massimo, massimo);
     }
     q.rollio += std::clamp(rollio_vuole - q.rollio, -ROLLIO_S * dt, ROLLIO_S * dt);
     const double v_giro = std::max(q.v, 40.0);

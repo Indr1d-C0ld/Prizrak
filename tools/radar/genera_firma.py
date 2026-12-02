@@ -196,10 +196,22 @@ def genera(uscita):
          [((0.0, 60.0), (-90.0, 10.0), 4.0), ((120.0, 180.0), (-90.0, 10.0), 3.0)]),
         ("sportello_cannone", "Sportello del cannone aperto: sulla spalla sinistra, sopra la presa. Si vede di fronte e da sopra; da sotto lo copre la fusoliera e da dietro non si vede. Il dossier 01 §7.9 dà +0,1–0,5 m² frontali, ma il formato ha solo fattori: ×4 (+6 dB) porta 0,03 m² a circa 0,12, in fondo a quell'intervallo. STIMA [B].",
          [((0.0, 60.0), (-10.0, 90.0), db(4.0))]),
+        # nodo 81: era stata aggiunta a mano al file generato; dal nodo 90 la scrive il generatore, uguale byte per byte
+        ("porta_laterale", "Porta d'una baia laterale aperta, col trapezio a rotaia e il missile nel flusso (nodo 81; il trapezio è FINZIONE dichiarata). Il dossier 01 §7.9\n"
+         "dà ×5–10 sul solo lato interessato: qui ×7 (+8,45 dB) di lato e da sotto. Il formato è simmetrico destra-sinistra, quindi vale per tutti e due i\n"
+         "lati anche se la porta aperta è una sola (STIMA [B], prudente). Di fronte ×2 (+3 dB), STIMA: la porta è piccola e il missile è sottile.",
+         [((0.0, 30.0), (-10.0, 10.0), db(2.0)), ((30.0, 180.0), (-90.0, 10.0), db(7.0)), ((0.0, 30.0), (-90.0, -10.0), db(7.0))]),
+        # nodo 90 (docs/11 §5.2): in fondo, così gli indici delle configurazioni di prima non cambiano
+        ("sonda_fuori", "Sonda del rifornimento in volo fuori, o il suo sportello aperto (nodo 90; docs/11 §5.2): sul muso a sinistra, davanti al parabrezza.\n"
+         "Il dossier 01 §7.9 dà +0,1–0,3 m² frontali [B], senza fonte: si prende +0,2 m² e lo si traduce in un fattore per banda sulla base\n"
+         "frontale di quella banda, 1 + 0,2 / σ_frontale (CALCOLO): in banda X circa ×7 (+8,6 dB), in VHF ×1,2 (+0,8 dB). Di fronte e da sopra, come\n"
+         "lo sportello del cannone; da sotto la copre il muso (STIMA).",
+         [((0.0, 60.0), (-10.0, 90.0), [db(1.0 + 0.2 / 10.0 ** (valore_db("frontale", f) / 10.0)) for f in BANDE])]),
     ]
     for nome, desc, righe in cfg:
         w("")
-        w(f"# {desc}")
+        for riga in desc.split("\n"):
+            w(f"# {riga}")
         for az, el, d in righe:
             w("[[configurazioni]]")
             w(f'nome = "{nome}"')
@@ -208,8 +220,7 @@ def genera(uscita):
             w(f"db = {fmt(d if isinstance(d, list) else [d] * n, 3)}")
     w("")
     w("# Non modellati (dossier 01 §7.9), lacune del formato o dei dati:")
-    w("# - baia laterale aperta (×5–10 sul solo lato interessato): il formato è simmetrico destra-sinistra;")
-    w("# - piloni esterni, sonda, portello del cannone: addendi in m², il formato ha solo fattori;")
+    w("# - piloni esterni: addendi in m², il formato ha solo fattori (la sonda e lo sportello del cannone sì: fattori per banda, sopra);")
     w("# - vernice danneggiata per zona (−5/−10 dB di RAM): dipende dal modello dei danni.")
     with open(uscita, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")

@@ -133,6 +133,10 @@ struct EventiCalendario {
     bool smarrito = false;
     double smarrito_ora_s = 0.0, smarrito_lat = 0.0, smarrito_lon = 0.0, smarrito_u = 0.5;
     double smarrito_decollo_s = 600.0, smarrito_quota_m = 900.0;
+    // 0.90 (regola rifornimento_090; docs/11 §4): un foglio che dichiara un rifornimento. L'ora dell'incontro in secondi dalla mezzanotte del
+    // giorno chiesto; quota e velocità indicata della cisterna (0: quelle di [rifornimento] in militari.toml)
+    bool rifornimento = false;
+    double rif_ora_s = 0.0, rif_quota_m = 0.0, rif_kmh = 0.0;
     bool operator==(const EventiCalendario&) const = default;
 };
 
@@ -161,6 +165,31 @@ public:
         double confine = -1.0, decollo = -1.0, incontro = -1.0, a_terra = -1.0;
     };
     const TempiSmarrito& tempi_smarrito() const { return tempi_smarrito_; }
+    // --- 0.90: la cisterna del rifornimento in volo (docs/11 §3, §4) ---
+    struct DatiRifornimento {
+        bool ci_sono = false;   // [rifornimento] in militari.toml
+        std::string base = "BRAND", tipo = "SU24M_UPAZ", nominativo = "548";
+        double lat0 = 50.85, lat1 = 51.25, lon0 = 11.95, lon1 = 12.30;
+        double c_lon_ovest = 12.05, c_lon_est = 12.20, c_lat_sud = 50.91, c_lat_nord = 51.19;
+        double ingresso_lat = 51.05, ingresso_lon = 12.55;
+        double quota_m = 4000.0, velocita_kmh = 550.0, trasferta_m = 6000.0, finestra_s = 1200.0;
+        double riserva_bassa_m = 2000.0, riserva_alta_m = 6000.0, riserva_margine_s = 900.0, pavimento_m = 2000.0;
+        // la zona in metri del teatro
+        double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    };
+    const DatiRifornimento& dati_rifornimento() const { return rif_; }
+    // La coda della cisterna di oggi, −1 se non c'è; quando arriva al circuito (l'ora dell'incontro) e quando lo lascia, in secondi dalla
+    // mezzanotte del giorno chiesto; quota e velocità vera del circuito
+    struct TempiCisterna {
+        int coda = -1;
+        double incontro = -1.0, fine = -1.0, quota_m = 0.0, tas_ms = 0.0;
+        double riserva0 = -1.0, riserva1 = -1.0;   // la zona riservata, dalle alle
+        int spostati = 0;                          // i voli militari spostati di quota dalla zona riservata
+    };
+    const TempiCisterna& cisterna() const { return cisterna_; }
+    int indice_cisterna() const;   // in voli(), −1 se oggi non c'è
+    // Dentro la zona riservata adesso? Il riquadro, la fascia di quota e il tempo (solo se oggi c'è un rifornimento)
+    bool nella_riserva(double x, double y, double z, double t) const;
     // Una base di un volo: quelle di sempre, e dopo di loro quelle riservate ([[base_riservata]] in militari.toml: la Sosna). Le riservate non
     // stanno in basi(): chi guida i caccia a un campo, e chi cerca il campo più vicino, non le conosce
     const BaseMilitare& base_di(int i) const { return i < static_cast<int>(basi_.size()) ? basi_[static_cast<std::size_t>(i)] : basi_riservate_[static_cast<std::size_t>(i) - basi_.size()]; }
@@ -250,6 +279,10 @@ private:
     std::array<int, 3> code_smarrito_{-1, -1, -1};
     TempiSmarrito tempi_smarrito_;
     void genera_smarrito(std::vector<VoloCalendario>& dove, int& code);   // 0.89
+    DatiRifornimento rif_;
+    TempiCisterna cisterna_;
+    void riserva_zona();                                                  // 0.90: sposta di quota i voli militari che entrerebbero nella zona riservata
+    void genera_cisterna(std::vector<VoloCalendario>& dove, int& code);   // 0.90
     static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro
     bool basi_corrette_ = false;
     std::vector<MissioneMilitare> missioni_;

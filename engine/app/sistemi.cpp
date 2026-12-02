@@ -16,7 +16,61 @@ namespace {
 constexpr double CAPACITA[5] = {800, 2300, 2400, 2000, 1800};   // T0, T1, T2, T3, ali: dossier 09 §5.3
 constexpr const char* NOME_SERBATOIO[5] = {"T0", "T1", "T2", "T3", "ALI"};
 constexpr double BAR = 210.0;   // Su-24 (dossier 09 §3.1)
+constexpr double RIEMPIMENTO_MINIMO_KG = 0.001;   // 0.90: sotto, una differenza è arrotondamento e non un riempimento
 }  // namespace
+
+// 0.90 (docs/11 §5.3): l'acqua che sale in vasi di forme diverse. Si cerca la frazione comune f a cui arrivano i serbatoi che si riempiono:
+// ognuno prende max(0, C·f − dentro), al più fino a C. Prima i più vuoti in proporzione, poi gli altri insieme. Niente caso, niente ordine
+// che dipenda da altro che dai numeri
+double SistemiAereo::riempi(double kg) {
+    if (kg <= 0.0) return 0.0;
+    bool su[5];
+    double cap = 0.0, dentro = 0.0;
+    for (int i = 0; i < 5; ++i) {
+        su[i] = !isolato_[i];
+        if (su[i]) cap += CAPACITA[i], dentro += serbatoi_[i];
+    }
+    if (cap <= 0.0) return 0.0;
+    const double entra = std::min(kg, std::max(cap - dentro, 0.0));
+    if (entra <= 0.0) return 0.0;
+    // la frazione comune per bisezione: la somma di ciò che serve per portare tutti a f cresce con f
+    const auto serve = [&](double f) {
+        double s = 0.0;
+        for (int i = 0; i < 5; ++i)
+            if (su[i]) s += std::max(0.0, CAPACITA[i] * f - serbatoi_[i]);
+        return s;
+    };
+    double f0 = 0.0, f1 = 1.0;
+    for (int k = 0; k < 60; ++k) {
+        const double fm = 0.5 * (f0 + f1);
+        (serve(fm) < entra ? f0 : f1) = fm;
+    }
+    const double f = f1, dato = serve(f);
+    // in proporzione a ciò che ognuno vuole, così la somma è esattamente `entra`
+    double messo = 0.0;
+    for (int i = 0; i < 5; ++i)
+        if (su[i]) {
+            const double vuole = std::max(0.0, CAPACITA[i] * f - serbatoi_[i]);
+            const double q = dato > 0.0 ? entra * vuole / dato : 0.0;
+            const double prima = serbatoi_[i];
+            serbatoi_[i] = std::min(CAPACITA[i], prima + q);
+            messo += serbatoi_[i] - prima;
+        }
+    return messo;
+}
+
+double SistemiAereo::rifornisci(Aereo& a, double kg) {
+    const double entrato = riempi(kg);
+    a.riprendi_carburante(entrato);
+    return entrato;
+}
+
+double SistemiAereo::spazio_serbatoi() const {
+    double s = 0.0;
+    for (int i = 0; i < 5; ++i)
+        if (!isolato_[i]) s += std::max(0.0, CAPACITA[i] - serbatoi_[i]);
+    return s;
+}
 
 DatiSistemi DatiSistemi::carica(const std::string& percorso) {
     DatiSistemi d;
@@ -280,7 +334,12 @@ bool SistemiAereo::passo(Aereo& a, double dt) {
     for (int i = 0; i < 5; ++i)
         if (!isolato_[i]) aperti += serbatoi_[i];
     const double bruciato = aperti - a.carburante();
-    if (sequenza_manuale_ && bruciato > 0.0) {
+    if (riempimento_090_ && bruciato < -RIEMPIMENTO_MINIMO_KG) {
+        // 0.90: il carburante è salito senza passare da `rifornisci`. Si riempie alla stessa frazione, col tetto; quel che non entra non c'è.
+        // Sotto il grammo è l'arrotondamento del serbatoio di baia che rimette quel che si è bruciato: lì resta il conto di sempre
+        const double entrato = riempi(-bruciato);
+        if (-bruciato > entrato) a.perdi_carburante(-bruciato - entrato);
+    } else if (sequenza_manuale_ && bruciato > 0.0) {
         // MAN: un serbatoio alla volta, nell'ordine
         double resta = bruciato;
         for (int i = 0; i < 5 && resta > 0.0; ++i)

@@ -88,6 +88,15 @@ public:
     void sequenza_manuale(bool m);
     bool sequenza_manuale() const { return sequenza_manuale_; }
     void isola_serbatoi(Aereo& a);               // chiude i serbatoi che perdono: smettono, e quel che c'è dentro non si usa più
+    // Il rifornimento in volo (nodo 90, regola rifornimento_090; docs/11 §5.3, R12-A): i kg arrivati dalla sonda vanno nei serbatoi aperti e non
+    // isolati, prima ai più vuoti in proporzione, in modo che restino tutti alla stessa frazione della loro capacità, e mai oltre la capacità.
+    // Rimette nell'aereo solo ciò che è entrato e lo restituisce. In AUT il baricentro resta fermo; in MAN torna verso il nominale. Un
+    // serbatoio isolato non si riempie (andrebbe fuori dal foro). Il serbatoio di baia non c'entra: è un carico, collegato all'uscita
+    double rifornisci(Aereo& a, double kg);
+    double spazio_serbatoi() const;              // quanti kg entrano ancora nei serbatoi che si riempiono
+    // Con la regola accesa un carburante che sale fuori da `rifornisci` (non succede: è la chiusura del difetto di docs/11 §2.1) non è un
+    // consumo negativo che gonfia i serbatoi pieni oltre la loro capacità: si riempie come sopra, e quel che non entra non c'è
+    void riempimento_090(bool si) { riempimento_090_ = si; }
 
     const Motore& motore(int i) const { return motori_[i]; }
     double idraulica_bar(int i, const Aereo& a) const;
@@ -135,6 +144,8 @@ private:
     bool isolato_[5] = {false, false, false, false, false};
     bool pompa_spenta_[4] = {false, false, false, false};
     bool sequenza_manuale_ = false;
+    bool riempimento_090_ = false;
+    double riempi(double kg);                    // nei serbatoi, alla stessa frazione e col tetto: quanti kg sono entrati
     double sigma_ = 1.0, sigma_residua_ = 1.0;
     bool torretta_guasta_ = false, baia_bloccata_ = false;
     int colpi_ = 0;

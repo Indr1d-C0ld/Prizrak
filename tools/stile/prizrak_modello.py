@@ -54,7 +54,7 @@ def _sezione(x, w, zt, zb):
     return [(x, -0.45 * w, zt), (x, 0.45 * w, zt), (x, w, zc), (x, 0.5 * w, zb), (x, -0.5 * w, zb), (x, -w, zc)]
 
 
-def costruisci(baie_aperte=False, torretta_fuori=False, carico=True):
+def costruisci(baie_aperte=False, torretta_fuori=False, carico=True, sonda_fuori=False):
     m = Modello()
     # fusoliera
     for (xa, wa, ta, ba), (xb, wb, tb, bb) in zip(SEZIONI, SEZIONI[1:]):
@@ -153,6 +153,29 @@ def costruisci(baie_aperte=False, torretta_fuori=False, carico=True):
             m.faccia([pts[k], pts[(k + 1) % 8], (cx, 0.0, cz - 0.28)], "torretta")
         m.faccia([(cx - 0.12, -0.18, cz - 0.05), (cx - 0.12, 0.18, cz - 0.05), (cx - 0.36, 0.0, cz - 0.20)],
                  "finestra")
+    if sonda_fuori:
+        # nodo 90 (docs/11 §5.1, R5-A): la sonda del rifornimento fuori, a L, a sinistra del muso davanti al parabrezza; lo sportello aperto
+        # in piedi lungo l'asse. Le stesse misure di tools/modelli/velivolo.py (STIMA [B]), qui nelle coordinate delle tavole
+        sp = np.array([0.075, 0.0, 0.98])
+        P, E, H = np.array([8.9, -0.30, 1.22]) - sp, np.array([9.9, -1.50, 1.70]) - sp, np.array([10.45, -1.50, 1.70]) - sp
+
+        def asta(a, b, r, mat):
+            d = (b - a) / np.linalg.norm(b - a)
+            u = np.cross(d, [0.0, 0.0, 1.0])
+            u = u / np.linalg.norm(u) * r
+            w = np.cross(d, u)
+            w = w / np.linalg.norm(w) * r
+            ca = [a + u + w, a - u + w, a - u - w, a + u - w]
+            cb = [b + u + w, b - u + w, b - u - w, b + u - w]
+            for k in range(4):
+                m.faccia([tuple(ca[k]), tuple(ca[(k + 1) % 4]), tuple(cb[(k + 1) % 4]), tuple(cb[k])], mat)
+            m.faccia([tuple(c) for c in cb], mat)
+        asta(P, E, 0.06, "porta")
+        asta(E, H, 0.05, "porta")
+        asta(H - np.array([0.12, 0.0, 0.0]), H, 0.07, "ugello")
+        z_in, z_out = 1.35 - 0.98 + 0.02, 1.09 - 0.98
+        m.faccia([(7.25 - 0.075, -0.19, z_in), (8.95 - 0.075, -0.19, z_in), (8.95 - 0.075, -0.19, z_in + 0.21), (7.25 - 0.075, -0.19, z_in + 0.21)], "porta")
+        m.faccia([(7.25 - 0.075, -0.20, z_out), (8.95 - 0.075, -0.20, z_out), (8.95 - 0.075, -0.38, z_out), (7.25 - 0.075, -0.38, z_out)], "vano")
     return m
 
 

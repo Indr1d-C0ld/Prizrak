@@ -1122,7 +1122,9 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
             const Riga r = riga(y + 50);
             for (int i = 0; i < 4; ++i) leva(p, x + 24 + i * 28, r, !s.pompa_spenta[i], "P" + std::to_string(i + 1));
             selettore(p, x + 163, r, R_SELETTORE, {"AUT", "MAN"}, s.posizione("seq_pompe"), "SEQ.", -45, 45);
-            spia_scritta(p, x + 16, r.sotto + 3, VERDE, s.baricentro_ok, "BARICENTRO IN LIMITE");
+            spia_scritta(p, x + 16, r.sotto + 3, VERDE, s.baricentro_ok, s.sonda_mostra ? "BARIC. IN LIMITE" : "BARICENTRO IN LIMITE");   // 0.90: più corta, per la leva SONDA
+            // 0.90: la leva della sonda (su: fuori), fra le pompe e la sequenza
+            if (s.sonda_mostra) leva(p, x + 130, r, s.sonda_leva, "", "SONDA");
         } else if (id == "contromisure") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "CONTROMISURE");
@@ -1140,6 +1142,8 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
             selettore(p, x + 93, r, R_SELETTORE, {"SPE", "ACC"}, s.luci_formazione ? 1 : 0, "FORMAZ.", -45, 45);
             selettore(p, x + 139, r, R_SELETTORE, {"0", "1", "2", "3"}, s.uv, "UV");
             selettore(p, x + 173, r, R_SELETTORE, {"0", "1", "2", "3"}, s.luce_rossa, "ROSSA");
+            // 0.90: il faro della sonda, sotto le manopole; acceso, il pulsante è acceso
+            if (s.sonda_mostra) pulsante(p, x + 62, y + 69, 64, 10, "FARO SONDA", s.faro_sonda, GIALLO);
         } else if (id == "radio") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "RADIO R-862");
@@ -1671,6 +1675,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"carburante_pompe", "p4", 97, 28, 22, 34, T::leva},
         {"carburante_pompe", "seq_pompe", 145, 32, 36, 36, T::rotante, 2, 0},
         {"carburante_pompe", "baricentro", 10, 63, 112, 10},
+        {"carburante_pompe", "sonda", 119, 28, 22, 34, T::leva},          // 0.90: in un posto che era vuoto (nessun clic di prima ci cade su un comando)
         {"contromisure", "progr", 14, 28, 36, 36, T::rotante, 4, 1},
         {"contromisure", "salva", 62, 28, 36, 36, T::rotante, 4, 1},
         {"contromisure", "ppr", 108, 26, 72, 12},
@@ -1680,6 +1685,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"luci", "formaz", 75, 28, 36, 36, T::rotante},
         {"luci", "uv", 122, 28, 34, 36, T::rotante},
         {"luci", "rossa", 156, 28, 34, 36, T::rotante},
+        {"luci", "faro_sonda", 62, 69, 64, 10, T::pulsante},             // 0.90: sotto le manopole, dove non c'era niente
         {"radio", "radio_display", 20, 28, 150, 14},
         {"radio", "trasm", 18, 71, 116, 11},
         {"radio", "aut_1", 42, 45, 13, 15, T::rotante, 10, 0},
@@ -1832,6 +1838,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi_0830() {
         {"carburante_pompe", "p4", 97, 28, 22, 34, T::leva},
         {"carburante_pompe", "seq_pompe", 142, 28, 36, 40, T::rotante, 2, 0},
         {"carburante_pompe", "baricentro", 18, 68, 150, 14},
+        {"carburante_pompe", "sonda", 119, 28, 22, 34, T::leva},          // 0.90: come nella tabella di oggi (a regola rifornimento_090 spenta il clic non fa niente)
         {"contromisure", "progr", 14, 26, 36, 38, T::rotante, 4, 1},
         {"contromisure", "salva", 62, 26, 36, 38, T::rotante, 4, 1},
         {"contromisure", "ppr", 108, 26, 72, 12},
@@ -1841,6 +1848,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi_0830() {
         {"luci", "formaz", 60, 30, 32, 32, T::rotante},
         {"luci", "uv", 106, 30, 32, 32, T::rotante},
         {"luci", "rossa", 150, 30, 32, 32, T::rotante},
+        {"luci", "faro_sonda", 62, 69, 64, 10, T::pulsante},             // 0.90: come sopra
         {"radio", "radio_display", 20, 28, 150, 14},
         {"radio", "trasm", 20, 66, 160, 14},
         {"radio", "aut_1", 42, 45, 13, 15, T::rotante, 10, 0},

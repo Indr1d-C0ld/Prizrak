@@ -64,6 +64,8 @@ fermi.
 
 **La firma messa alla prova** (*dalla 0.89.0*, regola `firma_089`; capitolo E5, §E5.3.14). Un nastro di versione più bassa della 0.89.0 si rivede a regola spenta (`scena_replay.cpp`): senza piano spento, senza aereo smarrito, col calendario e il giudizio della 0.88.3. La regola non è scritta sul nastro e non aggiunge bit: il formato resta `PRZRPLY9`. **L'aereo smarrito del giorno** si rigenera dal seme e dalla data, come gli eventi della 0.88, e rivedendo il nastro è lo stesso. **Quello imposto dal foglio** («Ospite a Nohra», `[compiti] evento = "aereo_smarrito"`) sta nel foglio, e il foglio viaggia col nastro: rivisto, il nastro lo ritrova. **Quello forzato da riga di comando** (`--evento aereo_smarrito[:ora[:passaggio]]`) non sta sul nastro: un nastro registrato così, rivisto, non lo ritrova.
 
+**Il rifornimento in volo, prima metà** (*dalla 0.90.0*, regola `rifornimento_090`; capitolo E5, §E5.3.16). Un nastro di versione più bassa della 0.90.0 si rivede a regola spenta (`scena_replay.cpp`): senza sonda, senza cisterna, con l'urto a cilindro per tutti e i serbatoi di prima. La regola non è scritta sul nastro. **Un bit nuovo, il formato no**: la leva della sonda col tasto (`Alt+S`) va nel **bit 61** (`B_SONDA`), che nel formato `PRZRPLY9` era libero; i nastri di prima non l'hanno, e un passo senza la leva si scrive come prima. I clic sulla leva SONDA e sul FARO SONDA vanno sul nastro come punti dello schermo, e stanno in posti che erano vuoti. **La cisterna non sta sul nastro**: è un volo del calendario, e si rigenera dal seme e dal foglio (`[rifornimento]`, che viaggia col nastro se il foglio non è del gioco). Quella dichiarata da riga di comando per le istantanee (`--rifornimento <minuti>`) non sta sul nastro. Coi dati cambiati alla 0.90.0 (`firma.toml`, `prizrak.toml`, `militari.toml`, il modello della cisterna) i nastri di prima dicono «dati diversi» e restano fedeli.
+
 ### E6.3.2 Il file `.prz`
 
 Formato in fondo a `replay.cpp:434–442`, scritto da `in_byte` (`:280`) e letto da `da_byte` (`:325`). Tutti i numeri
@@ -88,7 +90,7 @@ varint della lunghezza + byte UTF-8.
 | Controlli | varint n, poi n × u64 | n deve essere ⌊passi / 600⌋ |
 | Cambi | varint n (1 ≤ n ≤ passi), poi per cambio: passi dal cambio prima (varint; 0 il primo, > 0 gli altri), bit (varint), parti | |
 
-**I bit di un cambio** (`enum Bit`, `replay.cpp:27–41`, 53 bit, dal bit 0):
+**I bit di un cambio** (`enum Bit`, in testa a `replay.cpp`; 53 bit, dal bit 0, fino alla 0.74; alla 0.90 i bit 0–61):
 
 | Bit | Che cosa |
 |---|---|
@@ -105,6 +107,9 @@ varint della lunghezza + byte UTF-8.
 | 28–31 | circuitazione; togli il punto; pagina dello stato; segue la carta trascinata (2 zigzag, ±100 000) |
 | 32–39 | aggancio; bersaglio dopo; prima; asservi allo scelto; segna il punto; canale; sportello; SAU fuori |
 | 40–52 | carrello, flap giù, flap su, aerofreno, carrello d'emergenza, autenticazione, blocco, freni, freno fermo, paracadute, guida all'atterraggio, scarico, eiezione |
+| 53–58 | dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF (capitolo A1, §A1.3.7) |
+| 59, 60 | il getto (0.75); il lancio delle contromisure (0.83) |
+| 61 | dalla 0.90: la leva della sonda (`B_SONDA`). Liberi 62–63 |
 
 **Il controllo all'apertura** (`da_byte`): la lettura si ferma alla prima incoerenza e lancia un errore con la causa
 («il file è tagliato», «un passo con bit sconosciuti», «i passi dei comandi non tornano», «ci sono byte in più in fondo

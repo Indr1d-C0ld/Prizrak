@@ -1008,6 +1008,13 @@ void VoloProva::luci_della_scena() {
         }
         if (luci_formazione_) punto(-2.0, 0.0, 1.0, static_cast<std::uint8_t>(blocco::SPIE + 9), 1);
     }
+    // 0.90: il faro della sonda, bianco e fioco sulla testa, quando la sonda è fuori (la testa sta a 11,9 m davanti al baricentro, 1,5 a
+    // sinistra, mezzo metro sopra: dal modello, STIMA l'altezza del baricentro). Solo disegno
+    if (regole_.rifornimento_090 && faro_sonda_ && sonda_.braccio() > 0.5) {
+        const auto& q = aereo_.stato();
+        const auto v = aereo_.verso_mondo({11.9, -1.5, -0.5});
+        luci_ora_.push_back({static_cast<float>(q.x + v[0]), static_cast<float>(q.y + v[1]), static_cast<float>(q.z + v[2]), static_cast<std::uint8_t>(blocco::SPIE + 13), 1});
+    }
     // 0.84.1 (solo disegno): i caccia che ti stanno accanto di notte hanno le luci di navigazione, che nella serie 1 lampeggiano a intervalli
     // irregolari; e un faro, quando ti cercano col solo radar o ti indicano la pista
     if (reazione_ && reazione_->segnali())
@@ -1841,6 +1848,12 @@ void VoloProva::riparti() {
     allarmi_bengala_.clear();
     sportello_modo_ = 0;
     sportello_ = 0.0;
+    {
+        // 0.90 (regola rifornimento_090): la sonda dentro, il faro spento; l'usura che la tiene dentro, rara, dal seme della sortita
+        const std::uint64_t z = (seme_sortita_ ^ 0x50DA0090ull) * 0x9E3779B97F4A7C15ull;
+        sonda_.azzera(regole_.rifornimento_090 && regole_.guasti_avionica && static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < sonda_.dati().p_usura);
+        faro_sonda_ = false;
+    }
     ir_acceso_ = ir_guasto_ = false;
     luce_rossa_ = 0;
     ir_freddo_s_ = ir_uso_s_ = 0.0;
@@ -2649,6 +2662,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     } else if (avionica_.bus()) {
         sportello_ = std::clamp(sportello_ + (sportello_aperto ? dt : -dt) / SPORTELLO_S, 0.0, 1.0);
     }
+    passo_sonda(c, dt);   // 0.90: la sonda del rifornimento in volo (regola rifornimento_090; a regola spenta non fa niente)
     passo_notte(dt);
     // quel che brucia fa fumo per un pezzo: si vede da lontano, ma non nasconde niente alla torretta
     if (passi_ % 120 == 0 && !fuochi_.empty()) {
@@ -2800,6 +2814,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (!abbattuto_) {
         ekran_ = sistemi_.ekran(aereo_);
         if (ekran_.empty()) ekran_ = avionica_.ekran();
+        // 0.90: i guasti della sonda, dopo quelli dei sistemi e dell'avionica
+        if (ekran_.empty() && regole_.rifornimento_090) ekran_ = sonda_.deformato() ? "SPORTELLO SONDA" : sonda_.bloccata() && sonda_.voluta() ? "SONDA BLOCCATA" : "";
     }
     avvisi_limite();
     // il motore che brucia si vede da fuori: fiamma e fumo a poppa; il carburante che esce lascia una scia
@@ -3178,6 +3194,8 @@ bool VoloProva::prepara_calendario() {
             ev.smarrito_decollo_s = dati_eventi_.smarrito_decollo_s, ev.smarrito_quota_m = dati_eventi_.smarrito_quota_m;
         }
     }
+    // 0.90 (regola rifornimento_090): il foglio col rifornimento fa volare la cisterna e riserva la zona
+    if (regole_.rifornimento_090 && rif_si_) ev.rifornimento = true, ev.rif_ora_s = rif_ora_s_, ev.rif_quota_m = rif_quota_m_, ev.rif_kmh = rif_kmh_;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
         calendario_->eventi(ev);
@@ -3630,8 +3648,11 @@ void VoloProva::cielo_incontri(double) {
         const TipoAereo& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
         const double oriz = std::hypot(p.x - s.x, p.y - s.y), su = p.z - s.z;
         if (oriz > VICINO_SCIA_M) continue;
+        // 0.90 (regola rifornimento_090; docs/11 §6.3): la cisterna ti aspetta. Per lei l'urto è per volumi, e niente quasi incontro, niente
+        // «chi vola può vederti» (né scansa né lo riferisce), niente scia sentita dentro i 300 m. Per tutti gli altri voli resta tutto com'era
+        const bool cisterna = regole_.rifornimento_090 && v.missione == "RIFORNIMENTO" && v.coda == calendario_->cisterna().coda;
         // L'urto: nessun dado (dossier 23 §8.4)
-        if (regole_.schianto && !schianto_ && oriz < tipo.apertura_m / 2.0 + SEMIAPERTURA_PRIZRAK && std::abs(su) < ALTO_M) {
+        if (regole_.schianto && !schianto_ && (cisterna ? oriz < 60.0 && std::abs(su) < 30.0 && urto_cisterna(p) : oriz < tipo.apertura_m / 2.0 + SEMIAPERTURA_PRIZRAK && std::abs(su) < ALTO_M)) {
             schianto_ = true;
             collisione_con_ = v.nominativo;
             effetti_.esplosione(s.x, s.y, s.z, 20.0, false);
@@ -3642,11 +3663,12 @@ void VoloProva::cielo_incontri(double) {
             calendario_toccato_ = true;
             break;
         }
+        if (cisterna && std::hypot(oriz, su) < QUASI_M) continue;
         // Il quasi incontro: te lo segna il debriefing. Dossier 23 §6.8
         if (std::hypot(oriz, su) < QUASI_M && incontri_visti_.insert(v.coda).second)
             fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, "Vicino", "a " + std::to_string(static_cast<int>(std::hypot(oriz, su))) + " m da " + v.nominativo, 1});
         // Chi vola può vederti: di giorno da lontano, di notte a luci spente da pochissimo, e solo se ti stai avvicinando. Allora scansa, dopo il tempo di capire, e lo dice al controllore. Dossier 23 §6.8, §6.10, STIMA
-        {
+        if (!cisterna) {
             // Le luci di navigazione si vedono più di quelle di formazione, fioche: forti come di giorno, deboli come la formazione (STIMA). Fino alla 0.72.5 contava solo la formazione
             const bool nav = regole_.correzioni_072 && luci_nav_ > 0;
             const bool si_vede = sole_el_ > 0.0 || luci_formazione_ || nav;
@@ -3842,6 +3864,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     if (patto_ && !patto_->armi().istanze().empty()) resa_->disegna_istanze(t, cam, patto_->armi().istanze(), static_cast<double>(passi_) / 60.0);   // 0.84
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
+    disegna_sonda_dalla_cabina(t, cam);   // 0.90
     if (!luci_ora_.empty()) resa_->disegna_luci(t, cam, luci_ora_);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
 }
@@ -4298,6 +4321,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("porta_laterale"); k >= 0 && regole_.aria_aria_081 && trapezio_aperto()) conf |= 1u << k;
+    if (const int k = firma_.indice_configurazione("sonda_fuori"); k >= 0 && regole_.rifornimento_090 && sonda_.aperta()) conf |= 1u << k;   // 0.90
     for (int i = 0; i < 12; ++i) {
         const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma() * regole_.firma;
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 3);
@@ -4688,6 +4712,8 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.luce_rossa = luce_rossa_;
     s.luci_nav = luci_nav_;
     s.luci_formazione = luci_formazione_;
+    s.sonda_mostra = regole_.rifornimento_090;
+    s.sonda_leva = sonda_.voluta(), s.sonda_fuori = sonda_.fuori(), s.faro_sonda = faro_sonda_;
     s.uv = uv_;
     s.sportello_modo = sportello_modo_;
     s.alfa_deg = aereo_.alfa();
@@ -4845,6 +4871,10 @@ void VoloProva::angoli_prizrak(Istanza& io) const {
         else if (n.rfind("portello_ant", 0) == 0) io.angoli[k] = conf_.portello(0) * 90.0;
         else if (n == "portello_sx") io.angoli[k] = conf_.portello(1) * 90.0;
         else if (n == "portello_dx") io.angoli[k] = conf_.portello(2) * 90.0;
+        // 0.90: la sonda e il suo sportello; il vano si vede quando lo sportello non è chiuso
+        else if (n == "sportello_sonda") io.angoli[k] = sonda_.sportello() * SPORTELLO_SONDA_DEG;
+        else if (n == "sonda") io.angoli[k] = sonda_.braccio() * SONDA_GIRO_DEG;
+        else if (n == "sonda_vano") io.angoli[k] = sonda_.aperta() ? 0.001 : 0.0;
     }
     // Le gambe (0.70): la ruota disegnata sta dove la fisica ha la sua. Il modello le ha un poco più lunghe della gamba vera, e da ferme la molla
     // si schiaccia: lo stelo rientra di quel tanto, così la ruota poggia sul suolo e non ci affonda

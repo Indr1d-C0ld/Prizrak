@@ -231,6 +231,17 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
                 if (const auto* q = n.as_table()) x.fasi.push_back(leggi_fase(*q, false));
         if (!x.libero && x.fasi.empty()) errore(p, "[esercizio] senza fasi né «libero»");
     }
+    // 0.90: il rifornimento in volo dichiarato dal foglio
+    if (const auto* r = t["rifornimento"].as_table()) {
+        auto& x = d.rifornimento;
+        x.attivo = true;
+        x.dopo_s = (*r)["incontro_dopo_s"].value_or(x.dopo_s);
+        x.quota_m = (*r)["quota_m"].value_or(0.0);
+        x.velocita_kmh = (*r)["velocita_kmh"].value_or(0.0);
+        x.kg = (*r)["kg"].value_or(x.kg);
+        if (x.dopo_s < 0.0 || (x.quota_m != 0.0 && (x.quota_m < 2000.0 || x.quota_m > 7500.0)) || (x.velocita_kmh != 0.0 && (x.velocita_kmh < 400.0 || x.velocita_kmh > 600.0)))
+            errore(p, "[rifornimento]: incontro_dopo_s non negativo; quota_m fra 2000 e 7500 (sotto i 2000 m la cisterna non svolge il tubo); velocita_kmh fra 400 e 600 (dossier 34 §3.3)");
+    }
     if (const auto* c = t["compiti"].as_table()) {
         // i compiti senza bombe (nodo 87): i tratti, chi parla alla radio, e ciò che fa fallire comunque
         DatiCompiti& x = d.compiti;
@@ -1306,6 +1317,12 @@ std::string DatiMissione::in_toml() const {
             }
             t += "]\n";
         }
+    }
+    if (rifornimento.attivo) {
+        // 0.90: il rifornimento dichiarato, com'è stato letto
+        t += "\n[rifornimento]\nincontro_dopo_s = " + numero(rifornimento.dopo_s) + "\nkg = " + numero(rifornimento.kg) + "\n";
+        if (rifornimento.quota_m > 0.0) t += "quota_m = " + numero(rifornimento.quota_m) + "\n";
+        if (rifornimento.velocita_kmh > 0.0) t += "velocita_kmh = " + numero(rifornimento.velocita_kmh) + "\n";
     }
     if (compiti.attivo()) {
         const DatiCompiti& x = compiti;

@@ -317,6 +317,23 @@ apertura_m = 29.2
 risponde_est = true
 modo_c = true
 elicottero = false
+# nodo 90 (docs/11 §4.1, R1-A): la cisterna, un Su-24M col contenitore UPAZ all'ottavo punto, sotto la fusoliera, e due serbatoi esterni (PTB).
+# In coda ai tipi: gli indici di quelli di prima non cambiano. Velocità e quote del Su-24; massa col pieno e due PTB, σ più alta: STIMA
+[[tipo]]
+id = "SU24M_UPAZ"
+modello = "unita/u322_su_24m_upaz"
+tas_kt = 490
+fl = [10, 260]
+salita_ft_min = 7000
+discesa_ft_min = 4000
+vat_kt = 175
+scalo_min = 30
+sigma_m2 = 20
+massa_t = 38
+apertura_m = 17.6
+risponde_est = true
+modo_c = true
+elicottero = false
 [[base]]
 id = "SICKELS"
 nome = "Sickels AAF"
@@ -976,6 +993,17 @@ lon = 10.840
 pista = 60
 patto = true
 
+# nodo 90 (docs/11 §4.1, §11.1): Brand, il 116° reggimento bombardieri della Guardia, sul Su-24M dal 1985 [M] (16va.be). Fuori dal teatro, a
+# est: la cisterna del rifornimento decolla da qui. Riservata come la Sosna: chi cerca il campo più vicino non la conosce, e i voli di sempre
+# non cambiano. Che a Brand ci fossero contenitori UPAZ ed equipaggi abilitati nel 1986 non è documentato (PROPOSTA DI GIOCO)
+[[base_riservata]]
+id = "BRAND"
+nome = "Brand"
+lat = 52.030
+lon = 13.750
+pista = 70
+patto = true
+
 # P20 «L'aereo di copertura» (U13: cacciabombardieri). Una squadriglia di Su-17M4 distaccata alla Sosna, che spiega la pista, i ricoveri e i
 # voli di notte a chi guarda dall'alto e dai corridoi. Il tipo: nella RDT del 1986 il Su-17M4 è in servizio al 730° APIB di Neuruppin (il
 # primo è confermato dalla missione militare americana nel luglio 1982); al 20° gv. APIB di Groß Dölln arriva solo nel 1989, prima erano
@@ -1145,3 +1173,25 @@ scarto_s = 35.0
 lato_m = 700.0
 quota_m = 1200.0
 guasti = false
+
+# Nodo 90 (regola rifornimento_090; docs/11 §3, §4, R2-A e R8-A): la cisterna del rifornimento in volo. Vola solo quando un foglio dichiara un
+# rifornimento ([rifornimento] nel foglio: l'ora dell'incontro, e se vuole quota, velocità, kg). Decolla da Brand, entra nel teatro da est in
+# quota, gira il suo circuito nord-sud con le virate a sinistra dall'ora dell'incontro per tutta la finestra, poi rientra. Nell'ora del
+# rifornimento la zona è riservata: nessun altro volo militare nel riquadro fra 2000 e 6000 m (si sposta di quota). Tutto PROPOSTA DI GIOCO,
+# le quote e le velocità STIMA dentro i regimi provati (dossier 34 §3.3); il nominativo è inventato.
+[rifornimento]
+base = "BRAND"
+tipo = "SU24M_UPAZ"
+nominativo = "548"
+zona_lat = [50.85, 51.25]
+zona_lon = [11.95, 12.30]
+circuito_lon = [12.05, 12.20]       # i due tratti dritti: verso nord su quello a est, verso sud su quello a ovest (virate a sinistra)
+circuito_lat = [50.91, 51.19]
+ingresso = [51.05, 12.55]           # dove entra, da est, già in quota
+quota_m = 4000.0                    # di giorno (R2-A); la notte, 4500, è del nodo 91
+velocita_kmh = 550.0                # indicata
+trasferta_m = 6000.0
+finestra_s = 1200.0                 # l'attesa dall'ora dell'incontro: 20 minuti
+riserva_m = [2000.0, 6000.0]        # la fascia riservata nella zona
+riserva_margine_s = 900.0           # da 15 minuti prima a 15 minuti dopo
+pavimento_m = 2000.0                # sotto non svolge il tubo (R2-A): un foglio più basso sale qui

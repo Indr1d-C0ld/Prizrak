@@ -3,7 +3,7 @@
 *Stato: nel gioco la firma radar per aspetto e banda, con torretta e baie (nodo 4); il rivestimento danneggiato (nodo 10);
 il Relyef che si sente (nodo 16); radioaltimetro, Doppler e RSBN che emettono (nodi 30 e 31); gli occhi di chi guarda
 (nodo 36); scie e radar meteo (nodo 39); luci di bordo e grandine (nodo 40); le prove (nodo 54); carrello, flap e
-aerofreno nella firma (nodo 56); il lampo d'autenticazione (nodo 57); lo sportello del cannone (versione 0.36.1).
+aerofreno nella firma (nodo 56); il lampo d'autenticazione (nodo 57); lo sportello del cannone (versione 0.36.1); la sonda del rifornimento in volo (versione 0.90.0, §5.2; capitolo 16).
 Riferimenti:*
 - *dossier 01 §7.8–§7.10, la forma e la tabella della firma per settore e banda;*
 - *dossier 06 §4.4 (come si interpola la tabella), §3.2–§3.4 (MTI e notch Doppler), §6.1 (chi ascolta);*
@@ -70,14 +70,18 @@ altrove, uguali in tutte le bande salvo l'aerofreno. **Frontale** vuol dire entr
 | **Flap** oltre 5° | `X`, `Y` | ×2,5 | ×2,5 fino a 60°, ×2 da 120° alla coda | ×2,5 davanti, ×2 dietro | — | di fronte 0,08 m² |
 | **Aerofreno**, oltre 5°, 20°, 35° | `W` | fino a ×10 | fino a ×2 di lato, ×3,2 dietro | — | fino a ×32, davanti | tutto aperto: di fronte 0,32 m², da sopra 5,5 (2,3 a 20°) |
 | **Sportello del cannone** appena si apre | `U` | ×4 | ×4 fino a 60° | — | ×4, davanti | di fronte 0,13 m² |
+| **Sonda del rifornimento** (*dalla 0.90.0*), già con lo sportello aperto | `Alt+S`, leva SONDA | da ×1,2 in VHF a ×7,3 in banda X | lo stesso fino a 60° | — | lo stesso, davanti | di fronte 0,23 m² invece di 0,03: un radar vi vede 1,65 volte più lontano (capitolo 16, §16.3) |
 
 - **Più configurazioni si moltiplicano**: baie aperte e torretta fuori, da sotto, fanno ×275.
 - **L'aerofreno** va a tre gradini, un terzo dei dB per volta (STIMA, dossier 25 §P1). Nelle bande basse pesa meno:
   in VHF, tutto aperto, ×2 di fronte. Strappato, il vano aperto vale il primo gradino.
 - **Lo sportello** sta sulla spalla sinistra, sopra la presa: da sotto lo copre la fusoliera, da dietro non si vede (STIMA
   [B]; il dossier 01 dava +0,1–0,5 m² frontali).
-- **Non contano** (lacune del formato, `firma.toml`): una baia laterale aperta da un lato solo, i piloni esterni, la
-  sonda, la vernice danneggiata zona per zona.
+- **La sonda** (*dalla 0.90.0*) sta sul muso a sinistra: da sotto la copre il muso, da dietro non si vede. Il suo fattore cambia con la
+  banda perché il conto parte da +0,2 m² sulla firma frontale di ciascuna (STIMA [B], dossier 01): pesa di più dove il Prizrak è più
+  pulito (capitolo 16, §16.3).
+- **Non contano** (lacune del formato, `firma.toml`): una baia laterale aperta da un lato solo, i piloni esterni, la vernice
+  danneggiata zona per zona. La sonda conta dalla 0.90.0.
 
 **Misurarla volando** (*dalla 0.87.0*). La tabella qui sopra si può provare in volo: l'ordine «Poligono in casa» (capitolo 12, §12.2.1) fa volare quattro tratti contro il radar di tiro SNR-75 della batteria di Seebergen, e una stazione dice dopo ogni tratto da quanti chilometri vi ha visti. In un volo di prova, coi numeri del modello e senza ritocchi: di fronte e pulito, visto a 42 km; di fronte a baie aperte, a 62 km; di coda con la torretta fuori, tenuto fino a 59 km (il tratto finiva a 60); in virata col ventre al radar, sempre in vista. *Dalla 0.88.0* la virata col ventre è davvero a baie chiuse, e misurata: prima il tratto cominciava con le baie ancora aperte dal tratto precedente, e quel «sempre in vista» è di allora; nel volo rifatto (957 s) le altre tre distanze sono le stesse, e alla prima battuta d'ogni radar nella virata la baia è chiusa. Il debriefing ne fa una tabella, radar per radar (capitolo 12, §12.5). «Misura» (§12.2.2) fa la stessa domanda al radar della Wasserkuppe, e lì decide il terreno più della firma.
 

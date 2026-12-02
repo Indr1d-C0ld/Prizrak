@@ -29,6 +29,7 @@
 #include "ricerca.hpp"
 #include "fisiologia.hpp"
 #include "regole.hpp"
+#include "sonda.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/cockpit.hpp"
 #include "grafica/effetti.hpp"
@@ -894,6 +895,20 @@ public:
     int sportello_modo() const { return sportello_modo_; }
     const FirmaRadar& firma_prova() const { return firma_; }   // per le prove
     double sportello_aperto() const { return sportello_; }   // 0 chiuso, 1 aperto; in mezzo si muove
+    // --- nodo 90 (regola rifornimento_090): la sonda del rifornimento in volo e il suo faro ---
+    const Sonda& sonda() const { return sonda_; }
+    bool faro_sonda() const { return faro_sonda_; }
+    void prova_sonda_bloccata() { sonda_.azzera(true); }   // per le prove: l'usura, imposta
+    double prova_rifornisci(double kg) { return sistemi_.rifornisci(aereo_, kg); }   // per le prove: un travaso imposto (l'aggancio è della 0.90.1)
+    // Il rifornimento dichiarato dal foglio (regola rifornimento_090): l'ora dell'incontro in secondi dalla mezzanotte del giorno del volo,
+    // quota e velocità indicata (0: quelle dei dati). Spento: nessuna cisterna, nessuna zona riservata
+    void imposta_rifornimento(bool si, double ora_s = 0.0, double quota_m = 0.0, double kmh = 0.0) { rif_si_ = si, rif_ora_s_ = ora_s, rif_quota_m_ = quota_m, rif_kmh_ = kmh; }
+    bool rifornimento_dichiarato() const { return rif_si_; }
+    int volo_cisterna() const { return calendario_ ? calendario_->indice_cisterna() : -1; }
+    static constexpr double SONDA_GIRO_DEG = 122.515;      // la parte «sonda» del modello, tutta fuori (tools/modelli/velivolo.py)
+    static constexpr double SPORTELLO_SONDA_DEG = 95.0;    // lo sportello della nicchia, aperto
+    // la testa della sonda fuori, nel modello (metri: avanti, a destra, in alto; data/modelli/prizrak.toml), per il contatto della 0.90.1
+    static constexpr double SONDA_TESTA_MODELLO[3] = {10.45, -1.50, 1.70};
     // i bengala nemici in aria, sopra chi è stato colpito di notte
     struct Bengala {
         double x = 0.0, y = 0.0, z = 0.0, fine_s = 0.0;
@@ -1417,6 +1432,11 @@ private:
     bool punto_mosso_ = false;
     int sportello_modo_ = 0;
     double sportello_ = 0.0;
+    Sonda sonda_;                  // nodo 90
+    bool rif_si_ = false;
+    double rif_ora_s_ = 0.0, rif_quota_m_ = 0.0, rif_kmh_ = 0.0;
+    bool faro_sonda_ = false;
+    void passo_sonda(const ComandiBanco& c, double dt);
     static constexpr double SPORTELLO_S = 0.4;   // STIMA: nessun dato
     int luce_rossa_ = 0;
     int luci_nav_ = 0, uv_ = 2;    // le manopole del pannello LUCI: spente, deboli, forti; ultravioletto da 0 a 3
@@ -1482,6 +1502,8 @@ private:
     std::array<double, 3> soggetto_{}, camera_prova_{};   // la vista di prova sul soggetto (0.82.1): solo disegno
     double soggetto_m_ = 0.0;
     std::unique_ptr<Modello> mod_prizrak_, mod_kab_, mod_mim_;   // data/modelli/, se ci sono
+    std::unique_ptr<Modello> mod_sonda_;   // 0.90: le sole parti della sonda e del suo sportello, per vederle dalla cabina (il resto del Prizrak lì non si disegna)
+    void disegna_sonda_dalla_cabina(Tela& t, const Camera& cam);
     std::shared_ptr<Terreno> terreno_possesso_;   // la griglia è di tutti, i crateri di questo volo
     const Terreno& terreno_;
     std::shared_ptr<const Luoghi> luoghi_;
@@ -1703,6 +1725,13 @@ private:
     std::unique_ptr<Modello> modello_piazzale_, modello_raccordo_;
     bool piazzali_pronti_ = false;
     void cielo_incontri(double dt);   // urto, quasi incontro e scia: geometria vera, nessun dado (dossier 23 §6.11–6.12, §8.4)
+public:
+    // 0.90 (docs/11 §6.3): l'urto con la cisterna per volumi. La cisterna come poche scatole (fusoliera, ali, deriva, piani di coda, contenitore,
+    // dal modello del Su-24M), il Prizrak come sfere lungo la fusoliera, le ali e le derive; vero se una sfera tocca una scatola. p: la posa
+    // della cisterna (l'origine del suo modello). Pubblica per le prove
+    bool urto_cisterna(const PosaVolo& p) const;
+    bool urto_cisterna_in(const std::array<double, 3>& prizrak, double prua, double becc, double rollio, const PosaVolo& p) const;
+private:
     std::unordered_set<int> incontri_visti_, scie_sentite_;
     std::string collisione_con_;
     Popolamento::Danni danni_mondo_;           // in questo volo; le parti investite si sommano colpo dopo colpo

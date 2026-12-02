@@ -93,6 +93,14 @@ struct RigaDistanze {
     std::string configurazione_corta() const;
 };
 
+// 0.90 (regola rifornimento_090; docs/11 §7.2): il foglio che dichiara un rifornimento in volo. La cisterna di Brand vola nel calendario solo per
+// un foglio così; l'incontro è tanti secondi dopo la partenza, alla quota e alla velocità indicata scritte (0: quelle di militari.toml)
+struct DichiarazioneRifornimento {
+    bool attivo = false;
+    double dopo_s = 1500.0, quota_m = 0.0, velocita_kmh = 0.0, kg = 3000.0;
+    bool operator==(const DichiarazioneRifornimento&) const = default;
+};
+
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
     std::string carico;   // [carico]: il carico consigliato di questa missione, nel testo di CaricoMissione; vuoto: quello di serie di baie.toml (nodo 75)
@@ -149,6 +157,7 @@ struct DatiMissione {
     std::string codice_rapida;              // la partita veloce che l'ha generata, se è una
     double uscita_vecchia[2] = {0.0, 0.0};  // dove stava l'ultimo punto prima della 0.70: per i nastri di allora
     DatiEsercizio esercizio;                // [esercizio]: un volo d'addestramento, senza obiettivi (nodo 71, app/esercizio.hpp)
+    DichiarazioneRifornimento rifornimento;   // [rifornimento] (nodo 90)
     DatiCompiti compiti;                    // [compiti]: i compiti senza bombe (nodo 87). Chi fa decollare a regola spenta li toglie
 };
 
