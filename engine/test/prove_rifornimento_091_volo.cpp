@@ -23,6 +23,7 @@
 #include "replay.hpp"
 #include "scena_missione.hpp"
 #include "scena_replay.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -105,6 +106,16 @@ void debriefing(ScenaMissione& m, const std::string& nome) {
         m.disegna(t, 1.0, {});
         t.salva_bmp(std::string(foto()) + "/" + nome + "_" + std::to_string(pagina) + ".bmp", m.palette());
     }
+    // 0.91.1: le altre pagine del sommario (PagGiù), «_0_pagina2» e seguenti
+    m.pagina_debriefing(0);
+    ComandiBanco giu;
+    giu.bersaglio = 1;
+    for (int p = 1; p < static_cast<int>(m.pagine_sommario().size()); ++p) {
+        m.passo(giu, DT);
+        m.passo({}, DT);
+        m.disegna(t, 1.0, {});
+        t.salva_bmp(std::string(foto()) + "/" + nome + "_0_pagina" + std::to_string(p + 1) + ".bmp", m.palette());
+    }
 }
 }  // namespace
 
@@ -123,6 +134,22 @@ TEST_CASE("0.91 primo passo: es17 col carburante vero, le misure") {
             carb_incontro = v.aereo().carburante();
             MESSAGE("all'incontro (t " << v.tempo() << "): " << carb_incontro << " kg");
         }
+        // 0.91.1: PRIZRAK_MISURA_091_DIAG="t1,t2", ogni secondo fra t1 e t2 dove sta il Prizrak rispetto alla cisterna e al cestello
+        if (const char* dg = std::getenv("PRIZRAK_MISURA_091_DIAG")) {
+            double t1 = 0.0, t2 = 0.0;
+            const int passo = static_cast<int>(std::lround(v.tempo() * 60.0));
+            if (std::sscanf(dg, "%lf,%lf", &t1, &t2) == 2 && v.tempo() >= t1 && v.tempo() <= t2 && passo % 60 == 0) {
+                double dietro = 0.0, lato = 0.0, sotto = 0.0;
+                v.rispetto_cisterna(dietro, lato, sotto);
+                const auto ts = v.testa_sonda();
+                const Cestello& ce = v.cestello();
+                const auto& b = ce.bocca();
+                MESSAGE("diag t " << v.tempo() << " carb " << v.aereo().carburante() << " massa " << v.aereo().massa() << " dietro " << dietro << " lato " << lato << " sotto " << sotto
+                                  << " dritto " << (c ? cp.dritto_s : -1.0) << " finestra " << (c && cp.finestra) << " rollio " << v.aereo().rollio() << " fi_c " << (c ? std::asin(std::clamp(-cp.destra[2], -1.0, 1.0)) * 57.29578 : 0.0) << " imbardata " << v.aereo().prua() << " tubo " << ce.tubo() << " tentativi "
+                                  << ce.tentativi() << " testa-bocca " << ts[0] - b[0] << " " << ts[1] - b[1] << " " << ts[2] - b[2] << " sonda " << v.sonda().voluta() << " kmh "
+                                  << v.aereo().velocita_indicata() * 3.6);
+            }
+        }
         if (f != fase || (a ? 1 : 0) != agg) {
             MESSAGE("t " << v.tempo() << " fase " << f << (a ? " AGGANCIATO" : "") << " carburante " << v.aereo().carburante() << " kg; dati " << (v.cestello_attivo() ? v.cestello().kg_dati() : 0.0) << " kg; quota "
                          << v.aereo().stato().z << " massa " << v.aereo().massa());
@@ -139,8 +166,16 @@ TEST_CASE("0.91: es17 «Сцепка-1» volato dal pilota di prova: 3000 kg in 
     Volo r;
     r.p.silenzio = true;
     bool foto_ordine = false;
+    // 0.91.1 (D77): es17 parte con 2500 kg. Il carburante all'incontro, il minimo prima del primo aggancio (non sotto la riserva: è un limite
+    // reale, non si ritoccano i consumi) e quello all'atterraggio
+    double all_incontro = -1.0, minimo = 1e9, t_minimo = 0.0;
+    bool agganciato = false;
     vola(r, "es17_sczepka1.toml", 5400.0, {}, [&](Volo& q) {
         VoloProva& v = q.m->volo();
+        Cestello::PosaCisterna cp;
+        if (all_incontro < 0.0 && v.posa_cisterna(cp) && cp.finestra) all_incontro = v.aereo().carburante();
+        agganciato = agganciato || (v.cestello_attivo() && v.cestello().agganciato());
+        if (!agganciato && v.aereo().carburante() < minimo) minimo = v.aereo().carburante(), t_minimo = v.tempo();
         // l'appuntamento confermato nella striscia della radio
         if (!foto_ordine && nel_registro(v, "APPUNTAMENTO CONFERMATO")) {
             foto_ordine = true;
@@ -154,6 +189,10 @@ TEST_CASE("0.91: es17 «Сцепка-1» volato dal pilota di prova: 3000 kg in 
     MESSAGE("es17: " << r.secondi << " s; agganci " << c.agganci() << ", tentativi " << c.tentativi() << ", kg " << c.kg_dati() << "; carburante al rientro " << m.missione().carburante_finale() << " kg; voto "
                      << m.missione().voto() << "; tasti " << v.tasti_emessi() << "; " << storia(c));
     righe(m);
+    MESSAGE("es17 (2500 kg alla partenza): all'incontro " << all_incontro << " kg; minimo prima del primo aggancio " << minimo << " kg a " << t_minimo << " s; all'atterraggio "
+                                                         << m.missione().carburante_finale() << " kg");
+    CHECK(all_incontro > 0.0);
+    CHECK(minimo >= 800.0);
     CHECK_FALSE(r.schianto);
     CHECK(r.spia);
     CHECK(c.agganci() == 3);
@@ -169,9 +208,58 @@ TEST_CASE("0.91: es17 «Сцепка-1» volato dal pilota di prova: 3000 kg in 
     ScenaReplay q(DATI, m.registro());
     q.completa();
     CHECK_FALSE(q.divergenza());
+    prova_0891::sommario_nel_foglio(m);   // 0.91.1: fasi, voto e righe a penna nel foglio (alla 0.91.0 «11. Corsa» sotto la riga della pagina)
     if (foto()) {
         m.registro().salva(std::string(foto()) + "/es17_pilota.prz");
         debriefing(m, "debriefing_es17");
+    }
+}
+
+// 0.91.1 (D77, decisione dell'utente del 03/12/2026): con 2500 kg alla partenza il rifornimento serve davvero. Il pilota di prova va
+// all'incontro, trova la cisterna e resta in attesa senza agganciarsi per tutta la finestra; quando la cisterna se ne va rientra alla Sosna:
+// atterra sotto la riserva di 800 kg, o resta a secco prima
+TEST_CASE("0.91.1: es17 senza agganci, aspettando tutta la finestra: si rientra sotto la riserva o a secco") {
+    Volo r;
+    r.p.silenzio = true;
+    r.p.aggancia = false;
+    double all_incontro = -1.0, t_incontro = 0.0, a_fine_finestra = -1.0, t_fine_finestra = 0.0, minimo = 1e9, ultimo = 0.0, dalla_sosna_km = -1.0, t_secco = 0.0;
+    bool secco = false;
+    // PRIZRAK_MISURA_0911_RIENTRO=secondi: solo una misura, senza le verifiche: il pilota rientra a quell'ora invece che a finestra chiusa
+    const char* rientro_s = std::getenv("PRIZRAK_MISURA_0911_RIENTRO");
+    const double t_rientro = rientro_s ? std::atof(rientro_s) : -1.0;
+    vola(r, "es17_sczepka1.toml", 5400.0, {}, [&](Volo& q) {
+        const VoloProva& v = q.m->volo();
+        Cestello::PosaCisterna cp;
+        const bool c = v.posa_cisterna(cp);
+        if (all_incontro < 0.0 && c && cp.finestra) all_incontro = v.aereo().carburante(), t_incontro = v.tempo();
+        const bool ora = t_rientro > 0.0 ? v.tempo() >= t_rientro : all_incontro >= 0.0 && (!c || !cp.finestra);
+        if (ora && !q.p.ritira) q.p.ritira = true, a_fine_finestra = v.aereo().carburante(), t_fine_finestra = v.tempo();
+        minimo = std::min(minimo, v.aereo().carburante());
+        ultimo = v.aereo().carburante();
+        if (!secco && v.aereo().carburante() <= 0.0) {
+            const auto& s0 = q.m->missione().dati().rotta.front();
+            dalla_sosna_km = std::hypot(v.aereo().stato().x - s0.x, v.aereo().stato().y - s0.y) / 1000.0, t_secco = v.tempo();
+        }
+        secco = secco || v.aereo().carburante() <= 0.0;
+        return false;
+    });
+    ScenaMissione& m = *r.m;
+    const VoloProva& v = m.volo();
+    MESSAGE("es17 senza agganci: all'incontro " << all_incontro << " kg a " << t_incontro << " s; a fine finestra " << a_fine_finestra << " kg a " << t_fine_finestra << " s; minimo " << minimo
+                                               << " kg; alla fine (" << r.secondi << " s) " << ultimo << " kg, carburante al rientro " << m.missione().carburante_finale() << " kg; a secco "
+                                               << secco << " (a " << t_secco << " s, a " << dalla_sosna_km << " km dalla Sosna), schianto " << r.schianto << ", a terra " << v.aereo().a_terra() << ", voto "
+                                               << m.missione().voto() << std::string(t_rientro > 0.0 ? " (rientro comandato)" : ""));
+    righe(m);
+    if (t_rientro > 0.0) return;
+    CHECK(all_incontro > 0.0);
+    CHECK(t_fine_finestra > t_incontro + 1000.0);   // ha aspettato tutta la finestra (20 minuti dall'ora dell'incontro)
+    CHECK(v.cestello().agganci() == 0);
+    CHECK((secco || m.missione().carburante_finale() < 800.0));
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    prova_0891::sommario_nel_foglio(m);
+    if (foto()) {
+        m.registro().salva(std::string(foto()) + "/es17_senza_agganci.prz");
+        debriefing(m, "debriefing_es17_senza_agganci");
     }
 }
 
@@ -211,6 +299,7 @@ TEST_CASE("0.91: es18 «Сцепка-2» di notte: il ritrovo con l'IRST, il far
     ScenaReplay q(DATI, m.registro());
     q.completa();
     CHECK_FALSE(q.divergenza());
+    prova_0891::sommario_nel_foglio(m);   // 0.91.1: fasi, voto e righe a penna nel foglio
     if (foto()) {
         m.registro().salva(std::string(foto()) + "/es18_pilota.prz");
         debriefing(m, "debriefing_es18");
@@ -550,7 +639,7 @@ TEST_CASE("0.91: la scheda d'addestramento con es16, es17 ed es18 sta nel foglio
     for (const char* f : {"es17_sczepka1.toml", "es18_sczepka2.toml"}) {
         const DatiMissione d = DatiMissione::carica(DATI + "/addestramento/" + f, terreno());
         CHECK(d.rifornimento.attivo);
-        CHECK(d.carburante_partenza_kg == 3000.0);
+        CHECK(d.carburante_partenza_kg == (std::string(f) == "es17_sczepka1.toml" ? 2500.0 : 3000.0));   // 0.91.1 (D77): es17 parte con 2500 kg
         // l'editor riscrive le chiavi nuove: il foglio salvato si rilegge uguale
         const auto f2 = std::filesystem::temp_directory_path() / (std::string("prizrak_091_") + f);
         {

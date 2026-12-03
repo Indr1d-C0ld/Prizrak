@@ -201,18 +201,39 @@ public:
     std::string etichetta_ordine(int i) const;
     std::string sommario_ordine(int i) const;   // il sommario, tagliato coi puntini solo se non ci sta (uno dell'editor)
     // 0.89.1: il sommario a penna sotto il voto nel debriefing, a capo sulla larghezza vera del carattere e a pagine, se non ci sta
+    static constexpr int RIGA_PAGINA_SOMMARIO_Y = 422;
     struct RigaPenna {
         std::string testo;
         int x = 0, y = 0, larghezza = 0;   // la larghezza che la riga non deve passare
     };
     std::vector<std::vector<RigaPenna>> pagine_sommario() const;
+    // 0.91.1 (D77): come si impagina il sommario. Le fasi di un esercizio (la riga del nome, sotto le misure) e il voto; se con le misure non
+    // stanno sopra la riga della pagina (es17: 11 fasi, la riga «11. Corsa» finiva sotto «PAG SU E GIÙ»), le fasi vanno a pagine anch'esse:
+    // la prima pagina coi numeri del volo e le fasi che ci stanno, le altre dalla cima del foglio. Senza bisogno resta com'era dalla 0.89.1:
+    // fasi e voto su ogni pagina, e a pagine solo le righe a penna
+    struct ImpaginaFasi {
+        std::vector<int> pagina, y;   // di ogni fase: la pagina e la riga del nome
+        int pagina_voto = 0, y_voto = 0;   // la riga dell'esito a y_voto + 2, il voto a + 20, il voto cerchiato a + 26
+        bool a_pagine = false;
+    };
+    static constexpr int CIMA_SOMMARIO = 64, FONDO_FASI = RIGA_PAGINA_SOMMARIO_Y - 2, ALTO_VOTO = 42;
+    // pura (per le prove): alte, l'altezza di ogni fase; y0, la riga della prima. a_pagine falso: tutte di seguito sulla prima pagina
+    static ImpaginaFasi impagina_fasi(const std::vector<int>& alte, int y0, bool a_pagine);
+    struct Sommario {
+        ImpaginaFasi fasi;
+        std::vector<std::vector<RigaPenna>> penna;   // una voce per pagina, anche vuota
+        int py = 0, vy = 0;
+        bool cerchio = true;
+    };
+    Sommario impagina_sommario() const;
+    std::vector<int> alte_fasi() const;   // l'altezza di ogni fase dell'esercizio nel sommario: 12, più 10 per riga di misure e 1 se fatta
     // le righe del sommario sull'obiettivo, a macchina: «Tratti validi 0 su 1 (richiamata).», «Bombe: 0 (annullata).» (regola correzione_0891)
     std::string riga_tratti() const;
     // il titolo a macchina del sommario, entro 35 lettere a regola accesa: «missione «Porta aperta», № 9», o senza «missione » se non ci sta
     static std::string titolo_sommario(const std::string& nome, int ordine, bool regola);
     std::string riga_bombe() const;
     int pagina_sommario() const { return pagina_sommario_d_; }
-    static constexpr Rettangolo RIGA_PAGINA_SOMMARIO{336, 422, 298, 10};
+    static constexpr Rettangolo RIGA_PAGINA_SOMMARIO{336, RIGA_PAGINA_SOMMARIO_Y, 298, 10};
     static constexpr Rettangolo FOTO_PICCOLA{322, 322, 116, 154};
     static constexpr Rettangolo BOTTONE_LEGENDA{446, 325, 58, 11}, BOTTONE_MATITA{506, 325, 124, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
@@ -293,13 +314,7 @@ private:
     };
     std::vector<EventoAnalisi> eventi_d_;
     int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0, verbale_riga_d_ = 0, pagina_sommario_d_ = 0;
-    // 0.89.1: dove sta la riga del voto nel sommario (py), il centro del voto cerchiato (vy) e se c'è; la usano il disegno e pagine_sommario
-    struct PostoVoto {
-        int py = 0, vy = 0;
-        bool cerchio = true;
-    };
-    PostoVoto posto_voto() const;
-    void disegna_penna_sommario(Tela& t);   // la pagina di righe a penna che si vede, e sotto la riga della pagina se sono più d'una
+    void disegna_penna_sommario(Tela& t, const Sommario& so);   // la pagina di righe a penna che si vede, e sotto la riga della pagina se sono più d'una
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);

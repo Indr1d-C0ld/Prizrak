@@ -3,6 +3,7 @@
 // volo: ogni riga a penna sotto il voto ha l'inchiostro dentro la sua larghezza (misurato col carattere vero) e sopra il fondo del foglio, o
 // sopra la riga della pagina; nessuna parola delle osservazioni si perde; PagGiù e PagSu arrivano a tutte le pagine e non oltre.
 
+#include <algorithm>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -21,9 +22,35 @@ inline std::vector<std::string> parole(const std::string& s) {
     return o;
 }
 
+// 0.91.1 (D77): le fasi di un esercizio e il voto stanno nel foglio e non toccano la riga della pagina («PAG SU E GIÙ»), che c'è quando le
+// pagine sono più d'una; le fasi della stessa pagina non si sovrappongono; le righe a penna non stanno su una pagina prima di quella del voto
+inline void fasi_nel_foglio(const ScenaMissione& m) {
+    const ScenaMissione::Sommario s = m.impagina_sommario();
+    const int n = static_cast<int>(s.penna.size());
+    const int fondo = n > 1 ? ScenaMissione::FONDO_FASI : 433;
+    const std::vector<int> alte = m.alte_fasi();
+    REQUIRE(s.fasi.y.size() == alte.size());
+    for (std::size_t k = 0; k < alte.size(); ++k) {
+        const int pk = s.fasi.a_pagine ? s.fasi.pagina[k] : 0;
+        CHECK(pk < n);
+        CHECK(s.fasi.y[k] >= ScenaMissione::CIMA_SOMMARIO);
+        CHECK_MESSAGE(s.fasi.y[k] + alte[k] - 1 <= fondo, "la fase " << k + 1 << " passa il fondo (" << s.fasi.y[k] + alte[k] - 1 << " su " << fondo << ")");
+        if (k > 0 && (!s.fasi.a_pagine || s.fasi.pagina[k - 1] == pk)) CHECK(s.fasi.y[k] >= s.fasi.y[k - 1] + alte[k - 1]);
+    }
+    if (m.missione().addestramento()) {
+        CHECK(s.fasi.pagina_voto < std::max(n, 1));
+        CHECK_MESSAGE(s.vy + 16 <= fondo, "il voto passa il fondo (" << s.vy + 16 << " su " << fondo << ")");
+        if (!alte.empty() && (!s.fasi.a_pagine || s.fasi.pagina.back() == s.fasi.pagina_voto)) CHECK(s.fasi.y_voto >= s.fasi.y.back() + alte.back());
+        for (int p = 0; p < s.fasi.pagina_voto && p < n; ++p) CHECK(s.penna[static_cast<std::size_t>(p)].empty());
+    }
+    for (int p = 0; p < n; ++p)
+        for (const auto& r : s.penna[static_cast<std::size_t>(p)]) CHECK(r.y >= s.py + 14 - (p > s.fasi.pagina_voto && s.fasi.a_pagine ? 1000 : 0));
+}
+
 // m deve essere sul debriefing; torna quante pagine ha il sommario
 inline int sommario_nel_foglio(ScenaMissione& m) {
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    fasi_nel_foglio(m);   // 0.91.1
     static const Carattere penna = Carattere::carica(std::string(PRIZRAK_DATI) + "/stile/caratteri/gost_b10i.fnt");
     const auto pagine = m.pagine_sommario();
     const int n = static_cast<int>(pagine.size());

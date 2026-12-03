@@ -25,6 +25,7 @@
 #include "replay.hpp"
 #include "scena_missione.hpp"
 #include "scena_replay.hpp"
+#include "sommario_nel_foglio.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -229,6 +230,7 @@ TEST_CASE("0.90.1: es16 «Сцепка» a secco volato dal pilota di prova in a
     ScenaReplay q(DATI, m.registro());
     q.completa();
     CHECK_FALSE(q.divergenza());
+    prova_0891::sommario_nel_foglio(m);   // 0.91.1 (D77): anche le 11 fasi di es16 stanno nel foglio, sopra la riga della pagina
     if (foto()) {
         m.registro().salva(std::string(foto()) + "/es16_pilota.prz");
         Tela t;

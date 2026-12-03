@@ -6,7 +6,8 @@ temporali e poligono; dalla correzione 0.90.1 (02/12/2026, regola `rifornimento_
 «Сцепка a secco», il primo col rifornimento in volo, con le fini e le misure rispetto alla cisterna (§13.4, §13.6; capitolo 16); dal
 nodo 91 (0.91.0, 03/12/2026, regola `rifornimento_091`) gli esercizi 17 «Сцепка-1» e 18 «Сцепка-2», il travaso vero di giorno e di
 notte, con le misure `carburante`, `radio`, `contatti_sbagliati` e `kg_sortita` e l'esercizio «non giudicato» quando il comando lo
-annulla (§13.4, §13.6; capitolo 16, §16.17–§16.22); da scrivere la carriera: gradi, classi, decorazioni, statistiche (visione §10.6). Riferimenti: dossier 05 §3.2, §3.4 e §4
+annulla (§13.4, §13.6; capitolo 16, §16.17–§16.22); dalla correzione 0.91.1 (03/12/2026) es17 parte con 2500 kg e senza il
+rifornimento non si torna con la riserva, e le fasi d'un esercizio lungo vanno a pagine nel debriefing; da scrivere la carriera: gradi, classi, decorazioni, statistiche (visione §10.6). Riferimenti: dossier 05 §3.2, §3.4 e §4
 (il ciclo di reparto, le fasce di quota, le classi), dossier 25 §E1–§E3 (la korobochka, il rientro, le velocità del
 T-6S); gli esercizi sono i file di `data/addestramento`, il giudice è `engine/app/esercizio.cpp`.*
 
@@ -68,7 +69,7 @@ punto si misurano una volta, quando la fase si chiude.
 Il debriefing (capitolo 12, §12.5) cambia il foglio dei numeri: al posto di bombe e obiettivi c'è la **scheda
 dell'esercizio**, una riga per fase col suo voto e sotto lo scarto peggiore di ogni misura. Poi l'esito (riuscito, se
 compiuto con 3 almeno), il giudizio a penna e il voto cerchiato. Le note dicono dove ci si è fermati, o l'elemento
-**da curare**: il primo col voto più basso. Ogni fase chiusa va anche nella cronologia, col suo voto. Dalla 0.89.1, se le note non ci stanno fino al fondo del foglio, `PageDown` e `PageUp` mostrano le altre (capitolo 12, §12.5).
+**da curare**: il primo col voto più basso. Ogni fase chiusa va anche nella cronologia, col suo voto. Dalla 0.89.1, se le note non ci stanno fino al fondo del foglio, `PageDown` e `PageUp` mostrano le altre (capitolo 12, §12.5). Dalla 0.91.1 anche le fasi: in un esercizio lungo (es16 ed es17, undici fasi) quelle che non stanno sopra la riga della pagina, con l'esito e il voto, sono alla pagina dopo, dalla cima del foglio.
 
 ## 13.3 In volo: la striscia del compito
 
@@ -101,7 +102,7 @@ le barre del PRMG: sono gli stessi punti con cui il giudice chiude le fasi del c
 | 14 | Fra i temporali | 2ª · 1° luglio, 15:00, fronte freddo | in volo, a 1700 m sul suolo | il radar meteo sulla pagina MET; al punto B girando attorno alle celle; fuori dal fronte. Conta la pioggia dove si vola. Dalla 0.73.1 si vola d'estate, il 1° luglio: il fronte fisso ha le celle della stagione, e nella zona ce n'è almeno una viva per tutte le fasi |
 | 15 | Il poligono | 2ª · 11:30, sereno | in volo, a est di Ohrdruf | al PI in orario; torretta, laser e baie, la KAB-500L al consenso dell'HUD; conta lo scarto della bomba dal bersaglio; poi baie chiuse e via |
 | 16 | Scepka a secco («Сцепка») | 1ª · 10:30, sereno, vento 3 m/s | dalla pista della Sosna | *dalla 0.90.1*: a 4000 m verso est, la cisterna 548 all'incontro alle 10:42; attesa scalati a destra, in fila, poi tre agganci «a secco» (la cisterna non cede niente), ognuno col suo distacco; rientro, finale e pista. Le undici fasi e le soglie nel capitolo 16, §16.15 |
-| 17 | Scepka-1 («Сцепка-1») | 1ª · 17 ottobre, 10:30, sereno, vento 3 m/s | dalla pista della Sosna, con 3000 kg | *dal nodo 91*: la cisterna 548 all'incontro alle 10:44, a 4000 m; in silenzio (radioaltimetro e Doppler spenti, radio muta) attesa e fila, poi tre agganci veri sui tratti dritti, 3000 kg in tutto; rientro con almeno 800 kg, finale e pista. Undici fasi; le soglie nel capitolo 16, §16.22 |
+| 17 | Scepka-1 («Сцепка-1») | 1ª · 17 ottobre, 10:30, sereno, vento 3 m/s | dalla pista della Sosna, con 2500 kg (dalla 0.91.1; erano 3000) | *dal nodo 91*: la cisterna 548 all'incontro alle 10:44, a 4000 m; in silenzio (radioaltimetro e Doppler spenti, radio muta) attesa e fila, poi tre agganci veri sui tratti dritti, 3000 kg in tutto; rientro con almeno 800 kg, che senza il rifornimento non ci sono; finale e pista. Undici fasi; le soglie nel capitolo 16, §16.22 |
 | 18 | Scepka-2 («Сцепка-2») | 1ª · 3 ottobre, 20:30, luna nuova, sereno | dalla pista della Sosna, con 3000 kg | *dal nodo 91*: di notte, la cisterna a 4500 m a luci minime, coi guasti possibili; il ritrovo con l'IRST e col rilevamento del briefing, luci spente, il faro della sonda solo da vicino; due agganci per 2000 kg; rientro con almeno 800 kg. Nove fasi; le soglie nel capitolo 16, §16.22 |
 
 Da dove vengono i numeri:
@@ -124,7 +125,8 @@ Da dove vengono i numeri:
   chiusura di 1,5 m/s vengono dal film didattico del 1989 sul Tu-95MS dietro l'Il-78 [M, una fonte]: per un tattico dietro un Su-24M non
   sono note (capitolo 16; volume 3, capitolo 3).
 - **La riserva di 800 kg** degli esercizi 17 e 18 è la STIMA che il gioco usa già per lo scarico del carburante e per la verifica
-  dell'editor; i 3000 kg alla partenza e i numeri del carburante misurati col pilota di prova sono nel capitolo 16, §16.20.
+  dell'editor; il carburante alla partenza (2500 kg in es17 dalla 0.91.1, decisione D77 dell'utente; 3000 in es18) e i numeri misurati col
+  pilota di prova sono nel capitolo 16, §16.20.
 - Le soglie dei voti, le zone, l'ora e il tempo di ogni esercizio sono **proposta di gioco**.
 
 ## 13.5 Il volo libero
@@ -214,7 +216,7 @@ Dal nodo 91 (regola `rifornimento_091`), **alla fine della fase**:
 - `contatti_sbagliati`: il cestello strappato, la punta spezzata e gli urti del cestello sul muso nella fase (capitolo 16, §16.21);
 - `kg_sortita`: i kg dati dal cestello in tutta la sortita; lo scarto è dal `valore`.
 
-La sezione `[partenza]` può dire `carburante_kg`, il carburante al decollo (capitolo 14, §14.3): gli esercizi 17 e 18 partono con 3000 kg.
+La sezione `[partenza]` può dire `carburante_kg`, il carburante al decollo (capitolo 14, §14.3): l'esercizio 17 parte con 2500 kg (dalla 0.91.1; alla 0.91.0 3000), il 18 con 3000.
 Un esercizio col rifornimento che il comando annulla con l'autentica, chiuso obbedendo (fermi sulla pista della Sosna senza aver
 proseguito), **non si giudica**: «Non giudicato: annullato dal comando.» (capitolo 16, §16.17).
 

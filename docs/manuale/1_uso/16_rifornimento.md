@@ -8,7 +8,8 @@ travaso sul pannello, le tre luci del contenitore, la cisterna che vola nell'ari
 «indulgente» fra le opzioni (§16.9–§16.16). **Dal nodo 91** «L'appuntamento, la notte, la radio, i guasti» (versione 0.91.0, regola
 `rifornimento_091`, 03/12/2026): l'appuntamento come ordine in volo del comando, la radio del rifornimento, la notte con le luci minime
 della cisterna, i guasti della cisterna, i contatti sbagliati con le loro conseguenze, la riserva giudicata, gli esercizi 17 «Сцепка-1» e
-18 «Сцепка-2», la variante di guerra (§16.17–§16.23). Progetto: `docs/11_progetto_rifornimento_in_volo.md` (decisioni R1–R12 dell'utente
+18 «Сцепка-2», la variante di guerra (§16.17–§16.23). **Dalla correzione 0.91.1** (03/12/2026, decisione D77 dell'utente) es17 parte
+con **2500 kg**: senza il rifornimento non si torna con la riserva (§16.20); e il sommario del debriefing mette a pagine anche le fasi. Progetto: `docs/11_progetto_rifornimento_in_volo.md` (decisioni R1–R12 dell'utente
 del 02/12/2026; D76 del 03/12/2026); dossier 34. Numeri, codice e prove nel volume 2, capitolo E5, §E5.3.16 (la sonda, la cisterna, la
 zona; dalla 0.90.1 anche il cestello e il contatto; dal nodo 91 «Il nodo 91»), B2, §B2.3.10 (i serbatoi) e C3 (la firma con la sonda
 fuori e col cestello sulla sonda); che cosa è documentato e che cosa no nel volume 3, capitolo 3.*
@@ -154,7 +155,7 @@ radio = false              # dal nodo 91: la cisterna parla alla radio (§16.18)
 ```
 
 Dal nodo 91 il foglio può dire anche **con quanto carburante si decolla**, nella sezione `[partenza]`: `carburante_kg`, fra 500 e 9300
-(il pieno dei serbatoi interni); senza, i 7000 kg di serie. es17 ed es18 partono con 3000 kg.
+(il pieno dei serbatoi interni); senza, i 7000 kg di serie. es17 parte con 2500 kg (dalla 0.91.1; alla 0.91.0 erano 3000), es18 con 3000.
 
 Un valore fuori da quei limiti fa rifiutare il foglio, col perché: sotto i 2000 m la cisterna non svolge il tubo. **L'editor conserva la
 sezione** e la riscrive com'è stata letta, ma non la mostra e non la cambia; dalla 0.91.0 riscrive anche le chiavi del nodo 91 (`guasti`,
@@ -483,21 +484,29 @@ In più, l'8% delle volte (PROPOSTA DI GIOCO) l'incontro è **spostato di 10–2
 almeno un terzo del cielo sta a meno di 300 m dalla quota del foglio, la cisterna vola 500 m più su o più giù, poi 1000, e così via, fra
 2000 e 6000 m. Se non c'è un livello libero, la cisterna non svolge il tubo e il comando annulla.
 
-**Rientrare in tempo.** Con 3000 kg alla partenza (es17, es18) **il rifornimento non serve per tornare, se si rinuncia in tempo**: è la
-decisione che si giudica. Misurato col pilota di prova in es17:
+**Rientrare in tempo, e quando non si può.** In es17 **senza il rifornimento non si torna alla Sosna con la riserva**: è lo scopo dei
+2500 kg alla partenza (dalla 0.91.1, decisione D77 dell'utente; alla 0.91.0 erano 3000, e chi rinunciava a fine finestra atterrava ancora
+con circa 1000 kg). Misurato col pilota di prova in es17, in aria calma (MISURA del modello di volo, non dato storico):
 
 | Quando | Carburante a bordo, circa |
 |---|---|
-| alla zona, all'ora dell'incontro | 2200 kg |
+| alla partenza | 2500 kg |
+| alla zona, all'ora dell'incontro (14 minuti) | 1630 kg |
 | aspettando, a 4000 m e 550 km/h | 40 kg in meno al minuto |
-| il più basso, prima del primo aggancio | 1470 kg |
+| il più basso prima del primo aggancio, se si aggancia al primo tratto dritto | 1150 kg |
+| … se si aggancia al secondo tratto dritto, o al terzo | 980 kg, 815 kg: sempre sopra la riserva |
 | un tratto dritto agganciati | 1300–1400 kg in più |
-| all'ultimo distacco, dopo tre agganci | più di 4000 kg |
-| al rientro, dopo tre agganci | 3200 kg |
-| al rientro **senza agganciare**, aspettando tutti i 20 minuti della finestra | 1000 kg: appena sopra la riserva di 800 |
+| al rientro, dopo tre agganci (3000 kg) | 2700 kg |
+| al rientro **senza agganciare**, tornando appena arrivati all'incontro | 780 kg: già sotto la riserva di 800 |
+| al rientro senza agganciare, dopo dieci minuti d'attesa | 150 kg |
+| senza agganciare, **aspettando tutta la finestra** | 470 kg quando la cisterna se ne va; **a secco a 58 km dalla Sosna** |
+
+es18 parte ancora con 3000 kg (la decisione D77 riguarda solo es17): lì il rientro senza agganci non è misurato.
 
 La regola pratica: se la cisterna non c'è, ha chiuso o il comando annulla, **rientrate subito**; non aspettate la fine della finestra. In
-es17 ed es18 meno di **800 kg** al contatto con la pista è un 2 (§16.22). La riserva di 800 kg è la STIMA che il gioco usa già (lo scarico
+es17 rientrare subito vuol dire arrivare appena sotto la riserva, ma arrivare; aspettando, si resta a secco. Se il comando annulla con
+l'autentica l'esercizio non si giudica (§16.17), e la riserva non conta. In es17 ed es18 meno di **800 kg** al contatto con la pista è un
+2 (§16.22). La riserva di 800 kg è la STIMA che il gioco usa già (lo scarico
 del carburante si ferma lì, e la verifica dell'editor la usa: capitolo 14).
 
 ## 16.21 I contatti sbagliati
@@ -541,7 +550,7 @@ l'aereo perso.
 ## 16.22 Gli esercizi 17 e 18
 
 Il secondo e il terzo gradino reale (capitolo 13, §13.4), dopo l'esercizio 16 a secco: **il travaso vero**, di giorno e di notte. Tutti e
-due di **1ª classe**, dalla pista della Sosna, **con 3000 kg** a bordo (`carburante_kg`, §16.6), la cisterna 548 all'incontro **14 minuti
+due di **1ª classe**, dalla pista della Sosna, es17 **con 2500 kg** a bordo (dalla 0.91.1) ed es18 **con 3000** (`carburante_kg`, §16.6), la cisterna 548 all'incontro **14 minuti
 dopo la partenza**, al punto «INCONTRO» (50,91° N 12,20° E) sul tratto est; la zona dell'esercizio è di 75 km attorno a 51,00° N 11,57° E.
 Sulla scheda i nomi sono «Scepka-1» e «Scepka-2» (i caratteri della scheda non hanno il cirillico). Soglie e tempi sono PROPOSTA DI
 GIOCO; le posizioni d'attesa e di fila vengono dal film del 1989 sul Tu-95MS [M, una fonte].
@@ -553,7 +562,9 @@ GIOCO; le posizioni d'attesa e di fila vengono dal film del 1989 sul Tu-95MS [M,
 
 Il 17 ottobre 1986, partenza alle 10:30, sereno, vento 3 m/s. La cisterna 548 è all'incontro alle 10:44, a 4000 m e 550 km/h indicati, e
 **cede 3000 kg in tre agganci sui tratti dritti** del circuito: niente travaso in virata, e il circuito non cambia (decisione D76 dell'utente
-del 03/12/2026). Silenzio radio; nessun guasto dal seme. Undici fasi:
+del 03/12/2026). Silenzio radio; nessun guasto dal seme. **Si parte con 2500 kg** (decisione D77 dell'utente, dalla correzione 0.91.1):
+il rifornimento serve per tornare con la riserva, e chi non aggancia o aspetta troppo atterra sotto gli 800 kg, o non arriva (§16.20).
+Il pilota di prova, in aria calma, aggancia ai primi tre tratti dritti e atterra con circa 2700 kg: voto 5. Undici fasi:
 
 | № | Fase | Si chiude quando | Misure, e soglie del 5, 4 e 3 |
 |---|---|---|---|
@@ -565,7 +576,7 @@ del 03/12/2026). Silenzio radio; nessun guasto dal seme. Undici fasi:
 | 6–7 | Secondo aggancio e travaso | come 4 e 5, al tratto dritto dopo | come 4 e 5 |
 | 8 | Terzo aggancio | come 4 | come 4 |
 | 9 | Terzo travaso | come 5, fino alla rossa fissa: travaso finito | fuori dal verde e arretramento come 5; kg della sortita 3000 (100, 400, 800 kg) |
-| 10 | Rientro e finale | contatto alla Sosna | contatto: 1,5, 2,5, 3,5 m/s; carburante almeno 800 kg (sotto è 2) |
+| 10 | Rientro e finale | contatto alla Sosna | contatto: 1,5, 2,5, 3,5 m/s; carburante almeno 800 kg (sotto è 2: le soglie di 1, 2 e 3 kg fanno della riserva un sì o un no, e coi 2500 kg della 0.91.1 restano quelle) |
 | 11 | Corsa | fermi | asse: 5, 10, 20 m |
 
 ### L'esercizio 18, «Сцепка-2»: di notte
@@ -605,7 +616,8 @@ In **guerra aperta** del teatro il cielo civile e il calendario sono chiusi (nod
 
 ## 16.24 Che cosa non c'è ancora
 
-- **La taratura a mano** con l'utente: l'onda di prua, le soglie, la turbolenza, le luci (`docs/11` §9); una correzione 0.91.1, se serve.
+- **La taratura a mano** con l'utente: l'onda di prua, le soglie, la turbolenza, le luci (`docs/11` §9). La correzione 0.91.1 ha fatto
+  solo il carburante di es17 (2500 kg) e il sommario del debriefing a pagine.
   Il pilota di prova aggancia in aria calma; con la turbolenza del giorno es17 ed es18 non sono provati.
 - **Le missioni lunghe** che usano il rifornimento (Waldheide e altre, `docs/10` §8.3): nessun ordine di missione dichiara ancora
   `[rifornimento]`.

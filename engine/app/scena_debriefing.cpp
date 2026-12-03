@@ -281,42 +281,63 @@ std::string ScenaMissione::titolo_sommario(const std::string& nome, int ordine, 
     return "«" + nome.substr(0, b) + "...», № " + n;
 }
 
-// 0.89.1: dove cade la riga del voto. Gli stessi conti del disegno qui sotto: nove numeri (sette in un esercizio, più le fasi con le misure)
-ScenaMissione::PostoVoto ScenaMissione::posto_voto() const {
+// 0.91.1: l'altezza di ogni fase nel sommario, gli stessi conti del disegno: la riga del nome (12), le righe delle misure (10 l'una) e 1
+std::vector<int> ScenaMissione::alte_fasi() const {
+    std::vector<int> alte;
     const Missione& m = *missione_;
-    const int ay = 22;
-    int y = ay + 42 + 13 * (m.addestramento() ? 7 : 9) + 3;
-    if (m.addestramento()) {
-        const Esercizio& e = m.esercizio();
-        for (std::size_t k = 0; k < e.dati().fasi.size(); ++k) {
-            const bool fatta = e.risultati()[k].fatta();
-            y += 12;
-            if (fatta) y += 10 * static_cast<int>(a_capo(e.riga_misure(static_cast<int>(k)), 56, 0).size()) + 1;
-        }
-        return {y + 20, y + 26, !e.libero()};
+    if (!m.addestramento()) return alte;
+    const Esercizio& e = m.esercizio();
+    for (std::size_t k = 0; k < e.dati().fasi.size(); ++k) {
+        int h = 12;
+        if (e.risultati()[k].fatta()) h += 10 * static_cast<int>(a_capo(e.riga_misure(static_cast<int>(k)), 56, 0).size()) + 1;
+        alte.push_back(h);
     }
-    return {y + 48, y + 54, true};
+    return alte;
+}
+
+// 0.91.1 (D77): le fasi di seguito dalla riga y0; a pagine, una fase che passerebbe FONDO_FASI (2 punti sopra la riga della pagina) va in cima
+// alla pagina dopo, e così il voto (esito, voto e voto cerchiato: ALTO_VOTO punti) se non ci sta sotto l'ultima
+ScenaMissione::ImpaginaFasi ScenaMissione::impagina_fasi(const std::vector<int>& alte, int y0, bool a_pagine) {
+    ImpaginaFasi f;
+    f.a_pagine = a_pagine;
+    int pagina = 0, y = y0;
+    for (const int h : alte) {
+        if (a_pagine && y + h > FONDO_FASI && y > (pagina == 0 ? y0 : CIMA_SOMMARIO)) ++pagina, y = CIMA_SOMMARIO;
+        f.pagina.push_back(pagina), f.y.push_back(y);
+        y += h;
+    }
+    if (a_pagine && y + ALTO_VOTO > FONDO_FASI && y > (pagina == 0 ? y0 : CIMA_SOMMARIO)) ++pagina, y = CIMA_SOMMARIO;
+    f.pagina_voto = pagina, f.y_voto = y;
+    return f;
 }
 
 // 0.89.1 (D53): le osservazioni a penna sotto il voto. Fino alla 0.89.0 andavano a capo a 32, 38 o 42 lettere e quel che passava il fondo del
 // foglio si perdeva (e l'ultima riga scritta toccava la linea del tempo). Ora vanno a capo sulla larghezza vera del corsivo: 282 punti, o 232
-// accanto al voto cerchiato; se non ci stanno tutte fino al fondo, si fanno pagine, ognuna con le righe fino a 14 punti sopra la riga della pagina
-std::vector<std::vector<ScenaMissione::RigaPenna>> ScenaMissione::pagine_sommario() const {
+// accanto al voto cerchiato; se non ci stanno tutte fino al fondo, si fanno pagine, ognuna con le righe fino a 14 punti sopra la riga della pagina.
+// 0.91.1 (D77): anche le fasi di un esercizio vanno a pagine, quando con le misure e il voto non stanno sopra la riga della pagina
+// (impagina_fasi). Fino alla 0.91.0 il conto delle pagine guardava solo le righe a penna: le fasi di es17 passavano sotto la riga della pagina,
+// e il voto fuori dal foglio
+ScenaMissione::Sommario ScenaMissione::impagina_sommario() const {
     const Missione& m = *missione_;
-    const PostoVoto v = posto_voto();
     const int ax = 336, x = ax + 6, largo = ax + 288 - x, vx = ax + 262, stretto = vx - 19 - 5 - x;
-    const int y0 = v.py + 14;
     const std::vector<std::string> oss = m.osservazioni();
-    const auto impagina = [&](int y_ultima) {
-        std::vector<std::vector<RigaPenna>> pagine(1);
-        int posto = 0;
+    const bool addestra = m.addestramento();
+    const bool cerchio = !addestra || !m.esercizio().libero();
+    const int y_fasi = 22 + 42 + 13 * (addestra ? 7 : 9) + 3;   // sotto i numeri del volo battuti a macchina: nove, sette in un esercizio
+    const std::vector<int> alte = alte_fasi();
+    // le righe a penna dalla pagina del voto: sotto il voto; sulle pagine dopo, dalla stessa riga (com'era: fasi e voto si ripetono) o dalla
+    // cima del foglio (fasi a pagine)
+    const auto impagina = [&](const ImpaginaFasi& f, int py, int vy, int y_ultima) {
+        std::vector<std::vector<RigaPenna>> pagine(static_cast<std::size_t>(f.pagina_voto) + 1);
+        const int y0 = py + 14, y_seguito = f.a_pagine ? CIMA_SOMMARIO + 4 : y0;
+        int y_riga = y0;
+        bool col_voto = true;   // la pagina col voto cerchiato
         const auto nuova_riga = [&](RigaPenna& r) {
-            int y = y0 + posto * 14;
-            if (y > y_ultima && !pagine.back().empty()) pagine.emplace_back(), posto = 0, y = y0;
-            r.x = x, r.y = y;
+            if (y_riga > y_ultima && (!pagine.back().empty() || f.a_pagine)) pagine.emplace_back(), y_riga = y_seguito, col_voto = !f.a_pagine;
+            r.x = x, r.y = y_riga;
             // la riga che sta all'altezza del voto cerchiato si ferma prima: fra la sua cima e i suoi discendenti, e l'ovale di 15 punti di raggio
-            r.larghezza = v.cerchio && y + 12 >= v.vy - 16 && y - 3 <= v.vy + 16 ? stretto : largo;
-            ++posto;
+            r.larghezza = cerchio && col_voto && y_riga + 12 >= vy - 16 && y_riga - 3 <= vy + 16 ? stretto : largo;
+            y_riga += 14;
         };
         for (const std::string& o : oss) {
             RigaPenna r;
@@ -343,15 +364,33 @@ std::vector<std::vector<ScenaMissione::RigaPenna>> ScenaMissione::pagine_sommari
         }
         return pagine;
     };
-    // tutte fino in fondo al foglio (la cima dell'ultima a 418, i discendenti a 430: il foglio finisce a 434), se ci stanno; se no, a pagine,
-    // con l'ultima riga a 404 e sotto la riga della pagina
-    std::vector<std::vector<RigaPenna>> una = impagina(418);
-    if (una.size() <= 1) return una;
-    return impagina(RIGA_PAGINA_SOMMARIO.y - 18);
+    const auto componi = [&](const ImpaginaFasi& f) {
+        Sommario s;
+        s.fasi = f;
+        s.cerchio = cerchio;
+        s.py = addestra ? f.y_voto + 20 : y_fasi + 48;
+        s.vy = addestra ? f.y_voto + 26 : y_fasi + 54;
+        // tutte fino in fondo al foglio (la cima dell'ultima a 418, i discendenti a 430: il foglio finisce a 434), se ci stanno; se no, a pagine,
+        // con l'ultima riga a 404 e sotto la riga della pagina. Con le fasi a pagine le pagine sono almeno quelle delle fasi e del voto
+        s.penna = impagina(f, s.py, s.vy, 418);
+        if (s.penna.size() > 1 || f.pagina_voto > 0) s.penna = impagina(f, s.py, s.vy, RIGA_PAGINA_SOMMARIO_Y - 18);
+        return s;
+    };
+    // com'era dalla 0.89.1: fasi e voto di seguito sulla prima pagina. Resta così se tutto sta nel foglio con una pagina sola, o se con più
+    // pagine fasi, voto e la prima riga a penna stanno sopra la riga della pagina
+    Sommario s = componi(impagina_fasi(alte, y_fasi, false));
+    if (!addestra) return s;
+    const int fondo_voto = s.vy + 16;   // il voto cerchiato, 15 punti di raggio
+    const bool una = s.penna.size() <= 1 && fondo_voto <= 433 && (s.penna.empty() || s.penna[0].empty() || s.penna[0].back().y <= 418);
+    const bool sopra = s.penna.size() > 1 && fondo_voto <= FONDO_FASI && !s.penna[0].empty() && s.penna[0].front().y <= RIGA_PAGINA_SOMMARIO_Y - 18;
+    if (una || sopra) return s;
+    return componi(impagina_fasi(alte, y_fasi, true));
 }
 
-void ScenaMissione::disegna_penna_sommario(Tela& t) {
-    const auto pagine = pagine_sommario();
+std::vector<std::vector<ScenaMissione::RigaPenna>> ScenaMissione::pagine_sommario() const { return impagina_sommario().penna; }
+
+void ScenaMissione::disegna_penna_sommario(Tela& t, const Sommario& so) {
+    const auto& pagine = so.penna;
     const int n = static_cast<int>(pagine.size());
     pagina_sommario_d_ = std::clamp(pagina_sommario_d_, 0, std::max(n - 1, 0));
     if (n == 0) return;
@@ -423,10 +462,17 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         sotto300 += agl < 300.0, sotto150 += agl < 150.0;
         in_traccia += q.tracce > 0;
     }
+    // 0.91.1: l'impaginazione del foglio, e la pagina che si vede. Con le fasi a pagine i numeri del volo stanno sulla prima
+    const Sommario so = impagina_sommario();
+    pagina_sommario_d_ = std::clamp(pagina_sommario_d_, 0, std::max(static_cast<int>(so.penna.size()) - 1, 0));
+    const int pag = pagina_sommario_d_;
+    const bool numeri_qui = !so.fasi.a_pagine || pag == 0;
     int y = ay + 42;
     const auto voce = [&](const std::string& a, const std::string& b, std::uint64_t seme) {
-        scrivi(t, ax + 6, y, a, seme);
-        b7_.disegna(t, ax + 288, y + 2, b, tinta::S_NERO, Allinea::destra);
+        if (numeri_qui) {
+            scrivi(t, ax + 6, y, a, seme);
+            b7_.disegna(t, ax + 288, y + 2, b, tinta::S_NERO, Allinea::destra);
+        }
         y += 13;
     };
     const double n = std::max(static_cast<double>(tel.size()), 1.0);
@@ -441,24 +487,26 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     voce("Carb. al rientro", numero(m.carburante_finale(), 0) + " KG", 28);
     y += 3;
     if (addestra) {
-        // la scheda dell'esercizio: ogni fase col suo voto, e sotto lo scarto peggiore di ogni misura
+        // la scheda dell'esercizio: ogni fase col suo voto, e sotto lo scarto peggiore di ogni misura. 0.91.1: ognuna al suo posto e sulla sua
+        // pagina (impagina_sommario), e così l'esito e il voto
         const Esercizio& e = m.esercizio();
         for (std::size_t k = 0; k < e.dati().fasi.size(); ++k) {
+            if (so.fasi.a_pagine && so.fasi.pagina[k] != pag) continue;
+            int yf = so.fasi.y[k];
             const auto& r = e.risultati()[k];
-            scrivi(t, ax + 6, y, std::to_string(k + 1) + ". " + e.dati().fasi[k].nome, 310 + k);
-            b7_.disegna(t, ax + 288, y + 2, r.fatta() ? std::to_string(r.voto()) : "—", r.fatta() && r.voto() > 2 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
-            y += 12;
+            scrivi(t, ax + 6, yf, std::to_string(k + 1) + ". " + e.dati().fasi[k].nome, 310 + k);
+            b7_.disegna(t, ax + 288, yf + 2, r.fatta() ? std::to_string(r.voto()) : "—", r.fatta() && r.voto() > 2 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
+            yf += 12;
             if (r.fatta())
-                for (const std::string& riga : a_capo(e.riga_misure(static_cast<int>(k)), 56, 0)) b7_.disegna(t, ax + 18, y, riga, tinta::GRAFITE), y += 10;
-            y += r.fatta() ? 1 : 0;
+                for (const std::string& riga : a_capo(e.riga_misure(static_cast<int>(k)), 56, 0)) b7_.disegna(t, ax + 18, yf, riga, tinta::GRAFITE), yf += 10;
         }
-        scrivi(t, ax + 6, y + 2, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
-        const PostoVoto pv = posto_voto();   // y + 20, e il voto cerchiato a y + 26
+        disegna_penna_sommario(t, so);   // 0.89.1: a capo sulla larghezza vera, e a pagine se non ci stanno
+        if (so.fasi.a_pagine && so.fasi.pagina_voto != pag) return;
+        scrivi(t, ax + 6, so.fasi.y_voto + 2, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
         // 0.91: l'esercizio annullato dal comando e obbedito non si giudica
-        scrivi(t, ax + 6, pv.py, e.libero() ? std::string("Voto: nessuno.") : m.esercizio_annullato() ? std::string("Non giudicato: annullato dal comando.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
-        disegna_penna_sommario(t);   // 0.89.1: a capo sulla larghezza vera, e a pagine se non ci stanno
+        scrivi(t, ax + 6, so.py, e.libero() ? std::string("Voto: nessuno.") : m.esercizio_annullato() ? std::string("Non giudicato: annullato dal comando.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
         if (e.libero() || m.esercizio_annullato()) return;
-        const int vx = ax + 262, vy = pv.vy;
+        const int vx = ax + 262, vy = so.vy;
         for (int k = 0; k < 24; ++k) {
             const double a = 2.0 * std::numbers::pi * k / 24;
             t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);
@@ -484,10 +532,9 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     // il giudizio a penna e il voto cerchiato; sotto le osservazioni. 0.89.1 (D53): a capo sulla larghezza vera del corsivo, più corte accanto
     // al voto cerchiato, e a pagine quando non ci stanno fino al fondo del foglio (PagSu e PagGiù). Dalla 0.86 alla 0.89.0 andavano a capo a 32 e
     // 38 lettere, prima a 42, e quel che passava il fondo si perdeva
-    const PostoVoto pv = posto_voto();   // y + 48, e il voto cerchiato a y + 54
-    scrivi(t, ax + 6, pv.py, std::string("Voto: ") + m.giudizio() + ".", 0, true);
-    disegna_penna_sommario(t);
-    const int vx = ax + 262, vy = pv.vy;
+    scrivi(t, ax + 6, so.py, std::string("Voto: ") + m.giudizio() + ".", 0, true);   // y + 48, e il voto cerchiato a y + 54
+    disegna_penna_sommario(t, so);
+    const int vx = ax + 262, vy = so.vy;
     for (int k = 0; k < 24; ++k) {
         const double a = 2.0 * std::numbers::pi * k / 24;
         t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);

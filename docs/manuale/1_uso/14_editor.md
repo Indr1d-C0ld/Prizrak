@@ -81,7 +81,7 @@ quote in metri sul terreno, tempi in secondi dalla partenza.
 | `codice_rapida` | Solo per la partita veloce (§14.1) |
 | `[meteo]` | `regime`: vuoto il tempo del teatro, o uno fisso (`tavola5`, `sereno`, `strato`, `prefrontale`, `settore_caldo`, `fronte_freddo`, `postfrontale`; capitolo 11); `vento_m_s`: il vento al suolo da cui viene la turbolenza |
 | `[forze]` | `tensione`: la tensione minima per questo volo, da 0 a 2,5 (§14.2, riga TENSIONE) |
-| `[partenza]` | `lat`, `lon`, `sul_terreno_m`, `prua`; `decollo = true` parte dalla Sosna, sulla pista, e il punto qui sotto è dove si entra in rotta. *Dal nodo 91*: `carburante_kg`, il carburante al decollo, fra 500 e 9300 (senza, i 7000 di serie); lo usano gli esercizi 17 e 18 (3000 kg). L'editor non lo riscrive (sotto) |
+| `[partenza]` | `lat`, `lon`, `sul_terreno_m`, `prua`; `decollo = true` parte dalla Sosna, sulla pista, e il punto qui sotto è dove si entra in rotta. *Dal nodo 91*: `carburante_kg`, il carburante al decollo, fra 500 e 9300 (senza, i 7000 di serie); lo usano gli esercizi 17 (2500 kg dalla 0.91.1) e 18 (3000 kg). L'editor non lo riscrive (sotto) |
 | `[[rotta]]` | Un blocco per punto, in ordine: `nome`, `lat`, `lon`, `tempo_s`. Almeno uno. `B` è il bersaglio, `PI` il punto iniziale della corsa d'attacco, l'ultimo l'uscita |
 | `[obiettivi]` | Che cosa va distrutto e in quanto tempo: sotto |
 | `[briefing]` | `timbro`, `esemplare`, `protocollo`, `foto`, e `righe`: il testo dell'ordine, al più 32 caratteri per riga, coi segnaposto `{ordine}`, `{data}`, `{ora}`, `{finestra}`, `{codice}` |

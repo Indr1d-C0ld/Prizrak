@@ -1,11 +1,15 @@
 # Esercizio 17 «Сцепка-1» (nodo 91, regola rifornimento_091; docs/11 §7.1–§7.3, decisioni R9-A e D76 b dell'utente del 03/12/2026): il
-# rifornimento vero di giorno. Si parte dalla Sosna con 3000 kg, si trova all'ora la cisterna 548 (Su-24M di Brand col contenitore UPAZ) nel
+# rifornimento vero di giorno. Si parte dalla Sosna con 2500 kg (D77, decisione dell'utente del 03/12/2026, correzione 0.91.1: alla 0.91.0
+# erano 3000, e senza agganciare si tornava con la riserva), si trova all'ora la cisterna 548 (Su-24M di Brand col contenitore UPAZ) nel
 # suo circuito nord-sud fra Zeitz, Gera e Altenburg, e si prendono 3000 kg in tre agganci sui tratti dritti del circuito (niente travaso in
-# virata: D76 b), in silenzio radio; poi si rientra con la riserva. Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp;
-# manuale, volume 1 capitolo 16. Le posizioni d'attesa e di fila vengono dal film «Иду на контакт» (Tu-95MS dietro l'Il-78, [M, una fonte]).
+# virata: D76 b), in silenzio radio; poi si rientra con la riserva, che senza il rifornimento non c'è. Letto da engine/app/missione.cpp e
+# giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitolo 16. Le posizioni d'attesa e di fila vengono dal film «Иду на контакт»
+# (Tu-95MS dietro l'Il-78, [M, una fonte]).
 # Soglie e tempi sono PROPOSTA DI GIOCO, come in tutti gli esercizi; la riserva di 800 kg è la STIMA che il gioco usa già (lo scarico e l'editor).
-# Il primo passo del nodo 91 l'ha misurato col pilota di prova: si arriva alla zona con circa 2200 kg, un tratto dritto ne dà 1300–1400, e si
-# rientra con più di 4000 (consegna del nodo 91).
+# Misurato col pilota di prova (correzione 0.91.1, in aria calma): all'ora dell'incontro circa 1630 kg; il minimo prima del primo aggancio
+# circa 1150 kg se si aggancia al primo tratto dritto, 980 al secondo, 815 al terzo; un tratto dritto ne dà 1300–1400; con i tre agganci si
+# atterra con circa 2700 kg. Senza agganciare: rientrando all'ora dell'incontro si atterra con circa 780 kg, dopo dieci minuti d'attesa con
+# 150, e aspettando tutta la finestra si resta a secco prima della Sosna.
 
 nome = "Scepka-1"                # «Сцепка-1»: i caratteri della scheda e del sommario non hanno il cirillico
 ordine = 17
@@ -13,7 +17,7 @@ data = "17 ottobre 1986"
 ora_partenza = [10, 30, 0]
 scenario = "slice_fulda"
 altri_siti = true
-sommario = "Di giorno: si parte con 3000 kg, la cisterna di Brand a 4000 m, tre agganci veri per altri 3000, in silenzio radio. Si rientra con la riserva."
+sommario = "Di giorno: si parte con 2500 kg, la cisterna di Brand a 4000 m, tre agganci veri per altri 3000, in silenzio radio. Senza non si torna con la riserva."
 difficolta = "1ª CLASSE · GIORNO, RIFORNIMENTO VERO"
 
 [meteo]
@@ -26,7 +30,7 @@ lat = 50.810
 lon = 10.840
 sul_terreno_m = 0.0
 prua = 60.0
-carburante_kg = 3000.0           # 0.91: il foglio scrive il carburante del decollo (di serie 7000)
+carburante_kg = 2500.0           # 0.91: il foglio scrive il carburante del decollo (di serie 7000); 0.91.1: 2500 (D77, prima 3000)
 
 [[rotta]]
 nome = "SOSNA"
@@ -172,7 +176,7 @@ righe = [
   "al pilota del T-6S",
   "{data}, ore {ora}",
   "",
-  "1. Carburante 3000 kg.",
+  "1. Carburante 2500 kg.",
   "   Cisterna 548 alle 10.44,",
   "   4000 m, 550 km/h. Cede",
   "   3000 kg in tre agganci,",
@@ -182,7 +186,7 @@ righe = [
   "   Il comando conferma (20).",
   "3. Verde: resta. Rossa: stacca.",
   "4. Alla Sosna con 800 kg",
-  "   almeno: se non agganci,",
-  "   rientra in tempo.",
+  "   almeno: senza travaso non",
+  "   ci si arriva.",
   "Il voto: 2-5.",
 ]

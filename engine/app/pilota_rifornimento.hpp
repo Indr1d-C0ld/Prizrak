@@ -53,6 +53,11 @@ struct PilotaRifornimento {
     // per le prove (0.91): una chiusura imposta al posto di quella nominale (il contatto troppo forte), e il rientro comandato
     double chiusura_forzata_ms = 0.0;
     bool ritira = false;
+    // per le prove (0.91.1, D77): falso, il pilota non si aggancia mai: trovata la cisterna resta in attesa scalato a destra, finché la prova
+    // non lo fa rientrare (ritira). Il carburante di es17 senza il rifornimento
+    bool aggancia = true;
+    bool finestra_chiusa = false;   // diagnostica: la finestra della cisterna si è chiusa prima della fine dell'esercizio, e il pilota rientra
+    bool vista_cisterna_ = false;
 
     // che cosa vuole fare adesso: andare all'incontro, l'attesa scalato a destra, la fila, il contatto, tenere e staccarsi
     enum class Modo { incontro, attesa, fila, contatto, distacco };
@@ -89,8 +94,16 @@ struct PilotaRifornimento {
         const FaseEsercizio* f = k < n ? &fasi[static_cast<std::size_t>(k)] : nullptr;
         for (const auto& q : m.dati().rotta)
             if (q.nome == "INCONTRO") incontro_ = {q.x, q.y}, ha_incontro_ = true;
+        // 0.91.1: la cisterna vista nella sua finestra, e poi la finestra chiusa (o la cisterna andata): si rientra, come dice il manuale
+        // (capitolo 16, «rientrate subito»). Senza, finito il tempo della cisterna il pilota la seguiva verso Brand
+        {
+            Cestello::PosaCisterna cz;
+            const bool ha = v.posa_cisterna(cz);
+            if (ha && cz.finestra) vista_cisterna_ = true;
+            if (vista_cisterna_ && (!ha || !cz.finestra)) finestra_chiusa = true;
+        }
         // a esercizio finito, o al rientro: sonda dentro, giù e di lato, poi a casa
-        const bool rientro = annullato || ritira || !f || f->fine == F::korobochka || f->fine == F::contatto || f->fine == F::fermo || f->fine == F::finale_km;
+        const bool rientro = annullato || ritira || finestra_chiusa || !f || f->fine == F::korobochka || f->fine == F::contatto || f->fine == F::fermo || f->fine == F::finale_km;
         if (rientro) {
             if (v.sonda().voluta() && ++sonda_attesa_ > 60) c.sonda = true, sonda_attesa_ = 0;
             if (!pista_.in_rientro()) {
@@ -109,6 +122,7 @@ struct PilotaRifornimento {
         if (f->fine == F::contatto_cestello) modo = Modo::contatto;
         if (f->fine == F::distacco || f->fine == F::travaso_kg) modo = Modo::distacco;
         if (f->fine == F::in_aria || f->fine == F::quota) modo = Modo::incontro;
+        if (!aggancia && (modo == Modo::fila || modo == Modo::contatto || modo == Modo::distacco)) modo = Modo::attesa;
         return vola(v, modo, c);
     }
 
@@ -332,9 +346,18 @@ private:
             const double vl_vuole = std::clamp(k_lat * e_lat, -vl_max, vl_max);
             fi_vuole = std::clamp(fi_c + std::clamp(k_fi * (vl_vuole - v_lat), lontano > 40.0 ? -30.0 : -12.0, lontano > 40.0 ? 30.0 : 12.0), -50.0, 50.0);
         }
-        c.volo.cloche_x = std::clamp((fi_vuole - v.aereo().rollio()) / 40.0, -1.0, 1.0);
+        // 0.91.1: lo smorzamento della velocità di rollio, come quello di pilota_pista.hpp (0,02 per grado al secondo), solo sotto le 18,2 t
+        // (pieno sotto le 17,9). es17 con 2500 kg arriva al cestello a 17,9 t: lì, dietro la bocca, il rollio entrava in un ciclo di ±29° con un
+        // periodo di 6–7 s, la prua ferma, e il pilota non chiudeva per tutto il primo tratto dritto (misurato). Sopra, il pilota della 0.91.0
+        const double r = v.aereo().rollio();
+        double vr = 0.0;   // grado al secondo
+        if (t_rollio_ >= 0.0 && v.tempo() > t_rollio_ && v.tempo() - t_rollio_ < 0.1) vr = std::remainder(r - rollio_prima_, 360.0) / (v.tempo() - t_rollio_);
+        rollio_prima_ = r, t_rollio_ = v.tempo();
+        const double smorza = lontano > 300.0 ? 0.0 : 0.02 * std::clamp((18200.0 - v.aereo().massa()) / 300.0, 0.0, 1.0);
+        c.volo.cloche_x = std::clamp((fi_vuole - r) / 40.0 - smorza * vr, -1.0, 1.0);
         return c;
     }
+    double rollio_prima_ = 0.0, t_rollio_ = -1.0;
 
     // Prima della finestra della cisterna: verso il punto d'incontro del foglio, e lì un giro a sinistra 8 km a sud-ovest, a 4000 m
     ComandiBanco all_incontro(const VoloProva& v, ComandiBanco c) {
