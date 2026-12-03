@@ -455,14 +455,14 @@ SAM agganciata con più di N secondi di esposizione residua (N per profilo).
 | Porte delle baie principali e spoiler | 0,8–1,0 s apertura, idem chiusura | [B] (§1.2) | 2 ante per baia, cerniera esterna; spoiler a 90° con le porte |
 | Eiettore | 0,05–0,1 s | [M] (AVEL) | 2–3 passi a 30 Hz: basta mostrare il pistone esteso un fotogramma |
 | Trapezio delle baie laterali | 0,5–0,8 s fuori, idem dentro | [B] | Il missile si accende sul trapezio: fiammata sotto l'ala |
-| Carrello | Retrazione 5–8 s, estrazione 6–10 s, portelli in sequenza | [B] | Ruotino gemellato con parafango (visione §3.4) |
+| Carrello | Retrazione 5–8 s, estrazione 6–10 s, portelli in sequenza | [B]; coerente col MiG-21US, 7–8 s [A] (dossier 25 §B1) | Ruotino gemellato con parafango (visione §3.4) |
 | Tettuccio | Apertura e chiusura 6–10 s; sgancio in emergenza 0,1–0,3 s | [B] | |
-| Aerofreni | 1–2 s a fondo corsa | [B] | Aumentano la RCS se sporgono (dossier 01) |
+| Aerofreni | **2–3 s** a fondo corsa (prima 1–2 s; il MiG-29 ne fa circa 3 [M]) — *corretto secondo il dossier 25 §P1 e «Correzioni da fare altrove», 2026-12-04* | [B]; MiG-29 [M] | Aumentano la RCS se sporgono (dossier 01). Il pannello dorsale ruota con l'angolo vero, vano scuro sotto (dossier 25 §P1) |
 | Superfici di comando | Velocità massime degli attuatori dal modello di volo (dossier 09 §3) | [A] (metodo) | Si animano con l'angolo vero calcolato dal modello, non con un'animazione fissa |
 | Ugelli del postbruciatore | 1–3 s | [B] | |
 | Paracadute freno | Estrazione ~1 s; sgancio a fine corsa | [B] | |
 | Torretta «Sova» | Uscita e rientro come nel concept (§3 e §5 del concept) | — | |
-| **Eiezione (K-36D)** | Maniglia → tettuccio sganciato (0,1–0,3 s) → seggiolino fuori (0,3–0,5 s) → aste stabilizzatrici con piccoli paracadute → paracadute principale aperto in 1,5–3 s → separazione dal seggiolino → discesa a 5–7 m/s | Zero-zero è il K-36DM; il K-36D, sul Su-24, sopra 70 km/h [M], dossier 24 §B1; tempi [B] | Sequenza da animare anche per l'IA: un'eiezione si vede a chilometri (tettuccio, razzo, vela) |
+| **Eiezione (K-36D)** | Maniglia → tettuccio sganciato (0,1–0,3 s) → seggiolino fuori (0,3–0,5 s) → aste stabilizzatrici con piccoli paracadute → paracadute principale aperto in 1,5–3 s → separazione dal seggiolino → discesa a 5–7 m/s (5,5 m/s dichiarati, di più nei film [A]). **Timer della vela** sotto 1500 m secondo la velocità: 0,65 s fino a 680 km/h, 1,0 s a 741, 1,8 s a 926, 2,2 s a 1111, 2,5 s a 1278 [A]; fra 1500 m e la **quota impostata prima del decollo** (1500–5900 m) 4 s fissi; sopra quella quota si cade col sedile fino a raggiungerla (dossier 24 §B1) — *corretto secondo il dossier 24 «Cose da correggere altrove», 2026-12-04* | Zero-zero è il K-36DM; il K-36D, sul Su-24, sopra 70 km/h [M], dossier 24 §B1; tempi [B] | Sequenza da animare anche per l'IA: un'eiezione si vede a chilometri (tettuccio, razzo, vela) |
 | Lanciatore HAWK M192 | Rotazione e alzata delle rampe in pochi secondi | [B] | Si muove solo dopo l'assegnazione del bersaglio: segnale visivo per chi osserva |
 | Lanciatore Patriot | Fisso in alzata durante il tiro; si orienta all'installazione | [M] | Nessun movimento al lancio |
 | Torretta Roland | Rapida, segue l'inseguitore | [M] | |

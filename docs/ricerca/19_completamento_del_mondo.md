@@ -81,7 +81,8 @@ libera: solo riferimento per forme e colori.
   era la navigazione in superficie **[M]** `[USNI-60]`. L'**Iran non ha sottomarini** nel periodo **[M]**.
 - **Aviazione minore della slice**: l'elicottero ADAC **«Christoph 28»** di Fulda vola dal **3 aprile 1984** **[A]**
   `[AH-C28]` `[HH-C28]`; la Wasserkuppe è il monte del volo a vela (pista di 670 m, quattro club) **[M]**
-  `[DEWP-WK]`; tutta la fascia di confine è dentro l'**ADIZ**, una striscia di circa **40 km** **[M]** `[FAI-ADIZ]`.
+  `[DEWP-WK]`; tutta la fascia di confine è dentro l'**ADIZ**, una striscia di **30–50 km** nel 1985 **[A]** `[BT-10/2803]`
+  (prima diceva «circa 40 km» `[FAI-ADIZ]`; *corretto secondo il dossier 23 §9.4, 2026-12-04*, conflitto C4).
 - **Aree d'esercitazione nel riquadro**: Wildflecken (circa 73 km², linee di tiro per carri di 6 × 1,5 km) e
   Schwarzenborn nel Knüll (circa 18 km²) **[M]** `[DEWP-WILD]` `[DEWP-SCHW]`.
 - **Cantieri della slice**: nel 1986 la nuova ferrovia ad alta velocità Hannover–Würzburg è in costruzione; il tratto
@@ -518,9 +519,9 @@ Calendario (PROPOSTA su base [M], conoscenza consolidata dell'agricoltura di cia
 
 | Regola | Dato | Conf. |
 |---|---|---|
-| **ADIZ** lungo i confini con il Patto | striscia di circa **40 km**; vietati i palloni; voli civili identificati e con piano di volo | larghezza [M] `[FAI-ADIZ]`; regole per gli aerei [B] |
-| Eccezioni | l'aeroporto di Fulda (19 km dal confine) era esente fino a **2000 ft** | [M] `[MAF-FUL]` (estratto di ricerca) |
-| Voli militari bassi nell'ADIZ | possibili fino a 1500 ft secondo un documento del Bundestag | [M] `[BT-10/2803]` |
+| **ADIZ** lungo i confini con il Patto | striscia di **30–50 km** dal confine nel 1985 (prima «circa 40 km» `[FAI-ADIZ]`, conflitto C4); vietati i palloni; voli civili IFR e VFR con piano di volo, sotto controllo, **annuncio 60 minuti prima del decollo**, inoltrato ai militari — *corretto secondo il dossier 23 §9.4, 2026-12-04* | larghezza [A] `[BT-10/2803]`; regole per gli aerei [M] `[DEWP-ADIZ]` |
+| Eccezioni | l'aeroporto di Fulda (19 km dal confine) era esente fino a **2000 ft**. Distanza in conflitto (C27): Sickels ~27 km (±10), VOR di Fulda ~30 km; da misurare su carta — *corretto secondo il dossier 23 §9.4, 2026-12-04* | [M] `[MAF-FUL]` (estratto di ricerca) |
+| Voli militari bassi nell'ADIZ | possibili fino a 1500 ft secondo un documento del Bundestag (sottosegretario Würzbach, 1984). Altre versioni (C6, non risolto): negli anni '60–'70 vietata da 3000 ft AGL in su (F3); negli anni '80 sotto 1500 ft AGL libera, sopra transponder e rotte `[TWZ]`; il 1984 è il dato più vicino — *corretto secondo il dossier 23 §9.4, 2026-12-04* | [M] `[BT-10/2803]` |
 | Sconfinamento | un errore di navigazione di un aliante della RFT poteva finire in prigione nella RDT; la RDT trattava ogni violazione come provocazione | [M] `[BW-GATOW]` |
 | Quote minime in Germania (LuftVO dell'epoca) | **600 m** sul terreno per i voli di trasferimento a vista; dopo la riforma 300 m sopra gli abitati e 150 m altrove | [M] `[DHV-SMH]` (anno della riforma non trovato) |
 | Regola generale ICAO | 300 m sopra gli abitati, 150 m altrove | [A] (norma attuale SERA; [M] per l'epoca) |
@@ -897,7 +898,8 @@ traliccio abbattuto che spegne la TV della zona.
 3. **Regole di segnalazione degli ostacoli** in vigore negli anni '80 (AVV tedesca precedente al 2004; Annesso 14 ICAO
    dell'epoca); luci d'ostacolo in Turchia, Iran e Golfo.
 4. **ADIZ**: larghezza esatta, regole per alianti e aerei da turismo, deroghe della Wasserkuppe; testo della LuftVO
-   del 1986 sulle quote minime.
+   del 1986 sulle quote minime. *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): larghezza 30–50 km nel 1985 e regola dei 60 minuti
+   trovate (dossier 23 §1.6); restano testi d'epoca, deroghe e alianti.
 5. **Edifici alti di Smirne, Stavanger, Bahrein** nel periodo; altezza del WTC di Dubai (149 o 184 m); cronologia degli
    edifici alti di Teheran (hotel Azadi).
 6. **Kassel**: altezza e anno della torre del Habichtswald da una fonte solida.
@@ -916,6 +918,9 @@ traliccio abbattuto che spegne la TV della zona.
 16. **Campi d'aviazione civili** della slice nel 1986 (Fulda-Jossa, Bad Hersfeld: piste e attività).
 
 ## 23. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 ### Edifici alti, torri e ponti
 - `[DEWP-HH-FFM]` Wikipedia (de), *Liste der Hochhäuser in Frankfurt am Main*:

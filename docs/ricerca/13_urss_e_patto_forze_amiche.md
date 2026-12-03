@@ -71,7 +71,7 @@ va controllata **file per file** prima dell'uso. Le principali:
 | Kremniy | «Кремний» | Prima famiglia di IFF (anni '50–'80) |
 | Parol' | «Пароль» | IFF che sostituisce il Kremniy dal 1977 |
 | koridor prolyota | коридор пролёта | Corridoio di transito degli aerei amici |
-| zapret ognya | запрет огня | Divieto di fuoco (ordine o settore) |
+| zapret ognya | запрет огня | Divieto di fuoco (ordine o settore). **Ricostruito [B]: non confermato come ordine radio** (dossier 23 §5.7) — *corretto secondo il dossier 23 §9.4, 2026-12-04* |
 | bortovoy nomer | бортовой номер | Numero di bordo (tattico) |
 | OVE REB | ОВЭ РЭБ, отдельная вертолётная эскадрилья РЭБ | Squadriglia autonoma elicotteri di guerra elettronica |
 | OVP BU | ОВП БУ, отдельный вертолётный полк боевого управления | Reggimento elicotteri d'armata |
@@ -939,7 +939,8 @@ seconda linea** (Su-15TM, MiG-21, An-12, elicotteri vecchi, radar P-12 e P-15) a
 - **Corridoi di transito** (коридоры пролёта) attraverso la propria zona contraerea, con punto d'ingresso, larghezza,
   fascia di quota e **finestra oraria** per ogni ondata.
 - **Divieto di fuoco** (запрет огня) alle batterie del settore per la durata della finestra, trasmesso dal posto
-  comando contraereo (PU-12, PPRU) **[B]**.
+  comando contraereo (PU-12, PPRU) **[B]**. Come ordine radio non è confermato da tre ricerche (dossier 23 §5.7) —
+  *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 - **Codice IFF dell'ora** nel briefing (dossier 05 §8.1 punto 6) e tabella dei cambi.
 - **Segnali visivi** quando l'IFF tace: manovra concordata (dondolio delle ali, virata), fari, razzi del colore del
   giorno **[B]**.

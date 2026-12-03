@@ -446,6 +446,19 @@ perdita. Longitudinalmente sposta il baricentro di circa 2 cm.
 
 ### 10.1 Il lotto largo (scelta del 5/11/2026)
 
+> **Nota.** Questo paragrafo è il lotto com'era **prima dell'8/11/2026**, tenuto come storia delle scelte. Le decisioni
+> dell'utente successive l'hanno ristretto (*corretto secondo `docs/07` (registro dell'8, 9 e 10/11/2026) e il dossier 29 §1 e §12, 2026-12-04*):
+> - **8/11:** fuori le **cassette e i dispensatori** (RBK-250, RBK-500, blocchi BKF); fuori dalle baie **R-27T e R-24R/T**,
+>   perché l'AKU-470 espelle solo l'R-27R (29 §4.3); fuori **Kh-25ML, Kh-25MR, Kh-25MP, Kh-27PS, Kh-23 e Kh-23M** (niente
+>   armi a comando; fra le antiradar resta la Kh-58) e la **KAB-1500TK**.
+> - **9/11:** **Kh-29L** fuori dal carico (dati e codice tenuti): dalla baia aperta il cercatore non vede la macchia del laser.
+> - **10/11:** aria-aria con **R-27R** nella baia principale, **R-73** e **R-60M** nelle laterali sul trapezio a rotaia
+>   (dichiarato finzione); **R-13M** fuori dal carico.
+> - Guidate aria-superficie rimaste: **Kh-29T, KAB-500Kr, KAB-1500L, Kh-58**. Per le altre famiglie (cannone, bombe a caduta
+>   libera, frenate, antipista, incendiarie, speciali) fa fede lo stato in `docs/09_catalogo_e_percorso.md`.
+> - Date: l'R-27R è in produzione e nei reparti dal 1984, ma l'**adozione formale è del 1987** (29 §1 n. 7); le date
+>   trovate per tutte le armi sono nella tabella del 29 §12. Masse e misure di FAB-500Sh e FAB-500ShL ora ci sono (29 §1 n. 11).
+
 **Regola.** Entra ciò che è segnato `B`, `L` o `F` ed è in servizio nel 1986, anche se probabile o in uscita. Resta fuori ciò
 che ha data incerta, non è confermato in linea, oppure è già indicato come arma per l'IA. Essere nel lotto non vuol dire
 essere nel motore: il blocco del carico e del cannone resta sospeso, e `data/armi/` non cambia.

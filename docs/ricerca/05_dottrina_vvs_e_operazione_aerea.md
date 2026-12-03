@@ -402,6 +402,10 @@ Dalla valutazione CIA dell'ottobre 1979 **[A]** `[CIA79]`:
 - In avvicinamento le trasmissioni sono ridotte al minimo o vietate **[A]** `[FM1]` p. 12-8.
 - Controllore avanzato ed equipaggi usano messaggi brevi in codice e segnali prestabiliti **[A]** `[FM1]`.
 - Nominativi: numeri di tre cifre per gli aerei e parole in codice per i posti di terra, cambiati di frequente **[B]**.
+  *corretto secondo il dossier 23 §9.4, 2026-12-04* (conflitto C25): per gli aeroporti della 16ª armata aerea i nomi in codice risultano **stabili**,
+  uno per aeroporto (Nohra «Voyevoda», Merseburg «Muskat», Altenburg «Proran», Grossenhain «Ararat» e altri) **[M]**
+  `[16VA-AB]`, di fine anni '80 o dopo; la NVA usava nomi di servizio fissi in russo: **START** (controllore),
+  **POSADKA** (atterraggio), **KRUG** (radar), emergenza **POLUS** **[M]** (dossier 23 §5.4, che ha le tabelle intere).
 - **Fraseologia tipica** (ricostruzione d'uso comune, da verificare) **[B]**:
 
 | Frase | Uso |
@@ -626,7 +630,8 @@ Legge sovietica sul servizio militare del 1967, ricordo non verificato in questa
 - **Iniziativa sovietica nota**: le violazioni periodiche dello spazio aereo con aerei e droni per stancare la difesa
   erano studiate come metodo israeliano **[A]** `[BOB84]`.
 - **NATO**: caccia in allarme (QRA) e zona d'identificazione (ADIZ) lungo il confine tedesco orientale; regole
-  dettagliate e distanze di sicurezza non trovate **[B]**.
+  dettagliate e distanze di sicurezza non trovate **[B]**. Vedi ora il dossier 23 §1.6 (ADIZ di 30–50 km nel 1985,
+  Buffer, regole per civili e militari) e §3.8 (QRA) — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 - **Per il gioco**: in guerra fredda farsi identificare è un fallimento politico (visione §10.1); le prove lasciate
   (rottami, foto, intercettazioni radio) contano più dei colpi messi a segno.
 
@@ -776,6 +781,7 @@ essere decorato.
 8. **Velocità e quote d'addestramento** reali dei Su-24, MiG-27 e Su-17 negli anni '80; limite minimo di quota.
 9. **Indennità di classe** e loro importo.
 10. **Regole NATO in pace** lungo il confine tedesco (ADIZ, zona cuscinetto, distanze) e in Norvegia e Turchia.
+    *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): per la Germania vedi il dossier 23 §1.6; restano Norvegia e Turchia.
 11. **Legge sovietica sul confine del 1982**: testo dell'articolo sull'uso delle armi.
 12. **Piani reali** per Norvegia, Baltico e Turchia: nessun documento del Patto letto; solo studi occidentali.
 13. **Abolizione del titolo di pilota emerito nel 1988**: dato in conflitto.
@@ -784,6 +790,9 @@ essere decorato.
 ---
 
 ## 10. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 | Sigla | Fonte | URL |
 |---|---|---|

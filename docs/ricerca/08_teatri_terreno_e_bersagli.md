@@ -716,8 +716,9 @@ Coordinate delle batterie HAWK del 1986 tra Fulda e il confine: **non trovate** 
 - **Confine** sul Rasdorfer Berg e lungo la Werra **[A]**. Dal lato RDT: zona proibita di 5 km e fascia di 500 m con
   recinzioni, fossi anticarro e torri **[A]**. Da modellare: è un riferimento visivo forte di notte (illuminazione dei
   valichi) e un segnale per il navigatore.
-- **Valichi stradali** nel riquadro: Herleshausen–Wartha (A4) a nord, fuori riquadro di poco; Philippsthal–Vacha
-  (B62) **[M]**; Rasdorf–Geisa riaperto il 19 novembre 1989 (non esistente come valico nel 1986) **[M]**
+- **Valichi stradali** nel riquadro: Herleshausen–Wartha (A4) a nord, fuori riquadro di poco; **Philippsthal–Vacha
+  (B62) non era un valico nel 1986**: lì il confine è un tratto chiuso come gli altri (prima diceva «valico [M]»;
+  *corretto secondo `tools/mondo/README.md`, nodo 37, che cita de.wikipedia e altre fonti, 2026-12-04*); Rasdorf–Geisa riaperto il 19 novembre 1989 (non esistente come valico nel 1986) **[M]**
   `[GHD-RAS]`.
 - **Ingresso del Prizrak** (PROPOSTA): dalle basi della 16ª armata aerea (Großenhain, 284 km da Fulda, CALCOLO) a
   bassa quota sul Thüringer Wald, poi una delle tre porte: valle della Werra (nord, verso Bad Hersfeld), Rhön (centro,

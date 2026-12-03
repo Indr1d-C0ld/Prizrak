@@ -78,8 +78,8 @@ non dalle specifiche ufficiali. Bastano per una palette a 256 colori; non bastan
 |---|---|---|---|---|---|
 | Lufthansa | RFT | 737-200 (47 consegnati entro il 1985), 727-200 (fino al 1993), A300B2/B4, A310 (dal 1983), DC-10-30, 747-200 | Fino al 1988: fusoliera superiore bianca, fascia blu, deriva blu scuro con la gru in un cerchio giallo; dal 1988 fusoliera grigia | flotta **[M]** `[WP-LHF]`; livrea **[M]** | A |
 | Condor, LTU, Hapag-Lloyd, Germania | RFT (charter) | 727, 737, DC-10 (Condor); L-1011 TriStar (LTU); 727, A310 (Hapag-Lloyd) | Varie, colori vivaci | **[B]** | C |
-| Pan Am (Internal German Service) | USA | 727-21, poi 727-200 Advanced (dal dicembre 1981) e 737-200 in affitto; A310 dal 1985 | «Billboard» dal 1984: grandi lettere PAN AM, globo blu in coda | flotta **[M]** `[YA-IGS4]` `[PANAM-IGS]`; livrea **[B]** | A |
-| British Airways | GB | Voli di Berlino; BAC One-Eleven, 737-200 | Fino al 1984: «Negus» (blu scuro sopra, bianco sotto); poi «Landor» grigio perla | **[B]** | B |
+| Pan Am (Internal German Service) | USA | 727-21, poi 727-200 Advanced (dal dicembre 1981) e 737-200 in affitto; A310 dal 1985. Le fonti non concordano (737-200 nell'orario 1983, 727-100 in un forum); per il 1986 il dossier 23 usa 727-200 Adv e A310 (C9) — *corretto secondo il dossier 23 §9.4, 2026-12-04* | «Billboard» dal 1984: grandi lettere PAN AM, globo blu in coda | flotta **[M]** `[YA-IGS4]` `[PANAM-IGS]`; livrea **[B]** | A |
+| British Airways | GB | Voli di Berlino; 737-236 Advanced, che dal 1983 sostituiscono i BAC One-Eleven (l'orario 1983 li ha ancora) **[M]** `[YA-BLOG]` — *corretto secondo il dossier 23 §9.4, 2026-12-04* | Fino al 1984: «Negus» (blu scuro sopra, bianco sotto); poi «Landor» grigio perla | **[B]** | B |
 | Air France | F | Voli di Berlino; 727, 737 | Bianca con fascia blu e la bandiera in coda | **[B]** | C |
 | Interflug | RDT | Il-18, Il-62/62M, Tu-134; Tu-154M e A310 solo dal 1989 | Bianca con fascia rossa | flotta **[M]** `[WP-IFL]`; livrea **[B]** | A (lato amico) |
 | Aeroflot | URSS | Tu-134, Tu-154, Il-62M, Il-86, Yak-42, An-24 | Bianca sopra, fascia blu, ventre grigio, bandiera rossa in coda | **[M]** | A (lato amico) |
@@ -90,22 +90,32 @@ non dalle specifiche ufficiali. Bastano per una palette a 256 colori; non bastan
   Stoccarda, Monaco, Norimberga) **[A]** `[WP-BCOR]` `[MIGF-COR]`.
 - Larghezza **20 miglia** (32 km); zona di controllo di Berlino di 20 miglia di raggio **[A]** `[WP-BCOR]`.
 - Tetto di **10 000 ft** (3048 m), alzato a volte a 13 000 ft durante le esercitazioni sovietiche **[A]**
-  `[WP-BCOR]` `[CIA-BER]`. I civili volavano tra 7000 e 10 000 ft, i militari sotto i 7000 **[M]** `[MIGF-COR]`.
+  `[WP-BCOR]` `[CIA-BER]`. I civili volavano tra 7000 e 10 000 ft, i militari sotto i 7000 **[M]** `[MIGF-COR]`. Per le quote civili le fonti
+  danno quattro versioni: FL95; 7000–10 000 ft; 5000–10 000 ft (1984); 2500–10 000 ft. Il dossier 23 propone FL70–FL95
+  (conflitto C3, aperto) — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
   Nel 1984 i sovietici chiesero più volte ai voli occidentali di salire sopra i 10 000 ft **[M]** `[CSM84]`.
 - Coordinamento al **Berlin Air Safety Centre** (BASC), quadripartito **[A]** `[WP-BCOR]`. Divieto di sorpasso:
   i jet rallentavano dietro i turboelica **[M]** `[WP-BCOR]`.
 - Solo compagnie delle tre potenze occidentali: **Lufthansa esclusa** fino al 1990 **[A]** `[MIGF-COR]`
-  `[PANAM-IGS]`. Pan Am da Tegel dal 1975 **[M]** `[YA-IGS4]`. Nel 1984 i movimenti di Tegel crescono del 20 %
-  **[M]** `[YA-IGS4]`. Numero di voli al giorno: non trovato (lacuna).
+  `[PANAM-IGS]`; eccezione: la LOT, sotto (dossier 23 C11). Pan Am da Tegel dal 1975 **[M]** `[YA-IGS4]`. Nel 1984 i movimenti di Tegel crescono del 20 %
+  **[M]** `[YA-IGS4]`. Voli al giorno: **130 voli occidentali al giorno nel 1984**, militari compresi **[M]** `[CSM84]`;
+  sul corridoio sud circa **50 movimenti di linea al giorno nel 1983** (CALCOLO, dossier 23 §2.4) — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 - Il corridoio sud corre «quasi in linea retta» da Francoforte **[M]** `[YA-IGS1]`. CALCOLO **[B]**: la retta
   Francoforte–Tegel taglia il confine interno tedesco a circa **50,8° N, 10,0° E**, cioè sulla Werra tra Heringen e
   Philippsthal, **dentro il riquadro della vertical slice di Fulda** (dossier 08 §6). Da verificare su una carta
   del BASC. Se confermato, ogni missione di Fulda ha sopra la testa un corridoio di linea internazionale.
-- Interflug, Aeroflot, LOT usavano **Schönefeld**, fuori dai corridoi **[M]** `[WP-BCOR]` `[WP-IFL]`.
+  Ricalcolo del dossier 23 §1.5: ingresso nella RDT a **~50,77–50,81° N, 10,0° E**, sulla Werra, ~35 km da Fulda;
+  partenza storica del corridoio sud da **Mansbach**, poco a nord-est di Fulda **[A]** (dossier 23, fonti F2 e F4).
+  La linea del 1986 resta non verificata — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
+- Interflug, Aeroflot, LOT usavano **Schönefeld**, fuori dai corridoi **[M]** `[WP-BCOR]` `[WP-IFL]`. **Eccezione LOT:**
+  voli Varsavia–Londra/Parigi via Schönefeld `[WP-BCOR]` e verso Bruxelles e Amsterdam `[DEWP-KORR]` passavano sui
+  corridoi; rotta esatta aperta (dossier 23 C11) — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 
 **Aeroporti principali** **[M]**: Francoforte (il nodo), Düsseldorf, Monaco-Riem (fino al 1992), Amburgo, Hannover,
-Stoccarda, Colonia/Bonn, Norimberga; Berlino Tegel e Tempelhof; Schönefeld e Lipsia nella RDT. Il traffico di
-Francoforte per ora del giorno: non trovato (lacuna).
+Stoccarda, Colonia/Bonn, Norimberga; Berlino Tegel e Tempelhof; Schönefeld e Lipsia nella RDT. Traffico di
+Francoforte: **249 676 movimenti nel 1986, circa 684 al giorno** (CALCOLO, militari di Rhein-Main compresi); profilo
+orario da un campione di 116 arrivi dell'aprile 1983, con picco del 29 % fra le 6 e le 9 **[M/B]** (dossier 23 §2.1 e §2.3)
+— *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 
 ### 1.3 Fianco nord e Baltico
 
@@ -177,7 +187,8 @@ Dimensioni (lunghezza × apertura × altezza, m): conoscenza consolidata **[M]**
 - In salita verso 14 000 ft, nell'aerovia Amber 59, transponder civile in modo 3; un operatore lo associa a un
   codice di modo 2 di un F-14.
 - Dieci avvisi del *Vincennes* (7 su frequenze militari, 3 su quella di soccorso internazionale) e uno della USS
-  *Sides*; nessuna risposta.
+  *Sides*; nessuna risposta. Altre fonti: 7 su 243 MHz e 3 o 4 su 121,5 MHz `[UPI88]` `[MCA]` (dossier 23 C22) —
+  *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 - Concause: numeri di traccia riciclati dall'Aegis; stress; fusi orari e orari dei voli non controllati; velocità al
   suolo (350 kt) confusa con quella indicata (300 kt); regole allentate dopo la *Stark* (1987).
 
@@ -196,7 +207,9 @@ Dimensioni (lunghezza × apertura × altezza, m): conoscenza consolidata **[M]**
   Priorità C.
 - **Elisoccorso**: in RFT gli elicotteri «Christoph» dell'ADAC e della protezione civile, Bo 105 **[M]**. Gli ospedali
   con piazzola sono siti protetti (catalogo cat. 12).
-- **Polizia di frontiera (BGS)**: elicotteri lungo il confine interno, Bo 105, Alouette, Puma **[B]**.
+- **Polizia di frontiera (BGS)**: elicotteri lungo il confine interno, Bo 105, Alouette, Puma **[B]**. Per il teatro:
+  Flugstaffel Mitte a Fuldatal (Kassel) dal 1963 con Alouette; il Super Puma solo dal 1987–88 **[M]** `[BGS]`; il Puma
+  del 1986 resta da verificare — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
 - **Mare del Nord**: elicotteri per le piattaforme (S-61, Super Puma) **[M]**; fuori dai riquadri attuali.
 
 ---
@@ -612,6 +625,10 @@ Legge di Allard **[A]** `[AMS-ALL]`: `E = I · exp(−σ·d) / d²`, con σ = 3,
 osservatore adattato al buio, luce fissa: circa **1,5 × 10⁻⁷ lux** **[M]** `[AMS-THR]`. Dal posto di pilotaggio con
 gli strumenti accesi assumo **10⁻⁶ lux** (STIMA **[B]**).
 
+Convenzione: σ = 3,912 / V usa il contrasto di Koschmieder (0,02); il dossier 23 §6.9 usa σ = 2,996 / V (MOR, 0,05,
+come il dossier 07) e una soglia di 1,9 × 10⁻⁷ lux. Non è un errore, ma le distanze dei due dossier non sono
+confrontabili: per il motore vale quella del 23 §6.9 (conflitto C28) — *corretto secondo il dossier 23 §9.4, 2026-12-04*.
+
 | Luce | I (cd) | V = 20 km, soglia ideale | V = 50 km, soglia ideale | V = 20 km, soglia pratica |
 |---|---|---|---|---|
 | Navigazione, di fronte | 40 | ~7,7 km | ~11 km | ~4 km |
@@ -811,8 +828,9 @@ il risultato alla palette. Per Prizrak (PROPOSTA):
 1. **Numeri di poligoni** dei simulatori d'epoca: nessuna fonte; servirebbero i file dei giochi o un'analisi come
    quella di Sanglard sugli oggetti di *Strike Commander*.
 2. **Rotta esatta del corridoio sud di Berlino** e punto in cui passa il confine (calcolato a ~50,8° N, 10,0° E):
-   serve una carta del BASC.
+   serve una carta del BASC. *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): ricalcolata a 50,77–50,81° N, partenza da Mansbach.
 3. **Voli al giorno** nei corridoi e a Francoforte, Tegel, Copenaghen, Bodø, Istanbul, Teheran negli anni '80.
+   *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): corridoi e Francoforte trovati (§1.2); restano gli altri aeroporti.
 4. **Traffico giornaliero medio** per tratta delle autostrade tedesche nel 1985 (rapporto BASt) e andamento orario
    misurato; dati di traffico per Danimarca, Norvegia, Turchia, Iran: nessuno.
 5. **Livree** esatte (colori e date) di Lufthansa, SAS, Braathens, THY, Iran Air, Interflug, Aeroflot, Pan Am.
@@ -831,11 +849,15 @@ il risultato alla palette. Per Prizrak (PROPOSTA):
 10. **Luci sovietiche**: tipi, intensità e posizione su MiG-29, Su-27, Su-24; uso in pace e in guerra.
 11. **Manuale di riconoscimento dell'US Army degli anni '80** (FM 44-30 o successore) e album sovietici del decennio.
 12. **Iran 655**: codici esatti di transponder (modo 3 e modo 2) non letti nella parte finale dell'articolo.
-13. **Sezione radar** degli aerei di linea e banda dei loro radar meteo contro la copertura dell'SPO-15.
+13. ~~**Sezione radar** degli aerei di linea e banda dei loro radar meteo contro la copertura dell'SPO-15.~~ *Chiusa*
+   (*corretto secondo il dossier 23 §9.4, 2026-12-04*): la banda è chiarita al §1.1; la sezione radar resta una STIMA.
 
 ---
 
 ## 13. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 Consultata il 30 ottobre 2026.
 

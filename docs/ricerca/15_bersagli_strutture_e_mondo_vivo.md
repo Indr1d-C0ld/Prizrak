@@ -59,7 +59,8 @@ nucleari WS3 dentro gli hangar, dal 1988–92) lo segnalo.
   piazzali per 6–10 aerei a ogni estremità, attivazione in circa 24 ore **[A]** `[BW-NLP]`. Nessuno nel riquadro di
   Fulda **[M]** `[DEWIKI-NLP]`.
 - **Voli bassi**: nel 1986 circa 32 000 voli bassi della Bundeswehr e 55 000 alleati sopra la RFT; «volo basso» è sotto
-  450 m dal suolo per i jet **[A]** `[BT-11/3787]`. Otto aree a 75 m **[A]** `[BT-11/6358]`. Un aereo basso è normale
+  450 m dal suolo per i jet **[A]** `[BT-11/3787]`. **Sette** aree a 75 m nel 1986 **[A]** `[PL225]` p.59 (prima diceva «otto», che è il conteggio con l'area 4 soppressa
+  in data ignota, `[BT-11/6358]`; *corretto secondo il dossier 23 §9.4, 2026-12-04*, conflitto C7). Un aereo basso è normale
   per i tedeschi del 1986: il giocatore non viene segnalato per il solo rumore (PROPOSTA conseguente).
 - **Iran**: guerra delle città nel 1984, 1985, 1987 e 1988; 533 missili iracheni su 27 città **[M]** `[ENW-WOC]`;
   centrali colpite nel 1986 con tagli di corrente in tutto il Paese **[M]** `[MEES-86]`. Ramadan calcolato per ogni anno
@@ -964,7 +965,7 @@ intasate in direzione opposta alle colonne militari, autostrade con colonne mili
 | Ore di volo basso | Bundeswehr circa 45 000 (1980) e 24 000 (1986); alleati circa 43 000 (1980, sottostimato) e 44 000 (1986) | [A] `[BT-11/3787]` |
 | Voli bassi | Bundeswehr circa 48 500 (1980) e 32 000 (1986); alleati circa 45 000 e 55 000 | [A] `[BT-11/3787]` |
 | Aerei stazionati nella RFT (1988) | circa **1400 jet, 2100 elicotteri, 300 altri** | [A] `[BT-11/3787]` |
-| Aree di volo a 75 m | **otto** aree per jet; l'area 4 soppressa entro il 1990; collegamenti a 75 m non più usati | [A] `[BT-11/6358]` |
+| Aree di volo a 75 m | **sette** aree per jet nel 1986, numerate 1–7 `[PL225]` p.59; `[BT-11/6358]` ne conta otto con l'area 4 soppressa, data ignota; collegamenti a 75 m non più usati. Prima diceva «otto» — *corretto secondo il dossier 23 §9.4, 2026-12-04* (C7) | [A] `[PL225]` `[BT-11/6358]` |
 | Elicotteri | sotto 500 piedi (circa 150 m) è volo basso con ordine speciale; venti aree d'addestramento per elicotteri a quota minima | [A] `[BT-11/1994]` `[BT-11/6358]` |
 | Volo basso dopo la guerra fredda | da circa 81 600 ore (1990) a circa 21 300 (1993) | [M] `[BT-13/406]` |
 
@@ -981,11 +982,15 @@ aree non sono uniformi). *Da leggere come massimo (dossier 23 §3.1 e §9.4): Fu
 | Giorno feriale 6.30–8.30 e 16–18.30 | punte dei pendolari sulle statali e intorno alle città | voli bassi dalla mattina; colonne evitano le punte [B] |
 | Giorno feriale 9–16 | camion, merci | il grosso dei voli bassi e delle esercitazioni |
 | Notte feriale | camion a lunga percorrenza sulle autostrade | voli notturni ridotti [B]; QRA |
-| **Domenica e festivi** | **divieto di circolazione per i camion** sopra 7,5 t (0–22) in RFT; traffico di gite | quasi niente voli bassi in pace [B] |
+| **Domenica e festivi** | **divieto di circolazione per i camion** sopra 7,5 t (0–22) in RFT; traffico di gite | nessun volo basso in pace: «generalmente» voli bassi solo nei feriali dalle **9 alle 17** [M] `[PL225]`; fine settimana senza voli nel 1988 [M] `[TAZ]`; sabato raro, domenica no (STIMA); divieto domenicale esplicito del 1986 non trovato — *corretto secondo il dossier 23 §9.4, 2026-12-04* (dossier 23 §3.5) |
 | Estate (luglio–agosto) | vacanze: code sulle autostrade verso sud, divieti di sabato per i camion [B] | |
 | Autunno (settembre–novembre) | raccolto: trattori lenti sulle statali | **Autumn Forge** |
 | Inverno | neve, spargisale, giornate corte | REFORGER di gennaio (1985, 1986) |
 | Natale e Capodanno | traffico familiare; paesi illuminati | minimo |
+
+Voli bassi militari (*corretto secondo il dossier 23 §9.4, 2026-12-04*, dal dossier 23 §3.5): feriali 9–17 [M]; **dal 1/5/1986, maggio–ottobre, pausa 12:30–13:30**
+senza jet sotto 450 m [A]; vicino alle basi rinuncia ampia [A]; il volo basso notturno esiste, ma orari e quantità non
+sono stati trovati [B].
 
 Il divieto domenicale per i camion è nel codice della strada tedesco (§30 StVO) **[M]**. I valori di traffico per
 autostrada (veicoli al giorno nel 1985–86) non sono stati raccolti: lacuna (§30); STIMA [B] per la A7 a sud di
@@ -1258,7 +1263,8 @@ solo come riferimento.
 10. **Rifugi**: posti disponibili negli anni '80 e percentuale della popolazione.
 11. **Prove delle sirene** in Assia e in Baviera (date); prove sospese in crisi?
 12. **Regole del volo basso** prima del 1990: orari, giorni, pausa di mezzogiorno, quote fuori dalle aree a 75 m
-   (cercare la Drucksache 11/558 del 1987 e le risposte del 1990).
+   (cercare la Drucksache 11/558 del 1987 e le risposte del 1990). *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): orari, pausa e fine
+   settimana trovati (§23.2); restano la regola scritta e la notte.
 13. **Traffico stradale** per autostrada (veicoli al giorno) nel 1985–86; divieti estivi per i camion.
 14. **Osservatori in RFT**: esistenza di una rete civile o militare di avvistamento visivo negli anni '80.
 15. **Norvegia e Baltico**: date e dimensioni delle esercitazioni (Cold Winter, Northern Wedding, Bold Guard); data
@@ -1275,6 +1281,9 @@ solo come riferimento.
 ---
 
 ## 31. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 ### Basi aeree, hangar, depositi
 - `[HE-UH]` Historic England, W. D. Cocroft, *Former RAF Upper Heyford, Cherwell, Oxfordshire: a reassessment of the

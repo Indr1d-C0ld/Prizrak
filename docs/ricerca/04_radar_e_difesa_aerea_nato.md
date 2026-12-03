@@ -597,11 +597,18 @@ probabile; **bianco** = attacco improbabile.
 
 ### 4.6 Allarme rapido (QRA) e procedure di pace
 
-- **RAF Germany «Battle Flight»** (Wildenrath): coppia di Phantom armati pronti a decollare in **5 minuti**; in passato
-  2 minuti sulle piazzole **[M]** `[HK-BF]`. Un navigatore: tre mesi su tre anni in allerta 24 ore, quattro decolli reali
+- **RAF Germany «Battle Flight»** (Wildenrath): coppia di Phantom armati pronti a decollare in **2 minuti con gli
+  equipaggi in cabina o 5 minuti dall'hangar** **[A]** `[RAF-22A]` (prima diceva «5 minuti, in passato 2 sulle
+  piazzole» da `[HK-BF]`; *corretto secondo il dossier 23 §9.4, 2026-12-04*, conflitto C24). Un navigatore: tre mesi su tre anni in allerta 24 ore, quattro decolli reali
   **[B]** `[HK-BF]`.
 - Le coppie in allerta volavano **con armi vere**: il 25 maggio 1982 un Phantom di Wildenrath, durante un'esercitazione,
   abbatté per errore con un AIM-9G un Jaguar della RAF **[A]** `[WP-JAG82]`.
+- **USAFE, Bitburg «Zulu»** (*corretto secondo il dossier 23 §9.4, 2026-12-04*, dal dossier 23 §3.8): **4 F-15C** in stato (2 coppie) con AIM-7 e AIM-9L,
+  decollo in **5 minuti** **[A]/[M]** `[AGC-Z]`; ordini «Tango Scramble» per l'esercizio e «Alpha» per il reale,
+  confermati per Bitburg e per il 1989 `[AGC-A]`.
+- **Catena in pace** (*corretto secondo il dossier 23 §9.4, 2026-12-04*, dal dossier 23 §3.9): in **Fase Alpha** il controllo operativo dei caccia d'allarme
+  è **nazionale** (britannico o americano), sotto il Sector Controller RAF; in **Fase Bravo** torna a SACEUR, delegato
+  a COMTWOATAF o COMAAFCE **[A]** `[RAF-22A]`.
 - Luftwaffe (Alarmrotte F-4F): tempi **non trovati** (STIMA 5–15 min).
 - **Batterie HAWK in pace** (Belgio, fine anni '80) **[M]** `[VA16-1]`: una batteria per battaglione a «20 minuti»
   (personale sul sito 24 ore), una a «6 ore», una a «12 ore» (manutenzione, licenze), a rotazione settimanale. Il 9
@@ -818,7 +825,8 @@ terreno, e il prezzo del fianco esposto.
 6. **Tempi di reazione** di Patriot, Nike, Gepard; carichi G dei missili (HAWK, Patriot, AIM-7, AIM-9); portate minime
    di AIM-7 e AIM-9.
 7. **Procedure**: estensione dell'ADIZ e della zona cuscinetto lungo il confine interno tedesco; MEZ/FEZ reali del
-   Centro; corridoi di rientro; tempi della Alarmrotte tedesca.
+   Centro; corridoi di rientro; tempi della Alarmrotte tedesca. *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): ADIZ 30–50 km nel 1985 e
+   Buffer al dossier 23 §1.6; QRA di Bitburg e Wildenrath al §3.8; restano MEZ/FEZ e l'Alarmrotte.
 8. **Turchia**: tipi dei radar NADGE, HAWK negli anni '80, data del Rapier, Incirlik.
 9. **Iran**: tipi di radar ancora funzionanti, numero di batterie HAWK attive per anno, data esatta degli HQ-2, ruolo dei
    Pasdaran.
@@ -830,6 +838,9 @@ terreno, e il prezzo del fianco esposto.
 ---
 
 ## 8. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 ### Radar a terra
 

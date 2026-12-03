@@ -381,6 +381,10 @@ Procedura proposta **[B]** (metodo), con fonti di base **[A]**/**[M]**:
 | CL massimo utile | 1,05 (α 22–24°) | §2.3 |
 | CL al decollo e all'atterraggio | 0,85 (limite di assetto per non toccare la coda, ~12–13°) | STIMA |
 
+**Attenzione** (*corretto secondo il dossier 25 §P9 e «Correzioni da fare altrove», 2026-12-04*): la tabella di `data/aerei/prizrak/aereo.toml`, senza flap, raggiunge CL 0,85 solo a
+**15,9°**, oltre il limite di coda; a 12° dà CL 0,67. O si aggiungono i flaperoni (ΔCL +0,12–0,15, con fessure e una
+voce di firma), o valgono velocità e corse più alte del §7.1 (dossier 25 §C3). La scelta è aperta.
+
 Sensibilità (CALCOLO): con K = 0,126 la virata sostenuta migliore a 1000 m vale 18,6 °/s; con K = 0,16 16,6 °/s; con
 K = 0,20 14,8 °/s; con K = 0,25 13,2 °/s (massa 21 650 kg, postbruciatore). **La virata dipende soprattutto da K**:
 è il primo parametro da tarare.
@@ -412,6 +416,9 @@ K = 0,20 14,8 °/s; con K = 0,25 13,2 °/s (massa 21 650 kg, postbruciatore). **
 
 **Carrello estratto**: nel modello F-16 ΔCD = 0,027 su 27,9 m², cioè D/q ≈ 0,75 m² **[A]** `[JSB-F16]`. Per il Prizrak,
 con ruotino gemellato e ruote grandi a bassa pressione, D/q ≈ 1,2–1,5 m² → ΔCD ≈ 0,02–0,025 **[B]**.
+
+**Aerofreno** (*corretto secondo il dossier 25 §P9 e «Correzioni da fare altrove», 2026-12-04*): pannello dorsale di 2,6 m² aperto a 50–54°, D/q 2,0–2,5 m², **ΔCD_aerofreno ≈ 0,036**
+(0,032–0,041), quasi il doppio del CD0 (CALCOLO del dossier 25 §A2, coefficiente di lastra [B]).
 
 ---
 
@@ -785,7 +792,8 @@ semplice; forza laterale da angolo di deriva della ruota. Per il gioco basta una
 
 **Paracadute freno [M]/[B]**: resistenza D = q·CD0·S0, con CD0 ≈ 0,6–0,8 per calotte cruciformi riferite all'area
 nominale **[M]** `[KNACKE]`. Prizrak: 2 calotte da 25 m² come il Su-24 (STIMA). Apertura in ~1,5 s; massima velocità di
-apertura ~300 km/h (STIMA; per il MiG-29 un costruttore indica 180 km/h, per il Su-30 250 km/h **[B]** `[GLIDERS]`);
+apertura **320 km/h**, il limite del manuale sovietico del MiG-21US **[A]** (dossier 25 §0 punto 5 e §B9; prima diceva «~300 km/h,
+STIMA»; *corretto secondo il dossier 25 §P9 e «Correzioni da fare altrove», 2026-12-04*; per il MiG-29 un costruttore indica 180 km/h, per il Su-30 250 km/h **[B]** `[GLIDERS]`);
 oltre si strappa. Sgancio a fine corsa. Il vento laterale lo fa sbandare: momento d'imbardata.
 
 ### 6.3 Piste e superfici semipreparate
@@ -831,15 +839,19 @@ R-73 interni) salvo dove detto; ISA.
 | Virata sostenuta migliore a 1000 m | **16–19 °/s** a M 0,55–0,7 (secondo K) | taratura | MiG-29 ~20–21 °/s **[B]** |
 | Virata sostenuta a 5000 m | **11–13 °/s** a M 0,7–0,9 | taratura | — |
 | Virata istantanea a 1000 m | **~19 °/s** a 7 g, M 0,6 (raggio ~600 m) | ±10% | MiG-29 26–28 °/s **[B]** |
-| Corsa di decollo a 26 100 kg | **~500 m** col postbruciatore pieno; **~880 m** al massimale | ±10% | dossier 01: 800 m |
-| Corsa di decollo a 32 000 kg | ~750 m col postbruciatore | ±10% | — |
-| Velocità di distacco | ~320 km/h a 26 t | ±5% | Su-24 360–400 **[M]** |
+| Corsa di decollo a 26 100 kg | **~500 m** col postbruciatore pieno; **~880 m** al massimale. Senza flaperoni, col toml: **~709 m** e **~1065 m** (dossier 25 §C3) | ±10% | dossier 01: 800 m |
+| Corsa di decollo a 32 000 kg | ~750 m col postbruciatore; senza flaperoni ~985 m | ±10% | — |
+| Velocità di distacco | ~320 km/h a 26 t; senza flaperoni **350 km/h a secco, 380 col postbruciatore** | ±5% | Su-24 360–400 **[M]** |
 | Corsa d'atterraggio a 20 000 kg | **~750 m** col paracadute; ~1150 m senza | ±10% | dossier 01: 900 m |
 | Velocità di contatto | ~290 km/h a 20 t | ±5% | Su-24 285–310 **[M]** |
 | Consumo in crociera bassa (100 m, M 0,69 ≈ 850 km/h) | 5,1–5,5 kg/km (L/D ≈ 5) | ±10% | il dossier 01 assumeva L/D 8 e 3,4 kg/km: troppo ottimista |
 | Consumo in crociera alta (11 km, M 0,85) | ~2,2 kg/km (L/D ≈ 9) | ±10% | — |
 | Raggio lo-lo-lo (interno, 850 km/h, 1600 kg di riserve e combattimento) | **600–700 km** | — | con 9300 kg; dossier 01 diceva 550–650 con 8500 kg |
 | Raggio hi-lo-hi (800 km alti + 300 km bassi per tratta) | **1100–1250 km** | — | dossier 01: 1000–1150 |
+
+**Decollo** (*corretto secondo il dossier 25 §P9 e «Correzioni da fare altrove», 2026-12-04*): i valori di prima valgono per CL 0,85, che il toml raggiunge solo oltre il limite di coda
+(§2.4). Senza flaperoni la corsa cresce del 20–40 % e il distacco di 30–60 km/h; il dossier 25 §P9 propone di tenere
+l'aereo senza flaperoni, come l'F-117, ma la scelta non è ancora fatta.
 
 Lettura: il Prizrak sale e accelera meno di un MiG-29 e vira peggio, come voluto ("caccia onesto, non da duello",
 dossier 01 §7.5). Il raggio migliora grazie al serbatoio T0, ma la bassa quota costa più carburante di quanto il

@@ -595,7 +595,10 @@ Military Airfield Directory, copie dell'Internet Archive (web.archive.org): il d
 ### 6.4 Radio
 
 - **R-862 «Zhuravl-30»**: radio VHF/UHF di comando, frequenza stabilizzata, ascolto della frequenza di soccorso
-  **[A]** `[AW-SU24M]` `[AW-MIG29]`. Gamma esatta: non verificata.
+  **[A]** `[AW-SU24M]` `[AW-MIG29]`. Gamma esatta: non verificata. Se non copre la banda civile 118–137 MHz, cade
+  l'ascolto del traffico civile descritto nel dossier 23 §5.11.
+- **R-832M** (aggiunta, *corretto secondo il dossier 23 §9.4, 2026-12-04*): 100–149,999 e 220–399,999 MHz, 15 W (una fonte ridotta dà 118–140 e
+  220–389,95 MHz); usata anche nelle stazioni di controllo, forse su MiG-23BN/MF/ML **[M]** `[AC-832]` (dossier 23 §5.1).
 - **R-864G**: HF per il Su-24M **[M]** `[AW-SU24M]`. **R-855UM «Komar-2M»**: radio d'emergenza del seggiolino **[M]**.
 - **SPU-9**: interfono che porta in cuffia radio, fari, voce di bordo, toni di aggancio e di Beryoza **[A]** `[AW-MIG29]`.
 
@@ -674,6 +677,9 @@ visione chiede.
 ---
 
 ## 9. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 | Sigla | Fonte | URL |
 |---|---|---|

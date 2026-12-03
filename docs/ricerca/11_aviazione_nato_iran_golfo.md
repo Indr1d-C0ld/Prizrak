@@ -349,8 +349,9 @@ d'armata a Baden-Baden) e la sua aviazione sarebbero intervenute **[M]**. In gio
 - **Profilo tipico**: ingresso a bassissima quota, 60–150 m di giorno e col radar di inseguimento del terreno di notte,
   a 850–1000 km/h; salita breve per sganciare o lancio a bassa quota con bombe frenate e contenitori; uscita bassa.
   Tornado e F-111 da soli o in coppia di notte; F-16 e A-10 in coppia o quartetto di giorno **[M]**.
-- **In pace**: i voli a bassa quota in Germania erano limitati a 75 m (250 piedi) nelle aree dedicate e più in alto
-  altrove **[B]**: in tensione e in guerra si scende. Di notte, in pace, luci di navigazione accese (documento 04 §3.1).
+- **In pace**: i voli a bassa quota in Germania erano limitati a 75 m (250 piedi) nelle aree dedicate e a 500 piedi
+  altrove **[A]** `[BT-11/558]` (prima [B]; *corretto secondo il dossier 23 §9.4, 2026-12-04*); sotto i 75 m mai sulla RFT, solo all'estero
+  `[BT-11/558]`. In tensione e in guerra si scende. Di notte, in pace, luci di navigazione accese (documento 04 §3.1).
 - **Pacchetti** (USAFE): attacco + scorta di F-15 + F-4G/F-16C contro i SAM + EF-111 in disturbo + E-3 a
   controllo **[M]**.
 - **Allerta nucleare (QRA(N))**: Tornado, F-16, F-111 armati di B61 o WE.177 in allerta permanente sulle basi a
@@ -1243,11 +1244,16 @@ tabella completa del 06); `ir = { motori, postbruciatore, schermatura, fumo }`; 
 9. **RCS e IR misurate**: nessuna fonte aperta seria per nessun mezzo; tutte le RCS di questo dossier sono STIMA.
 10. **Tre viste in pubblico dominio** per i mezzi europei (Tornado, Alpha Jet, Jaguar, Harrier, PAH-1, Lynx).
 11. **Regole di volo a bassa quota** in pace in Germania (75 m?) e quote minime di guerra della 2ATAF e della 4ATAF.
+    *Ridotta* (*corretto secondo il dossier 23 §9.4, 2026-12-04*): la regola di pace è trovata (250 ft nelle aree, 500 ft altrove, orari al dossier 23
+    §3.5); restano le quote di guerra.
 12. **Francia**: ruolo della FATAC in una guerra in Germania; colori dei Jaguar A.
 
 ---
 
 ## 13. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
+dossier 23 (§10), non qui.
 
 ### Ordini di battaglia e reparti
 

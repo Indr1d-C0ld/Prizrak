@@ -291,7 +291,11 @@ Controllo: 1020 m a 0,20 e 280 km/h è coerente con i trasporti NASA (1370 m a 2
 | F-100D | Maniglia: **fra 230 e 180 kt** (426–333 km/h). **Sopra, l'aria tiene chiusi i portelli**; sotto, le gambe possono non bloccarsi. Non applicare g; imbardare se dopo 15 s manca la spia; dopo questa manovra l'anteriore non rientra | [M] `[F100]` |
 | F-16 (procedura trascritta su forum) | Scuotere con g alterni da −1 a +3 | [B] `[SAAF]` |
 
-**Velocità limite dei sovietici: non trovate** (un forum di simulatore dice ~350 km/h per il MiG-29 [B]). Paracadute del Su-27,
+**Velocità limite dei sovietici: trovate per il MiG-21** (*corretto secondo il dossier 25 «Correzioni da fare altrove» e §B1, §B4, §B6, 2026-12-04*): MiG-21UM/US, rientro **≤ 600 km/h** (7–8 s fino a
+550 km/h), estrazione e volo estratto **≤ 700 km/h**, per la resistenza di portelli e flap [A]; estrazione d'emergenza col
+rubinetto **≤ 500 km/h** [A]. MiG-29: col carrello che non si chiude 407 km/h [M]; rientro normale impossibile finché non si è
+a terra dopo un'emergenza [M] `[ED-M29]`. Per gli altri tipi restano non trovate (un forum di simulatore dice ~350 km/h per il
+MiG-29 [B]). Paracadute del Su-27,
 sgancio massimo 300 km/h [M], come assunto dal dossier 09.
 
 **Cosa fa una gamba che non blocca.** F-16 Kunsan, gamba destra, downlock rotto: al primo appoggio cede a 146 kt, l'aereo imbarda,
@@ -600,8 +604,11 @@ Coerenti con 256 colori e dossier 16 §8.
 **Scarico** (`carburante.toml`, chiave nuova): ritmo **600 kg/min** a 1 g (400–900); cala linearmente col battente fino a ~70% a fine serbatoio (WP); serbatoi ordinati per tenere il baricentro nella sequenza del dossier 09 §5.3; **si ferma a 800 kg** (riserva, STIMA). Asimmetria 5–10% che il SAU corregge. Scarico impedito col postbruciatore acceso. Con fiamma in zona coda: rischio di accensione. Comando a guardia.
 Massa massima d'atterraggio con carrello: **22 000 kg** (STIMA da 20 t di dossier 09, Su-24M 28/39,7 t [M]). Oltre: 0,3 m/s di Vz in meno ammessi per ogni 1000 kg.
 
-**Carrello**: comando normale ≤ 500 km/h; pneumatico d'emergenza **una volta sola** (ci sono bombole) fra 300 e 420 km/h (forma da F-100D [M], valori STIMA); sopra, i portelli non si aprono; sotto 280 km/h, non blocca (40%). Non rientra dopo. Prima scende l'anteriore (Su-24 [M]). Tempo ~10–15 s.
-Guasti possibili: anteriore solo; una principale; portello bloccato. Con danno, gamba pendente: mettila come stato a parte (nessuna lista: Shaw). Scuotere con g aiuta (+20%) (F-16 forum [B]; F-100 sconsiglia: dipende).
+**Carrello**: comando normale ≤ 500 km/h; pneumatico d'emergenza **una volta sola** (ci sono bombole) fra **280 e 450 km/h**
+(prima 300–420, forma da F-100D [M]; l'estremo alto sale perché il MiG-21 ammette l'emergenza fino a 500 km/h [A]; valori STIMA;
+*corretto secondo il dossier 25 «Correzioni da fare altrove» e §B1, §B4, §B6, 2026-12-04*); sopra, i portelli non si aprono; sotto 280 km/h, non blocca (40%). Non rientra dopo. Prima scende l'anteriore (Su-24 [M]). Tempo ~10–15 s.
+Guasti possibili: anteriore solo; una principale; portello bloccato. Con danno, gamba pendente: mettila come stato a parte (nessuna lista: Shaw). Scuotere con g aiuta (+20% per tentativo, al massimo 3): **si fa**, perché lo prescrive il manuale sovietico del MiG-21 [A]
+(prima: «F-16 forum [B]; F-100 sconsiglia: dipende»; *corretto secondo il dossier 25 «Correzioni da fare altrove» e §B1, §B4, §B6, 2026-12-04*).
 
 ### P6. Dopo: ricerca e conseguenze
 
@@ -645,12 +652,15 @@ Proposta tempi, **da tarare** (F-117 sul posto in ore [M], Yak-28 subito, in cit
 5. **Frequenza di fuoco** in pancia di caccia: nessuna.
 6. **Sequenza K-36DM da manuale** (3АБ-9200-00РЭ) e schema della figura 14 del rapporto: non letti, e prove a bassa velocità di Holloman 1996 non lette.
 7. **Tempi di ricerca** del rottame: casi sparsi, nessuna dottrina; R-855 (frequenze, attivazione) e colore della vela sconosciuti.
-8. **Velocità limite del carrello** sovietico: non trovate. Limite di ABA in RDT nel riquadro della slice: non trovato.
+8. **Velocità limite del carrello** sovietico: trovate per il MiG-21 (§A5, *corretto secondo il dossier 25, 2026-12-04*); per gli altri tipi no. Limite di ABA in RDT nel riquadro della slice: non trovato.
 9. **Velocità di contatto del B-1B**: non letta (la mia è STIMA). Le distanze di Gimli e LOT non lette.
 
 **Cose da correggere altrove:** dossier 17 §tabella animazioni: K-36D zero-zero, sostituire con K-36DM, o almeno K-36D sopra 70 km/h. Da aggiungere il timer e la quota impostata; `quota_impostata` non esiste ancora.
 
 ## Fonti
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 25» (per esempio `[ED-M29]`) sono nella
+bibliografia del dossier 25, non qui.
 
 **Lette sul documento:**
 
