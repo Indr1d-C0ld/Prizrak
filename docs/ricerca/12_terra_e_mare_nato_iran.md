@@ -294,7 +294,10 @@ tre colori (con qualche Gelboliv), inverno.
 - **All'allarme aereo** (dottrina USA FM 44-8 del 1981, **[M]**, testo non letto in questa sessione): mimetizzazione e
   dispersione prima di tutto; una colonna sotto attacco o accelera aumentando gli intervalli o si ferma ai lati della
   strada, secondo l'ordine del comandante; le armi designate e poi tutte le armi leggere sparano «a volume» davanti
-  all'aereo; i lanciafumogeni coprono i carri **[M]**. Lo Stinger della squadra è nel dossier 04 §2.10.
+  all'aereo; i lanciafumogeni coprono i carri **[M]**. Lo Stinger della squadra è nel dossier 04 §2.10. **La Bundeswehr
+  nel 1986 ha il Redeye** («Fliegerfaust 1», 1973–92), non lo Stinger, che arriva dal 1992 [B] (*corretto secondo il dossier 30 §1.2 n. 4, 2026-12-04*). I
+  battaglioni contraerei divisionali USA del 1986 sono il **3-61 ADA** (3ª corazzata) e l'**1-59 ADA** (8ª fanteria); nel
+  1989 si chiamano 3-5 e 5-3 ADA [M] (*corretto secondo il dossier 30 §1.2 n. 10, 2026-12-04*).
 - **Colonne** (FM 55-30, **[M]**, non letto): colonna chiusa con meno di 100 m tra i mezzi (di notte), colonna aperta con
   100 m o più (di giorno), infiltrazione a mezzi isolati; unità di marcia di una ventina di mezzi; mitragliatrici da 12,7
   mm sugli anelli dei camion come guardie aeree **[M]**.
@@ -826,6 +829,9 @@ anfibi del Patto, le Oslo e le Hauk nei fiordi, le Yavuz dal 1988, le Perry e gl
 ---
 
 ## 10. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 30 §1.2» (per esempio `[NM-CAP]`, `[USAG-10]`)
+sono nella bibliografia del dossier 30, non qui.
 
 ### Terra
 

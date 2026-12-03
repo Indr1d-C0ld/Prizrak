@@ -62,7 +62,7 @@ compatibilità della §1–3 sono quindi **analisi del compilatore** [B] fondate
 | R-60M | 1977 `[RUW-R60]` oppure «circa 1982» `[ENW-R60]` [M] | sì | Comunque prima del 1983. |
 | R-73 | decreto del 22/6/1984 `[AW-R73]`; «1984» `[ENW-R73]`; «1983» `[RUW-R73]` [A] | sì (dal 1984) | Prime consegne all'estero (RDT) nel 1988 `[AW-R73]`. |
 | R-73M (RMD-2), R-74 | anni '90 [M] `[RUW-R73]` `[ENW-R73]` | **no** | |
-| R-27R / R-27T | produzione dal 1984 `[RUW-R27]`; adozione formale 1987 (fonti varie: 1984, 1986) [M] | sì (dal 1984–85) | |
+| R-27R / R-27T | produzione dal 1984 `[RUW-R27]`; adozione formale 1987 [M] `MIS-R27`, da Markovskij e Perov 2005 (*corretto secondo il dossier 29 §1 n. 7, 2026-12-04*) | sì (dal 1984–85) | |
 | R-27ER / R-27ET | «adottati nel 1987» ma in servizio sovietico dal 1990 `[RUW-R27]`; 1990 `[ENW-R27]` [M] | **marginale** | Solo scenario fine 1989. |
 | R-27P / EP / AE | anni '90 o mai adottati [M] `[ENW-R27]` | **no** | |
 | R-24R / R-24T | 1981 (MiG-23ML/P) [M] `[AW-R24]` | sì | Pertinenza bassa: arma del MiG-23. |
@@ -81,7 +81,7 @@ compatibilità della §1–3 sono quindi **analisi del compilatore** [B] fondate
 | Designazione | Kh-25ML, izdeliye 713; famiglia modulare Kh-25M (ML laser, MR radiocomando, MP antiradar) | [A] `[AW-X25ML]` `[RUW-X25]` |
 | Adozione | 1981 | [A] |
 | Massa al lancio | 295–300 kg `[AW-X25ML]`; 299±8 kg `[RUW-X25]` | [A] |
-| Testata | Ф-27 (F-27), alto esplosivo; 89,6–90 kg `[AW-X25ML]` contro 140 kg `[RUW-X25]` | [B] conflitto |
+| Testata | Ф-27 (F-27), alto esplosivo; **86–90 kg**. I 140 kg di `[RUW-X25]` sono della Kh-25MR, che ha l'F-27 in due blocchi — *corretto secondo il dossier 29 §1 n. 4, 2026-12-04* | [A] `[AW-X25ML]` `MIS-X25ML` |
 | Lunghezza / diametro / apertura | 3705–3750 mm / 275–280 mm / 755–820 mm | [A] |
 | Guida | Navigazione proporzionale; coordinatore laser 24N1, campo 2°, angolo massimo di puntamento 30° | [M] `[AW-X25ML]` |
 | Portata | min 2,5–3 km, max 8–10 km (10 km lanciando da 4 km di quota) | [A] |
@@ -130,7 +130,9 @@ Fonti: http://www.airwar.ru/weapon/avz/x25ml.html · https://ru.wikipedia.org/wi
 | Aerei | MiG-23BK, MiG-27M/K/D, Su-17M3/M4, Su-24M, Su-25 | [M] |
 
 **Traiettoria.** Fase autonoma logaritmica; a 27° di angolo sul bersaglio il missile picchia; poi autoguida passiva
-`[AW-X25MP]` [M]. La MP base non ha memoria: se il radar si spegne perde il bersaglio. La MPU ha un inerziale che
+`[AW-X25MP]` [M]. La MP base non ha memoria: se il radar si spegne perde il bersaglio. *Correzione:* la testa **PRGS-2VP**
+ha una memoria breve del radar spento, di durata non dichiarata; la **PRGS-1VP** riaggancia un altro radar della postazione
+[M] `MIS-X25MP` `AW-X27` — *corretto secondo il dossier 29 §1 n. 5, 2026-12-04*. La MPU ha un inerziale che
 prolunga la guida e riaggancia `[AW-X25MP]` [M].
 
 **Baia** [B]: come la ML, lunghezza 4,2–4,3 m. Il cercatore deve agganciare **prima del lancio**: serve visibilità
@@ -278,8 +280,8 @@ Fonti: http://www.airwar.ru/weapon/avz/x59.html · https://ru.wikipedia.org/wiki
 | Voce | KAB-500L (laser) | KAB-500Kr (TV a correlazione) | Conf. |
 |---|---|---|---|
 | Adozione | 1975 (prime versioni in reparto 1979) | 1984 | [M] |
-| Massa | 525 kg `[ENW-KAB500L]`, 534 kg `[AC-KAB500L]` | 520 kg `[ENW-KAB500KR]` | [M] |
-| Testata | 450 kg, circa metà esplosivo `[ENW-KAB500L]`; «360 kg penetrante» `[CW-KAB]`; «360 kg di esplosivo» `[AC-KAB500L]` | 380 kg alto esplosivo perforante calcestruzzo | [B] / [A] |
+| Massa | **534 kg** `[AC-KAB500L]` `AB-KAB500L` [A] (i 525 kg di `[ENW-KAB500L]` scartati — *corretto secondo il dossier 29 §1 n. 1, 2026-12-04*) | 520 kg `[ENW-KAB500KR]` | [A] / [M] |
+| Testata | **360 kg** `[CW-KAB]` `AB-KAB500L` [A]; il valore di 450 kg viene solo da Deagel, ripreso da en.wikipedia; l'esplosivo non è pubblicato — *corretto secondo il dossier 29 §1 n. 2, 2026-12-04* | 380 kg alto esplosivo perforante calcestruzzo | [A] / [A] |
 | Lunghezza / diametro / apertura | 3,05 m / 400 mm / 750 mm | 3,05 m / 350–400 mm / n.d. | [M] |
 | Cercatore | Laser semiattivo 27N (poi 27N1) | TV con algoritmo a correlazione: memorizza il bersaglio rispetto ai riferimenti attorno | [M] `[AC-KAB500]` `[AW-KAB500KR]` |
 | Aggancio | Il cercatore segue lo spot laser per tutta la caduta | **Prima dello sgancio**; poi «sganciata e dimenticata», nessun vincolo di manovra | [A] |
@@ -352,7 +354,7 @@ https://ru.wikipedia.org/wiki/Су-24 · https://en.wikipedia.org/wiki/KAB-1500L
 | FAB-250 M-54 | 325 | 1795 | 268 | 97 | | [M] `[ENW-BOMBS]` |
 | FAB-250 M-62 | 300 | 1924 | 227 | 100 | | [M] |
 | FAB-500 M-54 | 450 | 1790 | 528 | 201 | | [M] |
-| FAB-500 M-62 | 400 | 2425 | 500 | 200–300 | 570–12 000 m, 500–1180 km/h | [M] `[ENW-BOMBS]` `[AW-FAB500M62]` (esplosivo in conflitto) |
+| FAB-500 M-62 | 400 | 2425 | 500 | **200–213** (i 300 kg non hanno una fonte seria — *corretto secondo il dossier 29 §1 n. 10, 2026-12-04*) | 570–12 000 m, 500–1180 km/h | [M] `JMU-BOMB` 213, `RUW-BOMBS` 200 |
 | FAB-500T | 400 | 2425 | 477 | 191 | resistente al calore | [M] |
 | FAB-1500 M-54 | n.d. | n.d. | 1550 | 675,6 | | [M] |
 | FAB-250TS / FAB-500TS (pareti spesse) | 300 / 400 | 1500 / 1500 | 260 / 509 | 61,4 / 102,1 | 500–15 000 m, fino a 1500 km/h; solai fino a 1 m / 1,25 m | [M] `[AW-FABTS]` |
@@ -378,7 +380,7 @@ https://ru.wikipedia.org/wiki/Су-24 · https://en.wikipedia.org/wiki/KAB-1500L
 | Esplosivo | 76 kg (98 kg TNT equivalenti per `[ENW-BETAB]`) | 77 kg | [M] |
 | Diametro / lunghezza | 350 / 2200 mm | 325 / 2500–2509 mm | [A] |
 | Sgancio | 30–5000 m, 600–1200 km/h `[ENW-BETAB]` | **170–1000 m, 700–1150 km/h** | [M] |
-| Meccanismo | Caduta libera (la penetrazione dipende dalla quota) | Paracadute frena e raddrizza la bomba; poi un **razzo** la spinge verso il basso: +210 m/s, acceso a circa 150 m dal suolo `[GS-BETAB]`; la spoletta AVU-582 comanda paracadute, razzo e scoppio ritardato `[FX-BETAB]` | [M] / [B] |
+| Meccanismo | Caduta libera (la penetrazione dipende dalla quota) | Paracadute frena e raddrizza la bomba; poi un **razzo** la spinge verso il basso; la spoletta AVU-582 comanda paracadute, razzo e scoppio ritardato `[FX-BETAB]`. **Tempi e spinta del razzo: nessun dato serio.** I «+210 m/s, acceso a circa 150 m» di prima erano errati: in `[GS-BETAB]` i 210 m/s sono della BETAB DS-150 della seconda guerra mondiale e i 150 m vengono dallo script di una modifica per un gioco — *corretto secondo il dossier 29 §1 n. 9, 2026-12-04* | [M] / [B] |
 | Effetto | | Perfora fino a 550 mm di **corazza**; cratere di 4,5 m in terreno medio; distrugge fino a 50 m² di pavimentazione | [M] `[AW-BETAB500SHP]` |
 | Data | n.d. | n.d. (anni '70–'80 secondo la letteratura) | [B] |
 
@@ -412,7 +414,7 @@ ha senso **integrare i blocchi BKF dentro la baia** (dispensatore interno), solu
 
 | Voce | Valore | Conf. |
 |---|---|---|
-| Massa | 520 kg; 193 kg di liquido combustibile | [M] `[AW-ODAB]` `[ENW-BOMBS]` |
+| Massa | 520 kg; circa **150 kg di ossido di etilene** (i 193 kg di piperilene sarebbero della PM) — *corretto secondo il dossier 29 §1 n. 12, 2026-12-04* | [M] massa `[AW-ODAB]` `[ENW-BOMBS]`; [B] combustibile, divulgativa russa via estratto |
 | Dimensioni | 2,28 m × 500 mm, apertura 0,5 m | [M] |
 | Sgancio | 200–1000 m, 500–1100 km/h; paracadute di coda | [M] |
 | Funzionamento | Dopo un tempo impostato disperde l'aerosol, poi una carica lo fa detonare | [M] |
@@ -536,7 +538,8 @@ Per il Prizrak, l'R-27T è l'arma silenziosa: designazione dal sensore IR passiv
 **Carico massimo del missile:** non trovato (→ §9).
 
 **Lanciatori.** APU-470 a rotaia (sotto le ali) e **AKU-470 a eiezione** (sotto la fusoliera o le ali) [A] `[AW-R27]`. L'AKU-470
-è nato per il tunnel tra i motori del Su-27: è il lanciatore naturale per una baia [B].
+è nato per il tunnel tra i motori del Su-27: è il lanciatore naturale per una baia [B]. **Ma porta solo l'R-27R:** l'R-27T va
+su rotaia, perché l'AKU-470 non ha il refrigerante del cercatore [M] `MIS-R27` — *corretto secondo il dossier 29 §1 n. 8, 2026-12-04*.
 
 **Baia** [B]. R-27R/T 3,8–4,1 m, timoni 0,97 m: due affiancate chiedono circa 2 m o uno sfalsamento in lunghezza.
 R-27ER 4,78 m: entra in una baia di 5,0 m.
@@ -638,11 +641,11 @@ Esempi [B]: CEP 7 m contro un bersaglio di raggio 5 m → 0,30; contro 10 m → 
 |---|---|---|
 | Tutte | Massa, baricentro, momenti d'inerzia, lunghezza, diametro, superfici; Cd in funzione del Mach; limiti di sgancio (quota, velocità, carico, angolo) | Massa e dimensioni sì; Cd e inerzie no → stimare [B] |
 | Bombe libere | Coefficiente balistico (tempo caratteristico sovietico), tempo di apertura del paracadute, velocità di discesa frenata (45–47 m/s per ShN) | Parziale [M] |
-| BetAB-500ShP | Sequenza: paracadute → razzo a circa 150 m → +210 m/s → spoletta ritardata | Parziale [M]/[B] |
+| BetAB-500ShP | Sequenza: paracadute → razzo → spoletta ritardata; quota d'accensione e spinta del razzo **senza dati seri** (i «150 m, +210 m/s» erano errati, §3.4) — *corretto secondo il dossier 29 §1 n. 9, 2026-12-04* | Parziale [M]/[B] |
 | Missili | Curva di spinta (Kh-58: 3,6 s forte + 15 s debole), massa del propellente, legge di guida (navigazione proporzionale, N 3–4 [B]), limiti di carico, autonomia elettrica (Kh-29: 40 s; Kh-58: 200 s) | Parziale [M] |
 | Cercatori laser | Campo 2°, angolo massimo 30° (24N1); energia ricevuta con attenuazione da foschia, nubi, fumo | [M] / energia [B] |
 | Cercatori TV | Soglia di illuminazione (50 lux), contrasto minimo, campo largo e stretto, distanza di aggancio secondo dimensione e contrasto | [M] / contrasto [B] |
-| Cercatori antiradar | Bande, sensibilità, settore, memoria (Kh-58: 15 s; Kh-25MP: nessuna) | [M] |
+| Cercatori antiradar | Bande, sensibilità, settore, memoria (Kh-58: 15 s; Kh-25MP: breve, di durata non dichiarata, con la PRGS-2VP — *corretto secondo il dossier 29 §1 n. 5, 2026-12-04*) | [M] |
 | Cercatori IR aria-aria | Banda, raffreddamento, angolo di puntamento, velocità d'inseguimento (R-73: 60°/s), finestra Sole/Luna | [M] |
 | Testate | Massa di esplosivo e TNT equivalente; raggio letale (R-73: 3,5 m; ODAB: 30 m); frammenti; penetrazione | Penetrazione: formule empiriche (tipo Young o Petry) tarate sui pochi dati [B] |
 | Spolette | Istantanea, ritardata, prossimità (laser 5 m Kh-58; ottica 5 m R-60M), leader 3–5 m | [M] |
@@ -673,8 +676,8 @@ lungo con il trapezio, perché il missile IR deve agganciare dall'esterno [B].
 | **Antipista** | 2 BetAB-500ShP | 2 BetAB-500ShP | 2 R-60M | circa 1610–1790 kg | Passaggio a 170–1000 m e 700–1150 km/h |
 | **Antipista di precisione** (giorno) | 2 KAB-500Kr | 2 KAB-500Kr | 2 R-73 | circa 2290 kg | Meno bombe, più precise |
 | **Aerei e radar allo scoperto** | 2 RBK-500 AO-2,5RT | 1 ODAB-500 + 1 RBK-500 | 2 R-73 | circa 2240 kg | Blocchi BKF interni come alternativa al KMGU [B] |
-| **Caccia contro AWACS** | 2 R-27R (o ER fine 1989) | 2 R-27T (o ET fine 1989) | 2 R-73 | circa 1220 kg | Doppia scelta: radar (emette) o IR (silenzioso) |
-| **Scorta / superiorità** | 2 R-27R | 2 R-27T | 4 R-60M oppure 2 R-73 | circa 1190–1220 kg | GSh-301 con 150 colpi |
+| **Caccia contro AWACS** | 2 R-27R (o ER fine 1989) | 2 R-27T (o ET fine 1989) | 2 R-73 | circa 1220 kg | Doppia scelta: radar (emette) o IR (silenzioso). **L'R-27T in baia non ha un lanciatore vero** (l'AKU-470 porta solo l'R-27R): servirebbe un trapezio inventato; dall'8/11 R-27T fuori dalle baie — *corretto secondo il dossier 29 §1 n. 8, 2026-12-04* |
+| **Scorta / superiorità** | 2 R-27R | 2 R-27T | 4 R-60M oppure 2 R-73 | circa 1190–1220 kg | GSh-301 con 150 colpi. Stessa riserva sull'R-27T della riga sopra — *corretto secondo il dossier 29 §1 n. 8, 2026-12-04* |
 | **Antinave** (porto, costa) | 1 Kh-29T | 1 Kh-29L | 2 R-73 | circa 1550 kg | Kh-31A esclusa per data |
 
 Masse calcolate dalle schede (missili e bombe, senza lanciatori) [B]. L'AKU-58 pesa 185 kg vuoto `[AW-X31P]` [M]:
@@ -687,10 +690,11 @@ contarlo nel bilancio di massa.
 1. **Date esatte**: KAB-1500L (-F, -Pr), KAB-1500TK, KAB-1500Kr, KAB-500-OD, BetAB-500 e BetAB-500ShP, singole RBK,
    ODAB-500P e PM, Kh-25MPU. Solo «anni '80» o fonti in conflitto.
 2. **R-27R/T**: data formale (1984, 1986 o 1987) da chiudere su una fonte primaria (Markovskij-Perov, rivista «Aviaciya
-   i kosmonavtika»). **Kh-58**: 1978, 1980 o 1982. **R-60M**: 1977 o 1982.
+   i kosmonavtika»). *Chiusa* (*corretto secondo il dossier 29 §1 n. 7, 2026-12-04*): prove di Stato e produzione dal 1984, adozione formale nel 1987 [M]
+   `MIS-R27`, da Markovskij e Perov 2005; ER ed ET nel 1990. **Kh-58**: 1978, 1980 o 1982. **R-60M**: 1977 o 1982.
 3. **Kh-31A**: adottata nel 1989 o mai prima del 1991? Fonti opposte.
-4. **Testata della KAB-500L**: 450 kg o 360 kg? Esplosivo?
-5. **Kh-25ML**: testata da 90 kg o 140 kg?
+4. **Testata della KAB-500L**: 450 kg o 360 kg? Esplosivo? *Ridotta* (*corretto secondo il dossier 29 §1 n. 2, 2026-12-04*): 360 kg; l'esplosivo resta non pubblicato.
+5. ~~**Kh-25ML**: testata da 90 kg o 140 kg?~~ *Chiusa* (*corretto secondo il dossier 29 §1 n. 4, 2026-12-04*): 86–90 kg; i 140 kg sono della Kh-25MR.
 6. **Kh-25MP**: portata 10 km o 40 km, e da quale quota.
 7. **BetAB-500ShP**: massa (380 o 424 kg), velocità d'impatto, penetrazione nel calcestruzzo, tempi della sequenza.
 8. **Codici laser sovietici**: se e come la 24N1/27N distingueva gli illuminatori; lunghezza d'onda di Klen e Kaira; portate
@@ -707,6 +711,9 @@ contarlo nel bilancio di massa.
 ---
 
 ## 10. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 29 §1» (per esempio `MIS-R27`, `AB-KAB500L`)
+sono nella bibliografia del dossier 29 (§16), non qui.
 
 **airwar.ru («Ugolok neba»)** — pagine in codifica cp1251, consultate il 30/10/2026:
 - `[AW-X25ML]` http://www.airwar.ru/weapon/avz/x25ml.html

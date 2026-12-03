@@ -696,7 +696,13 @@ Distanze dal confine: CALCOLO su spezzata approssimata, ±10 km. Tipi 1986 **[M]
 | **Bitburg, Zulu** | F-15C | **4** in stato (2 coppie), AIM-7 e AIM-9L | **5 min**; dall'avviamento al contatto col comando 2–3 min | [A]/[M] | `[AGC-Z]` `[AGC-G]` |
 | **Soesterberg** | F-15C | coppia, decollo a 15 s | non indicato | [M] | `[AGC-A]` |
 | **Wildenrath, Battle Flight** | Phantom FGR.2 | 2 | **2 min in cabina o 5 min in hangar** (C24) | [A] | `[RAF-22A]` |
-| Wittmund, Neuburg | F-4F | 2 | **Non trovato per il 1986**; 15 min è il dato attuale; `[D04]` STIMA 5–15 | [B] | `[TAG]` `[WP-TLG71]` |
+| Wittmund, Neuburg | F-4F | 2 | **Non trovato per il 1986**; 15 min è il dato attuale; `[D04]` STIMA 5–15. **In pace non intercettano sopra la RFT** (sotto la tabella) | [B] | `[TAG]` `[WP-TLG71]` |
+
+**Polizia dell'aria in pace** (*corretto secondo il dossier 30 §1.2 n. 1, 2026-12-04*): sopra la RFT, fino al 3/10/1990, era **solo delle tre potenze** (USA, Regno
+Unito, Francia), per il Trattato di Parigi del 1954. Le Alarmrotten della Luftwaffe (Wittmund, Neuburg) potevano solo soccorrere
+aerei in difficoltà o pedinare aerei sospetti **in spazio aereo internazionale**; la Luftwaffe gestiva radar e CRC, ma le decisioni
+erano delle tre potenze, con controllori di collegamento nei CRC tedeschi. **Sopra l'Assia nel 1986, contro un intruso, decollano
+solo americani o britannici** [A] `[AIRCOM-DE]` (sigla del dossier 30).
 | Nörvenich ecc. | B61, QRA(N) | 2–4 | altro compito: non decollano per intercettare | [M] | `[D15]` |
 
 **Bitburg, la sequenza** **[M]** `[AGC-Z]`:
@@ -1023,7 +1029,7 @@ Fonte: veterani del 18° corso piloti NVA `[FFL]` **[M]**, fonte eccezionale, ep
 8. Vuoto di carburante, discesa, Belgio. ~10:30 cade su una casa a Bellegem, 1 morto. Restavano ~15 min. Mai sparato.
 
 **Altri casi.**
-- **Tu-22, 26/5/1987** **[B]** `[WP-TLG71]`: Alarmrotte Wittmund intercetta sulla direttrice Wittmund-Jever; spinto verso lo spazio britannico. Cause non dette.
+- **Tu-22, 26/5/1987** **[B]** `[WP-TLG71]`: Alarmrotte Wittmund intercetta sulla direttrice Wittmund-Jever; spinto verso lo spazio britannico. Cause non dette. Coerente col limite della Luftwaffe in pace, che poteva pedinare solo in spazio aereo internazionale (§3.8; *corretto secondo il dossier 30 §1.2 n. 1, 2026-12-04*).
 - **QRA britannica** **[M]** `[SAL]` `[AGC-IL]`: sortite da 10 min a **7,5 h con 3000 nm**. Scorta di due Badger ~1 ora, poi distacco per rifornire. Di notte il bersaglio può spegnere le luci. Un «Coot-A» fugge al primo segnale radio o radar: serve l'avvicinamento silenzioso. Foto con Pentax e 150 mm.
 - **Il-62 con livrea Aeroflot**, senza risposta, fuori piano, verso una flotta: il Phantom si mette **decine di piedi** sotto, vede un portello con obiettivi, lo segue fuori. Racconto di un pilota non nominato **[B]** `[AGC-IL]`.
 - **Aeroflot sul New England, 8/11/1981** **[M]** `[CSM81]` `[UPI81]`: Mosca–Washington e ritorno fuori rotta su Groton e Pease. Niente caccia. URSS: errore del piano e controllori canadesi. Dipartimento di Stato: deliberato. **Sospensione di una settimana.**
@@ -1364,6 +1370,15 @@ Effetti (principio [M], suono [B]): KY-58 su frequenza fissa = fruscio digitale;
 | Armi | «Пуск» / «Сброс» / «Выход» | «Понял» |
 | Avvicinamento | «Шасси выпущены, к посадке готов» | «Посадку разрешаю» |
 | Conferma | «Понял» / «Выполняю» | «Выполняйте» |
+
+**Con la torre** (*corretto secondo il dossier 25 «Correzioni da fare altrove» e §C4, 2026-12-04*): il manuale del MiG-21 `[M21]` (sigla del dossier 25) dà la forma scritta
+**«Взлет разрешен»** accanto a «Взлёт разрешаю»: entrambe possibili, nessuna da regolamento radio. Conferma **i punti di
+chiamata e chi parla** [A], non le parole: avvio; tettuccio chiuso e rullaggio; ingresso in pista; sulla pista, strumenti a
+posto, richiesta di decollo; **prima della terza virata carrello fuori e richiesta d'atterraggio**; sul punto di rientro
+richiesta delle condizioni (pista in uso, livello di transizione, pressione), e **il РП dà il QFE** [A]; contatto col КП
+(РСП) con la quota, poi rotta e discesa; traverso del ДПРС; riporto di un guasto. Di notte, a terra, si parla anche a luci
+(lampeggiante per i tacchi, faro di rullaggio per dire che si parte) [A]. Per la RDT restano preferibili i termini NVA
+del §5.4.
 
 Posti **[M]** `[D05]`: РП (direttore del volo), РЗП (zona d'atterraggio), штурман наведения al KP/PN. **«Zapret» come ordine radio: non confermato** (tre ricerche); запрет огня in `[D13]` §8.3 è ricostruzione [B]. Gregario sovietico: forma non trovata.
 
@@ -2256,7 +2271,7 @@ Ogni fatto del mondo ha quattro valori separati, non un solo «livello di allarm
 
 ### 9.4 Correzioni da fare in altri dossier
 
-**Non applicate:** questo lavoro non tocca altri file.
+**Non applicate:** questo lavoro non tocca altri file. *Applicate il 2026-12-04 (voce A13 del catalogo), ciascuna con la sua nota nel dossier di destinazione.*
 
 | Dossier, § | Che cosa dice | Da correggere in | Gravità |
 |---|---|---|---|
@@ -2295,6 +2310,9 @@ Nessuna correzione: `[D22]` (coerente col calcolo), `[D14]` §1.1 sul modo S.
 ---
 
 ## 10. Fonti
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 30 §1.2» (per esempio `[NM-CAP]`, `[USAG-10]`)
+sono nella bibliografia del dossier 30, non qui. La sigla `[M21]` del §5.7 è nella bibliografia del dossier 25.
 
 **Lettura:** «letta» = aperta e letta, spesso con estrattore automatico, nei passi utili; i numeri estratti vanno ricontrollati prima di un uso definitivo. «Parte» = solo alcune parti. «Estratto» = **solo estratto del motore di ricerca**. «Non letta» = citata, inaccessibile. Le chiavi unificano le cinque ricerche. Alcuni URL erano già abbreviati nelle ricerche: segnati con «…».
 

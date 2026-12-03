@@ -439,7 +439,7 @@ sono **[B]** per definizione; la confidenza indicata accanto ai riferimenti real
 | Raggio hi-lo-hi | **1 000–1 150 km** | F-117 autonomia 1 720 km [A] | 800 km alti (~2,4 kg/km) + 300 km bassi per tratta. |
 | Autonomia di trasferimento | 3 000 km (interno); sonda di rifornimento retrattile | Su-24MK 2 775 km [A] | Sonda retrattile come sul Su-24M, con portello. |
 | Fattore di carico | +7 g | MiG-29 +9 g [M]; Su-24 +6,5 g [B] | Struttura appesantita dalle baie: caccia «onesto», non da duello. |
-| Corsa di decollo / atterraggio | 800 m / 900 m con paracadute | — | Coerente con piste disperse di 1 500–2 000 m. |
+| Corsa di decollo / atterraggio | 800 m / 900 m con paracadute. Col toml di oggi e senza flaperoni, a 26,1 t: **~1065 m a secco, ~709 m col postbruciatore**; atterraggio a 20 t **~684 m col paracadute**, ~1159 m senza (CALCOLO del dossier 25 §C3 ed §E5). Con i flaperoni tornano i valori del dossier 09 §7.1; la scelta è aperta (25 §P9) — *corretto secondo il dossier 25 «Correzioni da fare altrove» e §C3, 2026-12-04* | — | Coerente con piste disperse di 1 500–2 000 m. |
 
 ### 7.6 Carico e baie interne
 Ordigni di riferimento (dati reali):

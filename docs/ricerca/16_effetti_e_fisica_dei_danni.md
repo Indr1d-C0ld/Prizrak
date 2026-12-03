@@ -102,19 +102,19 @@ penetranti alluminizzate (STIMA).
 | Arma | Esplosivo C (kg) | Corpo M (kg, STIMA) | RE (STIMA) | W_aria (kg TNT) | W_cratere (kg TNT) | Conf. |
 |---|---|---|---|---|---|---|
 | FAB-250 M-62 | 100 | 127 | 1,0 | 72 | 100 | [M] C / [B] resto |
-| FAB-500 M-62 | 200–300 (conflitto, dossier 03 §3.2) | 200–300 | 1,0 | 140–231 | 200–300 | [B] |
+| FAB-500 M-62 | **200–213** (prima 200–300; *corretto secondo il dossier 29 §1 n. 10, 2026-12-04*) | 287–300 | 1,0 | **140–151** | **200–213** | [M] C / [B] resto |
 | FAB-500ShN | 221 | 260 | 1,0 | 158 | 221 | [M] C / [B] |
 | OFAB-250-270 | 94–97 | 172 | 1,0 | 63 | 95 | [M] C / [B] |
 | FAB-1500 M-54 | 676 | 870 | 1,0 | 480 | 676 | [M] C / [B] |
 | BetAB-500ShP | 77 | 300–350 | 1,27 | 64 | 98 | [M] C / [B] |
-| KAB-500L | 200–360 (conflitto, dossier 03 §2.8) | 165–250 | 1,1 | 159–324 | 220–400 | [B] |
+| KAB-500L | 200–360 (conflitto, dossier 03 §2.8). **Testata di 360 kg in tutto**, esplosivo non pubblicato: con C 150–180 kg e involucro 360 − C, W_aria **117–145** (CALCOLO del 29 §5.6); il motore tiene 159 kg finché il nodo 74 non rivede il danno — *corretto secondo il dossier 29 §1 n. 2, 2026-12-04* | 165–250 | 1,1 | 159–324 | 220–400 | [B] |
 | KAB-500Kr | n.d.; testata 380 kg perforante | — | 1,1 | 100–150 (STIMA) | 120–180 | [B] |
 | KAB-1500L-F | ~1100 di testata, esplosivo n.d. | — | 1,1 | 500–700 (STIMA) | 600–900 | [B] |
 | Kh-29L/T | 116 | 200 | 1,1 | 89 | 128 | [A] C / [B] |
 | Kh-25ML | 90 di testata (conflitto 90/140) | — | 1,1 | 30–40 (STIMA) | 45–60 | [B] |
 | Kh-58 | 58,5 | 90 | 1,1 | 42 | 64 | [M] C / [B] |
 | R-73 (barre) | ≈ 3,5 (STIMA) di 7,4 kg | 3,9 | 1,1 | 2,5 | — | [B] |
-| ODAB-500P | 193 di combustibile | — | v. §2.11 | 300–600 nella nube (STIMA) | piccolo | [B] |
+| ODAB-500P | circa 150 di ossido di etilene (prima 193, che sarebbero della PM; *corretto secondo il dossier 29 §1 n. 12, 2026-12-04*) | — | v. §2.11 | 300–600 nella nube (STIMA) | piccolo | [B] |
 
 ### 2.3 Scalatura di Hopkinson-Cranz e di Sachs
 
@@ -1404,6 +1404,9 @@ pozza, colonne di fumo, luce locale, timbri di heightmap, salvataggio dello stat
 ---
 
 ## 12. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 29 §1» (per esempio `MIS-R27`, `AB-KAB500L`)
+sono nella bibliografia del dossier 29 (§16), non qui.
 
 **Esplosioni in aria e scalature**
 - **[SWIS94]** M. M. Swisdak Jr., *Simplified Kingery Airblast Calculations*, NSWC Indian Head, agosto 1994, DTIC

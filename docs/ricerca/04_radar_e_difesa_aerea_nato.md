@@ -172,15 +172,15 @@ Mostrare il fianco a un radar è il peggior errore possibile.
 
 | Sistema | Radar (ruolo, banda) | Missile: portata / quota | Velocità | Guida | Testata, spoletta | In Germania 1983–89 | Conf. |
 |---|---|---|---|---|---|---|---|
-| **Nike Hercules** (MIM-14B) | HIPAR (L), LOPAR, TTR (X), TRR (Ku), MTR (X) | 140 km / fino a 45,7 km | Mach 3,65 | comando radio | M17 a frammentazione o W-31 nucleare; detonazione a comando | USA fino al 1984–85; Luftwaffe, Belgio, Olanda fino al 1987–89 | [M] `[DS-M14]` |
+| **Nike Hercules** (MIM-14B) | HIPAR (L), LOPAR, TTR (X), TRR (Ku), MTR (X) | 140 km / fino a **30,5 km** (prima 45,7; *corretto secondo il dossier 30 §1.2 n. 2, 2026-12-04*) | Mach 3,65 | comando radio | M17 a frammentazione o W-31 nucleare; detonazione a comando | USA fino al 1984–85; Luftwaffe, Belgio, Olanda fino al 1987–89 | [M] `[DS-M14]` |
 | **I-HAWK** (MIM-23B/C/E) | PAR (UHF o L), CWAR (X/J), HPI (X), ROR (Ku/K) | 1,5–40 km in quota; 2,5–20 km bassa quota / 60 m–17,7 km | Mach 2,5 | semiattiva CW, navigazione proporzionale | 74 kg a scoppio-frammentazione; spolette di prossimità e a impatto | fascia HAWK tedesca, USA, belga, olandese | [M] `[DS-M23]` |
-| **Patriot** (MIM-104A) | MPQ-53 (G/H) multifunzione | 3–70 km (radar 3–170 km) / fino a 24 km | Mach 5 (fonte); altre fonti meno | inerziale + comando + TVM | 91 kg M248 a frammentazione; prossimità radar | USA dal 1985; Luftwaffe dal 1987–89 | [M] `[DS-M104]` |
-| **Roland 2** | ricerca D/L Doppler 16 km; inseguimento J monopulso | 0,5–6,3/8 km / 20–5500 m | Mach 1,6 | comando sulla linea di vista (radar o ottico) | 6,5 kg preframmentata; prossimità e impatto | Bundeswehr dal 1978; Luftwaffe per le basi USA (accordo 1983) | [M] `[DS-M115]` `[FAS-ROLAND]` |
+| **Patriot** (MIM-104A) | MPQ-53 (G/H) multifunzione | 3–70 km (radar 3–170 km), minima 3 km / 60 m–24 km | **Mach 3–3,5** (~1190 m/s); Mach 5 è una cifra isolata (*corretto secondo il dossier 30 §1.2 n. 5, 2026-12-04*) | inerziale + comando + TVM | 91 kg M248 a frammentazione; prossimità radar | USA dal 1985; Luftwaffe dal 1987–89 | [M] `[DS-M104]` |
+| **Roland 2** | ricerca D/L Doppler 16 km; inseguimento J monopulso | 0,5–6,3/8 km / 20–5500 m | Mach 1,6 | comando sulla linea di vista (radar o ottico) | 6,5 kg preframmentata; prossimità e impatto | Bundeswehr dal 1978; Luftwaffe per le basi USA (accordo 1983): la versione su autocarro (FRR) solo dal 1987 (*corretto secondo il dossier 30 §1.2 n. 8, 2026-12-04*) | [M] `[DS-M115]` `[FAS-ROLAND]` |
 | **Rapier FSA/FSB** | ricerca Doppler ~15 km; Blindfire DN181 (K/Ku) | ~0,4–6,8 km / 3 km | Mach 2 circa | comando sulla linea di vista (ottico; radar con Blindfire) | 1,4 kg, **solo spoletta a contatto** | RAF Regiment a 4 basi RAF Germany; British Army (Tracked Rapier dal 1983) | [A] `[WP-RAPIER]` |
 | **Chaparral** (MIM-72C) | FAAR AN/MPQ-49 (D/L o S) | 0,5–9 km / 15–3000 m | Mach 1,5 | IR passiva | 12,6 kg M250; spoletta Doppler direzionale M817 | divisioni USA | [M] `[DS-M72]` |
-| **Gepard** | MPDR 12 (E/S, 60 giri/min); inseguimento J monopulso Doppler | cannoni 35 mm, ~3,5 km | 1180 m/s alla bocca | tiro calcolato da radar | — | Bundeswehr (anche Belgio; Olanda col CA-1) | [M] `[RT-GEPARD]` |
+| **Gepard** | MPDR 12 (E/S, 60 giri/min); inseguimento J monopulso Doppler | cannoni 35 mm, ~3,5 km (nel 1986 HEI/SAPHEI; *corretto secondo il dossier 30 §1.2 n. 6, 2026-12-04*) | 1180 m/s alla bocca | tiro calcolato da radar | — | Bundeswehr (anche Belgio; Olanda col CA-1) | [M] `[RT-GEPARD]` |
 | **Vulcan** (M163) | AN/VPS-2 solo distanza, 5 km su 1 m² | 20 mm, ~1,2 km STIMA | — | ottico + radar di distanza | — | divisioni USA | [M] `[AFV-M163]` |
-| **Stinger** (FIM-92A/B) | — (IFF a bordo) | 0,2–~4,5 km / ~3,5 km | Mach 2,2 | IR (B: IR/UV dal 1983) | 3 kg; prossimità e impatto ritardato | USA dal 1981; altri alleati | [M] `[DS-M92]` |
+| **Stinger** (FIM-92A/B) | — (IFF a bordo) | 0,2–~4,5 km / ~3,5 km | Mach 2,2 | IR (B: IR/UV dal 1983) | **1,02 kg con 320 g di esplosivo** (i 3 kg sono probabilmente l'intera sezione); **solo impatto** sulle A/B (*corretto secondo il dossier 30 §1.2 n. 3, 2026-12-04*) | USA dal 1981; altri alleati. **La Bundeswehr nel 1986 ha il Redeye** («Fliegerfaust 1», 1973–92), lo Stinger solo dal 1992 (*corretto secondo il dossier 30 §1.2 n. 4, 2026-12-04*) | [M] `[DS-M92]`; testata [B] `[DE-STINGER]`, spoletta [A] `[FM44-18-1]` |
 | **Crotale** | Mirador (S) 18,5 km; TRS 3207 (X) 12 km | ~10 km STIMA | ~Mach 2,3 STIMA | comando sulla linea di vista | n.d. | **no** (Francia metropolitana; Arabia Saudita come Shahine) | [M] `[RT-CROTALE]` |
 
 ### 2.2 Nike Hercules
@@ -204,7 +204,8 @@ Mostrare il fianco a un radar è il peggior errore possibile.
 4. L'MTR segue il missile; il computer invia comandi radio; la testata esplode **a comando**.
 5. Una sola coppia TTR/MTR: **un bersaglio alla volta per batteria** **[M]** (conoscenza consolidata).
 
-**Missile** **[M]** `[DS-M14]`: Mach 3,65; quota massima 45 700 m; portata 140 km; 2505 kg senza booster; testata M17
+**Missile** **[M]** `[DS-M14]`: Mach 3,65; quota massima d'intercetto **30 500 m** (100 000 ft) [M] `[NM-CAP]`; i 45 700 m di prima sono
+sbagliati secondo nikemissile.org (*corretto secondo il dossier 30 §1.2 n. 2, 2026-12-04*); portata 140 km; 2505 kg senza booster; testata M17
 (T45) a frammentazione oppure nucleare W-31 (2 o 40 kt). Carico G **non trovato**.
 
 **Punti deboli**: siti fissi noti da anni; elettronica a valvole; i siti in 2ATAF e 4ATAF erano diventati di fatto fissi
@@ -287,7 +288,9 @@ missili**, albero d'antenna. Il battaglione ha un centro AN/MSQ-116.
 comando; fase finale **TVM** (*track-via-missile*): il cercatore del missile vede l'eco del bersaglio illuminato dal
 radar e la rimanda a terra, che calcola i comandi **[A]** `[DS-M104]`. Tempo di reazione **non trovato**.
 
-**Missile MIM-104A** **[M]** `[DS-M104]`: 900 kg; Mach 5 (cifra della fonte); quota massima 24 000 m; portata 70 km;
+**Missile MIM-104A** **[M]** `[DS-M104]`: 900 kg; Mach 5 (cifra della fonte, isolata: le altre danno **Mach 3–3,5, circa 1190 m/s**
+[B] `[GS-PATS]` `[WP-PATRIOT]` `[MI-PAT]`); quota massima 24 000 m; portata 70 km; **portata minima 3 km, quota minima 60 m**
+(*corretto secondo il dossier 30 §1.2 n. 5, 2026-12-04*);
 testata M248 da 91 kg con frammenti da 2 g; spoletta di prossimità radar. **MIM-104B SOJC** (fine anni '80): traiettoria
 alta verso il disturbatore, si dirige sull'emettitore più forte **[A]** `[FM3-01.11]`. **PAC-1** sul campo da luglio 1988
 (solo software, capacità limitata contro missili balistici) **[M]** `[DS-M104]`.
@@ -319,7 +322,9 @@ Kh-31P (03).
   0,5–2 km; quota 20–5500 m; testata 6,5 kg preframmentata con spoletta di prossimità e a impatto; probabilità di colpire
   80% (dato di fabbrica).
 - USA: Roland mai dichiarato pienamente operativo; produzione chiusa nel 1985 **[M]** `[DS-M115]`. Non in Europa.
-- In Germania: esercito (Roland su Marder); Luftwaffe con Roland su camion per le basi (accordo 1983 `[CSM-1983]`). In
+- In Germania: esercito (Roland su Marder); Luftwaffe con Roland su camion per le basi (accordo 1983 `[CSM-1983]`). La
+  versione su autocarro (FRR) entra in servizio **dal 1987**: nel 1986 non è ancora operativa [M] `[DWP-ROL]`, la deduzione [B]
+  (*corretto secondo il dossier 30 §1.2 n. 8, 2026-12-04*). In
   Schleswig-Holstein: 6 unità a Kropp, 6 a Tarp, 6 a Nordholz, 4 di riserva ad Alt Duvenstedt **[M]** `[WP-BALTAP]`.
   Forze francesi in Germania: Roland **[M]** (conoscenza consolidata).
 
@@ -360,7 +365,8 @@ Kh-31P (03).
 - Radar di tiro Siemens-Albis: banda J (Ku), monopulso Doppler, 15 km, reiezione del clutter >23 dB **[M]**
   `[RT-GEPARD]`.
 - Armi: due cannoni da 35 mm, 550 colpi/min per canna, 1180 m/s alla bocca, copertura di combattimento 3500 m; 680
-  colpi **[M]** `[RT-GEPARD]`.
+  colpi **[M]** `[RT-GEPARD]`. **Nel 1986** munizioni HEI/SAPHEI a 1175 m/s, portata utile 3,5 km; le FAPDS a 1400 m/s e
+  5,5 km sono successive **[A]** `[DE-GEPARD]` (*corretto secondo il dossier 30 §1.2 n. 6, 2026-12-04*).
 - Tempo di reazione: **non trovato** (STIMA 6–10 s).
 - In Schleswig-Holstein: 36 Gepard del 6° reggimento contraereo a Lütjenburg **[M]** `[WP-BALTAP]`. Belgio: 54 Gepard
   **[M]** `[GS-NORTHAG]`.
@@ -375,7 +381,11 @@ Kh-31P (03).
 - FIM-92A in servizio dal 1981; FIM-92B «POST» (cercatore IR/UV) in produzione limitata dal 1983; RMP (FIM-92C) ai
   reparti USA da luglio 1989 **[M]** `[DS-M92]`.
 - Attivazione circa 6 s (raffreddamento, giroscopio); Mach 2,2 in 2 s; insegue bersagli che manovrano a più di 8 g;
-  testata 3 kg con prossimità e impatto ritardato; portata minima 200 m **[M]** `[DS-M92]`. Portata massima ~4,5 km e
+  testata 3 kg con prossimità e impatto ritardato; portata minima 200 m **[M]** `[DS-M92]`. *Correzione* (*corretto secondo il dossier 30 §1.2 n. 3, 2026-12-04*):
+  testata **1,02 kg con 320 g di esplosivo** [B] `[DE-STINGER]` (i 3 kg sono probabilmente l'intera sezione), **spoletta solo a
+  impatto**, nessuna prossimità sulle A/B [A] `[FM44-18-1]`.
+- **Bundeswehr**: nel 1986 ha il **Redeye** («Fliegerfaust 1», 1973–92), non lo Stinger, che arriva dal 1992 [B] `[DE-REDEYE]`
+  `[DE-STINGER]` `[DW-FR5]` (*corretto secondo il dossier 30 §1.2 n. 4, 2026-12-04*). Portata massima ~4,5 km e
   quota ~3,5 km **[M]** (conoscenza consolidata).
 - IFF a bordo con Mode 4 (vero amico) e Mode 3 **[A]** `[FM3-01.11]`.
 - Avenger (Stinger su HMMWV): primo reparto ad aprile 1989 **[M]** `[DS-M92]`: marginale per la finestra.
@@ -477,7 +487,7 @@ Kh-31P (03).
 | **AWG-9** | F-14A | X; ricerca CW, distanza in ricerca, TWS; picco 10,2 kW [B]; antenna 91 cm | ~204 km (110 nm) su 5 m² [B]; inseguimento fino a 240 km | TWS 24 tracce, 18 mostrate, 6 tiri simultanei [A] | `[WP-AWG9]` `[DS-M54]` |
 | **AI.24 Foxhunter** | Tornado F.2/F.3 (solo Regno Unito) | X, FMICW (Doppler con distanza a modulazione di frequenza) + impulsi compressi; TWT; Cassegrain | strumentale 185 km | anni di ritardo; F.2 consegnati dal 5/11/1984 **con zavorra in cemento e piombo («Blue Circle») al posto del radar**; 29 Sqn operativo nel novembre 1987; ancora «standard provvisorio» nell'aprile 1990 | [A] zavorra `[WP-AI24]` `[WP-TADV]`; [M] `[RT-FOXHUNTER]` `[HANSARD-1990]` |
 | **APQ-120** | F-4E | radar a impulsi a stato solido, **non Doppler**: praticamente nessun look-down | n.d. | antenna più piccola per fare posto al cannone | [M]/[B] `[WP-APQ120]` |
-| **F-4F** | Luftwaffe | APQ-120 semplificato, **senza illuminatore per lo Sparrow** | n.d. | solo AIM-9 fino al programma ICE (anni '90) | [B]/[M] `[AW-F4F]` |
+| **F-4F** | Luftwaffe | APQ-120 semplificato, **senza illuminatore per lo Sparrow** | n.d. | solo AIM-9 fino al programma ICE (anni '90): AIM-9L di produzione europea dopo il programma Peace Rhine (metà 1980 – inizio 1984), prima solo AIM-9B/FGW.2; mai AIM-7 fino all'ICE [M] `[DE-F4]` (*corretto secondo il dossier 30 §1.2 n. 11, 2026-12-04*) | [B]/[M] `[AW-F4F]` |
 | **RDM / RDI** | Mirage 2000C | RDM: primi 37 aerei (dal luglio 1984); RDI Doppler a impulsi dal 1987 | RDI ~150 km [B]; RDM ~110 km su 5 m² [B] | l'RDM iniziale forse non guidava missili radar [B] | [M] date `[WP-M2000]` |
 
 ### 3.4 Missili aria-aria
@@ -489,7 +499,7 @@ Kh-31P (03).
 | **Sky Flash** | Phantom 1978; Tornado 1987 | semiattiva monopulso inverso Marconi; spoletta attiva Thorn-EMI | 31 km a 9000 m; 26 km a 1500 m (SuperTEMP dal 1988: 34 / 30 km) | Mach 4 | 39,5 kg | Phantom RAF (Wildenrath), Tornado F.3 | [M] `[WP-SKYFLASH]` |
 | **AIM-54A** | 1974 | semiattiva poi **attiva negli ultimi 18,2 km** | 135 km frontale; minima ~3,7 km | Mach 4+ | 60 kg Mk 82; prossimità radar, IR, impatto | F-14 (Mediterraneo, Iran) | [A] `[DS-M54]` `[FAS-AIM54]` |
 | **AIM-54C** | 1986 | digitale, inerziale | come sopra | Mach 4+ | WDU-29/B | F-14 USN | [A] `[DS-M54]` |
-| **AIM-9L** | 1977 | IR **ogni aspetto**, InSb raffreddato ad argon | FAS: 10–18 miglia (16–29 km), cinematica in quota | Mach 2,5 | 9,4 kg WDU-17/B anulare; spoletta laser DSU-15 | tutti (prodotto anche in Germania) | [A] `[DS-M9]` `[KOPP-AIM9]`; portata [M] |
+| **AIM-9L** | 1977 | IR **ogni aspetto**, InSb raffreddato ad argon | FAS: 10–18 miglia (16–29 km), cinematica in quota | Mach 2,5 | 9,4 kg WDU-17/B anulare; spoletta laser DSU-15 | tutti (prodotto anche in Germania); F-4F della Luftwaffe dal programma Peace Rhine, 1980–84 (*corretto secondo il dossier 30 §1.2 n. 11, 2026-12-04*) | [A] `[DS-M9]` `[KOPP-AIM9]`; portata [M] |
 | **AIM-9M** | consegne 1983 | come L + IRCCM, motore a basso fumo | come L | Mach 2,5 | come L | USAF/USN | [A] `[DS-M9]` |
 | **AIM-9P** | 1978 (export) | derivato J/N; P-4 ogni aspetto | n.d. | n.d. | P-1 spoletta laser | Turchia, Norvegia, Danimarca, Iran? | [A] `[DS-M9]`; utenti [B] |
 | **Super 530F** | 1979 (Mirage F1) | semiattiva | ~25 km | Mach 4,5 | 30 kg; spoletta RF | Mirage F1C | [B] `[WP-S530]` |
@@ -529,7 +539,11 @@ Carico G dei missili e portate minime di AIM-7/AIM-9: **non trovati** in fonti s
   **[A]**.
 - **Missili dell'esercito**: centri di controllo missili (MCC) accanto ai CRC. A Börfink un MCC controllava Nike e HAWK
   di due gruppi USA sotto la 4ATAF; a Lauda (bunker «Gustav») un MCC per l'HAWK con un allocatore dei bersagli SAM
-  («SAMA») **[M]** `[UAG-ADA2]`. Il 32nd AADCOM USA aveva 4 brigate (10a, 69a, 94a, 108a) **[A]** `[WP-32AADC]`.
+  («SAMA») **[M]** `[UAG-ADA2]`. **Lauda è il CRC** (2./FmRgt 32) con il centro di controllo missili USA e l'allocatore dei
+  bersagli, **non un sito missilistico** [M] `[WP-4ATAF]` `[USAG-10]` (*corretto secondo il dossier 30 §1.2 n. 9, 2026-12-04*). Il 32nd AADCOM USA aveva 4 brigate
+  (10a, 69a, 94a, 108a) **[A]** `[WP-32AADC]`.
+- **Battaglioni contraerei divisionali USA del 1986**: **3-61 ADA** (3ª corazzata) e **1-59 ADA** (8ª fanteria); gli ordini
+  di battaglia del 1989 li chiamano 3-5 e 5-3 ADA [M] `[USAG-3AD]` `[USAG-8ID]` `[USAG-TL]` (*corretto secondo il dossier 30 §1.2 n. 10, 2026-12-04*).
 - **Fianco nord**: AFNORTH; **BALTAP** a Karup (comando aereo dal 1962, comandante danese) con forze danesi e tedesche
   **[M]** `[WP-BALTAP]`.
 - **Fianco sud**: AFSOUTH con la 6ATAF a Smirne per la Turchia **[M]** (conoscenza consolidata).
@@ -544,6 +558,9 @@ Carico G dei missili e portate minime di AIM-7/AIM-9: **non trovati** in fonti s
 - Posizioni: ogni batteria aveva una posizione permanente NATO, ma in tensione si spostava, anche ogni notte, per non
   farsi colpire per primo **[M]** `[VA16-1]` `[UAG-ADA2]`. Esempio: batteria belga a **Flechtdorf** (vicino a Korbach,
   Assia), in prima linea **[M]** `[VA16-1]`.
+- **Nessun HAWK della Luftwaffe in Assia nel 1986**: Reiterswiesen e Wildflecken sono siti **americani** (1-1 ADA, poi 3-52
+  ADA); Flechtdorf, Freienhagen e Rhoden sono **belgi** (62A); i tedeschi (FlaRakBtl 38) arrivano in Assia solo
+  nell'agosto 1990 [M] `[USAG-10]` `[DW-FRG38]` `[VA16]` (*corretto secondo il dossier 30 §1.2 n. 7, 2026-12-04*).
 - NORTHAG: fino a 290 rampe tedesche Nike e I-HAWK; 40 rampe I-HAWK belghe **[M]** `[GS-NORTHAG]`.
 - Coordinate dei siti tedeschi 1983–89: **non raccolte** in questa sessione (lacuna).
 
@@ -838,6 +855,9 @@ terreno, e il prezzo del fianco esposto.
 ---
 
 ## 8. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 30 §1.2» (per esempio `[NM-CAP]`, `[USAG-10]`)
+sono nella bibliografia del dossier 30, non qui.
 
 *Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 23 §9.4» sono nella bibliografia del
 dossier 23 (§10), non qui.

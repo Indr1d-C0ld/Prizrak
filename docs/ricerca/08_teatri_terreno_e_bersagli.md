@@ -717,7 +717,9 @@ Coordinate delle batterie HAWK del 1986 tra Fulda e il confine: **non trovate** 
   recinzioni, fossi anticarro e torri **[A]**. Da modellare: è un riferimento visivo forte di notte (illuminazione dei
   valichi) e un segnale per il navigatore.
 - **Valichi stradali** nel riquadro: Herleshausen–Wartha (A4) a nord, fuori riquadro di poco; **Philippsthal–Vacha
-  (B62) non era un valico nel 1986**: lì il confine è un tratto chiuso come gli altri (prima diceva «valico [M]»;
+  (B62) non era un valico nel 1986**: solo merci fino al 1962, poi il ponte sulla Werra resta chiuso fino al 12/11/1989
+  **[M]** (de.wikipedia, *Innerdeutsche Grenze*; estratti di hessenschau e komoot, citati in `tools/mondo/militare.json`);
+  lì il confine è un tratto chiuso e illuminato come gli altri (prima diceva «valico [M]»;
   *corretto secondo `tools/mondo/README.md`, nodo 37, che cita de.wikipedia e altre fonti, 2026-12-04*); Rasdorf–Geisa riaperto il 19 novembre 1989 (non esistente come valico nel 1986) **[M]**
   `[GHD-RAS]`.
 - **Ingresso del Prizrak** (PROPOSTA): dalle basi della 16ª armata aerea (Großenhain, 284 km da Fulda, CALCOLO) a
@@ -728,7 +730,7 @@ Coordinate delle batterie HAWK del 1986 tra Fulda e il confine: **non trovate** 
 
 | # | Bersaglio | Coordinate | Struttura | Difese | Valore |
 |---|---|---|---|---|---|
-| 1 | Batteria I-HAWK (posizione di Reiterswiesen o alternativa) | ~50,18; 10,10 (STIMA) | radar PAR, CWAR, 2 HPI, 6 rampe, generatori; superficie circa 300 × 300 m (STIMA) | se stessa; Stinger o Vulcan (STIMA) | apertura del corridoio |
+| 1 | Batteria I-HAWK **americana** (posizione di Reiterswiesen o alternativa); nel 1986 in Assia non c'è nessun HAWK della Luftwaffe (*corretto secondo il dossier 30 §1.2 n. 7, 2026-12-04*) | ~50,18; 10,10 (STIMA) | radar PAR, CWAR, 2 HPI, 6 rampe, generatori; superficie circa 300 × 300 m (STIMA) | se stessa; Stinger o Vulcan (STIMA) | apertura del corridoio |
 | 2 | Stazione radar della Wasserkuppe | 50,4976; 9,9363 | radome su vetta a 950 m; antenne e generatori | HAWK vicini | occhi sul varco |
 | 3 | Svincoli di Kirchheim e Hattenbach | 50,8361; 9,5793 / 50,8135; 9,5429 | viadotti e rampe in calcestruzzo | nessuna in pace | rinforzi del V Corpo (A4, A5, A7) |
 | 4 | Sickels AAF (elicotteri dell'11° rgt.) | ~50,535; 9,645 | piazzali, hangar leggeri, carburante | Stinger, Vulcan (STIMA) | elicotteri anticarro contro le colonne |
@@ -872,6 +874,9 @@ Global Surface Water; GHSL (Commissione europea). Da escludere o usare solo come
 ---
 
 ## 7. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 30 §1.2» (per esempio `[NM-CAP]`, `[USAG-10]`)
+sono nella bibliografia del dossier 30, non qui.
 
 ### Terreno, mare, copertura del suolo
 

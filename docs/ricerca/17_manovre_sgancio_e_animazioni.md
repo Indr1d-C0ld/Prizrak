@@ -85,8 +85,8 @@ poco, perché la tecnologia sovietica del 1985 è idraulica e meno rapida.
 |---|---|---|---|
 | T−3,0 s | Il pilota (o il SAU in modo attacco) chiama lo sgancio; armamento delle spolette; il calcolatore verifica i limiti (§1.5) | — | Se un limite non è rispettato: sgancio negato, avviso vocale |
 | T−1,0 s | **Apertura porte** (due ante per baia, verso l'esterno) | 0,8–1,0 s | Da qui: RCS, resistenza e rumore della baia aperta (§1.6) |
-| T 0 | **Eiezione** della prima arma | corsa 0,1 s | 6 m/s verso il basso (5–8 m/s), leggera rotazione a picchiare (dossier 09 §5.5) |
-| T+0,2 s | L'arma ha lasciato la baia di 1,5 m (CALCOLO §1.4) | — | Il flusso della cavità non la riporta più verso l'aereo |
+| T 0 | **Eiezione** della prima arma | corsa 0,1 s | 6 m/s verso il basso (5–8 m/s), leggera rotazione a picchiare (dossier 09 §5.5). **Per le bombe i valori veri sono più bassi:** 3,5–4,5 m/s a 500–700 kg, 2,5–3,5 m/s a 1500 kg; 6–8 m/s solo per i missili leggeri (riferimento BRU-46/47 e BRU-67/68 [M]; valori del Prizrak STIMA) — *corretto secondo il dossier 29 §1 n. 15, 2026-12-04* |
+| T+0,2 s | L'arma ha lasciato la baia di 1,5 m (CALCOLO §1.4); per una bomba a 3–4 m/s 0,3–0,4 s (29 §13.4) | — | Il flusso della cavità non la riporta più verso l'aereo |
 | T+0,25 s | Seconda arma (baia opposta) | 0,1 s | Intervallo per evitare urti tra le armi e per limitare il momento di rollio |
 | T+0,5 s | **Chiusura porte** | 0,8–1,0 s | |
 | T+1,5 s | Porte chiuse; RCS normale | — | **Baie aperte in tutto ~2,5 s** (il concept della torretta §5 dice 2 s: coerente) |
@@ -135,6 +135,9 @@ scostarsi di **1,5 m** dalla baia (profonda 0,95 m, dossier 03 §8.2):
 | 5 | 0,27 s | 0,24 s | 0,21 s | 0,18 s |
 | 6 | 0,23 s | 0,21 s | 0,19 s | 0,16 s |
 | 8 | 0,18 s | 0,17 s | 0,16 s | 0,14 s |
+
+Con le velocità vere delle bombe (*corretto secondo il dossier 29 §1 n. 15, 2026-12-04*, CALCOLO del 29 §13.4): a 3 m/s 0,38 / 0,33 / 0,27 s per
+n = 0,5 / 1 / 2; a 4 m/s 0,31 / 0,28 / 0,24 s. Il distacco dura 0,3–0,4 s invece di 0,2.
 
 Lettura: in cabrata a 4 g la separazione è più facile. Con `n` vicino a 0 conta solo l'eiettore; con `n < 0` l'arma
 resta nella baia o la urta. A 30 Hz il distacco dura 5–8 passi di simulazione: va integrato a passo pieno, non saltato.
@@ -200,7 +203,8 @@ resta nella baia o la urta. A 30 Hz il distacco dura 5–8 passi di simulazione:
   in 7,8 s, 790 m dopo il punto di sgancio, a 52° e 44 m/s; l'aereo è **1,25 km avanti** quando scoppia. Se il
   paracadute non si apre, l'aereo è solo 60 m avanti: dentro le schegge.
 - **BetAB-500ShP**: passaggio a **170–1000 m e 700–1150 km/h** **[M]** (dossier 03 §3.4). Sequenza: paracadute →
-  bomba quasi verticale → razzo acceso a circa 150 m dal suolo, +210 m/s → penetrazione → scoppio ritardato **[M]/[B]**.
+  bomba quasi verticale → razzo → penetrazione → scoppio ritardato **[M]/[B]**. Quota d'accensione e spinta del razzo:
+  nessun dato serio (i «150 m, +210 m/s» di prima erano errati; *corretto secondo il dossier 29 §1 n. 9, 2026-12-04*).
   Il profilo è **livellato e dritto sulla pista**, con angolo d'incrocio di 10–30° rispetto all'asse (più crateri sulla
   pista) **[B]**. Intervallo tra le bombe di una coppia: 0,2–0,3 s, cioè 50–80 m di distanza a terra **[B]**.
 - **BetAB-500 libera**: 30–5000 m; da bassa quota rimbalza: si usa in picchiata o da quota media **[M]** (03 §3.4).
@@ -271,7 +275,7 @@ resta nella baia o la urta. A 30 Hz il distacco dura 5–8 passi di simulazione:
 |---|---|---|---|---|
 | R-60M | APU-60 (rotaia) | Motore acceso sulla rotaia | Lampo e scia di fumo; piccolo | [M] (03 §4.1) |
 | R-73 | P-72 (rotaia) | Motore acceso sulla rotaia; dal Prizrak su trapezio (§1.2) | Lampo, scia grigia | [A] rotaia `[AW-R73]`; scia [B] |
-| R-27R/T | APU-470 (rotaia) o **AKU-470 (eiezione)** | Dalla fusoliera: espulso, poi acceso | Il missile «cade» per un istante, poi parte con una fiammata | [A] lanciatori `[AW-R27]`; tempi [B] |
+| R-27R/T | APU-470 (rotaia) o **AKU-470 (eiezione)**; l'AKU-470 porta **solo l'R-27R**, l'R-27T va su rotaia perché il lanciatore non ha il refrigerante del cercatore [M] `MIS-R27` — *corretto secondo il dossier 29 §1 n. 8, 2026-12-04* | Dalla fusoliera: espulso, poi acceso | Il missile «cade» per un istante, poi parte con una fiammata | [A] lanciatori `[AW-R27]`; tempi [B] |
 | AIM-9L/M | Rotaia (LAU-7 e simili) | Acceso sulla rotaia; l'AIM-9M ha un motore a fumo ridotto | Fumo meno visibile per l'AIM-9M | [M] |
 | AIM-7F/M | Eiettori sotto la fusoliera (F-15, F-4); rotaie alari su alcuni aerei | Espulso, poi acceso | Scia lunga e visibile | [M] |
 | Sky Flash (Tornado ADV) | Semi-incassato a eiezione | Espulso, poi acceso | come AIM-7 | [M] |
@@ -637,6 +641,9 @@ Script del calcolo: da rifare nel collaudo automatico (dossier 09 §9.4) con il 
 ---
 
 ## 10. Bibliografia
+
+*Nota del 2026-12-04:* le sigle citate nelle correzioni «secondo il dossier 29 §1» (per esempio `MIS-R27`, `AB-KAB500L`)
+sono nella bibliografia del dossier 29 (§16), non qui.
 
 | Sigla | Fonte | URL |
 |---|---|---|
