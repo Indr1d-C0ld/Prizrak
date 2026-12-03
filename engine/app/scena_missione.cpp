@@ -17,6 +17,7 @@
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
 #include "scena_replay.hpp"
+#include "sole.hpp"
 #include "testo.hpp"
 
 namespace prizrak {
@@ -175,7 +176,11 @@ void ScenaMissione::prepara_missione() {
     nuova();
 }
 
-double ScenaMissione::carburante_al_decollo() const { return da_base_ ? CARBURANTE_DECOLLO : 4650.0; }
+double ScenaMissione::carburante_al_decollo() const {
+    // 0.91 (regola rifornimento_091): il foglio può scrivere il carburante del decollo (es17 ed es18 partono con 3000 kg)
+    if (da_base_ && opzioni_.regole.rifornimento_091 && opzioni_.regole.rifornimento_090 && dm_.carburante_partenza_kg > 0.0) return dm_.carburante_partenza_kg;
+    return da_base_ ? CARBURANTE_DECOLLO : 4650.0;
+}
 
 void ScenaMissione::uscita_dei_nastri_vecchi() {
     if (dm_.uscita_vecchia[0] == 0.0 || dm_.rotta.empty()) return;
@@ -947,6 +952,72 @@ void ScenaMissione::fine_volo() {
     }
 }
 
+double ScenaMissione::quota_libera(int giorno, double ora_s, double q0) const {
+    const Meteo& md = volo_->meteo_dati();
+    const double ora = ora_s / 3600.0;
+    const StatoMeteo m = dm_.regime.empty() || !md.ha_regime(dm_.regime) ? md.a(giorno, ora, opzioni_.regole.correzioni_0731) : md.fisso(dm_.regime, giorno, ora);
+    // una nube alla quota: uno strato che copre almeno un terzo del cielo, con 300 m di margine sopra e sotto (STIMA: fuori dalle nubi, a vista)
+    const auto in_nube = [&m](double q) {
+        for (const auto& s : m.strati)
+            if (s.copertura >= 0.33 && q >= s.base - 300.0 && q <= s.cima + 300.0) return true;
+        return false;
+    };
+    for (const double d : {0.0, 500.0, -500.0, 1000.0, -1000.0, 1500.0, -1500.0, 2000.0, -2000.0}) {
+        const double q = q0 + d;
+        if (q < 2000.0 || q > 6000.0) continue;
+        if (!in_nube(q)) return q;
+    }
+    return -1.0;
+}
+
+// 0.91 (regola rifornimento_091; docs/11 §4.5, §6.8): la cisterna del foglio col rifornimento, dalla sua serie (il genere 5), e l'appuntamento
+// come ordine in volo. Guasti e ora spostata solo se il foglio li vuole ([rifornimento] guasti = true); di notte anche la luce spenta. Sopra,
+// quel che è imposto (`forza_evento`). La quota cambiata per le nubi non è un caso: dal meteo del giorno all'ora dell'incontro. Il comando
+// conferma, sposta, cambia la quota o annulla secondo ciò che la cisterna fa nel calendario; i tempi li fissa il volo (volo_appuntamento.cpp)
+void ScenaMissione::prepara_cisterna(int giorno, int sortite, std::uint64_t seme_sortita, std::vector<OrdineVolo>& ordini) {
+    const bool cisterna = opzioni_.regole.rifornimento_091 && opzioni_.regole.rifornimento_0901 && opzioni_.regole.rifornimento_090 && dm_.rifornimento.attivo;
+    if (!cisterna) {
+        eventi_.cisterna = {};
+        return;
+    }
+    const double incontro_s = dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2] + dm_.rifornimento.dopo_s;
+    EventiTeatro e;
+    if (dm_.rifornimento.guasti) e.cisterna = genera_cisterna(dati_eventi_, seme_sortita, giorno, sortite, posizione_sole(giorno, incontro_s / 3600.0, 51.05, 12.12).el_gradi < -6.0);
+    for (const std::string& q : eventi_forzati_) prizrak::forza_evento(e, q);   // gli altri eventi imposti non contano qui
+    EventiCisterna c = e.cisterna;
+    c.c_e = true;
+    // le nubi alla quota del foglio: la cisterna sale o scende di 500 m fra 2000 e 6000 (docs/11 §4.3); se non trova un livello libero non svolge
+    // il tubo, e il comando annulla
+    const double q0 = dm_.rifornimento.quota_m > 0.0 ? dm_.rifornimento.quota_m : 4000.0;
+    const double q = quota_libera(giorno, incontro_s, q0);
+    if (q < 0.0) c.guasto = GuastoCisterna::tubo;
+    else if (q != q0) c.quota_m = q;
+    eventi_.cisterna = c;
+    const auto ordine = [](OrdineVolo::Forma f, OrdineVolo::Appuntamento cosa) {
+        OrdineVolo o;
+        o.forma = f, o.appuntamento = true, o.cosa = cosa, o.t_s = 1e18;
+        return o;
+    };
+    using A = OrdineVolo::Appuntamento;
+    if (c.sposta_s > 0.0 && c.guasto != GuastoCisterna::non_parte) {
+        OrdineVolo o = ordine(OrdineVolo::Forma::appuntamento, A::sposta);
+        o.ora_s = incontro_s + c.sposta_s;
+        ordini.push_back(o);
+    }
+    if (c.quota_m > 0.0 && c.guasto != GuastoCisterna::non_parte) {
+        OrdineVolo o = ordine(OrdineVolo::Forma::appuntamento, A::quota);
+        o.quota_m = c.quota_m;
+        ordini.push_back(o);
+    }
+    const bool annullata = c.guasto == GuastoCisterna::non_parte || c.guasto == GuastoCisterna::rientra || c.guasto == GuastoCisterna::tubo;
+    ordini.push_back(annullata ? ordine(OrdineVolo::Forma::richiamo, A::annulla) : ordine(OrdineVolo::Forma::appuntamento, A::conferma));
+    if (c.annullo_falso) {
+        OrdineVolo o = ordine(OrdineVolo::Forma::richiamo, A::annulla);
+        o.autentico = false, o.senza_autentica = true;
+        ordini.push_back(o);
+    }
+}
+
 void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
     righe_evento_.clear();
     eventi_ = EventiTeatro{};
@@ -954,12 +1025,16 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
         dati_eventi_letti_ = true;
         dati_eventi_ = DatiEventi::carica(dati_ + "/scenari/eventi_teatro.toml", &volo_->terreno());
     }
-    if (!eventi_accesi()) {
-        volo_->imposta_eventi(false, {}, dati_eventi_, {});
-        return;
-    }
     const std::uint64_t seme = volo_->difesa() ? volo_->difesa()->seme() : 1986;
     const std::uint64_t seme_sortita = seme ^ seme_da_nome(dm_.nome);
+    if (!eventi_accesi()) {
+        volo_->imposta_eventi(false, {}, dati_eventi_, {});
+        // 0.91 (regola rifornimento_091): in addestramento niente eventi di teatro, ma l'appuntamento con la cisterna sì (es17, es18): solo lui
+        std::vector<OrdineVolo> ordini;
+        prepara_cisterna(giorno, sortite, seme_sortita, ordini);
+        if (eventi_.cisterna.c_e) volo_->imposta_appuntamento(eventi_.cisterna, std::move(ordini));
+        return;
+    }
     eventi_ = genera_eventi(dati_eventi_, seme, seme_sortita, giorno, sortite, gradino, true, firma_accesa());
     if (eventi_.rinviata()) {
         // rinviata d'una notte: si vola domani, col cielo e gli eventi di domani. Non si rinvia due volte
@@ -1022,6 +1097,8 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
         r.forma = eventi_.smarrito_dal_foglio ? OrdineVolo::Forma::richiamo : OrdineVolo::Forma::prosegui, r.t_s = 1e18, r.smarrito = true, r.scioglie_attesa = true;
         ordini.push_back(r);
     }
+    // 0.91: l'appuntamento con la cisterna come ordine in volo (prepara_cisterna)
+    prepara_cisterna(giorno, sortite, seme_sortita, ordini);
     std::stable_sort(ordini.begin(), ordini.end(), [](const OrdineVolo& a, const OrdineVolo& b) { return a.t_s < b.t_s; });
     volo_->imposta_eventi(true, eventi_, dati_eventi_, std::move(ordini));
     // --- le righe a matita sull'ordine: ciò che il pilota sa prima di partire ---
@@ -1064,7 +1141,7 @@ void ScenaMissione::nuova() {
     volo_->imposta_altri_siti(dm_.altri_siti || opzioni_.regole.altri_siti);
     volo_->azzera_interfaccia(opzioni_.regole.carico_075 ? interfaccia_ : InterfacciaDecollo{});
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
-    if (da_base_) volo_->imposta_partenza_a_terra(dm_.partenza[0], dm_.partenza[1], dm_.partenza[3], CARBURANTE_DECOLLO);
+    if (da_base_) volo_->imposta_partenza_a_terra(dm_.partenza[0], dm_.partenza[1], dm_.partenza[3], carburante_al_decollo());
     else volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     // l'addestramento non è una sortita: si vola nel teatro in pace, senza quel che la guerra ha già rotto, e il teatro non cambia
@@ -1134,6 +1211,16 @@ void ScenaMissione::nuova() {
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     // 0.90: il rifornimento dichiarato dal foglio (la regola la guarda il volo)
     volo_->imposta_rifornimento(dm_.rifornimento.attivo, dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2] + dm_.rifornimento.dopo_s, dm_.rifornimento.quota_m, dm_.rifornimento.velocita_kmh, dm_.rifornimento.kg);
+    // 0.91 (regola rifornimento_091): l'ora spostata e la quota cambiata per le nubi, le luci della cisterna e la variante di guerra (docs/11 §7.4:
+    // in guerra limitata e convenzionale a luci spente salvo il contenitore, e aspetta 10 minuti invece di 20). Senza la regola, la 0.90.1
+    if (const EventiCisterna& c = eventi_.cisterna; c.c_e) {
+        const bool guerra = gradino == Gradino::guerra_limitata || gradino == Gradino::guerra_convenzionale;
+        volo_->imposta_rifornimento(true, dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2] + dm_.rifornimento.dopo_s + c.sposta_s, c.quota_m > 0.0 ? c.quota_m : dm_.rifornimento.quota_m,
+                                    dm_.rifornimento.velocita_kmh, dm_.rifornimento.kg);
+        volo_->imposta_cisterna_091(true, guerra ? 2 : dm_.rifornimento.luci_minime ? 1 : 0, guerra ? 600.0 : 0.0, dm_.rifornimento.radio && !guerra);
+    } else {
+        volo_->imposta_cisterna_091(false, 0, 0.0, false);
+    }
     volo_->usa_meteo(dm_.regime, dm_.vento_076);
     volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);

@@ -33,6 +33,7 @@ constexpr double SOPRA_LA_PISTA_M = 150.0;
 
 void VoloProva::imposta_eventi(bool acceso, const EventiTeatro& e, const DatiEventi& d, std::vector<OrdineVolo> ordini) {
     eventi_accesi_ = acceso;
+    appuntamento_acceso_ = false;   // 0.91: lo riaccende imposta_appuntamento, in addestramento
     eventi_ = acceso ? e : EventiTeatro{};
     dati_eventi_ = d;
     ordini_ = acceso ? std::move(ordini) : std::vector<OrdineVolo>{};
@@ -97,7 +98,7 @@ void VoloProva::ordine_trasmetti(OrdineVolo& o, std::size_t quale, double t) {
         o.perche_no = "fuori portata: il terreno o l'orizzonte coprivano l'antenna del comando";
         return;
     }
-    const bool disturbata = meglio.stato == Ricezione::Stato::sporca && o.da_eseguire();
+    const bool disturbata = meglio.stato == Ricezione::Stato::sporca && o.forma != OrdineVolo::Forma::avviso;   // 0.91: anche l'appuntamento porta l'autentica
     if (disturbata) ++o.disturbate;
     else {
         ++o.arrivate;
@@ -117,7 +118,8 @@ void VoloProva::ordine_trasmetti(OrdineVolo& o, std::size_t quale, double t) {
 }
 
 void VoloProva::ordini_passo(double t) {
-    if (!eventi_accesi_) return;
+    if (!ordini_attivi()) return;
+    appuntamento_passo(t);   // 0.91: i tempi dell'appuntamento con la cisterna, dal calendario, una volta
     // --- la lampada della torre: in testata pista la sortita si annulla così (la Sosna non parla). Al posto del verde, il rosso a lampi ---
     if (eventi_.annullata && eventi_.in_pista && parte_a_terra_) {
         if (t_lampada_annullata_ < 0.0 && passi_ >= 20 * 60) {
@@ -142,17 +144,18 @@ void VoloProva::ordini_passo(double t) {
     // --- gli ordini per radio: il comando ripete finché non ha risposta, un numero di volte ---
     for (std::size_t i = 0; i < ordini_.size(); ++i) {
         OrdineVolo& o = ordini_[i];
-        if (t < o.t_s || t < o.t_prossima || o.risposto() || o.trasmissioni >= (o.da_eseguire() ? dati_eventi_.trasmissioni : 1)) continue;
+        // 0.91: l'appuntamento non chiede risposta, e il comando lo ripete come un ordine
+        if (t < o.t_s || t < o.t_prossima || o.risposto() || o.trasmissioni >= (o.da_eseguire() || o.appuntamento ? dati_eventi_.trasmissioni : 1)) continue;
         ordine_trasmetti(o, i, t);
     }
-    copertura_passo(t);
+    if (eventi_accesi_) copertura_passo(t);   // 0.91: con il solo appuntamento (addestramento) la finestra di copertura no
 }
 
 bool VoloProva::ordine_risposta(double t) {
-    if (!eventi_accesi_ || !radio_accesa() || radio_preimpostato() != dati_eventi_.preimpostato - 1) return false;
+    if (!ordini_attivi() || !radio_accesa() || radio_preimpostato() != dati_eventi_.preimpostato - 1) return false;
     // l'ultimo ordine arrivato in chiaro e ancora senza risposta
     for (auto o = ordini_.rbegin(); o != ordini_.rend(); ++o) {
-        if (!o->da_eseguire() || !o->ricevuto() || o->risposto()) continue;
+        if (!o->chiede_risposta() || !o->ricevuto() || o->risposto()) continue;   // 0.91: l'appuntamento non chiede risposta
         o->t_risposta = t;
         annota("RADIO: " + dati_eventi_.pilota + ", RICEVUTO, ESEGUO", {"AL COMANDO:", "RICEVUTO, ESEGUO"});
         return true;

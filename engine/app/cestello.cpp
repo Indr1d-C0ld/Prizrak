@@ -61,13 +61,20 @@ DatiUpaz DatiUpaz::carica(const std::string& percorso) {
     d.tentativi = static_cast<int>(n);
     leggi("operatore", "vicino_m", d.vicino_m), leggi("operatore", "dritto_s", d.dritto_s), leggi("operatore", "rossa_s", d.rossa_s), leggi("operatore", "stacca_s", d.stacca_s);
     leggi("operatore", "pavimento_m", d.pavimento_m);
+    // 0.91: i contatti sbagliati
+    leggi("contatti_sbagliati", "p_punta", d.p_punta), leggi("contatti_sbagliati", "p_cherosene_vetro", d.p_cherosene_vetro), leggi("contatti_sbagliati", "p_cherosene_presa", d.p_cherosene_presa);
+    leggi("contatti_sbagliati", "cherosene_vetro_s", d.cherosene_vetro_s), leggi("contatti_sbagliati", "pompaggio_s", d.pompaggio_s), leggi("contatti_sbagliati", "urto_muso_m", d.urto_muso_m);
+    leggi("contatti_sbagliati", "p_parabrezza", d.p_parabrezza), leggi("contatti_sbagliati", "strappato_firma", d.strappato_firma);
     if (d.tubo_m <= d.corsa_m || d.periodo_s <= 0.0 || d.presa_m <= 0.0 || d.tentativi < 1) throw std::runtime_error(percorso + ": valori fuori campo");
     return d;
 }
 
 void Cestello::azzera(std::uint64_t seme, double w20) {
     const DatiUpaz d = d_;
+    const bool r = r091_, tb = tubo_bloccato_, va = valvola_, gi = giunzione_;
+    const int lu = luce_spenta_;
     *this = Cestello(d);
+    regola_091(r, tb, va, gi, lu);   // 0.91: i guasti del giorno restano, la sortita riparte
     seme_ = seme;
     tu_.imposta(w20, seme ^ 0xC35E11E0ull);
 }
@@ -101,6 +108,11 @@ void Cestello::sgancia(double, double v_corda, const char* perche) {
     lungo_prima_ = -1e9;
     riparti_ = true;   // la bocca resta dov'è: l'oscillatore riparte da lì, fermo, attorno all'equilibrio del tubo di adesso
     fatti_.push_back(perche);
+    // 0.91 (docs/11 §6.5): al distacco, raramente, il cherosene sul parabrezza; più raramente nella presa. Dal seme, dal tentativo e dal contatore
+    if (r091_) {
+        if (caso(3) < d_.p_cherosene_vetro) fatti_.push_back("CHEROSENE SUL PARABREZZA");
+        if (caso(4) < d_.p_cherosene_presa) fatti_.push_back("CHEROSENE NELLA PRESA");
+    }
 }
 
 double Cestello::passo(double t, double dt, const PosaCisterna& c, const SondaRicevitore& s, bool aiuto, double spazio_kg, double kg_da_dare, double distanza_m) {
@@ -125,7 +137,8 @@ double Cestello::passo(double t, double dt, const PosaCisterna& c, const SondaRi
     }
     switch (stato_) {
         case Stato::dentro:
-            if (!chiuso_ && c.finestra && alta && distanza_m < d_.vicino_m && c.dritto_s >= d_.dritto_s) stato_ = Stato::svolge;
+            // 0.91: il tubo che non si svolge (guasto del giorno): resta dentro, e le luci spente
+            if (!chiuso_ && !tubo_bloccato_ && c.finestra && alta && distanza_m < d_.vicino_m && c.dritto_s >= d_.dritto_s) stato_ = Stato::svolge;
             break;
         case Stato::svolge:
             tubo_ = std::min(d_.tubo_m, tubo_ + d_.svolgi_ms * dt);
@@ -161,10 +174,12 @@ double Cestello::passo(double t, double dt, const PosaCisterna& c, const SondaRi
         else if (-v_corda > d_.interrompe_ms) sgancia(t, v_corda, "CESTELLO: INTERROTTO, TROPPO VELOCI IN AVANTI");
         else if (corda_ <= d_.tubo_m - d_.corsa_m) sgancia(t, v_corda, "CESTELLO: INTERROTTO, TUBO TUTTO DENTRO");
         else if (!c.finestra || c.dritto_s < d_.stacca_s) sgancia(t, v_corda, "CESTELLO: INTERROTTO, LA CISTERNA VIRA");
-        else if (kg_da_dare > kg_dati_ && !chiuso_) {
+        else if (kg_da_dare > kg_dati_ && !chiuso_ && !valvola_) {   // 0.91: la valvola che non apre, «СЦЕПКА» accesa e niente travaso
             // il travaso: 1600 l/min, meno negli ultimi 500 kg che il ricevitore può prendere
             const double portata = d_.portata_lmin * d_.densita_kgl / 60.0 * std::clamp(spazio_kg / d_.rallenta_kg, d_.portata_min, 1.0);
             kg = std::max(0.0, std::min({portata * dt, kg_da_dare - kg_dati_, spazio_kg}));
+            // 0.91: la giunzione che perde, in travaso: il cherosene vela il parabrezza (il difetto del Su-24M, dossier 34 §2.3)
+            if (giunzione_ && kg > 0.0 && !giunzione_detta_) giunzione_detta_ = true, fatti_.push_back("CHEROSENE DALLA GIUNZIONE");
         }
         if (stato_ == Stato::pronto) {
             if (!c.finestra || c.dritto_s < d_.rossa_s || chiuso_) stato_ = Stato::riavvolge;
@@ -209,8 +224,20 @@ double Cestello::passo(double t, double dt, const PosaCisterna& c, const SondaRi
     else if (stato_ == Stato::dentro) luce_ = chiuso_ && c.finestra ? Luce::rossa : Luce::spente;
     else luce_ = Luce::spente;
 
+    // 0.91 (docs/11 §6.5): il cestello che urta il muso fuori dalla sonda (avvicinamento troppo alto o di lato): un colpo al rivestimento,
+    // raramente al parabrezza. Una volta, poi ci si deve allontanare di 3 m perché possa ricapitare
+    if (r091_ && tubo_ > 0.0 && stato_ != Stato::agganciato) {
+        const double dm = norma(meno(bocca_, s.muso)), dt_testa = norma(meno(bocca_, s.testa));
+        if (dm > 3.0) urto_armato_ = true;
+        if (urto_armato_ && dm < d_.urto_muso_m && dt_testa > d_.presa_m) {
+            urto_armato_ = false;
+            ++urti_muso_;
+            ++contatore_;
+            fatti_.push_back(caso(5) < d_.p_parabrezza ? "URTO COL CESTELLO: MUSO E PARABREZZA" : "URTO COL CESTELLO SUL MUSO");
+        }
+    }
     // il contatto: la testa passa la bocca andando avanti, vicino all'asse
-    if (tubo_ > 0.0) {
+    if (tubo_ > 0.0 && !punta_spezzata_) {   // 0.91: con la punta spezzata non si aggancia più
         const V rel = meno(s.testa, bocca_);
         const double lungo = punto(rel, asse_);
         const double radiale = norma(meno(rel, per(asse_, lungo)));
@@ -240,9 +267,22 @@ double Cestello::passo(double t, double dt, const PosaCisterna& c, const SondaRi
                 corda_ = corda_prima_ = norma(meno(uscita_, bocca_));
                 luce_ = Luce::gialla;
                 fatti_.push_back("СЦЕПКА");
+            } else if (r091_ && q.esito == Esito::frusta) {
+                // 0.91 (docs/11 §6.5, R7-A): il tubo frusta e il cestello si strappa, e resta sulla sonda. La cisterna non rifornisce più nessuno: il
+                // tubo senza cestello rientra
+                strappato_ = true, chiuso_ = true;
+                stato_ = Stato::riavvolge;
+                ++distacchi_;
+                fatti_.push_back("CESTELLO STRAPPATO: RESTA SULLA SONDA");
+                fatti_.push_back("CISTERNA: CESTELLO PERSO, PER OGGI È FINITA");
             } else {
                 ++falliti_;
                 fatti_.push_back(std::string("CESTELLO: NIENTE AGGANCIO, ") + nome_esito(q.esito));
+                // 0.91: troppo forte o di traverso, la punta della sonda si spezza una volta su tre
+                if (r091_ && (q.esito == Esito::troppo_veloce || q.esito == Esito::di_traverso) && caso(2) < d_.p_punta) {
+                    punta_spezzata_ = true;
+                    fatti_.push_back("SONDA: PUNTA SPEZZATA");
+                }
                 if (falliti_ >= d_.tentativi) {
                     chiuso_ = true;
                     stato_ = Stato::riavvolge;
@@ -255,6 +295,28 @@ double Cestello::passo(double t, double dt, const PosaCisterna& c, const SondaRi
         lungo_prima_ = -1e9;
     }
     return kg;
+}
+
+void Cestello::prova_contatto(double t, double chiusura, Esito esito, bool punta) {
+    Tentativo q;
+    q.t = t, q.chiusura = chiusura, q.esito = esito;
+    ++contatore_;
+    tentativi_.push_back(q);
+    armato_ = false;
+    if (r091_ && esito == Esito::frusta) {
+        strappato_ = true, chiuso_ = true;
+        stato_ = Stato::riavvolge;
+        ++distacchi_;
+        fatti_.push_back("CESTELLO STRAPPATO: RESTA SULLA SONDA");
+        fatti_.push_back("CISTERNA: CESTELLO PERSO, PER OGGI È FINITA");
+        return;
+    }
+    ++falliti_;
+    fatti_.push_back(std::string("CESTELLO: NIENTE AGGANCIO, ") + nome_esito(esito));
+    if (r091_ && punta && (esito == Esito::troppo_veloce || esito == Esito::di_traverso)) {
+        punta_spezzata_ = true;
+        fatti_.push_back("SONDA: PUNTA SPEZZATA");
+    }
 }
 
 void Cestello::prova_aggancia(double t, const SondaRicevitore& s) {
@@ -277,6 +339,7 @@ std::uint64_t Cestello::impronta() const {
     const auto mix = [&h](double v) { h = (h ^ std::bit_cast<std::uint64_t>(v)) * 1099511628211ull; };
     mix(static_cast<double>(stato_)), mix(tubo_), mix(sy_), mix(sz_), mix(vy_), mix(vz_), mix(bocca_[0]), mix(bocca_[1]), mix(bocca_[2]);
     mix(static_cast<double>(agganci_ + 16 * falliti_ + 256 * static_cast<int>(tentativi_.size()) + 65536 * distacchi_)), mix(kg_dati_), mix(chiuso_ ? 1.0 : 0.0);
+    if (strappato_ || punta_spezzata_ || urti_muso_ > 0) mix(static_cast<double>((strappato_ ? 1 : 0) + (punta_spezzata_ ? 2 : 0) + 4 * urti_muso_));   // 0.91: solo se è successo
     return h;
 }
 

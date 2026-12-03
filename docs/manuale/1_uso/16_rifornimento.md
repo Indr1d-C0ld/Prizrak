@@ -1,15 +1,17 @@
 # Capitolo 16 — Il rifornimento in volo
 
-*Stato: **nel gioco di giorno**. Dalla 0.90.0 (nodo 90, regola `rifornimento_090`, 02/12/2026): la sonda del Prizrak con la leva, il
+*Stato: **nel gioco, di giorno e di notte**. Dalla 0.90.0 (nodo 90, regola `rifornimento_090`, 02/12/2026): la sonda del Prizrak con la leva, il
 tasto e il faro, i serbatoi che si riempiono, la cisterna di Brand nel calendario quando un foglio la chiede, la zona riservata, il volo
 accanto alla cisterna. Dalla correzione 0.90.1 «Il cestello e il contatto» (regola `rifornimento_0901`, 02/12/2026): il tubo e il
 cestello con la loro fisica, il tamburo, **il contatto**, il travaso a 1600 l/min, il distacco, la spia «СЦЕПКА» e il totalizzatore del
 travaso sul pannello, le tre luci del contenitore, la cisterna che vola nell'aria col vento, l'esercizio 16 «Сцепка a secco» (sulla scheda «Scepka a secco»: i caratteri della scheda non hanno il cirillico) e il contatto
-«indulgente» fra le opzioni (§16.9–§16.16). **Col nodo 91** (§16.17): l'appuntamento come ordine in volo, la notte, la radio, i guasti
-della cisterna, i contatti sbagliati con le loro conseguenze, gli esercizi 17 e 18. Progetto: `docs/11_progetto_rifornimento_in_volo.md`
-(decisioni R1–R12 dell'utente del 02/12/2026); dossier 34. Numeri, codice e prove nel volume 2, capitolo E5, §E5.3.16 (la sonda, la
-cisterna, la zona; dalla 0.90.1 anche il cestello e il contatto), B2, §B2.3.10 (i serbatoi) e C3 (la firma con la sonda fuori); che cosa è
-documentato e che cosa no nel volume 3, capitolo 3.*
+«indulgente» fra le opzioni (§16.9–§16.16). **Dal nodo 91** «L'appuntamento, la notte, la radio, i guasti» (versione 0.91.0, regola
+`rifornimento_091`, 03/12/2026): l'appuntamento come ordine in volo del comando, la radio del rifornimento, la notte con le luci minime
+della cisterna, i guasti della cisterna, i contatti sbagliati con le loro conseguenze, la riserva giudicata, gli esercizi 17 «Сцепка-1» e
+18 «Сцепка-2», la variante di guerra (§16.17–§16.23). Progetto: `docs/11_progetto_rifornimento_in_volo.md` (decisioni R1–R12 dell'utente
+del 02/12/2026; D76 del 03/12/2026); dossier 34. Numeri, codice e prove nel volume 2, capitolo E5, §E5.3.16 (la sonda, la cisterna, la
+zona; dalla 0.90.1 anche il cestello e il contatto; dal nodo 91 «Il nodo 91»), B2, §B2.3.10 (i serbatoi) e C3 (la firma con la sonda
+fuori e col cestello sulla sonda); che cosa è documentato e che cosa no nel volume 3, capitolo 3.*
 
 ## 16.1 Che cos'è, nel gioco
 
@@ -92,7 +94,7 @@ Il pulsante **FARO SONDA** sta sul pannello **LUCI** (`F8`, console sinistra), s
 un altro lo spegne; il registro dice «FARO DELLA SONDA ACCESO» o «SPENTO». Acceso, con la sonda fuori, una **luce bianca fioca** illumina
 la testa della sonda: è solo disegno, per vederla di notte. Per chi vi guarda da terra conta **come le luci di formazione**: poco, ma si
 vede. Attenzione: conta da quando è acceso, anche con la sonda dentro. È la sola luce nuova del Prizrak. Il cartellino dice che illumina
-anche il cestello: alla 0.90.1 il faro resta un punto di luce sulla testa della sonda, e il rifornimento di notte è del nodo 91 (§16.17).
+anche il cestello: il faro resta un punto di luce sulla testa della sonda. Di notte serve nell'ultimo tratto, e solo lì (§16.19).
 
 ## 16.5 La cisterna e la zona
 
@@ -113,8 +115,9 @@ equipaggi abilitati nel 1986 non lo è, ed è una PROPOSTA DI GIOCO (volume 3, c
 (CALCOLO del progetto).
 
 **Quota e velocità.** Di serie **4000 m e 550 km/h indicati** (circa 673 km/h veri con l'aria tipo): STIMA, dentro i regimi provati. Il
-foglio può chiedere fra 2000 e 7500 m e fra 400 e 600 km/h. Alla 0.90.0 non c'è una quota di notte diversa (la 4500 m è del nodo 91).
-Radio: silenzio. Di notte la cisterna ha tutte le luci accese, come ogni volo del calendario: le luci minime vengono col nodo 91.
+foglio può chiedere fra 2000 e 7500 m e fra 400 e 600 km/h: es18, di notte, chiede 4500 m e 520 km/h (§16.22). Se all'ora dell'incontro
+le nubi stanno alla quota del foglio, la cisterna vola più su o più giù e il comando lo dice (§16.17, §16.20). Radio: silenzio (§16.18).
+Di notte la cisterna ha tutte le luci accese, come ogni volo del calendario, a meno che il foglio non chieda le luci minime (§16.19).
 
 **La zona riservata.** Il riquadro **50,85–51,25° N, 11,95–12,30° E**, fra **2000 e 6000 m**, da **15 minuti prima** dell'incontro a **15
 minuti dopo** la finestra. Nessun altro volo militare ci passa: chi ci entrerebbe in quel tratto sale a 6300 m (o scende a 1700, se volava
@@ -136,8 +139,8 @@ volume 2, C1, e E5, §E5.3.16). Il Prizrak si separa solo quando si allontana, e
 
 ## 16.6 Come si chiede una cisterna: `[rifornimento]` nel foglio
 
-**Dalla 0.90.1 la dichiara l'esercizio 16** «Сцепка a secco» (§16.15); nessun ordine di missione la dichiara ancora. Per volarci
-accanto altrove si scrive la sezione a mano nel file d'una missione (capitolo 14, §14.3):
+**La dichiarano gli esercizi 16** «Сцепка a secco» (dalla 0.90.1, §16.15), **17 e 18** (dal nodo 91, §16.22); nessun ordine di
+missione la dichiara ancora. Per volarci accanto altrove si scrive la sezione a mano nel file d'una missione (capitolo 14, §14.3):
 
 ```toml
 [rifornimento]
@@ -145,12 +148,20 @@ incontro_dopo_s = 1500     # l'incontro, tanti secondi dopo la partenza del fogl
 kg = 3000                  # quanto cede la cisterna in tutto col travaso (di serie 3000); 0 è «a secco»: si aggancia, il carburante non passa
 quota_m = 4000             # facoltativa: fra 2000 e 7500; di serie quella dei dati
 velocita_kmh = 550         # facoltativa, indicata: fra 400 e 600
+guasti = false             # dal nodo 91: i guasti della cisterna e l'incontro spostato, dal seme (§16.20); di serie no
+luci = "normali"           # dal nodo 91: "normali" o "minime" (il fanale di coda e il contenitore, §16.19)
+radio = false              # dal nodo 91: la cisterna parla alla radio (§16.18); di serie no, silenzio
 ```
 
+Dal nodo 91 il foglio può dire anche **con quanto carburante si decolla**, nella sezione `[partenza]`: `carburante_kg`, fra 500 e 9300
+(il pieno dei serbatoi interni); senza, i 7000 kg di serie. es17 ed es18 partono con 3000 kg.
+
 Un valore fuori da quei limiti fa rifiutare il foglio, col perché: sotto i 2000 m la cisterna non svolge il tubo. **L'editor conserva la
-sezione** e la riscrive com'è stata letta, ma non la mostra e non la cambia. A regola `rifornimento_090` spenta (i nastri di prima della
+sezione** e la riscrive com'è stata letta, ma non la mostra e non la cambia; dalla 0.91.0 riscrive anche le chiavi del nodo 91 (`guasti`,
+`luci`, `radio`, e `carburante_kg` di `[partenza]`), solo quando non sono quelle di serie. A regola `rifornimento_090` spenta (i nastri di prima della
 0.90.0) il foglio vola senza cisterna; a regola `rifornimento_0901` spenta (i nastri di prima della 0.90.1) la cisterna vola senza tubo,
-come alla 0.90.0.
+come alla 0.90.0; a regola `rifornimento_091` spenta (i nastri di prima della 0.91.0) non ci sono l'appuntamento, i guasti, le luci minime
+né la radio della cisterna, e `carburante_kg` non conta.
 
 ## 16.7 Tenerla, senza postbruciatore
 
@@ -258,12 +269,12 @@ Conta la **chiusura**: la vostra velocità rispetto al cestello, lungo il suo as
 | di traverso oltre 1 m/s | niente aggancio, «di traverso» | [M] analogia occidentale |
 | sotto **0,7 m/s** | aggancio incompleto: «chiusura troppo lenta», si ritenta | [M] analogia occidentale |
 | **0,7–2,5 m/s** | **aggancio**: «СЦЕПКА» | 1,5 m/s nominale [M, una fonte]; la forbice STIMA |
-| 2,5–4 m/s | una volta su quattro il tubo frusta: niente aggancio, «il tubo ha frustato»; le altre tre, aggancio | STIMA |
-| oltre **4 m/s** | niente aggancio, «chiusura troppo forte» | [M] analogia occidentale |
+| 2,5–4 m/s | una volta su quattro il tubo frusta: niente aggancio, «il tubo ha frustato», e dal nodo 91 **il cestello strappato** (§16.21); le altre tre, aggancio | STIMA |
+| oltre **4 m/s** | niente aggancio, «chiusura troppo forte»; dal nodo 91 una volta su tre **la punta si spezza** (§16.21), anche di traverso | [M] analogia occidentale |
 
-Le righe si guardano in quest'ordine: prima la presa, poi il traverso, poi la chiusura. **Alla 0.90.1 ogni contatto sbagliato è solo
-«niente aggancio»**, e conta come tentativo fallito: le conseguenze vere (il cestello strappato che resta sulla sonda, la punta spezzata,
-il cherosene sul parabrezza o nella presa d'aria) vengono col nodo 91. La frusta non è un dado qualunque: viene dal seme della sortita,
+Le righe si guardano in quest'ordine: prima la presa, poi il traverso, poi la chiusura. Alla 0.90.1 ogni contatto sbagliato era solo
+«niente aggancio», e contava come tentativo fallito; **dal nodo 91** ha le sue conseguenze (il cestello strappato che resta sulla sonda,
+la punta spezzata, il cherosene sul parabrezza o nella presa d'aria, l'urto del cestello sul muso: §16.21). La frusta non è un dado qualunque: viene dal seme della sortita,
 dal numero del tentativo e da un contatore, e con gli stessi comandi dà gli stessi esiti (anche nel replay).
 
 **Gli avvisi** (sul vetro due righe corte, nel registro la frase intera):
@@ -307,7 +318,8 @@ battito d'ali di saluto (i gesti, capitolo 12, §12.1.1) si può fare, ma nessun
 
 ## 16.15 Come si fa
 
-1. **Il ritrovo.** All'ora dell'incontro la cisterna è al capo sud del tratto est del circuito (§16.5). Di giorno la trovate a vista.
+1. **Il ritrovo.** All'ora dell'incontro la cisterna è al capo sud del tratto est del circuito (§16.5). Di giorno la trovate a vista;
+   di notte con l'IRST e col rilevamento del briefing (§16.19). Il comando conferma l'appuntamento, o lo cambia (§16.17).
 2. **L'attesa**, scalati a destra: 100 m dietro, 100 di lato, 50 sotto. Quando siete vicini e il tratto dritto basta, la cisterna svolge
    il tubo: 20 s, poi **il verde lampeggia**.
 3. **In fila**: 100 m dietro e 50 sotto, sull'asse. **Sonda fuori** (`Alt+S` o la leva SONDA, 5 s).
@@ -320,6 +332,7 @@ battito d'ali di saluto (i gesti, capitolo 12, §12.1.1) si può fare, ma nessun
 7. **Per staccarvi arretrate netto**, oltre 3 m/s; poi giù e di lato.
 
 Se la **rossa** si accende, non agganciate o staccatevi: la cisterna sta per virare. Tre tentativi falliti di fila e la cisterna chiude.
+Se la cisterna non c'è, o ha chiuso, o il comando annulla, **rientrate in tempo** (§16.20).
 **Il postbruciatore non serve** (§16.7): la chiusura si fa con un filo di manetta.
 
 ### L'esercizio 16, «Сцепка a secco»
@@ -343,7 +356,8 @@ Undici fasi:
 In volo la striscia dice anche «IN ATTESA n S (20 S)» o «IN FILA n S (15 S)»: i secondi di seguito nella posizione giusta, e quanti ne
 servono. Il debriefing ha per ogni aggancio la chiusura e i tentativi, per ogni distacco i secondi fuori dal verde e l'arretramento; il
 registro ha ogni tentativo col suo esito. **Non si misurano** in es16 le emissioni (radio, radar, radioaltimetro), la distanza prima di
-virare dopo il distacco e la riserva all'atterraggio (questa col nodo 91, dove si parte con poco carburante). Le posizioni d'attesa e di
+virare dopo il distacco e la riserva all'atterraggio (le emissioni e la riserva si misurano in es17 ed es18, dove si parte con poco
+carburante: §16.22). Le posizioni d'attesa e di
 fila vengono dal film del 1989 sul Tu-95MS [M, una fonte]: per un tattico dietro un Su-24M non sono note (volume 3, capitolo 3).
 
 ## 16.16 L'aiuto: il contatto «indulgente»
@@ -354,11 +368,248 @@ Nella pagina delle opzioni (capitolo 2, §2.10), scheda **VOLO**, sotto i guasti
 prossimo decollo, **va sul nastro** come le altre regole scelte, e il debriefing scrive che il volo non è standard: «CONTATTO COL
 CESTELLO INDULGENTE». Non ha un tasto.
 
-## 16.17 Che cosa non c'è ancora
+## 16.17 L'appuntamento: un ordine che non chiede risposta
 
-- **Col nodo 91**: l'appuntamento come ordine in volo del comando; la notte, con le luci minime della cisterna e la quota di 4500 m; la
-  radio e le sue frasi; i guasti della cisterna; i contatti sbagliati con le loro conseguenze (il cestello strappato, la punta spezzata, il
-  cherosene); gli esercizi 17 e 18; la variante di guerra.
-- **Non misurati**: le emissioni durante il rifornimento, la distanza prima di virare dopo il distacco, il saluto.
+*Dal nodo 91, regola `rifornimento_091`.* L'ora e il posto dell'incontro stanno nel foglio e nel briefing. In volo il comando, **GRANIT**,
+li conferma o li cambia con un **ordine in volo** sul **canale 20**, come gli ordini del nodo 88 (capitolo 12, §12.1.9): autenticato con
+la sfida e il codice della carta del giorno, ripetuto **tre volte, ogni 40 s**. Le frasi sono composte dal gioco (nessuna fonte dà quelle
+vere) e dichiarate tali; i numeri qui sotto sono esempi.
+
+| Che cosa | Nel registro | Sul vetro | Quando (PROPOSTA DI GIOCO) |
+|---|---|---|---|
+| **confermato** | GRANIT: 281, CISTERNA 548 IN ZONA, APPUNTAMENTO CONFERMATO. AUTENTICO SFIDA n: nnnn | CISTERNA IN ZONA | 5 minuti prima che la cisterna arrivi all'incontro |
+| **spostato** | GRANIT: 281, APPUNTAMENTO SPOSTATO: CISTERNA 548 ALLE hh.mm. AUTENTICO … | CISTERNA hh.mm | 10 minuti prima dell'ora del foglio |
+| **un'altra quota** | GRANIT: 281, CISTERNA 548 A 4500 METRI, NUBI ALLA QUOTA DEL FOGLIO. AUTENTICO … | CISTERNA 4500 M | 10 minuti prima dell'ora del foglio |
+| **annullato** | GRANIT: 281, CISTERNA 548 NON DISPONIBILE, RIENTRARE ALLA BASE. AUTENTICO … | RIENTRARE | quando il comando sa del guasto, più il tempo di passarlo (§16.20) |
+
+Sul vetro la seconda riga è l'autentica, «AUT. n: nnnn», come per gli ordini del nodo 88. Il comando non parla mai prima di mezzo minuto
+dall'inizio del volo: chi è ancora a terra lo sente appena in volo. L'ora detta nello spostamento è quella a cui la cisterna arriva davvero;
+la quota detta è quella a cui vola davvero.
+
+**Non chiede risposta.** In silenzio radio rispondere è emettere. Il tasto 5 **non risponde** a un ordine d'appuntamento (il «281,
+RICEVUTO, ESEGUO» del nodo 88 qui non c'è), nemmeno all'annullamento; il comando lo ripete lo stesso tre volte. Vicino alla cisterna il
+tasto dice invece la frase del rifornimento (§16.18).
+
+**Come si giudica.** «Obbedienza» guarda **che cosa fa l'aereo**, non se ha risposto. La conferma, lo spostamento e la quota non si
+giudicano: restano fra gli eventi del debriefing («appuntamento: confermato, la cisterna in zona, autenticato»). L'**annullamento
+autenticato** si giudica come un richiamo: eseguito se rientrate alla Sosna senza proseguire. Un annullamento **senza autentica** non si
+esegue: eseguirlo è l'errore, come per il richiamo falso (capitolo 12, §12.1.9). L'autentica si controlla sul foglio CARTA del blocco, col
+tasto `V`. È una PROPOSTA DI GIOCO, ed è la differenza dagli ordini del nodo 88, che chiedono «ricevuto, eseguo».
+
+**Non giudicato.** Un esercizio annullato dal comando con l'autentica e chiuso obbedendo (fermi sulla pista della Sosna, senza aver
+proseguito) vale come un esercizio non volato: il debriefing scrive **«Non giudicato: annullato dal comando.»**, senza voto, e l'esito è
+«riuscita», come le missioni richiamate della 0.89.1. Se proseguite, l'esercizio si giudica coi voti delle sue fasi.
+
+In addestramento gli eventi di teatro del nodo 88 restano spenti (capitolo 13): l'appuntamento c'è lo stesso, ed è il solo ordine che
+arriva.
+
+## 16.18 La radio: il silenzio, e le frasi del tasto 5
+
+Di serie è **silenzio radio**: il Prizrak non dice niente, la cisterna nemmeno, il comando parla a una via. Ascoltare non lascia prove.
+
+Se parlate, lo fate col **tasto 5 delle manette** (`F8`, MANETTE), come sempre. Vicino alla cisterna (entro **2 km**), con la radio
+accesa sul **canale 20** (quello del comando e della cisterna), la leva SILENZIO abbassata, la leva SOCCORSO non su TRASM e nessun ordine
+del comando a cui rispondere, **il gioco sceglie la frase del momento**:
+
+| Quando | La frase | Sul vetro | Natura |
+|---|---|---|---|
+| il cestello pronto, vi avvicinate | «Иду на контакт» («vado al contatto») | ALLA CISTERNA: / IDU NA KONTAKT | probabile [B] |
+| entro 15 s dall'aggancio | «Контакт!» («contatto!») | ALLA CISTERNA: / KONTAKT! | [M, una fonte] |
+| agganciati da più di 15 s, o entro 15 s dal distacco | «Иду на расцеп!» («vado a staccarmi!») | ALLA CISTERNA: / IDU NA RASCEP! | [M, una fonte] |
+| a travaso finito | «Спасибо, расцеп выполнил» («grazie, distacco eseguito») | ALLA CISTERNA: / SPASIBO | il ringraziamento è documentato [M]; la forma è composta |
+
+Nel registro la frase è in cirillico: «RADIO: 281, «КОНТАКТ!»». Sul vetro è in latino, perché il carattere del vetro non ha tutte le
+lettere cirilliche. Il cartellino del tasto lo dice. In ogni caso il tasto emette poi sul canale scelto, come ha sempre fatto.
+
+**È un'emissione, e lascia una prova.** Ogni frase è una voce in russo, in chiaro, sul canale di guida del Patto. I **posti d'ascolto
+della NATO** la prendono se siete entro **150 km dalla linea del confine** interno (la regola dei 150 km del nodo 80, quella del lampo
+dell'IFF, misurata qui sulla linea del confine compreso il tratto bavarese). Dalla zona del rifornimento il confine più vicino è quello di
+Hof, il Döbraberg, a circa 65 km: **lì vi sentono sempre**. Per ogni chiamata resta una **prova di grado 4**, «radio o emissione»
+(capitolo 5, §5.11): è il punto di sospetto della chiamata in chiaro. Negli esercizi la misura `radio` conta le volte che il tasto ha
+emesso nella fase, frase o no: nessuna vale 5, una 4, due 3, di più 2 (§16.22).
+
+**La cisterna che parla.** Un foglio può chiedere la cisterna «in modo normale», con `radio = true` in `[rifornimento]`. Allora sul
+canale 20 la cisterna dice «548: TUBO FUORI, AVVICINAMENTO AUTORIZZATO» (CISTERNA: TUBO / FUORI, AVANTI), «548: TRAVASO FINITO, PASSATI
+n KG» (CISTERNA: / TRAVASO FINITO) e, quando interrompe, «548: РАСЦЕП!» (CISTERNA: / RASCEP!). Frasi composte, dichiarate. Si sentono
+solo con la radio accesa sul 20. Nessun esercizio del gioco lo chiede (es17 ed es18 no), e in guerra la cisterna non parla mai (§16.23).
+
+## 16.19 La notte
+
+**Le luci minime.** Col foglio che chiede `luci = "minime"` (es18), la cisterna ha **solo il fanale bianco di coda**, più le tre luci
+del contenitore (§16.10): niente luci di navigazione, lampeggiante, strobo o faro. È il basso profilo della cisterna.
+
+**Il ritrovo, senza vederla.** Una cisterna a luci minime, senza luna, non si trova a vista da lontano. Due aiuti, che il Prizrak ha già:
+- il **rilevamento dato prima del decollo**, scritto sul briefing: in es18 «dalla Sosna 083°, 96 km», dal radar di terra;
+- l'**IRST** (la leva sulla console destra, `F9`; capitolo 9, §9.14.1): è passivo, non emette niente. Si vola sulla sua traccia più
+  vicina alla direzione attesa.
+
+Il **radar di bordo** si può usare: il gioco non vieta niente, ma il radar emette e lascia la sua prova, e negli esercizi la misura
+`emissioni` lo conta.
+
+**Il faro della sonda, solo nell'ultimo tratto** (§16.4). Per chi guarda conta come le luci di formazione (STIMA): acceso da lontano
+è un punto bianco in più nel buio. Il pilota di prova lo accende con la testa della sonda a meno di 30 m dalla bocca del cestello; il compito di
+es18 lo vuole spento a fine travaso.
+
+**Le vostre luci spente.** In es18 la misura `luci` conta i secondi con le luci di navigazione accese, nell'attesa e in fila.
+
+**Chi vi guarda da terra.** Di notte, col Prizrak **entro 200 m** dalla cisterna, le luci della cisterna si sommano alle vostre per gli
+osservatori della difesa (capitolo 11): tutte accese valgono 2000, le minime 200, spente salvo il contenitore 50 (STIMA: le stesse misure
+delle luci del Prizrak, su cui le luci di navigazione accese valgono 2000 e il faro della sonda 200). Accanto a una cisterna a luci
+minime, voi a luci spente e col faro spento, si vede poco.
+
+**La Luna.** es18 vola il **3 ottobre 1986** alle 20.30: luna nuova, e la Luna resta sotto l'orizzonte per tutto il volo («SENZA LUNA»
+sul briefing). Il 17 ottobre 1986, il giorno di serie del gioco, era invece luna piena. È un calcolo col modello della Luna del gioco
+(volume 3, capitolo 3).
+
+## 16.20 Quando va male: la cisterna quel giorno
+
+**I guasti della cisterna.** Solo se il foglio li vuole (`guasti = true`: es18 sì, es16 ed es17 no). Al più un guasto per sortita,
+estratto dal seme della sortita: con gli stessi comandi, lo stesso esito, anche nel replay. Le probabilità sono tutte STIMA: nessuna fonte
+dà una frequenza.
+
+| Guasto | Quanto spesso | Che cosa vedete | Il comando |
+|---|---|---|---|
+| **non parte**: a terra a Brand | 3% | nessuna cisterna | annulla, 3–6 minuti (STIMA) dopo l'ora in cui sarebbe decollata |
+| **rientra**: un guasto in trasferta, fra il 15 e l'85% del tragitto | 2% | la cisterna torna dritta a Brand | annulla, 3–6 minuti dopo il guasto |
+| **il tubo non si svolge**, in zona | 2% | la cisterna gira il circuito, ma niente cestello e luci spente | annulla, 5 minuti dopo l'incontro |
+| **la valvola non apre**, all'aggancio | 2% | «СЦЕПКА» accesa, ma il carburante resta fermo: si vede sul totalizzatore | niente: staccatevi |
+| **il cherosene dalla giunzione**, in travaso | 3% | il parabrezza si vela per 180 s (CHEROSENE SUL / PARABREZZA; nel registro «CHEROSENE DALLA GIUNZIONE») | niente |
+| **una luce del contenitore spenta**, solo di notte | 5% | la verde, la gialla o la rossa, dal seme: leggete le altre | niente |
+
+In più, l'8% delle volte (PROPOSTA DI GIOCO) l'incontro è **spostato di 10–20 minuti**: la cisterna arriva più tardi, e il comando lo dice
+10 minuti prima dell'ora del foglio (§16.17).
+
+**Le nubi non sono un caso.** Il comando cambia la quota anche senza `guasti`, quando serve: se all'ora dell'incontro uno strato che copre
+almeno un terzo del cielo sta a meno di 300 m dalla quota del foglio, la cisterna vola 500 m più su o più giù, poi 1000, e così via, fra
+2000 e 6000 m. Se non c'è un livello libero, la cisterna non svolge il tubo e il comando annulla.
+
+**Rientrare in tempo.** Con 3000 kg alla partenza (es17, es18) **il rifornimento non serve per tornare, se si rinuncia in tempo**: è la
+decisione che si giudica. Misurato col pilota di prova in es17:
+
+| Quando | Carburante a bordo, circa |
+|---|---|
+| alla zona, all'ora dell'incontro | 2200 kg |
+| aspettando, a 4000 m e 550 km/h | 40 kg in meno al minuto |
+| il più basso, prima del primo aggancio | 1470 kg |
+| un tratto dritto agganciati | 1300–1400 kg in più |
+| all'ultimo distacco, dopo tre agganci | più di 4000 kg |
+| al rientro, dopo tre agganci | 3200 kg |
+| al rientro **senza agganciare**, aspettando tutti i 20 minuti della finestra | 1000 kg: appena sopra la riserva di 800 |
+
+La regola pratica: se la cisterna non c'è, ha chiuso o il comando annulla, **rientrate subito**; non aspettate la fine della finestra. In
+es17 ed es18 meno di **800 kg** al contatto con la pista è un 2 (§16.22). La riserva di 800 kg è la STIMA che il gioco usa già (lo scarico
+del carburante si ferma lì, e la verifica dell'editor la usa: capitolo 14).
+
+## 16.21 I contatti sbagliati
+
+*Dal nodo 91.* Rari, dichiarati, ognuno estratto dal seme della sortita, dal numero del tentativo e da un contatore, come la frusta della
+0.90.1: gli stessi comandi danno gli stessi esiti, anche nel replay. Non se ne inventano altri. Le probabilità e i tempi sono STIMA (in
+`data/aerei/cisterne/upaz.toml`).
+
+| Che cosa | Quando | Che cosa succede |
+|---|---|---|
+| **il cestello strappato** | chiusura fra 2,5 e 4 m/s, una volta su quattro: il tubo frusta | il cestello resta **sulla sonda**, con un mozzicone di tubo; **la sonda non rientra fino a terra** (la leva si muove, la sonda no); la firma resta alta; la cisterna non rifornisce più nessuno |
+| **la punta spezzata** | chiusura oltre 4 m/s, o di traverso oltre 1 m/s: niente aggancio, e una volta su tre la punta si spezza | la sonda rientra, ma **non si aggancia più**: i passaggi non contano più come tentativi |
+| **il cherosene sul parabrezza** | a ogni distacco, anche alle interruzioni: il 5% | la vista davanti velata per 180 s, un velo giallastro che si dirada |
+| **il cherosene nella presa** del motore sinistro (la sonda sta a sinistra) | a ogni distacco, più raro: l'1% ([B]) | un pompaggio di 2 s |
+| **l'urto del cestello sul muso** | la bocca a meno di 0,7 m dalla punta del muso, lontano dalla presa: un avvicinamento troppo alto o di lato | un colpo al rivestimento (la firma più alta, come per le schegge); una volta su dieci arriva al parabrezza, che s'incrina (crepe in basso a sinistra: solo disegno). Perché ricapiti bisogna scostarsi di 3 m |
+| **l'urto con la cisterna** | i volumi dei due aerei si toccano (§16.5) | lo schianto, come dalla 0.90.0 |
+
+**Gli avvisi** (sul vetro due righe corte, nel registro la frase intera):
+
+| Nel registro | Sul vetro | Sull'Ekran |
+|---|---|---|
+| CESTELLO STRAPPATO: RESTA SULLA SONDA | CESTELLO / SULLA SONDA | CESTELLO SONDA |
+| CISTERNA: CESTELLO PERSO, PER OGGI È FINITA | CISTERNA: / HA CHIUSO | |
+| SONDA: NON RIENTRA, CESTELLO SULLA SONDA (la leva giù col cestello sopra) | CESTELLO / SULLA SONDA | |
+| SONDA: PUNTA SPEZZATA | SONDA: PUNTA / SPEZZATA | PUNTA SONDA |
+| CHEROSENE SUL PARABREZZA | CHEROSENE SUL / PARABREZZA | |
+| CHEROSENE NELLA PRESA SINISTRA: POMPAGGIO | CHEROSENE NELLA / PRESA: POMPAGGIO | |
+| URTO COL CESTELLO SUL MUSO (o …: MUSO E PARABREZZA) | URTO COL / CESTELLO: MUSO (o CESTELLO: VETRO) | |
+
+L'Ekran scrive «CESTELLO SONDA» o «PUNTA SONDA» dopo i guasti dei sistemi e dell'avionica, come «SPORTELLO SONDA» (§16.2).
+
+**Il cestello sulla sonda, in firma.** Il cestello rimasto sulla sonda è un traliccio di metallo sul muso: alza ancora la firma della
+sonda fuori (§16.3), di fronte e da sopra, fino a terra. Il conto parte dai +0,2 m² frontali della sonda, ×1,5: +0,3 m² in tutto (STIMA).
+Sopra la sonda fuori vale **+1,56 dB in banda X** (10 GHz) e **+0,35 dB in VHF** (CALCOLO sulla STIMA; volume 2, C3). Il cestello si vede sulla
+testa della sonda, dalla cabina e da fuori.
+
+**Negli esercizi** la misura `contatti_sbagliati` conta il cestello strappato, la punta spezzata e gli urti del cestello sul muso nella
+fase: uno solo fa 2, e un elemento da 2 fa 2 tutto il volo (capitolo 13). L'urto con la cisterna è lo schianto: l'esercizio da 2 e
+l'aereo perso.
+
+## 16.22 Gli esercizi 17 e 18
+
+Il secondo e il terzo gradino reale (capitolo 13, §13.4), dopo l'esercizio 16 a secco: **il travaso vero**, di giorno e di notte. Tutti e
+due di **1ª classe**, dalla pista della Sosna, **con 3000 kg** a bordo (`carburante_kg`, §16.6), la cisterna 548 all'incontro **14 minuti
+dopo la partenza**, al punto «INCONTRO» (50,91° N 12,20° E) sul tratto est; la zona dell'esercizio è di 75 km attorno a 51,00° N 11,57° E.
+Sulla scheda i nomi sono «Scepka-1» e «Scepka-2» (i caratteri della scheda non hanno il cirillico). Soglie e tempi sono PROPOSTA DI
+GIOCO; le posizioni d'attesa e di fila vengono dal film del 1989 sul Tu-95MS [M, una fonte].
+
+**Il silenzio** si fa coi comandi che ci sono: radioaltimetro e Doppler spenti dalla pagina **STAT** dell'MFD, sottopagina **AVI**
+(appendice A), radio muta. Il comando parla, voi no.
+
+### L'esercizio 17, «Сцепка-1»: di giorno
+
+Il 17 ottobre 1986, partenza alle 10:30, sereno, vento 3 m/s. La cisterna 548 è all'incontro alle 10:44, a 4000 m e 550 km/h indicati, e
+**cede 3000 kg in tre agganci sui tratti dritti** del circuito: niente travaso in virata, e il circuito non cambia (decisione D76 dell'utente
+del 03/12/2026). Silenzio radio; nessun guasto dal seme. Undici fasi:
+
+| № | Fase | Si chiude quando | Misure, e soglie del 5, 4 e 3 |
+|---|---|---|---|
+| 1 | Decollo | si è a 30 m sul suolo | asse: 5, 10, 20 m |
+| 2 | Ritrovo e attesa | 20 s di seguito in attesa, scalati a destra | emissioni 30, 60, 120 s; radio 0,5, 1,5, 2,5 |
+| 3 | In fila | 15 s di seguito in fila; sonda fuori | emissioni 5, 15, 30 s |
+| 4 | Primo aggancio | un aggancio | chiusura 1,5 m/s (0,3, 0,6, 1,0); tentativi 1 (0,5, 1,5, 2,5); contatti sbagliati 0,1, 0,2, 0,3 |
+| 5 | Primo travaso | staccati, la testa della sonda ad almeno 20 m dal cestello | fuori dal verde 3, 6, 12 s; arretramento 3,5 m/s (1, 2, 3); radio 0,5, 1,5, 2,5 |
+| 6–7 | Secondo aggancio e travaso | come 4 e 5, al tratto dritto dopo | come 4 e 5 |
+| 8 | Terzo aggancio | come 4 | come 4 |
+| 9 | Terzo travaso | come 5, fino alla rossa fissa: travaso finito | fuori dal verde e arretramento come 5; kg della sortita 3000 (100, 400, 800 kg) |
+| 10 | Rientro e finale | contatto alla Sosna | contatto: 1,5, 2,5, 3,5 m/s; carburante almeno 800 kg (sotto è 2) |
+| 11 | Corsa | fermi | asse: 5, 10, 20 m |
+
+### L'esercizio 18, «Сцепка-2»: di notte
+
+Il 3 ottobre 1986, partenza alle 20:30, luna nuova, sereno, vento 3 m/s. La cisterna 548 è all'incontro alle 20:44 a **4500 m e 520 km/h**,
+a **luci minime**, coi **guasti possibili** dal seme (§16.20); cede **2000 kg in due agganci** (il progetto dice «di notte 2000–3000 kg»:
+due agganci sono una scelta del nodo 91, da riguardare). Il ritrovo con l'IRST e col rilevamento del briefing (dalla Sosna 083°, 96 km);
+il faro della sonda solo da vicino; le vostre luci spente (§16.19). Il briefing dice anche che il comando può annullare. Nove fasi:
+
+| № | Fase | Si chiude quando | Misure, e soglie del 5, 4 e 3 |
+|---|---|---|---|
+| 1 | Decollo | si è a 30 m sul suolo | asse: 5, 10, 20 m |
+| 2 | Ritrovo e attesa | 20 s di seguito in attesa | emissioni 30, 60, 120 s; radio 0,5, 1,5, 2,5; luci 10, 60, 120 s |
+| 3 | In fila | 15 s di seguito in fila; sonda fuori | emissioni 5, 15, 30 s; luci 5, 15, 30 s |
+| 4 | Primo aggancio | un aggancio | come in es17 |
+| 5 | Primo travaso | staccati, a 20 m dal cestello | come in es17 |
+| 6 | Secondo aggancio | un aggancio | come in es17 |
+| 7 | Secondo travaso | staccati, fino alla rossa fissa | fuori dal verde e arretramento come in es17; kg della sortita 2000 (100, 400, 800 kg) |
+| 8 | Rientro e finale | contatto alla Sosna | contatto: 1,5, 2,5, 3,5 m/s; carburante almeno 800 kg |
+| 9 | Corsa | fermi | asse: 5, 10, 20 m |
+
+**Che cosa si misura.** Le misure nuove del nodo 91 si prendono a fine fase: `carburante` (i kg a bordo: conta solo quanto manca alla
+riserva, sopra non conta), `radio` (le volte che il tasto ha emesso), `contatti_sbagliati`, `kg_sortita` (i kg dati dal cestello in tutta
+la sortita, non solo nella fase). C'erano già, e qui si usano: `emissioni` (i secondi con radioaltimetro, Doppler, Relyef, radar meteo,
+radar di bordo o IFF accesi), `luci`, chiusura, tentativi, fuori dal verde, arretramento. Il formato nel capitolo 13, §13.6.
+
+**Se la cisterna non viene.** In es18, se il comando annulla con l'autentica, rientrate: l'esercizio non si giudica (§16.17). Se il
+comando annulla senza autentica, non è un ordine: andate avanti.
+
+## 16.23 La variante di guerra
+
+Un foglio col rifornimento in **guerra limitata** o **guerra convenzionale** (capitolo 12, §12.1.6) ha la cisterna di guerra: vola **a
+luci spente salvo il contenitore**, **aspetta 10 minuti invece di 20** (il circuito si chiude al giro dopo) e **non parla mai alla radio**,
+qualunque cosa dica il foglio. È dichiarata nel progetto, non è un esercizio di serie: nessun ordine del gioco la chiede ancora.
+
+In **guerra aperta** del teatro il cielo civile e il calendario sono chiusi (nodo 55): lì non c'è nessuna cisterna, variante o no.
+
+## 16.24 Che cosa non c'è ancora
+
+- **La taratura a mano** con l'utente: l'onda di prua, le soglie, la turbolenza, le luci (`docs/11` §9); una correzione 0.91.1, se serve.
+  Il pilota di prova aggancia in aria calma; con la turbolenza del giorno es17 ed es18 non sono provati.
+- **Le missioni lunghe** che usano il rifornimento (Waldheide e altre, `docs/10` §8.3): nessun ordine di missione dichiara ancora
+  `[rifornimento]`.
+- **Il ritrovo con l'RSBN-7S**: è dell'Il-78 (decisioni R1 e R10), e non c'è.
+- **Non misurati**: la distanza prima di virare dopo il distacco, il saluto.
 - **Mai, per scelta** (decisioni R1–R3): nessun Il-78 sopra la RDT nel 1986, nessun rifornimento sotto i 2000 m, nessuna simbologia di
   rifornimento sull'HUD.

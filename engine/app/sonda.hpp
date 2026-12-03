@@ -30,10 +30,20 @@ public:
     void giro(double gradi) { d_.giro_deg = gradi; }
     void azzera(bool bloccata_dentro = false) {
         voluta_ = false, sportello_ = braccio_ = 0.0, deformato_ = troppo_ = false, bloccata_ = bloccata_dentro;
+        cestello_sopra_ = punta_spezzata_ = false;
         fatti_.clear();
     }
+    // 0.91 (regola rifornimento_091; docs/11 §6.5): il cestello strappato che resta sulla sonda. La sonda non rientra più, fino a terra
+    void cestello_sulla_sonda() { cestello_sopra_ = true, voluta_ = true; }
+    void spezza_punta() { punta_spezzata_ = true; }
+    bool cestello_sopra() const { return cestello_sopra_; }
+    bool punta_spezzata() const { return punta_spezzata_; }
     // La leva: fuori o dentro. Vero se la leva si è mossa
     void leva(bool fuori) {
+        if (cestello_sopra_ && !fuori) {   // 0.91: la leva si muove, la sonda col cestello sopra no
+            fatti_.push_back("SONDA: NON RIENTRA, CESTELLO SULLA SONDA");
+            return;
+        }
         if (fuori == voluta_) return;
         voluta_ = fuori;
         fatti_.push_back(fuori ? (bloccata_ ? "SONDA: NON ESCE, BLOCCATA" : "SONDA: FUORI") : "SONDA: DENTRO");
@@ -73,7 +83,7 @@ public:
 
 private:
     DatiSonda d_;
-    bool voluta_ = false, deformato_ = false, troppo_ = false, bloccata_ = false;
+    bool voluta_ = false, deformato_ = false, troppo_ = false, bloccata_ = false, cestello_sopra_ = false, punta_spezzata_ = false;
     double sportello_ = 0.0, braccio_ = 0.0;
     std::vector<std::string> fatti_;
 };

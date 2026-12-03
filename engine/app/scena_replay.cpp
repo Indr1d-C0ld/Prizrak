@@ -147,6 +147,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // il tubo, il cestello, il contatto, la guida della cisterna col vento, le misure e le fini nuove degli esercizi: i nastri di prima della
         // 0.90.1 non li hanno (regola rifornimento_0901). La regola d'aiuto rifornimento_aiuto invece sta sul nastro, con le altre regole scelte
         if (letti >= 2 && a == 0 && (b < 90 || (b == 90 && k < 1))) live_->opzioni_gioco().regole.rifornimento_0901 = false;
+        // l'appuntamento come ordine in volo, la radio del rifornimento, la notte, i guasti della cisterna e dei contatti, il carburante del foglio:
+        // i nastri di prima della 0.91.0 non li hanno (regola rifornimento_091)
+        if (letti >= 2 && a == 0 && b < 91) live_->opzioni_gioco().regole.rifornimento_091 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

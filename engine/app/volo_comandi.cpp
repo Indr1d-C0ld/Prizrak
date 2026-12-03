@@ -470,6 +470,8 @@ unsigned VoloProva::firma_configurazione() const {
     if (const int k = firma_.indice_configurazione("flap"); k >= 0 && (conf_.flap(0) > 5.0 || conf_.flap(1) > 5.0)) m |= 1u << k;
     // 0.90 (docs/11 §5.2): la sonda fuori, e già lo sportello aperto con la sonda dentro
     if (const int k = firma_.indice_configurazione("sonda_fuori"); k >= 0 && regole_.rifornimento_090 && sonda_.aperta()) m |= 1u << k;
+    // 0.91 (docs/11 §6.5): il cestello strappato rimasto sulla sonda, fino a terra
+    if (const int k = firma_.indice_configurazione("cestello_sonda"); k >= 0 && regole_.rifornimento_091 && sonda_.cestello_sopra()) m |= 1u << k;
     return m;
 }
 
@@ -589,6 +591,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         if (radio_silenzio()) annota("RADIO: SILENZIO INSERITO, IL TASTO NON EMETTE");
         else {
             trasmette_fino_ = passi_ + 120;
+            ++tasti_emessi_;   // 0.91: ogni tasto che emette, per il giudizio degli esercizi
             // 0.84.3 (regola radio_0843): lo decide la leva SOCCORSO. Su trasmissione il tasto parla su 121,5, sempre, con la frase che la
             // situazione chiede (WILCO, CAN NOT, e in ogni altro caso MAYDAY); su ascolto o spenta parla sul canale scelto, sempre.
             // 0.84.2 (a regola spenta): con l'ascolto di soccorso inserito e un intercettore accanto risponde su 121,5; se no sul canale scelto
@@ -596,7 +599,8 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
             if (!risposta_soccorso(t_s, static_cast<double>(passi_) / 60.0)) {
                 // 0.88 (regola eventi_088): con un ordine del comando ricevuto e senza risposta, sul canale del comando, il tasto dice
                 // «ricevuto, eseguo». Poi fa quello che ha sempre fatto: emette sul canale scelto, e chi è in frequenza lo sente
-                ordine_risposta(static_cast<double>(passi_) / 60.0);
+                // 0.91 (regola rifornimento_091): vicino alla cisterna, sul suo canale e senza un ordine a cui rispondere, la frase del rifornimento
+                if (!ordine_risposta(static_cast<double>(passi_) / 60.0)) radio_rifornimento(static_cast<double>(passi_) / 60.0);
                 radio_tasto(t_s, static_cast<double>(passi_) / 60.0);
             }
         }
@@ -893,7 +897,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"man_freno", "TASTO 2, AEROFRENO: TENUTO W SI APRE, AL CLIC RESTA APERTO. SOPRA I 1000 KM/H L'ARIA LO CHIUDE. APERTO, LA FIRMA SALE"},
         {"man_bengala", "TASTO 3, BENGALA: UNA SALVA, SUBITO. DI NOTTE SI VEDE A 30 KM"},
         {"man_chaff", "TASTO 4, CHAFF: UNA SALVA, SUBITO. INGANNA CHI GUARDA IN DISTANZA, NON CHI FILTRA IN DOPPLER"},
-        {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA; CON LA LEVA SOCCORSO SU TRASM PARLA SU 121,5. CHI ASCOLTA TI SENTE"},
+        {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA; CON LA LEVA SOCCORSO SU TRASM PARLA SU 121,5. VICINO ALLA CISTERNA, SUL 20, DICE LA FRASE DEL RIFORNIMENTO. CHI ASCOLTA TI SENTE"},
         {"man_campo", "TASTO 6, CAMPO DELLA TORRETTA: IN CICLO, COME SULLA PAGINA TV"},
         {"pompa_acc", "POMPA D'ACCENSIONE: SERVE AL PULSANTE AVVIO"},
         {"avvio", "AVVIO: PROVA A RIACCENDERE IL MOTORE FERMO. VUOLE LA POMPA D'ACCENSIONE"},

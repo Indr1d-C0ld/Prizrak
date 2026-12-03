@@ -56,7 +56,18 @@ constexpr NomeCosa COSE[] = {
     {MisuraEsercizio::Cosa::arretramento, "arretramento", "arretramento", "m/s"},
     {MisuraEsercizio::Cosa::kg_ricevuti, "kg_ricevuti", "ricevuti", "kg"},
     {MisuraEsercizio::Cosa::luci, "luci", "luci accese", "s"},
+    {MisuraEsercizio::Cosa::carburante, "carburante", "carburante", "kg"},
+    {MisuraEsercizio::Cosa::radio, "radio", "chiamate radio", ""},
+    {MisuraEsercizio::Cosa::contatti_sbagliati, "contatti_sbagliati", "contatti sbagliati", ""},
+    {MisuraEsercizio::Cosa::kg_sortita, "kg_sortita", "travasati", "kg"},
 };
+
+// 0.91: i contatti sbagliati fino a qui (cestello strappato, punta spezzata, urti del cestello sul muso)
+int sbagliati(const VoloProva& v) {
+    if (!v.cestello_attivo()) return 0;
+    const Cestello& c = v.cestello();
+    return (c.strappato() ? 1 : 0) + (c.punta_spezzata() ? 1 : 0) + c.urti_muso();
+}
 
 constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo",
                                 "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto", "presenza", "entro_radar", "oltre_radar",
@@ -280,6 +291,13 @@ double Esercizio::misura(const MisuraEsercizio& m, const VoloProva& v, double t,
             return c.agganciato() && !(c.corda() >= d.tubo_m - d.corsa_m + d.verde_margine_m && c.corda() <= d.tubo_m - d.verde_margine_m) ? 1.0 : 0.0;
         }
         case C::luci: return v.luci_nav() > 0 ? 1.0 : 0.0;
+        // 0.91 (regola rifornimento_091)
+        case C::carburante: return v.aereo().carburante();
+        case C::radio: return v.tasti_emessi() - tasti_inizio_;
+        case C::contatti_sbagliati: return sbagliati(v) - sbagliati_inizio_;
+        case C::kg_sortita:
+            if (!v.cestello_attivo()) valida = false;
+            return v.cestello_attivo() ? v.cestello().kg_dati() : 0.0;
     }
     return 0.0;
 }
@@ -366,6 +384,7 @@ void Esercizio::passo(const VoloProva& v, double t) {
         } else {
             tentativi_inizio_ = agganci_inizio_ = distacchi_inizio_ = 0, kg_inizio_ = 0.0;
         }
+        tasti_inizio_ = v.tasti_emessi(), sbagliati_inizio_ = sbagliati(v);
     }
     // 0.90.1: i secondi di seguito nella posizione chiesta dalla fase, rispetto alla cisterna (STIMA le tolleranze: docs/11 §7.2)
     if (f.fine == FaseEsercizio::Fine::attesa || f.fine == FaseEsercizio::Fine::in_fila) {
@@ -424,10 +443,17 @@ void Esercizio::passo(const VoloProva& v, double t) {
         if (MisuraEsercizio::alla_fine(e.m.cosa)) {
             bool valida = true;
             double x = misura(e.m, v, t, f, valida);
-            if (!valida && MisuraEsercizio::della_cisterna(e.m.cosa)) continue;   // 0.90.1: senza tentativi o distacchi nella fase, non presa
+            if (!valida && (MisuraEsercizio::della_cisterna(e.m.cosa) || e.m.cosa == MisuraEsercizio::Cosa::kg_sortita)) continue;   // 0.90.1: senza tentativi o distacchi nella fase, non presa
+            // 0.91: il carburante è una riserva: sopra il valore non conta, sotto lo scarto è quanto manca. Le altre si leggono e si scrivono
+            if (e.m.cosa == MisuraEsercizio::Cosa::carburante) {
+                e.letto = x, e.peggio = std::max(0.0, e.m.valore - x);
+                e.voto = e.peggio <= e.m.soglie[0] ? 5 : e.peggio <= e.m.soglie[1] ? 4 : e.peggio <= e.m.soglie[2] ? 3 : 2;
+                continue;
+            }
+            if (e.m.cosa == MisuraEsercizio::Cosa::radio || e.m.cosa == MisuraEsercizio::Cosa::contatti_sbagliati) e.letto = x;
             if (e.m.cosa == MisuraEsercizio::Cosa::tempo) x -= e.m.valore < 0.0 ? punti_[static_cast<std::size_t>(fase_)][2] : e.m.valore;
             else if (e.m.cosa == MisuraEsercizio::Cosa::soglia) x -= e.m.valore;
-            else if (MisuraEsercizio::della_cisterna(e.m.cosa)) e.letto = x, x -= e.m.valore;   // 0.90.1: lo scarto dal valore voluto (1,5 m/s, un tentativo, 3,5 m/s)
+            else if (MisuraEsercizio::della_cisterna(e.m.cosa) || e.m.cosa == MisuraEsercizio::Cosa::kg_sortita) e.letto = x, x -= e.m.valore;   // 0.90.1: lo scarto dal valore voluto (1,5 m/s, un tentativo, 3,5 m/s); 0.91: i kg della sortita
             e.peggio = std::abs(x);
         }
         e.voto = e.peggio < 0.0 ? 0 : e.peggio <= e.m.soglie[0] ? 5 : e.peggio <= e.m.soglie[1] ? 4 : e.peggio <= e.m.soglie[2] ? 3 : 2;

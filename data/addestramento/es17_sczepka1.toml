@@ -1,0 +1,188 @@
+# Esercizio 17 «Сцепка-1» (nodo 91, regola rifornimento_091; docs/11 §7.1–§7.3, decisioni R9-A e D76 b dell'utente del 03/12/2026): il
+# rifornimento vero di giorno. Si parte dalla Sosna con 3000 kg, si trova all'ora la cisterna 548 (Su-24M di Brand col contenitore UPAZ) nel
+# suo circuito nord-sud fra Zeitz, Gera e Altenburg, e si prendono 3000 kg in tre agganci sui tratti dritti del circuito (niente travaso in
+# virata: D76 b), in silenzio radio; poi si rientra con la riserva. Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp;
+# manuale, volume 1 capitolo 16. Le posizioni d'attesa e di fila vengono dal film «Иду на контакт» (Tu-95MS dietro l'Il-78, [M, una fonte]).
+# Soglie e tempi sono PROPOSTA DI GIOCO, come in tutti gli esercizi; la riserva di 800 kg è la STIMA che il gioco usa già (lo scarico e l'editor).
+# Il primo passo del nodo 91 l'ha misurato col pilota di prova: si arriva alla zona con circa 2200 kg, un tratto dritto ne dà 1300–1400, e si
+# rientra con più di 4000 (consegna del nodo 91).
+
+nome = "Scepka-1"                # «Сцепка-1»: i caratteri della scheda e del sommario non hanno il cirillico
+ordine = 17
+data = "17 ottobre 1986"
+ora_partenza = [10, 30, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Di giorno: si parte con 3000 kg, la cisterna di Brand a 4000 m, tre agganci veri per altri 3000, in silenzio radio. Si rientra con la riserva."
+difficolta = "1ª CLASSE · GIORNO, RIFORNIMENTO VERO"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+[partenza]
+decollo = true
+lat = 50.810
+lon = 10.840
+sul_terreno_m = 0.0
+prua = 60.0
+carburante_kg = 3000.0           # 0.91: il foglio scrive il carburante del decollo (di serie 7000)
+
+[[rotta]]
+nome = "SOSNA"
+lat = 50.810
+lon = 10.840
+tempo_s = 0
+
+[[rotta]]
+nome = "INCONTRO"
+lat = 50.910
+lon = 12.200
+tempo_s = 840
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+# la cisterna: all'incontro 14 minuti dopo la partenza, alla quota e alla velocità di serie (4000 m, 550 km/h indicati); cede 3000 kg; silenzio
+# radio (radio = false, di serie); nessun guasto dal seme (guasti = false: l'esercizio di giorno è il gradino prima della notte)
+[rifornimento]
+incontro_dopo_s = 840
+kg = 3000
+
+[esercizio]
+numero = "17"
+classe = "1ª CLASSE"
+zona = { lat = 51.000, lon = 11.570, raggio_km = 75.0 }
+
+[[esercizio.fase]]
+nome = "Decollo"
+compito = "DECOLLA TENENDO L'ASSE DELLA PISTA. POI SILENZIO: RADIOALTIMETRO E DOPPLER SPENTI (F8, AVI)"
+fine = "in_aria"
+valore = 30
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[[esercizio.fase]]
+nome = "Ritrovo e attesa"
+compito = "A 4000 M LA CISTERNA 548 SUL TRATTO EST: SCALATO A DESTRA, 100 M DIETRO, 100 DI LATO, 50 SOTTO. IN SILENZIO"
+fine = "attesa"
+valore = 20
+misure = [
+  { cosa = "emissioni", soglie = [30, 60, 120] },
+  { cosa = "radio", soglie = [0.5, 1.5, 2.5] },
+]
+
+[[esercizio.fase]]
+nome = "In fila"
+compito = "IN FILA: 100 M DIETRO LA CISTERNA, SULL'ASSE, 50 M SOTTO. SONDA FUORI"
+fine = "in_fila"
+valore = 15
+misure = [
+  { cosa = "emissioni", soglie = [5, 15, 30] },
+]
+
+[[esercizio.fase]]
+nome = "Primo aggancio"
+compito = "SALI LUNGO IL TUBO E AGGANCIA: CHIUSURA NETTA E PICCOLA, 1,5 M/S"
+fine = "contatto_cestello"
+misure = [
+  { cosa = "chiusura", valore = 1.5, soglie = [0.3, 0.6, 1.0] },
+  { cosa = "tentativi", valore = 1, soglie = [0.5, 1.5, 2.5] },
+  { cosa = "contatti_sbagliati", soglie = [0.1, 0.2, 0.3] },
+]
+
+[[esercizio.fase]]
+nome = "Primo travaso"
+compito = "TRAVASO: NEL VERDE FINO ALLA ROSSA, POI ARRETRA NETTO E STACCATI"
+fine = "distacco"
+valore = 20
+misure = [
+  { cosa = "fuori_verde", soglie = [3, 6, 12] },
+  { cosa = "arretramento", valore = 3.5, soglie = [1.0, 2.0, 3.0] },
+  { cosa = "radio", soglie = [0.5, 1.5, 2.5] },
+]
+
+[[esercizio.fase]]
+nome = "Secondo aggancio"
+compito = "AL TRATTO DRITTO DOPO: DI NUOVO DIETRO IL CESTELLO, E AGGANCIA A 1,5 M/S"
+fine = "contatto_cestello"
+misure = [
+  { cosa = "chiusura", valore = 1.5, soglie = [0.3, 0.6, 1.0] },
+  { cosa = "tentativi", valore = 1, soglie = [0.5, 1.5, 2.5] },
+  { cosa = "contatti_sbagliati", soglie = [0.1, 0.2, 0.3] },
+]
+
+[[esercizio.fase]]
+nome = "Secondo travaso"
+compito = "NEL VERDE FINO ALLA ROSSA, POI ARRETRA NETTO E STACCATI"
+fine = "distacco"
+valore = 20
+misure = [
+  { cosa = "fuori_verde", soglie = [3, 6, 12] },
+  { cosa = "arretramento", valore = 3.5, soglie = [1.0, 2.0, 3.0] },
+  { cosa = "radio", soglie = [0.5, 1.5, 2.5] },
+]
+
+[[esercizio.fase]]
+nome = "Terzo aggancio"
+compito = "IL TERZO: DIETRO IL CESTELLO, AGGANCIA A 1,5 M/S"
+fine = "contatto_cestello"
+misure = [
+  { cosa = "chiusura", valore = 1.5, soglie = [0.3, 0.6, 1.0] },
+  { cosa = "tentativi", valore = 1, soglie = [0.5, 1.5, 2.5] },
+  { cosa = "contatti_sbagliati", soglie = [0.1, 0.2, 0.3] },
+]
+
+[[esercizio.fase]]
+nome = "Terzo travaso"
+compito = "FINO ALLA ROSSA FISSA: TRAVASO FINITO. ARRETRA, STACCATI, SCENDI E SCOSTATI"
+fine = "distacco"
+valore = 20
+misure = [
+  { cosa = "fuori_verde", soglie = [3, 6, 12] },
+  { cosa = "arretramento", valore = 3.5, soglie = [1.0, 2.0, 3.0] },
+  { cosa = "kg_sortita", valore = 3000, soglie = [100, 400, 800] },
+]
+
+[[esercizio.fase]]
+nome = "Rientro e finale"
+compito = "RIENTRA ALLA SOSNA; SUL SENTIERO DI 2°40', 340 KM/H. ALLA RISERVA: ALMENO 800 KG AL CONTATTO"
+fine = "contatto"
+misure = [
+  { cosa = "contatto", soglie = [1.5, 2.5, 3.5] },
+  { cosa = "carburante", valore = 800, soglie = [1, 2, 3] },
+]
+
+[[esercizio.fase]]
+nome = "Corsa"
+compito = "SULL'ASSE: PARACADUTE, FRENI, FERMATI SULLA PISTA"
+fine = "fermo"
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Carburante 3000 kg.",
+  "   Cisterna 548 alle 10.44,",
+  "   4000 m, 550 km/h. Cede",
+  "   3000 kg in tre agganci,",
+  "   sui tratti dritti.",
+  "2. Silenzio: radioaltimetro e",
+  "   Doppler spenti, radio muta.",
+  "   Il comando conferma (20).",
+  "3. Verde: resta. Rossa: stacca.",
+  "4. Alla Sosna con 800 kg",
+  "   almeno: se non agganci,",
+  "   rientra in tempo.",
+  "Il voto: 2-5.",
+]

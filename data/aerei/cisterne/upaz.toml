@@ -39,7 +39,7 @@ nominale_ms = 1.5          # [M, una fonte] la velocità di chiusura al contatto
 incompleta_ms = 0.7        # [M, analogia occidentale] sotto: aggancio incompleto, si ritenta
 buona_ms = 2.5             # STIMA: la forbice buona 0,7–2,5 m/s
 frusta_ms = 4.0            # STIMA: fra 2,5 e 4 m/s il tubo oscilla e una volta su quattro frusta; oltre, niente aggancio [M, analogia occidentale]
-p_frusta = 0.25            # STIMA. Le conseguenze della frusta (cestello strappato) sono del nodo 91: qui è «niente aggancio»
+p_frusta = 0.25            # STIMA. Dalla 0.91 (regola rifornimento_091) la frusta strappa il cestello, che resta sulla sonda (sotto); prima era «niente aggancio»
 traverso_ms = 1.0          # [M, analogia occidentale] di traverso oltre 1 m/s, niente aggancio
 
 [aiuto]
@@ -67,3 +67,16 @@ dritto_s = 40.0            # PROPOSTA DI GIOCO: svolge solo con 40 s di tratto d
 rossa_s = 25.0             # PROPOSTA DI GIOCO: 25 s prima della virata la rossa, «non agganciare» o «stacca»
 stacca_s = 10.0            # PROPOSTA DI GIOCO: 10 s prima interrompe da sé
 pavimento_m = 2000.0       # R2-A: sotto i 2000 m non svolge il tubo
+
+[contatti_sbagliati]
+# 0.91 (regola rifornimento_091; docs/11 §6.5, R7-A; dossier 34 §4.7): le conseguenze vere, rare e dichiarate. Non se ne inventano altre.
+# La frusta (sopra, p_frusta) strappa il cestello, che resta sulla sonda: la sonda non rientra fino a terra, la firma «sonda_fuori» resta alta
+# e il traliccio la alza ancora; la cisterna non rifornisce più nessuno.
+p_punta = 0.333            # STIMA: chiusura oltre 4 m/s o di traverso oltre 1 m/s, la punta della sonda si spezza una volta su tre (docs/11 §6.4). La sonda rientra, ma non si aggancia più (il precedente: il Su-24M del comandante di reggimento, giugno 1988, dossier 34 §4.7)
+p_cherosene_vetro = 0.05   # STIMA: a ogni distacco il cherosene sul parabrezza («raro»)
+p_cherosene_presa = 0.01   # STIMA [B]: a ogni distacco, raro, il cherosene nella presa del motore sinistro (la sonda sta a sinistra): un pompaggio (dossier 34 §4.7, «raro e dichiarato»)
+cherosene_vetro_s = 180.0  # STIMA: per quanto la vista davanti resta velata («per minuti»)
+pompaggio_s = 2.0          # STIMA: quanto crolla la spinta del motore che pompa
+urto_muso_m = 0.7          # STIMA: il cestello più vicino di tanto alla punta del muso, fuori dalla presa della sonda, la colpisce
+p_parabrezza = 0.1         # STIMA: l'urto col cestello arriva al parabrezza («raramente»)
+strappato_firma = 1.5      # STIMA (docs/11 §6.5): il cestello rimasto sulla sonda è un traliccio di metallo, ×1,5 sulla firma della sonda fuori

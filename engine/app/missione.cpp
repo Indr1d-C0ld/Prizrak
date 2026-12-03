@@ -121,6 +121,8 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.partenza[1] = (*pa)["lon"].value_or(d.partenza[1]);
         d.partenza[2] = (*pa)["sul_terreno_m"].value_or(d.partenza[2]);
         d.partenza[3] = (*pa)["prua"].value_or(d.partenza[3]);
+        d.carburante_partenza_kg = (*pa)["carburante_kg"].value_or(0.0);
+        if (d.carburante_partenza_kg != 0.0 && (d.carburante_partenza_kg < 500.0 || d.carburante_partenza_kg > 9300.0)) errore(p, "[partenza] carburante_kg fra 500 e 9300 (il pieno dei serbatoi interni)");
         d.decollo = (*pa)["decollo"].value_or(d.decollo);
     }
     if (const auto* r = t["rotta"].as_array())
@@ -239,6 +241,11 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         x.quota_m = (*r)["quota_m"].value_or(0.0);
         x.velocita_kmh = (*r)["velocita_kmh"].value_or(0.0);
         x.kg = (*r)["kg"].value_or(x.kg);
+        x.guasti = (*r)["guasti"].value_or(false);
+        x.radio = (*r)["radio"].value_or(false);
+        const std::string luci = (*r)["luci"].value_or(std::string{"normali"});
+        if (luci != "normali" && luci != "minime") errore(p, "[rifornimento]: luci «" + luci + "» (normali, minime)");
+        x.luci_minime = luci == "minime";
         if (x.dopo_s < 0.0 || (x.quota_m != 0.0 && (x.quota_m < 2000.0 || x.quota_m > 7500.0)) || (x.velocita_kmh != 0.0 && (x.velocita_kmh < 400.0 || x.velocita_kmh > 600.0)))
             errore(p, "[rifornimento]: incontro_dopo_s non negativo; quota_m fra 2000 e 7500 (sotto i 2000 m la cisterna non svolge il tubo); velocita_kmh fra 400 e 600 (dossier 34 §3.3)");
     }
@@ -438,7 +445,14 @@ std::string Missione::riga_compiti() const {
     return "Tratti validi " + std::to_string(tratti_validi()) + " su " + std::to_string(tratti_chiesti()) + ".";
 }
 
+bool Missione::esercizio_annullato() const {
+    if (!esercizio_.attivo() || esercizio_.libero() || annullo_appuntamento_ < 0 || fine_ != FineMissione::rientro) return false;
+    const auto k = static_cast<std::size_t>(annullo_appuntamento_);
+    return k < seguito_.size() && seguito_[k].come.empty();
+}
+
 std::string Missione::non_giudicata() const {
+    if (esercizio_annullato()) return "annullata";
     if (!giudizio_ || !giudizio_->annullata_obbedita) return {};
     return richiamata_ ? "richiamata" : "annullata";
 }
@@ -539,13 +553,22 @@ void Missione::passo_ordini(const VoloProva& v) {
     for (std::size_t i = 0; i < ordini.size(); ++i) {
         const OrdineVolo& o = ordini[i];
         SeguitoOrdine& q = seguito_[i];
+        // 0.91: l'appuntamento con la cisterna confermato, spostato o a un'altra quota: non chiede niente, resta fra gli eventi
+        if (o.forma == O::appuntamento && o.ricevuto() && !q.visto) {
+            q.visto = true;
+            evento(std::string("appuntamento: ") + (o.cosa == OrdineVolo::Appuntamento::sposta ? "spostato" : o.cosa == OrdineVolo::Appuntamento::quota ? "la cisterna a un'altra quota" : "confermato, la cisterna in zona") +
+                   (o.autentico ? ", autenticato" : ", non autenticato"));
+            continue;
+        }
         if (!o.da_eseguire() || !o.ricevuto()) continue;
         if (!q.visto) {
             q.visto = true;
             q.armi0 = armi, q.validi0 = tratti_validi(), q.primari0 = primari_distrutti_, q.totali0 = primari_totali_;
             q.max_base_m = o.dalla_base_m;
-            if (o.forma == O::richiamo) richiamata_ = true;
-            evento(std::string("ordine del comando: ") + (o.forma == O::richiamo ? "rientrare" : o.forma == O::attesa ? "attendere sul posto" : "proseguire") + (o.autentico ? ", autenticato" : ", non autenticato"));
+            if (o.forma == O::richiamo && (o.autentico || !o.appuntamento)) richiamata_ = true;
+            if (o.forma == O::richiamo && o.appuntamento && o.autentico && annullo_appuntamento_ < 0) annullo_appuntamento_ = static_cast<int>(i);   // 0.91
+            evento(std::string("ordine del comando: ") + (o.forma == O::richiamo ? (o.appuntamento ? "cisterna non disponibile, rientrare" : "rientrare") : o.forma == O::attesa ? "attendere sul posto" : "proseguire") +
+                   (o.autentico ? ", autenticato" : ", non autenticato"));
         }
         if (o.risposto() && !q.risposta_detta) {
             q.risposta_detta = true;
@@ -938,7 +961,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
     }
     if (compiti_.attivo()) passo_compiti(v, dt);   // nodo 87: i tratti, le battute dei radar, ciò che l'ordine vietava
-    if (v.eventi_accesi()) passo_ordini(v);        // nodo 88: gli ordini in volo del comando, e che cosa ne fa il pilota
+    if (v.ordini_attivi()) passo_ordini(v);   // 0.91: anche il solo appuntamento con la cisterna, in addestramento        // nodo 88: gli ordini in volo del comando, e che cosa ne fa il pilota
     danni_ = v.danni();
     scia_s_ = v.scia_s();
     civili_colpiti_ = v.conteggio_mondo().civili;
@@ -1032,6 +1055,7 @@ EsitoMissione Missione::esito() const {
     if (aereo_perso()) return EsitoMissione::fallita;
     // l'addestramento: riuscito se compiuto col 3 almeno; il volo libero, se si torna alla Sosna
     if (esercizio_.libero()) return fine_ == FineMissione::rientro ? EsitoMissione::riuscita : EsitoMissione::parziale;
+    if (esercizio_annullato()) return EsitoMissione::riuscita;   // 0.91: annullato dal comando e obbedito, come le missioni richiamate della 0.89.1
     if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (giudizio_ && giudizio_->compito_fallito) return EsitoMissione::fallita;   // 0.87: un compito senza bombe con un fatto che l'ordine vietava
     // 0.89 («Prova della difesa»): la parola d'ordine usata. La prova è persa; se l'obiettivo era fatto e si è rientrati, l'esito è parziale
@@ -1072,7 +1096,7 @@ int Missione::voto_base(bool finestra_fallisce, bool compito_fallito, bool annul
 
 int Missione::voto() const {
     // l'addestramento ha il voto degli elementi, da 2 a 5; il volo libero nessuno
-    if (esercizio_.attivo()) return fine_ == FineMissione::in_corso ? 0 : esercizio_.voto(aereo_perso());
+    if (esercizio_.attivo()) return fine_ == FineMissione::in_corso || esercizio_annullato() ? 0 : esercizio_.voto(aereo_perso());   // 0.91: annullato, nessun voto
     // 0.86 (regola voto_086): giudicato secondo il gradino, con le penalità che portano il nome della regola violata
     if (giudizio_) return fine_ == FineMissione::in_corso ? 0 : giudizio_->voto;
     const int v = voto_base();
@@ -1292,6 +1316,7 @@ std::string DatiMissione::in_toml() const {
         }
     }
     t += "\n[partenza]\n" + std::string(decollo ? "decollo = true\n" : "") + "lat = " + numero(partenza[0]) + "\nlon = " + numero(partenza[1]) + "\nsul_terreno_m = " + numero(partenza[2]) + "\nprua = " + numero(partenza[3]) + "\n";
+    if (carburante_partenza_kg > 0.0) t += "carburante_kg = " + numero(carburante_partenza_kg) + "\n";   // 0.91: solo se il foglio lo scrive
     for (const auto& p : rotta)
         t += "\n[[rotta]]\nnome = " + tra_virgolette(p.nome) + "\nlat = " + numero(p.lat) + "\nlon = " + numero(p.lon) + "\ntempo_s = " + std::to_string(static_cast<long>(std::lround(p.tempo_s))) + "\n";
     t += "\n[obiettivi]\n";
@@ -1323,6 +1348,10 @@ std::string DatiMissione::in_toml() const {
         t += "\n[rifornimento]\nincontro_dopo_s = " + numero(rifornimento.dopo_s) + "\nkg = " + numero(rifornimento.kg) + "\n";
         if (rifornimento.quota_m > 0.0) t += "quota_m = " + numero(rifornimento.quota_m) + "\n";
         if (rifornimento.velocita_kmh > 0.0) t += "velocita_kmh = " + numero(rifornimento.velocita_kmh) + "\n";
+        // 0.91: le chiavi nuove, solo se non sono quelle di serie (un foglio di prima si riscrive com'era)
+        if (rifornimento.luci_minime) t += "luci = \"minime\"\n";
+        if (rifornimento.guasti) t += "guasti = true\n";
+        if (rifornimento.radio) t += "radio = true\n";
     }
     if (compiti.attivo()) {
         const DatiCompiti& x = compiti;

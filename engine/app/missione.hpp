@@ -98,6 +98,9 @@ struct RigaDistanze {
 struct DichiarazioneRifornimento {
     bool attivo = false;
     double dopo_s = 1500.0, quota_m = 0.0, velocita_kmh = 0.0, kg = 3000.0;
+    // 0.91 (regola rifornimento_091): i guasti della cisterna e l'ora spostata, dal seme (docs/11 §4.5), solo se il foglio li vuole; le luci della
+    // cisterna, «normali» o «minime» (il contenitore e il fanale di coda, docs/11 §7.1); se la cisterna parla alla radio (di serie no: silenzio)
+    bool guasti = false, luci_minime = false, radio = false;
     bool operator==(const DichiarazioneRifornimento&) const = default;
 };
 
@@ -123,6 +126,7 @@ struct DatiMissione {
     int ordine = 1;
     int ora[3] = {11, 0, 0};
     double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
+    double carburante_partenza_kg = 0.0;   // 0.91: [partenza] carburante_kg, il carburante al decollo dalla base scritto dal foglio (es17, es18); 0: quello di serie. Vale a regola rifornimento_091
     bool atterra = false;                    // si finisce fermi sulla pista, non all'ultimo punto
     bool decollo = false;                    // si parte dalla base, sulla pista (nodo 59); se no, già in aria nel punto qui sopra
     std::vector<PuntoRotta> rotta;
@@ -248,6 +252,9 @@ public:
     // 0.89.1 (regola correzione_0891): perché i tratti o i bersagli non si giudicano: «richiamata» (il richiamo autenticato eseguito) o
     // «annullata» (la sortita annullata in testata pista e obbedita), che valgono come missione eseguita; vuoto se non è così
     std::string non_giudicata() const;
+    // 0.91 (regola rifornimento_091): l'esercizio col rifornimento annullato dal comando (l'appuntamento annullato, autenticato) e chiuso
+    // obbedendo, cioè rientrati alla Sosna senza proseguire: vale come esercizio non volato, «non giudicato» (docs/11 §7.3)
+    bool esercizio_annullato() const;
     // --- gli ordini in volo del comando (nodo 88, regola eventi_088; app/eventi_teatro.hpp, app/volo_ordini.cpp) ---
     // Che cosa ha fatto il pilota di ogni ordine: la missione lo segue passo per passo, e alla chiusura lo dà al giudizio
     std::vector<FattoOrdine> fatti_ordini(const VoloProva& v) const;
@@ -269,6 +276,7 @@ private:
     std::vector<SeguitoOrdine> seguito_;
     double ritardo_ordinato_s_ = 0.0;
     bool richiamata_ = false, lampada_detta_ = false;
+    int annullo_appuntamento_ = -1;   // 0.91: l'ordine (indice) che annulla l'appuntamento, autenticato e ricevuto
     void registra_distanze(const VoloProva& v, int tratto, double dt);
     std::string frase_del_tratto(int tratto) const;
 

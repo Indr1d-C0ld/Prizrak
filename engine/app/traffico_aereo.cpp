@@ -247,6 +247,18 @@ void CalendarioAereo::correggi_basi(bool si) {
     }
 }
 
+double CalendarioAereo::dal_confine(double x, double y) const {
+    double d = 1e12;
+    for (std::size_t n = 0; n + 1 < confine_.size(); ++n) {
+        const auto& a = confine_[n];
+        const auto& b = confine_[n + 1];
+        const double ux = b[0] - a[0], uy = b[1] - a[1], l2 = ux * ux + uy * uy;
+        const double f = l2 > 0.0 ? std::clamp(((x - a[0]) * ux + (y - a[1]) * uy) / l2, 0.0, 1.0) : 0.0;
+        d = std::min(d, std::hypot(x - a[0] - ux * f, y - a[1] - uy * f));
+    }
+    return d;
+}
+
 bool CalendarioAereo::a_est(double x, double y) const {
     if (poligono_est_.size() < 3) return false;
     bool dentro = false;
@@ -1082,6 +1094,12 @@ void CalendarioAereo::genera_cisterna(std::vector<VoloCalendario>& dove, int& co
     const double d_disc = std::hypot(xe - xi, ys - yi), t_disc = d_disc / tas;
     const double d_trasf = std::hypot(xi - brand.x, yi - brand.y), t_trasf = d_trasf / v_trasf;
     const double t_decollo = t_inc - t_disc - t_trasf - 240.0;   // più quattro minuti di salita (STIMA)
+    // 0.91 (regola rifornimento_091): un guasto a terra a Brand e la cisterna non decolla. I tempi restano, per chi li legge (il comando)
+    cisterna_.decollo = t_decollo, cisterna_.luci = eventi_.rif_luci;
+    if (eventi_.rif_non_parte) {
+        cisterna_.non_parte = true, cisterna_.incontro = t_inc, cisterna_.fine = t_inc + (eventi_.rif_finestra_s > 0.0 ? eventi_.rif_finestra_s : r.finestra_s), cisterna_.quota_m = quota, cisterna_.tas_ms = tas;
+        return;
+    }
     v.punti.push_back({t_decollo, brand.x, brand.y, brand.z + 300.0});
     // salita a 6000 m nei primi 40 km, verso l'ingresso
     const double ux = (xi - brand.x) / std::max(d_trasf, 1.0), uy = (yi - brand.y) / std::max(d_trasf, 1.0);
@@ -1090,7 +1108,7 @@ void CalendarioAereo::genera_cisterna(std::vector<VoloCalendario>& dove, int& co
     v.punti.push_back({t_inc, xe, ys, quota});
     // il circuito: su a nord sul tratto est, virata a sinistra, giù a sud sul tratto ovest, virata a sinistra; finché dura la finestra
     double t = t_inc;
-    const double t_fine = t_inc + r.finestra_s;
+    const double t_fine = t_inc + (eventi_.rif_finestra_s > 0.0 ? eventi_.rif_finestra_s : r.finestra_s);   // 0.91: la variante di guerra aspetta meno
     const double cx = (xo + xe) / 2.0;
     const auto tratto = [&](double x, double y0, double y1) {
         const double l = std::abs(y1 - y0);
@@ -1124,6 +1142,15 @@ void CalendarioAereo::genera_cisterna(std::vector<VoloCalendario>& dove, int& co
     v.t_partenza = v.t_stacco = v.punti.front().t;
     v.t_arrivo = v.t_contatto = v.fermo_fino = v.punti.back().t;
     cisterna_.coda = v.coda, cisterna_.incontro = t_inc, cisterna_.fine = t, cisterna_.quota_m = quota, cisterna_.tas_ms = tas;
+    // 0.91: un guasto in trasferta, a quella frazione fra la fine della salita e l'ingresso nel teatro: da lì dritto a Brand (abort_militare)
+    if (eventi_.rif_rientra >= 0.0) {
+        const double t0 = t_decollo + 240.0, t1 = t_inc - t_disc;
+        const double tg = t0 + (t1 - t0) * std::clamp(eventi_.rif_rientra, 0.0, 1.0);
+        abort_militare(v, tg);
+        v.t_partenza = v.t_stacco = v.punti.front().t;
+        v.t_contatto = std::min(v.t_contatto, v.t_arrivo);
+        cisterna_.guasto = tg;
+    }
     dove.push_back(std::move(v));
 }
 

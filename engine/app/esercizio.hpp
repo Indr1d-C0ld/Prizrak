@@ -40,17 +40,21 @@ struct MisuraEsercizio {
     // chiusura (m/s dell'ultimo tentativo della fase, lungo l'asse del cestello), tentativi (quanti nella fase), arretramento (m/s all'ultimo
     // distacco della fase), kg_ricevuti (dalla sonda nella fase). Secondi accumulati: fuori_verde (agganciati ma fuori dalle luci verdi), luci
     // (le luci di navigazione accese: per la notte). Senza la cisterna le misure non si prendono
+    // Dalla 0.91 (regola rifornimento_091; docs/11 §7.3), alla fine della fase: carburante (kg a bordo; lo scarto è quanto manca al `valore`, la
+    // riserva: sopra non conta), radio (le volte che il tasto ha emesso nella fase), contatti_sbagliati (cestello strappato, punta spezzata, urti
+    // del cestello sul muso nella fase), kg_sortita (i kg dati dal cestello in tutta la sortita)
     enum class Cosa : std::uint8_t { quota, altezza, sulla_pista, velocita, inclinazione, prua, vz, asse, sentiero, course, contatto, soglia, tempo,
                                      traccia_awacs, in_traccia, emissioni, fuori_sau, fuori_corridoio, configurazione, aspetto_awacs, errore_nav, scarto_bomba, dbz,
                                      distanza_radar, aspetto_radar, ventre_radar, baie_chiuse, torretta_dentro, iff_acceso, baie_aperte, torretta_fuori,
-                                     cisterna_dietro, cisterna_lato, cisterna_sotto, chiusura, tentativi, fuori_verde, arretramento, kg_ricevuti, luci };
+                                     cisterna_dietro, cisterna_lato, cisterna_sotto, chiusura, tentativi, fuori_verde, arretramento, kg_ricevuti, luci,
+                                     carburante, radio, contatti_sbagliati, kg_sortita };
     Cosa cosa = Cosa::quota;
     double valore = 0.0;
     std::array<double, 3> soglie{};   // gli scarti massimi per il 5, il 4 e il 3
     double dopo_s = 0.0;              // si comincia a misurare tanti secondi dopo l'inizio della fase
     static bool alla_fine(Cosa c) {
         return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo || c == Cosa::errore_nav || c == Cosa::scarto_bomba || c == Cosa::chiusura || c == Cosa::tentativi ||
-               c == Cosa::arretramento || c == Cosa::kg_ricevuti;
+               c == Cosa::arretramento || c == Cosa::kg_ricevuti || c == Cosa::carburante || c == Cosa::radio || c == Cosa::contatti_sbagliati || c == Cosa::kg_sortita;
     }
     static bool accumula(Cosa c) {   // secondi in cui la cosa è vera
         return (c >= Cosa::traccia_awacs && c <= Cosa::configurazione) || (c >= Cosa::baie_chiuse && c <= Cosa::torretta_fuori) || c == Cosa::fuori_verde || c == Cosa::luci;
@@ -170,6 +174,7 @@ private:
     double presenza_s_ = 0.0;
     // 0.90.1: i conti del cestello all'inizio della fase, e i secondi di seguito nella posizione chiesta
     int tentativi_inizio_ = 0, agganci_inizio_ = 0, distacchi_inizio_ = 0;
+    int tasti_inizio_ = 0, sbagliati_inizio_ = 0;   // 0.91
     double kg_inizio_ = 0.0, posizione_s_ = 0.0;
 };
 

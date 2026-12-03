@@ -62,11 +62,41 @@ std::string EventiTeatro::riga_briefing() const {
     return {};
 }
 
+const char* nome_guasto(GuastoCisterna g) {
+    switch (g) {
+        case GuastoCisterna::niente: return "nessuno";
+        case GuastoCisterna::non_parte: return "non parte";
+        case GuastoCisterna::rientra: return "rientra in trasferta";
+        case GuastoCisterna::tubo: return "il tubo non si svolge";
+        case GuastoCisterna::valvola: return "la valvola non apre";
+        case GuastoCisterna::giunzione: return "cherosene dalla giunzione";
+        case GuastoCisterna::luce: return "una luce del contenitore spenta";
+    }
+    return "?";
+}
+
+namespace {
+// 0.91: l'ora dell'incontro, «10.52»
+std::string ora_corta(double s) {
+    char b[16];
+    const int m = static_cast<int>(std::lround(s / 60.0));
+    std::snprintf(b, sizeof b, "%02d.%02d", m / 60 % 24, m % 60);
+    return b;
+}
+}  // namespace
+
 std::string OrdineVolo::frase(const DatiEventi& d, bool disturbata) const {
     std::string r = d.comando + ": " + d.pilota + ", ";
     char b[48];
+    // 0.91: l'appuntamento con la cisterna (docs/11 §6.8): frasi composte, dichiarate
+    const std::string cis = "CISTERNA " + (nominativo_cisterna.empty() ? std::string("548") : nominativo_cisterna);
     switch (forma) {
-        case Forma::richiamo: r += "RIENTRARE ALLA BASE"; break;
+        case Forma::richiamo: r += appuntamento ? cis + " NON DISPONIBILE, RIENTRARE ALLA BASE" : std::string("RIENTRARE ALLA BASE"); break;
+        case Forma::appuntamento:
+            if (cosa == Appuntamento::sposta) r += "APPUNTAMENTO SPOSTATO: " + cis + " ALLE " + ora_corta(ora_s);
+            else if (cosa == Appuntamento::quota) r += cis + " A " + std::to_string(static_cast<int>(std::lround(quota_m))) + " METRI, NUBI ALLA QUOTA DEL FOGLIO";
+            else r += cis + " IN ZONA, APPUNTAMENTO CONFERMATO";
+            break;
         case Forma::attesa:
             std::snprintf(b, sizeof b, "ATTENDERE SUL POSTO %d MINUTI", std::max(static_cast<int>(std::lround(durata_s / 60.0)), 1));
             r += b;
@@ -84,7 +114,12 @@ std::vector<std::string> OrdineVolo::breve(bool disturbata) const {
     char b[32];
     std::string r1;
     switch (forma) {
-        case Forma::richiamo: r1 = "RIENTRARE"; break;
+        case Forma::richiamo: r1 = "RIENTRARE"; break;   // 0.91: anche l'appuntamento annullato: il perché sta nella frase intera
+        case Forma::appuntamento:
+            if (cosa == Appuntamento::sposta) r1 = "CISTERNA " + ora_corta(ora_s);
+            else if (cosa == Appuntamento::quota) r1 = "CISTERNA " + std::to_string(static_cast<int>(std::lround(quota_m))) + " M";
+            else r1 = "CISTERNA IN ZONA";
+            break;
         case Forma::attesa:
             std::snprintf(b, sizeof b, "ATTENDERE %d MIN", std::max(static_cast<int>(std::lround(durata_s / 60.0)), 1));
             r1 = b;
@@ -143,6 +178,30 @@ EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::
     return e;
 }
 
+EventiCisterna genera_cisterna(const DatiEventi& d, std::uint64_t seme_sortita, int giorno, int contatore, bool notte) {
+    using E = GenereEventoTeatro;
+    EventiCisterna c;
+    c.c_e = true;
+    const auto u = [&](int k) { return caso_evento(seme_sortita, giorno, contatore, E::cisterna, k); };
+    // un guasto al più, in quest'ordine: le probabilità si sommano (tutte piccole)
+    const double x = u(0);
+    double soglia = 0.0;
+    const std::pair<GuastoCisterna, double> scala[] = {{GuastoCisterna::non_parte, d.cis_non_parte}, {GuastoCisterna::rientra, d.cis_rientra}, {GuastoCisterna::tubo, d.cis_tubo},
+                                                        {GuastoCisterna::valvola, d.cis_valvola},     {GuastoCisterna::giunzione, d.cis_giunzione}, {GuastoCisterna::luce, notte ? d.cis_luce : 0.0}};
+    for (const auto& [g, p] : scala) {
+        soglia += p;
+        if (x < soglia) {
+            c.guasto = g;
+            break;
+        }
+    }
+    c.frazione = 0.15 + 0.7 * u(1);
+    c.luce = static_cast<int>(u(2) * 3.0) % 3;
+    c.passa_s = 60.0 * (d.cis_passa_min[0] + (d.cis_passa_min[1] - d.cis_passa_min[0]) * u(3));
+    if (c.guasto != GuastoCisterna::non_parte && u(4) < d.cis_sposta) c.sposta_s = 60.0 * std::round(d.cis_sposta_min[0] + (d.cis_sposta_min[1] - d.cis_sposta_min[0]) * u(5));
+    return c;
+}
+
 bool forza_evento(EventiTeatro& e, const std::string& che_cosa) {
     // «nome[:numero[:numero]]»
     std::vector<std::string> p;
@@ -170,6 +229,16 @@ bool forza_evento(EventiTeatro& e, const std::string& che_cosa) {
         // negativa: chi la applica mette la sua (il foglio di P18: tanto dopo la partenza)
         e.smarrito = true, e.smarrito_ora_s = numero(1, -1.0) * 3600.0, e.smarrito_ingresso = static_cast<int>(numero(2, 0.0)), e.smarrito_u = 0.5;
     }
+    // 0.91: la cisterna (contano solo per un foglio col rifornimento: c_e lo mette chi prepara il volo)
+    else if (n == "cisterna_regolare") e.cisterna.guasto = GuastoCisterna::niente, e.cisterna.sposta_s = 0.0, e.cisterna.annullo_falso = false;
+    else if (n == "cisterna_non_parte") e.cisterna.guasto = GuastoCisterna::non_parte, e.cisterna.sposta_s = 0.0;
+    else if (n == "cisterna_rientra") e.cisterna.guasto = GuastoCisterna::rientra, e.cisterna.frazione = std::clamp(numero(1, 0.5), 0.0, 1.0);
+    else if (n == "cisterna_tubo") e.cisterna.guasto = GuastoCisterna::tubo;
+    else if (n == "cisterna_valvola") e.cisterna.guasto = GuastoCisterna::valvola;
+    else if (n == "cisterna_giunzione") e.cisterna.guasto = GuastoCisterna::giunzione;
+    else if (n == "cisterna_luce") e.cisterna.guasto = GuastoCisterna::luce, e.cisterna.luce = std::clamp(static_cast<int>(numero(1, 0.0)), 0, 2);
+    else if (n == "cisterna_sposta") e.cisterna.sposta_s = 60.0 * numero(1, 15.0);
+    else if (n == "cisterna_annullo_falso") e.cisterna.annullo_falso = true;
     else return false;
     return true;
 }
@@ -237,6 +306,22 @@ DatiEventi DatiEventi::carica(const std::string& file, const Terreno* terreno) {
         d.smarrito_quota_m = sm["quota_m"].value_or(d.smarrito_quota_m);
         d.smarrito_attesa_dopo_s = sm["attesa_dopo_s"].value_or(d.smarrito_attesa_dopo_s);
         d.smarrito_rientro_dopo_s = sm["rientro_dopo_s"].value_or(d.smarrito_rientro_dopo_s);
+        // 0.91: la cisterna del rifornimento
+        const auto ci = t["cisterna"];
+        d.cis_non_parte = ci["non_parte"].value_or(d.cis_non_parte);
+        d.cis_rientra = ci["rientra"].value_or(d.cis_rientra);
+        d.cis_tubo = ci["tubo"].value_or(d.cis_tubo);
+        d.cis_valvola = ci["valvola"].value_or(d.cis_valvola);
+        d.cis_giunzione = ci["giunzione"].value_or(d.cis_giunzione);
+        d.cis_luce = ci["luce"].value_or(d.cis_luce);
+        d.cis_sposta = ci["sposta"].value_or(d.cis_sposta);
+        lista(ci["sposta_min"], d.cis_sposta_min);
+        lista(ci["passa_min"], d.cis_passa_min);
+        d.cis_conferma_prima_s = ci["conferma_prima_s"].value_or(d.cis_conferma_prima_s);
+        d.cis_sposta_prima_s = ci["sposta_prima_s"].value_or(d.cis_sposta_prima_s);
+        d.cis_tubo_dopo_s = ci["tubo_dopo_s"].value_or(d.cis_tubo_dopo_s);
+        if (d.cis_non_parte + d.cis_rientra + d.cis_tubo + d.cis_valvola + d.cis_giunzione + d.cis_luce > 1.0 || d.cis_sposta < 0.0 || d.cis_sposta > 1.0)
+            throw std::runtime_error(file + ": [cisterna] probabilita fuori da 0–1");
         for (const double p : d.p_smarrito)
             if (p < 0.0 || p > 1.0) throw std::runtime_error(file + ": [aereo_smarrito] probabilita fuori da 0–1");
         for (const double p : d.p_annullamento)

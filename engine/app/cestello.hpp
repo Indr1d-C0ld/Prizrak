@@ -58,6 +58,15 @@ struct DatiUpaz {
     double rossa_s = 25.0;             // prima della virata la rossa: non agganciare, o stacca
     double stacca_s = 10.0;            // e poi interrompe da sé
     double pavimento_m = 2000.0;       // sotto non svolge (R2)
+    // 0.91 (regola rifornimento_091; docs/11 §6.5, R7-A): i contatti sbagliati, rari e dichiarati. Tutte STIMA
+    double p_punta = 1.0 / 3.0;        // troppo forte (oltre 4 m/s) o di traverso: la punta della sonda si spezza una volta su tre
+    double p_cherosene_vetro = 0.05;   // a ogni distacco: il cherosene sul parabrezza
+    double p_cherosene_presa = 0.01;   // a ogni distacco, raro: il cherosene nella presa del motore sinistro (pompaggio)
+    double cherosene_vetro_s = 180.0;  // per quanto il parabrezza resta velato
+    double pompaggio_s = 2.0;          // quanto dura il pompaggio (motore_pompaggio)
+    double urto_muso_m = 0.7;          // il cestello che tocca il muso: più vicino di tanto alla punta, fuori dalla presa
+    double p_parabrezza = 0.1;         // l'urto col cestello sul muso arriva al parabrezza (raro)
+    double strappato_firma = 1.5;      // il cestello rimasto sulla sonda: il traliccio, ×1,5 sulla sonda fuori
 
     static DatiUpaz carica(const std::string& percorso);   // lancia std::runtime_error
 };
@@ -93,6 +102,17 @@ public:
     explicit Cestello(DatiUpaz d = {}) : d_(d) {}
     const DatiUpaz& dati() const { return d_; }
     void dati(const DatiUpaz& d) { d_ = d; }
+    // 0.91 (regola rifornimento_091): i contatti sbagliati con le loro conseguenze (a regola spenta la frusta è «niente aggancio», come alla
+    // 0.90.1), e i guasti della cisterna che il cestello vede: il tubo che non si svolge, la valvola che non apre, la giunzione che perde, una
+    // luce spenta (0 verde, 1 gialla, 2 rossa; −1 nessuna)
+    void regola_091(bool r, bool tubo = false, bool valvola = false, bool giunzione = false, int luce_spenta = -1) {
+        r091_ = r, tubo_bloccato_ = r && tubo, valvola_ = r && valvola, giunzione_ = r && giunzione, luce_spenta_ = r ? luce_spenta : -1;
+    }
+    bool strappato() const { return strappato_; }            // il cestello è rimasto sulla sonda
+    bool punta_spezzata() const { return punta_spezzata_; }
+    int luce_spenta() const { return luce_spenta_; }
+    bool valvola_guasta() const { return valvola_; }
+    int urti_muso() const { return urti_muso_; }
     // all'inizio della sortita: il seme delle estrazioni e della turbolenza del cestello; w20 il vento a 6 m (0: aria calma)
     void azzera(std::uint64_t seme, double w20);
 
@@ -131,6 +151,8 @@ public:
 
     // per le prove: aggancia adesso (la sonda deve essere sulla bocca: la si porta lì)
     void prova_aggancia(double t, const SondaRicevitore& s);
+    // per le prove (0.91): un contatto imposto, con la chiusura e l'esito dati, e la punta spezzata se `punta` (le conseguenze sono quelle del passo)
+    void prova_contatto(double t, double chiusura, Esito esito, bool punta);
     // per le prove: lo spostamento della bocca dall'equilibrio, laterale e verticale (m)
     std::array<double, 2> scarto() const { return {sy_, sz_}; }
 
@@ -142,6 +164,9 @@ private:
     Stato stato_ = Stato::dentro;
     Luce luce_ = Luce::spente;
     bool chiuso_ = false, armato_ = true, primo_ = true, riparti_ = false;
+    // 0.91
+    bool r091_ = false, tubo_bloccato_ = false, valvola_ = false, giunzione_ = false, strappato_ = false, punta_spezzata_ = false, giunzione_detta_ = false, urto_armato_ = true;
+    int luce_spenta_ = -1, urti_muso_ = 0;
     double tubo_ = 0.0, corda_ = 0.0, corda_prima_ = 0.0;
     double sy_ = 0.0, sz_ = 0.0, vy_ = 0.0, vz_ = 0.0;   // la bocca rispetto all'equilibrio, laterale e in su (m, m/s)
     double lungo_prima_ = -1e9;

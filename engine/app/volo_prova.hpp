@@ -906,6 +906,17 @@ public:
     // kg (0.90.1): quanto cede la cisterna in tutto; 0 è «a secco» (es16)
     void imposta_rifornimento(bool si, double ora_s = 0.0, double quota_m = 0.0, double kmh = 0.0, double kg = 0.0) { rif_si_ = si, rif_ora_s_ = ora_s, rif_quota_m_ = quota_m, rif_kmh_ = kmh, rif_kg_ = kg; }
     double rifornimento_kg() const { return rif_kg_; }
+    // 0.91 (regola rifornimento_091): la cisterna di questo foglio. luci: 0 tutte, 1 minime (il contenitore e il fanale di coda), 2 spente salvo
+    // il contenitore (la variante di guerra); finestra: 0 quella dei dati, la variante di guerra 600 s; radio: la cisterna parla (modo normale)
+    void imposta_cisterna_091(bool si, int luci, double finestra_s, bool radio) { cis_si_ = si, cis_luci_ = luci, cis_finestra_s_ = finestra_s, cis_radio_ = radio; }
+    bool cisterna_091() const { return regole_.rifornimento_091 && cis_si_ && rif_si_; }
+    int luci_cisterna() const { return cisterna_091() ? cis_luci_ : 0; }
+    // le frasi del rifornimento dette col tasto (docs/11 §6.8): quante, e la prima ora; il parabrezza velato dal cherosene (secondi che restano)
+    int frasi_rifornimento() const { return frasi_rif_; }
+    const std::vector<std::string>& frasi_dette() const { return frasi_dette_; }
+    double cherosene_vetro_s() const { return cherosene_vetro_s_; }
+    // le trasmissioni radio della sortita (ogni tasto che emette): per il giudizio degli esercizi (0.91)
+    int tasti_emessi() const { return tasti_emessi_; }
     // --- correzione 0.90.1 (regola rifornimento_0901): tubo e cestello, il contatto, il travaso, le luci del contenitore (app/cestello.hpp) ---
     const Cestello& cestello() const { return cestello_; }
     bool cestello_attivo() const { return regole_.rifornimento_0901 && regole_.rifornimento_090 && cestello_azzerato_; }
@@ -923,10 +934,18 @@ public:
     std::uint64_t impronta_rifornimento() const { return cestello_attivo() ? cestello_.impronta() : 0u; }
     // per le prove: aggancia la sonda al cestello adesso, dovunque sia (dichiarato: è l'aggancio imposto)
     void prova_aggancia();
+    // per le prove (0.91): un contatto sbagliato imposto adesso, con le sue conseguenze (il cestello strappato sulla sonda, la punta spezzata)
+    unsigned firma_configurazione_prova() const { return firma_configurazione(); }   // per le prove (0.91): le configurazioni accese della firma
+    void prova_contatto(double chiusura, Cestello::Esito esito, bool punta) { if (cestello_attivo()) cestello_.prova_contatto(static_cast<double>(passi_) / 60.0, chiusura, esito, punta); }
     static constexpr double SONDA_TESTA_CORPO[3] = {11.85, -1.50, -0.50};   // la testa, assi del corpo dal baricentro (x avanti, y a destra, z giù)
     static constexpr double MUSO_CORPO[3] = {12.15, 0.0, 0.10};
     bool rifornimento_dichiarato() const { return rif_si_; }
     int volo_cisterna() const { return calendario_ ? calendario_->indice_cisterna() : -1; }
+    // 0.91: in addestramento gli eventi di teatro sono spenti, ma l'appuntamento con la cisterna c'è: solo i suoi ordini, senza il resto
+    void imposta_appuntamento(const EventiCisterna& c, std::vector<OrdineVolo> ordini) { appuntamento_acceso_ = true, eventi_.cisterna = c, ordini_ = std::move(ordini); }
+    bool appuntamento_acceso() const { return appuntamento_acceso_; }
+    bool ordini_attivi() const { return eventi_accesi_ || appuntamento_acceso_; }
+    int calendario_cisterna_coda() const { return calendario_ ? calendario_->cisterna().coda : -1; }   // 0.91: per le sorgenti IR (1000 + coda)
     static constexpr double SONDA_GIRO_DEG = 122.515;      // la parte «sonda» del modello, tutta fuori (tools/modelli/velivolo.py)
     static constexpr double SPORTELLO_SONDA_DEG = 95.0;    // lo sportello della nicchia, aperto
     // la testa della sonda fuori, nel modello (metri: avanti, a destra, in alto; data/modelli/prizrak.toml), per il contatto della 0.90.1
@@ -1457,6 +1476,20 @@ private:
     Sonda sonda_;                  // nodo 90
     bool rif_si_ = false;
     double rif_ora_s_ = 0.0, rif_quota_m_ = 0.0, rif_kmh_ = 0.0, rif_kg_ = 0.0;
+    // 0.91 (regola rifornimento_091)
+    bool cis_si_ = false, cis_radio_ = false, app_fissati_ = false, appuntamento_acceso_ = false;
+    int cis_luci_ = 0, frasi_rif_ = 0, tasti_emessi_ = 0, cis_parlato_ = 0;
+    double cis_finestra_s_ = 0.0, cherosene_vetro_s_ = 0.0, t_aggancio_ = -1.0, t_distacco_ = -1.0;
+    std::vector<std::string> frasi_dette_;
+    void appuntamento_passo(double t);              // i tempi degli ordini dell'appuntamento, dal calendario (volo_appuntamento.cpp)
+    bool radio_rifornimento(double t);             // il tasto vicino alla cisterna: la frase del momento; vero se ha parlato
+    void cisterna_dice(const std::string& testo, const std::vector<std::string>& breve);   // la cisterna in modo normale: una frase composta, se si sente
+    int cis_stato_prima_ = 0;
+    void cherosene_sul_vetro(Tela& t, const Rettangolo& mondo) const;   // solo disegno
+    // per gli osservatori di notte: le luci della cisterna attorno al Prizrak quando le sta dietro (entro 200 m), come area per luci_bordo della
+    // difesa: tutte 2000 m², minime 200, spente salvo il contenitore 50 (STIMA, le stesse misure delle luci del Prizrak)
+    double luci_vicino_cisterna() const;
+    bool parabrezza_incrinato_ = false;   // 0.91: l'urto col cestello arrivato al parabrezza (solo disegno: le crepe)
     bool faro_sonda_ = false;
     void passo_sonda(const ComandiBanco& c, double dt);
     // 0.90.1 (regola rifornimento_0901)

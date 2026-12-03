@@ -207,6 +207,11 @@ def genera(uscita):
          "frontale di quella banda, 1 + 0,2 / σ_frontale (CALCOLO): in banda X circa ×7 (+8,6 dB), in VHF ×1,2 (+0,8 dB). Di fronte e da sopra, come\n"
          "lo sportello del cannone; da sotto la copre il muso (STIMA).",
          [((0.0, 60.0), (-10.0, 90.0), [db(1.0 + 0.2 / 10.0 ** (valore_db("frontale", f) / 10.0)) for f in BANDE])]),
+        # nodo 91 (docs/11 §6.5, R7-A): in fondo anche lei, sopra la sonda fuori
+        ("cestello_sonda", "Il cestello strappato rimasto sulla sonda (nodo 91; docs/11 §6.5): un traliccio di metallo sul muso, fino a terra. Si somma alla\n"
+         "sonda fuori: il suo +0,2 m² frontale ×1,5 (STIMA), cioè +0,3 m² in tutto; il fattore in più per banda è (1 + 0,3 / σ) / (1 + 0,2 / σ) sulla\n"
+         "base frontale di quella banda (CALCOLO). Di fronte e da sopra, come la sonda (STIMA).",
+         [((0.0, 60.0), (-10.0, 90.0), [db((1.0 + 0.3 / 10.0 ** (valore_db("frontale", f) / 10.0)) / (1.0 + 0.2 / 10.0 ** (valore_db("frontale", f) / 10.0))) for f in BANDE])]),
     ]
     for nome, desc, righe in cfg:
         w("")

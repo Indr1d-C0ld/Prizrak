@@ -279,6 +279,10 @@ private:
     std::vector<std::string> eventi_forzati_, righe_evento_;
     int giorno_volo_ = 290;
     void prepara_eventi(int giorno, Gradino gradino, int sortite);   // genera gli eventi, dà gli ordini al volo, scrive le righe a matita
+    // 0.91: la quota del rifornimento fuori dalle nubi del giorno all'ora dell'incontro (secondi dalla mezzanotte): q0 se è libera; se no
+    // 500 m sopra o sotto, poi 1000…, fra 2000 e 6000 (docs/11 §4.3); −1 se non c'è un livello libero
+    double quota_libera(int giorno, double ora_s, double q0) const;
+    void prepara_cisterna(int giorno, int sortite, std::uint64_t seme_sortita, std::vector<OrdineVolo>& ordini);   // 0.91: la cisterna e l'appuntamento
     Gradino situazione_ = Gradino::guerra_fredda;
     bool foglio_regole_ = false;   // sul briefing: il foglio 2 dell'ordine, con le regole di quella notte
     int dir_situazione_ = 0;

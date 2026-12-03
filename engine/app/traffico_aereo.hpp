@@ -137,6 +137,13 @@ struct EventiCalendario {
     // giorno chiesto; quota e velocità indicata della cisterna (0: quelle di [rifornimento] in militari.toml)
     bool rifornimento = false;
     double rif_ora_s = 0.0, rif_quota_m = 0.0, rif_kmh = 0.0;
+    // 0.91 (regola rifornimento_091; docs/11 §4.5, §7.4): la cisterna che non parte (nessun volo), che rientra a Brand a quella frazione della
+    // trasferta, la finestra d'attesa (0: quella di militari.toml; la variante di guerra la porta a 10 minuti), le luci (0 tutte, 1 minime: il
+    // contenitore e il fanale di coda, 2 spente salvo il contenitore: la variante di guerra). Di serie: la cisterna della 0.90.1
+    bool rif_non_parte = false;
+    double rif_rientra = -1.0;
+    double rif_finestra_s = 0.0;
+    int rif_luci = 0;
     bool operator==(const EventiCalendario&) const = default;
 };
 
@@ -185,6 +192,10 @@ public:
         double incontro = -1.0, fine = -1.0, quota_m = 0.0, tas_ms = 0.0;
         double riserva0 = -1.0, riserva1 = -1.0;   // la zona riservata, dalle alle
         int spostati = 0;                          // i voli militari spostati di quota dalla zona riservata
+        // 0.91: quando decolla da Brand (o quando sarebbe decollata, se non parte), quando ha il guasto che la fa rientrare (−1: nessuno), le luci
+        double decollo = -1.0, guasto = -1.0;
+        bool non_parte = false;
+        int luci = 0;
     };
     const TempiCisterna& cisterna() const { return cisterna_; }
     int indice_cisterna() const;   // in voli(), −1 se oggi non c'è
@@ -230,6 +241,7 @@ public:
     static int piazzole(bool grande) { return grande ? 40 : 12; }
     static int numero_piazzola(int coda, bool grande) { return (coda * 7) % piazzole(grande) + 1; }
     bool a_est(double x, double y) const;   // dall'altra parte del confine interno
+    double dal_confine(double x, double y) const;   // 0.91: metri in pianta dalla linea del confine interno (anche il tratto bavarese)
     bool devia(const std::string& nominativo, double t, double gradi, double durata_s);
     std::uint64_t impronta() const;   // del calendario: per le prove
     int indice_aeroporto(const std::string& id) const;

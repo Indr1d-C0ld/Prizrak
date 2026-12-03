@@ -218,7 +218,7 @@ Nei casi civili fra il 1979 e il 1985 l'esito è il rimpatrio e il conto delle s
 
 ## Il rifornimento in volo sovietico nel 1986: che cosa è documentato e che cosa no
 
-*Dalla 0.90.0, per la sonda del Prizrak, la cisterna di Brand e la sua zona; dalla 0.90.1 anche per il cestello, le luci e il contatto (volume 1, capitolo 16; volume 2, capitolo E5, §E5.3.16). Fonti: il dossier 34 (`docs/ricerca/34_rifornimento_in_volo.md`), con le sue confidenze, e la ricerca in rete del progetto del 02/12/2026 (`docs/11_progetto_rifornimento_in_volo.md` §11.1, il sito 16va.be). Nessuna ricerca nuova in questo nodo. Nessun manuale di volo né istruzione sovietica sul rifornimento è stata trovata: il grosso viene da una pagina di airwar.ru che riassume una monografia e un film didattico del 1989, **[M]** ma spesso **una fonte sola**. Qui c'è soltanto ciò che quelle fonti dicono; i numeri del gioco sono PROPOSTA DI GIOCO o STIMA, e stanno negli altri due volumi.*
+*Dalla 0.90.0, per la sonda del Prizrak, la cisterna di Brand e la sua zona; dalla 0.90.1 anche per il cestello, le luci e il contatto; dal nodo 91 (0.91.0) anche per le frasi della radio, la notte, i guasti della cisterna e i contatti sbagliati (volume 1, capitolo 16; volume 2, capitolo E5, §E5.3.16). Fonti: il dossier 34 (`docs/ricerca/34_rifornimento_in_volo.md`), con le sue confidenze, e la ricerca in rete del progetto del 02/12/2026 (`docs/11_progetto_rifornimento_in_volo.md` §11.1, il sito 16va.be). Nessuna ricerca nuova in questo nodo. Nessun manuale di volo né istruzione sovietica sul rifornimento è stata trovata: il grosso viene da una pagina di airwar.ru che riassume una monografia e un film didattico del 1989, **[M]** ma spesso **una fonte sola**. Qui c'è soltanto ciò che quelle fonti dicono; i numeri del gioco sono PROPOSTA DI GIOCO o STIMA, e stanno negli altri due volumi.*
 
 **Un'eccezione, nel 1986.** Il rifornimento in volo dell'aviazione tattica sovietica era appena nato e raro [M]. L'unico aereo tattico in linea con la sonda era il **Su-24M** (coi derivati MR e MP): accettato in servizio nel **1983**, con la sonda di serie, ed era la prima volta su un aereo tattico sovietico di serie [M]. MiG-31, MiG-25, Su-27 e MiG-29 in reparto non l'avevano: nel 1986 c'erano solo prototipi [M]. Il resto del rifornimento sovietico era cosa dei bombardieri a lungo raggio. Ci arrivavano piloti di prima classe, in tre gradini: tenersi in coda alla cisterna, agganciare «a secco» senza travaso, poi il rifornimento vero [M, descrizione d'oggi coerente con le fonti d'epoca]. Per questo nel gioco il rifornimento è l'addestramento d'un programma speciale.
 
@@ -238,9 +238,39 @@ Nei casi civili fra il 1979 e il 1985 l'esito è il rimpatrio e il conto delle s
 
 **Da dove vengono i numeri della procedura.** La procedura del contatto che si conosce viene tutta da un film didattico del 1989, «Иду на контакт», riassunto da una pagina di airwar.ru [M, **una fonte**]: l'attesa e la fila dietro la cisterna, la finestra in cui il ricevitore si tiene (+1/−3,5 m), la chiusura di 1,5 m/s, i 14 m di tubo che il tamburo recupera e ridà, il tamburo che segue fino a ±2,5 m/s, le luci verdi e gialle, il cartello «Сцепка» che s'accende sui due aerei. **Ma il film riguarda il Tu-95MS dietro l'Il-78**, un bombardiere strategico dietro una cisterna pesante: per un tattico dietro un Su-24M con l'UPAZ quei numeri **non sono noti**, e il gioco li usa perché non ce ne sono altri. I numeri della fisica del cestello (l'angolo del tubo sotto la linea del volo, da 19° a 10° fra 170 e 250 nodi) sono della NASA, misurati su un **contenitore americano** [A]: un ordine di grandezza. La tabella delle chiusure (sotto 0,7 m/s l'aggancio incompleto, oltre 4 m/s niente, di traverso oltre 1 m/s niente) è un'analogia coi contenitori occidentali; la forbice buona, la frusta una volta su quattro, il raggio di presa, l'onda di prua e la corrente dietro il contenitore sono STIMA. I tre tentativi prima che la cisterna chiuda sono una PROPOSTA DI GIOCO (dossier 34 §8.3).
 
+**Le frasi della radio** (dal nodo 91). Dallo stesso film, riassunto dalla stessa pagina [M, **una fonte**], sono documentate tre cose
+che il ricevitore dice: **«Контакт!»** all'aggancio, **«Иду на расцеп!»** al distacco, e un **ringraziamento** alla cisterna. La forma
+che il gioco gli dà, «Спасибо, расцеп выполнил», è composta. **«Иду на контакт»**, il titolo del film, è con ogni probabilità la chiamata
+d'inizio dell'avvicinamento, ma la fonte non lo dice [B]. Tutto il resto è **composto** nello stile delle radio procedurali del gioco e
+dichiarato tale: le frasi della cisterna («tubo fuori, avvicinamento autorizzato», «travaso finito», «Расцеп!» secco) e quelle del comando
+che conferma, sposta o annulla l'appuntamento. **L'appuntamento come ordine in volo autenticato è un'invenzione del gioco**, costruita
+sugli ordini in volo del nodo 88. Che si volasse in silenzio radio resta plausibile e non documentato: la procedura nota prevede il
+contatto radio prima dell'avvicinamento, e una procedura sovietica completa in silenzio non si è trovata (dossier 34 §4.4). Il gioco
+tiene il silenzio di serie, e fa pagare ogni frase con una prova.
+
+**La notte.** Il rifornimento di notte era «cosa da pochi», e ancora in anni recenti i comunicati russi presentano come novità il primo
+rifornimento notturno di reparti tattici [B]. Il Su-24M aveva fari per illuminare la sonda [M]; un pilota navale ricorda che di notte il
+difficile era **trovare la cisterna e mettersi in coda**, e il resto, se l'illuminazione funzionava («cosa rara»), era perfino più
+facile [B] (dossier 34 §4.5). Le **luci minime** della cisterna (il fanale di coda e il contenitore), il ritrovo con l'IRST e col
+rilevamento dato prima del decollo, i 4500 m di notte, e quanto le luci si vedono da terra, sono scelte del gioco (PROPOSTA DI GIOCO e
+STIMA). L'RSBN-7S con cui gli aerei sovietici si ritrovavano con la cisterna era dell'Il-78, e nel gioco non c'è.
+
+**La Luna di es18.** L'esercizio di notte vola il **3 ottobre 1986** alle 20.30: col modello della Luna del gioco (dossier 07 §8.3) quel
+giorno è luna nuova, e la Luna resta sotto l'orizzonte per tutto il volo. Il **17 ottobre 1986**, il giorno di serie del gioco, era
+invece luna piena. Sono calcoli del gioco, non date tratte da un almanacco del tempo.
+
+**I guasti.** Due guasti del gioco hanno un precedente documentato. Il **cherosene che trafila dalla giunzione** fra tubo e cestello e
+vela il parabrezza è un difetto del Su-24M con l'UPAZ «mai eliminato» [M] (dossier 34 §2.3): per questo nel gioco c'è due volte, come
+guasto della cisterna in travaso e come esito raro d'un distacco. La **punta della sonda spezzata** è capitata al comandante d'un
+reggimento di Su-24M nel giugno 1988, al secondo aggancio: atterraggio forzato per poco carburante [M] (dossier 34 §4.7). Il **cherosene
+nella presa d'aria** è [B], raro e dichiarato. Il tubo che oscilla e trancia la punta a chiusura troppo forte
+viene dai sistemi occidentali, per analogia [M]. Tutto il resto è **stimato**: le probabilità dei guasti (non parte, rientra, il tubo, la
+valvola, la luce spenta), quella della punta spezzata, del cherosene e degli urti, i 180 s del parabrezza velato, il pompaggio, la firma
+del cestello rimasto sulla sonda; e sono PROPOSTA DI GIOCO i tempi del comando, l'incontro spostato e le soglie degli esercizi.
+
 | Vero | STIMA | Inventato (PROPOSTA DI GIOCO o finzione) |
 |---|---|---|
-| Il Su-24M con la sonda dal 1983; il contenitore UPAZ fatto per lui, all'ottavo punto; il Su-24M a Brand dal 1985 [M]; l'Il-78 operativo solo dal 1987; i regimi provati (2–7,5 km, 400–600 km/h); il tubo di 28 m, i 1600 l/min, il cestello di 40 kg [M]; le luci verde e gialla; il cartello «Сцепка»; la procedura del film del 1989 (attesa, fila, 1,5 m/s, 14 m, ±2,5 m/s), ma per il Tu-95MS dietro l'Il-78 | La forma e le misure della sonda del Prizrak; i tempi di 5 e 7 s; i 700 e 800 km/h; la resistenza; i +0,2 m² frontali; la quota e la velocità della cisterna (4000 m, 550 km/h, dentro i regimi provati); la massa del contenitore; la bocca del cestello (0,6 m); l'angolo del tubo (NASA, altro contenitore); l'oscillazione del cestello, l'onda di prua, la corrente dietro il contenitore; la forbice delle chiusure e la frusta; la curva della portata; la procedura applicata a un tattico | Il rifornimento sopra la RDT nel 1986; la cisterna di Brand distaccata al programma e i suoi equipaggi abilitati; il nominativo «548»; la zona, il circuito, la riserva di quota e la finestra di 20 minuti; il riempimento dei serbatoi alla stessa frazione; il significato del rosso, il verde lampeggiante e la posizione delle luci; l'operatore (quando svolge, i tre tentativi); il totalizzatore del travaso sul pannello; il contatto «indulgente» |
+| Il Su-24M con la sonda dal 1983; il contenitore UPAZ fatto per lui, all'ottavo punto; il Su-24M a Brand dal 1985 [M]; l'Il-78 operativo solo dal 1987; i regimi provati (2–7,5 km, 400–600 km/h); il tubo di 28 m, i 1600 l/min, il cestello di 40 kg [M]; le luci verde e gialla; il cartello «Сцепка»; la procedura del film del 1989 (attesa, fila, 1,5 m/s, 14 m, ±2,5 m/s), ma per il Tu-95MS dietro l'Il-78; «Контакт!», «Иду на расцеп!» e il ringraziamento [M, una fonte]; i fari della sonda del Su-24M; il cherosene dalla giunzione, difetto «mai eliminato»; la punta spezzata del giugno 1988 | La forma e le misure della sonda del Prizrak; i tempi di 5 e 7 s; i 700 e 800 km/h; la resistenza; i +0,2 m² frontali; la quota e la velocità della cisterna (4000 m, 550 km/h, dentro i regimi provati; 4500 m e 520 km/h di notte); la massa del contenitore; la bocca del cestello (0,6 m); l'angolo del tubo (NASA, altro contenitore); l'oscillazione del cestello, l'onda di prua, la corrente dietro il contenitore; la forbice delle chiusure e la frusta; la curva della portata; la procedura applicata a un tattico; «Иду на контакт» [B]; le probabilità dei guasti e dei contatti sbagliati; il cherosene nella presa [B]; le luci della cisterna viste da terra; la firma del cestello sulla sonda; la riserva di 800 kg | Il rifornimento sopra la RDT nel 1986; la cisterna di Brand distaccata al programma e i suoi equipaggi abilitati; il nominativo «548»; la zona, il circuito, la riserva di quota e la finestra di 20 minuti; il riempimento dei serbatoi alla stessa frazione; il significato del rosso, il verde lampeggiante e la posizione delle luci; l'operatore (quando svolge, i tre tentativi); il totalizzatore del travaso sul pannello; il contatto «indulgente»; l'appuntamento come ordine in volo autenticato e le frasi del comando; le frasi della cisterna e la forma del ringraziamento; le luci minime; i tempi del comando e l'incontro spostato; la variante di guerra; la Luna di es18 (calcolata col modello del gioco) |
 
 ## Che cosa non c'è ancora
 
@@ -249,5 +279,7 @@ Nei casi civili fra il 1979 e il 1985 l'esito è il rimpatrio e il conto delle s
 - La biografia del reparto: chi comanda, quanti aerei, da quando. È lasciata a una decisione futura, con persone
   sempre inventate.
 - La versione biposto T-6SU esiste solo come ragione della lunghezza della cellula.
-- Sul rifornimento in volo restano aperte le domande del dossier 34 (§9): il significato delle luci, la procedura per un tattico dietro un
-  Su-24M, il silenzio radio, le virate da agganciati, i contenitori nei reparti della RDT. Non si è cercato il film «Иду на контакт».
+- Sul rifornimento in volo restano aperte le domande del dossier 34 (§9): il significato delle luci (il rosso resta una PROPOSTA, R4-A),
+  la procedura per un tattico dietro un Su-24M, il silenzio radio, le virate da agganciati, i contenitori nei reparti della RDT, una
+  frequenza vera per qualunque guasto. Non si è cercato il film «Иду на контакт». Il nodo 91 non ha fatto ricerche nuove: le frasi, la
+  notte e i guasti vengono dal dossier 34, e la Luna dal modello del gioco.

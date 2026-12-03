@@ -454,9 +454,10 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         }
         scrivi(t, ax + 6, y + 2, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
         const PostoVoto pv = posto_voto();   // y + 20, e il voto cerchiato a y + 26
-        scrivi(t, ax + 6, pv.py, e.libero() ? std::string("Voto: nessuno.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
+        // 0.91: l'esercizio annullato dal comando e obbedito non si giudica
+        scrivi(t, ax + 6, pv.py, e.libero() ? std::string("Voto: nessuno.") : m.esercizio_annullato() ? std::string("Non giudicato: annullato dal comando.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
         disegna_penna_sommario(t);   // 0.89.1: a capo sulla larghezza vera, e a pagine se non ci stanno
-        if (e.libero()) return;
+        if (e.libero() || m.esercizio_annullato()) return;
         const int vx = ax + 262, vy = pv.vy;
         for (int k = 0; k < 24; ++k) {
             const double a = 2.0 * std::numbers::pi * k / 24;

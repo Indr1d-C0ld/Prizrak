@@ -1020,7 +1020,10 @@ void VoloProva::luci_della_scena() {
     if (cestello_attivo()) {
         const Cestello::Luce l = cestello_.luce(static_cast<double>(passi_) / 60.0);
         Cestello::PosaCisterna c;
-        if (l != Cestello::Luce::spente && posa_cisterna(c)) {
+        // 0.91: una luce del contenitore spenta di notte (guasto del giorno): quella non si accende
+        const int rotta = cestello_.luce_spenta();
+        const bool spenta = (rotta == 0 && l == Cestello::Luce::verde) || (rotta == 1 && l == Cestello::Luce::gialla) || (rotta == 2 && l == Cestello::Luce::rossa);
+        if (l != Cestello::Luce::spente && !spenta && posa_cisterna(c)) {
             const auto& o = cestello_.uscita();
             const auto punto = [&](double destra, double su, int colore) {
                 luci_ora_.push_back({static_cast<float>(o[0] + c.destra[0] * destra - c.giu[0] * su), static_cast<float>(o[1] + c.destra[1] * destra - c.giu[1] * su),
@@ -1872,6 +1875,9 @@ void VoloProva::riparti() {
         // 0.90.1: il cestello riparte con la sortita (le sue estrazioni e la sua turbolenza alla prima cisterna)
         cestello_azzerato_ = false;
         cestello_ = Cestello(cestello_.dati());
+        // 0.91: le frasi, il vetro, gli ordini dell'appuntamento da fissare
+        app_fissati_ = false, frasi_rif_ = tasti_emessi_ = cis_parlato_ = 0, cherosene_vetro_s_ = 0.0, t_aggancio_ = t_distacco_ = -1.0, parabrezza_incrinato_ = false, cis_stato_prima_ = 0;
+        frasi_dette_.clear();
     }
     ir_acceso_ = ir_guasto_ = false;
     luce_rossa_ = 0;
@@ -2818,7 +2824,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     // 0.89: la prova della firma, chi ha visto il Prizrak, le fasi del piano spento e il tempo degli ordini dell'aereo smarrito
     if (regole_.firma_089) firma_passo(static_cast<double>(passi_) / 60.0);
     // 0.88: gli ordini in volo del comando, la lampada che annulla, la finestra di copertura. Non toccano il volo: registro, radio e fatti
-    if (eventi_accesi_) ordini_passo(static_cast<double>(passi_) / 60.0);
+    if (ordini_attivi()) ordini_passo(static_cast<double>(passi_) / 60.0);
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
@@ -2837,6 +2843,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         if (ekran_.empty()) ekran_ = avionica_.ekran();
         // 0.90: i guasti della sonda, dopo quelli dei sistemi e dell'avionica
         if (ekran_.empty() && regole_.rifornimento_090) ekran_ = sonda_.deformato() ? "SPORTELLO SONDA" : sonda_.bloccata() && sonda_.voluta() ? "SONDA BLOCCATA" : "";
+        // 0.91 (regola rifornimento_091): i contatti sbagliati che restano, il cestello sulla sonda e la punta spezzata
+        if (ekran_.empty() && regole_.rifornimento_091) ekran_ = sonda_.cestello_sopra() ? "CESTELLO SONDA" : sonda_.punta_spezzata() ? "PUNTA SONDA" : "";
     }
     avvisi_limite();
     // il motore che brucia si vede da fuori: fiamma e fumo a poppa; il carburante che esce lascia una scia
@@ -3218,6 +3226,13 @@ bool VoloProva::prepara_calendario() {
     }
     // 0.90 (regola rifornimento_090): il foglio col rifornimento fa volare la cisterna e riserva la zona
     if (regole_.rifornimento_090 && rif_si_) ev.rifornimento = true, ev.rif_ora_s = rif_ora_s_, ev.rif_quota_m = rif_quota_m_, ev.rif_kmh = rif_kmh_;
+    // 0.91 (regola rifornimento_091): la cisterna che non parte o rientra (eventi della sortita, genere 5), le sue luci, la finestra della variante di guerra
+    if (regole_.rifornimento_090 && rif_si_ && cisterna_091()) {
+        const EventiCisterna& c = eventi_.cisterna;
+        ev.rif_non_parte = c.c_e && c.guasto == GuastoCisterna::non_parte;
+        ev.rif_rientra = c.c_e && c.guasto == GuastoCisterna::rientra ? c.frazione : -1.0;
+        ev.rif_finestra_s = cis_finestra_s_, ev.rif_luci = cis_luci_;
+    }
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
         calendario_->eventi(ev);
@@ -3815,6 +3830,12 @@ void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
         const auto luce = [&](double av, double de, double su, std::uint8_t colore, int lato) {
             voli_luci_.push_back({static_cast<float>(p.x + ax * av + dx * de), static_cast<float>(p.y + ay * av + dy * de), static_cast<float>(p.z + su), colore, static_cast<std::uint8_t>(lato)});
         };
+        // 0.91 (regola rifornimento_091; docs/11 §7.1, §7.4): la cisterna a luci minime ha il fanale bianco di coda e basta (il contenitore lo
+        // disegna il cestello); nella variante di guerra solo il contenitore
+        if (static_cast<int>(n) == calendario_->indice_cisterna() && luci_cisterna() > 0) {
+            if (luci_cisterna() == 1) luce(-raggio, 0.0, 2.0, BIANCO, 1);
+            continue;
+        }
         const double apertura = raggio * 0.85, fase = static_cast<double>(v.coda) * 0.37;
         luce(0.0, -apertura, 0.0, ROSSO, 1);
         luce(0.0, apertura, 0.0, VERDE, 1);
@@ -5786,6 +5807,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
         if (grafica_.riflessi) riflessi_tettuccio(t, mondo);
         if (grafica_.pioggia_vetro) pioggia_sul_vetro(t, mondo);
         vetro_appannato(t, mondo);
+        cherosene_sul_vetro(t, mondo);   // 0.91
         graffi_vetro(t, mondo);
         visiera_appannata_disegna(t, mondo);
         cockpit_.disegna_vetro(t, vista_, &luce_);

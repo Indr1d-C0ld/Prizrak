@@ -24,6 +24,7 @@ void VoloProva::passo_sonda(const ComandiBanco& c, double dt) {
         else if (f == "SONDA: TROPPO VELOCI") annota("SONDA: TROPPO VELOCI, OLTRE 700 KM/H", {"SONDA:", "TROPPO VELOCI"});
         else if (f == "SPORTELLO SONDA DEFORMATO") annota("SPORTELLO DELLA SONDA DEFORMATO: NON SI CHIUDE PIÙ", {"SPORTELLO SONDA", "DEFORMATO"});
         else if (f == "SONDA: NON ESCE, BLOCCATA") annota(f, {"SONDA", "BLOCCATA"});
+        else if (f == "SONDA: NON RIENTRA, CESTELLO SULLA SONDA") annota(f, {"CESTELLO", "SULLA SONDA"});   // 0.91
         else annota(f);
     }
     sonda_.fatti().clear();

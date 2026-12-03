@@ -70,3 +70,22 @@ elicotteri_dopo_s = 600.0                 # STIMA: la traccia sul quadro (3 min)
 quota_m = 900.0                           # STIMA: «800–1000 m», il Fuji del 4/8/1983 (dossier 23 §4.5)
 attesa_dopo_s = 180.0                     # PROPOSTA DI GIOCO: il comando ordina a chi è in volo di attendere tre minuti dopo che l'aereo ha passato il confine
 rientro_dopo_s = 120.0                    # PROPOSTA DI GIOCO: e lo richiama (o lo lascia proseguire) due minuti dopo che sono tutti a terra a Nohra
+
+# --- 0.91 (regola rifornimento_091): la cisterna del rifornimento in volo, quel giorno (docs/11 §4.5, §6.8; dossier 34 §2.3, §4.7) ---
+# Solo per un foglio che dichiara un rifornimento. Una serie sua (il genere 5): gli eventi di prima, per uno stesso seme, non cambiano. Un
+# guasto per sortita al più, estratto in quest'ordine; le probabilità sono tutte STIMA (nessuna fonte dà una frequenza): rari, dichiarati.
+# Il comando dà l'appuntamento come ordine in volo autenticato (forma «appuntamento», docs/11 §6.8): lo conferma, lo sposta, cambia la quota
+# per le nubi, o lo annulla quando la cisterna non c'è. Un appuntamento confermato non chiede risposta (PROPOSTA DI GIOCO).
+[cisterna]
+non_parte = 0.03                          # STIMA: guasto a terra a Brand, la cisterna non decolla (come il guasto a terra dei militari del calendario, 2,5%)
+rientra = 0.02                            # STIMA: un guasto in trasferta, e la cisterna torna a Brand (abort_militare)
+tubo = 0.02                               # STIMA: in zona il tubo non si svolge (il contenitore UPAZ, dossier 34 §2.3)
+valvola = 0.02                            # STIMA: all'aggancio il travaso non parte (la «СЦЕПКА» accesa, il carburante fermo)
+giunzione = 0.03                          # STIMA: in travaso il cherosene esce dalla giunzione e vela il parabrezza («mai eliminato» sul Su-24M, dossier 34 §2.3)
+luce = 0.05                               # STIMA: di notte una luce del contenitore spenta (solo di notte si nota)
+sposta = 0.08                             # PROPOSTA DI GIOCO: il comando sposta l'ora dell'incontro (la cisterna è in ritardo)
+sposta_min = [10.0, 20.0]                 # di tanto (docs/11 §6.8)
+passa_min = [3.0, 6.0]                    # STIMA: quanto dopo il guasto il comando lo passa al Prizrak (docs/11 §4.5)
+conferma_prima_s = 300.0                  # PROPOSTA DI GIOCO: «cisterna in zona» tanti secondi prima dell'incontro
+sposta_prima_s = 600.0                    # PROPOSTA DI GIOCO: lo spostamento e il cambio di quota tanti secondi prima dell'ora del foglio
+tubo_dopo_s = 300.0                       # PROPOSTA DI GIOCO: il tubo che non esce, l'ordine di rientrare tanto dopo l'incontro

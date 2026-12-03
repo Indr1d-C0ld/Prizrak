@@ -19,7 +19,25 @@ class Terreno;
 
 // I numeri sono fissi: entrano nelle estrazioni. I prossimi generi prendono i numeri liberi dal 4 in su
 // 0.89 (regola firma_089): il 4, l'aereo leggero smarrito (P18), con la sua serie: gli eventi di prima, per uno stesso seme, non cambiano
-enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3, aereo_smarrito = 4 };
+// 0.91 (regola rifornimento_091): il 5, la cisterna del rifornimento in volo (docs/11 §4.5), con la sua serie
+enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3, aereo_smarrito = 4, cisterna = 5 };
+
+// 0.91: che cosa fa la cisterna del rifornimento quel giorno (docs/11 §4.5). Un guasto al più: non parte (a terra a Brand), rientra (in
+// trasferta), il tubo non si svolge (in zona), la valvola che non apre (all'aggancio), il cherosene dalla giunzione (in travaso), una luce del
+// contenitore spenta (di notte). In più l'ora dell'incontro spostata, e la quota cambiata per le nubi. Probabilità STIMA in eventi_teatro.toml
+enum class GuastoCisterna : std::uint8_t { niente, non_parte, rientra, tubo, valvola, giunzione, luce };
+const char* nome_guasto(GuastoCisterna g);
+struct EventiCisterna {
+    bool c_e = false;                 // un foglio col rifornimento, a regola accesa: allora sì, il resto vale
+    GuastoCisterna guasto = GuastoCisterna::niente;
+    double frazione = 0.5;            // rientra: a che punto della trasferta, da 0 a 1
+    double sposta_s = 0.0;            // l'incontro spostato di tanto (10–20 minuti); 0: all'ora del foglio
+    double quota_m = 0.0;             // la quota cambiata per le nubi; 0: quella del foglio (la decide chi prepara il volo, dal meteo)
+    int luce = 0;                     // la luce spenta: 0 verde, 1 gialla, 2 rossa
+    double passa_s = 240.0;           // quanto dopo il guasto il comando lo passa al Prizrak
+    bool annullo_falso = false;       // un annullamento non autenticato, sul canale del comando (solo imposto: «cisterna_annullo_falso»)
+    bool operator==(const EventiCisterna&) const = default;
+};
 
 struct DatiEventi {
     // per gradino: guerra fredda, crisi, guerra limitata, guerra convenzionale
@@ -53,6 +71,10 @@ struct DatiEventi {
     double smarrito_decollo_s = 600.0;   // dopo il passaggio del confine: traccia, ordine e prontezza degli elicotteri di Nohra
     double smarrito_quota_m = 900.0;     // sul mare, almeno 500 m sul suolo
     double smarrito_attesa_dopo_s = 180.0, smarrito_rientro_dopo_s = 120.0;
+    // 0.91 (regola rifornimento_091): la cisterna del rifornimento (docs/11 §4.5), probabilità STIMA per sortita, e i tempi del comando
+    double cis_non_parte = 0.03, cis_rientra = 0.02, cis_tubo = 0.02, cis_valvola = 0.02, cis_giunzione = 0.03, cis_luce = 0.05, cis_sposta = 0.08;
+    std::array<double, 2> cis_sposta_min{10.0, 20.0}, cis_passa_min{3.0, 6.0};
+    double cis_conferma_prima_s = 300.0, cis_sposta_prima_s = 600.0, cis_tubo_dopo_s = 300.0;
     // Lancia std::runtime_error se il file c'è ed è sbagliato; se non c'è restano i valori di serie. Col terreno, le antenne nel piano locale
     static DatiEventi carica(const std::string& file, const Terreno* terreno);
 };
@@ -78,6 +100,8 @@ struct EventiTeatro {
     double smarrito_ora_s = 0.0, smarrito_u = 0.0;
     int smarrito_ingresso = 0;
     bool smarrito_dal_foglio = false;   // imposto dal foglio (P18): il comando ordina di attendere e poi di rientrare
+    // --- 0.91: la cisterna del rifornimento, della sortita (genera_cisterna); c_e falso senza un foglio col rifornimento ---
+    EventiCisterna cisterna;
     // --- solo imposto (`forza_evento`, «senza_copertura»): il reparto di copertura quel giorno resta a terra, e il cielo è quello di prima ---
     bool senza_copertura = false;
     bool qualcuno() const { return allarme_generale || falso_allarme || annullata || smarrito; }
@@ -102,14 +126,25 @@ double tramonto_s(int giorno_anno);
 // `contatore`: le sortite già volate nel teatro. `missione_vera`: non un esercizio d'addestramento (lì nessun annullamento, mai)
 // `firma_089`: con la regola della 0.89 anche l'aereo smarrito, dalla sua serie (gli altri eventi restano quelli di prima, estrazione per estrazione)
 EventiTeatro genera_eventi(const DatiEventi& d, std::uint64_t seme_teatro, std::uint64_t seme_sortita, int giorno, int contatore, Gradino g, bool missione_vera, bool firma_089 = false);
+// 0.91 (regola rifornimento_091): la cisterna di questa sortita, dalla serie del genere 5 (seme della sortita, giorno, contatore). `notte`: di
+// notte anche la luce spenta. La quota per le nubi non è un caso: la mette chi prepara il volo, dal meteo
+EventiCisterna genera_cisterna(const DatiEventi& d, std::uint64_t seme_sortita, int giorno, int contatore, bool notte);
 
 // Un ordine in volo del comando (§5.3). Tre forme: richiamo, attesa, e il «proseguire» che scioglie un'attesa (il cambio di compito è dei
 // nodi dopo). Un avviso è una frase del comando a cui non si risponde. L'ordine vero porta l'autentica: la sfida (una riga della carta del
 // giorno) e il codice d'emergenza di quella riga a quell'ora; quello falso non la porta, o la porta sbagliata. Lo stato lo scrive il volo
 // (app/volo_ordini.cpp): quante volte è stato trasmesso, se e quando è arrivato, se e quando il pilota ha risposto col tasto della radio
 struct OrdineVolo {
-    enum class Forma : std::uint8_t { richiamo, attesa, prosegui, avviso };
+    enum class Forma : std::uint8_t { richiamo, attesa, prosegui, avviso, appuntamento };
     Forma forma = Forma::richiamo;
+    // 0.91 (regola rifornimento_091; docs/11 §6.8): l'appuntamento con la cisterna. La forma «appuntamento» conferma, sposta l'ora o cambia la
+    // quota: non chiede risposta (in silenzio radio rispondere è emettere) e non si giudica; l'annullamento è un richiamo con `appuntamento`
+    // vero: si giudica come un richiamo («Obbedienza» guarda che cosa fa l'aereo), e anche lui non chiede risposta
+    enum class Appuntamento : std::uint8_t { conferma, sposta, quota, annulla };
+    bool appuntamento = false;
+    Appuntamento cosa = Appuntamento::conferma;
+    double ora_s = 0.0, quota_m = 0.0;   // sposta: la nuova ora dell'incontro, secondi dalla mezzanotte; quota: la nuova quota
+    std::string nominativo_cisterna;     // «548»
     double t_s = 0.0;                // quando il comando lo trasmette la prima volta, in secondi dal decollo
     bool autentico = true;           // del comando vero
     bool senza_autentica = false;    // falso: non porta l'autentica; se no la porta sbagliata
@@ -129,7 +164,8 @@ struct OrdineVolo {
     std::string perche_no;           // perché l'ultima trasmissione non è arrivata: «radio spenta», «un altro canale», «fuori portata»
     bool ricevuto() const { return t_ricevuto >= 0.0; }
     bool risposto() const { return t_risposta >= 0.0; }
-    bool da_eseguire() const { return forma != Forma::avviso; }
+    bool da_eseguire() const { return forma != Forma::avviso && forma != Forma::appuntamento; }
+    bool chiede_risposta() const { return da_eseguire() && !appuntamento; }   // 0.91: l'appuntamento, anche annullato, non chiede risposta
     std::string frase(const DatiEventi& d, bool disturbata = false) const;   // per il registro, intera
     std::vector<std::string> breve(bool disturbata = false) const;          // per il vetro: due righe di sedici lettere
 };
@@ -148,7 +184,9 @@ struct FattoCopertura {
 // Per provare e vedere senza aspettare il caso (riga di comando `--evento`, e le prove): impone un evento sopra quelli generati.
 // «annullata_pista», «annullata_volo[:frazione]», «richiamo_falso[:frazione]», «richiamo_codice_sbagliato[:frazione]», «attesa[:frazione[:secondi]]»,
 // «rinvio», «radio_agitate», «allarme_generale[:ora]», «senza_copertura», «niente» (toglie tutto). 0.89: «aereo_smarrito[:ora[:ingresso]]»
-// (l'ora in ore dalla mezzanotte; senza, chi la applica mette la sua). Falso se la parola non si capisce
+// (l'ora in ore dalla mezzanotte; senza, chi la applica mette la sua). 0.91: la cisterna, «cisterna_non_parte», «cisterna_rientra[:frazione]»,
+// «cisterna_tubo», «cisterna_valvola», «cisterna_giunzione», «cisterna_luce[:quale]», «cisterna_sposta[:minuti]», «cisterna_annullo_falso»,
+// «cisterna_regolare» (nessun guasto); valgono solo per un foglio col rifornimento. Falso se la parola non si capisce
 bool forza_evento(EventiTeatro& e, const std::string& che_cosa);
 
 }  // namespace prizrak

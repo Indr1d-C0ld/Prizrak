@@ -28,6 +28,7 @@ aerei del gioco hanno una firma fissa per tipo.
 | Sul bordo fra due righe di una configurazione vale la prima | correzione 0.72.7 |
 | Porta laterale aperta (`porta_laterale`) | nodo 81, 0.81.0; dalla 0.90.0 scritta dal generatore |
 | Sonda del rifornimento fuori o sportello aperto (`sonda_fuori`), con un fattore per banda | nodo 90, 0.90.0, regola `rifornimento_090` |
+| Il cestello strappato rimasto sulla sonda (`cestello_sonda`), in più di `sonda_fuori`, con un fattore per banda | nodo 91, 0.91.0, regola `rifornimento_091` |
 
 Regole: `RegoleVolo::firma` (`engine/app/regole.hpp:34`) moltiplica la σ del Prizrak, da 0,01 a 100; si cambia da
 OPZIONI, Volo e Mondo (volume 1, capitolo 2, §2.10), va sul nastro e il debriefing scrive «FIRMA X…». `firma.toml` è lo
@@ -159,6 +160,7 @@ accendono i bit delle configurazioni a ogni passo:
 | `aerofreno_1`, `_2`, `_3` | aerofreno oltre 5°, 20°, 35°; strappato: il primo gradino | `volo_comandi.cpp:436–440` |
 | `flap` | almeno un flap oltre 5° | `volo_comandi.cpp:441` |
 | `sonda_fuori` | *dalla 0.90.0*, a regola `rifornimento_090` accesa: lo sportello della sonda aperto anche di poco, **anche con la sonda ancora dentro** (`Sonda::aperta`), come la torretta col moto; resta accesa con lo sportello deformato | `VoloProva::firma_configurazione` (`volo_comandi.cpp`) e `VoloProva::bersaglio` (`volo_prova.cpp`) |
+| `cestello_sonda` | *dal nodo 91*, a regola `rifornimento_091` accesa: il cestello strappato è rimasto sulla sonda (`Sonda::cestello_sopra`), fino a terra; si somma a `sonda_fuori`, che resta accesa perché la sonda non rientra | `VoloProva::firma_configurazione` (`volo_comandi.cpp`) |
 
 Il fattore finale è `moltiplica_sigma = Sistemi::moltiplica_sigma() · RegoleVolo::firma` (`volo_prova.cpp:2327`): il
 primo è il rivestimento danneggiato, ×2 a colpo fino a ×30 (`data/danni/prizrak.toml`, `moltiplica_sigma` e
@@ -234,6 +236,7 @@ Confronto con il dossier 01 §7.9 (medie geometriche): frontale X 0,032 (0,02–
 | `sportello_cannone` | 0–60°, −10…+90° | ×4 (+6 dB) | dossier 01 §7.9 (+0,1–0,5 m²), tradotto in fattore | STIMA [B] |
 | `porta_laterale` (dalla 0.81.0) | 0–30°, ±10°; 30–180° e 0–30° da sotto | ×2 (+3 dB); ×7 (+8,45 dB) | dossier 01 §7.9 (×5–10); capitolo D3, §D3.4 | STIMA [B] |
 | `sonda_fuori` (dalla 0.90.0) | 0–60°, −10…+90° | **per banda**: +0,79 / +2,40 / +3,33 / +5,83 / +7,57 / **+8,65** / +9,07 dB a 0,15 / 0,75 / 1,3 / 3 / 5,5 / 10 / 15 GHz (×1,2 in VHF, ×7,3 in banda X) | dossier 01 §7.9 (+0,1–0,3 m² frontali); +0,2 m² tradotti in 1 + 0,2 / σ_frontale della banda | STIMA [B]; il fattore è CALCOLO |
+| `cestello_sonda` (dal nodo 91), in più di `sonda_fuori` | 0–60°, −10…+90° | **per banda**: +0,35 / +0,84 / +1,03 / +1,37 / +1,50 / **+1,56** / +1,58 dB a 0,15 / 0,75 / 1,3 / 3 / 5,5 / 10 / 15 GHz | `docs/11` §6.5: il +0,2 m² della sonda ×1,5 = +0,3 m²; il fattore in più (1 + 0,3 / σ) / (1 + 0,2 / σ) sulla base frontale della banda; ultima configurazione del file, dal generatore | il ×1,5 STIMA; il fattore CALCOLO |
 
 **La sonda** (*dalla 0.90.0*; capitolo E5, §E5.3.16; volume 1, capitolo 16, §16.3). Il dossier 01 §7.9 dà +0,1–0,3 m² frontali [B],
 senza fonte; il gioco prende 0,2 m² e, poiché il formato ha solo fattori, lo traduce per ogni banda in 1 + 0,2 / σ_frontale di quella
@@ -346,6 +349,11 @@ carrello 143,2 km, torretta fuori a 75° 99,7 km (`R ∝ σ^¼`).
   quello dopo `porta_laterale` (gli altri non cambiano); la distanza di scoperta di fronte cresce di circa 1,65 volte.
 - «0.90: la sonda nel volo: la leva e il tasto, la firma accesa già a sportello aperto, la resistenza solo fuori; regola spenta,
   niente».
+
+**`engine/test/prove_rifornimento_091_volo.cpp`** (0.91.0)
+- «0.91: il cestello strappato resta sulla sonda: la sonda non rientra, la firma resta alta, la cisterna chiude»: con la sonda fuori
+  e il cestello sopra, `cestello_sonda` c'è, e in banda X di fronte la σ è più di 1,2 volte quella della sola sonda fuori.
+- «0.91: i contatti forzati in es17 …»: col cestello strappato nel volo, `cestello_sonda` resta accesa fino a terra.
 
 **`engine/test/prove_sistemi.cpp`**, «sistemi: il rivestimento, la torretta, le baie»: due colpi al rivestimento portano
 `moltiplica_sigma` a **4** e la σ della stima del primo radar a 4 volte quella di prima; l'indicatore e la pagina RCS

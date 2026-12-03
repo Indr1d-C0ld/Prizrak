@@ -106,6 +106,7 @@ bool VoloProva::rispetto_cisterna(double& dietro, double& lato, double& sotto) c
 }
 
 void VoloProva::passo_cestello(double dt) {
+    if (cherosene_vetro_s_ > 0.0) cherosene_vetro_s_ = std::max(0.0, cherosene_vetro_s_ - dt);   // 0.91: il velo si dirada
     if (!regole_.rifornimento_0901 || !regole_.rifornimento_090 || !calendario_ || calendario_->indice_cisterna() < 0) return;
     if (!cestello_carico_) {
         cestello_carico_ = true;
@@ -114,6 +115,11 @@ void VoloProva::passo_cestello(double dt) {
     if (!cestello_azzerato_) {
         // la prima volta della sortita che c'è una cisterna: le estrazioni e la turbolenza del cestello e della cisterna, coi loro semi
         cestello_azzerato_ = true;
+        // 0.91 (regola rifornimento_091): i contatti sbagliati con le conseguenze, e i guasti del giorno che il cestello vede
+        const EventiCisterna& g = eventi_.cisterna;
+        const bool c091 = cisterna_091() && ordini_attivi() && g.c_e;
+        cestello_.regola_091(regole_.rifornimento_091, c091 && g.guasto == GuastoCisterna::tubo, c091 && g.guasto == GuastoCisterna::valvola, c091 && g.guasto == GuastoCisterna::giunzione,
+                             c091 && g.guasto == GuastoCisterna::luce ? g.luce : -1);
         cestello_.azzera(seme_sortita_ ^ 0xCE57E110ull, aereo_.turbolenza().w20());
     }
     if (voli_vivi_ && !voli_vivi_->cisterna_accesa()) voli_vivi_->cisterna_0901(true, seme_sortita_, aereo_.turbolenza().w20());
@@ -130,8 +136,54 @@ void VoloProva::passo_cestello(double dt) {
     const double distanza = std::sqrt((q.x - c.pos[0]) * (q.x - c.pos[0]) + (q.y - c.pos[1]) * (q.y - c.pos[1]) + (q.z - c.pos[2]) * (q.z - c.pos[2]));
     const double kg = cestello_.passo(static_cast<double>(passi_) / 60.0, dt, c, s, regole_.rifornimento_aiuto, sistemi_.spazio_serbatoi(), rif_kg_, distanza);
     if (kg > 0.0) cestello_.ricevuti(sistemi_.rifornisci(aereo_, kg));
+    const double t_ora = static_cast<double>(passi_) / 60.0;
+    // 0.91: la cisterna in modo normale dice quando il tubo è fuori (docs/11 §6.8, frasi composte)
+    if (const int st = static_cast<int>(cestello_.stato()); st != cis_stato_prima_) {
+        if (cestello_.stato() == Cestello::Stato::pronto && cis_stato_prima_ == static_cast<int>(Cestello::Stato::svolge))
+            cisterna_dice("TUBO FUORI, AVVICINAMENTO AUTORIZZATO", {"CISTERNA: TUBO", "FUORI, AVANTI"});
+        cis_stato_prima_ = st;
+    }
     for (const std::string& f : cestello_.fatti()) {
         char b[96];
+        if (f == "TRAVASO FINITO") {
+            std::snprintf(b, sizeof b, "TRAVASO FINITO, PASSATI %.0f KG", cestello_.kg_dati());
+            cisterna_dice(b, {"CISTERNA:", "TRAVASO FINITO"});
+        }
+        if (f.rfind("CESTELLO: INTERROTTO", 0) == 0) cisterna_dice("РАСЦЕП!", {"CISTERNA:", "RASCEP!"});
+        // 0.91: i tempi per le frasi della radio
+        if (f == "СЦЕПКА") t_aggancio_ = t_ora;
+        if (f == "DISTACCO" || f.rfind("CESTELLO: INTERROTTO", 0) == 0) t_distacco_ = t_ora;
+        // 0.91 (regola rifornimento_091; docs/11 §6.5): i contatti sbagliati e i guasti, con le loro conseguenze
+        if (f == "CESTELLO STRAPPATO: RESTA SULLA SONDA") {
+            sonda_.cestello_sulla_sonda();
+            annota(f, {"CESTELLO", "SULLA SONDA"});
+            continue;
+        }
+        if (f == "SONDA: PUNTA SPEZZATA") {
+            sonda_.spezza_punta();
+            annota(f, {"SONDA: PUNTA", "SPEZZATA"});
+            continue;
+        }
+        if (f == "CHEROSENE SUL PARABREZZA" || f == "CHEROSENE DALLA GIUNZIONE") {
+            cherosene_vetro_s_ = cestello_.dati().cherosene_vetro_s;
+            annota(f, {"CHEROSENE SUL", "PARABREZZA"});
+            continue;
+        }
+        if (f == "CHEROSENE NELLA PRESA") {
+            aereo_.motore_pompaggio(0, cestello_.dati().pompaggio_s);   // la sonda sta a sinistra: la presa sinistra
+            annota("CHEROSENE NELLA PRESA SINISTRA: POMPAGGIO", {"CHEROSENE NELLA", "PRESA: POMPAGGIO"});
+            continue;
+        }
+        if (f.rfind("URTO COL CESTELLO", 0) == 0) {
+            sistemi_.colpisci(SistemiAereo::Sistema::rivestimento, aereo_);
+            if (f.find("PARABREZZA") != std::string::npos) parabrezza_incrinato_ = true;
+            annota(f, {"URTO COL", f.find("PARABREZZA") != std::string::npos ? "CESTELLO: VETRO" : "CESTELLO: MUSO"});
+            continue;
+        }
+        if (f.rfind("CISTERNA: CESTELLO PERSO", 0) == 0) {
+            annota(f, {"CISTERNA:", "HA CHIUSO"});
+            continue;
+        }
         if (f == "СЦЕПКА") {
             std::snprintf(b, sizeof b, "СЦЕПКА: AGGANCIATI, CHIUSURA %.1f M/S", cestello_.ultima_chiusura());
             std::string r = b;
@@ -170,7 +222,9 @@ void VoloProva::prova_aggancia() {
 // Il tubo e il cestello dallo stato: un modello rifatto a ogni disegno, posato sulla finestra di coda del contenitore. Il tubo è una spezzata
 // che pende con la sua freccia; il cestello un tronco di cono a otto facce, la bocca larga indietro (0,6 m, STIMA). Solo disegno
 void VoloProva::disegna_cestello(Tela& t, const Camera& cam) {
-    if (!cestello_attivo() || !cestello_.fuori() || !resa_) return;
+    // 0.91: il cestello strappato resta sulla sonda: si disegna lì, la bocca indietro verso il pilota, con un mozzicone di tubo strappato
+    const bool sulla_sonda = cestello_attivo() && sonda_.cestello_sopra();
+    if (!cestello_attivo() || (!cestello_.fuori() && !sulla_sonda) || !resa_) return;
     if (!mod_cestello_) {
         const std::string f = dati_ + "/modelli/unita/u322_su_24m_upaz.toml";
         if (!std::filesystem::exists(f)) return;
@@ -186,7 +240,13 @@ void VoloProva::disegna_cestello(Tela& t, const Camera& cam) {
         if (m.materiali[i].nome == "contenitore") chiaro = static_cast<int>(i);
     }
     m.vertici.clear(), m.facce.clear(), m.materiale_faccia.clear();
-    const A3 o = cestello_.uscita(), b = cestello_.bocca(), a = cestello_.asse();
+    A3 o = cestello_.uscita(), b = cestello_.bocca(), a = cestello_.asse();
+    if (sulla_sonda) {
+        a = aereo_.verso_mondo({1.0, 0.0, 0.0});
+        const A3 tt = testa_sonda();
+        b = {tt[0] - a[0] * 0.3, tt[1] - a[1] * 0.3, tt[2] - a[2] * 0.3};
+        o = {b[0] + a[0] * 2.4, b[1] + a[1] * 2.4, b[2] + a[2] * 2.4 + 0.3};   // il tubo strappato: un metro e mezzo davanti all'attacco
+    }
     // nel modello: x a nord, y a est, z in su (prua 0)
     const auto vertice = [&m, &o](const A3& p) {
         m.vertici.push_back(static_cast<float>(p[1] - o[1])), m.vertici.push_back(static_cast<float>(p[0] - o[0])), m.vertici.push_back(static_cast<float>(p[2] - o[2]));
@@ -218,7 +278,7 @@ void VoloProva::disegna_cestello(Tela& t, const Camera& cam) {
     const A3 corda{att[0] - o[0], att[1] - o[1], att[2] - o[2]};
     const A3 asse_tubo = unita(corda);
     const A3 giu = unita(vett(vett(corda, A3{0, 0, -1}), corda));
-    const double freccia = cestello_.freccia_m();
+    const double freccia = sulla_sonda ? 0.0 : cestello_.freccia_m();
     std::vector<int> prima;
     for (int k = 0; k <= 8; ++k) {
         const double u = k / 8.0, f = 4.0 * freccia * u * (1.0 - u);
@@ -231,7 +291,7 @@ void VoloProva::disegna_cestello(Tela& t, const Camera& cam) {
             }
         prima = q;
     }
-    m.raggio = static_cast<float>(cestello_.corda() + 2.0);
+    m.raggio = static_cast<float>((sulla_sonda ? 3.0 : cestello_.corda()) + 2.0);
     Istanza io;
     io.modello = &m;
     io.x = o[0], io.y = o[1], io.z = o[2];
