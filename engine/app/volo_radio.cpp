@@ -638,7 +638,8 @@ std::string VoloProva::radio_riga() const {
 void VoloProva::appello_previsto(double t) {
     const std::uint64_t z = (difesa_->seme() ^ static_cast<std::uint64_t>(std::llround(t))) * 0x9E3779B97F4A7C15ull;
     const double u = static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24, v = static_cast<double>((z ^ (z >> 13)) & 0xFFFFFF) * 0x1.0p-24;
-    if (u < P_APPELLO) appelli_.push_back(t + APPELLO_MIN_S + APPELLO_PIU_S * v);
+    // 0.92 (regola qualita_092): la stessa estrazione v, spostata dentro la forbice dalla qualità della NATO; di linea com'è
+    if (u < P_APPELLO) appelli_.push_back(t + APPELLO_MIN_S + APPELLO_PIU_S * parte_qualita(false).ritardi.sposta(v));
 }
 
 }  // namespace prizrak

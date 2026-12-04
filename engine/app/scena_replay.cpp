@@ -1,5 +1,7 @@
 #include "scena_replay.hpp"
 
+#include "qualita.hpp"
+
 #include <fstream>
 
 #include "missione_rapida.hpp"
@@ -150,6 +152,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // l'appuntamento come ordine in volo, la radio del rifornimento, la notte, i guasti della cisterna e dei contatti, il carburante del foglio:
         // i nastri di prima della 0.91.0 non li hanno (regola rifornimento_091)
         if (letti >= 2 && a == 0 && b < 91) live_->opzioni_gioco().regole.rifornimento_091 = false;
+        // la qualità dell'avversario è della 0.92: i nastri di prima volano tutti «di linea», col coefficiente di allora (regola qualita_092)
+        if (letti >= 2 && a == 0 && b < 92) live_->opzioni_gioco().regole.qualita_092 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
@@ -162,7 +166,14 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         live_->imposta_decollo(c, InterfacciaDecollo::da_testo(nastro_.testa.interfaccia));
     }
     // 0.85: il gradino scelto per quel volo sta nell'intestazione. Un nastro di prima non l'ha: vola a regola spenta, col foglio letto come allora
-    if (Gradino g{}; !nastro_.testa.conflitto.empty() && gradino_da_chiave(nastro_.testa.conflitto, g)) live_->imposta_gradino(g);
+    // 0.92: dopo il gradino, separata da «;», la qualità dell'avversario scelta («;avversario=esperto»); senza, di linea
+    {
+        std::string chiave;
+        Qualita q = Qualita::di_linea;
+        leggi_campo_conflitto(nastro_.testa.conflitto, chiave, q);
+        if (Gradino g{}; !chiave.empty() && gradino_da_chiave(chiave, g)) live_->imposta_gradino(g);
+        live_->imposta_avversario(q);
+    }
     live_->decolla();
     obiettivo_ = nastro_.passi();
 }

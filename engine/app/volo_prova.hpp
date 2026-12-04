@@ -1768,6 +1768,9 @@ private:
     bool firma_a_terra_ = true, firma_ordini_fissati_ = false;
     bool guerra_aperta_ = false, armi_ferme_ = false;
     std::optional<Gradino> gradino_;
+    Qualita qualita_nato_ = Qualita::di_linea, qualita_patto_ = Qualita::di_linea;
+    mutable std::unique_ptr<DatiQualita> dati_qualita_;
+    void applica_qualita();   // la qualità ai moduli che ci sono già: le catene, i caccia, i quadri, i controllori
     bool iff_acceso() const;
     std::map<std::string, std::unique_ptr<Modello>> modelli_sam_;
     RegistroProve prove_;
@@ -1891,6 +1894,14 @@ public:
     // delle difese viene come prima dalla guerra e dalla tensione
     void gradino(std::optional<Gradino> g) { gradino_ = g; }
     std::optional<Gradino> gradino() const { return gradino_; }   // la missione lo dice: i SAM non aspettano
+    // 0.92 (regola qualita_092; docs/10 §3.7): la qualità della NATO (scelta dal giocatore) e del Patto (dal foglio). Sposta soltanto dove cadono
+    // i valori dentro le forbici già dichiarate (app/qualita.hpp). A regola spenta, e di serie, di linea: il motore di prima
+    void qualita(Qualita nato, Qualita patto);
+    Qualita qualita_nato() const { return qualita_nato_; }
+    Qualita qualita_patto() const { return qualita_patto_; }
+    // quella che vale davvero in questo volo (di linea a regola spenta), coi fattori del file
+    QualitaParte parte_qualita(bool patto) const;
+    const DatiQualita& dati_qualita() const;
     void iff_prova(int modo, int codice) { posizioni_["iff_modo"] = modo, iff_codice_ = codice; }
     const VoliVivi* voli_vivi() const { return voli_vivi_.get(); }
     // Le prove (nodo 54): quel che hanno in mano, a questo punto del volo. Compresi il rottame e i frammenti, se ci sono

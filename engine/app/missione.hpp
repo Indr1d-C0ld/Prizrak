@@ -113,6 +113,7 @@ struct DatiMissione {
     // volo fra gli ammessi: di serie quello del foglio. Vale a regola conflitto_085 accesa; a regola spenta decidono `guerra_nel_foglio` e [forze] come prima
     Conflitto conflitto;
     Gradino gradino = Gradino::guerra_fredda;
+    Qualita avversario = Qualita::di_linea;   // 0.92: la qualità della NATO scelta per questo volo; di serie quella del foglio
     bool guerra_del_foglio(bool regola_085) const { return regola_085 ? guerra_del_gradino(gradino) : guerra_nel_foglio; }
     double pavimento(bool regola_085) const { return regola_085 ? std::max(tensione_minima, pavimento_tensione(gradino)) : tensione_minima; }
     // L'ordine com'è battuto a quel gradino: il titolo (ordine speciale in pace, di combattimento in guerra), il punto 1 «Situazione» e, in fondo, il punto «Regole»

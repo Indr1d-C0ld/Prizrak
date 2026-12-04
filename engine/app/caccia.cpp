@@ -183,7 +183,8 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
             if (aperte >= PRATICHE_MAX) continue;
             Pratica q;
             q.numero = s.numero, q.patto = patto, q.id_vero = s.id_vero;
-            const double u = caso(static_cast<std::uint64_t>(s.numero) + (patto ? 5000 : 0), 1);
+            // 0.92 (regola qualita_092): la stessa estrazione, spostata dentro la forbice dalla qualità di quella parte; di linea com'è
+            const double u = (patto ? ritardi_patto_ : ritardi_nato_).sposta(caso(static_cast<std::uint64_t>(s.numero) + (patto ? 5000 : 0), 1));
             q.t_ordine = t + (patto ? ORDINE_PATTO_S + ORDINE_PATTO_PIU_S * u : ORDINE_NATO_S + ORDINE_NATO_PIU_S * u) * (tensione_ >= 2.0 ? 0.5 : 1.0) * prova_tempi_;
             q.t_gci = t;
             pratiche_.push_back(q);
@@ -764,7 +765,7 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
             // Il Patto a casa sua: prima il permesso, poi i razzi per farlo atterrare, una raffica di sbarramento, e se non basta si spara. Contro un civile no: lo escludono le regole (§3.13). Mai dalla NATO
             if (c.capo && c.patto && lui) {
                 if (p.t_permesso < 0.0 && d < 2500.0) {
-                    p.t_permesso = t + PERMESSO_S + PERMESSO_PIU_S * caso(static_cast<std::uint64_t>(p.numero) + 77, 3);
+                    p.t_permesso = t + PERMESSO_S + PERMESSO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero) + 77, 3));
                     FraseCaccia f;
                     f.canale = "GCI_PATTO";
                     f.x = c.x, f.y = c.y, f.z = c.z;
@@ -782,13 +783,13 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                         f.testo = c.nominativo + ", LAVORO AUTORIZZO, RAZZI, FALLO ATTERRARE";
                         frasi_.push_back(f);
                         ++p.avvisi;
-                        p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * caso(static_cast<std::uint64_t>(p.numero), n);
+                        p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero), n));
                     } else if (p.avvisi == 1) {
                         fatti_.push_back({FattoCaccia::Tipo::raffica, t, c.nominativo, "raffica di sbarramento", p.id_vero});
                         f.testo = c.nominativo + ", RAFFICA, DAVANTI";
                         frasi_.push_back(f);
                         ++p.avvisi;
-                        p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * caso(static_cast<std::uint64_t>(p.numero), n);
+                        p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero), n));
                     } else if (patto_084_) {
                         // 0.84: niente esito estratto. Segnali, razzi e raffica sono stati ignorati: arriva l'ordine, e da qui il caccia usa le
                         // armi vere (app/patto), se la catena glielo lascia fare. Una volta sola

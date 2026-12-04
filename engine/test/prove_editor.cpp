@@ -33,7 +33,7 @@ std::string cartella_prova() {
 }
 // una riga del pannello dell'editor (scena_editor.cpp): a sinistra o a destra della metà
 ClicSchermo riga(int i, bool destra = true) { return {ClicSchermo::Tipo::sinistro, destra ? 430 + 186 : 430 + 10, 44 + i * 19 + 8}; }
-enum { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA };
+enum { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_AVVERSARIO, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA };
 // PRIZRAK_FOTO_EDITOR=cartella: le pagine si salvano, per guardarle
 void foto(ScenaMissione& m, const std::string& nome) {
     const char* c = std::getenv("PRIZRAK_FOTO_EDITOR");

@@ -262,6 +262,11 @@ Gradino ScenaMissione::gradino_del_volo() const {
     return dm_.gradino;
 }
 
+void ScenaMissione::cambia_avversario(int verso) {
+    // 0.92: quattro livelli in fila, senza giro: dall'addestramento allo scelto
+    imposta_avversario(static_cast<Qualita>(std::clamp(static_cast<int>(avversario_) + verso, 0, N_QUALITA - 1)));
+}
+
 void ScenaMissione::cambia_situazione(int verso) {
     const int minimo = static_cast<int>(situazione_minima());
     situazione_ = static_cast<Gradino>(std::clamp(static_cast<int>(situazione_) + verso, minimo, N_GRADINI - 1));
@@ -506,6 +511,7 @@ void ScenaMissione::scegli_ordine(int i) {
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
     if (dm_.conflitto.ammette(situazione_)) dm_.gradino = situazione_;   // 0.85: la situazione scelta sulla scheda
+    dm_.avversario = avversario_;   // 0.92: e l'avversario scelto sulla scheda
     foglio_regole_ = false;
     file_missione_ = o.file;
     applica_quando();
@@ -704,10 +710,26 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         int offerti = 0;
         for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) offerti += ordine_offerto(i);
         scrivi(t, r.x + 22, r.y, "SITUAZIONE: " + nome, 85);
-        if (qui > minimo) b10_.disegna(t, r.x + 6, r.y + 2, "<", tinta::MATITA_ROSSA);
-        if (qui < N_GRADINI - 1) b10_.disegna(t, r.x + r.w - 6, r.y + 2, ">", tinta::MATITA_ROSSA, Allinea::destra);
+        // 0.92: le frecce rosse sono sulla riga che le frecce della tastiera cambiano (su e giù scelgono la riga); sull'altra a matita
+        const std::uint8_t freccia_s = riga_testa_ == 0 ? tinta::MATITA_ROSSA : tinta::GRAFITE;
+        if (qui > minimo) b10_.disegna(t, r.x + 6, r.y + 2, "<", freccia_s);
+        if (qui < N_GRADINI - 1) b10_.disegna(t, r.x + r.w - 6, r.y + 2, ">", freccia_s, Allinea::destra);
         b7_.disegna(t, r.x + r.w - 20, r.y + 4, (minimo == N_GRADINI - 1 ? std::string("È LO STATO DEL MONDO · ") : minimo > 0 ? std::string("IL MONDO NON SCENDE SOTTO LA CRISI · ") : std::string()) + "ORDINI " + std::to_string(offerti) + " DI " + std::to_string(ordini_.size()),
                     offerti > 0 ? tinta::GRAFITE : tinta::MATITA_ROSSA, Allinea::destra);
+    }
+    {
+        // 0.92 (docs/10 §3.9): l'avversario, battuto a macchina sotto la situazione. Quanto bene lavora la NATO stanotte; il Patto lo dice il foglio
+        const Rettangolo& r = RIGA_AVVERSARIO;
+        std::string nome = nome_qualita(avversario_);
+        for (auto& ch : nome) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        scrivi(t, r.x + 22, r.y, "AVVERSARIO: " + nome, 92);
+        const std::uint8_t freccia = riga_testa_ == 1 ? tinta::MATITA_ROSSA : tinta::GRAFITE;
+        if (avversario_ != Qualita::in_addestramento) b10_.disegna(t, r.x + 6, r.y + 2, "<", freccia);
+        if (avversario_ != Qualita::scelto) b10_.disegna(t, r.x + r.w - 6, r.y + 2, ">", freccia, Allinea::destra);
+        const double coeff = volo_->dati_qualita().coefficiente_di(avversario_);
+        char c[48];
+        std::snprintf(c, sizeof c, "COEFFICIENTE DELLA SORTITA %s", testo_coefficiente(coeff).c_str());
+        b7_.disegna(t, r.x + r.w - 20, r.y + 4, c, tinta::GRAFITE, Allinea::destra);
     }
     // 0.89.1: si vede una pagina, quella della riga scelta; i tasti 1–8 sono le sue righe
     const int prima = pagina_ordini() * RIGHE_PAGINA_ORDINI, dopo = std::min(prima + RIGHE_PAGINA_ORDINI, static_cast<int>(ordini_.size()));
@@ -768,7 +790,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b7_.disegna(t, 320, 412, tensione, stato_.guerra_aperta || stato_.tensione >= 2.0 ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
     if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 427, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, 320, 442, "FRECCE O CLIC SULLA RIGA: SITUAZIONE · CLIC O TASTI NUMERICI: ORDINE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, 320, 442, "FRECCE O CLIC: SITUAZIONE E AVVERSARIO (SU E GIÙ: LA RIGA) · NUMERI: ORDINE · INVIO: BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
     for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_ADDESTRAMENTO, "ADDESTRAMENTO: A"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
         t.cornice(r.x, r.y, r.w, r.h, tinta::MATITA_ROSSA);
@@ -1159,6 +1181,8 @@ void ScenaMissione::nuova() {
     const double pavimento = addestra ? dm_.tensione_minima : pavimento_del_volo();
     dm_.guerra = !addestra && (r85 ? guerra_del_gradino(gradino) : guerra_aperta);
     volo_->gradino(r85 ? std::optional<Gradino>(gradino) : std::nullopt);
+    // 0.92 (regola qualita_092): la qualità della NATO scelta e quella del Patto dal foglio. In addestramento, e a regola spenta, di linea
+    volo_->qualita(qualita_accesa() ? dm_.avversario : Qualita::di_linea, qualita_accesa() ? dm_.conflitto.qualita_patto : Qualita::di_linea);
     // 0.88 (regola eventi_088): gli eventi di teatro di questa sortita e gli ordini in volo che ne vengono. Una sortita rinviata per il falso
     // allarme (P17) vola la notte dopo: cambia il giorno del cielo, della carta e del calendario; il foglio dell'ordine resta quello battuto
     prepara_eventi(giorno, gradino, teatro.sortite);
@@ -1261,7 +1285,11 @@ void ScenaMissione::nuova() {
     // 0.75: col carico e l'interfaccia di questo decollo il nastro si rivede uguale anche se domani i consigliati cambiano
     registro_.testa.carico = opzioni_.regole.carico_075 ? carico_.in_testo() : std::string{};
     registro_.testa.interfaccia = opzioni_.regole.carico_075 ? interfaccia_.in_testo() : std::string{};
-    registro_.testa.conflitto = r85 ? std::string(chiave_gradino(dm_.gradino)) : std::string{};   // 0.85: il gradino scelto; quello del mondo lo ridà lo stato
+    // 0.85: il gradino scelto; quello del mondo lo ridà lo stato. 0.92: dopo, la qualità della NATO se non è di linea («;avversario=esperto»)
+    {
+        const Qualita avv = qualita_accesa() ? dm_.avversario : Qualita::di_linea;
+        registro_.testa.conflitto = r85 ? campo_conflitto(chiave_gradino(dm_.gradino), avv) : avv != Qualita::di_linea ? campo_conflitto(std::string{}, avv) : std::string{};
+    }
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -1427,10 +1455,19 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 }
             }
             // 0.85: la situazione, con le frecce (un passo a ogni pressione) o con un clic a sinistra o a destra della sua riga
-            if (c.volo.dir_x != 0 && dir_situazione_ == 0) cambia_situazione(c.volo.dir_x);
+            // 0.92: le frecce su e giù scelgono quale delle due righe in testa cambiano le frecce a destra e a sinistra (come nella schermata
+            // del carico: su e giù la riga, destra e sinistra il valore); il clic va sulla riga che tocca
+            if (c.volo.dir_y != 0 && dir_riga_testa_ == 0) riga_testa_ = c.volo.dir_y > 0 ? 1 : 0;
+            dir_riga_testa_ = c.volo.dir_y;
+            if (c.volo.dir_x != 0 && dir_situazione_ == 0) {
+                if (riga_testa_ == 1) cambia_avversario(c.volo.dir_x);
+                else cambia_situazione(c.volo.dir_x);
+            }
             dir_situazione_ = c.volo.dir_x;
             if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_SITUAZIONE.x && c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w && c.clic.y >= RIGA_SITUAZIONE.y && c.clic.y < RIGA_SITUAZIONE.y + RIGA_SITUAZIONE.h)
-                cambia_situazione(c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w / 2 ? -1 : 1);
+                riga_testa_ = 0, cambia_situazione(c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w / 2 ? -1 : 1);
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_AVVERSARIO.x && c.clic.x < RIGA_AVVERSARIO.x + RIGA_AVVERSARIO.w && c.clic.y >= RIGA_AVVERSARIO.y && c.clic.y < RIGA_AVVERSARIO.y + RIGA_AVVERSARIO.h)
+                riga_testa_ = 1, cambia_avversario(c.clic.x < RIGA_AVVERSARIO.x + RIGA_AVVERSARIO.w / 2 ? -1 : 1);
             if (c.volo.riparti && !stato_.vuoto()) {
                 // due volte, perché butta via la guerra
                 if (chiede_nuova_guerra_) {
@@ -1985,6 +2022,14 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     if (eventi_accesi() && !foglio_regole_)
         for (std::size_t i = 0; i < righe_evento_.size() && i < 5; ++i)
             b7_.disegna(t, ox + 12, oy + 20 + static_cast<int>(i) * 9, righe_evento_[i], tinta::MATITA_ROSSA);
+    // 0.92 (regola qualita_092; docs/10 §3.9): chi si ha davanti stanotte, a matita sotto le righe del comando (sul foglio 2 in testa), come le
+    // altre cose che chi ha battuto l'ordine non sapeva. Non in addestramento
+    if (qualita_accesa() && conflitto_acceso()) {
+        std::string a = nome_qualita(dm_.avversario);
+        for (auto& ch : a) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        const int n = eventi_accesi() && !foglio_regole_ ? static_cast<int>(std::min<std::size_t>(righe_evento_.size(), 5)) : 0;
+        b7_.disegna(t, ox + 12, oy + 20 + n * 9, "AVVERSARIO: " + a + ".", tinta::MATITA_ROSSA);
+    }
 
     // la foto di ricognizione con la graffetta: piccola accanto alla legenda; un clic la ingrandisce
     const int fx = FOTO_PICCOLA.x, fy = FOTO_PICCOLA.y, pw = FOTO_PICCOLA.w - 8, ph = foto_w_ > 0 ? foto_h_ * pw / foto_w_ : 0;

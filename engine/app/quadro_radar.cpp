@@ -54,7 +54,8 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
             n.t_prima = n.t_ultima = a.t;
             n.x = a.x, n.y = a.y;
             n.codice = a.codice;
-            n.t_decide = t + (militare_ ? CORRELA_MIN_S + CORRELA_PIU_S * uniforme(seme_, static_cast<std::uint64_t>(n.numero)) : 0.0);
+            // 0.92 (regola qualita_092): la stessa estrazione, spostata dentro la forbice dalla qualità; di linea com'è
+            n.t_decide = t + (militare_ ? CORRELA_MIN_S + CORRELA_PIU_S * ritardi_q_.sposta(uniforme(seme_, static_cast<std::uint64_t>(n.numero))) : 0.0);
             tracce_.push_back(std::move(n));
             q = &tracce_.back();
         }

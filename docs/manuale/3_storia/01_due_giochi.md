@@ -103,6 +103,8 @@ In *F-19 Stealth Fighter* prima di ogni volo si sceglieva la regione (quattro), 
 
 **Che cosa non abbiamo verificato.** Il capitolo sulle regole d'ingaggio del manuale originale non è stato letto; le fonti non concordano su quanti fossero i livelli di qualità dell'avversario (tre o quattro, secondo la versione); non sappiamo se l'avversario facesse altro che pattugliare.
 
+**La qualità dell'avversario** (*dalla 0.92.0*; volume 1, capitolo 12, §12.1.11). Anche questa scelta, nel gioco del 1988, si faceva prima del volo, ed è un tributo come la scelta del conflitto. Ne prendiamo l'idea e basta: **i nomi dei quattro livelli (in addestramento, di linea, esperto, scelto) e tutti i numeri sono nostri**, e non sappiamo, né abbiamo cercato, quali fossero quelli originali né che cosa cambiassero. Da noi la qualità non dà all'avversario niente che i reparti veri non avessero: sceglie solo in che parte d'un tempo già dichiarato, fra il più rapido e il più lento, cade la sua reazione. Non tocca radar, armi, errori né piloti.
+
 ## Perché dal lato sovietico
 
 L'F-19 era un aereo immaginario costruito su un aereo vero e segreto. Il Prizrak fa la stessa operazione dall'altra

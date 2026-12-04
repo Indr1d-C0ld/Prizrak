@@ -1,0 +1,41 @@
+# La qualità dell'avversario (nodo 92, regola qualita_092; docs/10_progetto_missioni_traffico_conflitto.md §3.7, decisioni U5 e U6).
+# Letto da engine/app/qualita.cpp. Quattro livelli: in addestramento, di linea, esperto, scelto. Per la NATO lo sceglie il giocatore (riga
+# AVVERSARIO della scheda degli ordini, partita veloce, editor); per il Patto lo dà lo scenario ([conflitto] qualita_patto del foglio della
+# missione; senza la riga, di linea).
+#
+# Tutti i numeri di questo file sono PROPOSTA DI GIOCO. Le forbici su cui agiscono sono le STIME già dichiarate nei loro file (nato_fulda.toml,
+# patto_fulda.toml, i tempi delle pratiche dei caccia, dei quadri radar e dei controllori): la qualità sceglie IN CHE PARTE della forbice cade
+# il valore, e non la allarga. Dove oggi c'è un valore solo (le probabilità d'errore, l'eco sbagliata, il radar che tace davanti a
+# un'antiradar, le probabilità di fuoco delle armi a vista) la qualità non fa niente: non si inventa una forbice.
+#
+# Ogni riga è una parte della forbice, da 0 (il minimo) a 1 (il massimo). «Di linea» è tutta la forbice, [0, 1]: il motore di prima, bit per
+# bit (il codice lo garantisce anche se qui si scrivesse altro, e il file con un altro valore non si carica).
+
+# I ritardi delle catene: dove cade, fra il minimo (0, il più rapido) e il massimo (1, il più lento). Valgono per: lo schema NATO (gli altri
+# siti in TIGHT dopo un attacco, TIGHT → FREE, l'allarme alle squadre del corto raggio, l'autorizzazione del SOC); la catena del Patto (la RDT
+# che chiede, la risposta di Wünsdorf, l'ordine della divisione); la reazione dei pezzi, da quando tengono il bersaglio al primo colpo; l'ordine
+# di decollo dei caccia d'allarme; il permesso e gli avvisi a terra per i caccia del Patto, e la risposta a terra quando il Prizrak fa la serie
+# 1 a un caccia del Patto; il confronto col piano dei centri militari (traccia → sconosciuta); la chiamata dei controllori civili ai militari;
+# la chiamata del militare su 121,5.
+[ritardi]
+in_addestramento = [0.6667, 1.0]   # il terzo più lento (docs/10 §3.7). PROPOSTA DI GIOCO
+di_linea = [0.0, 1.0]              # tutta la forbice: com'è
+esperto = [0.0, 0.5]               # la metà più rapida. PROPOSTA DI GIOCO
+scelto = [0.0, 0.3333]             # il terzo più rapido. PROPOSTA DI GIOCO
+
+# L'attenzione di chi guarda uno schermo: il controllore civile, che nota un'eco senza risposta fra 0,5 volte al minuto a settore scarico e
+# 0,1 a settore carico (dossier 23 §6.7, STIMA). Qui si sposta dove sta, fra le due, il carico che sente: 0 è il settore scarico (il più attento).
+# Il salto a 1,2 al minuto per un jet che attraversa le rotte in uso resta com'è (è un valore solo)
+[attenzione]
+in_addestramento = [0.6667, 1.0]   # più bassa: come a settore pieno. PROPOSTA DI GIOCO
+di_linea = [0.0, 1.0]              # com'è
+esperto = [0.0, 0.5]               # più alta. PROPOSTA DI GIOCO
+scelto = [0.0, 0.3333]             # più alta ancora. PROPOSTA DI GIOCO
+
+# Il coefficiente della sortita (U6): pesa il voto nella carriera e si legge nel debriefing. Dipende dalla qualità della NATO e non dal gradino;
+# vale zero con regole di volo non standard, a ogni livello. PROPOSTA DI GIOCO
+[coefficiente]
+in_addestramento = 0.8
+di_linea = 1.0
+esperto = 1.25
+scelto = 1.5

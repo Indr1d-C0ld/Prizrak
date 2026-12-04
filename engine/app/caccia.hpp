@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "nucleo/radar.hpp"
+#include "qualita.hpp"
 #include "quadro_radar.hpp"
 #include "radio.hpp"
 #include "segnali.hpp"
@@ -157,6 +158,13 @@ public:
     void tensione(double t) { tensione_ = t; }      // dopo i fatti: più coppie pronte, decisioni più in fretta. Dossier 23 §8.1, STIMA
     int colpi() { const int n = colpi_; colpi_ = 0; return n; }   // quanti sono andati a segno da l'ultima volta: da consumare
     int pratiche() const { return static_cast<int>(pratiche_.size()); }
+    // 0.92, per le prove: per ogni pratica di quella parte, quando arriva (o è arrivato) l'ordine di decollo
+    std::vector<double> tempi_ordine(bool patto) const {
+        std::vector<double> r;
+        for (const auto& p : pratiche_)
+            if (p.patto == patto) r.push_back(p.t_ordine);
+        return r;
+    }
     std::vector<const Radar*> radar_accesi() const;
     std::uint64_t impronta() const;
     // --- 0.82 (regola nato_082; dossier 30 §8.2, docs/09 D43 e D49) ---
@@ -178,6 +186,9 @@ public:
     // 0.85 (regola caccia_0850, D65): la traccia rinata si riconosce anche dall'ultimo punto visto della vecchia, non solo da dove la sua ultima
     // velocità la porterebbe: una pratica, una coppia. Vale per le due parti
     void caccia_0850(bool si) { caccia_0850_ = si; }
+    // 0.92 (regola qualita_092): dove cadono, dentro le loro forbici, i ritardi delle pratiche: l'ordine di decollo per le due parti; il permesso,
+    // gli avvisi e la decisione a terra per i caccia del Patto. Di serie di linea, cioè com'era
+    void qualita(const ForbiceQualita& nato, const ForbiceQualita& patto) { ritardi_nato_ = nato, ritardi_patto_ = patto; }
     // --- 0.84 (regola patto_084; dossier 32 §4, §6; app/patto.*) ---
     // Le armi del Patto hanno la traiettoria vera: i SAM d'armata astratti di qui (un tempo e un esito) tacciono, li fa app/patto; e il caccia
     // che ha esaurito i segnali (razzi, raffica) non estrae più un esito: riceve l'ordine, e le sue armi vere le spara app/patto. La sequenza
@@ -239,6 +250,7 @@ private:
     const CalendarioAereo* calendario_ = nullptr;
     std::string cartella_radar_;
     std::uint64_t seme_ = 0;
+    ForbiceQualita ritardi_nato_, ritardi_patto_;
     std::vector<SitoAllarme> siti_;
     std::vector<Pratica> pratiche_;
     std::vector<std::unique_ptr<Caccia>> caccia_;

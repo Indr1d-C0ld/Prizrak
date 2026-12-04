@@ -518,12 +518,12 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
                     p.senza_risposta = true;
                     frase("GCI_PATTO", false, c.nominativo + ", NON RISPONDE AI SEGNALI, MI SEGUE");
                     nota_verbale(c, p, t, "riferisce a terra com'è: «non risponde ai segnali, mi segue». La terra cerca chi sa, e senza una risposta ci mette di più che con chi ha risposto bene");
-                    if (p.decisione == 0) p.t_terra = t + (PERMESSO_S + PERMESSO_PIU_S * caso(static_cast<std::uint64_t>(p.numero) + 78, 4)) * ns_.senza_risposta;
+                    if (p.decisione == 0) p.t_terra = t + (PERMESSO_S + PERMESSO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero) + 78, 4))) * ns_.senza_risposta;
                     return false;
                 }
                 frase("GCI_PATTO", false, c.nominativo + (p.risposto ? ", RISPONDE AI SEGNALI, MI SEGUE" : ", NON HA RISPOSTO MA MI SEGUE"));
                 nota_verbale(c, p, t, std::string(p.risposto ? "riferisce a terra: «risponde ai segnali, mi segue»" : "riferisce a terra: «non ha risposto, ma mi segue»") + ". La terra cerca chi sa");
-                if (p.decisione == 0) p.t_terra = t + PERMESSO_S + PERMESSO_PIU_S * caso(static_cast<std::uint64_t>(p.numero) + 78, 4);
+                if (p.decisione == 0) p.t_terra = t + PERMESSO_S + PERMESSO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero) + 78, 4));
             }
             return false;
         }
@@ -575,7 +575,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             }
             // il Patto: prima il permesso (come prima), e intanto resta lì
             if (p.t_permesso < 0.0) {
-                p.t_permesso = t + PERMESSO_S + PERMESSO_PIU_S * caso(static_cast<std::uint64_t>(p.numero) + 77, 3);
+                p.t_permesso = t + PERMESSO_S + PERMESSO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero) + 77, 3));
                 frase("GCI_PATTO", false, c.nominativo + ", SONO VICINO, NON RISPONDE, CHE COSA FACCIO");
             } else if (t >= p.t_permesso) {
                 if (p.campo < 0) p.campo = s.base;
@@ -766,7 +766,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
                     verbale_.push_back(std::move(r));
                 }
                 ++p.avvisi;
-                p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * caso(static_cast<std::uint64_t>(p.numero), n);
+                p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * ritardi_patto_.sposta(caso(static_cast<std::uint64_t>(p.numero), n));
             } else if (intruso && !guerra_) {
                 // contro un aereo della NATO, in pace, l'ordine dall'alto non arriva (32 §6): lo si accompagna fuori
                 if (!p.negato) {

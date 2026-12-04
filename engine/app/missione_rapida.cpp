@@ -48,6 +48,12 @@ const char* ParametriRapida::nome_ora(int o) {
     return N[std::clamp(o, 0, N_ORE - 1)];
 }
 
+std::string ParametriRapida::codice_base() const {
+    ParametriRapida p = *this;
+    p.avversario = Qualita::di_linea;
+    return p.codice();
+}
+
 std::string ParametriRapida::codice() const {
     std::string s = "R-";
     s += CIFRE[tipo];
@@ -55,6 +61,7 @@ std::string ParametriRapida::codice() const {
     s += "PCLG"[static_cast<int>(gradino)];
     s += in_volo ? 'V' : 'B';
     s += teatro_acceso ? 'A' : 'S';
+    if (avversario != Qualita::di_linea) s += lettera_qualita(avversario);   // 0.92: solo se non è di linea
     s += '-';
     std::string n;
     std::uint32_t v = seme;
@@ -63,6 +70,14 @@ std::string ParametriRapida::codice() const {
 }
 
 bool ParametriRapida::da_codice(const std::string& c, ParametriRapida& p) {
+    // 0.92: 15 lettere con la qualità dopo il teatro (A, E, S); 14 senza, e allora è di linea, come tutti i codici di prima
+    if (c.size() == 15) {
+        Qualita q{};
+        if (!qualita_da_lettera(c[7], q) || q == Qualita::di_linea) return false;   // la L non si scrive: un codice ha una forma sola
+        if (!da_codice(c.substr(0, 7) + c.substr(8), p)) return false;
+        p.avversario = q;
+        return true;
+    }
     if (c.size() != 14 || c.compare(0, 2, "R-") != 0 || c[7] != '-') return false;
     const auto cifra = [](char ch) {
         for (int i = 0; i < 36; ++i)
@@ -276,7 +291,7 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
     terreno.gradi(a[0], a[1], alat, alon);
     const double prua = std::fmod(std::atan2(p1[0] - a[0], p1[1] - a[1]) * 180.0 / 3.14159265358979 + 360.0, 360.0);
     MissioneRapida m;
-    m.nome = "Rapida " + p.codice().substr(2);
+    m.nome = "Rapida " + p.codice_base().substr(2);   // 0.92: senza la lettera della qualità, che non cambia la missione
     m.bersaglio = b.nome;
     m.tipo = tipo;
     char h[64];
@@ -288,10 +303,11 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
     t_ += "[meteo]\nvento_m_s = " + gradi(vento) + "\n";
     // 0.85: il gradino di conflitto, uno solo. `guerra` qui sopra resta per chi legge il foglio come prima
     t_ += "\n[conflitto]\nammessi = [\"" + std::string(chiave_gradino(p.gradino)) + "\"]\ndi_serie = \"" + chiave_gradino(p.gradino) + "\"\n";
+    if (p.avversario != Qualita::di_linea) t_ += "avversario = \"" + std::string(chiave_qualita(p.avversario)) + "\"\n";   // 0.92: la qualità della NATO del codice
     t_ += "\n[partenza]\n" + std::string(p.in_volo ? "" : "decollo = true\n") + "lat = " + gradi(alat) + "\nlon = " + gradi(alon) + "\nsul_terreno_m = 300.0\nprua = " + gradi(prua) + "\n";
     t_ += righe_rotta;
     t_ += "\n[obiettivi]\n" + b.riga_obiettivi + "\nfinestra_s = " + std::to_string(static_cast<int>(std::lround(t_b + 600.0))) + "\nraggio_punto_m = 2000.0\nraggio_uscita_m = 3000.0\n";
-    t_ += "\n[briefing]\ntimbro = \"SEGЯETISSIMO\"\nesemplare = \"Esemplare № 1\"\nprotocollo = \"Prot. № " + p.codice().substr(8) + "/R   17.10.86\"\nfoto = \"Foto 1  17.10.86\"\nrighe = [\n";
+    t_ += "\n[briefing]\ntimbro = \"SEGЯETISSIMO\"\nesemplare = \"Esemplare № 1\"\nprotocollo = \"Prot. № " + p.codice_base().substr(8) + "/R   17.10.86\"\nfoto = \"Foto 1  17.10.86\"\nrighe = [\n";
     std::vector<std::string> righe{"ORDINE DI COMBATTIMENTO № {ordine}", "al pilota del T-6S", "{data}, ore {ora}", "",
                                    p.guerra() ? "1. Situazione: guerra aperta." : "1. Situazione: pace. Nessuno",
                                    p.guerra() ? "   Nessuno chiede conto." : "   deve poter dire chi è stato."};

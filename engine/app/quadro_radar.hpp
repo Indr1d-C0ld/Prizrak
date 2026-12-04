@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "nucleo/radar.hpp"
+#include "qualita.hpp"
 
 namespace prizrak {
 
@@ -50,10 +51,14 @@ public:
     int fusioni() const { return fusioni_; }   // eco senza risposta presa per quella di un volo vicino, e sparita
     int scambi() const { return scambi_; }     // due etichette scambiate
     std::uint64_t impronta() const;
+    // 0.92 (regola qualita_092): dove cade, dentro la forbice di 1–3 minuti, il confronto col piano di un centro militare. Di serie di linea
+    void qualita(const ForbiceQualita& ritardi) { ritardi_q_ = ritardi; }
+    bool est() const { return est_; }
 
 private:
     std::string nome_;
     bool militare_, est_;
+    ForbiceQualita ritardi_q_;
     std::function<bool(double, double)> nostro_;
     int fusioni_ = 0, scambi_ = 0;
     std::uint64_t seme_;

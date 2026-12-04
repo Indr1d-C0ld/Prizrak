@@ -84,7 +84,8 @@ Giudizio giudica_volo(const FattiVolo& f) {
     Giudizio q;
     q.gradino = f.gradino;
     q.voto_base = f.voto_base;
-    q.coefficiente = f.regole_standard ? 1.0 : 0.0;
+    q.coefficiente = f.regole_standard ? f.coefficiente_qualita : 0.0;   // 0.92: dalla qualità della NATO, mai dal gradino
+    q.avversario = f.avversario;
     const auto uno = [&q](const char* regola, std::string testo) { q.penalita.push_back({regola, std::move(testo), 0, true}); };
     const auto meno = [&q](const char* regola, std::string testo, int punti) { q.penalita.push_back({regola, std::move(testo), punti, false}); };
     const G g = f.gradino;
@@ -333,6 +334,8 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
     f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto || falso || firma_fallita, obbedita && !falso);
     f.civili = m.civili_colpiti(), f.protetti = m.siti_protetti_colpiti();
     f.regole_standard = v.regole().standard();
+    // 0.92 (regola qualita_092): la qualità della NATO con cui si è volato, e il suo coefficiente. A regola spenta di linea, coefficiente 1
+    if (v.regole().qualita_092) f.avversario = v.qualita_nato(), f.coefficiente_qualita = v.dati_qualita().coefficiente_di(v.qualita_nato());
     // le prove: tutte per la tensione, quelle del gradino per il voto
     {
         const ContestoProve c = v.contesto_prove();

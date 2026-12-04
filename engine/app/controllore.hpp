@@ -45,10 +45,14 @@ public:
     int notate_false() const { return notate_false_; }
     int notato_prizrak() const { return notato_prizrak_; }
     std::uint64_t impronta() const;
+    // 0.92 (regola qualita_092): l'attenzione (dove sta fra il settore scarico e quello carico) e la chiamata ai militari (2–10 minuti) dentro le
+    // loro forbici. Di serie di linea
+    void qualita(const QualitaParte& q) { qualita_ = q; }
 
 private:
     std::string nome_;
     bool militare_;
+    QualitaParte qualita_;
     std::uint64_t seme_;
     std::unordered_set<int> viste_;
     std::vector<double> chiamate_;

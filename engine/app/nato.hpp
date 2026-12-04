@@ -29,6 +29,7 @@
 #include "irst.hpp"
 #include "nucleo/armi.hpp"
 #include "nucleo/radar.hpp"
+#include "qualita.hpp"
 
 namespace prizrak {
 
@@ -86,10 +87,13 @@ public:
     // Può sparare al Prizrak quel reparto, lì, adesso? `a_vista`: lo vede coi suoi occhi e lo riconosce come non amico (i criteri del corto
     // raggio sono visivi). `id_caccia`: per i caccia, chi chiede
     Permesso puo_sparare(CategoriaNato c, double t, double x, double y, bool a_vista, int id_caccia = 0) const;
+    // 0.92 (regola qualita_092): dove cadono i ritardi dentro le loro forbici. Di serie, e a regola spenta, di linea: tutta la forbice
+    void qualita(const ForbiceQualita& ritardi) { ritardi_q_ = ritardi; }
 
 private:
     double tra(const std::array<double, 2>& r, std::uint64_t k) const;
     DatiSchema d_;
+    ForbiceQualita ritardi_q_;
     LivelloNato livello_ = LivelloNato::pace;
     std::uint64_t seme_ = 1986;
     double t_attacco_ = -1.0, t_tight_ = 1e18, t_free_ = 1e18, t_identificato_ = -1.0;
@@ -351,6 +355,10 @@ public:
 
     std::uint64_t impronta() const;
     std::uint64_t seme() const { return seme_; }
+    // 0.92 (regola qualita_092): la qualità di questa parte. I ritardi dello schema e la reazione dei pezzi (da quando tengono il bersaglio al
+    // primo colpo) cadono nella parte della loro forbice che la qualità dice; di linea, tutta
+    void qualita(const QualitaParte& q) { qualita_ = q, schema_.qualita(q.ritardi); }
+    const QualitaParte& qualita() const { return qualita_; }
 
     // per le prove: un reparto in più, o lo stato di un pezzo
     int aggiungi_pezzo(const std::string& sistema, double x, double y, const std::string& nome, double prua = 0.0);
@@ -384,6 +392,7 @@ private:
     std::string radice_;
     DatiNato dati_;
     SchemaNato schema_;
+    QualitaParte qualita_;
     const Sagome* sagome_ = nullptr;
     const FirmeIR* firme_ = nullptr;
     const DatiIrst* irst_ = nullptr;

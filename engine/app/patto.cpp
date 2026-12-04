@@ -61,7 +61,8 @@ void CatenaPatto::imposta(const DatiCatena& d, std::uint64_t seme) {
     d_ = d, seme_ = seme;
 }
 
-double CatenaPatto::tra(const std::array<double, 2>& r, std::uint64_t k) const { return r[0] + (r[1] - r[0]) * uniforme_nato(seme_, 0x84C0ull, k); }
+// 0.92: la qualità sposta soltanto la posizione u dentro la forbice; di linea u resta quella, e il valore è quello di prima
+double CatenaPatto::tra(const std::array<double, 2>& r, std::uint64_t k) const { return r[0] + (r[1] - r[0]) * ritardi_q_.sposta(uniforme_nato(seme_, 0x84C0ull, k)); }
 
 const char* CatenaPatto::iff_caccia(const std::string& tipo) { return tipo == "MIG29" ? "parol" : "kremniy"; }
 

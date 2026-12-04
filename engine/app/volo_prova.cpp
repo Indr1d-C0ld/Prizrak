@@ -3459,6 +3459,7 @@ void VoloProva::reazione_sospetti(double t) {
         if (reazione_) reazione_->tensione(stato_.tensione);
         if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
         if (reazione_) reazione_->caccia_0850(regole_.caccia_0850);
+        if (reazione_) reazione_->qualita(parte_qualita(false).ritardi, parte_qualita(true).ritardi);   // 0.92
     }
     if (!reazione_) return;
     const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {
@@ -3615,6 +3616,7 @@ void VoloProva::quadri_passo(double t, double dt) {
                     centri_.back()->radar.push_back(radar_civili_.back().get());
                 }
         }
+        applica_qualita();   // 0.92: la qualità di ciascuna parte ai quadri e ai controllori (di linea a regola spenta)
     }
     for (auto& r : radar_civili_) r->passo(t, dt, bersagli_cielo_, firma_, terreno_, difesa_->seme());
     if (passi_ % 60 != 0) return;

@@ -4,8 +4,8 @@
 §8.5), 23 (§1.8, §2.6, §3.7–§3.17, §4.1–§4.8, §6.7–§6.14, §8.1–§8.4), 26; progetto `docs/06_progetto_mondo_vivo.md`
 §3 e §8, piano armi `docs/07_progetto_armi_e_balistica.md` §3–§4; codice in `engine/app/`: `traffico_aereo.*`,
 `voli_vivi.*`, `quadro_radar.*`, `controllore.*`, `caccia.*`, `difesa.*`, `awacs.hpp`, `volo_awacs.cpp`, `colonne.*`,
-`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, e il collegamento in `volo_prova.cpp` e
-`volo_radio.cpp`; `engine/nucleo/src/radar.cpp` per i punti di contatto; dati in `data/scenari/slice_fulda.toml`,
+`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), e il collegamento in `volo_prova.cpp`,
+`volo_radio.cpp` e `volo_qualita.cpp`; `engine/nucleo/src/radar.cpp` per i punti di contatto; dati in `data/scenari/slice_fulda.toml`,
 `colonne_fulda.toml`, `data/traffico_aereo/` (`rete.toml`, `militari.toml`, `radio.toml`), `data/siti/`,
 `data/sensori/awacs.toml`, `data/radar/`.*
 
@@ -41,7 +41,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
 §E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
-d'intercettazione, al §E4.11.
+d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12.
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -209,6 +209,8 @@ debriefing; se le sagome si toccano (semiaperture sommate, 10 m in quota) è l'u
 
 ### E4.3.4 Il quadro radar di un centro
 
+*Dalla 0.92.0 (regola `qualita_092`) il tempo del confronto col piano del quadro militare (1–3 minuti) cade dove dice la qualità dell'avversario della parte del centro, dentro la stessa forbice: §E4.12.*
+
 **Che cosa arriva dai radar** (C1, §C1.3.5–§C1.3.7). Ogni radar apre una traccia con 2 passaggi presi su 3 e la chiude
 quando non ne prende nessuno su 3; dà l'ultima battuta con un errore di un quarto di cella e la velocità dalle battute.
 Chi ha il transponder risponde entro `ssr_km`, con Pd almeno 0,98; gli interrogatori sovietici sentono solo i tipi
@@ -284,6 +286,8 @@ per costruzione. Sul quadro NATO un volo del Patto di qua dal confine resta comu
 | Transponder guasti | 0,005 | per volo | `rete.toml`, `[regole]`; dossier 23 §6.4 | STIMA |
 
 ### E4.3.5 Chi guarda il quadro: i controllori
+
+*Dalla 0.92.0 (regola `qualita_092`) il carico sentito (fra 0,5 e 0,1 al minuto) e il ritardo della chiamata ai militari cadono dove dice la qualità dell'avversario della parte del centro, dentro la stessa forbice: §E4.12.*
 
 `Controllore::passo` (una volta al secondo, `controllore.cpp`) guarda le tracce **sconosciute** del suo quadro che non
 ha ancora guardato. Non sa chi c'è dietro: Prizrak, eco falso o volo muto.
@@ -377,6 +381,8 @@ difesa, che la conta come un radar di scoperta (§E4.3.9), e quindi alle batteri
 il suo radar ha davanti solo il Prizrak. La Beryoza non lo sente (banda S, C5).
 
 ### E4.3.7 I caccia d'allarme
+
+*Dalla 0.92.0 (regola `qualita_092`) ognuno dei tempi con una forbice (l'ordine di decollo, il permesso, gli avvisi) cade dove dice la qualità dell'avversario di quella parte, dentro la stessa forbice: §E4.12.*
 
 `ReazioneAerea` (`caccia.*`) ha una catena sola per le due parti, con regole diverse. Il QRA (allarme di reazione
 rapida) NATO e il turno d'allarme dell'est (DHS) sono gli stessi oggetti: siti d'allarme con un tipo, un nominativo, un
@@ -877,6 +883,8 @@ guerra a 4. Le soglie 1 e 2 sono quelle dei caccia (§E4.3.7), dell'E-3 (§E4.3.
 
 ### E4.3.17 La radio, per quel che decide
 
+*Dalla 0.92.0 (regola `qualita_092`) il ritardo della chiamata su 121,5 (3–8 minuti) cade dove dice la qualità dell'avversario della NATO, dentro la stessa forbice: §E4.12.*
+
 Della radio (`radio.*`) qui interessa la logica: ogni frase nasce da un fatto, e alcune frasi sono decisioni.
 
 - **Le deviazioni** del controllore passano per la radio: il volo vira quando ha ripetuto; chi ha perso la radio non
@@ -1096,6 +1104,8 @@ contromisure: ogni missile dice soltanto, come dato per il nodo 83, che cosa lo 
 
 ### E4.9.1 Lo schema d'ingaggio com'è nel codice
 
+*Dalla 0.92.0 (regola `qualita_092`) ognuno dei ritardi della tabella qui sotto (`SchemaNato::tra`) cade dove dice la qualità dell'avversario della NATO, dentro la stessa forbice: §E4.12.*
+
 `SchemaNato` (`nato.hpp`, `nato.cpp`). È la tabella del dossier 30 §8.2, **PROPOSTA DI GIOCO** (catalogo C10, parte NATO),
 costruita sui fatti del 30 §8.1: gli stati WEAPONS HOLD, TIGHT e FREE dell'ATP-42 come li riportano i FM 44-3 (1981) e
 44-1-2 (1984) [A]; «the right of self-defense is never denied» [A]; l'aereo basso e non identificato che in TIGHT «non si
@@ -1151,6 +1161,8 @@ batteria attaccata lancia subito, le altre da `t_tight`. Alla 0.81 (e con la reg
 per tutte (§E4.3.14).
 
 ### E4.9.2 I reparti e i loro sensi
+
+*Dalla 0.92.0 (regola `qualita_092`) la reazione di ogni pezzo (colonna «Reazione») cade dove dice la qualità dell'avversario della NATO, dentro la stessa forbice: §E4.12.*
 
 `ArmiNato` tiene i **pezzi** (`PezzoNato`): una batteria Nike o Patriot, un Roland, un Gepard, una squadra. In pace il corto
 raggio è `in_caserma` (non c'è: non guarda, non si disegna) e dei SAM c'è solo la batteria con `pronta_in_pace`; in allerta e
@@ -1414,6 +1426,8 @@ d'armata di `militari.toml` con un tempo e un esito (§E4.3.8), e il caccia che 
 
 ### E4.10.1 La catena com'è nel codice
 
+*Dalla 0.92.0 (regola `qualita_092`) ognuno dei ritardi della catena (`CatenaPatto::tra`) cade dove dice la qualità dell'avversario del Patto, quella del foglio, dentro la stessa forbice; il fattore d'esercitazione resta sopra, com'era: §E4.12.*
+
 `CatenaPatto` (`patto.hpp`, `patto.cpp`); i numeri in `[catena]` di `patto_fulda.toml`. È una **PROPOSTA DI GIOCO** dichiarata
 (catalogo C10, parte del Patto), perché le regole scritte sovietiche non sono state trovate (dossier 32 §6). Sta su tre fatti
 del dossier: in pace il fuoco lo apre solo un sovietico da Wünsdorf (accordo del 1964, [M], 32 §5.1); in alcuni interrogatori
@@ -1605,6 +1619,8 @@ gli S-75 e i Kub sì, e l'aereo è perso. Dopo la mezzanotte il gruppo di ieri �
 
 ### E4.10.4 I reparti e i loro sensi
 
+*Dalla 0.92.0 (regola `qualita_092`) la reazione di ogni pezzo cade dove dice la qualità dell'avversario del Patto, dentro la stessa forbice: §E4.12.*
+
 `DifesaPatto` tiene un `ArmiNato` (§E4.9.2) con lo scenario `patto_fulda.toml`, e al posto dello schema NATO chiede il
 permesso alla catena (`ArmiNato::permessi`). La catena d'un pezzo è quella del §E4.9.2: riposo, allarmato, scoperto, insegue,
 tempo di reazione, permesso, inviluppo dell'arma, fuoco; senza permesso riferisce. In pace sono in posizione solo i reparti
@@ -1747,6 +1763,8 @@ l'Osa la fonte dà Mach 2,4 **medio**: il gioco ha Mach 2,44 **di punta** e una 
 fonte; il Krug arriva a Mach 3,73 contro «circa Mach 4».
 
 ### E4.10.6 I caccia
+
+*Dalla 0.92.0 (regola `qualita_092`) l'ordine, il permesso, gli avvisi e la decisione dopo «mi segue» cadono dove dice la qualità dell'avversario del Patto, dentro la stessa forbice: §E4.12.*
 
 La sequenza del nodo 53 resta com'è (§E4.3.7): guida da terra, radar di bordo, vista, di fianco, identificazione, permesso
 (60 s più fino a 120 s, STIMA), razzi, raffica di sbarramento (30–60 s fra un passo e l'altro, STIMA). Al terzo passo, con
@@ -2187,3 +2205,69 @@ sopra le colonne dentro il volo, rimasta dal nodo 84).
 **Fonti.** Dossier 37: §2.2 (la tavola com'era nel 1986), §2.4 (le tre fasi), §2.5 (le frasi), §3.1 e §3.2 (la pratica della
 NATO), §4.1 (la legge della RDT del 1982), §4.2 e §4.3 (i casi e le otto cause), §4.4 (la sequenza del Patto), §5 (il
 dondolio fra amici), §6 (il caso inverso), §7 (il Prizrak intercettato), §8 (S1–S11), §9 (ciò che i dati non sostengono).
+
+## E4.12 La qualità dell'avversario: le forbici che si spostano (nodo 92, regola `qualita_092`)
+
+*Nodo 92, versione 0.92.0. Regola `qualita_092` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.92.0, non scritta sul nastro. Il modello (la trasformazione della posizione u, il file `data/scenari/qualita.toml`, i livelli, il coefficiente, il nastro) è nel capitolo E5, §E5.3.17; qui c'è l'inventario, difesa per difesa: che cosa si sposta e che cosa no, con file, valori e natura. Codice: `app/qualita.hpp`, `app/volo_qualita.cpp` e i punti qui sotto. Le parti delle forbici sono **PROPOSTA DI GIOCO**; le forbici sono quelle che c'erano, con le loro etichette, e non cambiano. Volume 1: capitolo 10, §10.14; capitolo 12, §12.1.11.*
+
+**La regola dei limiti reali.** La qualità sceglie **in che parte** d'una forbice già dichiarata (minimo–massimo) cade il valore: `valore = min + (max − min) · u'`, con `u' = da + (a − da) · u` (E5, §E5.3.17). Non allarga una forbice, e non ne inventa una dove il motore ha un valore solo. Non tocca portate, firme, linea di vista, cinematica e guida delle armi, numero e posto dei reparti, regole d'ingaggio. Di linea u resta quella, e il motore è quello di prima bit per bit. Ogni forbice prende la stessa estrazione di prima (stessa chiave, stesso contatore): cambia solo dove cade.
+
+**Due parti, due livelli.** I punti della NATO prendono la qualità della NATO (`VoloProva::qualita_nato`, quella del giocatore); quelli del Patto la qualità del Patto (`qualita_patto`, quella del foglio). I centri e i controllori prendono quella della loro parte (`centri_[i]->est`). Due forbici: `ritardi` (tutti i tempi qui sotto) e `attenzione` (solo il carico sentito dal controllore civile).
+
+### E4.12.1 Che cosa si sposta: la NATO (qualità del giocatore)
+
+| # | Che cosa | Dove nel codice | Forbice di oggi | Fonte o etichetta | Sezione |
+|---|---|---|---|---|---|
+| 1 | Schema NATO: gli altri siti a WEAPONS TIGHT dopo un attacco | `SchemaNato::tra` (`nato.cpp`); `[schema] altri_tight_pace_s`, `altri_tight_allerta_s` di `nato_fulda.toml` | pace 180–600 s; allerta 60–180 s | PROPOSTA DI GIOCO (dossier 30 §8.2) | §E4.9.1 |
+| | TIGHT → FREE in allerta | `allentamento_s` | 120–600 s | PROPOSTA DI GIOCO | §E4.9.1 |
+| | Allarme alle squadre del corto raggio (ADCN → EWBN) | `allarme_shorad_allerta_s`, `allarme_shorad_guerra_s` | allerta 60–120 s; guerra 30–90 s | PROPOSTA DI GIOCO (30 §7) | §E4.9.1 |
+| | Il SOC autorizza il caccia che ha identificato, in allerta | `autorizza_caccia_allerta_s` | 30–60 s | STIMA | §E4.9.1 |
+| 2 | Reazione dei pezzi NATO, da quando tengono il bersaglio al primo colpo | `ArmiNato::passo_pezzo` (`nato.cpp`); `reazione_s` di ogni `[[sistema]]` di `nato_fulda.toml` | Nike 34–38 s [M]; Patriot 15–25 STIMA; Roland 8–10 [M]; Chaparral 10–15 STIMA; Gepard 6–10 STIMA; Vulcan 5–8 STIMA; Stinger 5–8 (avvio 3–6 s [A] più 1,7 s [A]: in parte macchina); Redeye 6–10 STIMA; Rh 202 da 20 mm 5–8, M2 3–6, M242 4–8, MG3 e armi individuali 3–6, STIMA | come nel file, sistema per sistema | §E4.9.2 |
+| 3 | Ordine di decollo della coppia d'allarme NATO, dall'apertura della pratica | `ReazioneAerea::guarda` (`caccia.cpp`), `ORDINE_NATO_S`, `ORDINE_NATO_PIU_S` | 60–120 s; poi × 0,5 a tensione ≥ 2, come prima | STIMA (dossier 23 §3.10) | §E4.3.7 |
+| 4 | Confronto col piano del centro militare (traccia → «sconosciuta») | `QuadroRadar::aggiorna` (`quadro_radar.cpp`), `CORRELA_MIN_S`, `CORRELA_PIU_S` | 60–180 s | STIMA (dossier 23 §3.10) | §E4.3.4 |
+| 5 | Controllori civili dell'ovest: l'attenzione, la probabilità al minuto di far caso a un'eco senza risposta | `Controllore::passo` (`controllore.cpp`), forbice `attenzione` | fra 0,5 (settore scarico, 3 tracce entro 100 km) e 0,1 (carico, 12 tracce): la qualità sposta il carico sentito dentro quella forbice; il salto a 1,2 al minuto per un jet sulle rotte resta | STIMA (dossier 23 §6.7) | §E4.3.5 |
+| | La chiamata ai militari | `Controllore::passo` e `rapporto`, `CHIAMA_MIN_S`, `CHIAMA_PIU_S` | 120–600 s | STIMA nel codice e nel foglio dei fatti; la tabella del §E4.3.5 la segna [B] (dossier 23 §6.7, «2–10 min») | §E4.3.5 |
+| 6 | La chiamata del militare su 121,5, dopo l'avviso | `VoloProva::appello_previsto` (`volo_radio.cpp`), `APPELLO_MIN_S`, `APPELLO_PIU_S` | 180–480 s; la probabilità `P_APPELLO` (60%) resta | STIMA (dossier 23 §8.3) | §E4.3.17 |
+
+Il controllore civile prende la parte intera (`QualitaParte`): `attenzione` per il carico, `ritardi` per la chiamata. Con l'attenzione, «esperto» vuol dire sentire il settore più scarico di quel che è, e quindi far caso più spesso: la forbice resta 0,5–0,1.
+
+### E4.12.2 Che cosa si sposta: il Patto (qualità del foglio)
+
+| # | Che cosa | Dove nel codice | Forbice di oggi | Fonte o etichetta | Sezione |
+|---|---|---|---|---|---|
+| 7 | La catena: la RDT chiede a Wünsdorf; Wünsdorf risponde; l'ordine della divisione in crisi | `CatenaPatto::tra` (`patto.cpp`); `[catena]` di `patto_fulda.toml` | `rdt_chiede_dopo_s` 20–60 s; `wunsdorf_risponde_pace_s` 120–300 s; `wunsdorf_risponde_crisi_s` 60–150 s; `ordine_divisione_s` 60–180 s | STIMA (32 §5.3) | §E4.10.1 |
+| | Il fattore d'esercitazione | `fattore_esercitazione` | × 3, **sopra** la forbice spostata, come prima | [M] il fatto (Rust, 1987), STIMA il numero | §E4.10.1 |
+| 8 | Reazione dei pezzi del Patto, anche contro gli aerei NATO che sconfinano | `ArmiNato::passo_pezzo` della `DifesaPatto` e di quella contro la NATO; `reazione_s` di `patto_fulda.toml` | S-75 40–60 s STIMA; Buk 20–24 [B]; Kub 22–28 [M]; Osa 24–28 [M]; Krug 30–45 STIMA; Strela-10 6–10 STIMA; Shilka sovietica 6–9 STIMA e della NVA 6–9; ZU-23 5–8 STIMA; Strela-2M 6–10 [M]; Strela-3 6–10 STIMA; Igla-1 5–8 STIMA | come nel file, sistema per sistema | §E4.10.4 |
+| 9 | Caccia del Patto: l'ordine di decollo | `ReazioneAerea::guarda`, `ORDINE_PATTO_S`, `ORDINE_PATTO_PIU_S` | 60–180 s (× 0,5 a tensione ≥ 2) | STIMA (dossier 23 §3.15) | §E4.3.7 |
+| | Il permesso a terra dopo «sono vicino, non risponde» | `ReazioneAerea::passo`, `scorta_0841` (`caccia.cpp`, `caccia_segnali.cpp`), `PERMESSO_S`, `PERMESSO_PIU_S` | 60–180 s | STIMA (dossier 23 §4.5) | §E4.3.7, §E4.10.6 |
+| | Gli avvisi (razzi, raffica), l'uno dopo l'altro | `AVVISO_S`, `AVVISO_PIU_S` | 30–60 s | STIMA (§4.5) | §E4.3.7, §E4.11 |
+| | La decisione a terra dopo «mi segue» | `scorta_0841` | 60–180 s, × 2 (`senza_risposta`) se non ha risposto, come prima | STIMA | §E4.11.10 |
+| 10 | Centri e controllori dell'est | come 4 e 5, coi centri dell'est | come 4 e 5 | come 4 e 5 | §E4.3.4, §E4.3.5 |
+| 11 | La risposta a terra quando il Prizrak fa la serie 1 a un caccia del Patto | `VoloProva::serie1_del_prizrak` (`volo_segnali.cpp`), `S1_PATTO_TERRA_S`, `S1_PATTO_TERRA_PIU_S` | 30–90 s | STIMA | §E4.11.10 |
+
+Oggi ogni foglio del gioco è di linea per il Patto: i punti 7–11 si muovono solo con `[conflitto] qualita_patto` scritto a mano (E5, §E5.3.17).
+
+### E4.12.3 Che cosa non si sposta, e perché
+
+| Che cosa | Valore | Dove | Perché resta |
+|---|---|---|---|
+| L'eco sbagliata dell'illuminatore HPI | `p_eco_sbagliata` = 0,35 | `nato_fulda.toml` (§E4.9.2) | STIMA, un valore solo |
+| Tracce fuse o scambiate sul quadro | 0,1 e 0,02 al secondo (`P_FONDE`, `P_SCAMBIA`) | `quadro_radar.cpp` (§E4.3.4) | STIMA, «nessun dato»: valori soli |
+| Visto e letto dei segnali d'intercettazione | 0,5 al bordo (`P_BORDO`), 0,75 di notte (`P_LETTO_NOTTE`) | `segnali.hpp` (§E4.11.2) | STIMA, valori soli |
+| Il controllore che avvisa e chiama | 0,35; 0,3 in sala e 0,1 fuori | `controllore.cpp` (§E4.3.5) | valori soli |
+| Il fuoco a vista delle armi del Patto | una probabilità per arma, di giorno e di notte; in crisi ÷ 5 | `patto_fulda.toml` (dossier 32 §8.5; §E4.10.4) | valori soli |
+| La disciplina delle emissioni: il radar che tace davanti a un'antiradar | dopo 4 s, per 90 s, entro 40 km | `nato_fulda.toml`, `[schema]` (§E4.9.2) | STIMA, valori soli; le esche non esistono nel motore |
+| I piloti dei caccia | i numeri dei segnali, della scorta, della vista | `caccia.cpp`, `caccia_segnali.cpp` (§E4.3.7, §E4.11) | nessuno ha una forbice |
+| La catena dell'I-HAWK della missione | `[catena_ihawk]`, `[centro]`, `[allerta_esm]` | `slice_fulda.toml` (§E4.3.10) | valori soli: la batteria di «Porta aperta» lavora uguale a ogni livello |
+| L'occhio di chi sta ai pezzi | la soglia esponenziale del modello di Andrews | `[occhi]` (§E4.3.12, §E4.9.2) | non è una forbice dichiarata |
+| Portate, firme, linea di vista, cinematica e guida dei missili e dei proietti, l'errore di mira dei cannoni (è la soluzione di tiro), le contromisure, gli esiti dei colpi, i danni | — | C1–C5, D1–D4, E1 | fisica e armi: mai |
+| Numero e posto dei reparti, batterie pronte, regole d'ingaggio | — | gli scenari, il gradino (E5, §E5.3.10) | sono il gradino e lo scenario |
+| Gli eventi di teatro, il calendario civile e militare | — | E5, §E5.3.13; §E4.3.1–§E4.3.2 | non sono difesa |
+
+Quindi la riga «errori» del progetto (`docs/10` §3.7) **oggi non sposta niente**: per farlo servirebbero forbici dichiarate, con una fonte o una STIMA, che non ci sono. Lo stesso per le emissioni e per i piloti.
+
+### E4.12.4 Che cosa si misura
+
+Ai quattro livelli, stesso seme e stesso volo («Porta aperta» col pilota di prova, 240 s): il Prizrak nella stessa posizione bit per bit a ogni passo; ogni pezzo NATO con la stessa fase e lo stesso istante in cui comincia a tenerlo (nessun pezzo di `ArmiNato` spara in quei 240 s); la reazione del primo pezzo che lo tiene 5,90 / 5,70 / 4,35 / 3,90 s (in addestramento / di linea / esperto / scelto); l'allarme alle squadre, l'ordine della coppia NATO e i 43 confronti col piano del centro militare nell'ordine atteso. Un missile lanciato dallo stesso punto vola uguale bit per bit a ogni livello. MISURATO; le prove in E5, §E5.7 (`prove_qualita_092.cpp`).
+
+**Che cosa non fa.** Gli errori, le emissioni e i piloti restano fuori (sopra). La qualità del Patto non ha ancora un foglio del gioco che la cambi. Non cambia durante il volo.

@@ -3,7 +3,7 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -689,3 +689,25 @@ del Patto contro un intruso NATO: lo identificano e basta, sparano i SAM. Un sit
 disturbo amico acceso. Il livello che cambia durante il volo. I modelli dei pezzi nuovi: il Kub e gli spalleggiabili non si
 vedono, Buk e S-75 usano il modello del lanciatore Krug. Le scorte in comune fra le difese che guardano voi e quelle che
 guardano l'intruso. Le regole e le conseguenze per un civile colpito.
+
+## 10.14 Quanto bene lavorano: la qualità dell'avversario
+
+*Nodo 92, versione 0.92.0 (regola `qualita_092`). I livelli e le parti delle forbici sono **PROPOSTA DI GIOCO** (`data/scenari/qualita.toml`); le forbici sono le STIME e i dati di questo capitolo, invariati. Come si sceglie nel capitolo 12, §12.1.11; l'elenco completo, con file e valori, nel volume 2, capitolo E4, §E4.12.*
+
+Tutti i tempi di questo capitolo che hanno una forbice (un minimo e un massimo) cadono, a ogni volo, in un punto della forbice deciso dal seme. **La qualità dell'avversario sceglie in quale parte**: di linea tutta, come fino alla 0.91; da esperto la metà più rapida, da scelto il terzo più rapido; in addestramento il terzo più lento. Non allarga mai la forbice. La qualità della NATO la scegliete voi sulla scheda degli ordini; quella dei nostri la dà il foglio della missione, e oggi è di linea in tutti gli ordini del gioco.
+
+| Dove (in questo capitolo) | Che cosa si sposta | La forbice, com'era e com'è |
+|---|---|---|
+| Il quadro e i centri (§10.2) | il confronto col piano del centro militare: quando la vostra traccia diventa «sconosciuta» | 1–3 minuti (STIMA) |
+| | l'attenzione del controllore civile: quanto spesso fa caso a un'eco senza risposta | fra 0,5 volte al minuto a settore scarico e 0,1 a settore carico (STIMA): la qualità sposta il carico che sente; il salto per un jet che taglia le rotte resta |
+| | la chiamata del controllore ai militari | 2–10 minuti (STIMA) |
+| | il militare che vi chiama su 121,5 | 3–8 minuti dopo l'avviso (STIMA) |
+| I caccia d'allarme (§10.3) | l'ordine di decollo della coppia NATO | 1–2 minuti (STIMA), la metà con la tensione da crisi, come prima |
+| | per i caccia dei nostri: l'ordine di decollo; il permesso a terra dopo «è vicino, non risponde»; gli avvisi, razzi e raffica; la decisione dopo «mi segue» | 1–3 minuti; 1–3 minuti; 30–60 s fra l'uno e l'altro; 1–3 minuti, il doppio se non avete risposto (STIMA) |
+| La difesa a terra (§10.4, §10.11) | lo schema NATO dopo un attacco: gli altri siti a WEAPONS TIGHT, le armi libere, l'allarme alle squadre del corto raggio, l'autorizzazione del caccia | i ritardi del §10.11 |
+| | la reazione d'un pezzo, da quando vi tiene al primo colpo | quella di ogni sistema: un Roland 8–10 s, un Gepard 6–10, un Patriot 15–25 |
+| Le difese amiche (§10.13) | la catena: la RDT che chiede, Wünsdorf che risponde, l'ordine della divisione in crisi; la reazione dei pezzi | i tempi del §10.13; la notte d'esercitazione resta tre volte più lenta, sopra |
+
+**Che cosa resta uguale a ogni livello.** Chi vi vede, quando e da dove: portate, firma, linea di vista e occhi sono gli stessi. I missili e i proietti, una volta partiti, volano uguali. Le probabilità che hanno un valore solo restano quello: l'eco sbagliata dell'I-HAWK, le tracce fuse o scambiate, il controllore che avvisa e chiama, i segnali visti e capiti, il fuoco a vista delle armi dei nostri, il radar che tace davanti all'antiradar. La batteria I-HAWK della missione lavora uguale. Quanti reparti ci sono e dove, e le regole d'ingaggio: li decide la situazione, non la qualità.
+
+**Che cosa vuol dire per voi.** Contro un avversario scelto il margine fra «mi ha visto» e «mi spara» si accorcia, e la coppia d'allarme si alza prima: le stesse cose del capitolo vanno fatte un po' prima. Contro uno in addestramento c'è più tempo, ma vi vedono uguale. Le regole del voto non cambiano: cambia il coefficiente della sortita (capitolo 12, §12.1.7).

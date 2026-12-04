@@ -62,6 +62,9 @@ struct FattiVolo {
     bool perso_oltre_confine = false;
     // le regole di volo di serie (RegoleVolo::standard): se no il coefficiente della sortita è zero
     bool regole_standard = true;
+    // 0.92 (regola qualita_092): la qualità della NATO di questo volo e il coefficiente che le dà il file (1 a regola spenta, come prima)
+    Qualita avversario = Qualita::di_linea;
+    double coefficiente_qualita = 1.0;
     // 0.87 (regola compiti_087, D67): quando è partita la prima arma in aria avevano sparato solo i nostri. Non è autodifesa: si dice soltanto
     bool fuoco_solo_dei_nostri = false;
     // 0.87: un compito senza bombe (i tratti al posto dei bersagli), e i fatti che l'ordine vietava e che lo fanno fallire comunque
@@ -113,9 +116,11 @@ struct Giudizio {
     // Il passaggio di gradino per colpa nostra (§3.6): generalizza la «guerra scatenata». Il voto è 1, e il debriefing lo dice per primo
     bool passaggio = false;
     std::string passaggio_testo;
-    // Il coefficiente della sortita (U6): pesa il voto nella carriera. Oggi 1 con l'avversario «di linea» (la qualità è del nodo 92) e 0 con
-    // regole di volo non standard. Non dipende dal gradino. Una carriera in cui pesarlo oggi non c'è: si mostra soltanto
+    // Il coefficiente della sortita (U6): pesa il voto nella carriera. Dalla 0.92 viene dalla qualità della NATO (data/scenari/qualita.toml:
+    // 0,8 / 1 / 1,25 / 1,5, PROPOSTA DI GIOCO), 0 con regole di volo non standard. Non dipende dal gradino. Una carriera in cui pesarlo oggi non
+    // c'è: si mostra soltanto
     double coefficiente = 1.0;
+    Qualita avversario = Qualita::di_linea;   // 0.92: per dirlo nella prima pagina del debriefing
     int tolti() const;                 // la somma dei punti tolti (senza i «voto 1»)
     bool voto_uno() const;             // c'è una regola che da sola porta il voto a 1, o il passaggio di gradino
 };

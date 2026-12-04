@@ -26,12 +26,14 @@ constexpr double CONSUMO_KG_S = 1.15, PIENO_KG = 7000.0, RISERVA_KG = 800.0;
 
 bool dentro(const ClicSchermo& c, const Rettangolo& r) { return c.x >= r.x && c.y >= r.y && c.x < r.x + r.w && c.y < r.y + r.h; }
 
-Rettangolo riga_rapida(int i) { return {80, 100 + i * 34, 480, 30}; }
+// 0.92: sette righe (c'è l'AVVERSARIO dopo la SITUAZIONE), più strette di due punti, perché i bottoni non si muovano
+Rettangolo riga_rapida(int i) { return {80, 96 + i * 32, 480, 30}; }
+constexpr int RIGHE_RAPIDA = 7;
 constexpr Rettangolo GENERA{80, 330, 236, 22}, APRI_EDITOR{324, 330, 236, 22}, NUOVO_SEME{80, 358, 236, 18}, TORNA_RAPIDA{324, 358, 236, 18};
 
 // il pannello dell'editor, a destra della carta
 Rettangolo riga_editor(int i) { return {430, 44 + i * 19, 196, 17}; }
-enum RigaEditor { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA, N_RIGHE_EDITOR };
+enum RigaEditor { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_AVVERSARIO, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA, N_RIGHE_EDITOR };
 // la tensione con cui si parte: le soglie di nome_tensione (prove.cpp), che sono quelle dei caccia
 constexpr double TENSIONI[4] = {0.0, 0.5, 1.0, 2.0};
 constexpr const char* NOMI_TENSIONE[4] = {"QUELLA DEL TEATRO", "QUALCHE DOMANDA", "ALLERTA", "CRISI"};
@@ -121,7 +123,7 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
         return f;
     };
     if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
-        for (int i = 0; i < 6; ++i) {
+        for (int i = 0; i < RIGHE_RAPIDA; ++i) {
             const Rettangolo r = riga_rapida(i);
             if (!dentro(c.clic, r)) continue;
             const int verso = c.clic.x < r.x + r.w / 2 ? -1 : 1;
@@ -129,8 +131,9 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
                 case 0: rapida_.tipo = (rapida_.tipo + verso + ParametriRapida::N_TIPI) % ParametriRapida::N_TIPI; break;
                 case 1: rapida_.ora = (rapida_.ora + verso + ParametriRapida::N_ORE) % ParametriRapida::N_ORE; break;
                 case 2: rapida_.gradino = static_cast<Gradino>((static_cast<int>(rapida_.gradino) + verso + N_GRADINI) % N_GRADINI); break;
-                case 3: rapida_.in_volo = !rapida_.in_volo; break;
-                case 4: rapida_.teatro_acceso = !rapida_.teatro_acceso; break;
+                case 3: rapida_.avversario = static_cast<Qualita>((static_cast<int>(rapida_.avversario) + verso + N_QUALITA) % N_QUALITA); break;   // 0.92
+                case 4: rapida_.in_volo = !rapida_.in_volo; break;
+                case 5: rapida_.teatro_acceso = !rapida_.teatro_acceso; break;
                 default: rapida_.seme = static_cast<std::uint32_t>(static_cast<std::int64_t>(rapida_.seme) + verso) % 2176782336u; break;
             }
         }
@@ -159,10 +162,11 @@ void ScenaMissione::disegna_rapida(Tela& t) {
     stampino_.disegna(t, 320, 34, "SEGЯETISSIMO", tinta::PENNA + 1, Allinea::centro);
     a14_.disegna(t, 320, 60, "PARTITA VELOCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, 80, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE, Allinea::centro);
-    const std::string valori[6] = {ParametriRapida::nome_tipo(rapida_.tipo), ParametriRapida::nome_ora(rapida_.ora), maiuscole(nome_gradino(rapida_.gradino)),
-                                   rapida_.in_volo ? "GIÀ IN VOLO" : "DECOLLO DALLA SOSNA", rapida_.teatro_acceso ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DEL BERSAGLIO", std::to_string(rapida_.seme)};
-    static constexpr const char* NOMI[6] = {"BERSAGLIO", "ORA", "SITUAZIONE", "PARTENZA", "DIFESE", "SEME"};
-    for (int i = 0; i < 6; ++i) {
+    const std::string valori[RIGHE_RAPIDA] = {ParametriRapida::nome_tipo(rapida_.tipo), ParametriRapida::nome_ora(rapida_.ora), maiuscole(nome_gradino(rapida_.gradino)),
+                                              maiuscole(nome_qualita(rapida_.avversario)), rapida_.in_volo ? "GIÀ IN VOLO" : "DECOLLO DALLA SOSNA",
+                                              rapida_.teatro_acceso ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DEL BERSAGLIO", std::to_string(rapida_.seme)};
+    static constexpr const char* NOMI[RIGHE_RAPIDA] = {"BERSAGLIO", "ORA", "SITUAZIONE", "AVVERSARIO", "PARTENZA", "DIFESE", "SEME"};
+    for (int i = 0; i < RIGHE_RAPIDA; ++i) {
         const Rettangolo r = riga_rapida(i);
         t.cornice(r.x, r.y, r.w, r.h - 4, tinta::GRAFITE + 2);
         b7_.disegna(t, r.x + 8, r.y + 4, NOMI[i], tinta::MATITA_ROSSA);
@@ -522,6 +526,11 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
                 ed_.guerra = ed_.guerra_nel_foglio = guerra_del_gradino(g);
                 break;
             }
+            case R_AVVERSARIO:
+                // 0.92: la qualità della NATO di serie per questo foglio (la prova in volo la usa; sulla scheda decide la riga AVVERSARIO)
+                ed_.conflitto.nel_foglio = true;
+                ed_.conflitto.avversario = ed_.avversario = static_cast<Qualita>((static_cast<int>(ed_.conflitto.avversario) + verso + N_QUALITA) % N_QUALITA);
+                break;
             case R_PARTENZA: ed_.decollo = !ed_.decollo; break;
             case R_DIFESE: ed_.altri_siti = !ed_.altri_siti, volo_->imposta_altri_siti(ed_.altri_siti); break;
             case R_TENSIONE: {
@@ -642,7 +651,8 @@ void ScenaMissione::disegna_editor(Tela& t) {
     char vento[48];
     std::snprintf(vento, sizeof vento, "TURBOLENZA: VENTO %.1f M/S", ed_.vento_m_s);
     const std::string valori[N_RIGHE_EDITOR] = {
-        bersaglio, "ORE " + due(ed_.ora[0]) + ":" + due(ed_.ora[1]), std::string("SITUAZIONE: ") + maiuscole(nome_gradino(ed_.conflitto.di_serie)), ed_.decollo ? "DALLA SOSNA" : "GIÀ IN VOLO",
+        bersaglio, "ORE " + due(ed_.ora[0]) + ":" + due(ed_.ora[1]), std::string("SITUAZIONE: ") + maiuscole(nome_gradino(ed_.conflitto.di_serie)),
+        std::string("AVVERSARIO: ") + maiuscole(nome_qualita(ed_.conflitto.avversario)), ed_.decollo ? "DALLA SOSNA" : "GIÀ IN VOLO",
         ed_.altri_siti ? "DIFESE: TUTTO IL TEATRO" : "DIFESE: SOLO LE SUE", std::string("TENSIONE: ") + NOMI_TENSIONE[tens],
         std::string("METEO: ") + nome_regime(ed_.regime), ed_.regime.empty() ? std::string("TURBOLENZA: DEL TEATRO") : std::string(vento),
         "FINESTRA " + std::to_string(static_cast<int>(ed_.finestra_s / 60)) + " MIN",
@@ -658,9 +668,9 @@ void ScenaMissione::disegna_editor(Tela& t) {
             b7_.disegna(t, r.x + r.w - 5, r.y + 5, ">", tinta::GRAFITE, Allinea::destra);
         }
     }
-    int y = riga_editor(N_RIGHE_EDITOR).y + 2;
+    int y = riga_editor(N_RIGHE_EDITOR).y;   // 0.92: con la riga AVVERSARIO in più la verifica sale di due punti e va a capo ogni 10, non 11
     b7_.disegna(t, 430, y, "VERIFICA", tinta::MATITA_ROSSA);
-    for (const auto& r : verifica_editor()) b7_.disegna(t, 430, y += 11, r, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
+    for (const auto& r : verifica_editor()) b7_.disegna(t, 430, y += 10, r, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
     if (!ed_messaggio_.empty()) {
         // il messaggio, spezzato a 38 caratteri: un percorso di file è lungo
         const auto l = lettere(ed_messaggio_);

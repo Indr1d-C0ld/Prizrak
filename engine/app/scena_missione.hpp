@@ -66,6 +66,15 @@ public:
     // Quello con cui si vola davvero: lo scelto, mai sotto lo stato del mondo (guerra aperta: convenzionale; tensione da 1: almeno crisi)
     Gradino gradino_del_volo() const;
     bool conflitto_acceso() const { return opzioni_.regole.conflitto_085 && !dm_.esercizio.attivo(); }
+    // --- la qualità dell'avversario (nodo 92, regola qualita_092; app/qualita.hpp) ---
+    // La qualità della NATO per il prossimo decollo: la sceglie la riga AVVERSARIO della scheda (e resta per gli ordini che seguono), o il
+    // nastro, la riga di comando, le prove. Quella del Patto la dà il foglio
+    void imposta_avversario(Qualita q) { avversario_ = q, dm_.avversario = q; }
+    Qualita avversario() const { return avversario_; }
+    void cambia_avversario(int verso);
+    bool qualita_accesa() const { return opzioni_.regole.qualita_092 && !dm_.esercizio.attivo(); }
+    int riga_testa() const { return riga_testa_; }   // sulla scheda: 0 la SITUAZIONE, 1 l'AVVERSARIO (frecce su e giù)
+    void riga_testa(int r) { riga_testa_ = r == 1 ? 1 : 0; }
     // 0.86 (regola voto_086, app/giudizio.hpp): il volo si giudica secondo il gradino, e il carico di serie viene dal gradino. Serve il gradino: a
     // regola conflitto_085 spenta, o in addestramento, vale il voto di prima
     bool voto_acceso() const { return opzioni_.regole.voto_086 && conflitto_acceso(); }
@@ -98,7 +107,8 @@ public:
     bool ordine_offerto(int i) const { return ordini_[static_cast<std::size_t>(i)].conflitto.ammette(situazione_); }
     bool foglio_regole() const { return foglio_regole_; }
     void foglio_regole(bool si) { foglio_regole_ = si; }
-    static constexpr Rettangolo RIGA_SITUAZIONE{64, 83, 512, 14}, FOGLIO_ORDINE{6, 18, 312, 456};
+    // 0.92: sotto la SITUAZIONE c'è la riga AVVERSARIO, e le righe degli ordini scendono di 16 punti (riga_ordine)
+    static constexpr Rettangolo RIGA_SITUAZIONE{64, 83, 512, 14}, RIGA_AVVERSARIO{64, 99, 512, 14}, FOGLIO_ORDINE{6, 18, 312, 456};
     int figurine_scattate() const { return static_cast<int>(figurine_.size()); }
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
@@ -185,10 +195,11 @@ public:
     // della pagina. `i` è l'indice fra tutti gli ordini: il rettangolo è quello della sua riga sulla sua pagina
     static constexpr int RIGHE_PAGINA_ORDINI = 8;
     Rettangolo riga_ordine(int i) const {
-        // 0.85: sopra c'è la riga SITUAZIONE, e le righe cominciano 16 punti più in basso
+        // 0.85: sopra c'è la riga SITUAZIONE, e le righe cominciano 16 punti più in basso. 0.92: sotto c'è anche la riga AVVERSARIO: altri 16
+        // punti, presi dalle righe (38 → 36 sulla pagina; 320 → 304 da dividere fra sei)
         const int tutti = static_cast<int>(ordini_.size());
-        const int h = tutti > RIGHE_PAGINA_ORDINI ? 38 : 320 / std::max(tutti, 6);
-        return {64, 100 + (i % RIGHE_PAGINA_ORDINI) * h, 512, h - 3};
+        const int h = tutti > RIGHE_PAGINA_ORDINI ? 36 : 304 / std::max(tutti, 6);
+        return {64, 116 + (i % RIGHE_PAGINA_ORDINI) * h, 512, h - 3};
     }
     int pagine_ordini() const { return std::max(1, (static_cast<int>(ordini_.size()) + RIGHE_PAGINA_ORDINI - 1) / RIGHE_PAGINA_ORDINI); }
     int pagina_ordini() const { return ordine_scelto_ / RIGHE_PAGINA_ORDINI; }   // la pagina che si vede è quella della riga scelta
@@ -307,6 +318,8 @@ private:
     Gradino situazione_ = Gradino::guerra_fredda;
     bool foglio_regole_ = false;   // sul briefing: il foglio 2 dell'ordine, con le regole di quella notte
     int dir_situazione_ = 0;
+    Qualita avversario_ = Qualita::di_linea;   // 0.92: la riga AVVERSARIO della scheda
+    int riga_testa_ = 0, dir_riga_testa_ = 0;
     struct EventoAnalisi {
         double t = 0.0;
         std::string testo;

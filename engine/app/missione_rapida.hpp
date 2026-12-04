@@ -27,7 +27,12 @@ struct ParametriRapida {
 
     // «R-B3PNA-0007C2»: tipo, ora, situazione, partenza, teatro, poi il seme in base 36. La situazione è P, C, L, G (guerra fredda, crisi, guerra
     // limitata, guerra convenzionale): fino alla 0.84.3 c'erano solo P (pace) e G (guerra), che si leggono come prima
+    // 0.92 (regola qualita_092): la qualità della NATO. Nel codice è una lettera dopo il teatro, A, E o S («R-B3GBAE-0007C2»), solo se non è
+    // di linea: un codice di linea è quello di prima, e un codice di prima (14 lettere) si legge di linea. Il nome della missione e il
+    // protocollo vengono dal codice senza la lettera (codice_base): la qualità non cambia il foglio né la carta del giorno, solo l'avversario
+    Qualita avversario = Qualita::di_linea;
     std::string codice() const;
+    std::string codice_base() const;
     static bool da_codice(const std::string& c, ParametriRapida& p);
     static const char* nome_tipo(int t);
     static const char* nome_ora(int o);

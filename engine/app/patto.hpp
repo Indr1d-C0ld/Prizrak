@@ -87,10 +87,13 @@ public:
     static bool sente_parol(const std::string& iff) { return iff == "parol" || iff == "entrambi"; }
     static const char* iff_caccia(const std::string& tipo);   // 32 §4: MiG-29 «parol», gli altri «kremniy»
     std::uint64_t impronta() const;
+    // 0.92 (regola qualita_092): dove cadono i ritardi della catena dentro le loro forbici. Di serie, e a regola spenta, di linea
+    void qualita(const ForbiceQualita& ritardi) { ritardi_q_ = ritardi; }
 
 private:
     double tra(const std::array<double, 2>& r, std::uint64_t k) const;
     DatiCatena d_;
+    ForbiceQualita ritardi_q_;
     std::uint64_t seme_ = 1986;
     Protezione pr_;
     double t_ = 0.0, t_fuori_ = -1.0, t_ordine_div_ = 1e18, t_chiede_ = -1.0, t_risposta_ = -1.0, t_prossima_richiesta_ = 0.0;
@@ -115,6 +118,8 @@ public:
     void passo(const MondoNato& m, const Protezione& pr);
     void caccia_ordinati(std::vector<int> id) { ordinati_ = std::move(id); }
     bool ordinato(int id) const;
+    // 0.92 (regola qualita_092): la qualità del Patto, data dal foglio, per la catena e per la reazione dei pezzi
+    void qualita(const QualitaParte& q) { armi_.qualita(q), catena_.qualita(q.ritardi); }
     ArmiNato& armi() { return armi_; }
     const ArmiNato& armi() const { return armi_; }
     CatenaPatto& catena() { return catena_; }

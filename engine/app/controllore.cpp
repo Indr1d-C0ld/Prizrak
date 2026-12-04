@@ -49,7 +49,8 @@ void Controllore::passo(double t, double dt, const QuadroRadar& quadro, bool mil
                 ++attorno;
                 if (o.stato == Correlazione::correlata && std::hypot(o.x - k.x, o.y - k.y) < ROTTE_M) rotte = true;
             }
-            const double f = std::clamp(static_cast<double>(attorno - SCARICO) / (CARICO - SCARICO), 0.0, 1.0);
+            // 0.92 (regola qualita_092): la qualità sposta il carico che sente dentro la forbice 0,5–0,1 al minuto; di linea com'è
+            const double f = qualita_.attenzione.sposta(std::clamp(static_cast<double>(attorno - SCARICO) / (CARICO - SCARICO), 0.0, 1.0));
             double al_minuto = P_MIN_SCARICO + (P_MIN_CARICO - P_MIN_SCARICO) * f;
             if (rotte && std::hypot(k.vx, k.vy) > DA_JET_MS) al_minuto = std::max(al_minuto, P_MIN_JET);
             if (uniforme(seme_, static_cast<std::uint64_t>(k.numero), secondo) >= al_minuto / 60.0 * dt) continue;
@@ -74,7 +75,7 @@ void Controllore::passo(double t, double dt, const QuadroRadar& quadro, bool mil
         }
         const double p = militari_in_sala ? P_CHIAMA_IN_SALA : P_CHIAMA_FUORI;
         if (uniforme(seme_, static_cast<std::uint64_t>(k.numero) + 13, secondo) < p) {
-            chiamate_.push_back(t + CHIAMA_MIN_S + CHIAMA_PIU_S * uniforme(seme_, static_cast<std::uint64_t>(k.numero) + 17, secondo));
+            chiamate_.push_back(t + CHIAMA_MIN_S + CHIAMA_PIU_S * qualita_.ritardi.sposta(uniforme(seme_, static_cast<std::uint64_t>(k.numero) + 17, secondo)));
             fatti_.push_back({FattoCielo::Tipo::chiamata, t, nome_, "chiama i militari", k.id_vero});
         }
     }
@@ -107,7 +108,7 @@ void Controllore::rapporto(double t, const std::string& chi, int id_vero) {
     fatti_.push_back({FattoCielo::Tipo::rapporto, t, nome_, chi + " dice di aver visto un aereo vicino", id_vero});
     const auto secondo = static_cast<std::uint64_t>(std::llround(t));
     if (uniforme(seme_, 991, secondo) < P_RAPPORTO_AI_MILITARI) {
-        chiamate_.push_back(t + CHIAMA_MIN_S + CHIAMA_PIU_S * uniforme(seme_, 992, secondo));
+        chiamate_.push_back(t + CHIAMA_MIN_S + CHIAMA_PIU_S * qualita_.ritardi.sposta(uniforme(seme_, 992, secondo)));
         fatti_.push_back({FattoCielo::Tipo::chiamata, t, nome_, "chiama i militari", id_vero});
     }
 }

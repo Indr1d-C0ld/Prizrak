@@ -41,7 +41,9 @@
 //   prizrak --chiudi <s> ...                   con le stesse: a quel secondo la missione è interrotta a comando, e si va al debriefing; le regole di volo restano di serie
 //   prizrak --schermata carico ...             con --istantanea-missione e s = 0: la schermata del carico (carico_consigliato: dopo il bottone CARICO CONSIGLIATO)
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
-//   prizrak --intero ...                       con le stesse, per un foglio coi compiti: il volo intero dalla Sosna, decollo e atterraggio (0.88.1)
+//   prizrak --avversario <chiave> ...          con le stesse e con --istantanea-ordini: la qualità della NATO (in_addestramento, di_linea, esperto,
+//                                              scelto; 0.92). Con --istantanea-ordini anche --riga-avversario: le frecce sulla riga AVVERSARIO
+//   prizrak --intero ...                     con le stesse, per un foglio coi compiti: il volo intero dalla Sosna, decollo e atterraggio (0.88.1)
 //   prizrak --evento <nome> ...                con le stesse: un evento di teatro imposto (0.88; app/eventi_teatro.cpp, forza_evento); non sta sul nastro (0.89: anche aereo_smarrito[:ora[:passaggio]])
 //   prizrak --canale <n> ...                   con le stesse: la radio su quel canale al decollo (il 20 è quello del comando)
 //   prizrak --risponde <s> ...                 con le stesse: a quel secondo SILENZIO giù e il tasto della radio, la risposta a un ordine
@@ -168,6 +170,8 @@ int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le ist
 int pag_giu_scelte = 0;   // --pag-giu: quante volte PagGiù sulla scheda degli ordini o sul sommario del debriefing (0.89.1)
 std::string missione_scelta = "porta_aperta";
 std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiave di app/conflitto.hpp); vuoto: quello di serie
+std::string avversario_scelto;    // --avversario: la qualità della NATO (chiave di app/qualita.hpp); vuoto: quella del foglio (0.92)
+int riga_testa_scelta = 0;        // --riga-avversario: con --istantanea-ordini, la riga AVVERSARIO scelta (frecce su e giù)
 std::string schermata_scelta;    // --schermata: con --istantanea-ordini, «rapida» o «editor» invece della scheda
 std::vector<double> bombe_scelte;   // --bomba: lat e lon, a coppie
 double chiudi_scelto = -1.0;        // --chiudi: il secondo a cui la missione è interrotta
@@ -313,6 +317,10 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     if (Gradino g{}; !situazione_scelta.empty()) {
         if (!gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto (guerra_fredda, crisi, guerra_limitata, guerra_convenzionale)");
         m.imposta_gradino(g);
+    }
+    if (Qualita q{}; !avversario_scelto.empty()) {
+        if (!qualita_da_chiave(avversario_scelto, q)) throw std::runtime_error("--avversario: qualità sconosciuta (in_addestramento, di_linea, esperto, scelto)");
+        m.imposta_avversario(q);
     }
     m.foglio_regole(foglio_regole_scelto);
     // 0.88: il teatro a un'altra ora (un altro giorno): per vedere gli eventi che escono dal seme in quel giorno, e averli sul nastro
@@ -576,6 +584,8 @@ int main(int argc, char** argv) {
             else if (a == "--pag-giu" && i + 1 < argc) pag_giu_scelte = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
+            else if (a == "--avversario" && i + 1 < argc) avversario_scelto = argv[++i];
+            else if (a == "--riga-avversario") riga_testa_scelta = 1;
             else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
             else if (a == "--foglio-regole") foglio_regole_scelto = true;
             else if (a == "--evento" && i + 1 < argc) eventi_scelti.push_back(argv[++i]);
@@ -722,6 +732,10 @@ int main(int argc, char** argv) {
             Gradino g = Gradino::guerra_fredda;
             if (!situazione_scelta.empty() && !gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto");
             if (!situazione_scelta.empty()) m.imposta_situazione(g), m.cambia_situazione(0);
+            Qualita q = Qualita::di_linea;   // 0.92: la riga AVVERSARIO, e quale delle due righe in testa è scelta
+            if (!avversario_scelto.empty() && !qualita_da_chiave(avversario_scelto, q)) throw std::runtime_error("--avversario: qualità sconosciuta");
+            m.imposta_avversario(q);
+            m.riga_testa(riga_testa_scelta);
             ComandiBanco c;
             if (schermata_scelta == "rapida") c.mfd_tasto = 8;
             if (schermata_scelta == "editor") c.mfd_tasto = 9;
@@ -732,6 +746,7 @@ int main(int argc, char** argv) {
             }
             m.passo(c, 1.0 / 60.0);
             if (schermata_scelta == "rapida" && !situazione_scelta.empty()) m.rapida().gradino = g;
+            if (schermata_scelta == "rapida") m.rapida().avversario = q;
             Tela t;
             m.disegna(t, 1.0, {});
             t.salva_bmp(istantanea_ord, m.palette());

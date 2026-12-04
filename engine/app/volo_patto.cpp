@@ -35,6 +35,7 @@ void VoloProva::crea_patto() {
         errore_difesa_ = e.what();
         return;
     }
+    applica_qualita();   // 0.92: la qualità del Patto, dal foglio, alla catena e ai pezzi (di linea a regola spenta)
     terreno_.metri(patto_->catena().dati().base_lat, patto_->catena().dati().base_lon, patto_base_x_, patto_base_y_);
     // le armi a vista delle colonne del Patto (32 §2.2: ogni battaglione ha i suoi tiratori; ogni reggimento le sue Shilka). Un pezzo per arma e per
     // colonna, sul primo mezzo: in pace sono armi chiuse, in crisi e in guerra decidono con la loro probabilità (32 §8.5)
@@ -185,6 +186,8 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
         try {
             const bool sensori = regole_.sensori_078 && sensori_dati_;
             patto_nato_ = std::make_unique<DifesaPatto>(dati_, terreno_, difesa_->seme() ^ 0x4E41ull, livello_nato(), nullptr, sensori ? &firme_ir_ : nullptr, sensori ? &dati_irst_ : nullptr);
+            patto_nato_->qualita(parte_qualita(true));   // 0.92
+
         } catch (const std::exception&) {
             patto_intruso_ = 0;
             return;

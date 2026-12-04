@@ -447,7 +447,14 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         // 0.85: il gradino con cui si è volato, accanto al titolo
         std::string g = nome_gradino(gradino_del_volo());
         for (auto& ch : g) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
-        b7_.disegna(t, ax + 288, ay + 9, "IN " + g, tinta::S_NERO, Allinea::destra);   // «ANALISI DEL VOLO … IN GUERRA LIMITATA»: con «SITUAZIONE:» toccava il titolo
+        // 0.92 (regola qualita_092): sotto, la qualità della NATO con cui si è volato; le due righe salgono di quattro punti. A regola spenta come prima
+        const bool q92 = volo_->regole().qualita_092 && !addestra;
+        b7_.disegna(t, ax + 288, ay + (q92 ? 5 : 9), "IN " + g, tinta::S_NERO, Allinea::destra);   // «ANALISI DEL VOLO … IN GUERRA LIMITATA»: con «SITUAZIONE:» toccava il titolo
+        if (q92) {
+            std::string a = nome_qualita(volo_->qualita_nato());
+            for (auto& ch : a) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+            b7_.disegna(t, ax + 288, ay + 14, "AVVERSARIO " + a, tinta::S_NERO, Allinea::destra);
+        }
     }
     scrivi(t, ax + 6, ay + 22, !addestra ? titolo_sommario(dm_.nome, dm_.ordine, volo_->regole().correzione_0891) : m.esercizio().libero() ? std::string("volo libero") : "№ " + std::to_string(dm_.ordine) + ", «" + dm_.nome + "»", 2);
     double km = 0.0, somma_agl = 0.0, min_agl = 1e9, v_max = 0.0, mach_max = 0.0, g_max = 0.0, g_min = 9.0, sotto300 = 0.0, sotto150 = 0.0, in_traccia = 0.0;
@@ -528,7 +535,10 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     }
     scrivi(t, ax + 6, y + 28, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
     // 0.86: il coefficiente della sortita (U6): 1 con l'avversario di linea, 0 con regole di volo non standard. Oggi si mostra soltanto
-    if (const auto& q = m.giudizio_del_gradino()) b7_.disegna(t, ax + 288, y + 30, std::string("COEFFICIENTE DELLA SORTITA ") + (q->coefficiente > 0.0 ? "1" : "0"), q->coefficiente > 0.0 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
+    // 0.92 (regola qualita_092): il coefficiente viene dalla qualità della NATO (detta in testa, sotto il gradino). A regola spenta 1 o 0
+    if (const auto& q = m.giudizio_del_gradino())
+        b7_.disegna(t, ax + 288, y + 30, "COEFFICIENTE DELLA SORTITA " + (volo_->regole().qualita_092 ? testo_coefficiente(q->coefficiente) : std::string(q->coefficiente > 0.0 ? "1" : "0")),
+                    q->coefficiente > 0.0 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
     // il giudizio a penna e il voto cerchiato; sotto le osservazioni. 0.89.1 (D53): a capo sulla larghezza vera del corsivo, più corte accanto
     // al voto cerchiato, e a pagine quando non ci stanno fino al fondo del foglio (PagSu e PagGiù). Dalla 0.86 alla 0.89.0 andavano a capo a 32 e
     // 38 lettere, prima a 42, e quel che passava il fondo si perdeva

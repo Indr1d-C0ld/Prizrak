@@ -93,6 +93,11 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         if (serie.empty()) q.piu_vicino(Gradino::guerra_fredda, Gradino::guerra_fredda, q.di_serie);   // il più basso degli ammessi
         else if (!gradino_da_chiave(serie, q.di_serie)) errore(p, "[conflitto]: gradino di serie «" + serie + "» sconosciuto");
         if (!q.ammette(q.di_serie)) errore(p, "[conflitto]: il gradino di serie non è fra gli ammessi");
+        // 0.92: la qualità della NATO proposta dal foglio e quella del Patto, data dallo scenario. Senza, di linea
+        for (const auto& [chiave, dove] : {std::pair<const char*, Qualita*>{"avversario", &q.avversario}, std::pair<const char*, Qualita*>{"qualita_patto", &q.qualita_patto}}) {
+            const std::string k = (*c)[chiave].value_or(std::string{});
+            if (!k.empty() && !qualita_da_chiave(k, *dove)) errore(p, std::string("[conflitto]: ") + chiave + " «" + k + "» sconosciuta (in_addestramento, di_linea, esperto, scelto)");
+        }
         for (int i = 0; i < N_GRADINI; ++i)
             if (const auto* x = (*c)[chiave_gradino(static_cast<Gradino>(i))].as_table()) {
                 q.situazione[static_cast<std::size_t>(i)] = stringhe(x->get("situazione"));
@@ -114,6 +119,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.conflitto = std::move(q);
     }
     d.gradino = d.conflitto.di_serie;
+    d.avversario = d.conflitto.avversario;
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
     if (const auto* pa = t["partenza"].as_table()) {
@@ -1299,6 +1305,9 @@ std::string DatiMissione::in_toml() const {
         for (int i = 0; i < N_GRADINI; ++i)
             if (conflitto.ammessi[static_cast<std::size_t>(i)]) amm.push_back(chiave_gradino(static_cast<Gradino>(i)));
         t += "\n[conflitto]\nammessi = " + elenco(amm) + "\ndi_serie = " + tra_virgolette(chiave_gradino(conflitto.di_serie)) + "\n";
+        // 0.92: solo se non sono di linea, così un foglio di prima riscritto resta quello
+        if (conflitto.avversario != Qualita::di_linea) t += "avversario = " + tra_virgolette(chiave_qualita(conflitto.avversario)) + "\n";
+        if (conflitto.qualita_patto != Qualita::di_linea) t += "qualita_patto = " + tra_virgolette(chiave_qualita(conflitto.qualita_patto)) + "\n";
         for (int i = 0; i < N_GRADINI; ++i) {
             const auto& sit = conflitto.situazione[static_cast<std::size_t>(i)];
             const auto& no = conflitto.non_offerta[static_cast<std::size_t>(i)];

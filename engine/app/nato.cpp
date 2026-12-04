@@ -77,7 +77,8 @@ void SchemaNato::imposta(const DatiSchema& d, LivelloNato l, std::uint64_t seme)
     if (l == LivelloNato::guerra) t_tight_ = t_free_ = -1e18;   // già FREE
 }
 
-double SchemaNato::tra(const std::array<double, 2>& r, std::uint64_t k) const { return r[0] + (r[1] - r[0]) * uniforme_nato(seme_, 0x82A0ull, k); }
+// 0.92: la qualità sposta soltanto la posizione u dentro la forbice (ForbiceQualita::sposta); di linea u resta quella, e il valore è quello di prima
+double SchemaNato::tra(const std::array<double, 2>& r, std::uint64_t k) const { return r[0] + (r[1] - r[0]) * ritardi_q_.sposta(uniforme_nato(seme_, 0x82A0ull, k)); }
 
 void SchemaNato::attacco(double t, double x, double y) {
     attacchi_.push_back({t, x, y});
@@ -656,7 +657,8 @@ void ArmiNato::passo_pezzo(int k, const MondoNato& m) {
     p.tiene_ora = tiene_ora;
     if (tiene_ora && p.t_tiene < 0.0) {
         p.t_tiene = m.t;
-        p.reazione = s.reazione_s[0] + (s.reazione_s[1] - s.reazione_s[0]) * caso(0x4EA0ull + static_cast<std::uint64_t>(k), static_cast<std::uint64_t>(p.lanciati + p.raffiche));
+        // 0.92 (regola qualita_092): la stessa estrazione, spostata dentro la forbice dalla qualità della parte
+        p.reazione = s.reazione_s[0] + (s.reazione_s[1] - s.reazione_s[0]) * qualita_.ritardi.sposta(caso(0x4EA0ull + static_cast<std::uint64_t>(k), static_cast<std::uint64_t>(p.lanciati + p.raffiche)));
     }
     if (!tiene_ora) p.t_tiene = -1.0;
     if (p.fase != FasePezzo::ricarica) {

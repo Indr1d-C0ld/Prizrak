@@ -271,7 +271,8 @@ void VoloProva::serie1_del_prizrak(double t) {
     s.caso_visto = caso_s1(seme, static_cast<std::uint64_t>(q.id), n), s.caso_letto = caso_s1(seme, static_cast<std::uint64_t>(q.id) + 500, n);
     const Lettura l = leggi_gesto(s);
     q.esito = !l.visto ? 0 : !l.capito ? 1 : q.genere == 1 ? 4 : q.genere == 2 ? 5 : caso_s1(seme, static_cast<std::uint64_t>(q.id) + 900, n) < S1_P_CIVILE_SEGUE ? 2 : 3;
-    q.t_risposta = t + (q.esito == 5 ? S1_PATTO_TERRA_S + S1_PATTO_TERRA_PIU_S * caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n) : S1_REAGISCE_S + S1_REAGISCE_PIU_S * caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n));
+    // 0.92 (regola qualita_092): la risposta a terra del Patto cade dentro la sua forbice dove dice la qualità del Patto; di linea com'è
+    q.t_risposta = t + (q.esito == 5 ? S1_PATTO_TERRA_S + S1_PATTO_TERRA_PIU_S * parte_qualita(true).ritardi.sposta(caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n)) : S1_REAGISCE_S + S1_REAGISCE_PIU_S * caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n));
     RigaVerbale r;
     r.t = t, r.del_caccia = false, r.chi = q.chi;
     r.gesto = "fa lui la serie 1 a " + q.chi + (q.tipo.empty() || q.tipo == q.chi ? std::string() : " (" + q.tipo + ")") + ": davanti" + (s_destra <= 0.0 ? " a sinistra" : " a destra") + ", dondola le ali" + (buio ? (luci ? ", a luci accese" : ", a luci spente") : "") + ", «seguimi»";

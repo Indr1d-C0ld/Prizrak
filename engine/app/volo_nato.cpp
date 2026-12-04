@@ -55,6 +55,7 @@ void VoloProva::crea_nato() {
         errore_difesa_ = e.what();
         return;
     }
+    applica_qualita();   // 0.92: la qualità della NATO allo schema e ai pezzi (di linea a regola spenta)
     const DatiNato& d = nato_->dati();
     difesa_->schema_nato(&nato_->schema());
     difesa_->eco_sbagliata(d.eco_vicina_m, d.p_eco_sbagliata);

@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+#include "qualita.hpp"
+
 namespace prizrak {
 
 enum class LivelloNato : std::uint8_t;   // app/nato.hpp
@@ -46,6 +48,11 @@ struct Conflitto {
     std::vector<std::array<double, 2>> zona_geo;                     // lat, lon: com'è scritta nel foglio
     std::vector<std::array<double, 2>> zona;                         // nel piano locale, metri: la riempie chi carica il foglio col terreno
     std::string zona_testo;                                          // com'è detta sul foglio 2 dell'ordine
+    // 0.92 (regola qualita_092; docs/10 §3.7): `avversario`, la qualità della NATO proposta dal foglio (la partita veloce e l'editor la
+    // scrivono; sulla scheda degli ordini decide la riga AVVERSARIO); `qualita_patto`, la qualità del Patto, che dà lo scenario. Senza le
+    // righe, di linea tutte e due: così sono oggi tutti i fogli del gioco
+    Qualita avversario = Qualita::di_linea;
+    Qualita qualita_patto = Qualita::di_linea;
 
     bool ammette(Gradino g) const { return ammessi[static_cast<std::size_t>(g)]; }
     // Un foglio di prima, che ha solo `guerra`: guerra convenzionale se è vero; se no guerra fredda, o crisi se chiede una tensione da 1 in su
