@@ -339,6 +339,9 @@ private:
     // 0.82: chi ha sparato al Prizrak, con che cosa, da dove e perché gli era permesso; e i fatti della NATO che il pilota non ha visto
     std::size_t nato_fatti_ = 0, nato_fuochi_ = 0;
     std::vector<std::string> nato_righe_;
+    std::vector<std::string> guerra_righe_;   // 0.98: l'avversario in guerra (incursioni sulla Sosna, fuoco amico al rientro, scorte in comune)
+    std::size_t incursioni_viste_ = 0;
+    int guerra_firma_ = -1;
     double relyef_sentito_s_ = 0.0;
     std::vector<double> passaggi_;
     std::map<int, double> passati_id_;

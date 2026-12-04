@@ -1,6 +1,6 @@
 # Capitolo 4 — L'aviazione del fronte
 
-*Fonti: dossier 05 §1–4, con la confidenza indicata lì. Le sigle delle fonti tra parentesi quadre, come `[VOR]`, sono
+*Fonti: dossier 05 §1–4, con la confidenza indicata lì; dalla 0.98.0 anche dossier 11 §3.0 e §3.3 per la NATO all'attacco. Le sigle delle fonti tra parentesi quadre, come `[VOR]`, sono
 quelle della bibliografia del dossier 05 §10. Gradi, classi e decorazioni sono nel capitolo 8.*
 
 ## Due modi di leggere le fonti
@@ -123,7 +123,64 @@ in gennaio le nubi stavano sotto i 300 m per più di metà del tempo.
 **Nel gioco.** Il Prizrak è pensato come la punta di questa operazione, non come un lupo solitario (visione §4.1). Oggi
 le ondate amiche non volano ancora: in «Porta aperta» la prima ondata del reggimento è un orario nel briefing, una
 finestra di dieci minuti (volume 1, capitolo 12, §12.2). Le altre incursioni, il disturbo amico e la guida da terra
-sono *concept*.
+sono *concept*. *Dalla 0.98.0*, col teatro già in guerra aperta, le due ondate volano, coi disturbatori e la scorta; nella
+sortita che apre la guerra, «Porta aperta», ancora no (sotto, «L'operazione aerea nel 1986, e che cosa ne vola nel gioco»).
+
+## L'operazione aerea nel 1986, e che cosa ne vola nel gioco
+
+*Dalla 0.98.0, per ciò che le due parti fanno in guerra intorno al volo del Prizrak (volume 1, capitolo 10, §10.19, e
+capitolo 12, §12.1.15; volume 2, capitolo E5, §E5.3.23, e capitolo E4, §E4.17). Fonti: dossier 05 §1.7 e §2 (con le
+sigle della sua bibliografia), §8.2; dossier 11 §3.0 e §3.3; visione §4.1. Nessun nome di persona; i nominativi del gioco
+sono inventati.*
+
+**Che cosa dicono le fonti, per il 1986.** La definizione è sopra. Ciò che il gioco ne prende:
+
+- **Due o tre colpi massicci.** Le lezioni dell'Accademia chiedono «due o tre colpi massicci al massimo» `[VOR]`; la CIA,
+  nel 1979, ricostruisce due assalti a circa 8 ore di distanza il primo giorno e un terzo il secondo [A]. Negli anni '80
+  i colpi crescono di numero e si fanno per settori (CIA 1985, [M]).
+- **I corridoi contro la fascia HAWK.** Ogni assalto comincia con un'ondata che sopprime le difese in corridoi; le ondate
+  successive passano dai corridoi verso aeroporti e comandi. Con tre corridoi bastava sopprimere 30–35 batterie HAWK su 84,
+  con circa 200 sortite [A].
+- **Gli scaglioni.** L'urto, il 60 %; il supporto, il 25–30 %: ricognizione, disturbo, soppressione della difesa aerea,
+  diversivi, scorta; lo sviluppo e la riserva, il 10 % [A]. Fra i gruppi d'uso comune d'un dispositivo d'attacco la
+  «pulizia dello spazio aereo» e la scorta [M].
+- **Il disturbo dedicato.** Una stima del 1981 conta nell'aviazione del fronte una ventina di Yak-28 da disturbo, cinque
+  An-12 e trenta elicotteri Mi-4, più un centinaio d'aerei da disturbo dell'aviazione a lungo raggio [M]; negli anni '80 si
+  aggiungono i Mi-8 da guerra elettronica. La visione del gioco nomina lo Yak-28PP e il Mi-8PPA.
+- **Il rientro.** Nel proprio spazio aereo un equipaggio era seguito da due reti, la difesa aerea delle retrovie e i posti
+  comando dell'aviazione del fronte; la riforma del 1980–86 aveva reso la divisione confusa proprio nei distretti di confine
+  (§1.7 del dossier). Che al rientro chi esce dal corridoio o non risponde all'IFF rischi il fuoco amico è la lettura che
+  il dossier ne dà **per il gioco** (§8.2): una deduzione, non un caso documentato.
+- **Le piste.** Per la CIA, nel 1979, un attacco a 15 aeroporti della NATO avrebbe distrutto circa 60 aerei nei ricoveri e
+  chiuso 3–4 piste, riaperte in 4 ore e riparate in circa 16 [A].
+
+**Dall'altra parte: come avrebbe attaccato la NATO** (dossier 11 §3.0, [M]). Il contraerodromo contro le basi del Patto;
+l'interdizione del campo di battaglia e quella profonda contro le seconde schiere, secondo il concetto FOFA (*Follow-On
+Forces Attack*) adottato dalla NATO nel 1984; l'appoggio ravvicinato; la soppressione delle difese. Il profilo: ingresso a
+60–150 m, di notte col radar che segue il terreno, a 850–1000 km/h, salita breve per sganciare o lancio basso, uscita
+bassa. Il Tornado anche di notte, da solo o in coppia; F-16 e A-10 di giorno, in coppia o in quartetto. Un pacchetto
+americano metteva insieme l'attacco, una scorta di F-15, la caccia ai SAM, il disturbo e l'E-3 a controllo. L'A-10 era
+fatto per le colonne corazzate (11 §3.3, [A]).
+
+**Che cosa è ricostruito nel gioco.** Col teatro già in guerra aperta vola, nel tratto del teatro, la prima parte
+dell'operazione: **due ondate a 8 ore** l'una dall'altra, MiG-27 e Su-17 di Altenburg e Allstedt la mattina per il
+corridoio di Fulda contro la fascia HAWK, Su-24 di Großenhain il pomeriggio per il corridoio fino a Fritzlar; i Mi-8 da
+guerra elettronica in orbita dietro il confine; i MiG-23 di Köthen e Merseburg di scorta sopra il corridoio. Sono i tipi
+che, secondo la CIA, sapevano navigare senza aiuti da terra [A], e le basi e i reggimenti sono quelli del 1986 che i dati
+del gioco hanno già. Chi rientra torna per la stessa via, il corridoio; chi un guasto fa tornare dritto, e ha il
+risponditore guasto, può essere colpito dai nostri. Dall'altra parte volano pacchetti a bassa quota sugli aeroporti del
+Patto, la Sosna compresa, la soppressione sul Buk di Meiningen, l'interdizione con gli A-10, le pattuglie e le spazzate
+degli F-15. In guerra limitata la NATO fa ricognizione armata e colpi mirati dentro la zona. La stima della CIA sulle piste,
+fatta per gli aeroporti della NATO, il gioco la **rovescia sulla Sosna**: una formazione che le passa sopra bassa chiude la
+pista per 4 ore con probabilità 0,23, cioè 3,5 piste su 15.
+
+| Vero | STIMA | Inventato (PROPOSTA DI GIOCO o finzione) |
+|---|---|---|
+| L'operazione aerea come serie di colpi massicci sotto un piano solo `[VOR]`; due assalti a circa 8 ore il primo giorno (CIA 1979) [A]; i corridoi contro la fascia HAWK, prima la soppressione e poi chi passa [A]; gli scaglioni [A]; la pulizia dello spazio aereo e la scorta [M]; il disturbo dedicato e i Mi-8 da guerra elettronica [M]; i tipi che navigavano da soli [A]; le piste chiuse e riaperte in 4 ore, riparate in 16 [A]; i profili, i pacchetti, il contraerodromo, l'interdizione e la FOFA della NATO [M]; l'A-10 contro le colonne [A] | Le ore delle ondate e dei pacchetti; quante formazioni; le rotte e i bersagli; un corridoio solo invece di tre, con molte meno sortite; le quote; il raggio e la quota dell'incursione; il risponditore guasto una volta su venti | La guerra del 1986, che non c'è stata. Le due ondate che volano ogni giorno di guerra aperta. Il fuoco amico al rientro come catena (guasto, rientro dritto, risponditore muto). La stima della CIA rovesciata sulla Sosna. Le scorte in comune delle difese del Patto come regola. I nominativi |
+
+**Che cosa non c'è.** Le armi aria-superficie della NATO, e con loro le bombe, i crateri, gli aeroporti danneggiati: i
+pacchetti passano e non sganciano. Il disturbo (i Mi-8PPA sono voli), gli A-50, i diversivi. Le difese della NATO contro
+le ondate. Il terzo colpo del secondo giorno: nel gioco le due ondate volano ogni giorno di guerra aperta, alle stesse ore.
 
 ## Un reggimento d'attacco
 
@@ -189,7 +246,9 @@ stato raro: pochi aerei, pochi piloti scelti.
 
 ## Che cosa non c'è ancora
 
-- Le ondate amiche, il disturbo amico, la guida da terra durante la missione (visione §4.1): *concept*.
+- Le ondate amiche volano dalla 0.98.0, col teatro in guerra aperta; il disturbo amico (i Mi-8PPA volano, il disturbo no) e la
+  guida da terra durante la missione (visione §4.1) restano *concept*. Il terzo colpo del secondo giorno, il passaggio al
+  sostegno delle truppe, gli A-50 e i diversivi non ci sono. Per il nodo 98 non si è fatta ricerca nuova: tutto viene dai dossier 05 e 11.
 - Il ciclo di reparto completo: la preparazione preliminare, la prova a terra e il «volo a piedi» sul plastico
   (dossier 05 §8.1): *concept*. C'è l'analisi del volo col voto.
 - I reparti del fianco nord e del fianco sud: i loro ordini di battaglia per anno non sono confermati (dossier 05 §9).

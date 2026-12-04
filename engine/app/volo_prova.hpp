@@ -234,6 +234,34 @@ public:
     };
     const std::vector<SitoPace>& siti_di_pace() const { return siti_hawk_; }   // le batterie I-HAWK al loro sito di pace (catalogo)
     const std::vector<Istanza>& squadre_al_lavoro() const { return squadre_vive_; }   // in volo, dove si sta riparando
+    // --- 0.98 (regola avversario_098; app/volo_guerra.cpp; docs/10 §3.5, §8.1 riga 98): l'avversario in guerra ---
+    // La regola vale col gradino (serve anche conflitto_085). Il cielo di guerra: col teatro già in guerra aperta, al posto del cielo chiuso
+    bool avversario_098_acceso() const;
+    bool cielo_di_guerra() const;
+    // I numeri di data/scenari/avversario_098.toml, ognuno con la sua natura nel file
+    struct DatiGuerra098 {
+        std::vector<std::string> incursioni_sosna{"PACCHETTO_SOSNA"};   // le missioni del calendario che attaccano la Sosna
+        double raggio_sosna_m = 3000.0, quota_sosna_m = 600.0;          // un attaccante «sulla Sosna»: entro il raggio, sotto la quota dal suolo. STIMA
+        double p_pista_chiusa = 0.23, pista_chiusa_h = 4.0;             // dossier 05 §2.8 [A] (CIA 1979): 3–4 piste su 15 aeroporti, riaperte in 4 ore
+        std::vector<std::string> ondate{"ONDATA_1", "ONDATA_2"};        // le missioni del calendario del Patto che rientrano per un corridoio
+        double corridoio_m = 6000.0, p_risponditore_guasto = 0.05;      // fuori dal corridoio oltre questa distanza; il risponditore guasto: STIMA
+        static DatiGuerra098 carica(const std::string& file);           // lancia std::runtime_error; senza file, i valori qui sopra
+    };
+    const DatiGuerra098& dati_guerra() const { return dati_guerra_; }
+    void dati_guerra(const DatiGuerra098& d) { dati_guerra_ = d, dati_guerra_letti_ = true; }   // per le prove: altri numeri
+    struct Incursione098 {
+        double t = 0.0, t_s = 0.0;       // tempo del volo; secondi del giorno del cielo
+        std::string chi, missione;
+        bool pista_chiusa = false;
+        double fino_s = 0.0;             // secondi del giorno del cielo: fin quando la pista resta chiusa
+    };
+    const std::vector<Incursione098>& incursioni() const { return incursioni_; }
+    bool pista_sosna_chiusa() const;   // adesso
+    int fuoco_amico_098() const { return fuoco_amico_; }   // i nostri rientranti abbattuti o colpiti dalle difese amiche in questo volo
+    int scorte_condivise_098() const { return scorte_toccate_; }   // quante volte un motore ha consumato le scorte dell'altro
+    std::vector<std::string> righe_guerra() const;   // per il debriefing: che cosa è successo intorno, in guerra
+    // Per le prove: il risponditore di quel volo del calendario guasto, e il volo fuori dal corridoio al rientro (un guasto che lo fa tornare dritto)
+    void prova_rientro_098(const std::string& nominativo) { forzati_098_.push_back(nominativo); }
     void prova_colpo_vicino(double x, double y, double z) { colpo_strutture(x, y, z, "scoppio"); }
     void disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const;
     // le annotazioni del pilota sulla carta, a matita: si fanno nel briefing e restano in volo, su F3, CART e PIAN. Non contano per il volo
@@ -1396,6 +1424,17 @@ private:
     std::unique_ptr<Modello> modello_squadra_;
     TabelleDanni danni_mezzi_;
     std::vector<std::array<double, 2>> scarto_radar_;
+    // 0.98
+    DatiGuerra098 dati_guerra_;
+    bool dati_guerra_letti_ = false;
+    std::vector<Incursione098> incursioni_;
+    std::vector<std::string> incursori_visti_, forzati_098_;
+    std::vector<std::array<int, 2>> scorte_a_, scorte_b_;   // missili e colpi d'ogni pezzo, dopo l'ultimo confronto: Prizrak e intruso
+    int fuoco_amico_ = 0, amici_abbattuti_ = 0, scorte_toccate_ = 0;
+    void guerra_azzera_098();
+    void guerra_passo_098();
+    void scorte_in_comune_098();
+    bool rientro_fuori_corridoio_098(const VoloCalendario& v, double t_s) const;
     // 0.97
     Avversario097 avv_;
     DatiAvversario dati_avv_;

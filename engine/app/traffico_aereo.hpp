@@ -91,6 +91,7 @@ struct VoloCalendario {
     Imprevisto imprevisto = Imprevisto::niente;
     double t_imprevisto = 0;
     double t_riattacca = 0;                // dove ha riattaccato; 0 se non l'ha fatto
+    double t_sul_bersaglio = -1.0;         // 0.98: un attacco (pacchetto, ondata): quando è sull'ultimo punto della sua via; da lì rientra. −1 gli altri
     bool colpito = false;                  // c'è stato un urto o un missile: cade, e al suolo finisce
     int codice_a(double t) const;          // chi ha un'emergenza mette 7700; radio persa 7600 se è una vera avaria
     bool oggi = true;   // del giorno chiesto, e non la coda di ieri o l'inizio di domani
@@ -163,6 +164,9 @@ struct EventiCalendario {
     // 0.97 (regola avversario_097; docs/10 §3.5): l'attività dell'avversario per gradino. −1 come prima (regola spenta, guerra fredda, guerre);
     // 1 crisi: le missioni d'evento «crisi» di militari.toml (pattuglie, rinforzi, ricognizione più fitta, pattuglie del Patto lungo il confine),
     // dopo tutti gli altri voli e con una serie loro, e meno addestramento NATO (una parte delle formazioni resta a terra, senza toccare le altre)
+    // 0.98 (regola avversario_098; docs/10 §3.5): 2 guerra limitata, le missioni d'evento «guerra_limitata» dopo tutti gli altri voli e con la loro
+    // serie, solo quelle la cui via sta dentro la zona; 3 guerra convenzionale col teatro già in guerra aperta: il cielo di pace è chiuso (come
+    // sempre dalla 0.55) e si generano solo le missioni d'evento «guerra», con la loro serie
     int avversario = -1;
     bool operator==(const EventiCalendario&) const = default;
 };
@@ -244,6 +248,7 @@ public:
     const DatiAvversario097& dati_avversario() const { return avv_; }
     struct EffettoAvversario {
         int nuovi = 0, a_terra = 0;   // i voli delle missioni di crisi; i voli d'addestramento rimasti a terra
+        int guerra = 0;               // 0.98: i voli delle missioni di guerra
     };
     const EffettoAvversario& effetto_avversario() const { return effetto_avv_; }
     int indice_cisterna() const;   // in voli(), −1 se oggi non c'è
@@ -315,7 +320,9 @@ private:
     };
     void genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta);
     struct MissioneMilitare {
-        enum class Tipo : std::uint8_t { area, confine, orbita, trasferta } tipo = Tipo::area;
+        // 0.98: «attacco», un pacchetto o un'ondata: in transito fino al primo punto della via, poi bassi lungo la via fino all'ultimo (il
+        // bersaglio), e indietro per la stessa via (il corridoio) prima di risalire verso casa
+        enum class Tipo : std::uint8_t { area, confine, orbita, trasferta, attacco } tipo = Tipo::area;
         std::string id;
         std::vector<int> basi, tipi;
         std::vector<std::string> nominativi;
@@ -350,6 +357,7 @@ private:
     void genera_cisterna(std::vector<VoloCalendario>& dove, int& code);   // 0.90
     static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro
     static constexpr std::uint64_t SALE_097 = 0xA77E0970C0FFEEull;      // 0.97: le missioni di crisi, con la loro serie
+    static constexpr std::uint64_t SALE_098 = 0x6E7E0980C0FFEEull;      // 0.98: le missioni di guerra, con la loro serie
     DatiAvversario097 avv_;
     mutable EffettoAvversario effetto_avv_;   // lo conta genera_militari
     bool basi_corrette_ = false;

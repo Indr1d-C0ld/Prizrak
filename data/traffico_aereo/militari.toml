@@ -1285,3 +1285,328 @@ lato_m = 2000.0
 quota_m = 6000.0
 tratto_min = 90.0
 via = [[51.25, 11.05], [50.55, 11.15]]
+
+# ===================================================================================================================================================
+# 0.98 (nodo 98, regola avversario_098; docs/10 §3.5, prima e seconda tabella, colonne di guerra): l'avversario in guerra. Missioni d'evento
+# «guerra_limitata» (volano in guerra limitata, e solo quelle con tutta la via dentro la zona del foglio) e «guerra» (volano col teatro già in
+# guerra aperta, dopo la sortita che apre la guerra: il cielo di pace è chiuso dalla 0.55, e in quello di guerra c'è solo questo). Si generano
+# dopo tutti gli altri voli, con la loro serie: i voli di sempre non cambiano d'un numero. Tipo «attacco»: in transito fino al primo punto della
+# via, poi bassi lungo la via fino all'ultimo punto (il bersaglio), indietro per la stessa via (il corridoio) e a casa.
+# Tipi, basi e reparti solo quelli già dichiarati qui sopra. Profili: ingresso a 60–150 m, 850–1000 km/h, F-16 e A-10 di giorno in coppia o
+# quartetto, Tornado anche di notte (dossier 11 §3.0 [M]); pacchetti con scorta di F-15 e soppressione con F-4G (11 §3.0 [M], 30 §2.1 [B]).
+# Le armi aria-superficie della NATO non sono nel lotto del gioco: i voli vanno, passano, sono ingaggiati, ma non sganciano niente.
+# I BERSAGLI sono punti scelti dove stanno i reparti del Patto dei dati (patto_fulda.toml) o le basi qui sopra; le ROTTE, i NUMERI e le ORE sono
+# STIMA (PROPOSTA DI GIOCO per il gioco), come i nominativi (dossier 23 §5.4: inventati). Radio vuota: silenzio radio, come i voli bassi (§3.3).
+# ===================================================================================================================================================
+
+# --- Guerra limitata (docs/10 §3.5, NATO, «In volo», guerra limitata): ricognizione armata e colpi mirati dentro la zona; scorta; soccorso ---
+# Ricognizione armata: coppie di F-16 di Hahn e Ramstein, di giorno, dentro la zona fino a oltre la Werra. STIMA
+[[missione_evento]]
+evento = "guerra_limitata"
+id = "RICOGNIZIONE_ARMATA"
+radio = ""
+tipo = "attacco"
+basi = ["HAHN", "RAMSTEIN"]
+aerei = ["F16"]
+nominativi = ["COBRA"]
+formazioni = 4.0
+ore = [7.0, 17.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 20.0
+lato_m = 1500.0
+quota_agl_m = 120.0
+transito_m = 5500.0
+via = [[50.60, 9.70], [50.75, 10.20], [50.85, 10.45]]
+# Colpo mirato contro un radar: Tornado di Büchel sul posto della compagnia radar di Breitungen (dossier 32 §2, FuTK-513 [M]; posto STIMA)
+[[missione_evento]]
+evento = "guerra_limitata"
+id = "COLPO_RADAR"
+radio = ""
+tipo = "attacco"
+basi = ["BUECHEL"]
+aerei = ["TORNADO"]
+nominativi = ["GERMAN AIR FORCE"]
+formazioni = 1.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 90.0
+transito_m = 5500.0
+via = [[50.55, 9.60], [50.70, 10.05], [50.76, 10.32]]
+# Colpo mirato contro un ponte sulla Werra: A-10 di Sembach, di giorno (11 §3.0 [M]; il ponte è un punto della valle, STIMA)
+[[missione_evento]]
+evento = "guerra_limitata"
+id = "COLPO_PONTE"
+radio = ""
+tipo = "attacco"
+basi = ["SEMBACH"]
+aerei = ["A10"]
+nominativi = ["HOG"]
+formazioni = 1.0
+ore = [8.0, 16.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 1200.0
+quota_agl_m = 100.0
+transito_m = 3000.0
+via = [[50.65, 9.70], [50.81, 10.05], [50.81, 10.23]]
+# Colpo mirato contro un posto comando: F-4F di Pferdsfeld (JaBoG 35, attacco: 30 §2.1 [M]) verso Ohrdruf, dove stanno i reparti della 39ª
+# divisione dei dati (patto_fulda.toml). Passa a 8 km dalla Sosna: STIMA
+[[missione_evento]]
+evento = "guerra_limitata"
+id = "COLPO_COMANDO"
+radio = ""
+tipo = "attacco"
+basi = ["PFERDSFELD"]
+aerei = ["F4"]
+nominativi = ["GERMAN AIR FORCE"]
+formazioni = 1.0
+ore = [6.0, 18.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 120.0
+transito_m = 5500.0
+via = [[50.50, 9.65], [50.70, 10.15], [50.80, 10.55], [50.83, 10.73]]
+# Scorta: F-15 di Bitburg sulla zona, di giorno e di notte (§3.5, «Caccia» in guerra limitata: pattuglie sulla zona). STIMA
+[[missione_evento]]
+evento = "guerra_limitata"
+id = "SCORTA"
+radio = "GCI_NATO"
+tipo = "orbita"
+basi = ["BITBURG"]
+aerei = ["F15"]
+nominativi = ["SABER"]
+formazioni = 8.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 20.0
+lato_m = 2800.0
+quota_m = 7000.0
+tratto_min = 90.0
+via = [[50.75, 9.60], [50.45, 9.75]]
+# Soccorso: UH-1D dell'esercito di Fritzlar (i tipi del calendario), bassi lungo il confine, di qua. STIMA
+[[missione_evento]]
+evento = "guerra_limitata"
+id = "SOCCORSO"
+radio = ""
+tipo = "area"
+basi = ["FRITZLAR"]
+aerei = ["UH1"]
+nominativi = ["RESCUE"]
+formazioni = 2.0
+ore = [6.0, 20.0]
+giorni = "tutti"
+aerei_formazione = 1
+quota_agl_m = 100.0
+tratto_min = 60.0
+zona = [50.55, 9.80, 50.85, 10.00]
+
+# --- Guerra convenzionale, la NATO (docs/10 §3.5: pacchetti a bassa quota contro aeroporti e difese del Patto, la nostra base compresa;
+# soppressione; interdizione; pattuglie, spazzate, scorta ai pacchetti). Volano col teatro già in guerra aperta ---
+# Il pacchetto sulla Sosna: Tornado di Büchel, quattro, bassi; due al giorno, di giorno e di notte (11 §3.0: contraerodromo [A]). STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "PACCHETTO_SOSNA"
+radio = ""
+tipo = "attacco"
+basi = ["BUECHEL"]
+aerei = ["TORNADO"]
+nominativi = ["GERMAN AIR FORCE"]
+formazioni = 2.0
+ore = [2.0, 22.0]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 90.0
+transito_m = 5500.0
+via = [[50.45, 9.40], [50.62, 10.05], [50.75, 10.55], [50.81, 10.84]]
+# Pacchetti sugli aeroporti del Patto: F-16 di Hahn e Ramstein su Nohra, Tornado di Nörvenich su Hassleben. STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "PACCHETTO_NOHRA"
+radio = ""
+tipo = "attacco"
+basi = ["HAHN", "RAMSTEIN"]
+aerei = ["F16"]
+nominativi = ["VIPER"]
+formazioni = 3.0
+ore = [6.0, 18.0]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 20.0
+lato_m = 1500.0
+quota_agl_m = 100.0
+transito_m = 5500.0
+via = [[50.70, 9.50], [50.95, 10.10], [51.00, 10.80], [51.00, 11.26]]
+[[missione_evento]]
+evento = "guerra"
+id = "PACCHETTO_HASSLEBEN"
+radio = ""
+tipo = "attacco"
+basi = ["NOERVENICH"]
+aerei = ["TORNADO"]
+nominativi = ["TIGER"]
+formazioni = 2.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 90.0
+transito_m = 5500.0
+via = [[51.20, 9.40], [51.25, 10.10], [51.27, 11.00]]
+# Soppressione delle difese: F-4G ed F-4E di Spangdahlem («hunter-killer», 11 §2 [M]; 30 §2.1 [B]) sul battaglione Buk di Meiningen. STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "SOPPRESSIONE"
+radio = ""
+tipo = "attacco"
+basi = ["SPANGDAHLEM"]
+aerei = ["F4"]
+nominativi = ["SNAKE"]
+formazioni = 3.0
+ore = [5.0, 19.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 20.0
+lato_m = 1500.0
+quota_agl_m = 120.0
+transito_m = 5500.0
+via = [[50.35, 9.60], [50.50, 10.05], [50.568, 10.415]]
+# Interdizione delle colonne: A-10 di Sembach, di giorno, sulle strade dietro il confine (11 §3.0, §3.3 [A]: contro le colonne). STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "INTERDIZIONE"
+radio = ""
+tipo = "attacco"
+basi = ["SEMBACH"]
+aerei = ["A10"]
+nominativi = ["HOG"]
+formazioni = 4.0
+ore = [7.0, 17.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 1200.0
+quota_agl_m = 100.0
+transito_m = 3000.0
+via = [[50.55, 9.70], [50.70, 10.10], [50.75, 10.35]]
+# Pattuglie: F-15 di Bitburg, la stessa gamba della crisi, giorno e notte (§3.5, «Caccia» in guerra). STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "PATTUGLIA_GUERRA"
+radio = "GCI_NATO"
+tipo = "orbita"
+basi = ["BITBURG"]
+aerei = ["F15"]
+nominativi = ["SABER"]
+formazioni = 8.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 20.0
+lato_m = 2800.0
+quota_m = 7600.0
+tratto_min = 90.0
+via = [[50.95, 9.35], [50.53, 9.55]]
+# Spazzata: quattro F-15 di Bitburg oltre il confine a media quota, prima dei pacchetti (§3.5, «Caccia» in guerra). STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "SPAZZATA"
+radio = "GCI_NATO"
+tipo = "attacco"
+basi = ["BITBURG"]
+aerei = ["F15"]
+nominativi = ["LIMA ALPHA"]
+formazioni = 2.0
+ore = [5.5, 17.5]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 20.0
+lato_m = 3000.0
+quota_m = 6000.0
+via = [[50.80, 9.80], [50.95, 10.60], [51.10, 11.10]]
+
+# --- Guerra convenzionale, il Patto: la prima parte dell'operazione aerea di fronte (visione §4.1, E6; dossier 05 §2) ---
+# Due colpi massicci il primo giorno, a 8 ore l'uno dall'altro [A] (05 §2.3, CIA 1979); prima un'ondata che sopprime le difese in un corridoio,
+# poi chi passa dal corridoio verso gli aeroporti [A] (05 §2.5). Qui il tratto del teatro: MiG-27 e Su-17 di Altenburg e Allstedt sul corridoio
+# di Fulda contro la fascia HAWK, Su-24 di Großenhain per il corridoio fino a Fritzlar. Il ritorno per la stessa via: il corridoio, dove le difese
+# amiche non sparano. Chi un guasto fa tornare dritto è fuori dal corridoio (fuoco amico al rientro, data/scenari/avversario_098.toml).
+# Quante formazioni e le ore: STIMA (la CIA dà 200 sortite per tre corridoi in tutta l'Europa centrale: qui un corridoio, ridotto)
+[[missione_evento]]
+evento = "guerra"
+id = "ONDATA_1"
+radio = ""
+tipo = "attacco"
+basi = ["ALTENBURG", "ALLSTEDT"]
+aerei = ["MIG27", "SU17"]
+nominativi = ["301"]
+formazioni = 6.0
+ore = [5.0, 6.0]
+giorni = "tutti"
+aerei_formazione = 4
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 150.0
+transito_m = 2000.0
+via = [[50.80, 10.60], [50.62, 10.05], [50.42, 9.75]]
+[[missione_evento]]
+evento = "guerra"
+id = "ONDATA_2"
+radio = ""
+tipo = "attacco"
+basi = ["GROSSENHAIN"]
+aerei = ["SU24"]
+nominativi = ["505"]
+formazioni = 4.0
+ore = [13.0, 14.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 150.0
+transito_m = 4000.0
+via = [[50.80, 10.60], [50.75, 10.10], [51.00, 9.60], [51.114, 9.288]]
+# I disturbatori: Mi-8 da guerra elettronica (Mi-8PPA: visione §4.1; dossier 05 §2.5 [M]) in orbita dietro il confine durante i colpi. Il
+# disturbo stesso non è nel motore: sono voli, coi loro piani e la loro radio. STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "DISTURBO"
+radio = "GCI_PATTO"
+tipo = "orbita"
+basi = ["NOHRA"]
+aerei = ["MI8"]
+nominativi = ["214"]
+formazioni = 2.0
+ore = [4.5, 14.5]
+giorni = "tutti"
+aerei_formazione = 1
+quota_m = 1500.0
+tratto_min = 120.0
+via = [[50.95, 10.45], [50.65, 10.55]]
+# La pulizia dello spazio aereo davanti alle ondate (05 §2.6 [M]): MiG-23 di Köthen e Merseburg in orbita sopra il corridoio. STIMA
+[[missione_evento]]
+evento = "guerra"
+id = "SCORTA_PATTO"
+radio = "GCI_PATTO"
+tipo = "orbita"
+basi = ["KOETHEN", "MERSEBURG"]
+aerei = ["MIG23"]
+nominativi = ["600"]
+formazioni = 4.0
+ore = [4.5, 14.5]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 2000.0
+quota_m = 5000.0
+tratto_min = 60.0
+via = [[50.95, 10.30], [50.60, 10.40]]

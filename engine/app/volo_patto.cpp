@@ -167,6 +167,10 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
         for (const VoloCalendario& v : calendario_->voli())
             if (v.genere == GenereVolo::militare && !v.patto && v.attivo(t_s)) candidati.push_back(1000 + v.coda);
         for (const IntrusoProva& q : intrusi_prova_) candidati.push_back(q.id);
+        // 0.98 (regola avversario_098, E6): un aereo nostro dell'ondata che rientra fuori dal corridoio col risponditore guasto
+        if (avversario_098_acceso())
+            for (const VoloCalendario& v : calendario_->voli())
+                if (rientro_fuori_corridoio_098(v, t_s)) candidati.push_back(1000 + v.coda);
         // 0.95 (regola errore_095, porte 2 e 3): un civile che la terra crede l'intruso, e non ha chiarito
         if (regole_.errore_095 && reazione_)
             for (const ReazioneAerea::Creduta& q : reazione_->credute())
@@ -217,6 +221,10 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
     pr.livello = livello_nato_qui(b->x, b->y);   // 0.93: con la zona, dov'è l'intruso
     if (zona_attiva() && livello_nato() == LivelloNato::allerta) pr.zona = dentro_zona(zona_, b->x, b->y) ? 1 : 2;
     pr.nato = true, pr.corridoio = false, pr.finestra = false;
+    // 0.98 (E6): un aereo nostro che rientra fuori dal corridoio, col risponditore muto: non è la NATO, ma nessuno lo protegge
+    if (avversario_098_acceso() && patto_intruso_ >= 1000)
+        for (const VoloCalendario& v : calendario_->voli())
+            if (1000 + v.coda == patto_intruso_ && v.patto) pr.nato = false;
     pr.notte = notte_ || sole_el_ <= 0.0;
     pr.esercitazione = esercitazione_patto();
     // 0.84.1 (D61): i caccia del Patto contro un intruso della NATO. La stessa sequenza (identificazione, segnali, raffiche), e il fuoco solo con
@@ -259,11 +267,12 @@ void VoloProva::patto_esito_intruso(int id, const EventoNato& e, const DatiArma*
     const double t = tempo();
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     std::string chi;
-    bool caduto = false;
+    bool caduto = false, nostro = false;
     if (id >= 1000 && calendario_) {
         for (const auto& vc : calendario_->voli())
             if (1000 + vc.coda == id && vc.attivo(t_s)) {
                 chi = vc.nominativo;
+                nostro = vc.patto && avversario_098_acceso();   // 0.98: il fuoco amico al rientro (E6)
                 if (abbattuto) calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); }), caduto = true;
                 else calendario_->danneggiato(vc.nominativo, t_s, true);
                 calendario_toccato_ = true;
@@ -282,6 +291,19 @@ void VoloProva::patto_esito_intruso(int id, const EventoNato& e, const DatiArma*
         nato_aereo_colpito(id, abbattuto, chi, caduto);
     }
     if (chi.empty()) chi = "un aereo della NATO";
+    if (nostro) {
+        // 0.98 (E6): uno dei nostri, rientrando fuori dal corridoio col risponditore muto. Non è una prova per la NATO: è il prezzo dell'operazione
+        ++fuoco_amico_;
+        if (caduto) {
+            effetti_.esplosione(e.x, e.y, e.z, 14.0, false);
+            rottami_aerei_.push_back({static_cast<float>(e.x), static_cast<float>(e.y)});
+            ++patto_abbattuti_, ++amici_abbattuti_;
+        }
+        nato_fatti_.push_back({t, e.chi + " con " + e.arma + ": " + chi + " dei nostri, fuori dal corridoio col risponditore muto, " + (caduto ? "abbattuto" : "colpito") + " (fuoco amico)"});
+        fatti_cielo_.push_back({FattoCielo::Tipo::caccia, t, e.chi, chi + (caduto ? ": abbattuto dalle difese amiche al rientro" : ": colpito dalle difese amiche al rientro"), id});
+        annota("FUOCO AMICO: " + std::string(caduto ? "ABBATTUTO " : "COLPITO ") + chi);
+        return;
+    }
     if (caduto) {
         effetti_.esplosione(e.x, e.y, e.z, 14.0, false);
         rottami_aerei_.push_back({static_cast<float>(e.x), static_cast<float>(e.y)});

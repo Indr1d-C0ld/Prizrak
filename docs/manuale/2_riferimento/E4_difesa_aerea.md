@@ -4,7 +4,7 @@
 §8.5), 23 (§1.8, §2.6, §3.7–§3.17, §4.1–§4.8, §6.7–§6.14, §8.1–§8.4), 26; progetto `docs/06_progetto_mondo_vivo.md`
 §3 e §8, piano armi `docs/07_progetto_armi_e_balistica.md` §3–§4; codice in `engine/app/`: `traffico_aereo.*`,
 `voli_vivi.*`, `quadro_radar.*`, `controllore.*`, `caccia.*`, `difesa.*`, `awacs.hpp`, `volo_awacs.cpp`, `colonne.*`,
-`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), `civili.*` e `volo_civili.cpp` per i segni del civile e i nomi inventati (dalla 0.94.0), `errore.*` e `volo_errore.cpp` per le tre porte (dalla 0.95.0), `avversario.*` e `volo_avversario.cpp` per la dispersione dei reparti (dalla 0.97.0), e il collegamento in `volo_prova.cpp`,
+`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), `civili.*` e `volo_civili.cpp` per i segni del civile e i nomi inventati (dalla 0.94.0), `errore.*` e `volo_errore.cpp` per le tre porte (dalla 0.95.0), `avversario.*` e `volo_avversario.cpp` per la dispersione dei reparti (dalla 0.97.0), `volo_guerra.cpp` per le difese in guerra (dalla 0.98.0), e il collegamento in `volo_prova.cpp`,
 `volo_radio.cpp` e `volo_qualita.cpp`; `engine/nucleo/src/radar.cpp` per i punti di contatto; dati in `data/scenari/slice_fulda.toml`,
 `colonne_fulda.toml`, `data/traffico_aereo/` (`rete.toml`, `militari.toml`, `radio.toml`), `data/siti/`,
 `data/sensori/awacs.toml`, `data/radar/`.*
@@ -729,7 +729,7 @@ nostri più sospettosi (§E4.3.15). L'allerta **non** tocca i caccia: quelli seg
 
 | | Missione di pace, teatro in pace | Missione di guerra, teatro in pace | Teatro in guerra aperta |
 |---|---|---|---|
-| Cielo civile e militare, quadri, controllori | sì | sì | no: cielo chiuso |
+| Cielo civile e militare, quadri, controllori | sì | sì | no: cielo chiuso; *dalla 0.98.0* il cielo di guerra, solo voli di guerra (§E4.17; E5, §E5.3.23) |
 | Caccia d'allarme, SAM dell'est, autenticazione | sì | sì; i nostri non tolgono il Prizrak dalla lista se ZGS l'ha ignoto | no |
 | E-3 | calendario; NATO 51 dall'allerta | NATO 51 e 52 | NATO 51 e 52, solo col Prizrak davanti |
 | Batterie I-HAWK | armi ferme fino alla prima bomba + 20 s | armi libere | armi libere |
@@ -1812,7 +1812,7 @@ guerra vale la catena. Il motivo scritto: «aereo della NATO oltre il confine: n
 **L'esito** (`patto_esito_intruso`) è per distanza di scoppio, come per gli aerei del nodo 81 (D3): entro `letale_per_raggio`
 del raggio di scoppio dell'arma cade di sicuro; da lì al raggio cade con probabilità che cala linearmente fino a zero, se no
 è danneggiato; oltre il raggio niente. Un volo del calendario abbattuto cade, danneggiato devia (§E4.9.4). Per la NATO è una
-prova: grado 8 se è abbattuto, 6 se è colpito. Le scorte dei due motori **non sono in comune**.
+prova: grado 8 se è abbattuto, 6 se è colpito. Le scorte dei due motori **non sono in comune**. *Dalla 0.98.0 lo sono (§E4.17).*
 
 ### E4.10.8 Esiti e debriefing
 
@@ -1866,7 +1866,7 @@ piano, ma lì nessun'arma del Patto arriva; rientra nel piano prima di tornare a
 - Il livello non cambia durante il volo: i reparti in caserma al decollo ci restano, come per la NATO.
 - I modelli 3D dei pezzi nuovi mancano: il Kub e gli spalleggiabili non si vedono; Buk e S-75 usano il modello del
   lanciatore Krug.
-- Le scorte non sono in comune fra il motore che guarda il Prizrak e quello che guarda l'intruso.
+- Le scorte non sono in comune fra il motore che guarda il Prizrak e quello che guarda l'intruso. *Dalla 0.98.0 lo sono (§E4.17).*
 - Regole e conseguenze per un civile colpito non ci sono.
 - Il blocco del lancio per risposta IFF è esteso a tutti gli interrogatori; nella fonte vale per alcuni (32 §7.3). Il
   tiratore dell'Igla-1 non esclude il blocco.
@@ -2473,3 +2473,26 @@ In pratica la porta 2 restringe la finestra ai suoi 900 s e 60 km. Il nesso **lo
 - **Le esche** (STIMA) sono solo disegno: i modelli della batteria, senza radar né emissioni, fredde al termico, non colpibili. Nessuna difesa le usa.
 - **Dopo che ci ha scoperti** (PROPOSTA DI GIOCO; una prova NATO dal grado 3 alla fine d'un volo di guerra fredda o di crisi, per 7 giorni). In guerra fredda le batterie SAM con `pronta_in_pace = false` (il Nike di Schöneck, il Patriot di Hanau) sono in posizione coi radar accesi (`tutte_pronte`), invece che ferme; in crisi la dispersione passa a 0,85 per notte (STIMA). Lo schema d'ingaggio, i ritardi e le forbici non cambiano.
 - **Che cosa non fa.** I radar non cambiano posto durante il volo; la mezza batteria pronta e l'unità che si muove per prima non ci sono; in guerra limitata e convenzionale niente cambia (le batterie spostate in guerra restano quelle della campagna, volume 1, §12.1.2).
+
+## E4.17 Le difese in guerra: scorte in comune, fuoco amico al rientro, l'incursione sulla Sosna (nodo 98, regola `avversario_098`)
+
+*Nodo 98, versione 0.98.0. Regola `avversario_098` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.98.0, non scritta sul nastro; nessun tasto né bit nuovo. Il calendario di guerra (chi vola, quando, dove) è nel capitolo E5, §E5.3.23; qui ciò che tocca le difese. Codice: `app/volo_guerra.cpp` (`scorte_in_comune_098`, `rientro_fuori_corridoio_098`, `guerra_passo_098`, `pista_sosna_chiusa`, `righe_guerra`), `app/volo_patto.cpp` (`patto_intruso_passo`, `patto_esito_intruso`). Dati: `data/scenari/avversario_098.toml`. Fonti: visione §4.1 (E6: «al rientro c'è il rischio di fuoco amico»); dossier 05 §2.8 [A] (CIA 1979) e §8.2 (fuoco amico al rientro, fuori corridoio o senza risposta IFF); dossier 32 §5–§8 (la catena, le armi a vista in guerra, §8.5).*
+
+- **Chi le difese del Patto guardano, in guerra.** Il secondo motore del Patto contro un intruso della NATO (§E4.10.7, nodo 84) guarda un aereo alla volta, con la catena di sempre: in guerra, fuoco sugli ignoti fuori dai corridoi. Fino alla 0.97, col teatro in guerra aperta, il calendario non c'era e il motore non aveva nessuno da guardare. Nel cielo di guerra (E5, §E5.3.23) ha i pacchetti, le spazzate e la soppressione della NATO a est del confine. Misurato su «Porta aperta» alle 11:20 col teatro in guerra aperta: i Buk di Mühlhausen, Bad Langensalza e Gotha lanciano sui Tornado di Hassleben, uno è abbattuto alle 11:20:57, gli altri tre rientrano. Esito e prova come al §E4.10.7: per la NATO un aereo abbattuto a est è una prova.
+- **Le scorte in comune** (nuovo; `docs/10` §8.1 riga 98). I due motori del Patto, quello che guarda il Prizrak (`patto_`) e quello dell'intruso (`patto_nato_`), hanno gli stessi pezzi nello stesso ordine (quelli dello scenario; il primo ha dopo di loro le armi a vista delle colonne). A ogni passo, ciò che uno ha consumato, missili (pronti più riserva) o colpi, lo perde anche l'altro, **prima dalla riserva**; un pezzo fuori uso nel primo è fuori uso anche nel secondo. Il motore dell'intruso, quando nasce, parte con le scorte che il primo ha in quel momento. Finché il motore dell'intruso non spara, contro il Prizrak niente cambia. Nel volo misurato sopra le scorte sono toccate 14 volte. Nel debriefing: «Scorte in comune: i reparti che hanno sparato agli intrusi hanno avuto meno missili per te.» Fino alla 0.97 le scorte erano separate (§E4.10.7, §E4.10.9). Limite: un intruso alla volta, come dal nodo 84.
+- **I caccia del Patto** contro un intruso in guerra hanno l'ordine e le armi vere dalla 0.84.1 (§E4.11.6, D61): MiG-23 con 4 R-60M e il GSh-23L, MiG-21 con 2 R-13M e il GSh-23L. Il carico del MiG-29 (2 R-27R, 4 R-73) è nei dati, ma nessun sito d'allarme ha il MiG-29: Wittstock (33° IAP, MiG-29 dal gennaio 1986 [M]) e il tipo non sono nel calendario, e non si aggiungono qui. R-24 e R-3S non hanno dati; i Mi-24 di confine non hanno armi con dati (razzi S-5, mitragliatrice o cannone). Restano fuori. Nel cielo di guerra i caccia d'allarme ci sono; col cielo chiuso no.
+- **Il fuoco amico al rientro** (nuovo; visione §4.1, E6). Un aereo delle ondate del Patto (`[fuoco_amico] ondate`: `ONDATA_1`, `ONDATA_2`) che rientra per il corridoio, la stessa via dell'andata, è nel piano: nessuno gli spara. La catena di un rientro sbagliato:
+
+  ```
+  guasto del calendario (Imprevisto::rientro, il 2 %)  →  torna dritto alla base, fuori dal corridoio
+  ∧ risponditore guasto: uniforme(seme, SALE_RISPONDITORE, coda) < p_risponditore_guasto (0,05, STIMA)
+  ∧ a est del confine, non colpito, in volo
+  →  candidato per il motore dell'intruso; protezione: non NATO, fuori corridoio, fuori finestra (nessuno lo protegge)
+  →  la catena di sempre (32 §5–§8): in guerra le armi a vista con la probabilità piena (32 §8.5)
+  →  l'esito per distanza di scoppio (§E4.10.7): colpito o abbattuto
+  ```
+
+  Il dossier 05 (§8.2) dice «fuori dal corridoio **o** senza risposta IFF»; il gioco chiede le due cose insieme, perché chi rientra dritto col risponditore buono risponde, e chi rientra per il corridoio è nel piano. Il corridoio di 6 km (`corridoio_m`, STIMA) è un numero per il manuale: i gregari volano a 1,5–3 km di lato, e chi rientra per la via ci sta dentro; a decidere il fuori corridoio è il guasto. Sul registro: «FUOCO AMICO: ABBATTUTO …» (o «COLPITO …»); fra i fatti, «… dei nostri, fuori dal corridoio col risponditore muto, abbattuto (fuoco amico)»; nel debriefing: «Fuoco amico al rientro: *n* dei nostri colpiti dalle difese amiche, fuori dal corridoio col risponditore muto, *m* abbattuti.» **Non è una prova per la NATO**: è il prezzo dell'operazione. Misurato imponendo il rientro fuori corridoio e il risponditore muto a tutta la prima ondata alle 5:35 (`prova_rientro_098`): 2 dei nostri colpiti, 1 abbattuto; senza l'imposizione nessuno. Per il Prizrak non cambia niente: il suo rischio al rientro resta il piano della sortita (§E4.10.3), corridoio, finestra, codice.
+- **L'incursione sulla Sosna** (nuovo). Una volta al secondo `guerra_passo_098` guarda i voli del pacchetto della Sosna (`[sosna] missioni`: `PACCHETTO_SOSNA`): uno entro `raggio_m` = 3000 m dalla pista (50,810 N 10,840 E, la base della catena del Patto) e sotto `quota_m` = 600 m dal suolo (STIMA) fa un'**incursione**, una per formazione (il nominativo senza le ultime due cifre). La pista resta chiusa per `pista_chiusa_h` = 4 ore se `uniforme(seme ⊕ giorno, SALE_PISTA, coda) < p_pista_chiusa` = 0,23. È la stima della CIA del 1979 rovesciata sul Patto: un attacco a 15 aeroporti avrebbe chiuso 3–4 piste (3,5 su 15 = 0,23), riaperte in 4 ore e riparate in circa 16 (dossier 05 §2.8 [A]); PROPOSTA DI GIOCO. Sul registro «INCURSIONE NATO SULLA SOSNA: GERMAN AIR FORCE 8401. PISTA CHIUSA FINO ALLE 17:28» (o «. LA PISTA RESTA APERTA», o «. LA PISTA ERA GIÀ CHIUSA»); fra gli eventi della missione e i fatti del cielo; nel debriefing «Incursione NATO sulla Sosna alle 13:28 (…): pista chiusa fino alle 17:28.». Le difese attorno alla Sosna (il Kub di Ohrdruf, le Shilka, gli Igla, il Buk di Gotha) ingaggiano i Tornado col motore dell'intruso. Misurato: «Poligono in casa» dalla Sosna alla Sosna alle 13:02 col teatro in guerra aperta, l'incursione alle 13:28:23 col Prizrak in finale a 6 km, un minuto prima del contatto; la pista resta aperta (l'estrazione del seme); RIUSCITA 5.
+- **Che cosa la pista chiusa non fa.** L'atterraggio resta possibile: crateri e danni alla pista non ci sono, perché le armi NATO aria-superficie non sono nel lotto del gioco e un modello della pista colpita non c'è. `pista_sosna_chiusa()` dice solo se adesso è chiusa. Per un attacco vero alla Sosna servirebbero (E13): i dati delle armi NATO aria-superficie (BL755, Durandal, JP233, Mk 82, con la loro fonte), un modello dei crateri sulla pista e della riparazione (riaperta in 4 ore, riparata in 16 [A]), la torre che nega l'atterraggio, e un campo di riserva o un tratto d'autostrada (E13: piste d'emergenza, non fatto).
+- **Che cosa non fa.** Le difese della NATO contro le ondate del Patto: il motore NATO guarda solo il Prizrak. La soppressione non colpisce i SAM: gli F-4G non lanciano (mancano gli AGM-45 e AGM-88 coi dati). Il disturbo dei Mi-8PPA non c'è (§E4.10.9: «il disturbo amico acceso non c'è come caso»). Più d'un intruso alla volta. A regola spenta, nella sortita che apre la guerra, in guerra fredda e in crisi: il motore di prima, bit per bit.

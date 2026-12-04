@@ -703,6 +703,16 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     ++passi_;
     const auto& s = v.aereo().stato();
     carburante_ = v.aereo().carburante();
+    // 0.98 (regola avversario_098): le incursioni sulla Sosna fra gli eventi; le righe della guerra intorno per il debriefing, quando cambiano
+    if (v.incursioni().size() > incursioni_viste_) {
+        for (std::size_t i = incursioni_viste_; i < v.incursioni().size(); ++i)
+            evento("Incursione NATO sulla Sosna: " + std::string(v.incursioni()[i].pista_chiusa ? "pista chiusa" : "la pista resta aperta"));
+        incursioni_viste_ = v.incursioni().size();
+    }
+    if (passi_ % 60 == 2 && v.avversario_098_acceso()) {
+        const int firma = static_cast<int>(v.incursioni().size()) * 1000003 + v.fuoco_amico_098() * 1009 + v.patto_abbattuti() * 31 + v.scorte_condivise_098() + (v.calendario_cielo() ? v.calendario_cielo()->effetto_avversario().guerra * 7 : 0);
+        if (firma != guerra_firma_) guerra_firma_ = firma, guerra_righe_ = v.righe_guerra();
+    }
     if (passi_ % 60 == 1) {
         traccia_.push_back({s.x, s.y});
         const Aereo& a = v.aereo();
@@ -1233,6 +1243,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (!cm_riga_.empty()) o.push_back(cm_riga_);
     if (!segnali_riga_.empty()) o.push_back(segnali_riga_);   // 0.84.1
     for (const std::string& r : nato_righe_) o.push_back(r);   // 0.82
+    for (const std::string& r : guerra_righe_) o.push_back(r);   // 0.98
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (radar_emesso_s_ > 0.0) {
         std::string r = !radar_ascoltato_da_.empty() ? "Il radar è stato ascoltato per " + std::to_string(static_cast<int>(radar_ascoltato_s_)) + " s da " + radar_ascoltato_da_ + "."

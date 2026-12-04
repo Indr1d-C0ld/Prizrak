@@ -3,10 +3,10 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18); dalla 0.98.0 l'avversario in guerra: in guerra limitata i colpi mirati della NATO dentro la zona, col teatro in guerra aperta il cielo di guerra coi pacchetti della NATO, le ondate del Patto, le scorte in comune delle difese amiche, il fuoco amico al rientro e l'incursione sulla Sosna (§10.19). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
-- *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`, `avversario` (dalla 0.97.0);*
-- *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`, `data/scenari/avversario_097.toml` (dalla 0.97.0).*
+- *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`, `avversario` (dalla 0.97.0), `volo_guerra.cpp` (dalla 0.98.0);*
+- *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`, `data/scenari/avversario_097.toml` (dalla 0.97.0), `data/scenari/avversario_098.toml` (dalla 0.98.0).*
 
 *Il capitolo 6 spiega i radar uno per uno, il 12 le missioni. Qui c'è il quadro d'insieme: chi vi guarda, che cosa sa, che cosa fa,
 e quanto costa ogni cosa che lasciate in mano agli altri. Quasi tutti i tempi e le probabilità sono STIMA del dossier 23 o
@@ -267,7 +267,7 @@ Sono numeri del file (`militari.toml`), STIMA. Il colpo è un esito, senza traie
 il cielo aperto, e lì i nostri non vi tolgono più dalla lista: se ZGS vi ha ignoto, i caccia si alzano e i SAM non aspettano.
 Dalla 0.84 vi salva prima di tutto **il piano della sortita**: dentro il corridoio e la finestra oraria, o su una via sicura,
 nessuno spara e nessun caccia si alza, nemmeno in guerra; fuori, il codice accettato vi fa riconoscere, e il Parol' ferma solo chi lo sente (§10.13).
-Quando il teatro è in guerra il cielo è chiuso (§10.8), e i nostri non vi chiedono più niente.
+Quando il teatro è in guerra il cielo è chiuso (§10.8), e i nostri non vi chiedono più niente. *Dalla 0.98.0* al posto del cielo chiuso c'è il cielo di guerra, con le ondate dei nostri nei loro corridoi (§10.19).
 
 ## 10.8 Il cielo pieno
 
@@ -292,7 +292,8 @@ Quando **il teatro è in guerra aperta** il cielo è chiuso: niente civili, nien
 controllori, caccia d'allarme, SAM dell'est (quelli a esito di prima della 0.84) e autenticazione. Restano le batterie, il centro
 di Lauda, i radar e l'E-3. Dalla 0.84 dovrebbero restare anche le difese a terra del Patto con la loro catena (§10.13), e non
 i caccia del Patto: è una **deduzione dal codice** (il passo delle difese del Patto non dipende dal cielo aperto), che nessun
-caso di prova conferma.
+caso di prova conferma. *Dalla 0.98.0* il teatro in guerra aperta non ha più il cielo chiuso ma il **cielo di guerra**: solo le
+missioni di guerra, coi pacchetti della NATO e le ondate del Patto, e niente civili né voli di pace; i caccia d'allarme ci sono (§10.19).
 
 ## 10.9 I punti deboli
 
@@ -318,8 +319,8 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 
 ## 10.10 Che cosa non c'è ancora
 
-- **CAP:** in guerra fredda nessun caccia in pattuglia, come nel 1986; la pattuglia di giorno compare solo come notizia, nei giorni dopo una crisi. *Dalla 0.97.0*, in crisi, le pattuglie ci sono nel calendario (F-15 della NATO di giorno, MiG-23 del Patto giorno e notte, §10.18), ma **non intercettano**: per una traccia si alza sempre la coppia d'allarme (§10.3). Le pattuglie in guerra sono del nodo 98.
-- **I caccia NATO** dalla 0.82 hanno le armi e le usano secondo lo schema del §10.11; in guerra aperta però non si alza nessuno, perché il cielo è chiuso.
+- **CAP:** in guerra fredda nessun caccia in pattuglia, come nel 1986; la pattuglia di giorno compare solo come notizia, nei giorni dopo una crisi. *Dalla 0.97.0*, in crisi, le pattuglie ci sono nel calendario (F-15 della NATO di giorno, MiG-23 del Patto giorno e notte, §10.18), ma **non intercettano**: per una traccia si alza sempre la coppia d'allarme (§10.3). *Dalla 0.98.0* in guerra le pattuglie e le scorte ci sono (F-15 della NATO, MiG-23 del Patto sopra il corridoio, §10.19), e nemmeno loro intercettano.
+- **I caccia NATO** dalla 0.82 hanno le armi e le usano secondo lo schema del §10.11; in guerra aperta però fino alla 0.97 non si alzava nessuno, perché il cielo era chiuso; *dalla 0.98.0* c'è il cielo di guerra, e i caccia d'allarme ci sono (§10.19).
 - Nessuna azione dei caccia oltre identificare, scortare, difendersi e, dove lo schema lo permette, sparare: niente atterraggio imposto, niente scorta fino a terra.
 - Un solo controllore per centro, senza settori né stanchezza; all'est la chiamata di un controllore resta un fatto, senza seguito.
 - Dalla 0.82 l'illuminatore dell'I-HAWK può prendere l'eco sbagliata fra due aerei a meno di 400 m (una volta su tre, STIMA), e il missile va su quella; non ci sono radar sul Baltico né oltre il bordo est.
@@ -328,11 +329,12 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 - Il TPS-43E e il centro non si spostano, nemmeno in crisi (§10.18); i siti dei SAM dell'est non si colpiscono.
 - **Le difese amiche** dalla 0.84 hanno le armi vere e la catena del §10.13. Di loro manca ancora quel che dice il fondo di quel
   paragrafo: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, i MiG-29, il disturbo amico, il
-  livello che cambia durante il volo.
+  livello che cambia durante il volo. *Dalla 0.98.0* le scorte sono in comune fra le difese che guardano voi e quelle che
+  guardano l'intruso; i caccia del Patto, che in guerra hanno l'ordine e le armi vere dalla 0.84.1, ci sono anche col teatro in guerra aperta; i disturbatori volano ma non disturbano (§10.19).
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
 - *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina; la voce in cuffia non dice i nomi nuovi delle compagnie.
 - *Dalla 0.95.0* (§10.17): le armi a canna non hanno la porta 1; i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore.
-- *Dalla 0.97.0* (§10.18): l'avversario in guerra (pacchetti, ricognizione armata) è del nodo 98; i ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; un radar non cambia posto durante il volo, solo fra un volo e l'altro.
+- *Dalla 0.97.0* (§10.18): l'avversario in guerra (pacchetti, ricognizione armata) c'è dalla 0.98.0 (§10.19); i ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; un radar non cambia posto durante il volo, solo fra un volo e l'altro.
 
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
 
@@ -696,7 +698,7 @@ lasciano una più grave.
 del Patto contro un intruso NATO: lo identificano e basta, sparano i SAM. Un sito d'allarme di MiG-29. Gli R-24 e gli R-3S. Il
 disturbo amico acceso. Il livello che cambia durante il volo. I modelli dei pezzi nuovi: il Kub e gli spalleggiabili non si
 vedono, Buk e S-75 usano il modello del lanciatore Krug. Le scorte in comune fra le difese che guardano voi e quelle che
-guardano l'intruso. Le regole e le conseguenze per un civile colpito.
+guardano l'intruso (*dalla 0.98.0* ci sono, §10.19). Le regole e le conseguenze per un civile colpito.
 
 ## 10.14 Quanto bene lavorano: la qualità dell'avversario
 
@@ -740,7 +742,7 @@ Il gradino (capitolo 12, §12.1.6) dice a che livello stanno le difese. Dalla 0.
 - **In guerra fredda** il cielo di sempre (§10.8).
 - **In crisi** le aerovie occidentali a ridosso del confine: chi è in crociera a meno di 30 km dalla linea, più basso di FL245, sale a FL245 se il suo tipo ci arriva con una salita da linea; se no resta a terra. Le salite e le discese degli aeroporti vicini restano. Dei charter il 30 % resta a terra, dell'aviazione generale il 75 %. I corridoi di Berlino restano aperti, e i voli del Patto non cambiano. Il 17 ottobre 1986, col seme di serie, volano 746 civili su 771, e 25 restano a terra. Nessuno è alzato: le sole linee in crociera sotto FL245 vicino al confine sono le regionali, fra FL160 e FL210, con tipi che a FL245 non arrivano, e restano a terra.
 - **In guerra limitata** chi passerebbe dentro la zona delle operazioni, o a meno di 10 km dal bordo, resta a terra: anche il corridoio sud di Berlino, che passa da Fulda e da Mansbach. Charter e aviazione generale a terra. Della linea, del cargo e della posta occidentali fuori dalla zona vola il 35 %. I corridoi che non toccano la zona restano aperti, e i voli del Patto fuori dalla zona non cambiano. Lo stesso giorno, con la zona del settore di Fulda, volano 65 civili su 771: 706 a terra, 302 perché passavano dalla zona, 42 nei corridoi. Senza zona, il cielo del gradino senza le chiusure per luogo.
-- **In guerra convenzionale** la sortita è la prima ora delle operazioni, e vola col cielo di sempre; dopo, col teatro in guerra aperta, il cielo è chiuso, come dalla 0.55 (§10.8).
+- **In guerra convenzionale** la sortita è la prima ora delle operazioni, e vola col cielo di sempre; dopo, col teatro in guerra aperta, il cielo è chiuso, come dalla 0.55 (§10.8). *Dalla 0.98.0* il cielo chiuso è un cielo di guerra: solo le missioni di guerra, niente civili (§10.19).
 
 Che cosa vuol dire per voi. In crisi il cielo è quasi quello di sempre. In guerra limitata, sopra la zona, **non c'è nessuno fra cui nascondersi** e nessun testimone civile: ogni eco è un militare, o siete voi. Fuori dalla zona vola circa un aereo di linea su tre.
 
@@ -858,7 +860,7 @@ Che cosa vuol dire per voi. Se una vostra traccia sta sui quadri dell'est entro 
 
 Il gradino (§10.15) dice a che livello stanno le armi. Dalla 0.97.0 dice anche **che cosa fa l'avversario** fuori dal vostro volo: chi vola nel cielo, dove stanno i reparti a terra, che cosa ne sa il nostro comando, e come reagisce nei giorni dopo che vi ha scoperti. Ogni attività è fatta di voli del calendario e di reparti dello scenario, ognuno col suo piano, i suoi guasti e la sua radio: ci sono anche se non passate di lì.
 
-Vale **in guerra fredda e in crisi**, fuori dall'addestramento e quando il teatro non è già in guerra aperta. In guerra limitata e in guerra convenzionale non cambia niente: l'avversario in guerra è del nodo 98.
+Vale **in guerra fredda e in crisi**, fuori dall'addestramento e quando il teatro non è già in guerra aperta. In guerra limitata e in guerra convenzionale non cambia niente: l'avversario in guerra è nel §10.19, dalla 0.98.0.
 
 | | Guerra fredda | Crisi |
 |---|---|---|
@@ -907,4 +909,86 @@ Il briefing lo dice, a matita: «CI HANNO VISTI IL 16.10.» (capitolo 12, §12.1
 
 **Il pilota di prova.** «Porta aperta» è guerra convenzionale: niente cambia, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s). Un nastro di prima della 0.97.0 si rivede com'era (capitolo 15).
 
-**Che cosa non c'è.** L'avversario in guerra: pacchetti, ricognizione armata (nodo 98). Le pattuglie che intercettano. I ricognitori e gli aerei d'ascolto del Patto più vicini al confine (i loro tipi non ci sono). Un radar che cambia posto durante il volo.
+**Che cosa non c'è.** L'avversario in guerra: pacchetti, ricognizione armata (*dalla 0.98.0* c'è: §10.19). Le pattuglie che intercettano. I ricognitori e gli aerei d'ascolto del Patto più vicini al confine (i loro tipi non ci sono). Un radar che cambia posto durante il volo.
+
+
+## 10.19 Che cosa fa l'avversario in guerra
+
+*Nodo 98, versione 0.98.0 (regola `avversario_098`). Riferimenti: `docs/10` §3.5 (le colonne di guerra delle due tabelle), §7 e §8.1 riga 98; visione `docs/00_VISIONE.md` §4.1 (E6); dossier 05 §2 (l'operazione aerea di fronte: §2.3, §2.5, §2.6, §2.8), 11 §3.0 (la dottrina d'attacco della NATO), 30 §2.1, 32 §4 e §8; i dati in `data/traffico_aereo/militari.toml` (in fondo, le missioni con `evento = "guerra_limitata"` e `evento = "guerra"`) e in `data/scenari/avversario_098.toml`. Che le due parti facciano queste cose in guerra è **PROPOSTA DI GIOCO**; rotte, numeri e ore sono **STIMA**; tipi, basi e reparti sono soltanto quelli che i dati avevano già, e i nominativi sono inventati. I numeri nel volume 2, capitolo E5, §E5.3.23, e per le difese capitolo E4, §E4.17; il rientro su una base attaccata nel capitolo 12, §12.1.15. Nessun tasto nuovo.*
+
+Il §10.18 dice che cosa fa l'avversario in guerra fredda e in crisi. Dalla 0.98.0 c'è anche la guerra: in guerra limitata la NATO colpisce dentro la zona delle operazioni, e in guerra convenzionale, col teatro già in guerra aperta, il cielo chiuso diventa un **cielo di guerra**, coi pacchetti della NATO e le ondate del Patto. Ogni attività è fatta di voli del calendario, ognuno col suo piano, i guasti del calendario (il 2 % rinuncia e torna dritto) e la sua radio: ci sono anche se non passate di lì.
+
+**Quando vale.**
+
+- **In guerra limitata**: il cielo del gradino (§10.15), e in più, dopo tutti gli altri voli e con un'estrazione loro, le missioni della guerra limitata. Volano solo quelle che hanno **tutta la via dentro la zona** del foglio, se il foglio ha una zona.
+- **La sortita che apre la guerra** vola col cielo di prima, quello pieno della 0.93, senza nessuna attività di guerra. È la sortita in guerra convenzionale da un teatro che non è ancora in guerra aperta: «Porta aperta», la prima ora, o qualunque foglio volato in guerra convenzionale da un teatro in pace. È una condizione del teatro, non un'eccezione per quel foglio; la partita veloce usa lo stesso teatro della campagna.
+- **Col teatro già in guerra aperta**, cioè dalla sortita dopo quella che l'ha aperta, fino alla 0.97 il cielo era chiuso del tutto (§10.8): niente civili, niente militari, niente caccia d'allarme, niente quadri. Dalla 0.98.0 c'è il **cielo di guerra**: le missioni di guerra e nient'altro. Niente civili, niente voli di pace, niente eventi di teatro.
+- **In guerra fredda e in crisi** niente di nuovo (§10.18).
+
+| | Guerra limitata | Guerra convenzionale, col teatro già in guerra aperta |
+|---|---|---|
+| **Il cielo** | quello del gradino (§10.15), e in più le missioni di guerra della zona | il cielo di guerra: solo voli di guerra |
+| **La NATO all'attacco** | ricognizione armata e colpi mirati dentro la zona: un radar, un ponte, un posto comando | pacchetti bassi sugli aeroporti del Patto, la Sosna compresa; soppressione delle difese; interdizione delle colonne |
+| **I caccia della NATO** | una scorta in orbita sulla zona, giorno e notte | pattuglie sulla gamba della crisi, giorno e notte; spazzate oltre il confine |
+| **Altro, la NATO** | il soccorso: elicotteri bassi lungo il confine, dal lato NATO | — |
+| **Il Patto** | il calendario di sempre | le due ondate del primo giorno per i corridoi, i disturbatori, la scorta sopra il corridoio |
+
+**In guerra limitata.** Sei missioni della NATO, tutte dentro la zona. Le ore sono di partenza; le quote dei voli d'attacco sono dal suolo, sul tratto basso.
+
+- **Ricognizione armata**: coppie di F-16 di Hahn e di Ramstein, quattro al giorno fra le 7 e le 17, a 120 m, fino a oltre la Werra (50,85 N 10,45 E).
+- **Colpo su un radar**: una coppia di Tornado di Büchel, di giorno o di notte, a 90 m, sul posto della compagnia radar di Breitungen (il posto è STIMA).
+- **Colpo su un ponte**: una coppia di A-10 di Sembach, di giorno, a 100 m, su un punto della valle della Werra (50,81 N 10,23 E).
+- **Colpo su un posto comando**: una coppia di F-4F di Pferdsfeld, fra le 6 e le 18, a 120 m, verso Ohrdruf, dove stanno i reparti della 39ª divisione dei dati. **Passa a 8 km dalla Sosna.**
+- **Scorta**: coppie di F-15 di Bitburg in orbita sulla zona a 7000 m, otto al giorno, giorno e notte, sulla radio dei controllori NATO.
+- **Soccorso**: UH-1 di Fritzlar, bassi lungo il confine dal lato NATO, fra le 6 e le 20.
+
+Con una zona che a est si ferma prima di Ohrdruf il colpo sul posto comando non vola: una missione la cui via esce dalla zona resta a terra. Misurato il 17 ottobre 1986 col seme di serie, con la zona dei fogli di guerra limitata: 65 voli nuovi, su 319 del calendario.
+
+**In guerra convenzionale, la NATO.** Il profilo è quello del dossier 11 §3.0 [M]: in transito fino al primo punto, poi giù, a 60–150 m e 850–1000 km/h, lungo la via fino al bersaglio; indietro per la stessa via, e a casa. F-16 e A-10 di giorno in coppia o in quartetto, il Tornado anche di notte. Sul tratto basso, silenzio radio.
+
+- **Il pacchetto sulla Sosna**: quattro Tornado di Büchel, a 90 m, due al giorno fra le 2 e le 22. Il 17 ottobre, col seme di serie, sono sulla Sosna alle 7:59, alle 13:28 e alle 18:40.
+- **Il pacchetto su Nohra**: quattro F-16 di Hahn e di Ramstein, tre al giorno fra le 6 e le 18. **Il pacchetto su Hassleben**: quattro Tornado di Nörvenich, due al giorno, di giorno e di notte.
+- **La soppressione delle difese**: coppie di F-4 di Spangdahlem (l'F-4G con l'F-4E, la coppia «hunter-killer» [M]) sul battaglione Buk di Meiningen, tre al giorno fra le 5 e le 19.
+- **L'interdizione**: coppie di A-10 di Sembach sulle strade dietro il confine, di giorno, contro le colonne (11 §3.3 [A]).
+- **Le pattuglie**: coppie di F-15 di Bitburg sulla gamba della crisi (§10.18), a 7600 m, otto al giorno, giorno e notte.
+- **La spazzata**: quattro F-15 di Bitburg oltre il confine a 6000 m, due al giorno, davanti ai pacchetti.
+
+**Le armi aria-superficie della NATO non sono nel gioco.** I pacchetti vanno, passano, sono ingaggiati e cadono o rientrano, ma **non sganciano niente**: niente bombe, niente crateri, niente danni agli aeroporti né alla Sosna. Che cosa vuol dire per la vostra base lo dice il capitolo 12, §12.1.15.
+
+**In guerra convenzionale, il Patto: l'operazione aerea di fronte.** Il Prizrak è pensato come la punta dell'operazione aerea (volume 3, capitolo 4). Dalla 0.98.0 il resto dell'operazione vola, nel tratto del teatro: due colpi massicci a 8 ore l'uno dall'altro, come la CIA nel 1979 ricostruiva il primo giorno [A]; prima un'ondata che sopprime le difese in un corridoio, poi chi passa dal corridoio verso gli aeroporti [A].
+
+- **La prima ondata**: MiG-27 e Su-17 di Altenburg e di Allstedt, sei formazioni da quattro, in partenza fra le 5 e le 6, bassi a 150 m per il **corridoio di Fulda**, contro la fascia HAWK.
+- **La seconda ondata**: Su-24 di Großenhain, quattro coppie, in partenza fra le 13 e le 14, per il corridoio fino a Fritzlar.
+- **I disturbatori**: Mi-8 da guerra elettronica (i Mi-8PPA della visione) in orbita dietro il confine a 1500 m, fra le 4:30 e le 14:30. **Il disturbo non c'è**: sono voli, coi loro piani e la loro radio, e nessun radar della NATO ne è disturbato.
+- **La scorta**: coppie di MiG-23 di Köthen e di Merseburg in orbita sopra il corridoio a 5000 m, fra le 4:30 e le 14:30: la «pulizia dello spazio aereo» davanti alle ondate [M].
+
+Chi rientra torna per la stessa via: il **corridoio**, dove le difese amiche non sparano. Misurato il 17 ottobre col seme di serie: 223 voli di guerra, 128 della NATO e 95 del Patto.
+
+**Che cosa fanno, nel volo.**
+
+- **Le difese del Patto contro i pacchetti.** Dal nodo 84 le difese del Patto hanno un secondo motore che guarda un aereo della NATO oltre il confine, uno alla volta, con la catena di sempre (§10.13): in guerra, fuoco sugli ignoti fuori dai corridoi. Finora, in guerra aperta, il cielo era chiuso e non c'era nessuno da guardare. Misurato su «Porta aperta» alle 11:20 col teatro già in guerra aperta: i Buk di Mühlhausen, di Bad Langensalza e di Gotha lanciano sui Tornado di Hassleben, uno è abbattuto alle 11:20:57, gli altri tre rientrano.
+- **Le scorte in comune.** I due motori del Patto hanno gli stessi pezzi: ciò che uno spara, missili o colpi, lo perde anche l'altro, prima dalla riserva. Il motore dell'intruso, quando nasce, parte con le scorte che il primo ha in quel momento. Finché il motore dell'intruso non spara, contro di voi niente cambia. Il debriefing lo dice: «Scorte in comune: i reparti che hanno sparato agli intrusi hanno avuto meno missili per te.»
+- **I caccia del Patto con le armi vere.** In guerra i caccia d'allarme del Patto, con l'ordine, sparano con le armi vere, dalla 0.84.1: il MiG-23 con quattro R-60M e il cannone GSh-23L, il MiG-21 con due R-13M e il GSh-23L. Nel cielo di guerra i caccia d'allarme ci sono; col cielo chiuso non c'erano.
+- **Il fuoco amico al rientro.** Un aereo delle ondate che rientra per il corridoio è nel piano, e le difese amiche non gli sparano. Uno che un guasto fa tornare dritto, fuori dal corridoio, **e** col risponditore guasto (0,05, STIMA) è per le difese amiche una traccia che non risponde: lo guarda il motore dell'intruso, con la catena di sempre e, in guerra, le armi a vista con la probabilità piena. Sul registro: «FUOCO AMICO: ABBATTUTO …» (o COLPITO); nel debriefing: «Fuoco amico al rientro: *n* dei nostri colpiti dalle difese amiche, fuori dal corridoio col risponditore muto, *m* abbattuti.» Non è una prova per la NATO: è il prezzo dell'operazione.
+- **L'incursione sulla Sosna.** Quando un Tornado del pacchetto della Sosna le passa entro 3 km, sotto 600 m dal suolo (STIMA), c'è un'incursione, una per formazione, e la pista può restare chiusa per 4 ore. Le difese attorno alla Sosna (il Kub di Ohrdruf, le Shilka, gli Igla, il Buk di Gotha) ingaggiano i Tornado. Tutto nel capitolo 12, §12.1.15.
+
+Nel debriefing, fra le osservazioni, anche «Il cielo di guerra: *n* voli di guerra nel calendario del giorno.» e «Le difese del Patto hanno abbattuto *n* aerei della NATO.».
+
+**Che cosa vuol dire per voi.**
+
+- In guerra limitata, sopra la zona, dove i civili non volano (§10.15), ci sono ora **jet della NATO bassi e veloci**, muti alla radio, e coppie di F-15 in alto. Non vengono a cercarvi: sono eco in più, e testimoni; ogni eco non è più per forza la vostra. Il colpo sul posto comando passa a 8 km dalla Sosna.
+- Col teatro in guerra aperta **il cielo non è più vuoto**: pacchetti a 90–100 m nelle valli, F-15 in orbita e in spazzata, i caccia d'allarme che si alzano. Le difese del Patto hanno altri bersagli, e quello che spendono su di loro manca anche contro di voi, se vi sparassero per errore.
+- Dalle 5 del mattino, e di nuovo dalle 13, il corridoio di Fulda è pieno dei nostri. **A voi non danno protezione**: vi protegge il vostro piano, corridoio, finestra e codice (§10.13), non il loro.
+- Rientrare sulla Sosna mentre la NATO la attacca: capitolo 12, §12.1.15.
+
+**Il pilota di prova.** «Porta aperta» è la sortita che apre la guerra: vola col cielo di prima, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s). Se le attività di guerra volassero anche lì, cambierebbe: impronta 2436224CAA6DA53B, con gli stessi passi e lo stesso esito. Alle 11:20 i Tornado su Hassleben sono oltre il confine, tre battaglioni Buk lanciano 14 missili e ne abbattono uno, e la NATO alza i suoi caccia d'allarme 21 s prima; coi soli voli della NATO l'impronta è 9DCE124622DDFA31, coi soli voli del Patto non cambia. La Sosna attaccata al rientro non c'entra: «Porta aperta» finisce al punto U, senza rientro. «Porta aperta» volata col teatro già in guerra aperta (da riga di comando, `--teatro-ore 11.3333 --guerra-aperta`; volume 2, capitolo E5, §E5.3.13) è un altro volo: impronta 36D736195C7C9A5C, PARZIALE 3. Un nastro di prima della 0.98.0 si rivede com'era: in guerra aperta, col cielo chiuso (capitolo 15).
+
+**Che cosa non c'è.**
+
+- Le armi aria-superficie della NATO: niente bombe, niente crateri, niente danni alla Sosna né agli aeroporti del Patto. Gli F-4G della soppressione non lanciano niente: mancano gli antiradar coi loro dati, e i SAM non ne sono colpiti.
+- Il disturbo dei Mi-8PPA (sono solo voli), gli A-50, i diversivi.
+- Le difese della NATO contro le ondate del Patto: il motore della NATO guarda soltanto voi.
+- Più d'un intruso alla volta per le difese del Patto.
+- Il sito d'allarme dei MiG-29 (la base e il tipo non sono nel calendario), l'R-24 e l'R-3S (non hanno dati), i Mi-24 di confine con le armi vere.
+- La torre che vi nega l'atterraggio con la pista chiusa, il campo di riserva, i tratti d'autostrada.
+- Un aereo di linea come bersaglio in guerra aperta: il cielo civile è chiuso. In guerra limitata le tre porte del §10.17 valgono come prima.

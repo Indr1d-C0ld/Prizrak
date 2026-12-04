@@ -612,7 +612,7 @@ Un foglio col rifornimento in **guerra limitata** o **guerra convenzionale** (ca
 luci spente salvo il contenitore**, **aspetta 10 minuti invece di 20** (il circuito si chiude al giro dopo) e **non parla mai alla radio**,
 qualunque cosa dica il foglio. È dichiarata nel progetto, non è un esercizio di serie: nessun ordine del gioco la chiede ancora.
 
-In **guerra aperta** del teatro il cielo civile e il calendario sono chiusi (nodo 55): lì non c'è nessuna cisterna, variante o no.
+In **guerra aperta** del teatro il cielo civile e il calendario sono chiusi (nodo 55): lì non c'è nessuna cisterna, variante o no. *Dalla 0.98.0* il calendario della guerra aperta è il cielo di guerra (capitolo 10, §10.19): solo le missioni di guerra, e nemmeno lì una cisterna.
 
 ## 16.24 Che cosa non c'è ancora
 

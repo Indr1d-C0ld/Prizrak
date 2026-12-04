@@ -1,0 +1,21 @@
+# L'avversario in guerra (nodo 98, regola avversario_098; docs/10 §3.5, §8.1 riga 98; visione §4.1, E6). I numeri che il volo usa per ciò che
+# i voli di guerra fanno intorno al Prizrak. Le missioni stesse (chi vola, da dove, verso dove, quando) sono in data/traffico_aereo/militari.toml,
+# in fondo. Letto da engine/app/volo_guerra.cpp. Ogni numero con la sua natura.
+
+# L'incursione sulla Sosna. Le armi aria-superficie della NATO non sono nel lotto del gioco: un attacco con bombe, crateri sulla pista e danni ai
+# ricoveri non si può fare senza inventarle. Qui l'esito d'un passaggio, scritto come esito: la CIA nel 1979 stimava che un attacco a 15
+# aeroporti avrebbe chiuso 3–4 piste, riaperte in 4 ore e riparate in circa 16 (dossier 05 §2.8 [A]). Rovesciato sul Patto: PROPOSTA DI GIOCO
+[sosna]
+missioni = ["PACCHETTO_SOSNA"]   # le missioni del calendario che attaccano la Sosna
+raggio_m = 3000.0                # un attaccante è «sulla Sosna» entro questo raggio dalla pista: STIMA
+quota_m = 600.0                  # e sotto questa quota dal suolo: STIMA
+p_pista_chiusa = 0.23            # 3,5 su 15 [A], per formazione che passa
+pista_chiusa_h = 4.0             # riaperta in 4 ore [A]
+
+# Il fuoco amico al rientro (visione §4.1: «al rientro c'è il rischio di fuoco amico»; dossier 32 §8: dentro il piano nessuno spara). Un aereo
+# delle ondate che rientra per il corridoio è nel piano; uno che un guasto fa tornare dritto ne è fuori, e se il risponditore non risponde è per
+# le difese amiche una traccia ignota: la catena di sempre (32 §5–§8) decide. Quanto spesso un risponditore tace: nessun dato, STIMA
+[fuoco_amico]
+ondate = ["ONDATA_1", "ONDATA_2"]
+corridoio_m = 6000.0             # per il manuale: chi rientra per la via ci sta dentro (i gregari stanno a 1,5–3 km di lato). STIMA
+p_risponditore_guasto = 0.05     # STIMA

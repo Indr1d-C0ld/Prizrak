@@ -49,6 +49,7 @@
 //   prizrak --risponde <s> ...                 con le stesse: a quel secondo SILENZIO giù e il tasto della radio, la risposta a un ordine
 //   prizrak --obbedisce ...                    con le stesse: il pilota dei tratti obbedisce agli ordini in volo ricevuti
 //   prizrak --teatro-ore <h> ...               con le stesse: il teatro a tante ore dalla mezzanotte del 17 ottobre, dopo una sortita
+//   prizrak --guerra-aperta ...                con --teatro-ore: il teatro è già in guerra aperta (0.98: il cielo di guerra)
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
 //   prizrak --replay <file.prz>                finestra: rivede un volo
 //   prizrak --istantanea-replay <file> <nastro.prz> [s]   senza finestra: il replay all'istante s, in vista divina o --vista
@@ -183,6 +184,7 @@ bool intero_scelto = false;         // --intero: un foglio coi compiti volato da
 bool obbedisce_scelto = false;      // --obbedisce: a un richiamo ricevuto il pilota di prova vira verso la base e la passa
 bool irst_scelto = false;           // --irst: 0.96, un secondo dopo il decollo il pilota dei tratti accende l'IRST col suo interruttore (sul nastro)
 double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro dalla mezzanotte del 17 ottobre (dopo una sortita): la missione vola a quell'ora di quel giorno, coi suoi eventi dal seme
+bool guerra_aperta_scelta = false;  // --guerra-aperta: 0.98, con --teatro-ore il teatro è già in guerra aperta (dopo la sortita che l'ha aperta): il cielo di guerra
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
@@ -329,6 +331,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     if (teatro_ore >= 0.0) {
         StatoTeatro st;
         st.sortite = 1, st.ora_h = teatro_ore;
+        st.guerra_aperta = guerra_aperta_scelta;
         m.imposta_stato(st);
         m.ricarica();
     }
@@ -598,6 +601,7 @@ int main(int argc, char** argv) {
             else if (a == "--irst") irst_scelto = true;
             else if (a == "--intero") intero_scelto = true;
             else if (a == "--teatro-ore" && i + 1 < argc) teatro_ore = std::stod(argv[++i]);
+            else if (a == "--guerra-aperta") guerra_aperta_scelta = true;
             else if (a == "--bomba" && i + 1 < argc) {
                 double la = 0, lo = 0;
                 if (std::sscanf(argv[++i], "%lf,%lf", &la, &lo) != 2) throw std::runtime_error("--bomba: lat,lon");

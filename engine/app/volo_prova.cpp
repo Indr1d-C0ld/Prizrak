@@ -414,6 +414,7 @@ void VoloProva::crea_difesa() {
     azzera_contromisure();
     lista_pronta_ = false;
     errore_difesa_.clear();
+    guerra_azzera_098();   // 0.98
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
     if (terreno_.origine() == "procedurale" || !std::filesystem::exists(sc)) {
         prepara_strutture();
@@ -2851,6 +2852,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
     // 0.84: le difese del Patto con le armi vere, sotto la loro catena
     if (regole_.patto_084 && regole_.nato_082 && difesa_) passo_patto(dt, nel_cielo || con_missili);
+    // 0.98: le scorte in comune fra i due motori del Patto, l'incursione sulla Sosna. A regola spenta niente
+    if (regole_.avversario_098) guerra_passo_098();
     // 0.89: la prova della firma, chi ha visto il Prizrak, le fasi del piano spento e il tempo degli ordini dell'aereo smarrito
     if (regole_.firma_089) firma_passo(static_cast<double>(passi_) / 60.0);
     // 0.88: gli ordini in volo del comando, la lampada che annulla, la finestra di copertura. Non toccano il volo: registro, radio e fatti
@@ -3230,7 +3233,9 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
 }
 
 bool VoloProva::prepara_calendario() {
-    if (cielo_giorno_ < 0 || stato_.guerra_aperta || regole_.traffico_aereo <= 0.0) return false;   // è la guerra aperta che chiude il cielo, non una sortita
+    // è la guerra aperta che chiude il cielo, non una sortita. 0.98 (regola avversario_098): col teatro in guerra aperta il cielo di pace resta
+    // chiuso, ma ci vola la guerra (le missioni d'evento «guerra» e nient'altro)
+    if (cielo_giorno_ < 0 || (stato_.guerra_aperta && !cielo_di_guerra()) || regole_.traffico_aereo <= 0.0) return false;
     if (!calendario_provato_) {
         calendario_provato_ = true;
         if (const std::string f = dati_ + "/traffico_aereo/rete.toml"; std::filesystem::exists(f)) calendario_ = std::make_unique<CalendarioAereo>(CalendarioAereo::carica(f, terreno_));
@@ -3275,6 +3280,11 @@ bool VoloProva::prepara_calendario() {
     if (regole_.fascicolo_096) ev.dichiarati = dichiarati_;
     // 0.97 (regola avversario_097; docs/10 §3.5): in crisi le missioni dell'avversario e meno addestramento. In guerra fredda il calendario di prima
     if (regole_.avversario_097 && regole_.conflitto_085 && gradino_ && *gradino_ == Gradino::crisi) ev.avversario = 1;
+    // 0.98 (regola avversario_098; docs/10 §3.5): in guerra limitata le missioni di guerra della zona, dopo tutti gli altri voli. Col teatro in
+    // guerra aperta solo le missioni di guerra: il cielo di pace è chiuso e il resto degli eventi non c'è. La sortita che apre la guerra (il
+    // teatro non è ancora in guerra aperta: «Porta aperta») vola col cielo di prima
+    if (avversario_098_acceso() && *gradino_ == Gradino::guerra_limitata) ev.avversario = 2;
+    if (cielo_di_guerra()) ev = EventiCalendario{}, ev.avversario = 3;
     if (regole_.errore_095 && regole_.zona_093 && ev.cielo == 0 && stato_.civile_h >= 0.0 && stato_.orologio_h() - stato_.civile_h < 24.0 * errore_.giorni_cielo) ev.cielo = 1;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {

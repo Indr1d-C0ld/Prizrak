@@ -167,6 +167,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 96) live_->opzioni_gioco().regole.fascicolo_096 = false;
         // l'avversario in pace e in crisi: il calendario, i reparti e il briefing d'allora (regola avversario_097)
         if (letti >= 2 && a == 0 && b < 97) live_->opzioni_gioco().regole.avversario_097 = false;
+        // l'avversario in guerra: il cielo e le difese d'allora (regola avversario_098)
+        if (letti >= 2 && a == 0 && b < 98) live_->opzioni_gioco().regole.avversario_098 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

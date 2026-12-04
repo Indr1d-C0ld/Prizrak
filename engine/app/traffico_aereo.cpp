@@ -611,7 +611,8 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
                 MissioneMilitare k;
                 k.id = t["id"].value_or(std::string{});
                 const std::string q = t["tipo"].value_or(std::string{"area"});
-                k.tipo = q == "confine" ? MissioneMilitare::Tipo::confine : q == "orbita" ? MissioneMilitare::Tipo::orbita : q == "trasferta" ? MissioneMilitare::Tipo::trasferta : MissioneMilitare::Tipo::area;
+                k.tipo = q == "confine" ? MissioneMilitare::Tipo::confine : q == "orbita" ? MissioneMilitare::Tipo::orbita : q == "trasferta" ? MissioneMilitare::Tipo::trasferta
+                       : q == "attacco" ? MissioneMilitare::Tipo::attacco : MissioneMilitare::Tipo::area;
                 if (const auto* l = t["basi"].as_array())
                     for (const auto& b : *l) k.basi.push_back(c.indice_base(b.value_or(std::string{})));
                 if (const auto* l = t["aerei"].as_array())
@@ -1008,7 +1009,11 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
     effetto_avv_ = {};
     // Il giorno e i suoi vicini: chi è partito ieri sera vola ancora, e una missione può passare la mezzanotte
     std::vector<Coda> flotta;
+    // 0.98 (regola avversario_098): col teatro in guerra aperta il cielo di pace è chiuso, come dalla 0.55: niente civili, niente voli di pace,
+    // niente eventi. Restano solo le missioni di guerra, qui sotto
+    const bool solo_guerra = eventi_.avversario == 3;
     for (const int quale : {-1, 0, 1}) {
+        if (solo_guerra) break;
         genera_giorno(giorno_anno + quale, quale, flotta);
         if (militari > 0.0) genera_militari(giorno_anno + quale, quale, missioni_, 0, seme_, militari_x_, eventi_, voli_, code_);
         for (Coda& c : flotta) c.pronto -= 86400.0;
@@ -1019,27 +1024,27 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
     // nodo 88: i voli degli eventi di teatro, dopo tutti gli altri e dopo la separazione dei livelli (che guarda solo i civili, ma conta il
     // tempo dal primo volo che c'è): prendono le code che restano, e quelli di sempre non cambiano d'un numero né d'un livello. Poi si
     // rimettono in ordine d'orario senza scambiare fra loro quelli che c'erano
-    if (militari > 0.0 && (eventi_.copertura || eventi_.allarme_generale)) {
+    if (militari > 0.0 && !solo_guerra && (eventi_.copertura || eventi_.allarme_generale)) {
         for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_EVENTI, seme_, militari_x_, eventi_, voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
     // 0.89 (regola firma_089): l'aereo smarrito e gli elicotteri, dopo tutti gli altri come gli eventi del nodo 88: quelli di sempre non cambiano
     code_smarrito_ = {-1, -1, -1};
     tempi_smarrito_ = {};
-    if (militari > 0.0 && eventi_.smarrito) {
+    if (militari > 0.0 && !solo_guerra && eventi_.smarrito) {
         genera_smarrito(voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
     // 0.90 (regola rifornimento_090): la zona riservata, poi la cisterna, dopo tutti gli altri. Senza un foglio col rifornimento niente cambia
     cisterna_ = {};
-    if (militari > 0.0 && eventi_.rifornimento && rif_.ci_sono) {
+    if (militari > 0.0 && !solo_guerra && eventi_.rifornimento && rif_.ci_sono) {
         riserva_zona();
         genera_cisterna(voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
     // 0.96 (regola fascicolo_096): i voli dichiarati dal foglio, dopo tutti gli altri. Senza, niente cambia
     code_dichiarati_.clear();
-    if (militari > 0.0 && !eventi_.dichiarati.empty()) {
+    if (militari > 0.0 && !solo_guerra && !eventi_.dichiarati.empty()) {
         genera_dichiarati(voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
@@ -1049,6 +1054,14 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
         const std::size_t prima = voli_.size();
         for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_097, seme_, militari_x_, eventi_, voli_, code_);
         effetto_avv_.nuovi = static_cast<int>(voli_.size() - prima);
+        std::stable_sort(voli_.begin(), voli_.end(), per_ora);
+    }
+    // 0.98 (regola avversario_098): le missioni di guerra, dopo tutti gli altri voli e con la loro serie: quelli di sempre non cambiano d'un numero.
+    // In guerra limitata le «guerra_limitata» (solo quelle la cui via sta nella zona), col teatro in guerra aperta le «guerra»
+    if (militari > 0.0 && (eventi_.avversario == 2 || eventi_.avversario == 3)) {
+        const std::size_t prima = voli_.size();
+        for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_098, seme_, militari_x_, eventi_, voli_, code_);
+        effetto_avv_.guerra = static_cast<int>(voli_.size() - prima);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
     // 0.93 (regola zona_093): il cielo civile del gradino, per ultimo. Senza (eventi_.cielo < 0) niente cambia
@@ -1862,6 +1875,13 @@ void CalendarioAereo::prepara_militare(VoloCalendario& v, const MissioneMilitare
             const auto& q = m.via[static_cast<std::size_t>(passo) % m.via.size()];
             vola(q[0], q[1], m.quota_m, vel, false);
         }
+    } else if (m.tipo == MissioneMilitare::Tipo::attacco && !m.via.empty()) {
+        // 0.98: un pacchetto o un'ondata. Fino al primo punto in transito, poi giù e bassi lungo la via fino al bersaglio (l'ultimo punto); di lì
+        // indietro per la stessa via, il corridoio, fino al primo punto, e a casa
+        verso_basso(m.via[0][0], m.via[0][1]);
+        for (std::size_t i = 1; i < m.via.size(); ++i) vola(m.via[i][0], m.via[i][1], chi(m.via[i][0], m.via[i][1]), v_lavoro, basso);
+        v.t_sul_bersaglio = t;
+        for (std::size_t i = m.via.size() - 1; i-- > 0;) vola(m.via[i][0], m.via[i][1], chi(m.via[i][0], m.via[i][1]), v_lavoro, basso);
     } else if (m.tipo == MissioneMilitare::Tipo::trasferta && m.a >= 0) {
         const BaseMilitare& d = base_di(m.a);
         const double l = std::hypot(d.x - x, d.y - y);
@@ -1954,7 +1974,16 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vec
         const bool crisi_097 = m.evento == "crisi";
         if (crisi_097 != (sale == SALE_097)) continue;
         if (crisi_097 && eventi.avversario != 1) continue;
-        if (!m.evento.empty() && m.evento != "copertura" && !allarme && !crisi_097) continue;
+        // 0.98: le missioni di guerra volano solo nella loro chiamata (sale SALE_098): le «guerra_limitata» in guerra limitata, con la via dentro
+        // la zona (se il foglio ne ha una); le «guerra» col teatro in guerra aperta
+        const bool limitata_098 = m.evento == "guerra_limitata", guerra_098 = m.evento == "guerra";
+        if ((limitata_098 || guerra_098) != (sale == SALE_098)) continue;
+        if (limitata_098 && eventi.avversario != 2) continue;
+        if (guerra_098 && eventi.avversario != 3) continue;
+        if (limitata_098 && eventi.zona.size() >= 3 &&
+            std::any_of(m.via.begin(), m.via.end(), [&](const std::array<double, 2>& q) { return !dentro_zona(eventi.zona, q[0], q[1]); }))
+            continue;
+        if (!m.evento.empty() && m.evento != "copertura" && !allarme && !crisi_097 && !limitata_098 && !guerra_098) continue;
         // 0.97: in crisi meno addestramento NATO. Una formazione resta a terra con un'estrazione sua (h ^ SALE_097): le altre non cambiano, e le
         // code si consumano come se volasse
         const bool addestra_097 = sale == 0 && eventi.avversario == 1 && std::find(avv_.addestramento.begin(), avv_.addestramento.end(), m.id) != avv_.addestramento.end();
@@ -2012,6 +2041,7 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vec
                         const double piu = m.scarto_s * a, lato = m.lato_m * spost * ((a + 1) / 2);
                         const double pr = base_di(v.base).pista_deg * G_RAD;
                         v.t_partenza = capo.t_partenza + piu, v.t_arrivo = capo.t_arrivo + piu, v.t_stacco = capo.t_stacco + piu, v.t_contatto = capo.t_contatto + piu, v.fermo_fino = v.t_arrivo;
+                        if (capo.t_sul_bersaglio >= 0.0) v.t_sul_bersaglio = capo.t_sul_bersaglio + piu;   // 0.98
                         v.decolla = capo.decolla, v.atterra = capo.atterra, v.terra_testa = capo.terra_testa, v.terra_coda = capo.terra_coda;
                         v.punti = capo.punti;
                         const std::size_t ultimi = v.punti.size();
@@ -2030,6 +2060,7 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vec
                     }
                     v.t_partenza += scarto, v.t_arrivo += scarto, v.t_stacco += scarto, v.t_contatto += scarto, v.fermo_fino += scarto;
                     for (auto& w : v.punti) w.t += scarto;
+                    if (v.t_sul_bersaglio >= 0.0) v.t_sul_bersaglio += scarto;   // 0.98
                     v.oggi = quale == 0;
                     if (parco_097) {
                         ++effetto_avv_.a_terra;
