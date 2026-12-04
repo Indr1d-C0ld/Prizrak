@@ -20,7 +20,8 @@ class Terreno;
 // I numeri sono fissi: entrano nelle estrazioni. I prossimi generi prendono i numeri liberi dal 4 in su
 // 0.89 (regola firma_089): il 4, l'aereo leggero smarrito (P18), con la sua serie: gli eventi di prima, per uno stesso seme, non cambiano
 // 0.91 (regola rifornimento_091): il 5, la cisterna del rifornimento in volo (docs/11 §4.5), con la sua serie
-enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3, aereo_smarrito = 4, cisterna = 5, fuori_corridoio = 6 };   // 0.95: il 6, il fuori corridoio (T8)
+// 0.95: il 6, il fuori corridoio (T8). 0.96 (regola fascicolo_096): il 7, l'incidente con allerta (T11); l'8, il volo dell'est verso Berlino Ovest (T9)
+enum class GenereEventoTeatro : std::uint8_t { annullamento = 1, falso_allarme = 2, allarme_generale = 3, aereo_smarrito = 4, cisterna = 5, fuori_corridoio = 6, incidente = 7, tempelhof = 8 };
 
 // 0.91: che cosa fa la cisterna del rifornimento quel giorno (docs/11 §4.5). Un guasto al più: non parte (a terra a Brand), rientra (in
 // trasferta), il tubo non si svolge (in zona), la valvola che non apre (all'aggancio), il cherosene dalla giunzione (in travaso), una luce del

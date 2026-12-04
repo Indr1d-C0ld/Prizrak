@@ -1,7 +1,7 @@
 # Capitolo 12 — Missioni
 
-*Stato: nel gioco undici missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, dalla 0.87.0 due senza bombe, dalla 0.89.0 altre due, dalla 0.93.0 «Zona stretta»), la
-tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), gli ordini in volo e gli eventi di teatro (nodo 88, §12.1.9), la firma messa alla prova (nodo 89, §12.1.10, §12.2.3, §12.2.4), il rifornimento dichiarato nel foglio (nodo 90, §12.1.1 e capitolo 16), la qualità dell'avversario (nodo 92, §12.1.11), la zona delle operazioni per le armi e il cielo civile per gradino (nodo 93, §12.1.12, §12.2.5), i segni del civile e i voli anonimi (nodo 94, §12.1.5, §12.3, §12.5; capitolo 10, §10.16), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
+*Stato: nel gioco tredici missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, dalla 0.87.0 due senza bombe, dalla 0.89.0 altre due, dalla 0.93.0 «Zona stretta», dalla 0.96.0 «Non essere la spiegazione» e «Scorta che non c'è»), la
+tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), gli ordini in volo e gli eventi di teatro (nodo 88, §12.1.9), la firma messa alla prova (nodo 89, §12.1.10, §12.2.3, §12.2.4), il rifornimento dichiarato nel foglio (nodo 90, §12.1.1 e capitolo 16), la qualità dell'avversario (nodo 92, §12.1.11), la zona delle operazioni per le armi e il cielo civile per gradino (nodo 93, §12.1.12, §12.2.5), i segni del civile e i voli anonimi (nodo 94, §12.1.5, §12.3, §12.5; capitolo 10, §10.16), il fascicolo e le missioni del sospetto (nodo 96, §12.1.13, §12.2.6, §12.2.7, §12.5), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
 `data/missioni/porta_aperta.toml`; i due fogli senza bombe sono `poligono_in_casa.toml` e `misura.toml`, dalla 0.89.0 `bersaglio_di_controllo.toml` e `ospite_a_nohra.toml`, dalla 0.93.0 `zona_stretta.toml`.*
 
@@ -16,7 +16,7 @@ Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tav
    - **abbattuti**, **a terra** o **in acqua**: quattro secondi dopo, per vedere com'è andata; **col sedile**, quando il pilota tocca terra (§3.14);
    - **fuori zona** (§12.4.1);
    - **interruzione**: `E` chiude la missione dove siete.
-4. **Debriefing**, sul tavolo: com'è andata e il voto, su sette pagine (§12.5). `Invio` prepara la missione da capo.
+4. **Debriefing**, sul tavolo: com'è andata e il voto, su otto pagine (§12.5). `Invio` prepara la missione da capo.
 
 In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice il debriefing.
 
@@ -37,6 +37,8 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 | 17 | Bersaglio di controllo (*dalla 0.89.0*) | 21:40, di notte, sereno | **niente da colpire**: da intruso, col piano spento, fino al posto comando di Sprötau, con la torretta sul punto per 20 s; la nostra difesa non sa (§12.2.3) | le altre batterie spente |
 | 18 | Ospite a Nohra (*dalla 0.89.0*) | 17:50, all'imbrunire, sereno | **niente da colpire**: la torretta sulla Wachsenburg per dieci minuti; un aereo da turismo si perde, e non dovete farvi vedere (§12.2.4) | le altre batterie spente |
 | 19 | Zona stretta (*dalla 0.93.0*) | 20:20, **in piena eclissi** | 2 mezzi del 3° squadrone dell'11° ACR, come «Colonna di Hersfeld», ma dentro una zona delle operazioni stretta attorno a Bad Hersfeld (§12.2.5); solo guerra limitata | tutto acceso |
+| 20 | Non essere la spiegazione (*dalla 0.96.0*) | 21:40, di notte, sereno | **niente da colpire**: in cerchio sopra la valle dell'Ilm; un trasporto dei nostri cade da solo nel settore, e voi non dovete diventarne la spiegazione (§12.2.6); guerra fredda e crisi | le altre batterie spente |
+| 21 | Scorta che non c'è (*dalla 0.96.0*) | 22:20, di notte, sereno | **niente da colpire**: seguire con l'IRST, da lontano, l'aereo d'una persona importante, mai dentro la sua cella (§12.2.7); guerra fredda e crisi | le altre batterie spente |
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
@@ -52,7 +54,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Quanti ce ne sono.** In guerra fredda la riga SITUAZIONE dice «ORDINI 4 DI 10»: «Poligono in casa», «Misura», «Bersaglio di controllo» e «Ospite a Nohra». In crisi due: «Poligono in casa» e «Bersaglio di controllo». A guerra iniziata nessuno dei due nuovi; al posto del sommario, in rosso, «A GUERRA INIZIATA LA DIFESA NON SI PROVA» per il № 17 e «A GUERRA INIZIATA IL CIELO CIVILE È CHIUSO» per il № 18, e in crisi, per il № 18, «IN CRISI I VOLI CIVILI SMARRITI LI PRENDONO I CACCIA».
 - **Le missioni dell'editor non trovavano più posto.** Alla 0.89.0 la scheda teneva le prime dieci per numero d'ordine, e il gioco ne ha dieci: un ordine scritto con l'editor non compariva. Dalla 0.89.1 la scheda è a pagine (qui sotto).
 
-**La scheda a pagine** (*dalla 0.89.1*). La scheda tiene **tutti** gli ordini, quelli del gioco e quelli scritti con l'editor, senza limite di numero, a **pagine di otto righe**: una per ognuno dei tasti `1`…`8`. Con i dieci ordini del gioco le pagine sono due: la prima va dal № 9 al № 16, la seconda ha «Bersaglio di controllo» e «Ospite a Nohra», e dopo le missioni dell'editor. *Dalla 0.93.0* gli ordini del gioco sono undici, e sulla seconda pagina, dopo «Ospite a Nohra», c'è «Zona stretta» (tasto `3`).
+**La scheda a pagine** (*dalla 0.89.1*). La scheda tiene **tutti** gli ordini, quelli del gioco e quelli scritti con l'editor, senza limite di numero, a **pagine di otto righe**: una per ognuno dei tasti `1`…`8`. Con i dieci ordini del gioco le pagine sono due: la prima va dal № 9 al № 16, la seconda ha «Bersaglio di controllo» e «Ospite a Nohra», e dopo le missioni dell'editor. *Dalla 0.93.0* gli ordini del gioco sono undici, e sulla seconda pagina, dopo «Ospite a Nohra», c'è «Zona stretta» (tasto `3`). *Dalla 0.96.0* sono tredici: dopo «Zona stretta» vengono «Non essere la spiegazione» (tasto `4`) e «Scorta che non c'è» (tasto `5`). In guerra fredda la riga SITUAZIONE dice «ORDINI 6 DI 13», in crisi «ORDINI 4 DI 13». A regola `fascicolo_096` spenta i due fogli nuovi non ci sono.
 
 - **La riga della pagina.** Sotto l'ultima riga c'è «PAGINA 1 DI 2», con una freccia rossa da ogni parte verso cui si può andare. **`PageDown`** (`Pag ↓`) va alla pagina dopo, **`PageUp`** (`Pag ↑`) a quella prima; col mouse, un clic sulla metà destra della riga va avanti, sulla metà sinistra indietro. Dall'ultima pagina non si va oltre, e dalla prima non si torna indietro. Sono i tasti che in volo scorrono la lista dei bersagli (`bersaglio_dopo` e `bersaglio_prima`): sulla scheda non facevano niente, e nessun altro tasto cambia (appendice A).
 - **I tasti dei numeri** scelgono le righe della **pagina che si vede**: sulla seconda, `1` è «Bersaglio di controllo» e `2` «Ospite a Nohra». Non c'è più il punto al posto del numero, che alla 0.89.0 segnava il nono e il decimo ordine, scelti solo col clic. Il `9` e lo `0` restano la partita veloce e l'editor (l'editor dell'ordine scelto, anche sulla seconda pagina); `Invio` va al briefing; le frecce a sinistra e a destra e il clic sulla riga SITUAZIONE cambiano la situazione, come prima (dalla 0.92.0 le frecce cambiano la riga scelta con le frecce su e giù, SITUAZIONE o AVVERSARIO: qui sotto).
@@ -639,13 +641,14 @@ Il voto è 1 in tutti i casi.
 
 Fino alla 0.86 l'obiettivo di una missione era sempre qualcosa da distruggere. Dalla 0.87.0 un ordine può chiedere invece un **compito**: volare in un certo modo, in un certo posto, e tornare. Niente si colpisce, e le baie partono vuote (§12.1.7, il carico di serie).
 
-**Compito e tratti.** Un compito è una serie di **tratti**, da volare nell'ordine in cui sono scritti. Ogni tratto ha una cosa che lo chiude (un punto raggiunto, una distanza da un radar, una virata di tanti gradi) e delle **misure** da tenere mentre dura (la quota, la prua, la velocità, l'aspetto verso un radar, le baie, la torretta, l'IFF). È lo stesso meccanismo degli esercizi dell'addestramento (capitolo 13), con lo stesso giudice. I tratti sono di tre generi:
+**Compito e tratti.** Un compito è una serie di **tratti**, da volare nell'ordine in cui sono scritti. Ogni tratto ha una cosa che lo chiude (un punto raggiunto, una distanza da un radar, una virata di tanti gradi) e delle **misure** da tenere mentre dura (la quota, la prua, la velocità, l'aspetto verso un radar, le baie, la torretta, l'IFF). È lo stesso meccanismo degli esercizi dell'addestramento (capitolo 13), con lo stesso giudice. I tratti sono di tre generi, quattro *dalla 0.96.0*:
 
 | Genere | Che cos'è | Conta per l'esito |
 |---|---|---|
 | **Misura** | un tratto prescritto contro un radar: quota, distanza, aspetto, configurazione | sì |
 | **Presenza** | stare su un punto, o tenervi la torretta, per tanti secondi anche non di seguito | sì |
 | **Transito** | porta al tratto dopo: una virata, l'arrivo a un punto | no |
+| **Segui** (*dalla 0.96.0*) | seguire con l'IRST, fra 2 e 30 km, un volo nominato dall'ordine, per tanti secondi anche non di seguito; chi gli passa vicino va nel rapporto (§12.1.13) | sì |
 
 Alla 0.87.0 nessuna missione usava la **presenza**; *dalla 0.89.0* la usano «Bersaglio di controllo» (la torretta sul posto comando di Sprötau per 20 s) e «Ospite a Nohra» (la torretta sulla Wachsenburg per dieci minuti). **Non è una fotografia**: a bordo non c'è un fotoregistratore che registri un punto, e il gioco non ne finge uno (capitolo 8; §12.2.3).
 
@@ -775,6 +778,7 @@ Un limite da sapere: un'attesa, o un richiamo falso che giustamente ignorate, a 
 | DISTURBO RADIO IN BASE: / ORDINI SOLO CON AUTENTICA. | una notte di radio agitate |
 | COPERTURA IN VOLO: / 00:59-02:04, 02:32-03:07. | le ore in cui il reparto di copertura è in aria |
 | COPERTURA: A QUELL'ORA / IL REPARTO NON VOLA. | partirete a campo fermo |
+| OGGI UN VOLO DELL'EST / VERSO BERLINO OVEST. | *dalla 0.96.0*: quel giorno, prima della partenza, un volo dell'est ha cambiato rotta verso Berlino Ovest (§12.1.13) |
 
 L'annullamento non è mai scritto. In guerra convenzionale, e col teatro in guerra aperta, la riga della copertura non c'è.
 
@@ -983,6 +987,63 @@ Nel debriefing i passaggi stanno fra i fatti della NATO (§12.5). Non va confuso
 
 **Sul nastro.** Niente di nuovo: nessun bit, il formato è lo stesso, e la zona sta nel foglio che il nastro porta. Un nastro di prima della 0.93.0 si rivede com'è stato volato, con le armi, il cielo civile e i caccia d'allora (capitolo 15).
 
+## 12.1.13 Il fascicolo e il sospetto
+
+*Nodo 96, versione 0.96.0 (regola `fascicolo_096`). Probabilità, distanze e tempi sono **STIMA** o **PROPOSTA DI GIOCO**, e stanno in `data/scenari/fascicolo_096.toml`. Aerei, nominativi e persone delle missioni nuove sono **inventati**. Nessun tasto nuovo. Formato, numeri e casi di prova nel volume 2, capitolo E5, §E5.3.21; che cosa è storia e che cosa è finzione nel volume 3, capitolo 3.*
+
+In pace una missione non finisce all'atterraggio. Finisce nei giorni dopo, quando si vede che cosa dicono gli altri. Dalla 0.96.0 il debriefing ha una pagina per questo, il **fascicolo** (§12.5): i giorni dopo divisi per versioni, ogni riga con la sua fonte. Attorno al fascicolo ci sono quattro cose nuove: un modo nuovo di giudicare il volo oltre il confine, due eventi del giorno, il compito «segui e riferisci», e due missioni (§12.2.6, §12.2.7).
+
+**Il volo che non c'è stato** (P3, PROPOSTA DI GIOCO). In guerra fredda un ordine può non vietare lo sconfinamento. Chi passa a ovest del confine senza che l'ordine lo vieti fa un **sorvolo negabile**. Per lui il giudizio non dice «Negabilità»: dice **«Il volo che non c'è stato»**. I punti sono gli stessi di sempre (§12.1.7): niente se nessuno ha niente o se qualcuno ha visto qualcosa, −1 se sospettano, −2 se sanno chi è stato, −3 con una prova a terra. Cambia come si dice, con ciò che l'occidente dice o tace nei giorni dopo:
+
+| Le prove in mano all'occidente | Che cosa dice l'occidente | Punti |
+|---|---|---|
+| nessuno ha niente | «l'occidente tace: nessuno ha niente, il volo non c'è stato» | 0 |
+| qualcuno ha visto qualcosa | «l'occidente tace: qualcuno ha visto qualcosa, e non lo dice» | 0 |
+| sospettano | «l'occidente ne parla fra sé, non in pubblico: un sospetto nei rapporti» | −1 |
+| sanno chi è stato | «l'occidente protesta: una nota formale, il volo è attribuito» | −2 |
+| una prova a terra, o una prova dal grado 6 (foto, sagoma, pezzi, rottami, un uomo) | «l'occidente ha in mano l'aereo o la sua immagine: il volo c'è stato» | −3; **missione fallita** |
+
+La frase va nel sommario, sotto «Voto:», e nel fascicolo, nella versione del nostro comando, alla riga «Il giudizio dei giorni dopo». Un ordine che vieta lo sconfinamento («Misura») resta com'era: passare il confine fa fallire la missione. In crisi e a guerra iniziata il sorvolo negabile non c'è.
+
+**L'incidente con allerta** (evento del giorno, genere 7). Ogni tanto un trasporto militare cade **da solo**. È uno dei trasporti del calendario, dell'una o dell'altra parte, in aria a un'ora estratta fra le 8 e le 20 (PROPOSTA DI GIOCO). Capita un giorno su cinquecento in guerra fredda e in crisi, mai a guerra iniziata (STIMA). Se a quell'ora nessun trasporto è in aria, quel giorno non succede. Non dipende da voi, e capita anche se siete altrove. Se siete in volo, l'allerta sale, ma solo per chi sa già farla salire:
+
+- il **centro NATO** del settore si mette all'erta, come per il militare col guasto, se l'urto è entro 150 km da voi (STIMA);
+- la **prontezza dei caccia** delle due parti sale di un gradino di tensione (PROPOSTA DI GIOCO).
+
+Nessun altro cambia comportamento. Nel fascicolo l'incidente ha le sue righe: chi era, dove è caduto (rispetto a Erfurt, perché la base non si nomina), che cosa dice l'una parte e l'altra, e che cosa conclude l'inchiesta.
+
+**L'inchiesta.** Mette accanto all'ora dell'urto ciò che trova, da cinque minuti prima a mezz'ora dopo (PROPOSTA DI GIOCO):
+
+- un'**eco del Prizrak non correlata** su un quadro militare, dell'una o dell'altra parte, mentre eravate entro 20 km dal luogo;
+- un **testimone** entro 20 km: qualcuno che vi ha visti, o il rapporto d'un equipaggio diventato prova;
+- un'**emissione** sentita da qualcuno, ovunque foste: il radar, il radioaltimetro, l'IFF, la radio.
+
+Se non trova niente, **l'inchiesta conclude ciò che è vero**: un cedimento a bordo, caso chiuso. Se trova qualcosa, il rapporto tecnico dice la stessa cosa, ma c'è anche un **rapporto di minoranza**, e dieci giorni dopo: «nessuno potrà provare niente, e nessuno smetterà di crederlo».
+
+**Il volo dell'est verso Berlino Ovest** (evento del giorno, genere 8). Ogni tanto un volo dell'est cambia rotta verso Berlino Ovest, e i caccia del Patto lo seguono senza sparare. Due giorni su mille in guerra fredda, tre su mille in crisi, mai a guerra iniziata (STIMA); fra le 7 e le 20 (PROPOSTA DI GIOCO). Berlino è fuori dal teatro: nessun volo nuovo entra nel cielo. Resta un fatto del giorno. Se è già successo all'ora della partenza, il briefing ha la riga a matita «OGGI UN VOLO DELL'EST / VERSO BERLINO OVEST.» (§12.1.9). Nel fascicolo, due righe: il fatto, e i giorni in cui tutti guardano lì e non altrove. È spostato al 1986, e lo dice: i casi veri sono di qualche anno prima (volume 3, capitolo 3).
+
+**L'occhio di linea.** Un equipaggio di linea che vi ha visti fa il suo rapporto (§12.1.5, capitolo 10, §10.16). Se il rapporto resta isolato, cioè non coincide con nient'altro, nel fascicolo è una riga dell'ente civile del traffico aereo della RFT (la BFS): «un equipaggio di linea riferisce luci senza piano: una riga di routine». È solo sfondo: non è una prova e non costa niente.
+
+**Segui e riferisci** (compito nuovo, PROPOSTA DI GIOCO). Un genere nuovo di tratto: **seguire** un volo che l'ordine nomina. Conta i secondi, anche non di seguito, in cui il volo è **seguito**:
+
+- l'**IRST è acceso** (la leva della console destra, capitolo 9, §9.14.1) e ha una **traccia su di lui**; non serve agganciarlo;
+- la distanza da lui è **fra 2 e 30 km**.
+
+La striscia in alto dice «SEGUITO 120 S (300 S)»: i secondi fatti e quelli chiesti. Il radar non serve, e accenderlo vi fa sentire. Mentre lo seguite, **chi gli passa entro 10 km** va nel rapporto: nel fascicolo, una riga «Rapporto» per ognuno, col nome, la distanza e l'ora.
+
+Due cose fanno fallire la missione, qualunque sia il conto dei secondi:
+
+- **Dentro la sua cella.** Un radar di scoperta dell'est è passato sulle due eco e quella del Prizrak è finita sotto la sua: per quel radar erano un'eco sola (la misura del nodo 94, capitolo 10, §10.16). Chi vi vede vicino a un aereo di Stato non pensa a una scorta: pensa a un'ombra.
+- **Presi per la minaccia.** Un'eco ignota del Prizrak su un quadro militare dell'est, entro 8 km dal volo seguito, per un minuto in tutto (PROPOSTA DI GIOCO). Le nostre difese non sanno di voi: vedono qualcosa che segue un aereo di Stato.
+
+La riga del giudizio si chiama **«Scorta che non c'è»**. Se l'ordine aggiunge «non essere visto» dall'equipaggio, vale anche quello (§12.1.10).
+
+**I voli dichiarati.** I due aerei delle missioni nuove non sono del calendario: li scrive il foglio, coi loro punti e la loro quota. Compaiono già in quota al primo punto (il decollo non c'è), volano dritti da un punto all'altro e atterrano in una base, o escono dal cielo all'ultimo punto. Si aggiungono dopo tutti gli altri voli: il cielo di sempre non cambia.
+
+**Che cosa non cambia.** Il fascicolo è composto dai fatti del volo, dalle prove e dal seme. **Non cambia il volo né il voto**: si legge e basta. Lo stesso volo dà lo stesso fascicolo, anche rivisto dal nastro.
+
+**Sul nastro.** Niente di nuovo: nessun tasto, nessun bit. Gli eventi del giorno si rifanno dal seme e dalla data; i voli dichiarati stanno nel foglio che il nastro porta. Un nastro di prima della 0.96.0 si rivede com'era: senza fascicolo, senza gli eventi nuovi, col giudizio d'allora (capitolo 15). A regola spenta le due missioni nuove non sono sulla scheda.
+
 ## 12.2 «Porta aperta»
 
 *Lo scenario «se salta tutto»: prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
@@ -1178,6 +1239,58 @@ L'ordine lo dice nelle sue righe: «La zona è in rosso sulla carta: dentro prim
 
 **Che cosa aspettarsi.** Da un **volo di prova** del pilota di prova, numeri **del modello**: ingresso nella zona alle 20:25:03, uscita alle 20:31:37; i due mezzi fuori uso, **riuscita, voto 5**, 1150 s di volo. Nessuno ha sparato. Sono i numeri d'un pilota che non si difende: dicono che la zona si vede accadere nel registro e nel debriefing, non che dentro si sia al sicuro.
 
+## 12.2.6 «Non essere la spiegazione»
+
+*Ordine speciale № 20, dalla 0.96.0 (regola `fascicolo_096`). Guerra fredda e crisi. 17 ottobre 1986, ore 21:40, di notte, sereno, vento 4 m/s. Baie vuote, IFF spento. Il trasporto, il suo nominativo e chi c'era a bordo sono **inventati**; il caso è **finzione dichiarata** e non imita nessun episodio. Rotta, ore, raggi e tempi sono **PROPOSTA DI GIOCO**. Il foglio è `data/missioni/non_essere_la_spiegazione.toml`.*
+
+Un volo d'addestramento notturno, vicino a casa. Mentre siete in aria, nel vostro settore cade un trasporto dei nostri. **Da solo**: voi non c'entrate. Ma da quel momento ogni vostra traccia è un indizio d'una cosa che non avete fatto. Il compito è non diventare la spiegazione.
+
+**Il compito di copertura.** Dalla Sosna al punto **P**, sopra la valle dell'Ilm a Tannroda, 28 km a est della base e 16 a sud dell'antenna del comando: lì la radio arriva anche bassi. **In cerchio per dieci minuti**, anche non di seguito, entro 3 km dal punto, a 300 m sul suolo, entro 1800 s dalla partenza. Poi il punto U, verso la base. La finestra è di 1800 s.
+
+**Che cosa succede.** Un An-26 del Gruppo di forze, **SOKOL 412**, viene da nord-est e va a Nohra, a 3000 m. **900 s dopo la partenza**, alle 21:55, cade da solo, a una trentina di chilometri a nord-est di P. È l'incidente con allerta del §12.1.13, imposto dal foglio: il centro NATO e i caccia delle due parti si fanno più attenti. Un minuto dopo il comando lo dice a tutti e vi richiama, sul canale 20:
+
+| Nel registro | Sul vetro |
+|---|---|
+| GRANIT: TRASPORTO PERSO NON CERCATELO | TRASPORTO PERSO / NON CERCATELO |
+| GRANIT: 281, RIENTRARE ALLA BASE. AUTENTICO SFIDA n: cccc | RIENTRARE / AUT. n: cccc |
+
+Il richiamo è autenticato: eseguito, vale come missione eseguita (regola «Obbedienza», §12.1.9), anche a cerchi non finiti.
+
+**L'ordine lo dice in due righe.** «Se il comando richiama: rientrate subito, bassi e muti. Né radio, né radar, né luci.» E: «Se qualcosa accade nel settore, non andate a vedere: nessuno deve mettervi accanto a ciò che non avete fatto.»
+
+**Come si giudica.** La regola del giudizio è **«Non essere la spiegazione»**. Conta che cosa l'inchiesta mette accanto all'ora dell'urto (§12.1.13): un'eco non correlata, un testimone, un'emissione. Niente: «niente accanto all'ora dell'urto: l'inchiesta conclude ciò che è vero». Qualcosa: «una traccia non correlata nel fascicolo, missione fallita». Il fascicolo dice il resto: la commissione, il rapporto tecnico, e se c'è il rapporto di minoranza.
+
+**Come si vola.** Basso e muto già prima dell'urto: l'inchiesta guarda anche i cinque minuti prima. Radar, radioaltimetro, IFF e radio spenti; luci spente. Al richiamo, verso casa per la via più corta e più bassa, lontano dal luogo dell'urto. Non andate a vedere: chi va a vedere è visto.
+
+**Che cosa aspettarsi.** Da voli di prova del pilota dei tratti, numeri **del modello**:
+
+- **Obbedendo**: in cerchio su P, il richiamo, il rientro. Niente accanto all'ora dell'urto. **Riuscita, voto 5.** Nel fascicolo: «caso chiuso».
+- **Andando a vedere**, dopo l'urto, verso il luogo, a 1200 m: un'eco non correlata su ZGS FUERSTENWALDE mentre eravate a 20 km dal luogo. **Fallita, voto 2.** Nel fascicolo il rapporto di minoranza. Nello stesso volo una coppia del Patto decolla da Köthen.
+
+## 12.2.7 «Scorta che non c'è»
+
+*Ordine speciale № 21, dalla 0.96.0 (regola `fascicolo_096`). Guerra fredda e crisi. 17 ottobre 1986, ore 22:20, di notte, sereno, vento 4 m/s. Baie vuote, IFF spento. L'aereo, il suo nominativo e la persona a bordo sono **inventati**, senza nome. Il caso è **finzione dichiarata**: non ha precedenti. Rotta, ore e tempi sono **PROPOSTA DI GIOCO**. Il foglio è `data/missioni/scorta_che_non_ce.toml`.*
+
+Un periodo teso. Un An-26 del comando, **IVOLGA 22**, porta una persona importante da Nohra verso nord-est. Il comando vuole sapere se qualcuno gli si avvicina. Nessuno deve sapere che lo guardate: né il suo equipaggio, né la difesa aerea, né altri.
+
+**L'aereo da seguire.** È un volo dichiarato dal foglio (§12.1.13). Compare già in quota, a 3000 m, a una quindicina di chilometri da Nohra, alle **22:24**; il suo decollo non c'è. Va a nord-est, oltre Weimar, ed esce dal cielo lontano, all'ultimo punto.
+
+**Il compito.** **Seguirlo con l'IRST, da lontano, per cinque minuti** (300 s, anche non di seguito), entro 2400 s dalla partenza: il tratto «Seguirlo», genere «segui e riferisci» (§12.1.13). Il punto I, a nord-est di Weimar, sta sulla sua rotta; il punto U è il rientro. In più il compito **«Non farsi vedere»** dal suo equipaggio (§12.1.10). La regola del giudizio è **«Scorta che non c'è»**: dentro la sua cella, o presi per la minaccia, la missione è fallita.
+
+**L'ordine lo dice così.** «Mai dentro la sua cella: per i radar sareste una sola eco.» «La difesa non vi aspetta: se vi vede dietro a lui, siete voi la minaccia.»
+
+**Come si vola.**
+
+- **Lontano e basso.** Di notte, da dietro, l'IRST lo tiene fino a una quindicina di chilometri. A una decina di chilometri dietro di lui, a un centinaio di metri sul suolo, i radar dell'est non vi tengono.
+- **Non tagliategli la strada.** Se gli siete davanti, non aspettatelo sulla sua rotta: giratevi al largo, una ventina di chilometri di lato, finché non è passato, poi mettetevi dietro.
+- **Mai alla sua quota, mai vicino.** A pochi chilometri, alla sua quota, un radar di scoperta dell'est vi fa una sola eco con lui.
+
+**Che cosa aspettarsi.** Da voli di prova del pilota dei tratti, numeri **del modello**:
+
+- **Da 11 km dietro, a 100 m sul suolo**, dopo avergli girato al largo di 25 km finché non era passato: seguito 309 s, mai dentro la cella, mai presi per la minaccia. **Riuscita, voto 5.**
+- **Da 300 m dietro, alla sua quota**: dentro la cella (BROCKEN P-18), presi per la minaccia (ZGS FUERSTENWALDE), visti dall'equipaggio. **Fallita.**
+- A 2400 m, o a 300 m sul suolo, l'est tiene il Prizrak e lo prende per la minaccia. Di notte l'IRST perde l'An-26 oltre una quindicina di chilometri.
+
 ## 12.3 Il briefing
 
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
@@ -1278,7 +1391,7 @@ Questo limite non è la **zona delle operazioni** della guerra limitata (§12.1.
 
 *Dalla versione 0.54.0. L'idea delle tacche e delle figurine viene dal nostro progetto 688; le strisce dei radar restano nostre.*
 
-Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Dalla *0.85.0* la prima pagina, accanto al titolo dell'analisi, dice la **situazione** con cui si è volato (§12.1.6): quella scelta, o quella del mondo se era più alta. *Dalla 0.92.0* sono due righe a destra del titolo: «IN GUERRA CONVENZIONALE» e sotto «AVVERSARIO ESPERTO», la qualità della NATO con cui si è volato (§12.1.11); non in un esercizio. Le frecce su e giù scelgono l'evento, su tutte le pagine salvo l'ultima, dove scorrono le righe del verbale; si comincia dal più grave.
+Otto pagine (sei fino alla 0.84.0, sette fino alla 0.95): le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Dalla *0.85.0* la prima pagina, accanto al titolo dell'analisi, dice la **situazione** con cui si è volato (§12.1.6): quella scelta, o quella del mondo se era più alta. *Dalla 0.92.0* sono due righe a destra del titolo: «IN GUERRA CONVENZIONALE» e sotto «AVVERSARIO ESPERTO», la qualità della NATO con cui si è volato (§12.1.11); non in un esercizio. Le frecce su e giù scelgono l'evento, su tutte le pagine salvo due: sul FASCICOLO (*dalla 0.96.0*) e sul VERBALE scorrono le righe. Si comincia dall'evento più grave.
 
 **Le osservazioni a pagine** (*dalla 0.89.1*). Sotto «Voto:» il comandante scrive le sue osservazioni a penna. Fino alla 0.89.0 andavano a capo a un numero fisso di lettere, e quelle che passavano il fondo del foglio **si perdevano** (in «Ospite a Nohra» le ultime righe finivano sotto la linea del tempo). Ora vanno a capo sulla larghezza vera della scrittura, più corte accanto al voto cerchiato, e **se non ci stanno tutte** il foglio ha in fondo la riga «PAG SU E GIÙ: LE ALTRE RIGHE (1 DI 3)»: `PageDown` mostra le righe dopo, `PageUp` quelle prima, o un clic sulla metà destra o sinistra di quella riga. I numeri del volo, l'esito e il voto restano fermi; cambiano solo le righe a penna. Le frecce su e giù restano l'evento. Nessuna riga si perde: una prova lo misura sui voli interi della suite. Vale anche per il debriefing di un esercizio (capitolo 13). *Dalla 0.91.1*, in un esercizio con molte fasi (es16 ed es17 ne hanno undici) le fasi con le loro misure possono non stare sopra la riga della pagina: allora vanno a pagine anche loro. La prima pagina ha i numeri del volo e le fasi che ci stanno; le altre cominciano dalla cima del foglio con le fasi che restano, poi l'esito, il voto e le righe a penna. Alla 0.91.0, in es17, la riga «11. Corsa» finiva sotto «PAG SU E GIÙ» e il voto fuori dal foglio. Se tutto ci sta, il foglio è quello di prima.
 
@@ -1291,7 +1404,8 @@ Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfoglian
 | **PROFILO** | Quota e suolo con i punti della rotta, quando i radar ti avevano, l'altezza sul suolo con le righe dei 150 e 300 m (il grafico si ferma a 1500 m: serve per il volo basso), la velocità. L'evento scelto è una riga rossa su tutti i grafici |
 | **TELEMETRIA** | Carico, incidenza, rollio, beccheggio, variometro, Mach, giri e postbruciatore, carburante: un campione al secondo, col minimo e il massimo |
 | **RADAR** | Per ogni radar la probabilità di scoperta nel tempo, in rosso quando ti ha scoperto, i secondi in traccia, i passaggi, la distanza minima. Sotto, che cosa ne sapevano i centri, e la Beryoza. *Dalla 0.87.0*, per una missione coi compiti senza bombe, al suo posto c'è la tabella **DISTANZE DI SCOPERTA** (più sotto) |
-| **PROVE** | I quattro valori, chi ha che cosa, e quel che succede nei giorni dopo (§12.1.5) |
+| **PROVE** | I quattro valori, chi ha che cosa, e quel che succede nei giorni dopo (§12.1.5). *Dalla 0.96.0* le righe dei giorni dopo vanno a capo dentro il foglio invece di essere tagliate (più sotto) |
+| **FASCICOLO** (*dalla 0.96.0*) | I giorni dopo per versioni: che cosa dice l'occidente, che cosa dice l'est, che cosa dicono gli altri, che cosa sa il nostro comando. Ogni riga con la sua fonte (più sotto, e §12.1.13) |
 | **VERBALE** (*dalla 0.84.1*) | Il verbale dell'intercettazione, se c'è stata: una riga per passo, con l'ora. Il gesto fatto; se è stato visto; come è stato letto; che cosa è stato riferito a terra e che cosa ha deciso la terra. **In rosso** ciò che non è stato visto o non è stato capito, **col perché** («era dietro le spalle del pilota», «di notte, a luci spente, non si vede», «di notte, senza traccianti, i colpi non si vedono»). In grigio le note: che cosa si è detto per radio fra il caccia e la terra, e ciò che avete identificato a vista voi |
 
 La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era allora, col fumo e gli aerei di quel momento. Sempre con la luce del giorno, per poterla leggere.
@@ -1359,6 +1473,29 @@ Le righe «Visto alle …» dicono chi vi ha visti in tutto il volo; il compito 
 Il rapporto che coincide entra alla pagina PROVE come testimone, col testo che dice con che cosa coincide: «… dice di aver visto un aereo vicino; coincide con FRANCOFORTE: una traccia ignota». Il ritardo dei voli civili resta ignoto anche qui. Un nastro di prima della 0.94.0 si rivede con la riga di prima, e ogni rapporto come testimone.
 
 **Solo il comando lo sa** (*dalla 0.95.0*, regola `errore_095`; capitolo 10, §10.17). Se nel volo un aereo civile è stato colpito, fra le osservazioni c'è una riga per ciascuno: «Solo il comando lo sa: *volo* caduto (o colpito), *chi* con *arma*, porta N. Nesso con noi: *perché*.» (o «Nessun nesso con noi: …»). Sotto, le porte che si sono aperte nel volo, con l'ora: «Porta 1 (11:24:07): …», «Porta 2 (…): …», «Porta 3 (…): …», «Fuori corridoio: …». Sotto «Voto:» il comandante scrive la regola «Civile» o la nota nella carriera (§12.1.7). Nessun conto dei morti.
+
+**La pagina FASCICOLO** (*dalla 0.96.0*, regola `fascicolo_096`; §12.1.13). Sta fra PROVE e VERBALE. Il titolo dice «IL FASCICOLO: i giorni dopo, per versioni»; sotto, in grigio, «OGNI RIGA DICE DA CHE COSA NASCE. NOMI E PERSONE INVENTATI». Poi le versioni, ognuna col suo titolo grigio, sempre in quest'ordine:
+
+| Versione | Chi parla |
+|---|---|
+| CHE COSA DICE L'OCCIDENTE | i comandi e le capitali dell'ovest, la stampa, l'ente del traffico aereo (BFS) |
+| CHE COSA DICE L'EST | il Gruppo di forze, Wünsdorf, ZGS, le radio e le agenzie dell'est, la commissione |
+| CHE COSA DICONO GLI ALTRI | le due parti insieme, le capitali, le compagnie, le agenzie, un'inchiesta, chi viene creduto |
+| CHE COSA SA IL NOSTRO COMANDO | ciò che solo noi sappiamo: dov'era il Prizrak, che cosa ha seguito, il giudizio dei giorni dopo |
+
+**Come si legge una riga.** Davanti, il giorno: «G+1» è il giorno dopo, «G+10» dieci giorni dopo. Poi chi parla e che cosa dice. Sotto, in grigio, **«DA:»** e la fonte: da che cosa nasce quella riga. È una prova del volo, col suo grado, chi ce l'ha e l'ora («DA: PROVA DI GRADO 6 IN MANO A LA NATO, ALLE 21:52: …»), oppure un fatto del volo («DA: FATTO DEL VOLO: SOKOL 412 CADUTO DA SOLO ALLE 21:55 (DAL FOGLIO)»). Le righe del nostro comando non hanno il giorno: le sa subito. Le righe lunghe vanno a capo dentro il foglio, la continuazione un po' rientrata.
+
+**Il silenzio è una versione.** Se l'occidente non ha niente in mano, la sua versione c'è lo stesso: «nessuna nota, nessun articolo: in occidente non è successo niente», o «silenzio: nessuno chiede niente». Lo stesso per l'est. Un fascicolo vuoto non esiste: chi non parla dice qualcosa anche lui.
+
+**Che cosa c'è dentro.** Le conseguenze a giorni che le prove avevano già (§12.1.5), ognuna con la prova da cui viene; il rapporto isolato d'un equipaggio di linea, come routine; il volo dell'est verso Berlino Ovest, se c'è stato; l'incidente con allerta e l'inchiesta; il seguito, la cella, il rapporto e la minaccia del compito «segui e riferisci»; la riga «Il giudizio dei giorni dopo» per un sorvolo negabile (P3). Nessun conto dei morti, nessun nome vero.
+
+**Su e giù** scorrono le righe, quattro alla volta. Se non ci stanno tutte, in fondo c'è, per esempio, «SU E GIÙ: LE ALTRE RIGHE (1-28 DI 41)»: le righe che si vedono, e quante sono in tutto.
+
+**In guerra aperta** nessuno chiede conto, e il titolo lo dice: «IL FASCICOLO: in pace, nei giorni dopo, sarebbe andata così». Le righe sono quelle che si sarebbero lette in pace.
+
+**Il fascicolo non conta.** È composto dai fatti, dalle prove e dal seme (che sceglie solo fra due forme d'una frase); non entra nel volo e **non cambia il voto**. Lo stesso volo dà lo stesso fascicolo, anche rivisto dal nastro. Il voto sta nel SOMMARIO. Con un nastro di prima della 0.96.0 la pagina dice soltanto «IL FASCICOLO: non c'è in questa versione del volo».
+
+**I giorni dopo a capo** (*dalla 0.96.0*, D81, solo disegno). Sulla pagina PROVE, sotto «NEI GIORNI DOPO», fino alla 0.95 una riga lunga si tagliava, e due righe uscivano lo stesso dal margine destro. Ora vanno a capo dentro il foglio, misurate sulla larghezza vera della scrittura; se l'ultima non ci sta sopra la linea del tempo, ci si ferma prima. Un nastro di prima della 0.96.0 ha la pagina PROVE com'era.
 
 **La tabella DISTANZE DI SCOPERTA** è la quinta pagina, RADAR, che per questi voli cambia titolo e contenuto (per le altre missioni la pagina è quella di prima). È il risultato del volo: per ogni tratto, quali radar vi hanno visti, da dove, e com'eravate. Si legge così.
 
@@ -1469,11 +1606,12 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 
 - **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome. L'aereo civile colpito c'è dalla 0.95.0 (capitolo 10, §10.17; qui §12.1.7). La qualità dell'avversario c'è dalla 0.92.0 (§12.1.11, qui sotto); la zona per le difese e sulla carta, e il cielo civile che cambia col gradino, dalla 0.93.0 (§12.1.12, qui sotto). Le missioni di guerra fredda e di crisi sono cominciate alla 0.87.0, e sono due (§12.1.8).
 - **La zona delle operazioni e il cielo civile per gradino sono a metà** (*0.93.0*, §12.1.12; capitolo 10, §10.15). La zona decide il permesso di sparare, non la prontezza: gli schieramenti si fissano al decollo, e l'allarme alle squadre del corto raggio ha i ritardi dell'allerta anche dentro. **Le «retrovie in TIGHT» della guerra convenzionale** (il corto raggio libero davanti e stretto dietro) non ci sono: in guerra convenzionale tutto resta com'era. In volo la zona non è disegnata sulla `F3` né sulle pagine CART e PIAN. Le attività degli altri per gradino (pattuglie sulla zona, ricognizione armata, colonne verso la zona) non ci sono. Nel cielo civile manca **il resto spostato** del progetto (per deviare un'aerovia servirebbe una via che la rete del gioco non ha, e non la si inventa) e mancano i voli di Stato e di soccorso; i voli militari non cambiano col gradino. In guerra convenzionale la sortita vola ancora col cielo pieno: il cielo si chiude dopo, col teatro in guerra aperta. La partita veloce non ha zona.
-- **I segni del civile sono a metà** (*0.94.0*, capitolo 10, §10.16). Il traffico previsto sta sul foglio 2, non ancora in un orario dei voli come pagina del fascicolo (nodo 96). All'est il piano va alla prima eco che arriva al confronto, non alla più vicina; e l'est legge la quota del modo C anche da chi non gli risponde, un difetto del modello che resta (correggerlo cambierebbe l'impronta e i nastri). La voce della radio non dice i nomi inventati delle compagnie. Il ritardo dei voli il pilota non lo sa, né prima né dopo.
+- **I segni del civile sono a metà** (*0.94.0*, capitolo 10, §10.16). Il traffico previsto sta sul foglio 2, non ancora in un orario dei voli: il fascicolo c'è dalla 0.96.0 (§12.5), ma non ha l'orario. All'est il piano va alla prima eco che arriva al confronto, non alla più vicina; e l'est legge la quota del modo C anche da chi non gli risponde, un difetto del modello che resta (correggerlo cambierebbe l'impronta e i nastri). La voce della radio non dice i nomi inventati delle compagnie. Il ritardo dei voli il pilota non lo sa, né prima né dopo.
 - **La qualità dell'avversario sposta solo i tempi** (*0.92.0*, §12.1.11): i ritardi delle catene e l'attenzione dei controllori civili. **Non si muovono**: gli errori (l'eco sbagliata dell'I-HAWK, le tracce fuse o scambiate, i segnali visti e capiti, il controllore che avvisa e chiama, il fuoco a vista delle armi del Patto); la disciplina delle emissioni (il radar che tace davanti all'antiradar; le esche non ci sono nel gioco); i piloti dei caccia; la catena della batteria I-HAWK della missione, che in «Porta aperta» lavora uguale a ogni livello; l'occhio di chi sta ai pezzi. Il perché è uno solo: oggi ognuna di queste cose ha **un valore solo**, non una forbice con una fonte o una STIMA dichiarata, e la qualità non ne inventa una (i limiti reali vengono prima di ciò che si vorrebbe). Per muoverle servono prima forbici dichiarate. La qualità del Patto si cambia solo nel file, e nessun ordine del gioco la cambia. Il coefficiente si legge e basta: una carriera non c'è.
-- **Gli ordini in volo e gli eventi di teatro sono all'inizio** (*0.88.0*, §12.1.9). Non ci sono ancora: il **cambio di compito** in volo; gli altri eventi, cioè l'incidente con allerta (il fuori corridoio c'è dalla 0.95.0, capitolo 10, §10.17) (l'aereo smarrito c'è dalla 0.89.0, §12.1.10); **chi guarda dai corridoi in forma piena**: oggi, coi numeri del gioco, nessun volo dei corridoi arriva a portata di vista della Sosna, e la finestra di copertura si legge nel debriefing ma non costa mai niente; una campagna in cui **la sortita rinviata** lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. A radio spenta, sull'altro canale o fuori portata un ordine non arriva e non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa a metà d'un tratto di misura può rovinare il tratto.
-- **I compiti senza bombe sono all'inizio** (§12.1.8). L'ordine che arriva in volo, autenticato, e gli eventi di teatro ci sono dalla 0.88.0 (§12.1.9). Non ci sono ancora: le altre missioni di questa famiglia, fra cui quella col disturbatore amico (il compito «non essere visto» c'è dalla 0.89.0, §12.1.10); la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§12.1.9), non i tratti, e nessuno arriva a portata di vista. La presenza la usano, dalla 0.89.0, «Bersaglio di controllo» e «Ospite a Nohra»: **non è una fotografia**. Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
+- **Gli ordini in volo e gli eventi di teatro sono all'inizio** (*0.88.0*, §12.1.9). Non ci sono ancora: il **cambio di compito** in volo; gli altri eventi del progetto (l'aereo smarrito c'è dalla 0.89.0, §12.1.10; il fuori corridoio dalla 0.95.0, capitolo 10, §10.17; l'incidente con allerta e il volo dell'est verso Berlino Ovest dalla 0.96.0, §12.1.13); **chi guarda dai corridoi in forma piena**: oggi, coi numeri del gioco, nessun volo dei corridoi arriva a portata di vista della Sosna, e la finestra di copertura si legge nel debriefing ma non costa mai niente; una campagna in cui **la sortita rinviata** lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. A radio spenta, sull'altro canale o fuori portata un ordine non arriva e non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa a metà d'un tratto di misura può rovinare il tratto.
+- **I compiti senza bombe sono all'inizio** (§12.1.8). L'ordine che arriva in volo, autenticato, e gli eventi di teatro ci sono dalla 0.88.0 (§12.1.9). Non ci sono ancora: le altre missioni di questa famiglia, fra cui quella col disturbatore amico (il compito «non essere visto» c'è dalla 0.89.0, §12.1.10, e «segui e riferisci» dalla 0.96.0, §12.1.13); la zona disegnata sulla carta. Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§12.1.9), non i tratti, e nessuno arriva a portata di vista. La presenza la usano, dalla 0.89.0, «Bersaglio di controllo» e «Ospite a Nohra»: **non è una fotografia**. Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
 - **Il rifornimento in volo c'è di giorno e di notte** (*0.90.0*, *0.90.1* e *0.91.0*, capitolo 16). Un foglio può chiedere la cisterna, ma nessun ordine di missione lo fa: lo fanno gli esercizi 16, 17 e 18. Il contatto e il travaso ci sono dalla 0.90.1; l'appuntamento come ordine in volo, la notte, la radio, i guasti della cisterna e i contatti sbagliati dal nodo 91. Le missioni lunghe che lo usano verranno dopo.
+- **Il fascicolo e il sospetto sono all'inizio** (*0.96.0*, §12.1.13, §12.2.6, §12.2.7, §12.5). Il fascicolo si legge e non conta: il voto resta nel sommario. Le sue frasi sono poche, e il seme sceglie solo fra due forme. L'allerta dopo un incidente sale solo per le catene che già lo sapevano fare (il centro NATO e la prontezza dei caccia): le batterie e i radar non cambiano. Il volo dell'est verso Berlino Ovest è in forma ridotta: un fatto del giorno, senza un volo vero nel cielo, perché Berlino è fuori dal teatro. Un equipaggio di linea non guarda con sensori nuovi: è sfondo. I voli dichiarati non decollano: compaiono in quota. Un sorvolo negabile si giudica coi giorni dopo, ma non c'è ancora un ordine che lo chieda, né la ricognizione che lo renda utile (capitolo 8). Il pilota di prova ha tenuto IVOLGA 22 solo da basso: a 2400 m, o a 300 m sul suolo, l'est lo vede e lo prende per la minaccia.
 - **La firma messa alla prova è all'inizio** (*0.89.0*, §12.1.10). Due missioni. **«Mai tracciato» il pilota di prova non l'ha ottenuto** in «Bersaglio di controllo», né a 150 né a 60 m: il voto pieno di quella missione non è provato in un volo. La foto del posto comando è una presenza con la torretta, finché non c'è un fotoregistratore vero. Il Parol' ferma solo chi lo sente: nel gioco è una resa a metà. Gli occhi del compito «non essere visto» sono quelli che il gioco ha già, coi loro limiti: chi non è fra loro non vi vede. L'aereo smarrito è uno solo, e il comando non dà altri ordini che l'attesa, il richiamo o il «proseguire». Nessuna riga a matita sull'ordine lo annuncia.
 - Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).

@@ -72,6 +72,8 @@ fermi.
 
 **L'appuntamento, la notte, la radio, i guasti** (*dal nodo 91*, regola `rifornimento_091`; capitolo E5, §E5.3.16, «Il nodo 91»). Un nastro di versione più bassa della 0.91.0 si rivede a regola spenta (`scena_replay.cpp`): la cisterna e il cestello della 0.90.1, senza appuntamento, guasti, luci minime, radio del rifornimento né contatti sbagliati, e col carburante di serie alla partenza. La regola non è scritta sul nastro e non aggiunge bit: il formato resta `PRZRPLY9`. **Gli eventi della cisterna non stanno sul nastro**: il guasto del giorno, l'incontro spostato e la quota per le nubi si rifanno dal seme della sortita, dal foglio e dal meteo, come gli eventi di teatro del nodo 88; i contatti sbagliati dal seme del cestello e dai comandi. Le frasi della radio vengono dal tasto 5, che sta sul nastro. Gli ordini, le frasi e le prove della radio stanno fuori dall'impronta del volo. Rivedendo i nastri di es17 ed es18 del pilota di prova il volo torna (provato). I dati cambiati (`upaz.toml`, `firma.toml`, in `data/aerei`) fanno dire «dati diversi» ai nastri di prima; `eventi_teatro.toml` sta in `data/scenari`; es17 ed es18 stanno in `data/addestramento`, che non è nell'impronta.
 
+**Il fascicolo e le missioni del sospetto** (*dalla 0.96.0*, regola `fascicolo_096`; capitolo E5, §E5.3.21). Un nastro di versione più bassa della 0.96.0 si rivede a regola spenta (`scena_replay.cpp`): senza fascicolo (la pagina dice che non c'è), senza l'incidente con allerta e il volo verso Berlino Ovest, col calendario e il giudizio della 0.95, e con la pagina PROVE com'era. La regola non è scritta sul nastro e non aggiunge bit: il formato resta `PRZRPLY9`. **Gli eventi del giorno nuovi non stanno sul nastro**: si rifanno dal seme del teatro e dalla data, come gli altri. **I voli dichiarati e l'incidente del foglio** stanno nel foglio («Non essere la spiegazione», «Scorta che non c'è»), e il foglio viaggia col nastro. **Quelli forzati da riga di comando** (`--evento incidente[:ora]`, `--evento tempelhof[:ora]`) non ci stanno: un nastro registrato così, rivisto, non li ritrova. **Il fascicolo** non entra nell'impronta: si ricompone a fine volo dai fatti e dal seme, e lo stesso volo rivisto dal nastro dà lo stesso fascicolo (provato su «Non essere la spiegazione»). Con `--irst` il pilota dei tratti accende l'IRST col suo interruttore, e quel comando sta sul nastro come un clic. L'impronta del pilota di prova su «Porta aperta» è invariata: un suo nastro dichiarato 0.96.0 o 0.95.0 è fedele in tutti e due i casi.
+
 ### E6.3.2 Il file `.prz`
 
 Formato in fondo a `replay.cpp:434–442`, scritto da `in_byte` (`:280`) e letto da `da_byte` (`:325`). Tutti i numeri
@@ -289,6 +291,7 @@ Il disegno non tocca lo stato: le prove lo verificano disegnando tutte le viste 
   (capitolo C3).
 - **Le strisce dei radar** sulla linea del tempo: 576 colonne su tutta la durata; per colonna il livello più alto fra
   i passaggi che vi cadono: 1 valutato, 2 Pd ≥ 0,05, 3 ≥ 0,25, 4 ≥ 0,5, 5 ≥ 0,75, 6 scoperto (`scena_replay.cpp:155–166`).
+- **La striscia della radio** (le ultime frasi sentite) nelle viste del pilota ed esterne del replay scende di 16 punti, sotto la barra in alto (`VoloProva::testata_replay(16)`; *dalla 0.96.0*, D80, solo disegno); nel volo ripreso da un istante, dove la barra non c'è, resta in cima. Fino alla 0.95 la barra la copriva.
 - **Le tacche** sono gli eventi della cronologia della missione rifatta, classificati da `classifica_evento`
   (`eventi_volo.hpp:28`): una regola di testo dà genere, gravità (da 15 a 100) e figurina; l'altezza della tacca è
   piena da 70, ⅔ da 50, ⅓ da 30, un punto sotto. È la stessa regola del debriefing. La gravità non entra nel voto ed è
@@ -339,6 +342,8 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--vista <id>`, `--segui` | con la precedente: la vista e la carta che segue l'aereo |
 | `--istantanea-debriefing <out.bmp> [--salva-replay <file.prz>]` | «Porta aperta» intera col pilota di prova, il debriefing, e il nastro; stampa passi, impronta, esito, voto, cronologia |
 | `--istantanea-missione <out.bmp> [s] [--salva-replay …]` | lo stesso fermandosi a s secondi |
+| `--evento incidente[:ora]`, `--evento tempelhof[:ora]` | con `--istantanea-missione` e `--istantanea-debriefing`: dalla 0.96 l'incidente con allerta e il volo dell'est verso Berlino Ovest imposti, l'ora in ore dalla mezzanotte (capitolo E5, §E5.3.21); non stanno sul nastro |
+| `--irst` | con le stesse: dalla 0.96 il pilota dei tratti accende l'IRST un secondo dopo l'inizio, col suo interruttore; sta sul nastro |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
 Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.prz` dall'orologio del calcolatore

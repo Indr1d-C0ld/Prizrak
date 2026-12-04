@@ -17,7 +17,30 @@ namespace {
 
 constexpr int Y_TEMPO = 438, H_TEMPO = 28, X_TEMPO = 62, W_TEMPO = 516;
 constexpr int FIG_W = 304, FIG_H = 168;
-constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE", "VERBALE"};
+constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE", "FASCICOLO", "VERBALE"};
+
+// 0.96 (D81): a capo sulla larghezza vera del carattere, a parole intere, invece di tagliare la riga byte per byte (che usciva dal foglio, e
+// poteva spezzare una lettera accentata). Le continuazioni rientrano di `rientro` pixel: chi disegna le mette più a destra
+std::vector<std::string> a_capo_px(const Carattere& f, const std::string& testo, int larghezza, int rientro = 0) {
+    std::vector<std::string> out;
+    std::string riga;
+    std::size_t p = 0;
+    while (p <= testo.size()) {
+        const std::size_t q = std::min(testo.find(' ', p), testo.size());
+        const std::string parola = testo.substr(p, q - p);
+        const std::string prova = riga.empty() ? parola : riga + " " + parola;
+        const int w = out.empty() ? larghezza : larghezza - rientro;
+        if (!riga.empty() && f.misura(prova) > w) {
+            out.push_back(riga);
+            riga = parola;
+        } else {
+            riga = prova;
+        }
+        p = q + 1;
+    }
+    if (!riga.empty()) out.push_back(riga);
+    return out;
+}
 
 std::string maiuscolo_it(std::string s) {
     for (std::size_t i = 0; i < s.size(); ++i) {
@@ -55,6 +78,8 @@ const char* nome_genere(GenereEvento g) {
 }
 
 std::string due_cifre(double v, int decimali = 0) { return numero(v, decimali); }
+// 0.96: il luogo d'un incidente si dice rispetto a una città che tutti conoscono (la base è segreta, e nessuna delle parti la nomina)
+constexpr double ERFURT_LAT = 50.978, ERFURT_LON = 11.029;
 
 }  // namespace
 
@@ -73,7 +98,9 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     // Sinistra e destra: la pagina. Su e giù: l'evento
     if (c.volo.dir_x != dir_x_d_ && c.volo.dir_x != 0) pagina_d_ = (pagina_d_ + PAGINE_DEBRIEFING + c.volo.dir_x) % PAGINE_DEBRIEFING;
     // 0.84.1: sulla pagina del verbale su e giù scorrono le righe
-    if (pagina_d_ == 6 && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) verbale_riga_d_ = std::max(verbale_riga_d_ + (c.volo.dir_y > 0 ? -3 : 3), 0);
+    if (pagina_d_ == PAGINA_VERBALE && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) verbale_riga_d_ = std::max(verbale_riga_d_ + (c.volo.dir_y > 0 ? -3 : 3), 0);
+    // 0.96: sul fascicolo, su e giù scorrono le righe
+    if (pagina_d_ == PAGINA_FASCICOLO && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) fascicolo_riga_d_ = std::max(fascicolo_riga_d_ + (c.volo.dir_y > 0 ? -4 : 4), 0);
     else if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
     dir_x_d_ = c.volo.dir_x, dir_y_d_ = c.volo.dir_y;
     // 0.89.1: sul sommario, PagSu e PagGiù (bersaglio_prima e bersaglio_dopo, che qui non facevano niente) voltano le righe a penna sotto il voto,
@@ -229,7 +256,8 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
         case 3: pagina_telemetria(t); break;
         case 4: pagina_radar(t); break;
         case 5: pagina_prove(t); break;
-        case 6: pagina_verbale(t); break;
+        case PAGINA_FASCICOLO: pagina_fascicolo(t); break;
+        case PAGINA_VERBALE: pagina_verbale(t); break;
         default: pagina_sommario(t); break;
     }
     disegna_linea_tempo(t);
@@ -902,12 +930,105 @@ void ScenaMissione::pagina_prove(Tela& t) {
     y += 12;
     for (const Conseguenza& q : e.dopo) {
         if (y > 424) break;
+        const std::string testo = maiuscolo_it(q.chi.empty() ? q.testo : q.chi + ": " + q.testo);
+        if (!volo_->regole().fascicolo_096) {
+            // com'era fino alla 0.95: la riga tagliata a 580 punti (D81: due righe uscivano lo stesso dal margine)
+            std::string corta = testo;
+            while (b7_.misura(corta) > 580 && corta.size() > 4) corta.pop_back();
+            b7_.disegna(t, 12, y, "G+" + std::to_string(static_cast<int>(std::ceil(q.giorno))), tinta::S_GRIGIO);
+            b7_.disegna(t, 40, y, corta, tinta::S_NERO);
+            y += 11;
+            continue;
+        }
+        // 0.96 (D81): a capo dentro il foglio, la continuazione rientrata; se non ci sta tutta, si ferma prima della linea del tempo
+        const std::vector<std::string> righe = a_capo_px(b7_, testo, 626 - 40 - 6, 12);
+        if (y + 10 * (static_cast<int>(righe.size()) - 1) > 424) break;
         b7_.disegna(t, 12, y, "G+" + std::to_string(static_cast<int>(std::ceil(q.giorno))), tinta::S_GRIGIO);
-        std::string testo = maiuscolo_it(q.chi.empty() ? q.testo : q.chi + ": " + q.testo);
-        while (b7_.misura(testo) > 580 && testo.size() > 4) testo.pop_back();
-        b7_.disegna(t, 40, y, testo, tinta::S_NERO);
-        y += 11;
+        for (std::size_t k = 0; k < righe.size(); ++k) b7_.disegna(t, k ? 52 : 40, y + 10 * static_cast<int>(k), righe[k], tinta::S_NERO);
+        y += 11 + 10 * (static_cast<int>(righe.size()) - 1);
     }
+}
+
+// 0.96 (regola fascicolo_096; app/fascicolo.hpp, T12, P3): i fatti del volo per il fascicolo. Letture: niente torna nel volo
+FattiFascicolo ScenaMissione::fatti_fascicolo() const {
+    FattiFascicolo f;
+    if (!volo_ || !missione_) return f;
+    f.seme = (volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ seme_da_nome(dm_.nome);
+    f.guerra = dm_.guerra;
+    f.esito = volo_->esito_prove();
+    f.indizi = volo_->prove().indizi();
+    f.orologio = [this](double t) { return dm_.orologio(t); };
+    const VoloProva::Incidente& inc = volo_->incidente();
+    if (inc.c_e) {
+        f.incidente = true, f.incidente_del_foglio = inc.del_foglio, f.incidente_chi = inc.chi, f.incidente_patto = inc.patto, f.incidente_t = inc.t;
+        f.incidente_distanza_m = inc.distanza_m;
+        f.accanto = volo_->accanto();
+        // dove, rispetto a una città: «a 23 km a nord-est di Erfurt»
+        double bx = 0.0, by = 0.0;
+        volo_->terreno().metri(ERFURT_LAT, ERFURT_LON, bx, by);
+        static constexpr const char* VERSI[8] = {"nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"};
+        const double az = std::atan2(inc.x - bx, inc.y - by) * 180.0 / 3.141592653589793;
+        const int k = (static_cast<int>(std::lround((az < 0.0 ? az + 360.0 : az) / 45.0)) % 8 + 8) % 8;
+        f.incidente_luogo = "a " + numero(std::hypot(inc.x - bx, inc.y - by) / 1000.0, 0) + " km a " + VERSI[k] + " di Erfurt";
+    }
+    const VoloProva::Scorta& sc = volo_->scorta();
+    if (sc.c_e) {
+        f.scorta = true, f.scorta_chi = sc.chi, f.seguito_s = sc.seguito_s, f.t_cella = sc.t_cella, f.cella_chi = sc.cella_chi, f.t_minaccia = sc.t_minaccia, f.minaccia_chi = sc.minaccia_chi;
+        f.avvicinati = sc.avvicinati;
+        for (const FaseEsercizio& q : dm_.compiti.tratti)
+            if (q.fine == FaseEsercizio::Fine::segui) f.chiesto_s += q.valore;
+    }
+    const double partenza_s = dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2];
+    if (eventi_096_.tempelhof) f.tempelhof = true, f.tempelhof_t = eventi_096_.tempelhof_ora_s - partenza_s;
+    f.rapporti_isolati = volo_->coincidenze().isolati();
+    if (const auto& q = missione_->giudizio_del_gradino()) f.sorvolo = q->giudizio_differito;
+    return f;
+}
+
+std::vector<RigaFascicolo> ScenaMissione::fascicolo() const {
+    if (!volo_ || !missione_ || !volo_->regole().fascicolo_096) return {};
+    return componi_fascicolo(fatti_fascicolo());
+}
+
+// 0.96 (T12): il fascicolo, i giorni dopo per versioni. Ogni riga dice da che cosa nasce, in grigio sotto. Su e giù scorrono le righe
+void ScenaMissione::pagina_fascicolo(Tela& t) {
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    if (!volo_->regole().fascicolo_096) {
+        scrivi(t, 12, 26, "IL FASCICOLO: non c'è in questa versione del volo", 10);
+        return;
+    }
+    const std::vector<RigaFascicolo> righe = fascicolo();
+    scrivi(t, 12, 26, dm_.guerra ? "IL FASCICOLO: in pace, nei giorni dopo, sarebbe andata così" : "IL FASCICOLO: i giorni dopo, per versioni", 10);
+    b7_.disegna(t, 12, 44, "OGNI RIGA DICE DA CHE COSA NASCE. NOMI E PERSONE INVENTATI", tinta::S_GRIGIO);
+    t.linea_orizzontale(12, 626, 54, tinta::FOGLIO + 8);
+    // le righe come si disegnano: l'intestazione d'una versione, poi per ogni voce il testo e la fonte, a capo dentro il foglio
+    struct Riga {
+        int x;
+        std::string testo;
+        std::uint8_t colore;
+        int dopo;   // quanto spazio sotto
+    };
+    std::vector<Riga> v;
+    int parte = -1;
+    for (const RigaFascicolo& r : righe) {
+        if (static_cast<int>(r.parte) != parte) {
+            parte = static_cast<int>(r.parte);
+            v.push_back({12, nome_parte_fascicolo(r.parte), tinta::S_GRIGIO, 11});
+        }
+        const std::string g = r.parte == RigaFascicolo::Parte::comando ? std::string() : "G+" + std::to_string(static_cast<int>(std::ceil(r.giorno))) + " ";
+        const std::vector<std::string> a = a_capo_px(b7_, maiuscolo_it(g + (r.chi.empty() ? r.testo : r.chi + ": " + r.testo)), 626 - 20, 12);
+        for (std::size_t k = 0; k < a.size(); ++k) v.push_back({k ? 32 : 20, a[k], tinta::S_NERO, 10});
+        const std::vector<std::string> b = a_capo_px(b7_, "DA: " + maiuscolo_it(r.fonte), 626 - 32, 12);
+        for (std::size_t k = 0; k < b.size(); ++k) v.push_back({k ? 44 : 32, b[k], tinta::S_GRIGIO, k + 1 == b.size() ? 13 : 10});
+    }
+    const int n = static_cast<int>(v.size());
+    fascicolo_riga_d_ = std::clamp(fascicolo_riga_d_, 0, std::max(n - 1, 0));
+    int y = 60, i = fascicolo_riga_d_;
+    for (; i < n && y + 8 <= 420; ++i) {
+        b7_.disegna(t, v[static_cast<std::size_t>(i)].x, y, v[static_cast<std::size_t>(i)].testo, v[static_cast<std::size_t>(i)].colore);
+        y += v[static_cast<std::size_t>(i)].dopo;
+    }
+    if (fascicolo_riga_d_ > 0 || i < n) b7_.disegna(t, 12, 424, "SU E GIÙ: LE ALTRE RIGHE (" + std::to_string(fascicolo_riga_d_ + 1) + "-" + std::to_string(i) + " DI " + std::to_string(n) + ")", tinta::S_GRIGIO);
 }
 
 // 0.84.1 (dossier 37 §8, S10): il verbale dell'intercettazione. Una riga per passo, con l'ora: il gesto fatto, se è stato visto, come è stato

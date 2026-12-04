@@ -71,7 +71,7 @@ int sbagliati(const VoloProva& v) {
 
 constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo",
                                 "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto", "presenza", "entro_radar", "oltre_radar",
-                                "attesa", "in_fila", "contatto_cestello", "distacco", "travaso_kg"};
+                                "attesa", "in_fila", "contatto_cestello", "distacco", "travaso_kg", "segui"};
 
 double a_prua(const VoloProva& v) { return v.aereo().prua(); }
 
@@ -332,7 +332,8 @@ bool Esercizio::chiusa(const FaseEsercizio& f, const VoloProva& v, double t) con
         case F::aggancio: return v.oggetto_inseguito();
         case F::identificato: return v.identificazione().stato == VoloProva::Identificazione::Stato::identificato;
         case F::impatto: return static_cast<int>(v.impatti().size()) > impatti_inizio_;
-        case F::presenza: return presenza_s_ >= f.valore;
+        case F::presenza:
+        case F::segui: return presenza_s_ >= f.valore;   // 0.96: i secondi di «segui» stanno nello stesso conto
         case F::attesa:
         case F::in_fila: return posizione_s_ >= f.valore;
         case F::contatto_cestello: return v.cestello_attivo() && v.cestello().agganci() > agganci_inizio_;
@@ -415,6 +416,13 @@ void Esercizio::passo(const VoloProva& v, double t) {
         if (ci_sono) presenza_s_ += dt;
         char b[64];
         std::snprintf(b, sizeof b, "%s %.0f S (%.0f S)", f.torretta ? "TORRETTA SUL PUNTO" : "SUL PUNTO", presenza_s_, f.valore);
+        letture_.push_back(b);
+    }
+    // 0.96 (regola fascicolo_096, T13): segui e riferisci. I secondi col volo da seguire tenuto dall'IRST, fra le distanze dichiarate
+    if (f.fine == FaseEsercizio::Fine::segui) {
+        if (v.scorta_seguita()) presenza_s_ += dt;
+        char b[64];
+        std::snprintf(b, sizeof b, "SEGUITO %.0f S (%.0f S)", presenza_s_, f.valore);
         letture_.push_back(b);
     }
     for (auto& e : r.elementi) {

@@ -188,7 +188,8 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
             if (genere == "misura") f.genere = FaseEsercizio::Genere::misura;
             else if (genere == "presenza") f.genere = FaseEsercizio::Genere::presenza;
             else if (genere == "transito") f.genere = FaseEsercizio::Genere::transito;
-            else errore(p, "tratto «" + f.nome + "»: genere «" + genere + "» sconosciuto (misura, presenza, transito)");
+            else if (genere == "segui") f.genere = FaseEsercizio::Genere::segui;   // 0.96 (T13)
+            else errore(p, "tratto «" + f.nome + "»: genere «" + genere + "» sconosciuto (misura, presenza, segui, transito)");
             f.radar = q["radar"].value_or(std::string{});
             f.configurazione = q["configurazione"].value_or(std::string{});
             f.raggio_m = q["raggio_m"].value_or(0.0);
@@ -196,8 +197,10 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
             f.entro_s = q["entro_s"].value_or(0.0);
             if (f.genere == FaseEsercizio::Genere::presenza && (f.fine != FaseEsercizio::Fine::presenza || f.punto.empty() || f.valore <= 0.0))
                 errore(p, "tratto «" + f.nome + "»: la presenza vuole fine = \"presenza\", un punto e i secondi in «valore»");
+            if (f.genere == FaseEsercizio::Genere::segui && (f.fine != FaseEsercizio::Fine::segui || f.valore <= 0.0))
+                errore(p, "tratto «" + f.nome + "»: «segui» vuole fine = \"segui\" e i secondi in «valore»");
         }
-        if ((f.fine == FaseEsercizio::Fine::presenza || f.fine == FaseEsercizio::Fine::entro_radar || f.fine == FaseEsercizio::Fine::oltre_radar) && !tratto)
+        if ((f.fine == FaseEsercizio::Fine::presenza || f.fine == FaseEsercizio::Fine::entro_radar || f.fine == FaseEsercizio::Fine::oltre_radar || f.fine == FaseEsercizio::Fine::segui) && !tratto)
             errore(p, "fase «" + f.nome + "»: fine «" + fine + "» vale solo nei tratti dei [compiti]");
         if ((f.fine == FaseEsercizio::Fine::entro_radar || f.fine == FaseEsercizio::Fine::oltre_radar) && f.radar.empty()) errore(p, "tratto «" + f.nome + "»: fine «" + fine + "» senza il «radar» del tratto");
         if (const auto* ms = q["misure"].as_array())
@@ -279,7 +282,29 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         x.evento = (*c)["evento"].value_or(std::string{});
         x.evento_dopo_s = (*c)["evento_dopo_s"].value_or(300.0);
         x.evento_ingresso = (*c)["evento_ingresso"].value_or(0);
-        if (!x.evento.empty() && x.evento != "aereo_smarrito") errore(p, "[compiti] evento: «" + x.evento + "» sconosciuto (aereo_smarrito)");
+        if (!x.evento.empty() && x.evento != "aereo_smarrito" && x.evento != "incidente") errore(p, "[compiti] evento: «" + x.evento + "» sconosciuto (aereo_smarrito, incidente)");
+        // 0.96: i voli dichiarati dal foglio
+        if (const auto* vs = (*c)["volo"].as_array())
+            for (const auto& n : *vs)
+                if (const auto* q = n.as_table()) {
+                    DatiCompiti::VoloDelFoglio v;
+                    v.nominativo = (*q)["nominativo"].value_or(std::string{});
+                    v.tipo = (*q)["tipo"].value_or(v.tipo);
+                    v.ruolo = (*q)["ruolo"].value_or(std::string{});
+                    v.atterra = (*q)["atterra"].value_or(std::string{});
+                    v.patto = (*q)["patto"].value_or(true);
+                    v.dopo_s = (*q)["dopo_s"].value_or(0.0);
+                    v.quota_m = (*q)["quota_m"].value_or(v.quota_m);
+                    if (const auto* a = (*q)["via"].as_array())
+                        for (const auto& w : *a)
+                            if (const auto* ll = w.as_array(); ll && ll->size() >= 2) v.via.push_back({(*ll)[0].value_or(0.0), (*ll)[1].value_or(0.0)});
+                    if (v.nominativo.empty() || v.via.size() < 2 || (v.ruolo != "incidente" && v.ruolo != "scorta"))
+                        errore(p, "[[compiti.volo]]: vuole «nominativo», almeno due punti in «via» e il «ruolo» (incidente, scorta)");
+                    x.voli.push_back(std::move(v));
+                }
+        if (x.evento == "incidente" && !x.volo("incidente")) errore(p, "[compiti] evento «incidente» senza un [[compiti.volo]] col ruolo «incidente»");
+        for (const auto& f : x.tratti)
+            if (f.genere == FaseEsercizio::Genere::segui && !x.volo("scorta")) errore(p, "tratto «" + f.nome + "»: «segui» senza un [[compiti.volo]] col ruolo «scorta»");
         if (x.fuori_piano) {
             const auto c_e = [&d](const std::string& n) { return std::any_of(d.rotta.begin(), d.rotta.end(), [&n](const PuntoRotta& q) { return q.nome == n; }); };
             if (!c_e(x.ingresso) || !c_e(x.obiettivo) || !c_e(x.uscita)) errore(p, "[compiti] fuori_piano: «ingresso», «obiettivo» e «uscita» vogliono tre punti della rotta");
@@ -1406,13 +1431,20 @@ std::string DatiMissione::in_toml() const {
         if (x.fuori_piano) t += "fuori_piano = true\ningresso = " + tra_virgolette(x.ingresso) + "\nobiettivo = " + tra_virgolette(x.obiettivo) + "\nuscita = " + tra_virgolette(x.uscita) + "\nfuori_piano_raggio_km = " + numero(x.fuori_piano_raggio_m / 1000.0) + "\n";
         if (x.prova_difesa) t += "prova_difesa = true\n";
         if (!x.evento.empty()) t += "evento = " + tra_virgolette(x.evento) + "\nevento_dopo_s = " + numero(x.evento_dopo_s) + "\nevento_ingresso = " + std::to_string(x.evento_ingresso) + "\n";
+        for (const auto& v : x.voli) {   // 0.96
+            t += "\n[[compiti.volo]]\nnominativo = " + tra_virgolette(v.nominativo) + "\ntipo = " + tra_virgolette(v.tipo) + "\nruolo = " + tra_virgolette(v.ruolo) +
+                 "\npatto = " + (v.patto ? "true" : "false") + "\ndopo_s = " + numero(v.dopo_s) + "\nquota_m = " + numero(v.quota_m) + "\nvia = [";
+            for (std::size_t i = 0; i < v.via.size(); ++i) t += (i ? ", [" : "[") + numero(v.via[i][0]) + ", " + numero(v.via[i][1]) + "]";
+            t += "]\n";
+            if (!v.atterra.empty()) t += "atterra = " + tra_virgolette(v.atterra) + "\n";
+        }
         for (const auto& v : x.non_visto) {
             t += "\n[[compiti.non_visto]]\nnome = " + tra_virgolette(v.nome) + "\nda = " + elenco(v.da) + "\ndal_s = " + numero(v.dal_s) + "\nal_s = " + numero(v.al_s) + "\n";
             if (v.evento) t += "evento = true\n";
         }
         for (const auto& f : x.tratti) {
             t += "\n[[compiti.tratto]]\nnome = " + tra_virgolette(f.nome) + "\ncompito = " + tra_virgolette(f.compito) + "\ngenere = " +
-                 tra_virgolette(f.genere == FaseEsercizio::Genere::misura ? "misura" : f.genere == FaseEsercizio::Genere::presenza ? "presenza" : "transito") + "\nfine = " +
+                 tra_virgolette(f.genere == FaseEsercizio::Genere::misura ? "misura" : f.genere == FaseEsercizio::Genere::presenza ? "presenza" : f.genere == FaseEsercizio::Genere::segui ? "segui" : "transito") + "\nfine = " +
                  tra_virgolette(FaseEsercizio::nome_fine(f.fine)) + "\nvalore = " + numero(f.valore) + "\n";
             if (!f.punto.empty()) t += "punto = " + tra_virgolette(f.punto) + "\n";
             if (!f.radar.empty()) t += "radar = " + tra_virgolette(f.radar) + "\n";

@@ -1,0 +1,121 @@
+# Missione «Non essere la spiegazione» (T11; nodo 96, regola fascicolo_096; docs/10_progetto_missioni_traffico_conflitto.md §4.6; dossier 36
+# §8.4 T11). Un aereo che conta cade da solo mentre il Prizrak è in volo nello stesso settore per tutt'altro. L'allerta sale da tutte e due le
+# parti (solo per le catene che già sanno farlo: il centro NATO all'erta, la prontezza dei caccia); le difese amiche cercano un colpevole e
+# non sanno che il Prizrak esiste. Il compito: rientrare senza lasciare né un'emissione, né un'eco che un'inchiesta possa mettere accanto
+# all'ora dell'urto, né un testimone. Successo: l'inchiesta conclude ciò che è vero. Fallimento: una traccia non correlata nel fascicolo, che
+# nessuno potrà provare e nessuno smetterà di credere. Il giudizio e i giorni dopo stanno nella pagina FASCICOLO del debriefing.
+#
+# Il trasporto e le persone a bordo sono INVENTATI, e il caso è finzione dichiarata (dossier 36: «coerenza solida nella dinamica, finzione
+# nel caso»): un An-26 del Gruppo di forze col nominativo inventato SOKOL 412, che da nord-est va a Nohra. Nessun nome di persona, nessun
+# conto di chi era a bordo, nessun riferimento a un incidente vero. Il tipo e la quota sono quelli dei trasporti del calendario
+# (militari.toml, TRASPORTO_SOV). Rotta, ore, raggi e tempi sono PROPOSTA DI GIOCO; i numeri dell'inchiesta stanno in
+# data/scenari/fascicolo_096.toml.
+
+nome = "Non essere la spiegazione"
+ordine = 20
+data = "17 ottobre 1986"
+ora_partenza = [21, 40, 0]
+scenario = "slice_fulda"
+altri_siti = false
+sommario = "Un trasporto cade da solo nel vostro settore: rientrate senza lasciare niente."
+difficolta = "MEDIA · NOTTE, SENZA ARMI"
+carta = "CARTA DI LAVORO · TURINGIA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 4.0
+
+# Guerra fredda; ammessa in crisi (docs/10 §4.6).
+[conflitto]
+ammessi = ["guerra_fredda", "crisi"]
+di_serie = "guerra_fredda"
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata un incidente non è un sospetto"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata un incidente non è un sospetto"
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
+lat = 50.84
+lon = 10.90
+sul_terreno_m = 300.0
+prua = 60.0
+
+# P: sopra la valle dell'Ilm a Tannroda, ventotto chilometri a est della base, sedici a sud dell'antenna del comando: la radio arriva anche
+# bassi. U: il rientro.
+[[rotta]]
+nome = "P"
+lat = 50.86
+lon = 11.25
+tempo_s = 300
+
+[[rotta]]
+nome = "U"
+lat = 50.80
+lon = 10.95
+tempo_s = 1500
+
+[obiettivi]
+nome_primari = "Tratti"
+finestra_s = 1800
+raggio_punto_m = 3000.0
+raggio_uscita_m = 3000.0
+
+# I compiti (vedi ospite_a_nohra.toml). Dalla 0.96: `evento = "incidente"` (il volo dichiarato col ruolo «incidente» cade da solo
+# `evento_dopo_s` secondi dopo la partenza; un minuto dopo il comando lo dice e richiama) e [[compiti.volo]], i voli dichiarati dal foglio
+# (inventati): `dopo_s` quando sono al primo punto della `via` (lat, lon), già in quota; `atterra` la base di militari.toml.
+[compiti]
+evento = "incidente"
+evento_dopo_s = 900
+
+[[compiti.volo]]
+nominativo = "SOKOL 412"   # inventato
+tipo = "AN26"
+ruolo = "incidente"
+patto = true
+dopo_s = 392               # a 900 s è a 32 km a nord-est di P, in crociera
+quota_m = 3000.0
+via = [[51.45, 12.15], [51.10, 11.50], [51.00, 11.40]]
+atterra = "NOHRA"
+
+[[compiti.tratto]]
+nome = "La valle dell'Ilm"
+compito = "IN CERCHIO SOPRA LA VALLE DELL'ILM PER DIECI MINUTI, A 300 M"
+genere = "presenza"
+fine = "presenza"
+punto = "P"
+valore = 600
+raggio_m = 3000.0
+entro_s = 1800
+misure = [
+  { cosa = "altezza", valore = 300, tolleranza = 3000 },
+]
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 181/S   17.10.86"
+foto = "La valle dell'Ilm"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace. Volo d'addestramento",
+  "   notturno, vicino a casa.",
+  "2. Compito: in cerchio sopra la",
+  "   valle dell'Ilm per 10 minuti,",
+  "   a 300 m sul suolo.",
+  "3. Se il comando richiama: rien-",
+  "   trate subito, bassi e muti.",
+  "   Né radio, né radar, né luci.",
+  "4. Se qualcosa accade nel set-",
+  "   tore, non andate a vedere:",
+  "   nessuno deve mettervi accanto",
+  "   a ciò che non avete fatto.",
+  "5. Baie vuote, IFF spento.",
+  "   Codice: {codice}.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

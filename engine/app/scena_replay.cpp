@@ -163,6 +163,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // le tre porte, il nesso, le conseguenze, la scala del dopo e il fuori corridoio sono della 0.95: i nastri di prima si rivedono con le armi,
         // i centri e i caccia d'allora (regola errore_095)
         if (letti >= 2 && a == 0 && b < 95) live_->opzioni_gioco().regole.errore_095 = false;
+        // il fascicolo, gli eventi del giorno nuovi e i fogli del sospetto d'allora (regola fascicolo_096)
+        if (letti >= 2 && a == 0 && b < 96) live_->opzioni_gioco().regole.fascicolo_096 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
@@ -385,6 +387,7 @@ void ScenaReplay::passo(const ComandiBanco& c, double dt) {
 
 void ScenaReplay::disegna(Tela& t, double alfa, const Diagnostica& d) {
     if (ripreso()) {
+        live_->volo().testata_replay(0);
         live_->disegna(t, alfa, d);
         return;
     }
@@ -398,6 +401,7 @@ void ScenaReplay::disegna(Tela& t, double alfa, const Diagnostica& d) {
         disegna_divina(t);
     } else {
         VoloProva& v = live_->volo();
+        v.testata_replay(16);   // 0.96 (D80): la striscia della radio sotto la barra del replay (alta 16 punti), non sotto di lei
         if (vista_ == "pilota") v.disegna(t, alfa_, d);
         else v.disegna_osservando(t, alfa_, d, vista_, inquadratura_);
         disegna_testata(t);

@@ -52,7 +52,8 @@ public:
     const VistaCarta& vista_editor() const { return vista_editor_; }
     const DatiMissione& missione_editor() const { return ed_; }
     ParametriRapida& rapida() { return rapida_; }
-    static constexpr int PAGINE_DEBRIEFING = 7;   // 0.84.1: la settima è il verbale dell'intercettazione
+    static constexpr int PAGINE_DEBRIEFING = 8;   // 0.84.1: la settima era il verbale dell'intercettazione; 0.96: dopo le prove il fascicolo, e il verbale in fondo
+    static constexpr int PAGINA_FASCICOLO = 6, PAGINA_VERBALE = 7;
     int pagina_debriefing() const { return pagina_d_; }
     void pagina_debriefing(int p) { pagina_d_ = p; }
     int evento_debriefing() const { return evento_d_; }
@@ -89,6 +90,9 @@ public:
     // 0.89 (regola firma_089): il piano spento per ordine, la prova della difesa, il compito «non essere visto», l'aereo smarrito. Hanno bisogno
     // degli ordini e degli eventi della 0.88
     bool firma_accesa() const { return opzioni_.regole.firma_089 && eventi_accesi(); }
+    // 0.96 (regola fascicolo_096; app/fascicolo.hpp): il fascicolo, l'incidente con allerta, il volo da seguire, T9. Hanno bisogno della 0.89
+    bool fascicolo_acceso() const { return opzioni_.regole.fascicolo_096 && firma_accesa(); }
+    const EventiFascicolo& eventi_096() const { return eventi_096_; }
     // Gli eventi di questa sortita: generati dal seme, dalla data e dal numero della sortita, con sopra quelli imposti (riga di comando
     // `--evento`, e le prove). Li rifà `nuova`, cioè a ogni briefing e a ogni decollo: sono una funzione pura, tornano uguali
     const EventiTeatro& eventi_teatro() const { return eventi_; }
@@ -293,6 +297,13 @@ private:
     void pagina_radar(Tela& t);
     void pagina_prove(Tela& t);
     void pagina_verbale(Tela& t);   // 0.84.1 (S10): il verbale dell'intercettazione, riga per riga, coi perché
+    void pagina_fascicolo(Tela& t);   // 0.96 (T12): i giorni dopo per versioni, ogni riga con la sua fonte
+    int fascicolo_riga_d_ = 0;
+public:
+    // 0.96: il fascicolo di questo volo, com'è sulla pagina (le prove lo leggono). Vuoto a regola spenta o prima della fine del volo
+    std::vector<RigaFascicolo> fascicolo() const;
+    FattiFascicolo fatti_fascicolo() const;
+private:
     void disegna_linea_tempo(Tela& t);
     void disegna_figurina(Tela& t, int x, int y, int evento);
     // La scena di un evento si scatta quando succede: nel debriefing il mondo sarebbe già quello di fine volo
@@ -314,6 +325,9 @@ private:
     EventiTeatro eventi_;
     DatiEventi dati_eventi_;
     bool dati_eventi_letti_ = false;
+    DatiFascicolo dati_fascicolo_;          // 0.96
+    bool dati_fascicolo_letti_ = false;
+    EventiFascicolo eventi_096_;
     std::vector<std::string> eventi_forzati_, righe_evento_;
     int giorno_volo_ = 290;
     bool previsto_fatto_ = false;                     // 0.94: il traffico previsto di questo decollo è già calcolato

@@ -11,6 +11,7 @@
 #include "conflitto.hpp"
 #include "errore.hpp"
 #include "eventi_teatro.hpp"
+#include "fascicolo.hpp"
 #include "prove.hpp"
 
 namespace prizrak {
@@ -94,6 +95,17 @@ struct FattiVolo {
     std::vector<CivileColpito> civili_colpiti;
     std::vector<std::string> righe_porte;
     bool in_ombra = false;   // T7: scoperti dentro la cella d'un aereo di linea
+    // 0.96 (regola fascicolo_096; app/fascicolo.hpp). P3 «Il volo che non c'è stato»: in guerra fredda, un volo passato a ovest del confine
+    // senza che l'ordine lo vietasse è un sorvolo negabile, e il voto si dà su ciò che l'occidente dice o tace nei giorni dopo. Fallisce con
+    // una prova dal grado 6 in mano all'occidente (foto, sagoma, pezzi, rottami, un uomo), o con la prova a terra
+    bool sorvolo = false, prova_dal_sei = false;
+    // T11 «Non essere la spiegazione»: il foglio impone l'incidente; se è avvenuto in volo, ciò che l'inchiesta mette accanto all'ora dell'urto
+    bool spiegazione = false, incidente_avvenuto = false;
+    std::vector<FattoAccanto> accanto;
+    std::string ora_accanto;                 // del primo, «22:14:07»
+    // T13 «Scorta che non c'è»: dentro la cella del volo seguito, o presi per la minaccia dalle proprie difese
+    bool scorta = false;
+    std::string ora_cella, cella_chi, ora_minaccia, minaccia_chi;
 };
 
 struct Penalita {
@@ -133,6 +145,10 @@ struct Giudizio {
     bool carriera_chiusa = false, civile_fallita = false;
     std::string nota_carriera;
     std::vector<std::string> righe_civili;
+    // 0.96: P3, il giudizio dei giorni dopo (che cosa dice o tace l'occidente: la pagina FASCICOLO lo mostra per versioni); T11 e T13 falliti
+    bool giudizio_differito = false;
+    std::string ovest_dice;
+    bool spiegazione_fallita = false, scorta_fallita = false;
     int tolti() const;                 // la somma dei punti tolti (senza i «voto 1»)
     bool voto_uno() const;             // c'è una regola che da sola porta il voto a 1, o il passaggio di gradino
 };

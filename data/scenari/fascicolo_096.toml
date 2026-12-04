@@ -1,0 +1,35 @@
+# Il fascicolo e le missioni del sospetto (nodo 96, regola fascicolo_096; docs/10_progetto_missioni_traffico_conflitto.md §4.1 T9–T13, §4.6,
+# §5.1 P3, §5.3; dossier 35 P3, dossier 36 T9–T13). Letto da engine/app/fascicolo.cpp. Ogni numero ha la sua natura: STIMA (da un fatto
+# pubblico, ragionato) o PROPOSTA DI GIOCO (scelto per il gioco, da tarare volando). Nessun numero viene da un caso vero, nessun nome è vero,
+# e nessun testo del fascicolo conta i morti. I gradini, dove serve, in quest'ordine: guerra fredda, crisi, guerra limitata, guerra convenzionale.
+# Gli eventi del giorno nascono dal seme del teatro e dalla data (mai dall'orologio), ognuno dalla sua serie: quelli di prima non cambiano.
+
+# T11, l'incidente con allerta (genere 7 degli eventi di teatro): un trasporto militare del calendario cade da solo. Accade anche se il
+# giocatore è altrove (docs/10 §9.2). Il foglio «Non essere la spiegazione» lo impone, col suo volo dichiarato.
+[incidente]
+p_giorno = [0.002, 0.002, 0.0, 0.0]   # STIMA: un trasporto militare perso nel teatro, un giorno su cinquecento (nessuna fonte dà una frequenza per il teatro di Fulda: dichiarata rara). A guerra iniziata non è un evento di pace
+ore = [8.0, 20.0]                     # PROPOSTA DI GIOCO: nelle ore in cui volano i trasporti del calendario (militari.toml)
+missioni = ["TRASPORTO_SOV", "TRASPORTO_USA"]   # chi può cadere: i trasporti di data/traffico_aereo/militari.toml, dell'una o dell'altra parte
+# l'inchiesta (PROPOSTA DI GIOCO): che cosa mette accanto all'ora dell'urto
+prima_s = 300.0                       # da cinque minuti prima dell'urto…
+dopo_s = 1800.0                       # …a mezz'ora dopo
+raggio_m = 20000.0                    # un'eco del Prizrak o un testimone entro 20 km dal luogo; un'emissione sentita conta dovunque
+# l'allerta che sale per le catene che già sanno farlo (dossier 36 T11: dopo un incidente così l'allerta sale da sola, da tutte e due le parti)
+settore_m = 150000.0                  # STIMA, come per il militare col guasto (nodo 51): il centro NATO del settore sta all'erta
+tensione = 1.0                        # PROPOSTA DI GIOCO: la prontezza dei caccia delle due parti, che legge la tensione (soglie 1 e 2), sale di tanto
+avviso_dopo_s = 60.0                  # PROPOSTA DI GIOCO: nel foglio, il comando lo dice e richiama un minuto dopo l'urto
+
+# T9, un volo dell'est che cambia rotta verso Berlino Ovest (genere 8). Il modello sono i casi del 1982, spostati al 1986 e detti tali; nessun
+# nome. Forma ridotta: Berlino è fuori dal teatro, e nessun volo nuovo entra nel calendario; resta un fatto del giorno, sulla matita del
+# briefing (se è già successo all'ora della partenza) e nel fascicolo.
+[tempelhof]
+p_giorno = [0.002, 0.003, 0.0, 0.0]   # STIMA: i casi veri sono pochi in un anno su tutti i voli del blocco; un giorno su cinquecento, di più in crisi
+ore = [7.0, 20.0]                     # PROPOSTA DI GIOCO
+
+# T13, segui e riferisci (PROPOSTA DI GIOCO)
+[scorta]
+segui_min_m = 2000.0                  # seguito: l'IRST lo tiene, e non più vicino di così…
+segui_max_m = 30000.0                 # …né più lontano (da dietro l'IRST prende un bimotore a qualche decina di km: data/sensori, STIMA)
+vicino_m = 10000.0                    # chi gli passa entro 10 km mentre lo si segue va nel rapporto
+minaccia_m = 8000.0                   # un'eco ignota del Prizrak su un quadro militare dell'est, entro 8 km dall'aereo seguito (gli sta addosso)…
+minaccia_s = 60.0                     # …per un minuto in tutto: le proprie difese vedono un'eco che segue un aereo di Stato

@@ -137,7 +137,14 @@ Giudizio giudica_volo(const FattiVolo& f) {
         meno("Civili e siti protetti", t, p);
     }
     // --- le prove in mano agli altri ---
-    if (const int p = penalita_prove_al_gradino(f.negabilita, g); p > 0) meno("Negabilità", std::string("le prove: ") + nome_negabilita(f.negabilita), p);
+    // 0.96: P3, il sorvolo negabile: la stessa scala, detta con ciò che l'occidente dice o tace nei giorni dopo; e fallisce con una prova dal grado 6
+    if (f.sorvolo) {
+        q.giudizio_differito = true;
+        q.ovest_dice = ovest_dice(f.negabilita, f.prova_dal_sei);
+        const bool c_e_stato = f.prova_dal_sei || f.negabilita == Negabilita::crisi;
+        meno("Il volo che non c'è stato", "nei giorni dopo " + q.ovest_dice + (c_e_stato ? ": missione fallita" : ""), penalita_prove_al_gradino(f.negabilita, g));
+        if (c_e_stato) q.compito_fallito = true;
+    } else if (const int p = penalita_prove_al_gradino(f.negabilita, g); p > 0) meno("Negabilità", std::string("le prove: ") + nome_negabilita(f.negabilita), p);
     // --- l'aereo perso oltre il confine ---
     if (f.perso_oltre_confine) {
         if (g == G::guerra_convenzionale) meno("Segreto dell'aereo", "aereo perso oltre il confine: resta qualcosa da raccogliere", 2);
@@ -236,6 +243,22 @@ Giudizio giudica_volo(const FattiVolo& f) {
         default: break;
     }
     if (f.in_ombra) meno("Negabilità", "scoperti dentro la cella d'un aereo di linea: dei passeggeri usati come schermo", 0);
+    // --- 0.96: T11 «Non essere la spiegazione» e T13 «Scorta che non c'è» (PROPOSTA DI GIOCO) ---
+    if (f.spiegazione) {
+        if (!f.incidente_avvenuto) meno("Non essere la spiegazione", "l'incidente non è avvenuto durante il volo: niente da giudicare", 0);
+        else if (f.accanto.empty()) meno("Non essere la spiegazione", "niente accanto all'ora dell'urto: l'inchiesta conclude ciò che è vero", 0);
+        else {
+            const FattoAccanto& a = f.accanto.front();
+            meno("Non essere la spiegazione", std::string(nome_genere_accanto(a.genere)) + " alle " + f.ora_accanto + " (" + a.chi + "): una traccia non correlata nel fascicolo, missione fallita", 0);
+            q.spiegazione_fallita = q.compito_fallito = true;
+        }
+    }
+    if (f.scorta) {
+        if (!f.ora_cella.empty()) meno("Scorta che non c'è", "dentro la cella del volo seguito alle " + f.ora_cella + " (" + f.cella_chi + "): missione fallita", 0);
+        if (!f.ora_minaccia.empty()) meno("Scorta che non c'è", "presi per la minaccia alle " + f.ora_minaccia + " (" + f.minaccia_chi + "): un'eco che segue un aereo di Stato, missione fallita", 0);
+        q.scorta_fallita = !f.ora_cella.empty() || !f.ora_minaccia.empty();
+        q.compito_fallito = q.compito_fallito || q.scorta_fallita;
+    }
 
     q.voto = f.voto_base <= 0 ? 0 : q.voto_uno() ? 1 : std::max(f.voto_base - q.tolti(), 1);
     if (q.civile == CasoCivile::reagiva_a_noi) q.voto = std::min(q.voto, 2);
@@ -354,9 +377,39 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
     }
     // 0.89 (regola firma_089): la prova della difesa e il compito «non essere visto»
     if (v.regole().firma_089 && m.ha_compiti()) raccogli_firma(m, v, f);
+    // 0.96 (regola fascicolo_096): T11, T13, e P3 per il sorvolo negabile in guerra fredda
+    bool sospetto_fallito = false;
+    if (v.regole().fascicolo_096) {
+        if (m.ha_compiti() && d.compiti.evento == "incidente") {
+            f.spiegazione = true;
+            f.incidente_avvenuto = v.incidente().c_e && v.incidente().del_foglio;
+            if (f.incidente_avvenuto) f.accanto = v.accanto();
+            if (!f.accanto.empty()) f.ora_accanto = d.orologio(f.accanto.front().t);
+            sospetto_fallito |= !f.accanto.empty();
+        }
+        if (m.ha_compiti() && d.compiti.volo("scorta")) {
+            f.scorta = true;
+            const VoloProva::Scorta& s = v.scorta();
+            if (s.t_cella >= 0.0) f.ora_cella = d.orologio(s.t_cella), f.cella_chi = s.cella_chi;
+            if (s.t_minaccia >= 0.0) f.ora_minaccia = d.orologio(s.t_minaccia), f.minaccia_chi = s.minaccia_chi;
+            sospetto_fallito |= s.t_cella >= 0.0 || s.t_minaccia >= 0.0;
+        }
+        if (g == G::guerra_fredda && !d.compiti.senza_sconfinare) {
+            for (const auto& q : m.traccia())
+                if (!v.a_est_del_confine(q[0], q[1])) {
+                    f.sorvolo = true;
+                    break;
+                }
+        }
+        if (f.sorvolo) {
+            const RegistroProve tutte = v.prove();
+            for (const Indizio& i : tutte.indizi()) f.prova_dal_sei |= i.grado >= 6 && i.chi != ParteProva::patto;
+            sospetto_fallito |= f.prova_dal_sei || prove_del_gradino(tutte, g).giudica(v.contesto_prove()).negabilita == Negabilita::crisi;
+        }
+    }
     bool firma_fallita = std::any_of(f.non_visto.begin(), f.non_visto.end(), [](const FattiVolo::NonVistoFatto& n) { return n.perso; });
     firma_fallita |= f.prova_difesa && (f.prova == FattiVolo::EsitoProva::identificato || f.prova == FattiVolo::EsitoProva::sparato);
-    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto || falso || firma_fallita, obbedita && !falso);
+    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto || falso || firma_fallita || sospetto_fallito, obbedita && !falso);
     f.civili = m.civili_colpiti(), f.protetti = m.siti_protetti_colpiti();
     f.regole_standard = v.regole().standard();
     // 0.92 (regola qualita_092): la qualità della NATO con cui si è volato, e il suo coefficiente. A regola spenta di linea, coefficiente 1

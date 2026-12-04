@@ -1029,6 +1029,12 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
         genera_cisterna(voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
+    // 0.96 (regola fascicolo_096): i voli dichiarati dal foglio, dopo tutti gli altri. Senza, niente cambia
+    code_dichiarati_.clear();
+    if (militari > 0.0 && !eventi_.dichiarati.empty()) {
+        genera_dichiarati(voli_, code_);
+        std::stable_sort(voli_.begin(), voli_.end(), per_ora);
+    }
     // 0.93 (regola zona_093): il cielo civile del gradino, per ultimo. Senza (eventi_.cielo < 0) niente cambia
     effetto_cielo_ = {};
     if (eventi_.cielo >= 1 && cielo_.ci_sono) cielo_del_gradino();
@@ -1408,6 +1414,58 @@ void CalendarioAereo::genera_smarrito(std::vector<VoloCalendario>& dove, int& co
     tempi_smarrito_.a_terra = std::max({g.t_arrivo, eli[0].t_arrivo, eli[1].t_arrivo});
     dove.push_back(std::move(g));
     for (auto& v : eli) dove.push_back(std::move(v));
+}
+
+// 0.96 (regola fascicolo_096): un volo dichiarato dal foglio. Già in quota al primo punto, dritto da un punto all'altro alla velocità vera del
+// tipo; dopo l'ultimo, se c'è una base, il finale da 5 km sull'asse della pista a 3°, il contatto e la corsa, come l'aereo smarrito a Nohra.
+// Nessuna estrazione: tutto viene dal foglio
+void CalendarioAereo::genera_dichiarati(std::vector<VoloCalendario>& dove, int& code) {
+    for (const EventiCalendario::VoloDichiarato& d : eventi_.dichiarati) {
+        const int tipo = indice_tipo(d.tipo);
+        if (tipo < 0 || d.via.empty() || !terreno_) {
+            code_dichiarati_.push_back(-1);
+            continue;
+        }
+        const double vel = std::max(tipi_[static_cast<std::size_t>(tipo)].tas_ms, 40.0);
+        VoloCalendario v;
+        v.genere = GenereVolo::militare;
+        v.missione = d.missione, v.nominativo = d.nominativo;
+        v.tipo = tipo, v.coda = code++, v.da = v.a = 0, v.base = 0;   // una base c'è sempre: chi ha un guasto ne cerca una
+        v.patto = d.patto, v.noto_est = d.patto;
+        v.codice_ssr = 6000 + (v.coda % 8) * 100 + (v.coda % 64);
+        v.decolla = false, v.atterra = false;
+        const auto passa = [&](double x1, double y1, double z1, double vel1) {
+            const auto q = v.punti.back();
+            const double l = std::hypot(x1 - q.x, y1 - q.y);
+            const int n = std::max(static_cast<int>(std::ceil(l / 1500.0)), 1);
+            for (int i = 1; i <= n; ++i) {
+                const double f = static_cast<double>(i) / n;
+                v.punti.push_back({q.t + l * f / vel1, q.x + (x1 - q.x) * f, q.y + (y1 - q.y) * f, q.z + (z1 - q.z) * f});
+            }
+        };
+        double x = 0.0, y = 0.0;
+        terreno_->metri(d.via[0][0], d.via[0][1], x, y);
+        v.punti.push_back({d.ora_s, x, y, std::max(d.quota_m, terreno_->quota(x, y) + 300.0)});
+        for (std::size_t i = 1; i < d.via.size(); ++i) {
+            terreno_->metri(d.via[i][0], d.via[i][1], x, y);
+            passa(x, y, std::max(d.quota_m, terreno_->quota(x, y) + 300.0), vel);
+        }
+        const int b = d.atterra.empty() ? -1 : indice_base(d.atterra);
+        if (b >= 0) {
+            const BaseMilitare& base = basi_[static_cast<std::size_t>(b)];
+            const double pd = base.pista_deg * G_RAD, ax = std::sin(pd), ay = std::cos(pd);
+            passa(base.x - ax * 5000.0, base.y - ay * 5000.0, base.z + 5000.0 * std::tan(3.0 * G_RAD), vel);
+            passa(base.x - ax * 200.0, base.y - ay * 200.0, base.z, vel * 0.85);
+            v.t_contatto = v.punti.back().t;
+            v.punti.push_back({v.t_contatto + 600.0 / 15.0, base.x + ax * 400.0, base.y + ay * 400.0, base.z});
+            v.terra_coda = 1, v.atterra = true, v.base = b;
+        }
+        v.t_partenza = v.t_stacco = v.punti.front().t;
+        v.t_arrivo = v.fermo_fino = v.punti.back().t;
+        if (!v.atterra) v.t_contatto = v.t_arrivo;
+        code_dichiarati_.push_back(v.coda);
+        dove.push_back(std::move(v));
+    }
 }
 
 void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta) {

@@ -190,30 +190,32 @@ DopoCivile scala_del_dopo(const DatiErrore& d, const std::vector<CivileColpito>&
     const std::string fatto = caduto ? "un aereo civile caduto" : "un aereo civile colpito, atterrato in emergenza";
     // chi ha sparato non lo dice; l'altra parte lo dice subito. Chi viene creduto lo decide il seme, pesato da quel che c'è in mano
     const double u = caso_errore(seme, 0x7200, static_cast<std::uint64_t>(primo->t * 10.0), static_cast<std::uint64_t>(c.size()));
+    // 0.96: da che cosa nasce ogni riga, per il fascicolo
+    const std::string fonte = "fatto del volo: " + primo->chi + (caduto ? " caduto" : " colpito") + ", " + nome_chi_spara(primo->da);
     // ore: il silenzio
-    r.dopo.push_back({0.1, est ? "Agenzia di stampa dell'est" : "Comando alleato", est ? "nessuna notizia: per ore non si dice niente" : "«stiamo verificando»: per ore nient'altro"});
-    r.dopo.push_back({0.2, est ? "Radio dall'ovest" : "Radio dall'est", fatto + (est ? " dopo un'intercettazione a est: lo dicono loro per primi" : " sopra la Germania occidentale: lo dicono loro per primi")});
+    r.dopo.push_back({0.1, est ? "Agenzia di stampa dell'est" : "Comando alleato", est ? "nessuna notizia: per ore non si dice niente" : "«stiamo verificando»: per ore nient'altro", {}, fonte});
+    r.dopo.push_back({0.2, est ? "Radio dall'ovest" : "Radio dall'est", fatto + (est ? " dopo un'intercettazione a est: lo dicono loro per primi" : " sopra la Germania occidentale: lo dicono loro per primi"), {}, fonte});
     // giorni: le ammissioni parziali
     switch (k) {
         case CasoCivile::arma_nostra:
-            r.dopo.push_back({2.0, "Le due parti", "ciascuna accusa l'altra; nessuna sa che cosa c'era in cielo"});
-            r.dopo.push_back({3.0, "Inchiesta", "i resti dell'arma non sono di nessuno dei due: si cerca un terzo"});
+            r.dopo.push_back({2.0, "Le due parti", "ciascuna accusa l'altra; nessuna sa che cosa c'era in cielo", {}, fonte});
+            r.dopo.push_back({3.0, "Inchiesta", "i resti dell'arma non sono di nessuno dei due: si cerca un terzo", {}, fonte});
             break;
         case CasoCivile::reagiva_a_noi:
-            r.dopo.push_back({2.0, est ? "Il governo dell'est" : "Comando alleato", "ammette «un'azione per difendere lo spazio aereo» contro una traccia che non rispondeva"});
-            r.dopo.push_back({4.0, "Inchiesta", "una traccia ignota c'era davvero, vicino all'ora del colpo: nessuno sa di chi"});
+            r.dopo.push_back({2.0, est ? "Il governo dell'est" : "Comando alleato", "ammette «un'azione per difendere lo spazio aereo» contro una traccia che non rispondeva", {}, fonte});
+            r.dopo.push_back({4.0, "Inchiesta", "una traccia ignota c'era davvero, vicino all'ora del colpo: nessuno sa di chi", {}, fonte});
             break;
         default:
-            r.dopo.push_back({2.0, est ? "Il governo dell'est" : "Comando alleato", "ammette un errore, e dice d'averlo corretto"});
+            r.dopo.push_back({2.0, est ? "Il governo dell'est" : "Comando alleato", "ammette un errore, e dice d'averlo corretto", {}, fonte});
             break;
     }
     // settimane: sanzioni brevi, il traffico che non si ferma ma cambia
-    r.dopo.push_back({10.0, "Le compagnie", "le aerovie vicino al confine si spostano; i controllori guardano di più; per qualche settimana voli più lontani dalla linea"});
-    r.dopo.push_back({21.0, "Le capitali", "sanzioni brevi, voli sospesi per pochi giorni, poi si riprende"});
+    r.dopo.push_back({10.0, "Le compagnie", "le aerovie vicino al confine si spostano; i controllori guardano di più; per qualche settimana voli più lontani dalla linea", {}, fonte});
+    r.dopo.push_back({21.0, "Le capitali", "sanzioni brevi, voli sospesi per pochi giorni, poi si riprende", {}, fonte});
     // chi viene creduto
     const bool credono_chi_spara = k == CasoCivile::senza_nesso ? u < 0.5 : u < 0.25;
     r.creduto = credono_chi_spara ? std::string("viene creduto chi ha sparato: «una traccia che non rispondeva»") : std::string("viene creduta l'altra parte: «hanno sparato su un aereo di linea»");
-    r.dopo.push_back({14.0, "Chi viene creduto", r.creduto});
+    r.dopo.push_back({14.0, "Chi viene creduto", r.creduto, {}, fonte});
     // la tensione: sale di costo politico, non di livello militare. Da sola non porta alla guerra
     double piu = k == CasoCivile::arma_nostra ? d.tensione_nostra : k == CasoCivile::reagiva_a_noi ? d.tensione_reagiva : d.tensione_senza;
     if (g == Gradino::guerra_convenzionale) piu = 0.0;

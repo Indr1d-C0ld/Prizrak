@@ -23,6 +23,10 @@ struct PilotaTratti {
     // a un'attesa gira sul posto finché non è sciolta (il «proseguire», o il tempo detto più due minuti). Non guarda l'autentica: per le
     // prove dell'ordine falso basta dirgli di obbedire o no. Di serie non obbedisce a niente, come alla 0.87
     bool obbedisce = false;
+    // 0.96 (T13): come segue il volo del compito «segui»: tanti metri dietro di lui, di lato (a destra positivo) e sotto (negativi: più bassi).
+    // Di serie 11 km dietro, alla stessa rotta, 100 m sul suolo; la velocità la regola sulla distanza
+    // Con `segui_altezza_m` positiva vola a tanto sul suolo invece che sotto di lui: basso, i radar dell'est lo vedono molto meno
+    double segui_dietro_m = 11000.0, segui_lato_m = 0.0, segui_sotto_m = -600.0, segui_largo_m = 25000.0, segui_altezza_m = 100.0;
 
     ComandiBanco comandi(const VoloProva& v, const Missione& m) {
         constexpr double GR = std::numbers::pi / 180.0;
@@ -99,6 +103,32 @@ struct PilotaTratti {
         else if (in_corso && in_corso->fine == F::Fine::punto) {
             for (const auto& p : m.dati().rotta)
                 if (p.nome == in_corso->punto) voluta = verso(p.x, p.y);
+        } else if (in_corso && in_corso->fine == F::Fine::segui) {
+            // 0.96 (T13): verso un punto dietro al volo da seguire, alla sua quota più lo scarto; la velocità tiene la distanza
+            // Chi gli arriva incontro non gli passa accanto: finché non è dietro di lui gira al largo, `segui_largo_m` di lato (dalla parte dove
+            // già si trova), e solo dopo gli si mette in coda
+            PosaVolo p;
+            if (v.posa_scorta(p)) {
+                const double pr = p.prua * GR, ax = std::sin(pr), ay = std::cos(pr);
+                const double lungo = (s.x - p.x) * ax + (s.y - p.y) * ay, traverso = (s.x - p.x) * ay - (s.y - p.y) * ax;
+                // davanti a lui: al traverso, largo, finché non è passato; poi in coda, e ci si resta
+                if (lungo > 0.0 && lato_largo_ == 0.0 && !in_coda_) lato_largo_ = traverso >= 0.0 ? segui_largo_m : -segui_largo_m;
+                if (lato_largo_ != 0.0 && lungo < -0.3 * segui_dietro_m) lato_largo_ = 0.0, in_coda_ = true;
+                const bool largo = lato_largo_ != 0.0;
+                const double lato = largo ? lato_largo_ : segui_lato_m, dietro = largo ? 0.0 : segui_dietro_m;
+                const double tx = p.x - ax * dietro + ay * lato, ty = p.y - ay * dietro - ax * lato;
+                voluta = verso(tx, ty);
+                if (segui_altezza_m > 0.0) altezza = segui_altezza_m;
+                else if (altezza <= 0.0) quota = p.z + segui_sotto_m;
+                // quanto manca al punto lungo la sua rotta: davanti (positivo) si accelera, oltre si rallenta. L'indicata dalla vera col rapporto
+                // di adesso fra le due
+                const double avanti = (tx - s.x) * ax + (ty - s.y) * ay;
+                const double vera = std::clamp(p.velocita + 0.03 * avanti, 95.0, 260.0);
+                const double rapporto = v.aereo().velocita() > 30.0 ? v.aereo().velocita_indicata() / v.aereo().velocita() : 0.9;
+                if (velocita < 0.0) velocita = vera * 3.6 * rapporto;
+            } else if (!m.dati().rotta.empty()) {
+                voluta = verso(m.dati().rotta.back().x, m.dati().rotta.back().y);   // non è ancora in aria, o è già a terra: verso casa
+            }
         } else if (!in_corso) {
             // a compiti chiusi (o richiamati): all'uscita; prima, se è chiesto, ancora dritti
             if (dritto_ < 0) dritto_ = static_cast<int>(richiamato ? 0.0 : dritto_dopo_s * 60.0), prua_dritto_ = v.aereo().prua();
@@ -153,6 +183,8 @@ private:
     std::array<double, 3> punto_presenza_{};
     bool presenza_ = false;
     int punta_ = 0;
+    double lato_largo_ = 0.0;   // 0.96: da che parte gira al largo del volo da seguire, finché non gli è dietro
+    bool in_coda_ = false;
 };
 
 }  // namespace prizrak

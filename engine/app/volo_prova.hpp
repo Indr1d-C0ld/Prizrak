@@ -43,6 +43,7 @@
 #include "cannone.hpp"
 #include "guidate.hpp"
 #include "localizzatore.hpp"
+#include "fascicolo.hpp"
 #include "irst.hpp"
 #include "radar_bordo.hpp"
 #include "aria_aria.hpp"
@@ -1749,6 +1750,11 @@ private:
     void appello_previsto(double t);
     std::string testo_sentito(const SentitaRadio& s, double t_s) const;
     void disegna_striscia_radio(Tela& t, int x, int y, int w) const;
+    // 0.96 (D80): il replay disegna la sua barra in alto, alta tanto: la striscia della radio scende sotto. Solo disegno; 0 in volo
+public:
+    void testata_replay(int px) { testata_px_ = px; }
+private:
+    int testata_px_ = 0;
     void pagina_radio_vhf(int y);
     void caduti_passo();
     std::vector<Istanza> foto_io_;
@@ -2144,6 +2150,63 @@ public:
     void prova_fuori_corridoio(double ora_s) { fuori_prova_s_ = ora_s; }
     DatiErrore& dati_errore_prova() { return errore_; }   // per le prove: forzare una probabilità delle porte
     int gradino_errore() const;   // il gradino del volo per le tabelle delle porte: dal foglio, o dal livello delle difese
+    // --- 0.96 (regola fascicolo_096; app/fascicolo.hpp, app/volo_fascicolo.cpp): il fascicolo e le missioni del sospetto ---
+    // Chi prepara il volo dà i numeri, gli eventi del giorno nuovi, i voli dichiarati dal foglio (con l'ora assoluta), l'ora dell'incidente (in
+    // secondi dalla mezzanotte, −1 nessuno; `del_foglio`: il volo che cade è il dichiarato col ruolo «incidente»), e quale dei dichiarati si segue
+    // (−1 nessuno). A regola spenta niente di questo entra nel volo
+    void imposta_fascicolo(const DatiFascicolo& d, const EventiFascicolo& e, std::vector<EventiCalendario::VoloDichiarato> voli, double incidente_ora_s, bool del_foglio, int incidente, int scorta) {
+        fascicolo_ = d, eventi_096_ = e, dichiarati_ = std::move(voli), incidente_ora_s_ = incidente_ora_s, incidente_del_foglio_ = del_foglio, dichiarato_incidente_ = incidente, dichiarato_scorta_ = scorta;
+    }
+    bool fascicolo_attivo() const { return regole_.fascicolo_096; }
+    const DatiFascicolo& dati_fascicolo() const { return fascicolo_; }
+    const EventiFascicolo& eventi_096() const { return eventi_096_; }
+    // T11: l'incidente di questo volo, se c'è stato mentre si volava; ciò che l'inchiesta mette accanto all'ora dell'urto
+    struct Incidente {
+        bool c_e = false, del_foglio = false, patto = true;
+        std::string chi;                 // come si mostra
+        double t = -1.0;                 // secondi dalla partenza
+        double x = 0.0, y = 0.0;         // dove cade
+        double distanza_m = -1.0;        // il Prizrak dal luogo, all'ora dell'urto
+    };
+    const Incidente& incidente() const { return incidente_; }
+    const std::vector<FattoAccanto>& accanto() const { return accanto_; }
+    // T13: il volo seguito, e ciò che se ne riferisce
+    struct Scorta {
+        bool c_e = false;
+        std::string chi;
+        double seguito_s = 0.0;
+        bool seguita = false;            // adesso: l'IRST lo tiene, fra le distanze dichiarate
+        double distanza_m = -1.0;        // adesso, −1 se non è in aria
+        double t_cella = -1.0, t_minaccia = -1.0, minaccia_acc_s = 0.0;
+        std::string cella_chi, minaccia_chi;
+        std::vector<std::string> avvicinati;
+    };
+    const Scorta& scorta() const { return scorta_; }
+    bool scorta_seguita() const { return scorta_.seguita; }
+    bool posa_scorta(PosaVolo& p) const;   // dov'è adesso il volo da seguire: per il pilota di prova. Falso se non c'è o non è in aria
+    // per le prove: un fatto accanto all'ora dell'urto come se fosse successo
+    void prova_accanto(const FattoAccanto& a) { accanto_.push_back(a); }
+private:
+    // --- 0.96 ---
+    DatiFascicolo fascicolo_;
+    EventiFascicolo eventi_096_;
+    std::vector<EventiCalendario::VoloDichiarato> dichiarati_;
+    double incidente_ora_s_ = -1.0;
+    bool incidente_del_foglio_ = false;
+    int dichiarato_incidente_ = -1, dichiarato_scorta_ = -1;
+    Incidente incidente_;
+    std::vector<FattoAccanto> accanto_;
+    struct Candidato {
+        FattoAccanto f;
+        double x = 0.0, y = 0.0;
+    };
+    std::vector<Candidato> candidati_;      // prima dell'urto: si tengono, e all'urto si guarda quanto erano lontani
+    std::vector<std::string> accanto_visti_;
+    std::size_t accanto_indizi_ = 0, accanto_avvistamenti_ = 0;
+    double tensione_incidente_ = 0.0;      // quanto sale la prontezza dei caccia dopo l'urto
+    Scorta scorta_;
+    void fascicolo_passo(double t);
+    int coda_dichiarato(int i) const;      // la coda nel calendario del volo dichiarato i, −1
 private:
     // --- 0.95 ---
     DatiErrore errore_;

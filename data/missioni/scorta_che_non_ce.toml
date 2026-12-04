@@ -1,0 +1,116 @@
+# Missione «Scorta che non c'è» (T13; nodo 96, regola fascicolo_096; docs/10_progetto_missioni_traffico_conflitto.md §4.6 e §5.3; dossier
+# 36 §8.4 T13). Un aereo con una persona importante della propria parte vola di notte dentro la RDT in un periodo teso; il comando vuole
+# sapere se qualcuno gli si avvicina, senza che l'equipaggio, la difesa aerea o altri sappiano d'essere guardati. Il compito «segui e
+# riferisci»: lo si segue da lontano con l'IRST, che non emette, e si riferisce chi gli passa vicino. Mai dentro la sua cella: per un radar
+# dell'est le due eco diventano una (la misura del nodo 94, le battute nascoste), ed entrarci è il modo di fallire. Il rischio: le proprie
+# difese vedono un'eco ignota che segue un aereo di Stato, e si è presi per la minaccia.
+#
+# L'aereo e la persona a bordo sono INVENTATI, detti tali; nessun nome di persona. Coerenza: plausibile, nessun precedente (dossier 36). Un
+# An-26 del comando (il tipo dei trasporti del calendario) col nominativo inventato IVOLGA 22, appena partito da Nohra verso nord-est
+# (compare già in quota a 15 km dalla pista: il decollo d'un volo dichiarato non c'è). Rotta, ore e tempi sono
+# PROPOSTA DI GIOCO; le distanze del «seguito», del rapporto e della minaccia stanno in data/scenari/fascicolo_096.toml.
+
+nome = "Scorta che non c'è"
+ordine = 21
+data = "17 ottobre 1986"
+ora_partenza = [22, 20, 0]
+scenario = "slice_fulda"
+altri_siti = false
+sommario = "Seguite da lontano l'aereo d'una persona importante: mai dentro la sua cella."
+difficolta = "DIFFICILE · NOTTE, SENZA ARMI, IRST"
+carta = "CARTA DI LAVORO · TURINGIA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 4.0
+
+# Guerra fredda; ammessa in crisi (docs/10 §4.6): il periodo è teso.
+[conflitto]
+ammessi = ["guerra_fredda", "crisi"]
+di_serie = "guerra_fredda"
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata l'aereo vola con la sua scorta vera"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata l'aereo vola con la sua scorta vera"
+
+[partenza]
+decollo = true
+lat = 50.84
+lon = 10.90
+sul_terreno_m = 300.0
+prua = 60.0
+
+# I: a nord-est di Weimar, sulla rotta dell'aereo. U: il rientro.
+[[rotta]]
+nome = "I"
+lat = 51.30
+lon = 11.78
+tempo_s = 480
+
+[[rotta]]
+nome = "U"
+lat = 50.80
+lon = 10.95
+tempo_s = 1800
+
+[obiettivi]
+nome_primari = "Tratti"
+finestra_s = 2400
+raggio_punto_m = 3000.0
+raggio_uscita_m = 3000.0
+
+# I compiti (vedi non_essere_la_spiegazione.toml per [[compiti.volo]]). Dalla 0.96 il genere «segui», con fine = "segui": tanti secondi,
+# anche non di seguito, col volo dichiarato col ruolo «scorta» tenuto dall'IRST fra le distanze di fascicolo_096.toml. Entrare nella sua
+# cella, o farsi prendere per la minaccia, fa fallire la missione; l'equipaggio che vede il Prizrak lo dice il compito «non essere visto».
+[compiti]
+
+[[compiti.volo]]
+nominativo = "IVOLGA 22"   # inventato
+tipo = "AN26"
+ruolo = "scorta"
+patto = true
+dopo_s = 240               # alle 22:24 è a 15 km da Nohra, in quota; senza `atterra` esce dal cielo all'ultimo punto, lontano
+quota_m = 3000.0
+via = [[51.07, 11.45], [51.35, 11.85], [51.85, 12.40]]
+
+[[compiti.non_visto]]
+nome = "Non farsi vedere"
+da = ["IVOLGA"]
+
+[[compiti.tratto]]
+nome = "Seguirlo"
+compito = "SEGUIRE IVOLGA 22 CON L'IRST, DA LONTANO, PER CINQUE MINUTI"
+genere = "segui"
+fine = "segui"
+valore = 300
+entro_s = 2400
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 184/S   17.10.86"
+foto = "Un An-26 del comando"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace, periodo teso. Un An-26",
+  "   del comando, IVOLGA 22, porta",
+  "   una persona importante da Nohra.",
+  "2. Compito: seguirlo da lontano",
+  "   con l'IRST per cinque minuti, e",
+  "   riferire chi gli si avvicina.",
+  "3. Mai dentro la sua cella: per",
+  "   i radar sareste una sola eco.",
+  "   Né l'equipaggio, né la difesa",
+  "   devono sapere di voi.",
+  "4. La difesa non vi aspetta: se",
+  "   vi vede dietro a lui, siete",
+  "   voi la minaccia.",
+  "5. Baie vuote, IFF spento.",
+  "   Codice: {codice}.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

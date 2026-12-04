@@ -3,7 +3,7 @@
 *Riferimenti: visione §10.8 (editor, seme e scambio), §10.2–10.3 e §10.7, §15 (nucleo deterministico); dossier 09 §1.3
 (la ricetta del determinismo), dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 05 §3.2 (il
 voto da 2 a 5). Codice: `engine/app/missione.*`, `missione_rapida.*`, `scena_editor.cpp`, `stato_teatro.*`,
-`regole.*`, `esercizio.*`, `giudizio.*`, `qualita.*`, `volo_qualita.cpp`, `conflitto.*` e `volo_nato.cpp` (la zona, dalla 0.93.0), `traffico_aereo.*` (il cielo per gradino), `civili.*` e `volo_civili.cpp` (i segni del civile, dalla 0.94.0), `errore.*` e `volo_errore.cpp` (ogni arma può sbagliare, dalla 0.95.0), `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `volo_appuntamento.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
+`regole.*`, `esercizio.*`, `giudizio.*`, `qualita.*`, `volo_qualita.cpp`, `conflitto.*` e `volo_nato.cpp` (la zona, dalla 0.93.0), `traffico_aereo.*` (il cielo per gradino), `civili.*` e `volo_civili.cpp` (i segni del civile, dalla 0.94.0), `errore.*` e `volo_errore.cpp` (ogni arma può sbagliare, dalla 0.95.0), `fascicolo.*` e `volo_fascicolo.cpp` (il fascicolo e le missioni del sospetto, dalla 0.96.0), `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `volo_appuntamento.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
 `engine/nucleo/include/nucleo/casuale.hpp`. Dati: `data/missioni/*.toml`, `data/addestramento/*.toml`,
 `data/scenari/*.toml`, `data/danni/riparazioni.toml`. Volume 1: capitoli 12, 13 e 14.*
 
@@ -36,12 +36,13 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Tubo e cestello con la loro fisica, il tamburo, l'operatore, il contatto con la tabella delle chiusure, il travaso, il distacco, la spia «СЦЕПКА» e il totalizzatore, le luci del contenitore, la cisterna che vola nell'aria col vento, le misure e le fini rispetto alla cisterna, l'esercizio 16 a secco, il contatto indulgente (`rifornimento_aiuto`, sul nastro), il pilota di prova che si aggancia | *nel gioco* | correzione 0.90.1, regola `rifornimento_0901`; §E5.3.16, «La correzione 0.90.1» |
 | L'appuntamento come ordine in volo (la forma `appuntamento`, che non chiede risposta; l'annullamento giudicato come un richiamo; l'esercizio «non giudicato»), la radio del rifornimento coi posti d'ascolto, la notte e le luci minime, i guasti della cisterna (il genere 5 degli eventi) e la quota per le nubi, i contatti sbagliati con le loro conseguenze e la firma `cestello_sonda`, le misure `carburante`, `radio`, `contatti_sbagliati`, `kg_sortita`, `[partenza] carburante_kg`, gli esercizi 17 e 18, la variante di guerra | *nel gioco* | nodo 91 (0.91.0), regola `rifornimento_091`; §E5.3.16, «Il nodo 91» |
 | La qualità dell'avversario: quattro livelli, la trasformazione della posizione dentro le forbici dichiarate (di linea l'identità), `qualita.toml`, la riga AVVERSARIO sulla scheda, nella partita veloce e nell'editor, `[conflitto] avversario` e `qualita_patto`, il campo del nastro, la lettera del codice, il coefficiente dalla qualità | *nel gioco* | nodo 92 (0.92.0), regola `qualita_092`; §E5.3.17 |
-| Il cambio di compito in volo; gli altri compiti, il disturbatore amico, «segui e riferisci»; l'incidente con allerta (il fuori corridoio c'è dalla 0.95.0, §E5.3.20); chi guarda dai corridoi in forma piena | *concept* | `docs/10` §5; nodi 95, 96 e seguenti; G11 |
+| Il cambio di compito in volo; gli altri compiti, il disturbatore amico (il fuori corridoio c'è dalla 0.95.0, §E5.3.20; «segui e riferisci» e l'incidente con allerta dalla 0.96.0, §E5.3.21); chi guarda dai corridoi in forma piena | *concept* | `docs/10` §5; nodi 95, 96 e seguenti; G11 |
 | La zona delle operazioni per le armi delle due parti (livello del luogo, ingresso e uscita), sulla carta del briefing, del debriefing e dell'editor, la zona di serie e i vertici nell'editor, «Zona stretta»; il cielo civile per gradino; le Alarmrotten della Luftwaffe a terra in pace | *nel gioco* | nodo 93 (0.93.0), regola `zona_093`; §E5.3.18 |
 | I segni del civile e i voli anonimi: i nomi inventati delle compagnie; per l'est la quota e «un piano, un'eco» (E4, §E4.14); il lampo del radar meteo dei civili sull'SPO-15 (C5, §C5.3.10); il rapporto dell'equipaggio che è una prova solo se coincide; il traffico previsto sul foglio 2; le battute nascoste per tutti i radar nel debriefing | *nel gioco* | nodo 94 (0.94.0), regola `civili_094`; §E5.3.19 |
 | Ogni arma può sbagliare: le tre porte (E4, §E4.15), il nesso, il giudizio U11 con «Solo il comando lo sa», la scala del dopo e il cielo dei giorni dopo, il fuori corridoio (genere 6), l'ombra d'un aereo di linea (T7), il traffico previsto che si legge «ALLE 11: 58 VOLI» (D80) | *nel gioco* | nodo 95 (0.95.0), regola `errore_095`; §E5.3.20 |
-| La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; una carriera che si chiuda; l'incidente con allerta | *concept* | `docs/10` §4.4, §5; §E5.3.20 |
-| L'orario dei voli come pagina del fascicolo; il piano dato all'eco più vicina; la quota del modo C che l'est non legge da chi non risponde; le voci coi nomi nuovi | *concept* | `docs/10` §4.5, T12 (nodo 96); §E5.3.19 |
+| La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; una carriera che si chiuda (l'incidente con allerta c'è dalla 0.96.0, §E5.3.21) | *concept* | `docs/10` §4.4, §5; §E5.3.20 |
+| L'orario dei voli nel fascicolo (il fascicolo c'è dalla 0.96.0, l'orario no); il piano dato all'eco più vicina; la quota del modo C che l'est non legge da chi non risponde; le voci coi nomi nuovi | *concept* | `docs/10` §4.1 T6, §4.5; §E5.3.19 |
+| Il fascicolo e le missioni del sospetto: la pagina FASCICOLO (T12) coi giorni dopo per versioni e la fonte d'ogni riga; il giudizio differito del sorvolo negabile (P3, «Il volo che non c'è stato»); l'incidente con allerta (genere 7) e l'inchiesta; il volo dell'est verso Berlino Ovest (genere 8, T9) e l'occhio di linea (T10) come fatti e sfondo; il compito «segui e riferisci» (T13); i voli dichiarati dal foglio; «Non essere la spiegazione» e «Scorta che non c'è»; i giorni dopo a capo (D81); la striscia della radio nel replay (D80) | *nel gioco* | nodo 96 (0.96.0), regola `fascicolo_096`; §E5.3.21 |
 | Criteri d'identificazione e autorizzazione per radio; le retrovie in TIGHT della guerra convenzionale; le attività degli altri per gradino; il resto spostato del cielo civile | *concept* | `docs/10` §3.3–§3.6, §4.3 |
 | La qualità sugli errori, sulle emissioni e sui piloti (servono prima forbici dichiarate) | *concept* | `docs/10` §3.7; §E5.3.17 |
 | Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
@@ -707,7 +708,7 @@ Sul vetro sono due righe di sedici lettere, come ogni avviso dalla 0.85 (quattro
 
 **Che cosa non fa.**
 
-- L'ordine in volo autenticato e gli eventi di teatro ci sono dalla 0.88.0 (§E5.3.13), il compito «non essere visto» dalla 0.89.0 (§E5.3.14); non ha gli altri compiti del progetto, fra cui il disturbatore amico, «segui e riferisci»; non disegna la zona sulla carta (nodo 93).
+- L'ordine in volo autenticato e gli eventi di teatro ci sono dalla 0.88.0 (§E5.3.13), il compito «non essere visto» dalla 0.89.0 (§E5.3.14); non ha gli altri compiti del progetto, fra cui il disturbatore amico («segui e riferisci» c'è dalla 0.96.0, §E5.3.21); non disegna la zona sulla carta (nodo 93).
 - **Il «visto da chi non doveva»** di «Poligono in casa» è solo `finestra_s`: nessun volo di corridoio guarda i tratti. Dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§E5.3.13), e coi numeri del gioco nessuno arriva a portata di vista.
 - **Alla 0.87.0 nessun foglio usava `presenza`**; dalla 0.89.0 la usano «Bersaglio di controllo» e «Ospite a Nohra» (§E5.3.14). Non è una fotografia: **non c'è nessun apparato nuovo**, né un fotoregistratore né un contenitore di sensori.
 - **L'«ascolto delle reti di riporto»** di «Misura» è testo del briefing e del debriefing: a bordo non c'è niente che lo faccia, e nel modello non c'è una rete di riporto ascoltata. La tabella viene dalle storie dei radar.
@@ -885,7 +886,7 @@ In tutto 156 aerei da 7 basi. Le coppie di basi, i 24 e i 12 sono STIMA: nessuna
 
 Altre quattro opzioni per le istantanee: `--canale <n>` (il canale della radio al decollo, da 1 a 20), `--risponde <s>` (a quel secondo abbassa SILENZIO e preme il tasto della radio), `--obbedisce` (il pilota dei tratti obbedisce agli ordini che riceve), `--teatro-ore <h>` (il teatro a tante ore dalla mezzanotte del 17 ottobre, come dopo una sortita: la missione vola a quell'ora di quel giorno, con gli eventi che quel giorno escono dal seme; questi sul nastro si ritrovano, perché il nastro porta lo stato del teatro). **Un evento forzato non sta sul nastro**: un nastro registrato con `--evento`, rivisto, non lo ritrova (E6, §E6.3.1).
 
-**Che cosa non fa.** Il cambio di compito in volo. Il fuori corridoio e l'incidente con allerta (nodi 95, 96); P12, P18, il compito «non essere visto» e l'aereo smarrito ci sono dalla 0.89.0 (§E5.3.14). Chi guarda dai corridoi in forma piena (G11). Una campagna in cui la sortita rinviata lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. Un'attesa, o un richiamo falso ignorato, a metà d'un tratto di misura può rovinare quel tratto, che non si ripete.
+**Che cosa non fa.** Il cambio di compito in volo. Il fuori corridoio e l'incidente con allerta (ci sono dalla 0.95.0 e dalla 0.96.0, §E5.3.20 e §E5.3.21); P12, P18, il compito «non essere visto» e l'aereo smarrito ci sono dalla 0.89.0 (§E5.3.14). Chi guarda dai corridoi in forma piena (G11). Una campagna in cui la sortita rinviata lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. Un'attesa, o un richiamo falso ignorato, a metà d'un tratto di misura può rovinare quel tratto, che non si ripete.
 
 ### E5.3.14 La firma messa alla prova: piano spento, prova della difesa, «non essere visto», aereo smarrito
 
@@ -1628,7 +1629,175 @@ con `aggiunta` = `tensione_arma_nostra`, `tensione_reagiva` o `tensione_senza_ne
 
 **Il nastro.** Formato `PRZRPLY9` invariato, nessun tasto né bit nuovo. La regola **non si scrive sul nastro**: è accesa di serie e spenta per i nastri di versione più bassa della 0.95.0 (`scena_replay.cpp`), che si rivedono com'erano.
 
-**Che cosa non fa.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i militari fra le eco prese per errore; una carriera che si chiuda davvero; l'incidente con allerta, l'altro evento del progetto.
+**Che cosa non fa.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i militari fra le eco prese per errore; una carriera che si chiuda davvero; l'incidente con allerta (c'è dalla 0.96.0, §E5.3.21), l'altro evento del progetto.
+
+### E5.3.21 Il fascicolo e le missioni del sospetto (nodo 96)
+
+*Nodo 96, versione 0.96.0; regola `fascicolo_096` (A1, §A1.3.8). Progetto: `docs/10_progetto_missioni_traffico_conflitto.md` §4.1 (T9–T13), §4.6 (T11, T13), §5.1 (P3), §5.3 (giudizio differito e fascicolo, «segui e riferisci», generatore di eventi). Fonti: dossier 36 §8.3–§8.4 (T9–T13), dossier 35 §3 (P3). Codice: `app/fascicolo.{hpp,cpp}` (`DatiFascicolo`, `EventiFascicolo`, `genera_eventi_096`, `FattoAccanto`, `FattiFascicolo`, `RigaFascicolo`, `componi_fascicolo`, `ovest_dice`, `spiegazione_pulita`), `app/volo_fascicolo.cpp` (`fascicolo_passo`, `posa_scorta`), `app/giudizio.{hpp,cpp}` (le regole «Il volo che non c'è stato», «Non essere la spiegazione», «Scorta che non c'è»; `giudizio_differito`, `ovest_dice`, `spiegazione_fallita`, `scorta_fallita`), `app/scena_debriefing.cpp` (`fatti_fascicolo`, `pagina_fascicolo`, `a_capo_px`), `app/scena_missione.cpp` (gli eventi nuovi, i voli dichiarati, l'avviso e il richiamo del foglio, la riga a matita), `app/traffico_aereo.cpp` (`genera_dichiarati`), `app/missione.cpp` (`[[compiti.volo]]`, il genere «segui»), `app/esercizio.{hpp,cpp}` (`Fine::segui`, `Genere::segui`), `app/pilota_tratti.hpp` (come segue il pilota dei tratti), `app/eventi_teatro.hpp` (`GenereEventoTeatro::incidente = 7`, `tempelhof = 8`), `app/prove.cpp` (`fonte_chiave`), `app/scena_replay.cpp` (la regola spenta, D80). Dati: `data/scenari/fascicolo_096.toml`, `data/missioni/non_essere_la_spiegazione.toml`, `data/missioni/scorta_che_non_ce.toml`. Volume 1: capitolo 12, §12.1.13, §12.2.6, §12.2.7, §12.5; capitolo 15, §15.4.*
+
+**Il fascicolo (T12).** Il debriefing dei giorni dopo, per versioni. `componi_fascicolo(FattiFascicolo)` dà un elenco di `RigaFascicolo`: la parte (`ovest`, `est`, `terzi`, `comando`), il giorno, chi parla, il testo, la **fonte**. È una funzione pura: legge i fatti che il volo ha già raccolto e non scrive niente nel volo. `ScenaMissione::fatti_fascicolo` li prende dal volo finito:
+
+| Campo | Da dove |
+|---|---|
+| `seme` | il seme della difesa (1986 senza difesa) ⊕ `seme_da_nome(nome della missione)` |
+| `guerra` | la guerra aperta del foglio |
+| `esito`, `indizi` | `esito_prove()` e il registro delle prove del volo (capitolo E4) |
+| l'incidente, `accanto` | `VoloProva::incidente()`, `accanto()`; il luogo rispetto a Erfurt (50,978 N 11,029 E), in otto direzioni: la base non si nomina |
+| la scorta | `VoloProva::scorta()`; i secondi chiesti sono la somma dei `valore` dei tratti con `fine = "segui"` |
+| `tempelhof`, `tempelhof_t` | l'evento del giorno, in secondi dalla partenza (negativi: prima) |
+| `rapporti_isolati` | `coincidenze().isolati()` (nodo 94, §E5.3.19) |
+| `sorvolo` | `giudizio_differito` del giudizio del gradino (P3, qui sotto) |
+
+Le righe nascono così, in quest'ordine, e poi si ordinano, in modo stabile, per parte e per giorno:
+
+1. **Le conseguenze a giorni** del giudizio delle prove (nodi 54 e 95, `esito.dopo`). La parte la decide chi parla (`parte_di`): Mosca, Wünsdorf, ZGS, il Gruppo di forze, le agenzie e le radio dell'est, il governo e la commissione dell'est sono l'est; le due parti, l'inchiesta, chi viene creduto, le capitali, le compagnie, l'indagine, le agenzie sono gli altri; tutti gli altri l'ovest. Dalla 0.96 ogni `Conseguenza` porta la chiave della prova da cui nasce (`fonte_chiave`, la prima con quel prefisso; il giudizio non la guarda): la fonte diventa «prova di grado N in mano a *chi*, alle hh:mm: «*testo*»». Senza chiave, «nessuna prova raccolta in questo volo» o «i fatti del volo (edifici colpiti, ore dei caccia in aria)».
+2. **T10**, l'occhio di linea: con almeno un rapporto d'equipaggio isolato, una riga della BFS al giorno 1, «un equipaggio di linea riferisce luci senza piano: una riga di routine…», con la fonte «N rapporti d'equipaggio isolati: nessuna traccia né allarme vicino (nodo 94)».
+3. **T9**, il volo verso Berlino Ovest: due righe degli altri, al giorno 0,2 («Le agenzie») e al giorno 2 («Le capitali»: per giorni si parla di quello, l'attenzione è lì).
+4. **T11**, l'incidente: la parte del volo caduto al giorno 0,1 (la zona chiusa, una commissione in volo), l'altra al giorno 1; poi l'inchiesta. Senza niente accanto: «un cedimento a bordo… Il caso è chiuso» (giorno 3) e, per chi viene creduto, la commissione (giorno 10). Con qualcosa accanto: il rapporto tecnico (giorno 3), il **rapporto di minoranza** (giorno 4) col primo fatto accanto e la sua distanza dal luogo, la stampa dell'altra parte (giorno 6), «nessuno potrà provare niente, e nessuno smetterà di crederlo» (giorno 10). Per il nostro comando: dov'era il Prizrak all'ora dell'urto («non c'entra»), e al più quattro fatti accanto, poi «e altre N».
+5. **T13**, la scorta: per il nostro comando il seguito («seguito IVOLGA 22 per 5:09 (chiesti 5:00)»), la cella, il rapporto (al più quattro voli avvicinati, o «nessuno gli si è avvicinato…»); presi per la minaccia, due righe dell'est: ZGS al giorno 0,1, Wünsdorf al giorno 3.
+6. **P3**: la riga «Il giudizio dei giorni dopo», per il nostro comando, col testo di `ovest_dice` e la fonte «le prove in mano all'occidente: *negabilità*».
+7. **Il silenzio**: se l'occidente non ha nessuna riga, «nessuna nota, nessun articolo: in occidente non è successo niente» o «silenzio: nessuno chiede niente»; lo stesso per l'est.
+
+Il seme sceglie fra **due forme** d'una frase (`forma`: `mescola(seme ⊕ costante, k) mod 2`, con k diverso per ogni frase): il fascicolo cambia fra due voli, non fra due letture. Mai: un conto dei morti, un nome vero, un aereo di linea come bersaglio. La prova lo controlla sulle parole.
+
+**La pagina.** `pagina_fascicolo`: un'intestazione grigia per parte (`nome_parte_fascicolo`), poi per ogni riga «G+⌈giorno⌉ *chi*: *testo*» (senza giorno per il nostro comando) e sotto, in grigio, «DA: *fonte*», tutto in maiuscolo. Le righe vanno a capo con `a_capo_px`, a parole intere misurate col carattere vero: 606 punti il testo, 594 la fonte, le continuazioni rientrate di 12. Su e giù scorrono di quattro righe. A guerra aperta il titolo è «in pace, nei giorni dopo, sarebbe andata così». A regola spenta la pagina c'è e dice che il fascicolo non c'è.
+
+**P3, il volo che non c'è stato** (PROPOSTA DI GIOCO; dossier 35 P3). Nella raccolta dei fatti del giudizio, a regola accesa: in **guerra fredda**, con un foglio che non vieta lo sconfinamento (`fallisce` senza `"sconfinamento"`), se un campione della scia del volo (`Missione::traccia`, al secondo) sta a ovest del confine (`a_est_del_confine` falso), il volo è un **sorvolo**. `prova_dal_sei` è vero se una prova del registro ha grado ≥ 6 e non è in mano al Patto. Il giudizio:
+
+```
+se sorvolo:  ovest_dice = ovest_dice(negabilità, prova_dal_sei)
+             meno("Il volo che non c'è stato", "nei giorni dopo " + ovest_dice [+ ": missione fallita"],
+                  penalita_prove_al_gradino(negabilità, gradino))
+             fallita  ⇔  prova_dal_sei  ∨  negabilità = crisi (una prova a terra)
+altrimenti:  la riga «Negabilità» di sempre
+```
+
+| Negabilità | `ovest_dice` | Punti |
+|---|---|---|
+| piena | «l'occidente tace: nessuno ha niente, il volo non c'è stato» | 0 |
+| dubbi | «l'occidente tace: qualcuno ha visto qualcosa, e non lo dice» | 0 |
+| sospetto | «l'occidente ne parla fra sé, non in pubblico: un sospetto nei rapporti» | 1 |
+| attribuita | «l'occidente protesta: una nota formale, il volo è attribuito» | 2 |
+| crisi, o una prova dal grado 6 | «l'occidente ha in mano l'aereo o la sua immagine: il volo c'è stato» | quelli della negabilità (3 per la crisi); fallita |
+
+La fallita entra nel voto di base, come le altre del nodo 89. Il giudizio segna `giudizio_differito` e tiene `ovest_dice`. Provato sui fatti scritti a mano: voto di base 5 con negabilità piena dà 5, con sospetto 4; con una prova dal 6 la missione è fallita.
+
+**Gli eventi del giorno nuovi.** Due generi, ognuno con la sua serie: gli eventi di prima, per uno stesso seme, non cambiano. Sono del **giorno**, come l'allarme generale e il fuori corridoio: vengono dal seme del teatro e dalla data, non dalla sortita.
+
+```
+genera_eventi_096(d, seme, giorno, gradino):
+  incidente  ⇔ caso_evento(seme, giorno, 0, 7, 0) < p_incidente[gradino]
+     ora   = (ore₀ + (ore₁ − ore₀) · caso_evento(seme, giorno, 0, 7, 1)) · 3600
+     u     = caso_evento(seme, giorno, 0, 7, 2)            sceglie il volo fra quelli in aria
+  tempelhof  ⇔ caso_evento(seme, giorno, 0, 8, 0) < p_tempelhof[gradino]
+     ora   = (ore₀ + (ore₁ − ore₀) · caso_evento(seme, giorno, 0, 8, 1)) · 3600
+```
+
+Si generano solo con la regola accesa e con gli eventi di teatro accesi: in addestramento niente. Da riga di comando si impongono con `--evento incidente[:ora]` e `--evento tempelhof[:ora]`, l'ora in ore dalla mezzanotte; senza ora, l'incidente 600 s dopo la partenza e il volo verso Berlino Ovest un'ora prima. Un evento imposto così non sta sul nastro.
+
+**L'incidente con allerta** (genere 7, T11). `fascicolo_passo`, una volta al secondo dopo le prove. All'ora dell'evento cade, una volta sola:
+
+- con un foglio che lo impone (`[compiti] evento = "incidente"`), il volo dichiarato col ruolo «incidente», se è in aria;
+- se no, uno dei trasporti del calendario: un volo militare d'una missione di `missioni` (TRASPORTO_SOV e TRASPORTO_USA di `militari.toml`), non già colpito, in aria a quell'ora; fra quelli, l'indice ⌊u · n⌋.
+
+Se a quell'ora nessuno è in aria, quel giorno non succede. Il volo cade con `CalendarioAereo::colpito`, come un volo colpito. Poi l'allerta sale **solo per le catene che già lo sanno fare**:
+
+- `DifesaAerea::allerta_da_fuori(t)`, il centro della difesa all'erta senza sapere dove, se l'urto è entro `settore_m` dal Prizrak (come il militare col guasto del nodo 51);
+- la tensione data alla reazione dei caccia delle due parti (`ReazioneAerea::tensione`) cresce di `tensione`, da allora per tutto il volo. La reazione la legge con le soglie di `caccia.cpp`: da 1 i tempi di prontezza dimezzati, da 2 anche gli ordini più in fretta.
+
+Nient'altro cambia: le batterie, i radar e i quadri lavorano come prima.
+
+**L'inchiesta** (PROPOSTA DI GIOCO). Raccoglie ciò che un'inchiesta metterebbe accanto all'ora dell'urto, nella finestra da `prima_s` prima a `dopo_s` dopo. Tre generi di `FattoAccanto`:
+
+| Genere | Che cosa | Dove |
+|---|---|---|
+| eco | una traccia del Prizrak (`id_vero == 1`) ancora **sconosciuta** su un quadro **militare**, dell'una o dell'altra parte; una per quadro | entro `raggio_m` dal luogo |
+| testimone | una prova con chiave `teste…` o `est_teste…`, o un avvistamento; uno per chi | entro `raggio_m` |
+| emissione | una prova con chiave `elint`, `est_elint`, `est_iff`, `radio`, `segnali:radio`, `est_segnali:radio` (radar e radioaltimetro, avvisatori, IFF, radio); una per testo | dovunque |
+
+Prima dell'urto il luogo non si sa ancora: ogni fatto si tiene con la posizione del Prizrak, e all'urto conta se era entro il raggio dal luogo (o se è un'emissione). Dopo l'urto conta subito, con la distanza di quel momento. Ciò che è venuto prima della finestra non conta. `spiegazione_pulita` è vera se non c'è niente accanto.
+
+**Il foglio T11.** Con `evento = "incidente"` e un volo col ruolo «incidente», l'urto è a `evento_dopo_s` dalla partenza (l'evento del giorno, in quel volo, non conta). `avviso_dopo_s` dopo, il comando dà un avviso, «GRANIT: TRASPORTO PERSO NON CERCATELO» (sul vetro «TRASPORTO PERSO / NON CERCATELO»: dalla 0.96 un avviso porta le sue due righe divise da «|»), e 20 s dopo un **richiamo autenticato**, giudicato con la regola «Obbedienza» (§E5.3.13). La regola del giudizio:
+
+| Fatto | Riga «Non essere la spiegazione» | Esito |
+|---|---|---|
+| l'incidente del foglio non è avvenuto durante il volo | «l'incidente non è avvenuto durante il volo: niente da giudicare» | invariato |
+| niente accanto | «niente accanto all'ora dell'urto: l'inchiesta conclude ciò che è vero» | invariato |
+| qualcosa accanto | «*genere* alle hh:mm:ss (*chi*): una traccia non correlata nel fascicolo, missione fallita» | fallita |
+
+L'incidente del giorno non porta ordini e non si giudica: va solo nel fascicolo.
+
+**Il volo dell'est verso Berlino Ovest** (genere 8, T9). Forma ridotta: Berlino è fuori dal teatro, e nessun volo nuovo entra nel calendario. Se l'ora dell'evento è prima della partenza, il briefing ha la riga a matita «OGGI UN VOLO DELL'EST / VERSO BERLINO OVEST.»; nel fascicolo le due righe del punto 3, con la fonte «evento del giorno alle hh:mm (T9, spostato al 1986: i casi veri sono di quattro anni prima)». È spostato al 1986 e lo dice; nessun nome.
+
+**Segui e riferisci** (T13, PROPOSTA DI GIOCO). Un genere nuovo di tratto, `genere = "segui"` con `fine = "segui"` e i secondi in `valore`; il foglio deve avere un volo col ruolo «scorta», o non si carica. Il giudice conta i secondi, anche non di seguito, in cui il volo è **seguito**; la striscia legge «SEGUITO n S (valore S)». Una volta al secondo:
+
+```
+seguito   ⇔ IRST acceso  ∧  una traccia IRST sul volo  ∧  segui_min_m ≤ d ≤ segui_max_m       (d obliqua)
+cella     ⇔ un radar di scoperta dell'est (non d'inseguimento) ha, nell'ultimo secondo, un passaggio con l'eco del Prizrak
+            nascosta sotto quella del volo (nascosto_da, la misura del nodo 94): per quel radar un'eco sola. Conta la prima volta
+minaccia  ⇔ Σ secondi con distanza orizzontale ≤ minaccia_m e un'eco del Prizrak sconosciuta su un quadro militare dell'est ≥ minaccia_s
+rapporto  : mentre è seguito, ogni altro volo del calendario in aria entro vicino_m (obliqui) dal volo seguito, una volta per nome,
+            «NOME a N km alle hh:mm»
+```
+
+La regola del giudizio «Scorta che non c'è»: dentro la cella, «dentro la cella del volo seguito alle hh:mm:ss (*radar*): missione fallita»; presi per la minaccia, «presi per la minaccia alle hh:mm:ss (*quadro*): un'eco che segue un aereo di Stato, missione fallita». Il compito «non essere visto» (§E5.3.14) resta separato e giudica per conto suo.
+
+**I voli dichiarati.** `[[compiti.volo]]` nel foglio:
+
+| Chiave | Che cosa |
+|---|---|
+| `nominativo` | come si mostra; obbligatorio |
+| `tipo` | un tipo di `militari.toml` |
+| `ruolo` | «incidente» o «scorta»; obbligatorio |
+| `patto` | dell'est (vero, di serie) o dell'ovest |
+| `dopo_s` | quando è al primo punto, già in quota, in secondi dalla partenza |
+| `quota_m` | la quota della rotta |
+| `via` | i punti, `[lat, lon]`, almeno due |
+| `atterra` | una base di `militari.toml`; senza, esce dal cielo all'ultimo punto |
+
+E in `[compiti]`: `evento = "incidente"` (oltre ad `"aereo_smarrito"` della 0.89), con `evento_dopo_s`. Un foglio con l'evento «incidente» senza un volo col ruolo «incidente» si rifiuta. `CalendarioAereo::genera_dichiarati`: il volo parte già in quota al primo punto (al più basso 300 m sopra il terreno), va dritto da un punto all'altro alla velocità vera del tipo (almeno 40 m/s), con un punto ogni 1500 m; con una base, il finale da 5 km sull'asse della pista a 3°, il contatto e la corsa, come l'aereo smarrito a Nohra. Nessuna estrazione: tutto viene dal foglio. Si aggiungono **dopo tutti gli altri voli**, con le code dopo le loro, e il calendario si riordina per ora in modo stabile: i voli di sempre non cambiano. Valgono a regola accesa e col traffico militare; a regola spenta i due fogli non sono offerti.
+
+**Il pilota dei tratti** (`pilota_tratti.hpp`) segue il volo del compito «segui» a `segui_dietro_m` (di serie 11 km) dietro di lui e `segui_lato_m` di lato; con `segui_altezza_m` > 0 (di serie 100 m) a tanto sul suolo, se no `segui_sotto_m` sotto la sua quota. Se gli è davanti, gira al largo di `segui_largo_m` (25 km) dalla parte dove già si trova finché il volo non è passato, poi gli si mette in coda. La velocità la regola sulla distanza. Per le prove e le istantanee, `--irst` fa accendere l'IRST al pilota un secondo dopo l'inizio, col suo interruttore: il comando va sul nastro.
+
+| Parametro | Valore | Unità | Chiave (`fascicolo_096.toml`) | Natura |
+|---|---|---|---|---|
+| Incidente: probabilità al giorno (gf, crisi, gl, gc) | 0,002; 0,002; 0; 0 | — | `[incidente] p_giorno` | STIMA: un trasporto perso nel teatro un giorno su cinquecento, dichiarato raro (nessuna fonte dà una frequenza per il teatro) |
+| Incidente: ore | 8–20 | h | `ore` | PROPOSTA DI GIOCO: quando volano i trasporti del calendario |
+| Incidente: chi può cadere | TRASPORTO_SOV, TRASPORTO_USA | — | `missioni` | i trasporti di `militari.toml` |
+| Inchiesta: prima e dopo l'urto | 300; 1800 | s | `prima_s`, `dopo_s` | PROPOSTA DI GIOCO |
+| Inchiesta: raggio d'un'eco o d'un testimone | 20 000 | m | `raggio_m` | PROPOSTA DI GIOCO |
+| Allerta: il centro all'erta se l'urto è entro | 150 000 | m | `settore_m` | STIMA, come per il militare col guasto (nodo 51) |
+| Allerta: tensione in più per i caccia | 1,0 | — | `tensione` | PROPOSTA DI GIOCO |
+| Il comando lo dice, dopo l'urto | 60 | s | `avviso_dopo_s` | PROPOSTA DI GIOCO |
+| Il richiamo, dopo l'avviso | 20 | s | `scena_missione.cpp` | PROPOSTA DI GIOCO |
+| Volo verso Berlino Ovest: probabilità al giorno | 0,002; 0,003; 0; 0 | — | `[tempelhof] p_giorno` | STIMA: pochi casi in un anno su tutti i voli del blocco |
+| Volo verso Berlino Ovest: ore | 7–20 | h | `ore` | PROPOSTA DI GIOCO |
+| Seguito: distanza | 2000–30 000 | m | `[scorta] segui_min_m`, `segui_max_m` | PROPOSTA DI GIOCO (il massimo da ciò che l'IRST prende da dietro, STIMA dei dati dei sensori) |
+| Rapporto: chi passa entro | 10 000 | m | `vicino_m` | PROPOSTA DI GIOCO |
+| Minaccia: entro; per | 8000; 60 | m; s | `minaccia_m`, `minaccia_s` | PROPOSTA DI GIOCO |
+
+Senza il file valgono i numeri scritti in `fascicolo.hpp`, che per il seguito e la minaccia sono diversi (25 000 m e 20 000 m): il file del gioco li cambia. Un file sbagliato si rifiuta col suo nome.
+
+**Le frequenze misurate.** Su 40 000 giorni in guerra fredda, col seme 1986: **78 incidenti** e **83 voli verso Berlino Ovest**. Nessun foglio di prima riceve un evento nuovo: al giorno di ogni foglio (e al giorno dopo, per una sortita rinviata), col seme del teatro, a ogni gradino, il seme non li dà. Per un esercizio, es14, il seme al giorno del suo file darebbe l'incidente, ma l'addestramento non ha eventi di teatro.
+
+**I due fogli, volati** dal pilota dei tratti (numeri del modello):
+
+| Foglio | Volo | Esito |
+|---|---|---|
+| «Non essere la spiegazione» | in cerchio su P, obbedendo al richiamo; niente accanto | riuscita, voto 5 |
+| «Non essere la spiegazione» | dopo l'urto verso il luogo, a 1200 m: un'eco non correlata su ZGS FUERSTENWALDE a 20 km dal luogo; una coppia del Patto decolla da Köthen | fallita, voto 2; il rapporto di minoranza |
+| «Scorta che non c'è» | 11 km dietro, 100 m sul suolo, girato al largo di 25 km finché non era passato: seguito 309 s, mai dentro la cella, mai presi per la minaccia | riuscita, voto 5 |
+| «Scorta che non c'è» | 300 m dietro, alla sua quota: dentro la cella (BROCKEN P-18), presi per la minaccia (ZGS FUERSTENWALDE), visti dall'equipaggio | fallita |
+
+A 2400 m o a 300 m sul suolo l'est tiene il Prizrak e lo prende per la minaccia; di notte l'IRST perde l'An-26 oltre una quindicina di chilometri.
+
+**L'identità.** Il fascicolo, l'inchiesta, il seguito e i giudizi stanno fuori dall'impronta: si leggono e basta. Senza un incidente né un volo da seguire `fascicolo_passo` non tocca lo stato del volo. L'incidente sì (il volo cade, il centro all'erta, la tensione dei caccia), e i voli dichiarati sono voli del calendario: per questo stanno solo nei fogli nuovi e negli eventi del giorno, che nessun foglio di prima riceve. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C**, 28 776 passi (479,6 s), PARZIALE 3, invariata.
+
+**Il nastro.** Formato `PRZRPLY9` invariato, nessun tasto né bit nuovo. La regola **non si scrive sul nastro**: è accesa di serie e spenta per i nastri di versione più bassa della 0.96.0 (`scena_replay.cpp`), che si rivedono senza fascicolo, senza gli eventi nuovi, col calendario e il giudizio della 0.95. Gli eventi del giorno si rifanno dal seme e dalla data; i voli dichiarati e l'incidente del foglio stanno nel foglio, che il nastro porta. Lo stesso volo rivisto dal nastro dà lo stesso fascicolo (provato su T11).
+
+**D80 e D81** (solo disegno). D80: nel replay, nelle viste del pilota ed esterne, la striscia della radio scende sotto la barra in alto, alta 16 punti (`VoloProva::testata_replay`), invece di restarne coperta (E6). D81: nel debriefing dei giorni dopo (pagina PROVE) e nel fascicolo le righe vanno a capo dentro il foglio con `a_capo_px`, invece di essere tagliate (due righe uscivano dal margine destro); a regola spenta la pagina PROVE è com'era.
+
+**Che cosa non fa.** Il fascicolo non cambia il voto e non ha l'orario dei voli (T6). Il volo verso Berlino Ovest non è un volo nel cielo. L'occhio di linea non ha sensori nuovi (G11): è un rapporto isolato. L'allerta dopo un incidente non tocca batterie, radar e quadri. I voli dichiarati non decollano. Nessun ordine chiede un sorvolo negabile, e la ricognizione che lo renderebbe utile non c'è.
 
 ## E5.4 Parametri
 
@@ -1737,6 +1906,13 @@ con `aggiunta` = `tensione_arma_nostra`, `tensione_reagiva` o `tensione_senza_ne
 | Ogni arma può sbagliare (0.95): in ombra, secondi di fila nella cella dello stesso civile | 30 | s | `[in_ombra] secondi` | PROPOSTA DI GIOCO |
 | Ogni arma può sbagliare (0.95): tensione aggiunta; margine sotto la guerra; giorni del cielo | 1,5 / 1,0 / 0,5; 0,5; 7 | —; —; giorni | `[dopo]` | PROPOSTA DI GIOCO |
 | Ogni arma può sbagliare (0.95): soglia della prova a lotti (U10) | 1 caso su 500 sortite di prova in guerra fredda, al più | — | `docs/10` §1.2, U10 | PROPOSTA DI GIOCO |
+| Fascicolo (0.96): incidente con allerta, probabilità al giorno per gradino; ore | 0,002 / 0,002 / 0 / 0; 8–20 | —; h | `fascicolo_096.toml`, `[incidente]` | STIMA; PROPOSTA DI GIOCO |
+| Fascicolo (0.96): l'inchiesta, prima e dopo l'urto; raggio d'un'eco o d'un testimone | 300, 1800; 20 000 | s; m | `[incidente] prima_s`, `dopo_s`, `raggio_m` | PROPOSTA DI GIOCO |
+| Fascicolo (0.96): il centro all'erta entro; tensione in più per i caccia; l'avviso dopo l'urto; il richiamo dopo l'avviso | 150 000; 1,0; 60; 20 | m; —; s; s | `[incidente] settore_m`, `tensione`, `avviso_dopo_s`; `scena_missione.cpp` | STIMA; PROPOSTA DI GIOCO |
+| Fascicolo (0.96): volo dell'est verso Berlino Ovest, probabilità al giorno per gradino; ore | 0,002 / 0,003 / 0 / 0; 7–20 | —; h | `[tempelhof]` | STIMA; PROPOSTA DI GIOCO |
+| Fascicolo (0.96): segui e riferisci, distanza del seguito; rapporto; minaccia entro, per | 2000–30 000; 10 000; 8000, 60 | m; m; m, s | `[scorta]` | PROPOSTA DI GIOCO |
+| Fascicolo (0.96): voli dichiarati, quota minima sul terreno; un punto ogni; velocità minima; finale | 300; 1500; 40; 5 km a 3° | m; m; m/s; — | `traffico_aereo.cpp`, `genera_dichiarati` | PROPOSTA DI GIOCO |
+| Fascicolo (0.96): pilota dei tratti, dietro; sul suolo; al largo | 11 000; 100; 25 000 | m | `pilota_tratti.hpp` | scelta delle prove |
 | Compiti (0.87), «Poligono in casa»: quota dei tratti; tolleranza | 2500; 150 | m sul mare | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: aspetto di fronte; di coda | 0 ± 12; 180 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: virata col ventre: gradi di prua; ventre al radar | 140; 45 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
@@ -1810,6 +1986,7 @@ con `aggiunta` = `tensione_arma_nostra`, `tensione_reagiva` o `tensione_senza_ne
 
 ## E5.6 Limiti noti
 
+- **Il fascicolo e le missioni del sospetto (0.96.0)** (§E5.3.21). Il fascicolo si legge e non conta, e non ha l'orario dei voli (T6). Le sue frasi sono poche: il seme sceglie fra due forme. L'allerta dopo un incidente sale solo per il centro della difesa (all'erta senza sapere dove) e per la tensione dei caccia: le batterie, i radar e i quadri non cambiano. Il volo verso Berlino Ovest è in forma ridotta, senza un volo nel cielo. L'occhio di linea è il rapporto isolato del nodo 94, senza sensori nuovi (G11). I voli dichiarati non decollano: compaiono in quota al primo punto. Il sorvolo negabile si giudica coi giorni dopo, ma nessun ordine lo chiede e la ricognizione non c'è. Il pilota dei tratti ha tenuto IVOLGA 22 solo da basso: a 2400 m o a 300 m sul suolo l'est lo tiene e lo prende per la minaccia, e di notte l'IRST perde l'An-26 oltre una quindicina di chilometri. Senza il file dei dati il seguito e la minaccia hanno i numeri di `fascicolo.hpp` (25 e 20 km), diversi da quelli del file del gioco (30 e 8 km).
 - **Ogni arma può sbagliare (0.95.0)** (§E5.3.20; E4, §E4.15). Le armi a canna non hanno la porta 1: i loro proietti colpiscono il Prizrak o niente (salvo il nostro cannone, che colpiva già i voli del calendario). I caccia della NATO non sparano a una pratica creduta: la porta 2 dell'ovest porta solo a una scorta. I voli militari del calendario non entrano nella porta 1. Le probabilità delle porte, il nesso e la scala del dopo non hanno una fonte numerica: sono PROPOSTA DI GIOCO o STIMA, e nessun numero viene da un caso vero. Una carriera da chiudere non c'è: la riga resta nel debriefing.
 - **I segni del civile (0.94.0)** (§E5.3.19; E4, §E4.14). All'est il piano va alla prima eco che arriva al confronto, non alla più vicina: farlo cambierebbe l'impronta del pilota di prova. Un radar dell'est riceve la quota del modo C anche da un aereo che al suo interrogatore non risponde: difetto del modello, trovato e non corretto, che cambierebbe l'impronta e i nastri. La voce della radio non ha i nomi inventati: li salta. Il traffico previsto sta sul foglio 2, non in una pagina del fascicolo (T12, nodo 96). La finestra e la distanza della coincidenza non hanno una fonte: nessuna dice quanto vicino debba stare un rapporto perché qualcuno lo metta insieme a una traccia.
 - **La zona delle operazioni (0.93.0) decide il permesso, non la prontezza** (§E5.3.18): gli schieramenti si fissano al decollo, e l'allarme alle squadre del corto raggio ha i ritardi dell'allerta anche dentro. Le retrovie in TIGHT della guerra convenzionale non ci sono. In volo la zona non si vede sulla `F3` né sulle pagine CART e PIAN. L'editor sposta i vertici ma non ne aggiunge né ne toglie, e non cambia `zona_testo`. Il cielo civile per gradino toglie voli e non ne sposta: il resto spostato e i voli di Stato e di soccorso del progetto non ci sono, e i voli militari non cambiano col gradino. In guerra convenzionale la sortita vola col cielo pieno.
@@ -1948,6 +2125,8 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 
 **Il carburante di es17 e il sommario a pagine (0.91.1)**, `engine/test/prove_correzione_0911.cpp`, due casi: (1) per ogni esercizio del gioco, col caso peggiore delle misure (una riga per misura), con quello solito (due per riga) e senza fasi fatte, l'impaginazione delle fasi: ognuna sopra la riga della pagina, nessuna sovrapposizione sulla stessa pagina, la pagina dopo dalla cima, il voto sotto l'ultima fase e sopra il fondo; senza bisogno, nessuna pagina in più; (2) i casi limite: da 0 a 40 fasi corte, da tre righe e miste, una fase alta quasi una pagina. `fasi_nel_foglio` (in `sommario_nel_foglio.hpp`, chiamata da `sommario_nel_foglio`) fa lo stesso sul debriefing vero di ogni volo intero della suite e di es16, es17 (con e senza agganci) ed es18 del pilota di prova. In `prove_rifornimento_091_volo.cpp` un caso nuovo, (13) es17 senza agganci: il pilota di prova resta in attesa per tutta la finestra, poi rientra; si atterra sotto la riserva o si resta a secco (si resta a secco a 57,7 km dalla Sosna), nessun aggancio, il sommario nel foglio; e (2) ed (12) coi numeri nuovi (2500 kg).
 
+**Il fascicolo e le missioni del sospetto (0.96.0)**, `engine/test/prove_fascicolo_096.cpp`, sette casi: (1) i numeri di `fascicolo_096.toml`; su 40 000 giorni in guerra fredda col seme 1986 78 incidenti e 83 voli verso Berlino Ovest, sempre dentro le ore, mai in guerra convenzionale; nessun foglio di prima riceve un evento nuovo (al giorno del foglio e a quello dopo, a ogni gradino); per un esercizio il seme può darne uno (es14, l'incidente), ma l'esercizio non lo riceve; (2) `componi_fascicolo`: ogni riga ha la sua fonte, due composizioni dello stesso volo sono uguali, nessuna parola che conti i morti, la fonte «prova di grado 6 in mano a la NATO», P3 con una foto «il volo c'è stato» e senza prove «il volo non c'è stato»; il giudizio di P3 sui fatti scritti a mano (5 con negabilità piena, 4 con sospetto, fallita con una prova dal 6); (3) T11 dalla Sosna: obbedendo, SOKOL 412 cade dal foglio, niente accanto, riuscita, «caso chiuso»; lo stesso volo rivisto dal nastro è fedele e dà lo stesso fascicolo; andando a vedere a 1200 m, qualcosa accanto, fallita, «rapporto di minoranza», e dallo stesso seme due fascicoli diversi; (4) T13: da lontano seguito almeno 300 s e mai dentro la cella; da 300 m dietro alla sua quota dentro la cella, fallita; (5) l'incidente del giorno imposto su «Ospite a Nohra» alle 18,1 h: un trasporto del calendario in aria cade da solo, non del foglio; (6) «Porta aperta» col pilota di prova: regola accesa, 28 776 passi, impronta B11DD66B7D36DB3C, parziale, voto 3, nessun incidente, il fascicolo in guerra convenzionale non vuoto; lo stesso nastro dichiarato 0.96.0 e 0.95.0 è fedele, a regola accesa e spenta, col fascicolo e senza; (7) D81: su «Porta aperta» con un aereo civile colpito messo a mano, sulle pagine PROVE e FASCICOLO nessun punto d'inchiostro nero oltre il margine destro. Le istantanee del debriefing si salvano con `PRIZRAK_FOTO_096`; `PRIZRAK_SEGUI` cambia dietro, sotto e al largo del pilota dei tratti; i nastri con `PRIZRAK_NASTRO_T11`, `PRIZRAK_NASTRO_T13`, `PRIZRAK_NASTRO_096`.
+
 **Ogni arma può sbagliare (0.95.0)**, `engine/test/prove_errore_095.cpp`, nove casi: (1) i numeri di `errore_095.toml`, ognuno con la sua natura, e la tabella per gradino; in guerra convenzionale nessuna porta 2 e 3; `caso_errore` uguale per le stesse chiavi e diverso per chiavi diverse; (2) la porta 1: la cella d'un radar e il campo d'un cercatore infrarosso; senza civili, nessuno; (3) la porta 1 nel motore delle difese: lo Stinger prende l'aereo di linea nel suo campo, e senza civili il volo del missile è quello di prima; (4) la porta 1 nel volo: il nostro R-73 lanciato su un aereo accanto a un aereo di linea prende quello; arma nostra, voto 1 e carriera chiusa; (5) il nesso e le conseguenze nei tre casi di U11; la scala del dopo aggiunge tensione e da sola non porta alla guerra, in guerra convenzionale niente; (6) D80: la riga del traffico previsto si legge «ALLE 11: 58 VOLI», a regola spenta com'era; (7) le porte 2 e 3 nel volo, con un aereo militare NATO di prova come intruso atteso e un volo civile forzato fuori corridoio: porta 2 a 1069 s («le dà la sua identità»), i caccia di Holzdorf, il caccia lo vede e dice «un aereo di linea» e la terra non cambia (porta 3) a 1807 s, nessun nesso (aspettava un altro); con la porta 2 chiusa lo accompagnano finché rientra, con la porta 3 chiusa «a terra lo credono»; col Prizrak vicino fuori dal piano la porta 2 si apre su un altro volo civile senza risposta, col nesso; nessun civile colpito in guerra fredda (E4, §E4.15.6); (8) la regola spenta per i nastri di prima della 0.95.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre; (9) la prova a lotti della rarità (U10): in guerra fredda nessun civile colpito; molte sortite con `PRIZRAK_LOTTI=da:quante:gradino` (il risultato: E4, §E4.15.6).
 
 **I segni del civile e i voli anonimi (0.94.0)**, `engine/test/prove_civili_094.cpp`, dieci casi: (1) i voli anonimi: ogni compagnia di `rete.toml` ha un nome inventato, nessuno è uno vero, la sostituzione è per parola intera (il numero resta), mostrare due volte non cambia niente, e il calendario non cambia d'un volo; (2) nel volo, a regola accesa i nomi nuovi e a regola spenta quelli d'allora; lontano dal confine il volo è lo stesso, vicino al corridoio sud l'est vede il Prizrak accanto a un aereo di linea, il piano di quello non lo spiega più, e il volo cambia; (3) il rapporto: una riga di routine, che diventa prova solo se coincide nel tempo e nello spazio con una traccia o un allarme, anche arrivato dopo; un segno troppo tardi non conta; (4) i segni per il Patto su un quadro di prova: l'occidentale che non risponde spiegato dal piano, l'eco in più accanto a lui che resta ignota, le due echi alla stessa quota che sono un aereo solo; (5) il radar meteo: i tipi del calendario, il seme, il settore, la passata, la portata sul fascio e sui lobi; (6) nel volo, davanti a un aereo di linea col radar meteo acceso l'SPO-15 ha i lampi, senza lettera; dietro no; a regola spenta niente; (7) l'aerovia di NORDKAP 603 attraversata 3000 m sotto nell'istante giusto (7 battute nascoste) e dieci minuti prima (nessuna), con la traccia ignota che resta; (8) il rapporto nel volo: con la traccia è una prova, con la firma radar azzerata una riga di routine; (9) il foglio di prova `engine/test/missioni/aerovia_094.toml` volato col SAU 600 m sotto (10 battute nascoste, il rapporto che coincide con FRANCOFORTE), il nastro e il debriefing; (10) «Porta aperta» del pilota di prova identica a regola accesa e spenta, il briefing col traffico previsto (58 in aria alle 11, FUL–NUB 2), che farlo non tocca il volo. L'impronta resta `B11DD66B7D36DB3C`, 28 776 passi, PARZIALE 3, 479,6 s.
@@ -1976,6 +2155,7 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 - Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
   §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
 - Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
+- Per il fascicolo e le missioni del sospetto (0.96.0): `docs/10_progetto_missioni_traffico_conflitto.md` §4.1 (T9–T13), §4.6, §5.1 (P3), §5.3 e §8.1 riga 96; dossier 36 §8.3–§8.4 (T9, T10, T11, T12, T13, con la loro coerenza), dossier 35 §3 (P3, e il modo in cui si chiudevano i casi veri). Ogni numero ha la sua natura scritta in `data/scenari/fascicolo_096.toml`: STIMA o PROPOSTA DI GIOCO. Aerei, nominativi e persone dei due fogli sono inventati; nessun nome è vero, nessun numero viene da un caso vero (volume 3, capitolo 3).
 - Per ogni arma può sbagliare (0.95.0): `docs/10_progetto_missioni_traffico_conflitto.md` §1.2 (U10, U11), §4.1 (T8), §4.4 (T1, T2), §4.5 (T7), §4.7 e §8.1 riga 95; dossier 36 (T1, T2, T8, §2.5, §3.3); `docs/06_progetto_mondo_vivo.md` §3.3 (le menti). Ogni numero ha la sua natura scritta in `data/scenari/errore_095.toml`: STIMA o PROPOSTA DI GIOCO. Nessun numero viene da un caso vero, e nessun caso vero è citato (volume 3, capitolo 6, «I limiti reali dell'identificazione»).
 - Per i segni del civile e i voli anonimi (0.94.0): `docs/10_progetto_missioni_traffico_conflitto.md` §4.1 (T3–T6), §4.2 (U12), §4.5 e §8.1 riga 94; dossier 36 §3.3 (chi vede che cosa, [M]), §3.4 (42 incontri pericolosi nella RFT nel 1986, [A]), §8.1–§8.2; dossier 23 §6.1 e §6.13 (il radar meteo degli aerei di linea e che cosa ne sente l'SPO-15), §6.7; dossier 22 (il Groza, [A]); dossier 02 §4.1 (la metà davanti cieca). Ogni numero ha la sua natura scritta in `data/traffico_aereo/segni_civili.toml`. I nomi delle compagnie sono inventati, e lo dice `nomi_inventati.toml` (volume 3, capitolo 6).
 - Per la zona delle operazioni e il cielo civile per gradino (0.93.0): `docs/10_progetto_missioni_traffico_conflitto.md` §3.3, §3.5, §4.3 e §8.1 riga 93; dossier 30 §1.2 n. 1 [A] e §8.2, dossier 23 §3.8, §3.9 e §4.6 (la polizia dell'aria in pace, le Alarmrotten); la rete civile di `rete.toml` (dossier 23 §1–§2). Nessuna fonte descrive una guerra limitata davanti a Fulda: zona e cielo per gradino sono finzione dichiarata (volume 3, capitolo 6).

@@ -148,6 +148,18 @@ struct EventiCalendario {
     // 1 crisi; 2 guerra limitata, con la zona delle operazioni nel piano locale (vuota: il gradino senza zona)
     int cielo = -1;
     std::vector<std::array<double, 2>> zona;
+    // 0.96 (regola fascicolo_096; docs/10 §4.6 T11 e T13): i voli che un foglio dichiara, inventati e detti tali (un trasporto del comando, l'aereo
+    // d'una persona importante). Si aggiungono dopo tutti gli altri, come l'aereo smarrito: quelli di sempre non cambiano. Vuoto: niente
+    struct VoloDichiarato {
+        std::string nominativo, tipo = "AN26", missione = "DICHIARATO";
+        bool patto = true;
+        double ora_s = 0.0;                          // quando è al primo punto, in secondi dalla mezzanotte del giorno chiesto
+        double quota_m = 3000.0;                     // sul mare, in crociera
+        std::vector<std::array<double, 2>> via;      // lat, lon: già in quota al primo, poi dritto da un punto all'altro
+        std::string atterra;                         // l'id della base dove atterra dopo l'ultimo punto; vuoto: all'ultimo punto esce dal cielo
+        bool operator==(const VoloDichiarato&) const = default;
+    };
+    std::vector<VoloDichiarato> dichiarati;
     bool operator==(const EventiCalendario&) const = default;
 };
 
@@ -176,6 +188,8 @@ public:
         double confine = -1.0, decollo = -1.0, incontro = -1.0, a_terra = -1.0;
     };
     const TempiSmarrito& tempi_smarrito() const { return tempi_smarrito_; }
+    // 0.96: le code dei voli dichiarati dal foglio, nell'ordine di EventiCalendario::dichiarati; −1 se non c'è (un tipo o una base che mancano)
+    const std::vector<int>& code_dichiarati() const { return code_dichiarati_; }
     // --- 0.90: la cisterna del rifornimento in volo (docs/11 §3, §4) ---
     struct DatiRifornimento {
         bool ci_sono = false;   // [rifornimento] in militari.toml
@@ -311,6 +325,8 @@ private:
     std::array<int, 3> code_smarrito_{-1, -1, -1};
     TempiSmarrito tempi_smarrito_;
     void genera_smarrito(std::vector<VoloCalendario>& dove, int& code);   // 0.89
+    std::vector<int> code_dichiarati_;
+    void genera_dichiarati(std::vector<VoloCalendario>& dove, int& code);   // 0.96
     DatiRifornimento rif_;
     TempiCisterna cisterna_;
     DatiCielo cielo_;

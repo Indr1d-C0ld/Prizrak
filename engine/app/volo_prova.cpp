@@ -382,6 +382,7 @@ void VoloProva::crea_difesa() {
     coincidenze_ = {};   // 0.94
     civili_colpiti_.clear(), porte_viste_.clear(), civili_cielo_.clear();   // 0.95
     fuori_corridoio_ = -1, attribuzione_fuori_ = {}, in_ombra_di_.clear(), ombra_id_ = 0, ombra_s_ = 0.0;
+    incidente_ = {}, accanto_.clear(), candidati_.clear(), accanto_visti_.clear(), accanto_indizi_ = accanto_avvistamenti_ = 0, tensione_incidente_ = 0.0, scorta_ = {};   // 0.96
     coincidenze_.imposta(segni_civili_.finestra_s, segni_civili_.distanza_m);
     spo_meteo_uditi_.clear();
     caccia_s_ = 0.0;
@@ -3255,6 +3256,8 @@ bool VoloProva::prepara_calendario() {
     }
     // 0.95 (regola errore_095, T2): nei giorni dopo un aereo civile colpito il traffico cambia: le aerovie a ridosso del confine alzate o chiuse,
     // come in crisi. Solo se lo stato del teatro lo dice: senza, il calendario è quello di prima
+    // 0.96 (regola fascicolo_096): i voli dichiarati dal foglio (T11, T13). Senza un foglio che li dichiari la lista è vuota e niente cambia
+    if (regole_.fascicolo_096) ev.dichiarati = dichiarati_;
     if (regole_.errore_095 && regole_.zona_093 && ev.cielo == 0 && stato_.civile_h >= 0.0 && stato_.orologio_h() - stato_.civile_h < 24.0 * errore_.giorni_cielo) ev.cielo = 1;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
@@ -3484,7 +3487,8 @@ EsitoProve VoloProva::esito_prove() const {
     }
     if (regole_.errore_095 && attribuzione_fuori_.c_e)
         e.dopo.push_back({1.5, "ZGS", attribuzione_fuori_.complice ? "una traccia ignota accanto al volo fuori corridoio " + attribuzione_fuori_.volo + ": si cerca un complice"
-                                                                     : "la traccia ignota di quei minuti era il volo fuori corridoio " + attribuzione_fuori_.volo});
+                                                                     : "la traccia ignota di quei minuti era il volo fuori corridoio " + attribuzione_fuori_.volo,
+                          {}, "fatto del volo: il volo fuori corridoio " + attribuzione_fuori_.volo + " e una nostra traccia vicina"});   // 0.96: la fonte, per il fascicolo
     return e;
 }
 
@@ -3524,7 +3528,7 @@ void VoloProva::reazione_sospetti(double t) {
         reazione_provata_ = true;
         if (const std::string f = dati_ + "/traffico_aereo/militari.toml"; std::filesystem::exists(f))
             reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme(), regole_.correzioni_072));
-        if (reazione_) reazione_->tensione(stato_.tensione);
+        if (reazione_) reazione_->tensione(stato_.tensione + tensione_incidente_);   // 0.96: dopo un incidente con allerta, di più (0 senza)
         if (reazione_) reazione_->pace_tre_potenze(regole_.zona_093 && livello_nato() == LivelloNato::pace);   // 0.93: le Alarmrotten in pace
         if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
         if (reazione_) reazione_->caccia_0850(regole_.caccia_0850);
@@ -3740,6 +3744,7 @@ void VoloProva::quadri_passo(double t, double dt) {
     reazione_sospetti(t);
     prove_passo(t);
     if (regole_.errore_095) errore_passo(t);   // 0.95
+    if (regole_.fascicolo_096) fascicolo_passo(t);   // 0.96: a regola spenta niente
 }
 
 void VoloProva::caduti_passo() {
@@ -5885,14 +5890,14 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
 
     if (ingr_.livello == 3) {
         disegna_mfd_pieno(t, a, az, el, s);
-        disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
+        disegna_striscia_radio(t, 4, 4 + testata_px_, LARGHEZZA_TELA - 8);
         disegna_aiuto(t);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
     }
     if (vista_ == "esterna" || soggetto_m_ != 0.0) {
         disegna_esterna(t, a);
-        disegna_striscia_radio(t, 4, 16, LARGHEZZA_TELA - 8);
+        disegna_striscia_radio(t, 4, std::max(16, 4 + testata_px_), LARGHEZZA_TELA - 8);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
     }
@@ -5950,8 +5955,8 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     disegna_evidenza(t);
     if (ingr_.livello == 2) disegna_ingrandimento(t);
     disegna_blocco(t);
-    if (mondo.w > 0) disegna_striscia_radio(t, mondo.x + 4, mondo.y + (grafica_.fps ? 14 : 4), mondo.w - 8);
-    else disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
+    if (mondo.w > 0) disegna_striscia_radio(t, mondo.x + 4, std::max(mondo.y + (grafica_.fps ? 14 : 4), testata_px_ + 4), mondo.w - 8);
+    else disegna_striscia_radio(t, 4, 4 + testata_px_, LARGHEZZA_TELA - 8);
     disegna_aiuto(t);
     vista_stretta(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;

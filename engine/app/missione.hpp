@@ -63,6 +63,21 @@ struct DatiCompiti {
     std::string evento;
     double evento_dopo_s = 300.0;
     int evento_ingresso = 0;
+    // 0.96 (regola fascicolo_096; docs/10 §4.6 T11 e T13): i voli che il foglio dichiara, inventati e detti tali. «incidente»: cade da solo
+    // `evento_dopo_s` secondi dopo la partenza, se il foglio impone l'evento «incidente» (T11); «scorta»: il volo da seguire senza mai entrare
+    // nella sua cella (T13). `dopo_s`: quando è al primo punto, dalla partenza; `via`: lat, lon; `atterra`: la base (militari.toml) dove scende
+    struct VoloDelFoglio {
+        std::string nominativo, tipo = "AN26", ruolo, atterra;
+        bool patto = true;
+        double dopo_s = 0.0, quota_m = 3000.0;
+        std::vector<std::array<double, 2>> via;
+    };
+    std::vector<VoloDelFoglio> voli;
+    const VoloDelFoglio* volo(const std::string& ruolo) const {
+        for (const VoloDelFoglio& v : voli)
+            if (v.ruolo == ruolo) return &v;
+        return nullptr;
+    }
     bool attivo() const { return !tratti.empty() || !non_visto.empty(); }
     int chiesti() const {
         int n = 0;

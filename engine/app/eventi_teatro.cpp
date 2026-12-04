@@ -102,7 +102,12 @@ std::string OrdineVolo::frase(const DatiEventi& d, bool disturbata) const {
             r += b;
             break;
         case Forma::prosegui: r += "PROSEGUIRE"; break;
-        case Forma::avviso: return d.comando + ": " + testo;
+        case Forma::avviso: {
+            // 0.96: un avviso con le sue due righe per il vetro, divise da «|»: nella frase intera la sbarra è uno spazio
+            std::string t = testo;
+            std::replace(t.begin(), t.end(), '|', ' ');
+            return d.comando + ": " + t;
+        }
     }
     if (disturbata) return r + "… DISTURBATO, L'AUTENTICA NON SI CAPISCE";
     if (!autentico && senza_autentica) return r + ". SENZA AUTENTICA";
@@ -125,7 +130,9 @@ std::vector<std::string> OrdineVolo::breve(bool disturbata) const {
             r1 = b;
             break;
         case Forma::prosegui: r1 = "PROSEGUIRE"; break;
-        case Forma::avviso: return {"COMANDO: SOLO", "CON L'AUTENTICA"};
+        case Forma::avviso:
+            if (const std::size_t k = testo.find('|'); k != std::string::npos) return {testo.substr(0, k), testo.substr(k + 1)};   // 0.96
+            return {"COMANDO: SOLO", "CON L'AUTENTICA"};
     }
     if (disturbata) return {r1, "AUTENTICA PERSA"};
     if (!autentico && senza_autentica) return {r1, "SENZA AUTENTICA"};

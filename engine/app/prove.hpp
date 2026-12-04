@@ -29,6 +29,9 @@ const char* nome_negabilita(Negabilita n);
 struct Conseguenza {
     double giorno = 1.0;   // quanti giorni dopo
     std::string chi, testo;
+    // 0.96 (il fascicolo, T12): da che cosa nasce questa riga. La chiave della prova (la prima che la fa nascere: il fascicolo ne legge grado,
+    // parte e ora), o un fatto del volo detto a parole. Vuoti: dal contesto (gli edifici colpiti, le ore dei caccia). Non cambia niente del giudizio
+    std::string fonte_chiave, fonte;
 };
 
 struct ContestoProve {

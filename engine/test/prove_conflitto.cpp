@@ -403,21 +403,21 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
             if (m.ordini()[static_cast<std::size_t>(i)].file.rfind(DATI + "/missioni", 0) == 0) r.push_back(i);
         return r;
     };
-    REQUIRE(del_gioco().size() == 11u);   // dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
+    REQUIRE(del_gioco().size() == 13u);   // dalla 0.96 T11 e T13; dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
     const auto offerti_del_gioco = [&] {
         int n = 0;
         for (const int i : del_gioco()) n += m.ordine_offerto(i);
         return n;
     };
     CHECK(m.situazione() == G::guerra_fredda);
-    CHECK(offerti_del_gioco() == 4);   // in pace non si colpisce: dei sei attacchi nessuno; dalla 0.87 ci sono i due compiti senza bombe, dalla 0.89 anche P12 e P18
+    CHECK(offerti_del_gioco() == 6);   // dalla 0.96 anche T11 e T13; in pace non si colpisce: dei sei attacchi nessuno; dalla 0.87 ci sono i due compiti senza bombe, dalla 0.89 anche P12 e P18
     // freccia a destra, una pressione: un gradino. Tenuta non corre
     ComandiBanco destra, sinistra, niente;
     destra.volo.dir_x = 1, sinistra.volo.dir_x = -1;
     m.passo(destra, DT);
     m.passo(destra, DT);
     CHECK(m.situazione() == G::crisi);
-    CHECK(offerti_del_gioco() == 2);   // dalla 0.87: «Poligono in casa» è ammessa in crisi, «Misura» no; dalla 0.89 anche «Bersaglio di controllo», «Ospite a Nohra» no
+    CHECK(offerti_del_gioco() == 4);   // dalla 0.96 anche T11 e T13, ammessi in crisi; dalla 0.87: «Poligono in casa» è ammessa in crisi, «Misura» no; dalla 0.89 anche «Bersaglio di controllo», «Ospite a Nohra» no
     m.passo(niente, DT);
     m.passo(destra, DT);
     CHECK(m.situazione() == G::guerra_limitata);

@@ -83,9 +83,9 @@ struct FaseEsercizio {
     // almeno `valore` metri dal cestello), travaso_kg (ricevuti nella fase almeno `valore` kg)
     enum class Fine : std::uint8_t { in_aria, quota, sulla_pista, virata, durata, punto, korobochka, finale_km, contatto, fermo,
                                      fix, ark, sau, torretta, aggancio, identificato, impatto, presenza, entro_radar, oltre_radar,
-                                     attesa, in_fila, contatto_cestello, distacco, travaso_kg };
+                                     attesa, in_fila, contatto_cestello, distacco, travaso_kg, segui };   // 0.96: segui (tanti secondi, anche non di seguito, col volo da seguire tenuto dall'IRST fra le distanze dichiarate)
     // I compiti delle missioni (nodo 87): un tratto è una fase con un genere. Il transito porta al tratto dopo e non conta
-    enum class Genere : std::uint8_t { fase, transito, misura, presenza };
+    enum class Genere : std::uint8_t { fase, transito, misura, presenza, segui };   // 0.96: segui, il compito «segui e riferisci» (T13)
     std::string nome, compito;   // breve, per la scheda; il compito per intero, nella striscia in volo
     Fine fine = Fine::durata;
     double valore = 0.0;
@@ -99,7 +99,7 @@ struct FaseEsercizio {
     double raggio_m = 0.0;        // presenza: entro tanto dal punto; 0: il raggio dei punti della missione
     bool torretta = false;        // presenza: conta la torretta tenuta sul punto, non l'aereo sopra il punto
     double entro_s = 0.0;         // il tratto scade tanti secondi dopo il suo inizio: si chiude non valido e si passa al seguente; 0: non scade
-    bool conta() const { return genere == Genere::misura || genere == Genere::presenza; }
+    bool conta() const { return genere == Genere::misura || genere == Genere::presenza || genere == Genere::segui; }
     static bool da_nome(const std::string& s, Fine& f);
     static const char* nome_fine(Fine f);
 };

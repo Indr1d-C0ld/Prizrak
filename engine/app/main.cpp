@@ -181,6 +181,7 @@ int canale_scelto = 0;              // --canale: il canale della radio al decoll
 double risponde_scelto = -1.0;      // --risponde: a quel secondo il pilota abbassa SILENZIO e preme il tasto della radio
 bool intero_scelto = false;         // --intero: un foglio coi compiti volato dalla Sosna fino a fermarsi sulla pista (0.88.1)
 bool obbedisce_scelto = false;      // --obbedisce: a un richiamo ricevuto il pilota di prova vira verso la base e la passa
+bool irst_scelto = false;           // --irst: 0.96, un secondo dopo il decollo il pilota dei tratti accende l'IRST col suo interruttore (sul nastro)
 double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro dalla mezzanotte del 17 ottobre (dopo una sortita): la missione vola a quell'ora di quel giorno, coi suoi eventi dal seme
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
@@ -365,6 +366,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
             ComandiBanco cp = vista.sau ? ComandiBanco{} : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo(), m.missione());   // 0.88.2: col foglio, per la colonna assegnata
             if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
+            if (irst_scelto && i == 60 && !m.volo().irst_acceso()) m.volo().prova_comando("irst", cp);   // 0.96: l'interruttore dell'IRST, come un clic
             if (risponde_scelto >= 0.0 && i == static_cast<int>(risponde_scelto * 60.0)) {
                 // 0.88: la risposta a un ordine in volo, col tasto della radio (il 5 delle manette); prima va abbassata la leva SILENZIO
                 m.volo().radio_leve(true, false, 2);
@@ -593,6 +595,7 @@ int main(int argc, char** argv) {
             else if (a == "--canale" && i + 1 < argc) canale_scelto = std::stoi(argv[++i]);
             else if (a == "--risponde" && i + 1 < argc) risponde_scelto = std::stod(argv[++i]);
             else if (a == "--obbedisce") obbedisce_scelto = true;
+            else if (a == "--irst") irst_scelto = true;
             else if (a == "--intero") intero_scelto = true;
             else if (a == "--teatro-ore" && i + 1 < argc) teatro_ore = std::stod(argv[++i]);
             else if (a == "--bomba" && i + 1 < argc) {

@@ -210,6 +210,7 @@ void ScenaMissione::apri_scelta() {
             continue;   // un file messo a mano fra quelle dell'editor, e sbagliato: non è un ordine
         }
         if (q.compiti.attivo() && !opzioni_.regole.compiti_087) continue;   // 0.87: senza la regola quei fogli non hanno un obiettivo
+        if (!q.compiti.voli.empty() && !opzioni_.regole.fascicolo_096) continue;   // 0.96: i fogli coi voli dichiarati (T11, T13) vogliono la regola
         VoceOrdine o;
         o.guerra = q.guerra_nel_foglio;
         o.dell_editor = k >= del_gioco;
@@ -1051,6 +1052,8 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
     const std::uint64_t seme_sortita = seme ^ seme_da_nome(dm_.nome);
     if (!eventi_accesi()) {
         volo_->imposta_eventi(false, {}, dati_eventi_, {});
+        eventi_096_ = {};
+        volo_->imposta_fascicolo(dati_fascicolo_, {}, {}, -1.0, false, -1, -1);   // 0.96: niente
         // 0.91 (regola rifornimento_091): in addestramento niente eventi di teatro, ma l'appuntamento con la cisterna sì (es17, es18): solo lui
         std::vector<OrdineVolo> ordini;
         prepara_cisterna(giorno, sortite, seme_sortita, ordini);
@@ -1072,8 +1075,24 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
         eventi_.smarrito_ora_s = partenza_s + dm_.compiti.evento_dopo_s;
         eventi_.smarrito_ingresso = dm_.compiti.evento_ingresso, eventi_.smarrito_u = 0.5;
     }
-    for (const std::string& q : eventi_forzati_)
-        if (!prizrak::forza_evento(eventi_, q)) throw std::runtime_error("evento sconosciuto «" + q + "» (annullata_pista, annullata_volo, richiamo_falso, richiamo_codice_sbagliato, attesa, rinvio, radio_agitate, allarme_generale, aereo_smarrito, senza_copertura, niente)");
+    // 0.96 (regola fascicolo_096): gli eventi del giorno nuovi, dalla loro serie (genere 7 e 8); si impongono con «incidente[:ora]» e «tempelhof[:ora]»
+    eventi_096_ = {};
+    if (!dati_fascicolo_letti_) {
+        dati_fascicolo_letti_ = true;
+        dati_fascicolo_ = DatiFascicolo::carica(dati_ + "/scenari/fascicolo_096.toml");
+    }
+    if (fascicolo_acceso()) eventi_096_ = genera_eventi_096(dati_fascicolo_, seme, giorno, gradino);
+    for (const std::string& q : eventi_forzati_) {
+        const std::string chiave = q.substr(0, q.find(':'));
+        if (chiave == "incidente" || chiave == "tempelhof") {
+            const double ora = q.find(':') == std::string::npos ? -1.0 : std::atof(q.substr(q.find(':') + 1).c_str()) * 3600.0;
+            if (chiave == "incidente") eventi_096_.incidente = true, eventi_096_.incidente_ora_s = ora >= 0.0 ? ora : partenza_s + 600.0, eventi_096_.incidente_u = 0.0;
+            else eventi_096_.tempelhof = true, eventi_096_.tempelhof_ora_s = ora >= 0.0 ? ora : partenza_s - 3600.0;
+            continue;
+        }
+        if (!prizrak::forza_evento(eventi_, q)) throw std::runtime_error("evento sconosciuto «" + q + "» (annullata_pista, annullata_volo, richiamo_falso, richiamo_codice_sbagliato, attesa, rinvio, radio_agitate, allarme_generale, aereo_smarrito, senza_copertura, incidente, tempelhof, niente)");
+    }
+    if (!fascicolo_acceso()) eventi_096_ = {};
     if (!firma_accesa()) eventi_.smarrito = false;   // a regola spenta non c'è, nemmeno imposto
     if (eventi_.smarrito && eventi_.smarrito_ora_s < 0.0) eventi_.smarrito_ora_s = partenza_s + dm_.compiti.evento_dopo_s;
     const int giorno_volo = giorno + (eventi_.rinviata() ? 1 : 0);
@@ -1119,6 +1138,38 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
         r.forma = eventi_.smarrito_dal_foglio ? OrdineVolo::Forma::richiamo : OrdineVolo::Forma::prosegui, r.t_s = 1e18, r.smarrito = true, r.scioglie_attesa = true;
         ordini.push_back(r);
     }
+    // 0.96 (regola fascicolo_096): i voli dichiarati dal foglio (T11, T13), con l'ora assoluta; l'incidente del foglio o del giorno. Dopo
+    // l'urto del foglio il comando lo dice e richiama (autenticato): rientrare senza lasciare niente. L'incidente del giorno non porta ordini
+    {
+        std::vector<EventiCalendario::VoloDichiarato> voli;
+        int i_inc = -1, i_sco = -1;
+        double ora_inc = -1.0;
+        bool del_foglio = false;
+        if (fascicolo_acceso()) {
+            for (const DatiCompiti::VoloDelFoglio& v : dm_.compiti.voli) {
+                EventiCalendario::VoloDichiarato q;
+                q.nominativo = v.nominativo, q.tipo = v.tipo, q.patto = v.patto, q.quota_m = v.quota_m, q.via = v.via, q.atterra = v.atterra;
+                q.ora_s = partenza_s + v.dopo_s;
+                q.missione = v.ruolo == "incidente" ? "INCIDENTE" : "SCORTA";
+                if (v.ruolo == "incidente" && i_inc < 0) i_inc = static_cast<int>(voli.size());
+                if (v.ruolo == "scorta" && i_sco < 0) i_sco = static_cast<int>(voli.size());
+                voli.push_back(std::move(q));
+            }
+            if (dm_.compiti.evento == "incidente" && i_inc >= 0) {
+                ora_inc = partenza_s + dm_.compiti.evento_dopo_s, del_foglio = true;
+                OrdineVolo a;
+                a.forma = OrdineVolo::Forma::avviso, a.t_s = dm_.compiti.evento_dopo_s + dati_fascicolo_.avviso_dopo_s;
+                a.testo = "TRASPORTO PERSO|NON CERCATELO";
+                ordini.push_back(a);
+                OrdineVolo r;
+                r.forma = OrdineVolo::Forma::richiamo, r.t_s = a.t_s + 20.0;
+                ordini.push_back(r);
+            } else if (eventi_096_.incidente) {
+                ora_inc = eventi_096_.incidente_ora_s;
+            }
+        }
+        volo_->imposta_fascicolo(dati_fascicolo_, eventi_096_, std::move(voli), ora_inc, del_foglio, i_inc, i_sco);
+    }
     // 0.91: l'appuntamento con la cisterna come ordine in volo (prepara_cisterna)
     prepara_cisterna(giorno, sortite, seme_sortita, ordini);
     std::stable_sort(ordini.begin(), ordini.end(), [](const OrdineVolo& a, const OrdineVolo& b) { return a.t_s < b.t_s; });
@@ -1134,6 +1185,8 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
     // dove il comando chiama in volo: va saputo prima, la radio si accende sul canale 1
     righe_evento_.push_back("COMANDO IN VOLO: CANALE " + std::to_string(dati_eventi_.preimpostato) + ".");
     if (const std::string r = eventi_.riga_briefing(); !r.empty()) a_matita(r);
+    // 0.96 (T9): il volo dell'est verso Berlino Ovest, se è già successo all'ora della partenza: lo si sa
+    if (eventi_096_.tempelhof && eventi_096_.tempelhof_ora_s <= partenza_s) a_matita("OGGI UN VOLO DELL'EST|VERSO BERLINO OVEST.");
     if (gradino != Gradino::guerra_convenzionale && !stato_.guerra_aperta && !eventi_.senza_copertura) {
         // quando vola il reparto di copertura fra mezz'ora prima del decollo e mezz'ora dopo la fine prevista (P20): le prime due finestre
         const double t0 = dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2], t1 = t0 + (dm_.rotta.empty() ? 900.0 : dm_.rotta.back().tempo_s);
