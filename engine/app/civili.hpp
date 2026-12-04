@@ -133,6 +133,7 @@ struct TrafficoPrevisto {
 };
 TrafficoPrevisto traffico_previsto(const CalendarioAereo& cal, const std::vector<std::array<double, 2>>& rotta, double t0_s, double t1_s, double vicino_m, int quante);
 // Le righe per il briefing, a matita: le divide il disegno, sulla larghezza del foglio
-std::vector<std::string> righe_traffico_previsto(const TrafficoPrevisto& p);
+// 0.95 (D80): `alle` scrive l'ora come «ALLE 11: 58 VOLI» (e per le aerovie «ALLE 11: 2»), che si legge; falso, come alla 0.94 («11H 58»)
+std::vector<std::string> righe_traffico_previsto(const TrafficoPrevisto& p, bool alle = false);
 
 }  // namespace prizrak

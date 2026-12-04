@@ -4,7 +4,7 @@
 §8.5), 23 (§1.8, §2.6, §3.7–§3.17, §4.1–§4.8, §6.7–§6.14, §8.1–§8.4), 26; progetto `docs/06_progetto_mondo_vivo.md`
 §3 e §8, piano armi `docs/07_progetto_armi_e_balistica.md` §3–§4; codice in `engine/app/`: `traffico_aereo.*`,
 `voli_vivi.*`, `quadro_radar.*`, `controllore.*`, `caccia.*`, `difesa.*`, `awacs.hpp`, `volo_awacs.cpp`, `colonne.*`,
-`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), `civili.*` e `volo_civili.cpp` per i segni del civile e i nomi inventati (dalla 0.94.0), e il collegamento in `volo_prova.cpp`,
+`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), `civili.*` e `volo_civili.cpp` per i segni del civile e i nomi inventati (dalla 0.94.0), `errore.*` e `volo_errore.cpp` per le tre porte (dalla 0.95.0), e il collegamento in `volo_prova.cpp`,
 `volo_radio.cpp` e `volo_qualita.cpp`; `engine/nucleo/src/radar.cpp` per i punti di contatto; dati in `data/scenari/slice_fulda.toml`,
 `colonne_fulda.toml`, `data/traffico_aereo/` (`rete.toml`, `militari.toml`, `radio.toml`), `data/siti/`,
 `data/sensori/awacs.toml`, `data/radar/`.*
@@ -41,7 +41,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
 §E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
-d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14.
+d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14; dalla 0.95.0 ogni arma può sbagliare, e un aereo civile può essere colpito per una delle tre porte, al §E4.15.
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -2376,3 +2376,90 @@ AEROCLUB resta com'è: non è una compagnia. Restano anche i nominativi militari
 `prove_civili_094.cpp` (E5, §E5.7): ogni compagnia di `rete.toml` ha un nome inventato, come parola intera, e il calendario non cambia d'un volo; nel volo i nomi nuovi a regola accesa e quelli d'allora a regola spenta, coi nomi che non cambiano il volo, e vicino al corridoio sud il volo che cambia perché il piano di un aereo di linea non spiega più il Prizrak; i segni per il Patto su un quadro di prova: l'occidentale spiegato dal piano, l'eco in più che resta ignota, le due echi alla stessa quota che sono un aereo solo. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s).
 
 **Che cosa non fa.** Il piano dato all'eco più vicina invece che alla prima che arriva al confronto; la quota del modo C che l'est non dovrebbe leggere da chi non gli risponde; le voci della radio coi nomi nuovi.
+
+## E4.15 Le tre porte, il nesso, le conseguenze (nodo 95, regola `errore_095`)
+
+*Nodo 95, versione 0.95.0. Regola `errore_095` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.95.0 (che si rivedono com'erano), non scritta sul nastro; nessun tasto né bit nuovo. Progetto: `docs/10` §4.4 (T1, T2, decisioni U10 e U11), §4.5 (T7), §4.1 (T8). Fonti: dossier 36 (T1, T2, T8, §2.5, §3.3); `docs/06` §3.3 (le menti). Codice: `app/errore.{hpp,cpp}` (`DatiErrore`, `caso_errore`, `terzo_nella_cella`, `terzo_nel_campo`, `CivileColpito`, `caso_civile`, `scala_del_dopo`), `app/nato_armi.cpp` (`ArmiNato::porta_uno`), `app/caccia.{hpp,cpp}` (la porta 2 all'apertura d'una pratica, `ReazioneAerea::porta_tre`, `credute`), `app/volo_errore.cpp` (`civili_cielo_aggiorna`, `porta_uno_nostra`, `esito_su_civile`, `registra_civile`, `errore_passo`, `fuori_corridoio_applica`), `app/volo_aria_aria.cpp` (`riferimento_aria`), `app/volo_nato.cpp` e `app/volo_patto.cpp` (gli esiti), `app/giudizio.cpp` (U11), `app/stato_teatro.{hpp,cpp}` (`civile_h`, `civile_nesso`), `app/eventi_teatro.hpp` (il genere 6). Dati: `data/scenari/errore_095.toml`. Il giudizio, la scala del dopo e il fuori corridoio come evento sono nel capitolo E5, §E5.3.20; la porta 1 dei nostri missili nel capitolo D3. Volume 1: capitolo 10, §10.17; volume 3: capitolo 6, «I limiti reali dell'identificazione».*
+
+**Cosa simula.** Un aereo di linea colpito non è mai uno scenario scritto né un dado: è l'esito d'una catena, e la catena deve esistere tutta. Le porte sono tre (dossier 36, T1) e valgono, con i limiti detti sotto, per ogni arma del teatro. Ogni probabilità è **PROPOSTA DI GIOCO**, ogni cella e campo **STIMA**; **nessun numero viene da un caso vero**. Ogni estrazione è `caso_errore(seme, a, b, c)`, una funzione del seme e di chiavi fisse (l'arma, il civile, la pratica): non consuma niente e non sposta le altre estrazioni. Si fa solo se un civile c'è.
+
+**Chi conta come civile.** I voli del calendario civile in aria in quell'istante (`civili_cielo_aggiorna`: genere non militare, non già colpiti, attivi, presenti fra i bersagli del cielo). I voli militari del calendario restano fuori: scelta del nodo.
+
+### E4.15.1 Porta 1: l'eco o la sorgente più grossa
+
+L'arma perde il bersaglio e prende l'eco o la sorgente più grossa nella sua **cella** o nel suo **campo**. Cambia soltanto **chi** il cercatore segue: la guida (la legge di navigazione, le alette) resta quella dell'arma, e la spoletta lavora sull'aereo nuovo.
+
+- **Cella d'un radar** (`terzo_nella_cella(d, da, bersaglio, cielo, civili)`). `da` è chi illumina o insegue: il radar di bordo del Prizrak per l'R-27R, il radar del caccia che ha lanciato un semiattivo, il radar di tiro del pezzo per la guida a comando. Un civile è nella cella se sta nello stesso intervallo di distanza da `da` entro `cella_distanza_m` e, di traverso, entro distanza × `cella_fascio_deg`, al più `cella_max_m`. Fra più civili, il più vicino al bersaglio.
+- **Campo d'un cercatore infrarosso** (`terzo_nel_campo(d, pos, asse, cielo, civili)`): un cono di `campo_ir_deg` interi attorno all'asse del missile, entro `portata_ir_m` dal cercatore. Fra più civili, il più vicino all'asse.
+- **L'estrazione**: una volta per missile e civile, `p_cella` o `p_campo`. Senza civili nella cella o nel campo non si estrae niente, e il volo è quello di prima **bit per bit** (provato: §E4.15.6).
+
+| Parametro | Valore | Unità | Chiave (`[porta_uno]`) | Natura |
+|---|---|---|---|---|
+| Cella in distanza | 300 | m | `cella_distanza_m` | STIMA: in distanza due aerei si separano fra 200 e 1500 m secondo l'impulso (`docs/10` §4.5, dossier 36 §3.3) |
+| Fascio di chi illumina o insegue | 3 | ° | `cella_fascio_deg` | STIMA: di traverso la cella è distanza × fascio |
+| Cella di traverso, al più | 1500 | m | `cella_max_m` | STIMA: nessuna cella del periodo è più larga |
+| L'eco più grossa vince | 0,5 | per missile e civile | `p_cella` | PROPOSTA DI GIOCO |
+| Campo del cercatore infrarosso, intero | 2,5 | ° | `campo_ir_deg` | STIMA |
+| Portata del campo | 8000 | m | `portata_ir_m` | STIMA: oltre, un aereo di linea non pesa più del bersaglio vicino |
+| La sorgente più grossa vince | 0,5 | per missile e civile | `p_campo` | PROPOSTA DI GIOCO |
+| L'I-HAWK (invariato dal nodo 82) | 0,35 entro 400 m | — | `nato_fulda.toml`, `p_eco_sbagliata`, `eco_vicina_m` | STIMA (§E4.9) |
+
+**Dove vale.** I nostri missili aria-aria (`VoloProva::porta_uno_nostra`, chiamata in `riferimento_aria`: semiattivo nella cella del radar di bordo, infrarosso nel campo; capitolo D3), col registro «… N. *n*: IL CERCATORE HA PRESO UN ALTRO AEREO». I missili delle difese della NATO e del Patto e dei loro caccia, nel motore delle armi dei nodi 82 e 84 (`ArmiNato::porta_uno`, chiamata a ogni passo del missile prima della guida; l'evento `eco_terzo` e il campo `terzo` dello scoppio), anche nel motore del Patto contro un intruso della NATO. L'I-HAWK della batteria lo faceva già dal nodo 82 (l'illuminatore a onda continua prende l'eco d'un aereo a meno di 400 m una volta su tre circa) e resta così.
+
+**Dove non vale.** Le armi a canna (cannone dei caccia, Gepard, Shilka): in questo nodo i loro proietti colpiscono il Prizrak o niente, salvo il nostro cannone, che colpiva già i voli del calendario.
+
+**L'esito sul civile** (`esito_su_civile`). Come per gli aerei colpiti del nodo 81: dentro metà del raggio della spoletta l'aereo cade, fino al raggio può cadere o restare danneggiato (estratto dal seme), oltre niente. Senza i dati dell'arma, il raggio è 16 m. Il volo del calendario cade (`colpito`) o resta danneggiato e devia; nei fatti della difesa una riga «*chi* con *arma*: *volo* abbattuto, scoppio a *n* m».
+
+### E4.15.2 Porta 2: la traccia sbagliata
+
+All'apertura d'una pratica nuova (`ReazioneAerea`, `caccia.cpp`), se l'eco è d'un civile senza risposta: si cerca fra le pratiche della stessa parte una su un **intruso**, vista negli ultimi `attesa_s` ed entro `attesa_m` dall'eco nuova. L'intruso è il Prizrak; per il Patto anche un aereo militare della NATO; a parità si preferisce il Prizrak. Se c'è, con probabilità `p_traccia[gradino]` (estratta dal seme e dal numero della traccia) la pratica diventa **creduta**: porta 2, col nesso se l'intruso atteso era il Prizrak. Fra i fatti: «CRC» o «ZGS», «un'eco senza risposta vicino a dove aspettava l'intruso: le dà la sua identità».
+
+**La seconda forma: la pratica che passa.** Se la traccia dell'intruso è sparita da poco (oltre il tempo dopo cui il centro la dà per sparita, `TRACCIA_SPARITA_S`, ed entro `attesa_s`) e un'eco civile senza risposta compare entro `attesa_m`, la pratica dell'intruso **passa all'eco civile**, coi caccia che sono già in aria, con la stessa probabilità `p_traccia[gradino]`. Fra i fatti: «la traccia dell'intruso è sparita e un'eco senza risposta compare vicino: le dà la sua identità». Il nesso, come nella prima forma, c'è se l'intruso era il Prizrak.
+
+- **Per il Patto** la pratica creduta è un intruso: i caccia fanno i segnali come a un intruso (§E4.11), e il secondo motore delle difese del Patto, quello del nodo 84 contro un intruso della NATO (§E4.10.7), la prende come bersaglio. Se sparino lo decide la catena del Patto come per ogni intruso: in pace l'ordine di fuoco non arriva.
+- **Per la NATO** la pratica creduta fa solo scortare: in questo nodo i caccia della NATO non sparano a un civile. È fra le scelte da guardare.
+
+### E4.15.3 Porta 3: l'identificazione che non risale
+
+Quando il caccia vede da vicino una pratica creduta e la riconosce «un aereo di linea» (`porta_tre(pratica, caccia, t, notte)`), il messaggio **non cambia la decisione di terra** con probabilità `p_messaggio[gradino]`; di notte × `notte_per`, al più 0,9. Estratto dal seme e dal numero della pratica. Se non arriva, la pratica resta creduta, porta 3: «riferisce «un aereo di linea»: a terra la decisione non cambia», o di notte «in coda, vede le luci e non il tipo: a terra resta l'intruso che aspettavano». Se arriva, la pratica si chiude: «a terra lo credono». Pilota e posto comando sono due menti, con un canale che può perdere il messaggio (`docs/06` §3.3).
+
+### E4.15.4 Le porte per gradino
+
+| Valore (gradini: guerra fredda, crisi, guerra limitata, guerra convenzionale) | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale | Chiave | Natura |
+|---|---|---|---|---|---|---|
+| Porta 1: cella e campo | 0,5 | 0,5 | 0,5 | 0,5 (nessun civile in aria) | `p_cella`, `p_campo` | PROPOSTA DI GIOCO |
+| Porta 2: la pratica creduta | 0,05 | 0,15 | 0,25 | 0 | `[porta_due] p_traccia` | PROPOSTA DI GIOCO: nervi più tesi a ogni gradino |
+| Porta 2: l'attesa, tempo e distanza | 900 s, 60 km | 900 s, 60 km | 900 s, 60 km | — | `attesa_s`, `attesa_m` | PROPOSTA DI GIOCO |
+| Porta 3: il messaggio che non cambia la decisione, di giorno | 0,05 | 0,15 | 0,25 | 0 | `[porta_tre] p_messaggio` | PROPOSTA DI GIOCO |
+| Porta 3: di notte (× 3, al più 0,9) | 0,15 | 0,45 | 0,75 | 0 | `notte_per` | PROPOSTA DI GIOCO |
+| Fuori corridoio, al giorno | 0,03 | 0,04 | 0 | 0 | `[fuori_corridoio] p_giorno` | PROPOSTA DI GIOCO: corridoi chiusi in guerra |
+| Tensione aggiunta: arma nostra; reagiva a noi; senza nesso | 1,5; 1,0; 0,5 | 1,5; 1,0; 0,5 | 1,5; 1,0; 0,5 | 0 | `[dopo]` | PROPOSTA DI GIOCO |
+
+Il gradino è quello del foglio; senza gradino, dal livello della NATO (pace come guerra fredda, allerta come crisi, guerra come guerra convenzionale).
+
+### E4.15.5 Il nesso, e chi lo sa
+
+Ogni civile colpito è un `CivileColpito`: quando, quale volo (col nome inventato, se la regola del nodo 94 è accesa), con che arma e chi, da chi (`ChiSpara`: noi, difesa NATO, caccia NATO, difese del Patto, caccia del Patto), da quale porta, se è caduto, il nesso e il perché. Lo stesso volo colpito due volte si tiene col caso peggiore. **Il nesso c'è**:
+
+1. se l'arma era nostra;
+2. se l'arma era partita contro il Prizrak e la porta 1 l'ha portata sul civile;
+3. se la pratica creduta (porta 2) aspettava il Prizrak.
+
+| Parametro | Valore | Unità | Chiave (`[nesso]`) | Natura |
+|---|---|---|---|---|
+| Finestra del nesso, tempo | 1800 | s | `secondi` | STIMA |
+| Finestra del nesso, distanza | 50 000 | m | `metri` | STIMA |
+
+In pratica la porta 2 restringe la finestra ai suoi 900 s e 60 km. Il nesso **lo conosce solo il nostro comando**: le parti non sanno del Prizrak. `caso_civile` dà il caso peggiore del volo (nessuno, senza nesso, reagiva a noi, arma nostra), da cui il giudizio U11 (E5, §E5.3.20).
+
+**Fuori corridoio e ombra.** Il volo fuori corridoio (T8, genere 6 degli eventi di teatro) e la prova «in ombra» (T7) sono nel capitolo E5, §E5.3.20: il primo perché è un evento del giorno, la seconda perché è una prova.
+
+### E4.15.6 Che cosa si misura
+
+`prove_errore_095.cpp` (E5, §E5.7): i numeri del file, ognuno con la sua natura, e la tabella per gradino; la cella d'un radar e il campo d'un cercatore infrarosso, e senza civili nessuno; la porta 1 nel motore delle difese (lo Stinger prende l'aereo di linea nel suo campo; senza civili il volo del missile è quello di prima); la porta 1 nel volo (il nostro R-73 lanciato su un aereo accanto a un aereo di linea prende quello: arma nostra, voto 1 e carriera chiusa); il nesso e le conseguenze nei tre casi; le porte 2 e 3 nel volo, col fuori corridoio forzato; la regola spenta per i nastri di prima. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3), invariata: è guerra convenzionale, il cielo civile è chiuso, nessun civile è in aria.
+
+**Le porte 2 e 3 nel volo, misurate.** Un aereo militare della NATO di prova fa da intruso atteso, e un volo civile è forzato fuori corridoio. MISURATO: la porta 2 si apre a 1069 s («le dà la sua identità»); decollano i caccia di Holzdorf; a 1807 s il caccia lo vede, dice «un aereo di linea», e la terra non cambia (porta 3). Nessun nesso: il centro aspettava un altro aereo, non il Prizrak. Con la porta 2 chiusa i caccia lo accompagnano finché rientra; con la porta 3 chiusa, «a terra lo credono». Col Prizrak vicino e fuori dal piano, la porta 2 si è aperta su un altro volo civile senza risposta, questa volta col nesso. In nessuna di queste prove, in guerra fredda, un civile è stato colpito: in pace l'ordine di fuoco del Patto non arriva.
+
+**La rarità, misurata** (U10). Nessun tetto: la rarità viene dalle regole dei gradini e si misura con una prova a lotti, molte sortite di prova con semi diversi (un giorno, un'ora, un punto a meno di 40 km dal confine interno, una prua; il Prizrak dritto a 900 m sul suolo, firma vera). La soglia scritta in `docs/10` §1.2, U10: non più di un caso su 500 sortite di prova in guerra fredda (PROPOSTA DI GIOCO). Il risultato: 500 sortite di prova in guerra fredda (8 minuti l'una, dritte a 900 m sul suolo lungo il confine interno, giorno, ora, punto e prua dal seme; nessuna arma sparata dal Prizrak), **nessun aereo civile colpito**: sotto la soglia di U10. In una sortita su 500 la prova «in ombra» (un aereo di linea per 30 s di fila entro 1500 m, con una traccia su un quadro). In crisi, 200 sortite: nessun civile colpito, nessuna porta aperta. Le sortite misurano il mondo da solo, non il giocatore che spara: chi tira su un contatto non identificato ha già fallito (§E5.3.20)
+
+**Che cosa non fa.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i voli militari del calendario fra le eco che un'arma prende per errore. Nessun aereo di linea è un bersaglio assegnato, in nessuna missione.

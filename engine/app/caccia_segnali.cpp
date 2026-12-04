@@ -11,6 +11,7 @@
 #include <numbers>
 
 #include "caccia.hpp"
+#include "errore.hpp"
 #include "nucleo/terreno.hpp"
 
 namespace prizrak {
@@ -366,7 +367,8 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
     const TipoAereo& k = calendario_->tipi()[static_cast<std::size_t>(c.tipo)];
     const double v_min = 90.0;
     const bool lui = vero.id == 1;
-    const bool intruso = c.patto && !lui && std::find(militari_nato_.begin(), militari_nato_.end(), vero.id) != militari_nato_.end();
+    // 0.95 (porta 2): un civile creduto un intruso, e non chiarito, è per il Patto un intruso come un aereo militare della NATO
+    const bool intruso = c.patto && !lui && (std::find(militari_nato_.begin(), militari_nato_.end(), vero.id) != militari_nato_.end() || (p.creduta && !p.chiarita));
     const bool soggetto = lui || intruso;   // a chi si fanno i segnali
     const double vb = std::hypot(vero.vx, vero.vy), prb = std::atan2(vero.vx, vero.vy) / G;
     const double d = std::hypot(std::hypot(vero.x - c.x, vero.y - c.y), vero.z - c.z);
@@ -476,7 +478,14 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             else frase("GCI_PATTO", false, c.nominativo + (o.notte ? ", LO VEDO MALE, UNA SAGOMA, TIPO SCONOSCIUTO" : ", TIPO SCONOSCIUTO, STELLE ROSSE, NON RISPONDE"));
             return;
         }
-        if (intruso) {
+        // 0.95 (porta 3): il pilota vede un aereo di linea. Se il messaggio non cambia la decisione di terra, si va avanti come per un intruso
+        if (p.creduta && !p.chiarita && porta_tre(p, c, t, o.notte)) {
+            fatti_.push_back({FattoCaccia::Tipo::identificato, t, c.nominativo, o.notte ? "di notte vede le luci d'un aereo grande: lo riferisce come intruso" : "un aereo di linea: lo riferisce", p.id_vero});
+            frase(c.patto ? "GCI_PATTO" : "GCI_NATO", false, c.nominativo + (o.notte ? ", LUCI, AEREO GRANDE, NON RISPONDE" : ", AEREO DA PASSEGGERI, NON RISPONDE"));
+            if (!c.patto) c.atto = Atto::fianco;
+            return;
+        }
+        if (intruso && !p.chiarita) {
             fatti_.push_back({FattoCaccia::Tipo::identificato, t, c.nominativo, "un aereo militare della NATO: lo riferisce", p.id_vero});
             frase("GCI_PATTO", false, c.nominativo + ", AEREO MILITARE DELLA NATO, NON RISPONDE");
             return;
@@ -488,8 +497,9 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
         if (vero.id >= 1000)
             for (const VoloCalendario& w : calendario_->voli())
                 if (w.coda == vero.id - 1000 && w.imprevisto != Imprevisto::niente && w.imprevisto != Imprevisto::guasto_a_terra && w.imprevisto != Imprevisto::uccello) nei_guai = true;
-        if (nei_guai) {
-            fatti_.push_back({FattoCaccia::Tipo::scorta, t, c.nominativo, "ha un guasto: lo accompagna", p.id_vero});
+        const bool fuori = fuori_id_ != 0 && vero.id == fuori_id_;   // 0.95 (T8): fuori dal corridoio, lo si riaccompagna
+        if (nei_guai || fuori) {
+            fatti_.push_back({FattoCaccia::Tipo::scorta, t, c.nominativo, fuori ? "un aereo di linea fuori dal corridoio: lo accompagna finché ci rientra" : "ha un guasto: lo accompagna", p.id_vero});
             c.atto = Atto::fianco;
         } else {
             tutti_a_casa();   // fase III: si stacca dolcemente

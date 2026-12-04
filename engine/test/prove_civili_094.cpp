@@ -531,7 +531,7 @@ TEST_CASE("«Porta aperta» del pilota di prova: identica a regola accesa e spen
             const auto righe = m->righe_traffico_previsto();
             REQUIRE(righe.size() >= 2u);
             CHECK(righe[0].rfind("TRAFFICO CIVILE DALL'ORARIO", 0) == 0);
-            CHECK(righe[1].rfind("IN ARIA NEL TEATRO: 11H ", 0) == 0);
+            CHECK(righe[1].rfind("IN ARIA NEL TEATRO: ALLE 11: ", 0) == 0);   // 0.95 (D80): la riga si legge «ALLE 11: 58 VOLI»
             if (const char* cartella = std::getenv("PRIZRAK_FOTO_CIVILI")) t.salva_bmp(std::string(cartella) + "/briefing_traffico_previsto.bmp", m->palette());
         }
         ComandiBanco c;

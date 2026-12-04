@@ -78,6 +78,8 @@ memoria (bersaglio nella tacca Doppler, coperto dal terreno, fuori dai limiti de
 senza illuminazione; se torna entro `memoria_s` (2 s) riprende, oltre va dritto. Non si lancia senza РНП, né col bersaglio oltre ±50°
 dall'asse. Chi è illuminato è annotato (`illuminati_dal_radar`): è il dato che userà il nodo 82.
 
+**La porta 1** (*dalla 0.95.0*, regola `errore_095`; capitolo E4, §E4.15.1; volume 1, §9.17.8 e §10.17). A ogni passo, finché il missile non ha già cambiato bersaglio e non l'ha perso, `VoloProva::porta_uno_nostra` (chiamata in `riferimento_aria`) guarda se un volo civile del calendario in aria sta, insieme al bersaglio, nella **cella** del radar di bordo che illumina (R-27R: stesso intervallo di distanza entro 300 m, di traverso entro distanza × 3°, al più 1500 m; STIMA) o nel **campo** del cercatore infrarosso (R-73, R-60M: 2,5° interi intorno all'asse del missile, entro 8 km; STIMA). Se c'è, il cercatore lo prende con probabilità 0,5 (PROPOSTA DI GIOCO), estratta una volta per missile e civile dal seme della sortita. Cambia solo chi il cercatore segue: la navigazione proporzionale, i limiti e la spoletta restano quelli del missile, e la spoletta lavora sull'aereo nuovo. Il registro scrive «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO». Senza civili nella cella o nel campo non si estrae niente, e il volo è quello di prima bit per bit. Un civile colpito da un'arma nostra vale voto 1 e carriera chiusa (capitolo E5, §E5.3.20).
+
 ### D3.3.5 La zona di lancio
 
 Dр макс, Dр2 макс e Dр мин **non sono tabelle**: si misurano facendo volare il missile del gioco, come l'indice di sgancio fa con la bomba

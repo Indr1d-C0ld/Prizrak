@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <deque>
 #include <functional>
 #include <map>
@@ -49,6 +50,7 @@
 #include "colonne.hpp"
 #include "conflitto.hpp"
 #include "civili.hpp"
+#include "errore.hpp"
 #include "danni_mondo.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
@@ -811,6 +813,7 @@ public:
         std::array<double, 3> los{};
         bool ha_los = false, illuminato = false;
         StatoCercatoreCM cerca;                   // 0.83: dove guarda il cercatore infrarosso, fra il bersaglio e i bengala
+        int mirato = 0;                           // 0.95 (porta 1): il bersaglio del lancio, se il cercatore ne ha preso un altro; 0 se no
     };
     const std::vector<GuidaOrdigno>& guide() const { return guide_; }
     bool lancio_guidata_consentito() const { return pr_guidata_; }
@@ -2122,6 +2125,55 @@ public:
     const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }
     const std::vector<PuntinoMondo>& voli_lontani() const { return voli_puntini_; }
     const std::vector<LucePunto>& voli_luci() const { return voli_luci_; }
+    // --- 0.95 (regola errore_095; app/errore.hpp): ogni arma può sbagliare ---
+    bool errore_attivo() const { return regole_.errore_095; }
+    const DatiErrore& dati_errore() const { return errore_; }
+    // Gli aerei civili colpiti in questo volo, con la porta e il nesso. Lo sa solo il nostro comando: fuori dall'impronta, come le prove
+    const std::vector<CivileColpito>& civili_colpiti() const { return civili_colpiti_; }
+    // T8: il volo fuori corridoio del giorno, se c'è (indice nel calendario, −1 nessuno), e l'attribuzione d'una nostra traccia vicina
+    int fuori_corridoio() const { return fuori_corridoio_; }
+    double fuori_corridoio_ora() const { return fuori_t_s_; }   // quando esce, in secondi dalla mezzanotte
+    const AttribuzioneFuori& attribuzione_fuori() const { return attribuzione_fuori_; }
+    // T7: scoperti dentro la cella d'un aereo di linea (la prova d'una specie a parte): il primo, come si mostra; vuoto nessuno
+    const std::string& in_ombra_di() const { return in_ombra_di_; }
+    // Le porte 2 e 3 viste in questo volo (per il debriefing del comando e le prove): una riga per fatto
+    const std::vector<std::string>& porte_viste() const { return porte_viste_; }
+    // per le prove: un civile colpito come se fosse successo (il debriefing e il giudizio), e il calendario che lo dice
+    void prova_civile_colpito(const CivileColpito& c) { civili_colpiti_.push_back(c); }
+    // per le prove: il fuori corridoio del giorno a quell'ora (secondi dalla mezzanotte), invece che dal seme. Prima del primo passo
+    void prova_fuori_corridoio(double ora_s) { fuori_prova_s_ = ora_s; }
+    DatiErrore& dati_errore_prova() { return errore_; }   // per le prove: forzare una probabilità delle porte
+    int gradino_errore() const;   // il gradino del volo per le tabelle delle porte: dal foglio, o dal livello delle difese
+private:
+    // --- 0.95 ---
+    DatiErrore errore_;
+    std::vector<int> civili_cielo_;                  // gli id dei voli civili in aria in questo passo, ordinati (vuoto a regola spenta)
+    std::vector<CivileColpito> civili_colpiti_;
+    std::vector<std::string> porte_viste_;
+    int fuori_corridoio_ = -1;
+    double fuori_t_s_ = 0.0, fuori_durata_s_ = 0.0, fuori_prova_s_ = -1.0;
+    VoloCalendario fuori_piano_;   // il volo fuori corridoio col piano depositato, di prima della deviazione
+    void fuori_corridoio_applica();
+    AttribuzioneFuori attribuzione_fuori_;
+    std::string in_ombra_di_;
+    int ombra_id_ = 0;
+    double ombra_s_ = 0.0;
+    void civili_cielo_aggiorna();
+    bool civile_in_cielo(int id) const { return std::binary_search(civili_cielo_.begin(), civili_cielo_.end(), id); }
+    // un volo del calendario colpito: lo registra fra i civili colpiti (se è civile), con chi ha sparato, la porta e il nesso
+    void registra_civile(int id, ChiSpara da, int porta, bool caduto, const std::string& arma, const std::string& tiratore, bool nesso, const std::string& perche);
+    // la porta 1 dei nostri missili aria-aria: l'id del civile preso al posto del bersaglio, o 0
+    int porta_uno_nostra(const Ordigno& b, const GuidaOrdigno& g, const SorgenteIR& bersaglio) const;
+    // l'esito d'uno scoppio d'un motore NATO o del Patto vicino a un civile preso per la porta 1 (o per le porte 2 e 3 dal motore dell'intruso)
+    void esito_su_civile(int id, const EventoNato& e, const DatiArma* d, ChiSpara da, int porta, bool nesso, const std::string& perche);
+    void errore_passo(double t);                     // le porte 2 e 3 dalla reazione, il fuori corridoio, l'ombra (T7)
+public:
+    std::string d_ora(double t) const {              // l'ora del giorno di quell'istante del volo, «11:24:07»
+        const long q = static_cast<long>(std::floor(cielo_ora0_ * 3600.0 + t + 0.5)) % 86400;
+        char b[16];
+        std::snprintf(b, sizeof b, "%02ld:%02ld:%02ld", q / 3600, q / 60 % 60, q % 60);
+        return b;
+    }
 private:
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;

@@ -1072,6 +1072,7 @@ EsitoMissione Missione::esito() const {
     if (esercizio_annullato()) return EsitoMissione::riuscita;   // 0.91: annullato dal comando e obbedito, come le missioni richiamate della 0.89.1
     if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (giudizio_ && giudizio_->compito_fallito) return EsitoMissione::fallita;   // 0.87: un compito senza bombe con un fatto che l'ordine vietava
+    if (giudizio_ && giudizio_->civile_fallita) return EsitoMissione::fallita;    // 0.95 (U11): un aereo civile colpito, con nesso
     // 0.89 («Prova della difesa»): la parola d'ordine usata. La prova è persa; se l'obiettivo era fatto e si è rientrati, l'esito è parziale
     if (giudizio_ && giudizio_->prova_arresa)
         return primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && fine_ == FineMissione::rientro ? EsitoMissione::parziale : EsitoMissione::fallita;
@@ -1130,6 +1131,7 @@ std::vector<std::string> Missione::osservazioni() const {
     std::vector<std::string> o;
     const bool per_gradino = giudizio_ && !esercizio_.attivo();   // 0.86
     if (per_gradino && giudizio_->passaggio) o.push_back(giudizio_->passaggio_testo);   // il passaggio di gradino per colpa nostra: per primo
+    if (per_gradino && !giudizio_->nota_carriera.empty()) o.push_back(giudizio_->nota_carriera);   // 0.95 (U11)
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     // 0.88.2 (regola correzione_0882): contro un ostacolo del mondo non è «contro il terreno», e si dice quale
     if (fine_ == FineMissione::schianto)
@@ -1168,6 +1170,9 @@ std::vector<std::string> Missione::osservazioni() const {
     // 0.86: ogni penalità col nome della regola violata; a regola spenta le tre righe di sempre
     if (per_gradino)
         for (const Penalita& p : giudizio_->penalita) o.push_back(p.riga());
+    // 0.95: i civili colpiti, le porte viste, il fuori corridoio: ciò che solo il comando sa
+    if (per_gradino)
+        for (const std::string& r : giudizio_->righe_civili) o.push_back(r);
     if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0 && !per_gradino) {
         std::string riga = "Danni civili: " + std::to_string(civili_colpiti_) + (civili_colpiti_ == 1 ? " edificio" : " edifici");
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");

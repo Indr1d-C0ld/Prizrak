@@ -492,6 +492,7 @@ void VoloProva::passo_proietti(double dt) {
                             calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
                             ++rapporto_.aerei_abbattuti;
                             annota("ABBATTUTO A CANNONATE: " + vc.nominativo);
+                            registra_civile(q.id, ChiSpara::noi, 0, true, "GSh-301", "Prizrak", true, "il nostro cannone");   // 0.95
                             const bool est = lato_colpo(q.x, q.y).est;
                             prove_.aggiungi(8, est ? ParteProva::patto : ParteProva::nato, ora, std::string(est ? "est_" : "") + "rottami:cannone:" + vc.nominativo, "un aereo abbattuto, coi fori da 30 mm");
                             break;

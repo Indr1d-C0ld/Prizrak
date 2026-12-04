@@ -55,6 +55,9 @@ public:
     const std::vector<Indizio>& indizi() const { return indizi_; }
     bool ha(int grado, ParteProva chi) const;
     bool ha_chiave(const std::string& prefisso) const;
+    // 0.95 (regola errore_095, T8): le tracce e i quadri di quella parte, fra t0 e t1, attribuiti a un volo civile fuori corridoio: per lei non
+    // sono più indizi contro di noi (restano scritti, col grado del rumore)
+    void attribuisci_al_civile(ParteProva chi, double t0, double t1);
     QuattroValori valori(ParteProva chi) const;      // nato: anche quel che hanno i civili, che prima o poi glielo dicono
     EsitoProve giudica(const ContestoProve& c) const;
     void svuota() { indizi_.clear(); }

@@ -108,6 +108,11 @@ const char* nome_tensione(double t) {
     return t < 0.5 ? "calma" : t < 1.0 ? "qualche domanda" : t < 2.0 ? "allerta" : t < TENSIONE_GUERRA ? "crisi" : "guerra";
 }
 
+void RegistroProve::attribuisci_al_civile(ParteProva chi, double t0, double t1) {
+    for (Indizio& i : indizi_)
+        if (i.chi == chi && i.t >= t0 && i.t <= t1 && i.grado <= 4) i.grado = 1, i.testo += " (attribuita al volo fuori corridoio)";
+}
+
 EsitoProve RegistroProve::giudica(const ContestoProve& c) const {
     EsitoProve e;
     e.nato = valori(ParteProva::nato);
@@ -211,7 +216,9 @@ EsitoProve RegistroProve::giudica(const ContestoProve& c) const {
     // --- Quanto si può ancora negare ---
     const double reiterata = c.serie + e.serie >= SERIE_COMANDO ? 0.2 : 0.0;
     e.nato.intenzione = std::min(e.nato.intenzione + reiterata, 1.0);
-    if (a_terra) e.negabilita = Negabilita::crisi;
+    // 0.95 (regola errore_095, T7): scoperti dentro la cella d'un aereo di linea. Non uno sconfinamento: aver usato dei passeggeri come schermo.
+    // La prova è d'una specie a parte, e la negabilità cade al livello più basso. La chiave nasce solo a regola accesa
+    if (a_terra || ha_chiave("schermo:") || ha_chiave("est_schermo:")) e.negabilita = Negabilita::crisi;
     else if (e.nato.attribuito >= 0.6) e.negabilita = Negabilita::attribuita;
     else if (e.nato.attribuito >= 0.25 || e.nato.intenzione >= 0.4) e.negabilita = Negabilita::sospetto;
     else if (e.nato.rilevato >= 0.5) e.negabilita = Negabilita::dubbi;

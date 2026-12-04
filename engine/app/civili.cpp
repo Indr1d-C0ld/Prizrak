@@ -317,25 +317,37 @@ TrafficoPrevisto traffico_previsto(const CalendarioAereo& cal, const std::vector
     return p;
 }
 
-std::vector<std::string> righe_traffico_previsto(const TrafficoPrevisto& p) {
+std::vector<std::string> righe_traffico_previsto(const TrafficoPrevisto& p, bool alle) {
     // a matita, in maiuscolo: chi va a capo è il disegno, sulla larghezza del foglio
     const auto ora = [&](std::size_t i) { return std::to_string((p.ora0 + static_cast<int>(i)) % 24) + "H"; };
+    const auto alle_ore = [&](std::size_t i) { return "ALLE " + std::to_string((p.ora0 + static_cast<int>(i)) % 24) + ": "; };
     std::vector<std::string> r;
     r.push_back("TRAFFICO CIVILE DALL'ORARIO (I RITARDI NON SI SANNO):");
-    std::string aria = "IN ARIA NEL TEATRO:";
-    for (std::size_t i = 0; i < p.in_aria.size(); ++i) aria += (i ? ", " : " ") + ora(i) + " " + std::to_string(p.in_aria[i]);
-    r.push_back(aria + ".");
+    if (alle) {
+        // 0.95 (D80): «ALLE 11: 58 VOLI, ALLE 12: 61» si legge; «11H 58» no
+        std::string aria = "IN ARIA NEL TEATRO";
+        for (std::size_t i = 0; i < p.in_aria.size(); ++i) aria += std::string(i ? ", " : ": ") + alle_ore(i) + std::to_string(p.in_aria[i]) + (i == 0 ? " VOLI" : "");
+        r.push_back(aria + ".");
+    } else {
+        std::string aria = "IN ARIA NEL TEATRO:";
+        for (std::size_t i = 0; i < p.in_aria.size(); ++i) aria += (i ? ", " : " ") + ora(i) + " " + std::to_string(p.in_aria[i]);
+        r.push_back(aria + ".");
+    }
     if (p.aerovie.empty()) {
         r.push_back("NESSUNA AEROVIA VICINO ALLA ROTTA.");
         return r;
     }
-    std::string vie = "VICINO ALLA ROTTA:";
+    std::string vie = alle ? "SULLE AEROVIE VICINO ALLA ROTTA:" : "VICINO ALLA ROTTA:";
     for (std::size_t k = 0; k < p.aerovie.size(); ++k) {
         const auto& w = p.aerovie[k];
         vie += (k ? "; " : " ") + w.nome;
         bool primo = true;
         for (std::size_t i = 0; i < w.per_ora.size(); ++i)
-            if (w.per_ora[i] > 0) vie += (primo ? " " : ", ") + ora(i) + " " + std::to_string(w.per_ora[i]), primo = false;
+            if (w.per_ora[i] > 0) {
+                if (alle) vie += std::string(primo ? " " : ", ") + alle_ore(i) + std::to_string(w.per_ora[i]) + (primo ? " VOLI" : "");
+                else vie += (primo ? " " : ", ") + ora(i) + " " + std::to_string(w.per_ora[i]);
+                primo = false;
+            }
     }
     r.push_back(vie + ".");
     return r;

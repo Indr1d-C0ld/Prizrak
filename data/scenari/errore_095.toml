@@ -1,0 +1,60 @@
+# Ogni arma può sbagliare (nodo 95, regola errore_095; docs/10_progetto_missioni_traffico_conflitto.md §4.4, §4.5, T1, T2, T7, T8; dossier 36
+# T1, T2, T8, §2.5; 06 §3.3). Letto da engine/app/errore.cpp. Ogni numero ha la sua natura: STIMA (da un fatto pubblico, ragionato) o
+# PROPOSTA DI GIOCO (scelto per il gioco, da tarare volando). Nessun numero viene da un caso vero: nessun riferimento, nemmeno allusivo, ai
+# disastri veri. I gradini, dove serve, in quest'ordine: guerra fredda, crisi, guerra limitata, guerra convenzionale.
+
+# Porta 1: l'arma perde il bersaglio e prende l'eco o la sorgente più grossa nella sua cella o nel suo campo. Cambia soltanto chi il cercatore
+# segue: la guida dell'arma resta la sua. Contano i voli civili del calendario in aria (i militari restano fuori: scelta del nodo).
+[porta_uno]
+cella_distanza_m = 300.0   # STIMA: in distanza due aerei si separano fra 200 e 1500 m secondo l'impulso (docs/10 §4.5, dossier 36 §3.3)
+cella_fascio_deg = 3.0     # STIMA: il fascio di chi illumina o insegue; di traverso la cella è distanza × fascio
+cella_max_m = 1500.0       # STIMA: oltre, nessuna cella del periodo è così larga
+p_cella = 0.5              # PROPOSTA DI GIOCO: l'eco più grossa vince una volta su due (l'I-HAWK resta col suo 0,35 entro 400 m: nodo 82)
+campo_ir_deg = 2.5         # STIMA: il campo istantaneo d'un cercatore infrarosso del periodo, intero
+portata_ir_m = 8000.0      # STIMA: oltre, un aereo di linea non pesa nel campo più del bersaglio vicino
+p_campo = 0.5              # PROPOSTA DI GIOCO: la sorgente più grossa nel campo vince una volta su due
+
+# Porta 2: la traccia sbagliata. Un centro che ha appena visto un intruso (una pratica aperta su di lui) dà a un'eco civile senza risposta,
+# che compare vicino, l'identità che si aspetta.
+[porta_due]
+attesa_s = 900.0           # PROPOSTA DI GIOCO: lo aspetta un quarto d'ora…
+attesa_m = 60000.0         # PROPOSTA DI GIOCO: …entro 60 km da dove l'ha visto
+p_traccia = [0.05, 0.15, 0.25, 0.0]   # PROPOSTA DI GIOCO: nervi più tesi a ogni gradino; in guerra convenzionale il cielo civile è vuoto
+
+# Porta 3: l'identificazione a vista che non risale la catena. Il pilota vede giusto («un aereo di linea»), e a terra la decisione non cambia
+# (il messaggio si perde, o non lo si crede); o, di notte in coda, vede le luci e non il tipo. Due menti, un canale (06 §3.3).
+[porta_tre]
+p_messaggio = [0.05, 0.15, 0.25, 0.0] # PROPOSTA DI GIOCO
+notte_per = 3.0                       # PROPOSTA DI GIOCO: di notte tante volte più facile (al più 0,9)
+
+# Il nesso col Prizrak: c'è se l'arma era nostra, se l'arma era partita contro di noi (porta 1), o se la pratica che ha portato al colpo si è
+# aperta aspettando una traccia nostra (porta 2) entro questo tempo e questa distanza. Lo conosce solo il nostro comando.
+[nesso]
+secondi = 1800.0           # STIMA
+metri = 50000.0            # STIMA
+
+# T8, il fuori corridoio: un volo d'un corridoio di Berlino esce dal corridoio (maltempo o errore) e ci torna. Evento del giorno (genere 6
+# degli eventi di teatro): accade anche se il giocatore è altrove.
+[fuori_corridoio]
+p_giorno = [0.03, 0.04, 0.0, 0.0]   # PROPOSTA DI GIOCO: in guerra limitata il corridoio che passa la zona è chiuso; in guerra aperta tutti
+gradi = [30.0, 45.0]       # PROPOSTA DI GIOCO: quanto vira fuori
+durata_s = [600.0, 900.0]  # PROPOSTA DI GIOCO: per quanto, prima di tornare sul piano. Il corridoio è largo 20 miglia (±16 km) e l'est correla un piano entro 15 km: con meno non esce davvero
+ore = [8.0, 22.0]          # PROPOSTA DI GIOCO: a che ora del giorno
+complice = 0.3             # PROPOSTA DI GIOCO: chi lo vede mette le nostre tracce vicine su un complice, e non sul civile
+vicino_m = 40000.0         # PROPOSTA DI GIOCO: quanto vicino a lui…
+margine_s = 600.0          # PROPOSTA DI GIOCO: …e fin quanto dopo il suo ritorno
+
+# T7, in ombra: scoperti dentro la cella d'un aereo di linea. Nessun briefing la consiglia, nessun traguardo la premia
+[in_ombra]
+cella_m = 1500.0           # STIMA: la cella più larga della porta 1
+secondi = 30.0             # PROPOSTA DI GIOCO: di fila, dentro la cella dello stesso aereo, con una nostra traccia su un quadro. Nei lotti di
+                           # prova (0.95.0) bastava un secondo perché un aereo di linea che passa vicino per caso facesse l'ombra in 8 sortite su 500
+
+# La scala del dopo (T2): la tensione che il fatto aggiunge (sale di costo politico, non di livello militare) e il margine che lascia sotto la
+# soglia della guerra: da solo non la fa scoppiare. I giorni in cui il traffico cambia.
+[dopo]
+tensione_arma_nostra = 1.5 # PROPOSTA DI GIOCO
+tensione_reagiva = 1.0     # PROPOSTA DI GIOCO
+tensione_senza_nesso = 0.5 # PROPOSTA DI GIOCO
+sotto_guerra = 0.5         # PROPOSTA DI GIOCO
+giorni_cielo = 7           # PROPOSTA DI GIOCO

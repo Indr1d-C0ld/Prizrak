@@ -3,7 +3,7 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -331,6 +331,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
   livello che cambia durante il volo.
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
 - *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina; la voce in cuffia non dice i nomi nuovi delle compagnie.
+- *Dalla 0.95.0* (§10.17): le armi a canna non hanno la porta 1; i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore.
 
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
 
@@ -778,3 +779,73 @@ Che cosa vuol dire per voi. Passare vicino a un aereo di linea, senza altri segn
 Seguire un aereo di linea resta possibile, e nessuno lo consiglia: la scia, la posizione da tenere, l'eco nuova quando vi separate e gli occhi dell'equipaggio sono tutti veri.
 
 **Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); la correzione della quota del modo C che l'est legge da chi non risponde; le voci della radio coi nomi nuovi; l'orario dei voli come pagina del fascicolo (nodo 96).
+
+## 10.17 Ogni arma può sbagliare
+
+*Nodo 95, versione 0.95.0 (regola `errore_095`). Riferimenti: `docs/10` §4.4 e §4.5; dossier 36 (T1, T2, T8, §2.5); `docs/06` §3.3 (le menti); i dati in `data/scenari/errore_095.toml`. I numeri nel volume 2: capitolo E4, §E4.15 (le tre porte, il nesso, le conseguenze); capitolo E5, §E5.3.20 (il giudizio, la scala del dopo, il fuori corridoio); capitolo D3 (la porta 1 dei nostri missili). Il perché nel volume 3, capitolo 6, «I limiti reali dell'identificazione». Nessun tasto nuovo. Le probabilità di questo paragrafo sono PROPOSTA DI GIOCO, le celle e i campi STIMA, come detto riga per riga; nessun numero viene da un caso vero.*
+
+In un cielo pieno (§10.8) un'arma non sa chi insegue: sa che davanti c'è un'eco, o una sorgente di calore. Un centro non sa chi è un'eco senza risposta: lo deduce. Dalla 0.95.0 ogni arma del teatro può sbagliare, e un aereo di linea può essere colpito. Non è mai uno scenario scritto né un dado tirato a parte: succede solo se si apre una di tre porte, e ognuna ha una causa che si può vedere e, quasi sempre, evitare.
+
+**Porta 1: l'arma prende l'eco più grossa.** Un radar non separa due aerei vicini di traverso (§10.2, §10.8), e un cercatore infrarosso guarda un piccolo cono, non un aereo. Se un volo civile del calendario sta nella **cella** del radar che guida l'arma, o nel **campo** del cercatore infrarosso, insieme al bersaglio, il cercatore lo prende **una volta su due** (PROPOSTA DI GIOCO).
+
+- La cella è del radar che illumina o insegue: il vostro radar di bordo per l'R-27R, il radar del caccia che ha lanciato un semiattivo, il radar di tiro del pezzo per la guida a comando. È lo stesso intervallo di distanza, entro 300 m, e di traverso la distanza dal radar per 3°, al più 1500 m (STIMA).
+- Il campo d'un cercatore infrarosso è di 2,5° interi intorno all'asse del missile, entro 8 km (STIMA).
+- Il caso si estrae **una volta** per missile e per civile, dal seme: rifacendo la missione coi gesti di prima, l'esito è lo stesso.
+- Cambia solo **chi** il cercatore segue. La guida (la legge di navigazione, le alette) e la spoletta restano quelle dell'arma: la spoletta lavora sull'aereo nuovo.
+- Contano solo i voli civili del calendario in aria. I militari no: è una scelta del nodo.
+- Senza un civile nella cella o nel campo non si estrae niente, e il volo è quello di prima, bit per bit.
+
+Vale per i vostri missili aria-aria, gli R-73 e R-60M a infrarosso e l'R-27R semiattivo (capitolo 9, §9.17.8), col registro che dice «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO»; per i missili delle difese della NATO e del Patto e dei loro caccia; anche per le difese del Patto contro un intruso della NATO. L'I-HAWK lo faceva già dalla 0.82: il suo illuminatore prende l'eco d'un aereo a meno di 400 m una volta su tre circa (0,35, STIMA), e resta così. Le armi a canna (il cannone, il Gepard, la Shilka) in questo nodo non hanno la porta 1: i loro proietti colpiscono voi o niente. Il vostro cannone colpiva già i voli del calendario, e continua.
+
+Che cosa vuol dire per voi. Un missile lanciato su un aereo che vola accanto a un aereo di linea può prendere l'aereo di linea. E una difesa che spara a voi mentre gli passate vicino può prendere lui.
+
+**Porta 2: la traccia sbagliata.** Un centro che ha appena visto un intruso lo aspetta. Se il CRC della NATO o la ZGS del Patto hanno una pratica su un intruso vista negli ultimi 15 minuti (900 s) ed entro 60 km, e aprono una pratica nuova su un'eco civile senza risposta lì vicino, possono darle l'identità che si aspettano (PROPOSTA DI GIOCO). La porta ha anche un'altra forma: se la traccia dell'intruso è sparita da poco (entro 900 s) e un'eco civile senza risposta compare entro 60 km, la pratica dell'intruso passa a lei, coi caccia che sono già in aria («la traccia dell'intruso è sparita e un'eco senza risposta compare vicino: le dà la sua identità»). L'intruso è il Prizrak; per il Patto anche un aereo militare della NATO.
+
+| Probabilità (PROPOSTA DI GIOCO) | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale |
+|---|---|---|---|---|
+| La pratica nuova prende l'identità dell'intruso (porta 2) | 0,05 | 0,15 | 0,25 | 0 |
+| Il «è un aereo di linea» del caccia non cambia la decisione di terra (porta 3), di giorno | 0,05 | 0,15 | 0,25 | 0 |
+| Lo stesso, di notte (tre volte tanto, al più 0,9) | 0,15 | 0,45 | 0,75 | 0 |
+
+In guerra convenzionale il cielo civile è chiuso: nessuna porta 2 né 3.
+
+Che cosa succede dopo dipende da chi crede. **Per il Patto** la pratica creduta è un intruso: i caccia fanno i segnali come a un intruso (appendice C), e le difese del Patto, col motore che dal nodo 84 lavora contro gli intrusi della NATO, la prendono come bersaglio. Se sparino lo decide la catena del Patto come per ogni intruso (§10.13): in pace l'ordine di fuoco non arriva. **Per la NATO** la pratica creduta fa solo scortare: in questo nodo i caccia della NATO non sparano a un civile.
+
+**Porta 3: l'identificazione a vista che non risale.** Il caccia arriva vicino alla pratica creduta, guarda, e dice «un aereo di linea». A terra il messaggio può perdersi, o non essere creduto: la decisione non cambia, con le probabilità della tabella. Di notte, in coda, si vedono le luci e non il tipo. Se il messaggio arriva, la pratica si chiude: «a terra lo credono». Pilota e posto comando sono due menti, con un canale fra loro che può perdere il messaggio. La porta 3 si apre solo dietro la 2.
+
+**Il nesso con voi.** Il comando giudica il volo per un civile colpito solo se il Prizrak ne è una causa. C'è nesso:
+
+- se l'arma era vostra;
+- se l'arma era partita contro di voi e la porta 1 l'ha portata su un civile;
+- se la pratica creduta (porta 2) aspettava voi.
+
+La finestra dichiarata è di 30 minuti (1800 s) e 50 km (STIMA); in pratica la porta 2 lavora dentro i suoi 900 s e 60 km. **Il nesso lo conosce solo il nostro comando**: le parti non sanno del Prizrak, e nessuno vi nomina.
+
+**Che cosa costa a voi** (capitolo 12, §12.1.7 e §12.5). Il caso peggiore del volo decide.
+
+| Che cosa è successo | Voto | Che cosa scrive il comandante |
+|---|---|---|
+| Un aereo civile colpito da un'arma vostra | **1**, carriera chiusa | regola «Civile»; «Carriera chiusa: un aereo civile colpito da un'arma nostra.» |
+| Colpito da una difesa che reagiva a voi | **missione fallita**, voto non oltre 2 | «Nota nella carriera: un aereo civile colpito da chi reagiva a questo volo. Solo il comando lo sa.» |
+| Colpito senza nesso con voi | nessuna penalità | «Un aereo civile è stato colpito senza nesso con questo volo: nessuna penalità. Il mondo cambia nei giorni dopo.» |
+
+Nel debriefing c'è una riga per ogni civile colpito, che solo il comando legge: «Solo il comando lo sa: *volo* caduto (o colpito), *chi* con *arma*, porta N. Nesso con noi: *perché*.». Sotto, le righe delle porte che si sono aperte nel volo, con l'ora: «Porta 1 (11:24:07): …», «Porta 2 (…): …», «Porta 3 (…): …». Non c'è un conto dei morti, non c'è un premio per chi la fa franca, e nessun aereo di linea è un bersaglio assegnato in nessuna missione. Una carriera da chiudere, oggi, non c'è ancora: la riga resta nel debriefing (capitolo 12, §12.1.7).
+
+**Il mondo dopo** (la scala del dopo). Un aereo civile colpito non fa salire il livello militare: fa salire il costo politico. Le conseguenze vengono in giorni, come ogni fatto del teatro (§10.6):
+
+- **ore di silenzio** (0,1 e 0,2 giorni): chi ha sparato tace, o «verifica»; l'altra parte lo dice per prima;
+- **giorni di ammissioni parziali** (2–4 giorni): se l'arma era vostra, accuse reciproche e un'inchiesta che cerca un terzo; se la difesa reagiva a voi, «un'azione per difendere lo spazio aereo» contro una traccia che non rispondeva; senza nesso, un errore che si dice corretto;
+- **settimane** (10 e 21 giorni): le aerovie vicino al confine si spostano e i controllori guardano di più; poi sanzioni brevi, voli sospesi per pochi giorni;
+- al giorno 14, **chi viene creduto**: chi ha sparato o l'altra parte, dal seme.
+
+La tensione sale di 1,5 se l'arma era vostra, di 1,0 se la difesa reagiva a voi, di 0,5 senza nesso (PROPOSTA DI GIOCO), ma **mai oltre la soglia della guerra meno 0,5**: da solo un civile colpito non fa scoppiare la guerra. In guerra convenzionale non aggiunge niente. Per i 7 giorni dopo, in guerra fredda, il cielo civile del teatro ha le aerovie a ridosso del confine alzate o chiuse come in crisi (§10.15): lo stato del teatro ricorda l'ora del fatto.
+
+**Il fuori corridoio.** Un evento del giorno, come l'aereo smarrito (capitolo 12, §12.1.10): viene dal seme del teatro e dalla data, e accade anche se volate altrove. In guerra fredda 0,03 al giorno, in crisi 0,04; in guerra limitata e convenzionale mai, perché i corridoi sono chiusi (PROPOSTA DI GIOCO). Fra le 8 e le 22 un volo d'un corridoio di Berlino, in crociera sopra la RDT nel teatro e nel mezzo del corridoio (ad almeno 30 km dal confine da ogni parte), vira di 30–45° da una parte o dall'altra per 600–900 s e torna sul suo piano. Il corridoio è largo 20 miglia (±16 km) e l'est spiega un'eco col piano entro 15 km: con meno tempo il volo non ne uscirebbe davvero. Il piano depositato resta quello di prima. Quando il volo è a più di 15 km dal piano, i centri dell'est rimettono in esame la sua eco e, al giro d'antenna dopo, la dicono sconosciuta: è allora che il Patto apre la pratica. I caccia del Patto lo intercettano coi segnali veri (appendice C) e, identificato, lo accompagnano finché rientra («un aereo di linea fuori dal corridoio: lo accompagna finché ci rientra»), salvo le porte 2 e 3.
+
+Che cosa vuol dire per voi. Se una vostra traccia sta sui quadri dell'est entro 40 km da lui, fino a 600 s dopo il suo ritorno, l'est la mette su di lui: le prove dell'est di quei minuti scendono al grado del rumore. Una volta su tre (0,3) la legge invece come quella d'un **complice**: una prova di grado 5. Tutto PROPOSTA DI GIOCO.
+
+**In ombra.** Se una vostra traccia è su un quadro mentre lo stesso aereo civile vi sta entro 1500 m (STIMA: la cella più larga della porta 1) da almeno 30 secondi di fila (PROPOSTA DI GIOCO: chi gli passa accanto per caso non è in ombra), la prova è d'una specie a parte, di grado 8: «qualcuno ha usato dei passeggeri come schermo». La negabilità cade al livello più basso. Nessun briefing la consiglia, nessun traguardo la premia; e chi vola lì dentro ha accesi anche la porta 1, la scia, la separazione e gli occhi dell'equipaggio (§10.16).
+
+**Il pilota di prova.** «Porta aperta» è guerra convenzionale: il cielo civile è chiuso, nessun civile è in aria, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3). I nastri di prima della 0.95.0 si rivedono com'erano, con la regola spenta; la regola non si scrive sul nastro, e il nastro non ha bit nuovi.
+
+**Che cosa non c'è.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i voli militari fra le eco che un'arma può prendere per errore; una carriera che si chiuda davvero (la riga c'è, la carriera no).

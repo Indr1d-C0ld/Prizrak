@@ -3,7 +3,7 @@
 *Riferimenti: visione §10.8 (editor, seme e scambio), §10.2–10.3 e §10.7, §15 (nucleo deterministico); dossier 09 §1.3
 (la ricetta del determinismo), dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 05 §3.2 (il
 voto da 2 a 5). Codice: `engine/app/missione.*`, `missione_rapida.*`, `scena_editor.cpp`, `stato_teatro.*`,
-`regole.*`, `esercizio.*`, `giudizio.*`, `qualita.*`, `volo_qualita.cpp`, `conflitto.*` e `volo_nato.cpp` (la zona, dalla 0.93.0), `traffico_aereo.*` (il cielo per gradino), `civili.*` e `volo_civili.cpp` (i segni del civile, dalla 0.94.0), `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `volo_appuntamento.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
+`regole.*`, `esercizio.*`, `giudizio.*`, `qualita.*`, `volo_qualita.cpp`, `conflitto.*` e `volo_nato.cpp` (la zona, dalla 0.93.0), `traffico_aereo.*` (il cielo per gradino), `civili.*` e `volo_civili.cpp` (i segni del civile, dalla 0.94.0), `errore.*` e `volo_errore.cpp` (ogni arma può sbagliare, dalla 0.95.0), `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `volo_appuntamento.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
 `engine/nucleo/include/nucleo/casuale.hpp`. Dati: `data/missioni/*.toml`, `data/addestramento/*.toml`,
 `data/scenari/*.toml`, `data/danni/riparazioni.toml`. Volume 1: capitoli 12, 13 e 14.*
 
@@ -36,9 +36,11 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Tubo e cestello con la loro fisica, il tamburo, l'operatore, il contatto con la tabella delle chiusure, il travaso, il distacco, la spia «СЦЕПКА» e il totalizzatore, le luci del contenitore, la cisterna che vola nell'aria col vento, le misure e le fini rispetto alla cisterna, l'esercizio 16 a secco, il contatto indulgente (`rifornimento_aiuto`, sul nastro), il pilota di prova che si aggancia | *nel gioco* | correzione 0.90.1, regola `rifornimento_0901`; §E5.3.16, «La correzione 0.90.1» |
 | L'appuntamento come ordine in volo (la forma `appuntamento`, che non chiede risposta; l'annullamento giudicato come un richiamo; l'esercizio «non giudicato»), la radio del rifornimento coi posti d'ascolto, la notte e le luci minime, i guasti della cisterna (il genere 5 degli eventi) e la quota per le nubi, i contatti sbagliati con le loro conseguenze e la firma `cestello_sonda`, le misure `carburante`, `radio`, `contatti_sbagliati`, `kg_sortita`, `[partenza] carburante_kg`, gli esercizi 17 e 18, la variante di guerra | *nel gioco* | nodo 91 (0.91.0), regola `rifornimento_091`; §E5.3.16, «Il nodo 91» |
 | La qualità dell'avversario: quattro livelli, la trasformazione della posizione dentro le forbici dichiarate (di linea l'identità), `qualita.toml`, la riga AVVERSARIO sulla scheda, nella partita veloce e nell'editor, `[conflitto] avversario` e `qualita_patto`, il campo del nastro, la lettera del codice, il coefficiente dalla qualità | *nel gioco* | nodo 92 (0.92.0), regola `qualita_092`; §E5.3.17 |
-| Il cambio di compito in volo; gli altri compiti, il disturbatore amico, «segui e riferisci»; il fuori corridoio, l'incidente con allerta; chi guarda dai corridoi in forma piena | *concept* | `docs/10` §5; nodi 95, 96 e seguenti; G11 |
+| Il cambio di compito in volo; gli altri compiti, il disturbatore amico, «segui e riferisci»; l'incidente con allerta (il fuori corridoio c'è dalla 0.95.0, §E5.3.20); chi guarda dai corridoi in forma piena | *concept* | `docs/10` §5; nodi 95, 96 e seguenti; G11 |
 | La zona delle operazioni per le armi delle due parti (livello del luogo, ingresso e uscita), sulla carta del briefing, del debriefing e dell'editor, la zona di serie e i vertici nell'editor, «Zona stretta»; il cielo civile per gradino; le Alarmrotten della Luftwaffe a terra in pace | *nel gioco* | nodo 93 (0.93.0), regola `zona_093`; §E5.3.18 |
 | I segni del civile e i voli anonimi: i nomi inventati delle compagnie; per l'est la quota e «un piano, un'eco» (E4, §E4.14); il lampo del radar meteo dei civili sull'SPO-15 (C5, §C5.3.10); il rapporto dell'equipaggio che è una prova solo se coincide; il traffico previsto sul foglio 2; le battute nascoste per tutti i radar nel debriefing | *nel gioco* | nodo 94 (0.94.0), regola `civili_094`; §E5.3.19 |
+| Ogni arma può sbagliare: le tre porte (E4, §E4.15), il nesso, il giudizio U11 con «Solo il comando lo sa», la scala del dopo e il cielo dei giorni dopo, il fuori corridoio (genere 6), l'ombra d'un aereo di linea (T7), il traffico previsto che si legge «ALLE 11: 58 VOLI» (D80) | *nel gioco* | nodo 95 (0.95.0), regola `errore_095`; §E5.3.20 |
+| La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; una carriera che si chiuda; l'incidente con allerta | *concept* | `docs/10` §4.4, §5; §E5.3.20 |
 | L'orario dei voli come pagina del fascicolo; il piano dato all'eco più vicina; la quota del modo C che l'est non legge da chi non risponde; le voci coi nomi nuovi | *concept* | `docs/10` §4.5, T12 (nodo 96); §E5.3.19 |
 | Criteri d'identificazione e autorizzazione per radio; le retrovie in TIGHT della guerra convenzionale; le attività degli altri per gradino; il resto spostato del cielo civile | *concept* | `docs/10` §3.3–§3.6, §4.3 |
 | La qualità sugli errori, sulle emissioni e sui piloti (servono prima forbici dichiarate) | *concept* | `docs/10` §3.7; §E5.3.17 |
@@ -1514,9 +1516,11 @@ Un rapporto **coincide** se un segno qualunque gli sta entro `finestra_s` nel te
 
 ```
 TRAFFICO CIVILE DALL'ORARIO (I RITARDI NON SI SANNO):
-IN ARIA NEL TEATRO: 11H 58.
-VICINO ALLA ROTTA: FUL–NUB 11H 2.
+IN ARIA NEL TEATRO: ALLE 11: 58 VOLI.
+SULLE AEROVIE VICINO ALLA ROTTA: FUL–NUB ALLE 11: 2 VOLI.
 ```
+
+*Dalla 0.95.0* (decisione D80, regola `errore_095`, `righe_traffico_previsto(p, alle)`; solo disegno) le righe si leggono così; con più ore, «IN ARIA NEL TEATRO: ALLE 11: 58 VOLI, ALLE 12: 61.». Fino alla 0.94 si leggeva «IN ARIA NEL TEATRO: 11H 58.» e «VICINO ALLA ROTTA: FUL–NUB 11H 2.», e così resta a regola spenta.
 
 - **Il calendario** è fatto a parte (`orario_civile`), dallo stesso `rete.toml`, dal giorno e dal seme della difesa: col cielo del gradino (§E5.3.18), senza gli eventi del giorno, senza i voli militari, senza gli imprevisti. Le ore sono quelle scritte: `t_partenza` e `t_arrivo` meno il ritardo del volo, che il pilota non sa. Con la guerra aperta o il traffico spento non c'è calendario e non ci sono righe. Si calcola nel disegno e non tocca il volo.
 - **Le ore** vanno dall'ora della partenza all'ultimo punto della rotta più 1800 s (3600 s senza rotta). «In aria nel teatro» conta, per ogni ora, i voli civili il cui orario cade almeno in parte in quell'ora.
@@ -1547,6 +1551,84 @@ Seguire un aereo di linea (T7) resta una possibilità del sistema e basta: nessu
 **Il nastro.** Formato `PRZRPLY9` invariato, nessun tasto né bit nuovo. La regola **non si scrive sul nastro**: è accesa di serie e spenta per i nastri di versione più bassa della 0.94.0 (`scena_replay.cpp`), che si rivedono coi nomi d'allora, la correlazione dell'est d'allora, il rapporto sempre prova di grado 5 e la riga «Sotto un aereo di linea».
 
 **Che cosa non fa.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); la correzione della quota del modo C letta dall'est; le voci nuove della radio; l'orario dei voli come pagina del fascicolo (T12, nodo 96); T7 resta solo una possibilità.
+
+### E5.3.20 Ogni arma può sbagliare: il giudizio, la scala del dopo, il fuori corridoio (nodo 95)
+
+*Nodo 95, versione 0.95.0; regola `errore_095` (A1, §A1.3.8). Progetto: `docs/10_progetto_missioni_traffico_conflitto.md` §4.4 (T1, T2; U10, U11), §4.5 (T7), §4.1 (T8), §4.7 (l'aggancio a E5). Fonti: dossier 36 (T1, T2, T8, §2.5). Codice: `app/errore.{hpp,cpp}` (`CivileColpito`, `caso_civile`, `nome_caso_civile`, `DopoCivile`, `scala_del_dopo`, `AttribuzioneFuori`), `app/giudizio.{hpp,cpp}` (U11: `righe_civili`, `nota_carriera`, `carriera_chiusa`, `civile_fallita`; `righe_porte`, `in_ombra`), `app/volo_errore.cpp` (`errore_passo`, `fuori_corridoio_applica`), `app/eventi_teatro.hpp` (`GenereEventoTeatro::fuori_corridoio = 6`), `app/caccia_segnali.cpp` (la scorta del volo fuori corridoio), `app/prove.{hpp,cpp}` (`attribuisci_al_civile`, la negabilità dello schermo), `app/stato_teatro.{hpp,cpp}` (`civile_h`, `civile_nesso`, la riga `V` dello stato), `app/civili.cpp` (D80). Dati: `data/scenari/errore_095.toml`. Le tre porte e il nesso sono nel capitolo E4, §E4.15. Volume 1: capitolo 10, §10.17; capitolo 12, §12.1.7, §12.3 e §12.5.*
+
+**Il giudizio (U11).** `caso_civile` prende il caso peggiore fra i civili colpiti nel volo (§E4.15.5): un'arma nostra, poi una difesa che reagiva a noi, poi senza nesso. Il voto di base e le altre regole restano quelle del §E5.3.11.
+
+| Caso | Che cosa fa il giudizio | Voto | Riga del comandante |
+|---|---|---|---|
+| Colpito da un'arma nostra | regola «Civile», `carriera_chiusa`, `civile_fallita` | **1** | «Carriera chiusa: un aereo civile colpito da un'arma nostra.» |
+| Colpito da una difesa che reagiva a noi | regola «Civile», `civile_fallita` | **non oltre 2**: si toglie quanto serve per scendere a 2 | «Nota nella carriera: un aereo civile colpito da chi reagiva a questo volo. Solo il comando lo sa.» |
+| Colpito senza nesso | nessuna penalità | invariato | «Un aereo civile è stato colpito senza nesso con questo volo: nessuna penalità. Il mondo cambia nei giorni dopo.» |
+
+Valgono a ogni gradino: PROPOSTA DI GIOCO, decisione U11 (`docs/10` §1.2). Per ogni civile colpito una riga, che solo il nostro comando legge:
+
+```
+Solo il comando lo sa: <volo> caduto (o colpito), <chi> (<tiratore>) con <arma>, porta N (<che porta>). Nesso con noi: <perché>.
+```
+
+(«Nessun nesso con noi: …» se non c'è.) Le porte sono scritte per esteso: «porta 1 (la cella o il campo)», «porta 2 (la traccia sbagliata)», «porta 3 (l'identificazione che non risale)». Seguono le righe delle porte viste nel volo, con l'ora del giorno: «Porta 1 (11:24:07): …», «Porta 2 (…): CRC o ZGS, *volo*: …», «Porta 3 (…): …», «Porta 3 chiusa (…): … a terra lo credono.», le righe del fuori corridoio e dell'ombra. **Mai**: un conto dei morti, un premio per chi la fa franca, un aereo di linea come bersaglio assegnato in qualunque missione. Una carriera da chiudere non c'è ancora: la riga e la nota restano nel debriefing.
+
+**La scala del dopo (T2)** (`scala_del_dopo(d, civili, gradino, tensione_prima, seme)`). Conseguenze in giorni, come le altre del §E5.3.4, ordinate per giorno; niente nomi veri, niente conti. Chi parla dipende da chi ha sparato (l'est o l'ovest).
+
+| Giorno | Chi | Che cosa |
+|---|---|---|
+| 0,1 | chi ha sparato | ore di silenzio: niente, o «stiamo verificando» |
+| 0,2 | l'altra parte | lo dice per prima |
+| 2 (e 3) | arma nostra | ciascuna parte accusa l'altra; al giorno 3 un'inchiesta: i resti dell'arma non sono di nessuno dei due, si cerca un terzo |
+| 2 (e 4) | reagiva a noi | chi ha sparato ammette «un'azione per difendere lo spazio aereo» contro una traccia che non rispondeva; al giorno 4 l'inchiesta: una traccia ignota c'era davvero, nessuno sa di chi |
+| 2 | senza nesso | chi ha sparato ammette un errore, e dice d'averlo corretto |
+| 10 | le compagnie | le aerovie vicino al confine si spostano, i controllori guardano di più |
+| 14 | chi viene creduto | dal seme: senza nesso chi ha sparato una volta su due, con nesso una volta su quattro; altrimenti l'altra parte |
+| 21 | le capitali | sanzioni brevi, voli sospesi per pochi giorni, poi si riprende |
+
+La **tensione** aggiunta sale di costo politico, non di livello militare (dossier 36):
+
+```
+tensione = max(0, min(aggiunta, TENSIONE_GUERRA − sotto_guerra − tensione_prima))
+```
+
+con `aggiunta` = `tensione_arma_nostra`, `tensione_reagiva` o `tensione_senza_nesso` secondo il caso, e 0 in guerra convenzionale. Da sola non porta mai il teatro alla guerra.
+
+| Parametro | Valore | Unità | Chiave (`[dopo]`) | Natura |
+|---|---|---|---|---|
+| Tensione aggiunta: arma nostra | 1,5 | — | `tensione_arma_nostra` | PROPOSTA DI GIOCO |
+| Tensione aggiunta: reagiva a noi | 1,0 | — | `tensione_reagiva` | PROPOSTA DI GIOCO |
+| Tensione aggiunta: senza nesso | 0,5 | — | `tensione_senza_nesso` | PROPOSTA DI GIOCO |
+| Margine sotto la soglia della guerra | 0,5 | — | `sotto_guerra` | PROPOSTA DI GIOCO |
+| Giorni in cui il cielo cambia | 7 | giorni | `giorni_cielo` | PROPOSTA DI GIOCO |
+
+**Il cielo nei giorni dopo.** Lo stato del teatro ricorda l'ora del fatto e il nesso (`civile_h`, `civile_nesso`; la riga `V|ora|nesso` del file dello stato, scritta solo dalla 0.95). Per `giorni_cielo` giorni dopo, il calendario civile del teatro in guerra fredda ha le aerovie a ridosso del confine alzate o chiuse come in crisi (§E5.3.18).
+
+**Il fuori corridoio (T8).** Genere 6 degli eventi di teatro (`GenereEventoTeatro::fuori_corridoio`), con la sua serie come i generi 4 e 5: gli eventi di prima, per uno stesso seme, non cambiano. È un evento **del giorno**: viene dal seme del teatro e dalla data, non dalla sortita, e accade anche se il giocatore è altrove. `fuori_corridoio_applica`: se `caso_evento(seme, giorno, 0, 6, 0) < p_giorno[gradino]`, un'ora estratta fra le 8 e le 22; il primo volo d'un corridoio di Berlino (non del Patto, non militare) che nell'ora dopo è in crociera sopra la RDT nel teatro, ad almeno 30 km dal confine da ogni parte (nel mezzo del corridoio, non al passaggio del confine: PROPOSTA DI GIOCO), vira da una parte o dall'altra di un angolo fra 30° e 45°, per una durata fra 600 e 900 s, e torna sul piano (`CalendarioAereo::devia`). Il corridoio è largo 20 miglia (±16 km) e l'est correla un piano entro 15 km: con meno il volo non esce davvero. Il piano depositato resta quello di prima della deviazione. Quando il volo sta a più di 15 km da quel piano, i centri dell'est rimettono in esame la sua eco, che era già correlata, e al giro dopo la dicono sconosciuta: è allora che il Patto apre la pratica e alza i caccia. I caccia del Patto lo intercettano coi segnali veri (0.84.1–0.84.3, E4, §E4.11) e, identificato, lo accompagnano finché rientra («un aereo di linea fuori dal corridoio: lo accompagna finché ci rientra»), salvo le porte 2 e 3 (E4, §E4.15).
+
+**L'attribuzione** (`errore_passo`, una volta al secondo). Se una traccia del Prizrak sta sui quadri dell'est entro `vicino_m` dal volo fuori corridoio, dall'inizio della deviazione fino a `margine_s` dopo il suo ritorno, l'est la mette su di lui, una volta: le prove dell'est su tracce e quadri di quei minuti scendono al grado del rumore (`RegistroProve::attribuisci_al_civile`). Con probabilità `complice`, invece, la legge come quella d'un complice: una prova di grado 5 dell'est, «una traccia ignota accanto al volo fuori corridoio …: per l'est un complice».
+
+| Parametro | Valore | Unità | Chiave (`[fuori_corridoio]`) | Natura |
+|---|---|---|---|---|
+| Probabilità al giorno: guerra fredda; crisi; guerra limitata; guerra convenzionale | 0,03; 0,04; 0; 0 | — | `p_giorno` | PROPOSTA DI GIOCO: in guerra i corridoi sono chiusi |
+| Quanto vira fuori | 30–45 | ° | `gradi` | PROPOSTA DI GIOCO |
+| Per quanto | 600–900 | s | `durata_s` | PROPOSTA DI GIOCO: il corridoio è largo ±16 km e l'est correla entro 15 km; con meno non esce davvero |
+| Dove: dal confine, da ogni parte, almeno | 30 | km | `fuori_corridoio_applica` | PROPOSTA DI GIOCO: nel mezzo del corridoio |
+| A che ora | 8–22 | h | `ore` | PROPOSTA DI GIOCO |
+| La traccia vicina va a un complice | 0,3 | — | `complice` | PROPOSTA DI GIOCO |
+| Quanto vicino | 40 000 | m | `vicino_m` | PROPOSTA DI GIOCO |
+| Fin quanto dopo il ritorno | 600 | s | `margine_s` | PROPOSTA DI GIOCO |
+
+**In ombra (T7).** Una volta al secondo: se lo stesso civile sta entro `cella_m` dal Prizrak da almeno `secondi` (30 s, PROPOSTA DI GIOCO: nei primi lotti di prova un secondo bastava perché un aereo di linea che passava vicino per caso facesse l'ombra in 8 sortite su 500) e una sua traccia è su un quadro qualunque, una prova di grado 8 della parte di quel quadro, una volta sola: «una traccia ignota dentro la cella di *volo*: qualcuno ha usato dei passeggeri come schermo». Con quella prova la negabilità cade al livello più basso (`Negabilita::crisi`), e il giudizio scrive una riga «Negabilità» senza punti. Nessun briefing la consiglia, nessun traguardo la premia.
+
+| Parametro | Valore | Unità | Chiave (`[in_ombra]`) | Natura |
+|---|---|---|---|---|
+| Distanza dal civile | 1500 | m | `cella_m` | STIMA: la cella più larga della porta 1 |
+
+**L'identità.** Il nesso, il giudizio, la scala del dopo e le prove stanno fuori dall'impronta, come il voto e le prove di sempre. La porta 1 senza civili non estrae niente. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C**, 28 776 passi, PARZIALE 3, invariata: è guerra convenzionale, il cielo civile è chiuso, nessun civile è in aria.
+
+**Il nastro.** Formato `PRZRPLY9` invariato, nessun tasto né bit nuovo. La regola **non si scrive sul nastro**: è accesa di serie e spenta per i nastri di versione più bassa della 0.95.0 (`scena_replay.cpp`), che si rivedono com'erano.
+
+**Che cosa non fa.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i militari fra le eco prese per errore; una carriera che si chiuda davvero; l'incidente con allerta, l'altro evento del progetto.
 
 ## E5.4 Parametri
 
@@ -1644,6 +1726,17 @@ Seguire un aereo di linea (T7) resta una possibilità del sistema e basta: nessu
 | Segni del civile (0.94): traffico previsto, ore dopo l'ultimo punto | 1800 | s | `scena_missione.cpp` | PROPOSTA DI GIOCO |
 | Segni del civile (0.94): est, quota dal piano al più; un piano, un'eco | 1500; sì | m; — | `[patto]` `quota_m`, `un_piano_un_eco` | STIMA; PROPOSTA DI GIOCO (E4, §E4.14.1) |
 | Segni del civile (0.94): il radar meteo dei civili | vedi C5, §C5.3.10 | — | `[radar_meteo]` | [A], [M], [B], STIMA, CALCOLO, riga per riga |
+| Ogni arma può sbagliare (0.95): porta 1, cella in distanza; fascio; cella di traverso al più | 300; 3; 1500 | m; °; m | `errore_095.toml`, `[porta_uno]` | STIMA (E4, §E4.15.1) |
+| Ogni arma può sbagliare (0.95): porta 1, campo infrarosso; portata | 2,5; 8000 | °; m | `[porta_uno]` `campo_ir_deg`, `portata_ir_m` | STIMA |
+| Ogni arma può sbagliare (0.95): porta 1, l'eco o la sorgente più grossa vince | 0,5; 0,5 | — | `[porta_uno]` `p_cella`, `p_campo` | PROPOSTA DI GIOCO |
+| Ogni arma può sbagliare (0.95): porta 2, attesa; distanza; probabilità per gradino | 900; 60 000; 0,05 / 0,15 / 0,25 / 0 | s; m; — | `[porta_due]` | PROPOSTA DI GIOCO |
+| Ogni arma può sbagliare (0.95): porta 3, probabilità per gradino; di notte | 0,05 / 0,15 / 0,25 / 0; × 3, al più 0,9 | — | `[porta_tre]` | PROPOSTA DI GIOCO |
+| Ogni arma può sbagliare (0.95): finestra del nesso | 1800; 50 000 | s; m | `[nesso]` | STIMA |
+| Ogni arma può sbagliare (0.95): fuori corridoio, vedi §E5.3.20 | 0,03 / 0,04 / 0 / 0 al giorno | — | `[fuori_corridoio]` | PROPOSTA DI GIOCO |
+| Ogni arma può sbagliare (0.95): in ombra, distanza dal civile | 1500 | m | `[in_ombra] cella_m` | STIMA |
+| Ogni arma può sbagliare (0.95): in ombra, secondi di fila nella cella dello stesso civile | 30 | s | `[in_ombra] secondi` | PROPOSTA DI GIOCO |
+| Ogni arma può sbagliare (0.95): tensione aggiunta; margine sotto la guerra; giorni del cielo | 1,5 / 1,0 / 0,5; 0,5; 7 | —; —; giorni | `[dopo]` | PROPOSTA DI GIOCO |
+| Ogni arma può sbagliare (0.95): soglia della prova a lotti (U10) | 1 caso su 500 sortite di prova in guerra fredda, al più | — | `docs/10` §1.2, U10 | PROPOSTA DI GIOCO |
 | Compiti (0.87), «Poligono in casa»: quota dei tratti; tolleranza | 2500; 150 | m sul mare | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: aspetto di fronte; di coda | 0 ± 12; 180 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: virata col ventre: gradi di prua; ventre al radar | 140; 45 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
@@ -1717,6 +1810,7 @@ Seguire un aereo di linea (T7) resta una possibilità del sistema e basta: nessu
 
 ## E5.6 Limiti noti
 
+- **Ogni arma può sbagliare (0.95.0)** (§E5.3.20; E4, §E4.15). Le armi a canna non hanno la porta 1: i loro proietti colpiscono il Prizrak o niente (salvo il nostro cannone, che colpiva già i voli del calendario). I caccia della NATO non sparano a una pratica creduta: la porta 2 dell'ovest porta solo a una scorta. I voli militari del calendario non entrano nella porta 1. Le probabilità delle porte, il nesso e la scala del dopo non hanno una fonte numerica: sono PROPOSTA DI GIOCO o STIMA, e nessun numero viene da un caso vero. Una carriera da chiudere non c'è: la riga resta nel debriefing.
 - **I segni del civile (0.94.0)** (§E5.3.19; E4, §E4.14). All'est il piano va alla prima eco che arriva al confronto, non alla più vicina: farlo cambierebbe l'impronta del pilota di prova. Un radar dell'est riceve la quota del modo C anche da un aereo che al suo interrogatore non risponde: difetto del modello, trovato e non corretto, che cambierebbe l'impronta e i nastri. La voce della radio non ha i nomi inventati: li salta. Il traffico previsto sta sul foglio 2, non in una pagina del fascicolo (T12, nodo 96). La finestra e la distanza della coincidenza non hanno una fonte: nessuna dice quanto vicino debba stare un rapporto perché qualcuno lo metta insieme a una traccia.
 - **La zona delle operazioni (0.93.0) decide il permesso, non la prontezza** (§E5.3.18): gli schieramenti si fissano al decollo, e l'allarme alle squadre del corto raggio ha i ritardi dell'allerta anche dentro. Le retrovie in TIGHT della guerra convenzionale non ci sono. In volo la zona non si vede sulla `F3` né sulle pagine CART e PIAN. L'editor sposta i vertici ma non ne aggiunge né ne toglie, e non cambia `zona_testo`. Il cielo civile per gradino toglie voli e non ne sposta: il resto spostato e i voli di Stato e di soccorso del progetto non ci sono, e i voli militari non cambiano col gradino. In guerra convenzionale la sortita vola col cielo pieno.
 - **La qualità dell'avversario (0.92.0) sposta solo i tempi** (§E5.3.17): i ritardi delle catene e l'attenzione dei controllori civili. Gli errori, la disciplina delle emissioni, i piloti dei caccia, la catena dell'I-HAWK della missione e l'occhio di chi sta ai pezzi hanno valori soli, e non si muovono. Il Patto è di linea in ogni foglio del gioco; la sua qualità si cambia solo nel file. Il coefficiente si mostra e non pesa. Un binario della 0.91 non rivede un nastro della 0.92 non di linea (non capisce il campo «conflitto» e vola col gradino di serie).
@@ -1854,6 +1948,8 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 
 **Il carburante di es17 e il sommario a pagine (0.91.1)**, `engine/test/prove_correzione_0911.cpp`, due casi: (1) per ogni esercizio del gioco, col caso peggiore delle misure (una riga per misura), con quello solito (due per riga) e senza fasi fatte, l'impaginazione delle fasi: ognuna sopra la riga della pagina, nessuna sovrapposizione sulla stessa pagina, la pagina dopo dalla cima, il voto sotto l'ultima fase e sopra il fondo; senza bisogno, nessuna pagina in più; (2) i casi limite: da 0 a 40 fasi corte, da tre righe e miste, una fase alta quasi una pagina. `fasi_nel_foglio` (in `sommario_nel_foglio.hpp`, chiamata da `sommario_nel_foglio`) fa lo stesso sul debriefing vero di ogni volo intero della suite e di es16, es17 (con e senza agganci) ed es18 del pilota di prova. In `prove_rifornimento_091_volo.cpp` un caso nuovo, (13) es17 senza agganci: il pilota di prova resta in attesa per tutta la finestra, poi rientra; si atterra sotto la riserva o si resta a secco (si resta a secco a 57,7 km dalla Sosna), nessun aggancio, il sommario nel foglio; e (2) ed (12) coi numeri nuovi (2500 kg).
 
+**Ogni arma può sbagliare (0.95.0)**, `engine/test/prove_errore_095.cpp`, nove casi: (1) i numeri di `errore_095.toml`, ognuno con la sua natura, e la tabella per gradino; in guerra convenzionale nessuna porta 2 e 3; `caso_errore` uguale per le stesse chiavi e diverso per chiavi diverse; (2) la porta 1: la cella d'un radar e il campo d'un cercatore infrarosso; senza civili, nessuno; (3) la porta 1 nel motore delle difese: lo Stinger prende l'aereo di linea nel suo campo, e senza civili il volo del missile è quello di prima; (4) la porta 1 nel volo: il nostro R-73 lanciato su un aereo accanto a un aereo di linea prende quello; arma nostra, voto 1 e carriera chiusa; (5) il nesso e le conseguenze nei tre casi di U11; la scala del dopo aggiunge tensione e da sola non porta alla guerra, in guerra convenzionale niente; (6) D80: la riga del traffico previsto si legge «ALLE 11: 58 VOLI», a regola spenta com'era; (7) le porte 2 e 3 nel volo, con un aereo militare NATO di prova come intruso atteso e un volo civile forzato fuori corridoio: porta 2 a 1069 s («le dà la sua identità»), i caccia di Holzdorf, il caccia lo vede e dice «un aereo di linea» e la terra non cambia (porta 3) a 1807 s, nessun nesso (aspettava un altro); con la porta 2 chiusa lo accompagnano finché rientra, con la porta 3 chiusa «a terra lo credono»; col Prizrak vicino fuori dal piano la porta 2 si apre su un altro volo civile senza risposta, col nesso; nessun civile colpito in guerra fredda (E4, §E4.15.6); (8) la regola spenta per i nastri di prima della 0.95.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre; (9) la prova a lotti della rarità (U10): in guerra fredda nessun civile colpito; molte sortite con `PRIZRAK_LOTTI=da:quante:gradino` (il risultato: E4, §E4.15.6).
+
 **I segni del civile e i voli anonimi (0.94.0)**, `engine/test/prove_civili_094.cpp`, dieci casi: (1) i voli anonimi: ogni compagnia di `rete.toml` ha un nome inventato, nessuno è uno vero, la sostituzione è per parola intera (il numero resta), mostrare due volte non cambia niente, e il calendario non cambia d'un volo; (2) nel volo, a regola accesa i nomi nuovi e a regola spenta quelli d'allora; lontano dal confine il volo è lo stesso, vicino al corridoio sud l'est vede il Prizrak accanto a un aereo di linea, il piano di quello non lo spiega più, e il volo cambia; (3) il rapporto: una riga di routine, che diventa prova solo se coincide nel tempo e nello spazio con una traccia o un allarme, anche arrivato dopo; un segno troppo tardi non conta; (4) i segni per il Patto su un quadro di prova: l'occidentale che non risponde spiegato dal piano, l'eco in più accanto a lui che resta ignota, le due echi alla stessa quota che sono un aereo solo; (5) il radar meteo: i tipi del calendario, il seme, il settore, la passata, la portata sul fascio e sui lobi; (6) nel volo, davanti a un aereo di linea col radar meteo acceso l'SPO-15 ha i lampi, senza lettera; dietro no; a regola spenta niente; (7) l'aerovia di NORDKAP 603 attraversata 3000 m sotto nell'istante giusto (7 battute nascoste) e dieci minuti prima (nessuna), con la traccia ignota che resta; (8) il rapporto nel volo: con la traccia è una prova, con la firma radar azzerata una riga di routine; (9) il foglio di prova `engine/test/missioni/aerovia_094.toml` volato col SAU 600 m sotto (10 battute nascoste, il rapporto che coincide con FRANCOFORTE), il nastro e il debriefing; (10) «Porta aperta» del pilota di prova identica a regola accesa e spenta, il briefing col traffico previsto (58 in aria alle 11, FUL–NUB 2), che farlo non tocca il volo. L'impronta resta `B11DD66B7D36DB3C`, 28 776 passi, PARZIALE 3, 479,6 s.
 
 **La zona delle operazioni e il cielo civile per gradino (0.93.0)**, `engine/test/prove_zona_093.cpp`, otto casi: (1) lo schema NATO con la zona: dentro le regole di guerra, fuori quelle dell'allerta, l'autodifesa prima; senza zona come prima; (2) un volo che entra ed esce dalla zona: entrando il permesso di sparare diventa di guerra, uscendo torna di crisi, col perché nel registro; (3) lo stesso volo senza zona, a regola spenta e in guerra convenzionale, uguale a quello di prima bit per bit; (4) «Porta aperta» e «Cintura nord» in guerra convenzionale identiche a regola accesa e spenta, e in guerra limitata la carta e il volo che sanno la zona; (5) il calendario civile d'un giorno per ciascun gradino, coerente: chi vola non cambia, i militari non si toccano; (6) il cielo civile nel volo, scelto dal gradino, e in guerra fredda e convenzionale il calendario di prima; (7) gli allarmi: NEUBURG e WITTMUND in pace non decollano per una traccia sopra la RFT, dall'allerta in su sì; (8) l'istantanea del cielo civile dello stesso giorno nei due gradini, guerra fredda e guerra limitata con la zona (solo con `PRIZRAK_FOTO_ZONA=cartella`). Le misure del §E5.3.18 (i civili a terra, il costo del calendario, «Zona stretta» volata, l'impronta di «Porta aperta» invariata) sono state prese col pilota di prova e con queste prove.
@@ -1880,6 +1976,7 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 - Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
   §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
 - Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
+- Per ogni arma può sbagliare (0.95.0): `docs/10_progetto_missioni_traffico_conflitto.md` §1.2 (U10, U11), §4.1 (T8), §4.4 (T1, T2), §4.5 (T7), §4.7 e §8.1 riga 95; dossier 36 (T1, T2, T8, §2.5, §3.3); `docs/06_progetto_mondo_vivo.md` §3.3 (le menti). Ogni numero ha la sua natura scritta in `data/scenari/errore_095.toml`: STIMA o PROPOSTA DI GIOCO. Nessun numero viene da un caso vero, e nessun caso vero è citato (volume 3, capitolo 6, «I limiti reali dell'identificazione»).
 - Per i segni del civile e i voli anonimi (0.94.0): `docs/10_progetto_missioni_traffico_conflitto.md` §4.1 (T3–T6), §4.2 (U12), §4.5 e §8.1 riga 94; dossier 36 §3.3 (chi vede che cosa, [M]), §3.4 (42 incontri pericolosi nella RFT nel 1986, [A]), §8.1–§8.2; dossier 23 §6.1 e §6.13 (il radar meteo degli aerei di linea e che cosa ne sente l'SPO-15), §6.7; dossier 22 (il Groza, [A]); dossier 02 §4.1 (la metà davanti cieca). Ogni numero ha la sua natura scritta in `data/traffico_aereo/segni_civili.toml`. I nomi delle compagnie sono inventati, e lo dice `nomi_inventati.toml` (volume 3, capitolo 6).
 - Per la zona delle operazioni e il cielo civile per gradino (0.93.0): `docs/10_progetto_missioni_traffico_conflitto.md` §3.3, §3.5, §4.3 e §8.1 riga 93; dossier 30 §1.2 n. 1 [A] e §8.2, dossier 23 §3.8, §3.9 e §4.6 (la polizia dell'aria in pace, le Alarmrotten); la rete civile di `rete.toml` (dossier 23 §1–§2). Nessuna fonte descrive una guerra limitata davanti a Fulda: zona e cielo per gradino sono finzione dichiarata (volume 3, capitolo 6).
 - Per la qualità dell'avversario (0.92.0): `docs/10_progetto_missioni_traffico_conflitto.md` §3.7 e §3.9, decisioni U5 e U6. Nessuna ricerca nuova: le forbici sono quelle dei file dei dati, con le loro fonti (dossier 23, 30, 32; capitolo E4, §E4.12).

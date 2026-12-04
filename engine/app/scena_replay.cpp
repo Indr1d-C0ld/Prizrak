@@ -160,6 +160,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // i segni del civile e i voli anonimi sono della 0.94: i nastri di prima rivedono i nomi d'allora, la correlazione dell'est d'allora e il
         // rapporto dell'equipaggio sempre prova (regola civili_094)
         if (letti >= 2 && a == 0 && b < 94) live_->opzioni_gioco().regole.civili_094 = false;
+        // le tre porte, il nesso, le conseguenze, la scala del dopo e il fuori corridoio sono della 0.95: i nastri di prima si rivedono con le armi,
+        // i centri e i caccia d'allora (regola errore_095)
+        if (letti >= 2 && a == 0 && b < 95) live_->opzioni_gioco().regole.errore_095 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

@@ -1995,7 +1995,7 @@ std::vector<std::string> ScenaMissione::righe_traffico_previsto() {
     const DatiSegniCivili& d = volo_->segni_civili();
     TrafficoPrevisto p = traffico_previsto(*orario, rotta, t0, t1, d.previsto_vicino_m, d.previsto_aerovie);
     for (auto& w : p.aerovie) w.nome = volo_->mostra(w.nome);
-    righe_previsto_ = prizrak::righe_traffico_previsto(p);
+    righe_previsto_ = prizrak::righe_traffico_previsto(p, opzioni_gioco().regole.errore_095);   // 0.95 (D80): «ALLE 11: 58 VOLI»
     return righe_previsto_;
 }
 

@@ -34,6 +34,7 @@
 namespace prizrak {
 
 class Terreno;
+struct DatiErrore;
 
 // --- lo schema d'ingaggio (30 §8.2) ---
 
@@ -243,15 +244,17 @@ struct MissileNato {
     double d_min = 1e18;           // la distanza minima dal Prizrak, misurata qui (le spolette a impatto non la tengono)
     int fuoco = -1;                // l'indice in fuoco()
     StatoCercatoreCM cerca;        // 0.83: dove guarda il cercatore infrarosso, fra il bersaglio e i bengala
+    int terzo = 0;                 // 0.95 (regola errore_095, porta 1): l'aereo civile che il cercatore ha preso al posto del bersaglio; 0 nessuno
 };
 
-enum class TipoEventoNato : std::uint8_t { lancio, raffica, scoppio, colpo_proietto, abbattuto, danneggiato, mancato, riferito, radar_spento, radar_acceso, in_posizione, a_secco, guida_persa, fuori_uso, sedotto };
+enum class TipoEventoNato : std::uint8_t { lancio, raffica, scoppio, colpo_proietto, abbattuto, danneggiato, mancato, riferito, radar_spento, radar_acceso, in_posizione, a_secco, guida_persa, fuori_uso, sedotto, eco_terzo };   // 0.95: eco_terzo, la porta 1
 struct EventoNato {
     TipoEventoNato tipo = TipoEventoNato::lancio;
     double t = 0, x = 0, y = 0, z = 0, distanza = 0;
     std::string chi, arma, perche;
     int colpi = -1;   // danneggiato: l'indice in colpi_prizrak()
     CategoriaNato categoria = CategoriaNato::sam;
+    int terzo = 0;    // 0.95: scoppio ed eco_terzo, l'aereo civile su cui è andato il missile (porta 1); 0 il bersaglio di questo motore
 };
 
 // Ciò che è stato sparato contro il Prizrak in questo volo, per il debriefing: chi, con che cosa, da dove e perché gli era permesso
@@ -310,6 +313,9 @@ struct MondoNato {
     // 0.84: il bersaglio di questo motore non è il Prizrak (le difese del Patto contro un aereo NATO che sconfina): `prizrak` e `ir` sono quell'aereo,
     // nessun danno va al Prizrak, e l'esito lo decide chi legge gli eventi di scoppio. La classe infrarossa è quella che `ir` porta già
     bool altro = false;
+    // 0.95 (regola errore_095, porta 1): i numeri delle porte e gli id dei voli civili in aria (ordinati). nullptr: niente porta, come alla 0.94
+    const DatiErrore* errore = nullptr;
+    const std::vector<int>* civili = nullptr;
 };
 
 class ArmiNato {
@@ -392,7 +398,8 @@ private:
     void esito_scoppio(MissileNato& q, const MondoNato& m);
     void colpo_diretto(const DatiArma& d, const std::array<double, 3>& h, const std::array<double, 3>& vel, const MondoNato& m, int fuoco, std::uint64_t n);
     void danno_prizrak(const ColpiSchegge& c, const Testata* barre, double distanza, const MondoNato& m, int fuoco, std::uint64_t n, const std::string& arma, const std::array<double, 3>& dove);
-    bool riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif);
+    bool riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif, const BersaglioRadar& b);
+    void porta_uno(MissileNato& q, const MondoNato& m);   // 0.95
     std::array<double, 3> mira(const std::array<double, 3>& da, const std::array<double, 3>& vel_da, const DatiArma& proietto, const MondoNato& m) const;
     double caso(std::uint64_t a, std::uint64_t b) const;   // 0..1
 

@@ -9,6 +9,7 @@
 #include "nato.hpp"
 
 #include "contromisure.hpp"
+#include "errore.hpp"
 #include "nucleo/terreno.hpp"
 
 namespace prizrak {
@@ -126,14 +127,53 @@ int ArmiNato::prova_lancio(const std::string& id, const V3& pos, const V3& vel, 
 }
 
 // Chi guida vede ancora? Il cercatore infrarosso con la sua legge di contrasto; il radar del caccia che illumina; il radar o l'occhio di chi punta
-bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif) {
+// 0.95 (regola errore_095, porta 1; docs/10 §4.4): un aereo civile nella cella di chi illumina o insegue, o nel campo del cercatore infrarosso,
+// insieme al bersaglio. L'eco o la sorgente più grossa vince con la sua probabilità, estratta una volta per (missile, civile) dal seme: senza
+// civili nella cella o nel campo non si estrae niente. Cambia soltanto chi il cercatore segue; la guida resta quella dell'arma
+void ArmiNato::porta_uno(MissileNato& q, const MondoNato& m) {
+    if (!m.errore || !m.civili || !m.tutti || m.civili->empty() || q.terzo != 0 || q.perso || q.o.t < q.d->ritardo) return;
     const DatiArma& d = *q.d;
     const BersaglioRadar& b = m.prizrak;
+    int terzo = 0;
+    double p = 0.0;
+    if (d.guida == TipoGuida::ir) {
+        terzo = terzo_nel_campo(*m.errore, {q.o.x, q.o.y, q.o.z}, {q.o.vx, q.o.vy, q.o.vz}, *m.tutti, *m.civili);
+        p = m.errore->p_campo;
+    } else if (d.guida == TipoGuida::sar || d.guida == TipoGuida::comando_sar || d.guida == TipoGuida::comando) {
+        // chi illumina o insegue: il radar del caccia che ha lanciato, o il radar di tiro del pezzo
+        bool c_e = false;
+        V3 da{};
+        if (q.pezzo >= 0) {
+            const PezzoNato& k = pezzi_[static_cast<std::size_t>(q.pezzo)];
+            da = {k.x, k.y, k.z + 5.0}, c_e = true;
+        } else if (m.caccia) {
+            for (const CacciaNato& c : *m.caccia)
+                if (c.id == q.caccia) da = {c.x, c.y, c.z}, c_e = true;
+        }
+        if (c_e) terzo = terzo_nella_cella(*m.errore, da, {b.x, b.y, b.z}, *m.tutti, *m.civili);
+        p = m.errore->p_cella;
+    }
+    if (terzo == 0 || terzo == b.id) return;
+    if (caso_errore(seme_, m.altro ? 0x9512u : 0x9511u, static_cast<std::uint64_t>(q.o.id), static_cast<std::uint64_t>(terzo)) >= p) return;
+    q.terzo = terzo;
+    EventoNato e{TipoEventoNato::eco_terzo, m.t, q.o.x, q.o.y, q.o.z, norma({b.x - q.o.x, b.y - q.o.y, b.z - q.o.z}), q.chi, d.nome,
+                 d.guida == TipoGuida::ir ? "il cercatore prende la sorgente più grossa nel suo campo" : "il radar prende l'eco più grossa nella sua cella", -1, CategoriaNato::sam};
+    e.terzo = terzo;
+    eventi_.push_back(std::move(e));
+}
+
+bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif, const BersaglioRadar& b) {
+    const DatiArma& d = *q.d;
     rif = {false, b.x, b.y, b.z, b.vx, b.vy, b.vz};
     if (q.perso || d.guida == TipoGuida::nessuna) return false;
     bool vede = false;
     switch (d.guida) {
         case TipoGuida::ir: {
+            if (q.terzo != 0) {
+                // 0.95: la sorgente più grossa riempie il campo: il cercatore la tiene finché è a portata
+                vede = norma({b.x - q.o.x, b.y - q.o.y, b.z - q.o.z}) <= 2.0 * (m.errore ? m.errore->portata_ir_m : 8000.0);
+                break;
+            }
             const V3 v = versore({q.o.vx, q.o.vy, q.o.vz});
             const DatiMissileAA* c = m.cm ? dati_.cercatore(q.arma) : nullptr;
             if (c && irst_) {
@@ -156,7 +196,7 @@ bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif)
             // 0.83: se il disturbatore gli ha rotto l'aggancio l'eco non c'è; chi punta la sorgente del disturbo continua finché quello emette
             if (m.caccia)
                 for (const CacciaNato& c : *m.caccia)
-                    if (c.id == q.caccia && c.radar && c.radar->acceso() && c.radar->traccia(b.id) && (!m.cm || m.cm->tiene(c.radar, q.arma))) vede = true;
+                    if (c.id == q.caccia && c.radar && c.radar->acceso() && c.radar->traccia(m.prizrak.id) && (!m.cm || m.cm->tiene(c.radar, q.arma))) vede = true;   // 0.95: illumina il suo bersaglio, anche se il cercatore ne segue un altro
             // 0.84: un semiattivo lanciato da terra (Buk, Kub): illumina il radar di tiro del pezzo, che deve tenere il bersaglio. Nessun pezzo NATO
             // di questo motore lancia un semiattivo (l'I-HAWK sta in difesa.cpp)
             if (q.pezzo >= 0) {
@@ -203,16 +243,27 @@ bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif)
 // (rif, se il cercatore è stato portato via, è il baricentro dei bengala: la spoletta lavora sempre sull'aereo vero)
 
 void ArmiNato::passo_missili(const MondoNato& m) {
-    const BersaglioRadar& b = m.prizrak;
     const Sagoma* g = sagome_ ? sagome_->trova("prizrak") : nullptr;
-    const double r_colpo = std::sqrt((g ? g->area_m2 : 45.0) / std::numbers::pi);   // la sagoma come un disco: chi ci passa dentro l'ha toccato
-    const Riferimento bersaglio{true, b.x, b.y, b.z, b.vx, b.vy, b.vz};
+    const double r_colpo0 = std::sqrt((g ? g->area_m2 : 45.0) / std::numbers::pi);   // la sagoma come un disco: chi ci passa dentro l'ha toccato
     for (MissileNato& q : missili_) {
         const DatiArma& d = *q.d;
+        // 0.95 (regola errore_095, porta 1): chi il cercatore segue. Di serie, e senza civili vicini, il bersaglio di questo motore come prima
+        porta_uno(q, m);
+        BersaglioRadar terzo;
+        if (q.terzo != 0 && m.tutti)
+            for (const BersaglioRadar& c : *m.tutti)
+                if (c.id == q.terzo) terzo = c;
+        if (q.terzo != 0 && terzo.id == 0 && !q.perso) {
+            q.perso = true;   // il civile non c'è più (atterrato, caduto): il missile va dritto
+            eventi_.push_back({TipoEventoNato::guida_persa, m.t, q.o.x, q.o.y, q.o.z, q.d_min, q.chi, d.nome, "il suo bersaglio non c'è più", -1, CategoriaNato::sam});
+        }
+        const BersaglioRadar& b = q.terzo != 0 && terzo.id != 0 ? terzo : m.prizrak;
+        const double r_colpo = q.terzo != 0 ? 20.0 : r_colpo0;   // un aereo di linea: STIMA, mezza apertura alare
+        const Riferimento bersaglio{true, b.x, b.y, b.z, b.vx, b.vy, b.vz};
         const V3 prima{q.o.x - (b.x - b.vx * m.dt), q.o.y - (b.y - b.vy * m.dt), q.o.z - (b.z - b.vz * m.dt)};
         const V3 vel_prima{q.o.vx, q.o.vy, q.o.vz};
         Riferimento rif;
-        riferimento(q, m, rif);
+        riferimento(q, m, rif, b);
         Balistica::avanza(q.o, m.dt, rif, bersaglio, m.ambito);
         q.guidato = q.o.guidato;
         const bool scoppiato_vicino = q.o.esito == EsitoOrdigno::esploso_prossimita;
@@ -228,14 +279,15 @@ void ArmiNato::passo_missili(const MondoNato& m) {
                 const V3 h{b.x + prima[0] + (dopo[0] - prima[0]) * f, b.y + prima[1] + (dopo[1] - prima[1]) * f, b.z + prima[2] + (dopo[2] - prima[2]) * f};
                 q.o.esito = EsitoOrdigno::esploso_impatto;
                 q.o.ex = h[0], q.o.ey = h[1], q.o.ez = h[2];
-                eventi_.push_back({TipoEventoNato::scoppio, m.t, h[0], h[1], h[2], dm, q.chi, d.nome, fu ? fu->perche : std::string(), -1, cat});
-                colpo_diretto(d, h, {vel_prima[0] - b.vx, vel_prima[1] - b.vy, vel_prima[2] - b.vz}, m, q.fuoco, static_cast<std::uint64_t>(q.o.id));
+                eventi_.push_back({TipoEventoNato::scoppio, m.t, h[0], h[1], h[2], dm, q.chi, d.nome, fu ? fu->perche : std::string(), -1, cat, q.terzo});
+                if (q.terzo == 0) colpo_diretto(d, h, {vel_prima[0] - b.vx, vel_prima[1] - b.vy, vel_prima[2] - b.vz}, m, q.fuoco, static_cast<std::uint64_t>(q.o.id));
             }
             continue;
         }
         if (scoppiato_vicino) {
-            eventi_.push_back({TipoEventoNato::scoppio, m.t, q.o.ex, q.o.ey, q.o.ez, dm, q.chi, d.nome, fu ? fu->perche : std::string(), -1, cat});
-            esito_scoppio(q, m);
+            eventi_.push_back({TipoEventoNato::scoppio, m.t, q.o.ex, q.o.ey, q.o.ez, dm, q.chi, d.nome, fu ? fu->perche : std::string(), -1, cat, q.terzo});
+            if (q.terzo == 0) esito_scoppio(q, m);
+            else if (fu) fu->esito = "scoppiato vicino a un altro aereo";
             continue;
         }
         // finito senza toccarlo: a terra, autodistrutto o perso

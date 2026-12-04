@@ -427,6 +427,15 @@ Riferimento VoloProva::riferimento_aria(const Ordigno& b, GuidaOrdigno& g, Rifer
     g.illuminato = false;
     const SorgenteIR* s = aereo_aa(g.bersaglio);
     if (!s) return {};
+    // 0.95 (regola errore_095, porta 1): un aereo civile nella cella illuminata, o nel campo del cercatore infrarosso, insieme al bersaglio. Il
+    // cercatore lo prende una volta su due (estratto una volta per missile e civile); la guida resta la stessa
+    if (regole_.errore_095 && g.mirato == 0 && !g.persa && b.t >= b.d->ritardo)
+        if (const int terzo = porta_uno_nostra(b, g, *s); terzo != 0)
+            if (const SorgenteIR* q = aereo_aa(terzo)) {
+                g.mirato = g.bersaglio, g.bersaglio = terzo, s = q;
+                annota(b.d->nome + " N. " + std::to_string(b.id) + ": IL CERCATORE HA PRESO UN ALTRO AEREO");
+                porte_viste_.push_back("Porta 1 (" + d_ora(tempo()) + "): " + b.d->nome + " N. " + std::to_string(b.id) + ", il nostro cercatore ha preso un aereo civile al posto del bersaglio.");
+            }
     bersaglio = {true, s->x, s->y, s->z, s->vx, s->vy, s->vz};
     if (g.persa) return {};
     const DatiArma& d = *b.d;
@@ -447,7 +456,7 @@ Riferimento VoloProva::riferimento_aria(const Ordigno& b, GuidaOrdigno& g, Rifer
     if (g.f == Famiglia::aria_sar) {
         // semiattivo: serve il radar di bordo in РНП su quell'aereo, che emette; in memoria, spento, o su un altro, niente illuminazione
         const TracciaBordo* t = radar_c_e() ? radar_bordo_.agganciata() : nullptr;
-        if (!t || !radar_bordo_.emette() || t->stato != StatoTraccia::agganciato || t->vero != g.bersaglio) motivo = "SENZA ILLUMINAZIONE";
+        if (!t || !radar_bordo_.emette() || t->stato != StatoTraccia::agganciato || t->vero != (g.mirato != 0 ? g.mirato : g.bersaglio)) motivo = "SENZA ILLUMINAZIONE";   // 0.95: il radar illumina il bersaglio del lancio
         else g.illuminato = true;
     } else if (b.t >= d.ritardo) {
         const DatiMissileAA* m = nullptr;
@@ -533,6 +542,7 @@ bool VoloProva::fine_missile_aria(Ordigno& b) {
                             calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
                             calendario_toccato_ = true;
                             caduto = true;
+                            registra_civile(g.bersaglio, ChiSpara::noi, g.mirato != 0 ? 1 : 0, true, d.nome, "Prizrak", true, g.mirato != 0 ? "il cercatore del nostro missile ha preso quell'aereo al posto del bersaglio" : "un nostro missile lanciato su quell'aereo");   // 0.95
                             break;
                         }
                 } else if (const auto ap = std::find_if(aerei_prova_.begin(), aerei_prova_.end(), [&g](const AereoProva& q) { return q.s.id == g.bersaglio; }); ap != aerei_prova_.end()) {
@@ -548,6 +558,7 @@ bool VoloProva::fine_missile_aria(Ordigno& b) {
                         chi = vc.nominativo;
                         calendario_->danneggiato(vc.nominativo, t_s, regole_.nato_082);   // 0.82 (D49): devia e atterra al campo più vicino
                         calendario_toccato_ = true;
+                        registra_civile(g.bersaglio, ChiSpara::noi, g.mirato != 0 ? 1 : 0, false, d.nome, "Prizrak", true, g.mirato != 0 ? "il cercatore del nostro missile ha preso quell'aereo al posto del bersaglio" : "un nostro missile lanciato su quell'aereo");   // 0.95
                         break;
                     }
             } else if (e == EsitoAereo::danneggiato) {

@@ -310,3 +310,5 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *0.93.0: la zona delle operazioni e il cielo civile per gradino non aggiungono, non cambiano e non spostano nessun tasto, pulsante o bit sul nastro. Nell'editor, in guerra limitata, il clic sulla carta sceglie e porta anche i vertici rossi della zona, come i punti della rotta (sopra). Mascherina e scheda comandi delle opzioni non cambiano.*
 
 *0.94.0: i segni del civile e i voli anonimi non aggiungono, non cambiano e non spostano nessun tasto, pulsante o bit sul nastro. Il traffico previsto si legge sul foglio 2 dell'ordine, che si apre col clic di sempre; il lampo del radar meteo si vede sull'SPO-15 e si sente in cuffia (§6.5). Mascherina e scheda comandi delle opzioni non cambiano.*
+
+*0.95.0 (nodo 95, «Ogni arma può sbagliare», regola `errore_095`): nessun tasto nuovo. Le tre porte, il nesso, le conseguenze, il fuori corridoio e l'ombra d'un aereo di linea non aggiungono, non cambiano e non spostano nessun tasto, pulsante o bit sul nastro (capitolo 10, §10.17). Mascherina e scheda comandi delle opzioni non cambiano.*

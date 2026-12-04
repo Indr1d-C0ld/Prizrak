@@ -107,6 +107,10 @@ std::string StatoTeatro::in_testo() const {
         o << b;
     }
     if (sortite > 0) o << "G|" << (guerra_aperta ? 1 : 0) << '\n';
+    if (civile_h >= 0.0) {   // 0.95
+        std::snprintf(b, sizeof b, "V|%.3f|%d\n", civile_h, civile_nesso ? 1 : 0);
+        o << b;
+    }
     for (const auto& n : notizie) o << "N|" << n << '\n';
     for (const Ricerca& r : ricerche) {
         std::snprintf(b, sizeof b, "C|%.1f|%.1f|%.3f|%d\n", static_cast<double>(r.x), static_cast<double>(r.y), static_cast<double>(r.ora_h), r.ovest ? 1 : 0);
@@ -164,6 +168,7 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         if (c[0] == "T" && c.size() == 5) s.ora_h = std::atof(c[1].c_str()), s.sortite = std::atoi(c[2].c_str()), s.inizio_h = std::atof(c[3].c_str()), s.squadre = std::atoi(c[4].c_str());
         if (c[0] == "E" && c.size() == 3) s.tensione = std::atof(c[1].c_str()), s.serie = std::atoi(c[2].c_str());
         if (c[0] == "G" && c.size() == 2) s.guerra_aperta = c[1] == "1", guerra_detta = true;
+        if (c[0] == "V" && c.size() == 3) s.civile_h = std::atof(c[1].c_str()), s.civile_nesso = c[2] == "1";   // 0.95
         if (c[0] == "N" && c.size() == 2) s.notizie.push_back(c[1]);
         if (c[0] == "C" && c.size() == 5) s.ricerche.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str())), c[4] == "1"});
         if (c[0] == "C" && c.size() == 3) s.ricambi[c[1]] = std::atoi(c[2].c_str());

@@ -4,6 +4,7 @@
 // avvisa con i razzi, poi una raffica, poi spara, e non insegue oltre confine: lo decide un sovietico, con i suoi tempi. Nessuna balistica qui dentro: chi spara vede un esito.
 // Deterministico: le estrazioni vengono dal seme e dal numero della pratica.
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -17,6 +18,8 @@
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
+
+struct DatiErrore;
 
 class Terreno;
 
@@ -47,7 +50,7 @@ struct SitoSam {
 };
 
 struct FattoCaccia {
-    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte, segnale, richiamo, tipo_notte, foto_sotto, risposta_luci, a_terra, risposta_radio } tipo = Tipo::ordine;   // dalla 0.84.1: segnale e seguenti; dalla 0.84.2: risposta_radio
+    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte, segnale, richiamo, tipo_notte, foto_sotto, risposta_luci, a_terra, risposta_radio, traccia_creduta, messaggio_perso, messaggio_arrivato } tipo = Tipo::ordine;   // dalla 0.84.1: segnale e seguenti; dalla 0.84.2: risposta_radio; dalla 0.95 le porte 2 e 3
     double t = 0;
     std::string chi, testo;
     int id_vero = 0;
@@ -233,6 +236,21 @@ public:
     bool intercettore_accanto() const;
     // per le prove: accorcia i tempi della catena fino al decollo (l'età della traccia, l'ordine, la prontezza), non quelli dello scambio
     void prova_tempi_arrivo(double fattore) { prova_tempi_ = fattore; }
+    // --- 0.95 (regola errore_095; docs/10 §4.4, app/errore.hpp): le porte 2 e 3 ---
+    // Porta 2: un centro che ha appena visto un intruso (una pratica aperta su di lui, entro il tempo e la distanza dei dati) dà a un'eco civile
+    // senza risposta, che compare vicino, l'identità che si aspetta: la pratica nuova è «creduta». Porta 3: quando il caccia la vede da vicino e
+    // dice «un aereo di linea», il messaggio può non cambiare la decisione di terra (di notte più facilmente). Senza dati (nullptr), niente.
+    // `civili`: gli id dei voli civili in aria, ordinati; `gradino`: 0 guerra fredda … 3 guerra convenzionale
+    void errore_095(const DatiErrore* d, int gradino, std::vector<int> civili) { errore_ = d, gradino_errore_ = gradino, civili_ = std::move(civili); }
+    struct Creduta {
+        int id_vero = 0, porta = 2;   // porta 3: il caccia l'aveva vista giusta, e la terra non è cambiata
+        bool patto = false, nesso = false;   // nesso: l'intruso che il centro aspettava era il Prizrak
+        double t = 0.0;
+    };
+    std::vector<Creduta> credute() const;   // le pratiche aperte su un civile creduto un intruso, e non chiarite
+    // per le prove: una pratica aperta su quell'id, creduta per porta 2 (come se il centro aspettasse il Prizrak)
+    void prova_creduta(int id_vero, bool patto, double t);
+    void fuori_corridoio(int id) { fuori_id_ = id; }   // T8: l'id del volo fuori corridoio del giorno (0 nessuno): chi lo identifica lo riaccompagna
 
 private:
     struct Pratica {
@@ -248,6 +266,10 @@ private:
         double t_non_segue = -1.0, t_segue = -1.0, t_terra = -1.0, t_serie3 = -1.0, pazienza_s = 0.0, t_dondolio = -1e9;
         int campo = -1, inadatti = 0, decisione = 0, estrazioni = 0, ripensamenti = 0;   // campo: dove lo si porta, indice di campi_; decisione: 1 è dei nostri, 2 a terra
         bool senza_risposta = false;   // 0.84.2: riferito «non risponde, mi segue»
+        // 0.95: la porta 2 (creduta un intruso) e la 3 (il messaggio del caccia che non cambia la decisione); chiarita: il messaggio è arrivato
+        bool creduta = false, chiarita = false, nesso = false;
+        int porta = 0;
+        double t_creduta = 0.0;
     };
     void guarda(bool patto, double t, const std::vector<Sospetto>& lista, bool notte);
     void scegli_sito(Pratica& p, double t, bool notte);
@@ -257,6 +279,12 @@ private:
 
     const Terreno* terreno_ = nullptr;
     const CalendarioAereo* calendario_ = nullptr;
+    const DatiErrore* errore_ = nullptr;   // 0.95
+    int fuori_id_ = 0;
+    int gradino_errore_ = 0;
+    std::vector<int> civili_;
+    bool civile(int id) const { return std::binary_search(civili_.begin(), civili_.end(), id); }
+    bool porta_tre(Pratica& p, const Caccia& c, double t, bool notte);   // 0.95: il «è un aereo di linea» arriva a terra? Vero se resta creduta
     std::string cartella_radar_;
     std::uint64_t seme_ = 0;
     ForbiceQualita ritardi_nato_, ritardi_patto_;

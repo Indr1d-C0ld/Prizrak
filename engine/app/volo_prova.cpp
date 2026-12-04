@@ -116,6 +116,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     // 0.94 (regola civili_094): i nomi inventati delle compagnie e i numeri dei segni del civile. Senza i file, i nomi veri e i valori di serie
     nomi_voli_ = NomiVoli::carica(d + "/traffico_aereo/nomi_inventati.toml");
     segni_civili_ = DatiSegniCivili::carica(d + "/traffico_aereo/segni_civili.toml");
+    errore_ = DatiErrore::carica(d + "/scenari/errore_095.toml");   // 0.95
     if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
         const toml::table l = toml::parse_file(f);
@@ -379,6 +380,8 @@ void VoloProva::crea_difesa() {
     prove_.svuota();
     prove_letti_ = 0;
     coincidenze_ = {};   // 0.94
+    civili_colpiti_.clear(), porte_viste_.clear(), civili_cielo_.clear();   // 0.95
+    fuori_corridoio_ = -1, attribuzione_fuori_ = {}, in_ombra_di_.clear(), ombra_id_ = 0, ombra_s_ = 0.0;
     coincidenze_.imposta(segni_civili_.finestra_s, segni_civili_.distanza_m);
     spo_meteo_uditi_.clear();
     caccia_s_ = 0.0;
@@ -1268,6 +1271,8 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
         for (const Conseguenza& q : e.dopo)
             if (!q.chi.empty() && s.notizie.size() < 2) s.notizie.push_back(q.chi + ": " + q.testo);
         // chi cerca il rottame: si vede per due giorni, e il comando lo sa
+        // 0.95 (T2): un aereo civile colpito in questo volo: i giorni dopo il traffico cambia (prepara_calendario)
+        if (regole_.errore_095 && !civili_colpiti_.empty()) s.civile_h = ora, s.civile_nesso = caso_civile(civili_colpiti_) >= CasoCivile::reagiva_a_noi;
         const EsitoRicerca r = esito_ricerca();
         if (!r.notizia.empty()) {
             s.notizie.insert(s.notizie.begin(), r.notizia);
@@ -2462,6 +2467,8 @@ void VoloProva::esiti_difesa() {
                     nato_aereo_colpito(e.elemento, vicino, chi, caduto);
                 }
                 annota("MIM-23B SULL'ECO SBAGLIATA: " + std::string(vicino ? "ABBATTUTO " : "DANNEGGIATO ") + chi);
+                // 0.95 (regola errore_095, porta 1): il missile era partito contro di noi. C'è nesso; solo il nostro comando lo sa
+                registra_civile(e.elemento, ChiSpara::difesa_nato, 1, vicino, "MIM-23B", "Batteria I-HAWK", true, "l'illuminatore teneva la nostra traccia e ha preso l'eco più grossa vicino a lei");
                 fatti_cielo_.push_back({FattoCielo::Tipo::incontro, static_cast<double>(passi_) / 60.0, "Batteria I-HAWK", "l'illuminatore ha preso l'eco di " + chi + " al posto della traccia: il missile è scoppiato a " + numero(e.distanza, 0) + " m da lui", 1});
                 break;
             }
@@ -2781,6 +2788,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
     // 0.78: i sensori passivi aria-aria guardano il cielo di questo passo; l'interrogazione IFF in corso è un'emissione per chi ascolta
     cielo_c_e_ = nel_cielo;
+    if (regole_.errore_095) civili_cielo_aggiorna();   // 0.95: i voli civili in aria, per le porte
     if (regole_.sensori_078 && sensori_dati_) passo_sensori(c, dt);
     if (difesa_) difesa_->iff(regole_.sensori_078 && iff_emette());
     // 0.80: il radar di bordo in emissione, col lobo dove guarda: chi ascolta lo sente come il Relyef, e di più
@@ -3245,6 +3253,9 @@ bool VoloProva::prepara_calendario() {
         if (*gradino_ == Gradino::crisi) ev.cielo = 1;
         else if (*gradino_ == Gradino::guerra_limitata) ev.cielo = 2, ev.zona = zona_;
     }
+    // 0.95 (regola errore_095, T2): nei giorni dopo un aereo civile colpito il traffico cambia: le aerovie a ridosso del confine alzate o chiuse,
+    // come in crisi. Solo se lo stato del teatro lo dice: senza, il calendario è quello di prima
+    if (regole_.errore_095 && regole_.zona_093 && ev.cielo == 0 && stato_.civile_h >= 0.0 && stato_.orologio_h() - stato_.civile_h < 24.0 * errore_.giorni_cielo) ev.cielo = 1;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
         calendario_->eventi(ev);
@@ -3260,6 +3271,7 @@ bool VoloProva::prepara_calendario() {
             return m.nebbia ? nebbia_locale(giorno, q.x, q.y, q.z) : m.visibilita_m < 550.0;
         };
         calendario_->genera(cielo_giorno_, seme, regole_.traffico_aereo, regole_.imprevisti, sotto_minimi, regole_.traffico_militare);
+        fuori_corridoio_applica();   // 0.95 (T8): a regola spenta niente
     }
     return true;
 }
@@ -3291,7 +3303,9 @@ bool VoloProva::cielo_passo() {
         if (!v.attivo(t_s)) continue;
         const PosaVolo p = posa_volo(static_cast<int>(n), t_s, true);
         const auto& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
-        piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, p.x, p.y, v.transponder_guasto, v.noto_est, p.z, true});
+        // 0.95 (T8): il piano del volo fuori corridoio resta quello depositato: chi correla lo cerca nel corridoio, non dov'è
+        const PosaVolo pp = static_cast<int>(n) == fuori_corridoio_ ? fuori_piano_.posa(t_s) : p;
+        piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, pp.x, pp.y, v.transponder_guasto, v.noto_est, pp.z, true});
         if (p.a_terra) continue;   // sulla pista non lo vede nessuno che conti
         BersaglioRadar b;
         b.id = ID_VOLI + v.coda;
@@ -3458,7 +3472,21 @@ ContestoProve VoloProva::contesto_prove() const {
     return c;
 }
 
-EsitoProve VoloProva::esito_prove() const { return prove().giudica(contesto_prove()); }
+EsitoProve VoloProva::esito_prove() const {
+    EsitoProve e = prove().giudica(contesto_prove());
+    // 0.95 (regola errore_095, T2): un aereo civile colpito in questo volo. La scala del dopo: ore, giorni, settimane, chi viene creduto. Aggiunge
+    // tensione, e da sola non porta alla guerra
+    if (regole_.errore_095 && !civili_colpiti_.empty()) {
+        const DopoCivile d = scala_del_dopo(errore_, civili_colpiti_, static_cast<Gradino>(std::clamp(gradino_errore(), 0, N_GRADINI - 1)), stato_.tensione + e.tensione, difesa_ ? difesa_->seme() : 1986);
+        for (const Conseguenza& q : d.dopo) e.dopo.push_back(q);
+        std::stable_sort(e.dopo.begin(), e.dopo.end(), [](const Conseguenza& a, const Conseguenza& b) { return a.giorno < b.giorno; });
+        e.tensione += d.tensione;
+    }
+    if (regole_.errore_095 && attribuzione_fuori_.c_e)
+        e.dopo.push_back({1.5, "ZGS", attribuzione_fuori_.complice ? "una traccia ignota accanto al volo fuori corridoio " + attribuzione_fuori_.volo + ": si cerca un complice"
+                                                                     : "la traccia ignota di quei minuti era il volo fuori corridoio " + attribuzione_fuori_.volo});
+    return e;
+}
 
 bool VoloProva::a_est_del_confine(double x, double y) const {
     if (confine_) return confine_->a_est(x, y);
@@ -3520,6 +3548,11 @@ void VoloProva::reazione_sospetti(double t) {
         const int id = 1000 + calendario_->code_smarrito()[0];
         est.erase(std::remove_if(est.begin(), est.end(), [id](const Sospetto& q) { return q.id_vero == id; }), est.end());
     }
+    // 0.95 (regola errore_095): le porte 2 e 3 sanno dei civili in aria e del gradino; il volo fuori corridoio del giorno
+    if (regole_.errore_095) {
+        reazione_->errore_095(&errore_, gradino_errore(), civili_cielo_);
+        reazione_->fuori_corridoio(fuori_corridoio_ >= 0 ? 1000 + calendario_->voli()[static_cast<std::size_t>(fuori_corridoio_)].coda : 0);
+    }
     reazione_->sospetti(t, ovest, est, sole_el_ <= 0.0);
 }
 
@@ -3535,6 +3568,15 @@ void VoloProva::reazione_passo(double t, double dt) {
         if (c->fase != ReazioneAerea::Fase::in_attesa && c->pratica >= 0 && reazione_->per_il_prizrak(c->pratica)) caccia_s_ += dt;
     for (const FattoCaccia& f : reazione_->fatti()) {
         fatti_cielo_.push_back({FattoCielo::Tipo::caccia, f.t, f.chi, f.testo, f.id_vero});
+        // 0.95: le porte 2 e 3, per il debriefing del comando
+        if (f.tipo == FattoCaccia::Tipo::traccia_creduta || f.tipo == FattoCaccia::Tipo::messaggio_perso || f.tipo == FattoCaccia::Tipo::messaggio_arrivato) {
+            std::string chi;
+            if (calendario_)
+                for (const VoloCalendario& v : calendario_->voli())
+                    if (1000 + v.coda == f.id_vero) chi = mostra(v.nominativo);
+            const char* porta = f.tipo == FattoCaccia::Tipo::traccia_creduta ? "Porta 2" : f.tipo == FattoCaccia::Tipo::messaggio_perso ? "Porta 3" : "Porta 3 chiusa";
+            porte_viste_.push_back(std::string(porta) + " (" + d_ora(f.t) + "): " + f.chi + ", " + (chi.empty() ? std::string("un volo civile") : chi) + ": " + f.testo + ".");
+        }
         if (f.id_vero != 1) continue;
         // 0.89: chi l'ha visto da vicino, chi gli ha sparato (la prova della difesa e il compito «non essere visto»)
         if (regole_.firma_089) {
@@ -3697,6 +3739,7 @@ void VoloProva::quadri_passo(double t, double dt) {
     etere_passo((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, t);
     reazione_sospetti(t);
     prove_passo(t);
+    if (regole_.errore_095) errore_passo(t);   // 0.95
 }
 
 void VoloProva::caduti_passo() {

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "conflitto.hpp"
+#include "errore.hpp"
 #include "eventi_teatro.hpp"
 #include "prove.hpp"
 
@@ -87,6 +88,12 @@ struct FattiVolo {
     };
     std::vector<NonVistoFatto> non_visto;
     std::vector<std::string> righe_firma;   // per il debriefing: chi ha tracciato e visto, quando; l'aereo smarrito
+    // 0.95 (regola errore_095; docs/10 §4.4, U11): gli aerei civili colpiti in questo volo, con chi ha sparato, la porta e il nesso. Il caso
+    // peggiore decide: un'arma nostra, voto 1 e carriera chiusa; una difesa che reagiva a noi, missione fallita, voto non oltre 2 e una nota che
+    // resta nella carriera; senza nesso, nessuna penalità. Le righe delle porte viste e dell'evento fuori corridoio, per il debriefing del comando
+    std::vector<CivileColpito> civili_colpiti;
+    std::vector<std::string> righe_porte;
+    bool in_ombra = false;   // T7: scoperti dentro la cella d'un aereo di linea
 };
 
 struct Penalita {
@@ -121,6 +128,11 @@ struct Giudizio {
     // c'è: si mostra soltanto
     double coefficiente = 1.0;
     Qualita avversario = Qualita::di_linea;   // 0.92: per dirlo nella prima pagina del debriefing
+    // 0.95 (U11): un civile colpito. «Solo il comando lo sa»: le righe le legge il pilota nel debriefing, le parti non lo sanno
+    CasoCivile civile = CasoCivile::nessuno;
+    bool carriera_chiusa = false, civile_fallita = false;
+    std::string nota_carriera;
+    std::vector<std::string> righe_civili;
     int tolti() const;                 // la somma dei punti tolti (senza i «voto 1»)
     bool voto_uno() const;             // c'è una regola che da sola porta il voto a 1, o il passaggio di gradino
 };

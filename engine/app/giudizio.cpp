@@ -212,8 +212,33 @@ Giudizio giudica_volo(const FattiVolo& f) {
             q.compito_fallito = true;
         }
     q.righe_firma = f.righe_firma;
+    // --- 0.95 (regola errore_095, U11): un aereo civile colpito. Il caso peggiore decide; nessuna penalità senza nesso. Nessun conto, nessun premio ---
+    q.civile = caso_civile(f.civili_colpiti);
+    for (const CivileColpito& c : f.civili_colpiti)
+        q.righe_civili.push_back("Solo il comando lo sa: " + c.chi + (c.caduto ? " caduto" : " colpito") + ", " + nome_chi_spara(c.da) + (c.tiratore.empty() || c.da == ChiSpara::noi ? std::string() : " (" + c.tiratore + ")") +
+                                 (c.arma.empty() ? std::string() : " con " + c.arma) + (c.porta == 1 ? ", porta 1 (la cella o il campo)" : c.porta == 2 ? ", porta 2 (la traccia sbagliata)" : c.porta == 3 ? ", porta 3 (l'identificazione che non risale)" : "") +
+                                 (c.nesso ? ". Nesso con noi: " : ". Nessun nesso con noi: ") + c.perche + ".");
+    for (const std::string& r : f.righe_porte) q.righe_civili.push_back(r);
+    switch (q.civile) {
+        case CasoCivile::arma_nostra:
+            uno("Civile", "un aereo civile colpito da un'arma nostra");
+            q.carriera_chiusa = true, q.civile_fallita = true;
+            q.nota_carriera = "Carriera chiusa: un aereo civile colpito da un'arma nostra.";
+            break;
+        case CasoCivile::reagiva_a_noi:
+            meno("Civile", "un aereo civile colpito da una difesa che reagiva a noi: missione fallita, voto non oltre 2", std::max(f.voto_base - 2, 0));
+            q.civile_fallita = true;
+            q.nota_carriera = "Nota nella carriera: un aereo civile colpito da chi reagiva a questo volo. Solo il comando lo sa.";
+            break;
+        case CasoCivile::senza_nesso:
+            q.righe_civili.push_back("Un aereo civile è stato colpito senza nesso con questo volo: nessuna penalità. Il mondo cambia nei giorni dopo.");
+            break;
+        default: break;
+    }
+    if (f.in_ombra) meno("Negabilità", "scoperti dentro la cella d'un aereo di linea: dei passeggeri usati come schermo", 0);
 
     q.voto = f.voto_base <= 0 ? 0 : q.voto_uno() ? 1 : std::max(f.voto_base - q.tolti(), 1);
+    if (q.civile == CasoCivile::reagiva_a_noi) q.voto = std::min(q.voto, 2);
     return q;
 }
 
@@ -386,6 +411,12 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
     for (const Luogo& l : v.luoghi().tutti())
         if (l.tipo == Luogo::Tipo::base && l.nome != d.luogo)
             for (int k = v.strutture_fuori_uso(l.nome); k > 0; --k) conta(l.nome);
+    // 0.95 (regola errore_095): i civili colpiti, le porte viste, il fuori corridoio, l'ombra
+    if (v.regole().errore_095) {
+        f.civili_colpiti = v.civili_colpiti();
+        for (const std::string& r : v.porte_viste()) f.righe_porte.push_back(r);
+        f.in_ombra = !v.in_ombra_di().empty();
+    }
     // l'aereo perso dall'altra parte del confine interno
     if (m.aereo_perso()) {
         const auto& s = v.aereo().stato();

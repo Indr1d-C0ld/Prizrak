@@ -1368,6 +1368,7 @@ parte sola, l'aereo resta sbilanciato e il SAU compensa.
   scoppiare, di grado 8.
 - **Un aereo abbattuto** lascia i rottami con le barre della testata: grado 8, la negabilità se ne va e la tensione sale. Un aereo
   **danneggiato** rientra con le schegge dentro (grado 7) e dichiara l'emergenza.
+- **Un aereo di linea accanto al bersaglio** (*dalla 0.95.0*, regola `errore_095`; capitolo 10, §10.17): il cercatore può prendere lui. Per un missile a infrarosso (R-73, R-60M) basta che stia nel campo del cercatore, 2,5° intorno all'asse ed entro 8 km; per l'R-27R nella cella del vostro radar che illumina, entro 300 m in distanza e, di traverso, entro la distanza per 3°, al più 1500 m (STIMA). Allora lo prende una volta su due (PROPOSTA DI GIOCO), dal seme; il registro scrive «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO», e la spoletta lavora sull'aereo nuovo. Un'arma vostra su un civile vale voto 1 e la carriera chiusa (capitolo 12, §12.1.7).
 
 Il debriefing scrive ogni lancio con la distanza, ogni esito, quanti secondi d'illuminazione, quanto è stato fuori il trapezio e chi ha
 visto.
@@ -1413,6 +1414,8 @@ Due cose cambiano insieme ai missili (regola `aria_aria_081`):
 | «LANCIO NEGATO: …» | cercatore non agganciato, serve РНП, o un limite di lancio |
 | «LANCIO FUORI ZONA» | lanciato col cercatore agganciato ma fuori dalla zona |
 | «R-73 N. 1: BERSAGLIO PERSO (…), VA DRITTO» | in volo |
+| «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO» | *dalla 0.95.0*: un aereo di linea nel campo del cercatore, o nella cella del radar per l'R-27R, ha preso il posto del bersaglio (§9.17.8; capitolo 10, §10.17) |
+| «AEREO CIVILE ABBATTUTO: …», «AEREO CIVILE COLPITO: …» | *dalla 0.95.0*: un'arma vostra ha colpito un volo civile |
 | «R-73 N. 1: ABBATTUTO RHEINSTERN 963 · A 1,2 M» | l'aereo cade; *dalla 0.94.0* il registro scrive le compagnie civili coi nomi inventati (capitolo 10, §10.16) |
 | «R-73 N. 1: A SEGNO, DANNEGGIATO … · A 4,1 M» | colpito, non cade |
 | «R-60M N. 1: AUTODISTRUZIONE · MANCATO DI 340 M» | fine del volo |

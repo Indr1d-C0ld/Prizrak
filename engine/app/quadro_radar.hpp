@@ -46,6 +46,14 @@ public:
     const std::string& nome() const { return nome_; }
     bool militare() const { return militare_; }
     const std::vector<TracciaQuadro>& tracce() const { return tracce_; }
+    // 0.95 (regola errore_095, T8): l'eco correlata a quel volo non sta più dove il suo piano la vuole: il centro la rimette in esame, e al
+    // prossimo giro la correla di nuovo, o la dice sconosciuta. Vero se ce n'era una
+    bool rimetti_in_esame(int id_vero, double t) {
+        bool c_e = false;
+        for (TracciaQuadro& k : tracce_)
+            if (k.id_vero == id_vero && k.stato == Correlazione::correlata) k.stato = Correlazione::in_corso, k.t_decide = t, c_e = true;
+        return c_e;
+    }
     int quante(Correlazione c) const;
     // per il debriefing: se il Prizrak è mai stato sul quadro, e per quanto come traccia che nessuno sa dire chi sia
     bool prizrak_visto() const { return prizrak_visto_; }

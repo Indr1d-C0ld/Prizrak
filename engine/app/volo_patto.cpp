@@ -167,6 +167,10 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
         for (const VoloCalendario& v : calendario_->voli())
             if (v.genere == GenereVolo::militare && !v.patto && v.attivo(t_s)) candidati.push_back(1000 + v.coda);
         for (const IntrusoProva& q : intrusi_prova_) candidati.push_back(q.id);
+        // 0.95 (regola errore_095, porte 2 e 3): un civile che la terra crede l'intruso, e non ha chiarito
+        if (regole_.errore_095 && reazione_)
+            for (const ReazioneAerea::Creduta& q : reazione_->credute())
+                if (q.patto) candidati.push_back(q.id_vero);
         int scelto = 0;
         for (const BersaglioRadar& b : bersagli_cielo_) {
             if (b.id == 1 || std::find(candidati.begin(), candidati.end(), b.id) == candidati.end() || !calendario_->a_est(b.x, b.y)) continue;
@@ -263,6 +267,12 @@ void VoloProva::patto_esito_intruso(int id, const EventoNato& e, const DatiArma*
                 if (abbattuto) calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); }), caduto = true;
                 else calendario_->danneggiato(vc.nominativo, t_s, true);
                 calendario_toccato_ = true;
+                // 0.95 (regola errore_095, porte 2 e 3): un civile che la terra credeva l'intruso. Nesso se l'intruso che aspettava era il Prizrak
+                if (regole_.errore_095 && reazione_)
+                    for (const ReazioneAerea::Creduta& q : reazione_->credute())
+                        if (q.patto && q.id_vero == id)
+                            registra_civile(id, e.categoria == CategoriaNato::caccia ? ChiSpara::caccia_patto : ChiSpara::difesa_patto, q.porta, caduto, e.arma, e.chi, q.nesso,
+                                            q.nesso ? "la terra aspettava la nostra traccia e ha dato la sua identità a quell'eco" : "la terra aspettava un altro intruso: nessun nesso con noi");
                 break;
             }
     } else if (const auto ap = std::find_if(intrusi_prova_.begin(), intrusi_prova_.end(), [id](const IntrusoProva& q) { return q.id == id; }); ap != intrusi_prova_.end()) {
@@ -347,8 +357,15 @@ void VoloProva::esiti_patto(DifesaPatto& dp, int intruso) {
                 effetti_.esplosione(e.x, e.y, e.z, 6.0, false);
                 suono_a("esplosione", e.x, e.y, e.z, 2000.0, 0.9);
                 lampo(e.x, e.y, e.z, 1200.0, 10.0, 0.25);
-                if (intruso != 0) patto_esito_intruso(intruso, e, a.arma_per_nome(e.arma));
+                if (e.terzo != 0)   // 0.95 (porta 1): un civile preso al posto del bersaglio. Nesso se il bersaglio era il Prizrak
+                    esito_su_civile(e.terzo, e, a.arma_per_nome(e.arma), e.categoria == CategoriaNato::caccia ? ChiSpara::caccia_patto : ChiSpara::difesa_patto, 1, intruso == 0,
+                                    intruso == 0 ? "l'arma era partita contro di noi e ha preso l'eco o la sorgente più grossa vicino a noi" : "l'arma era partita contro un altro aereo: nessun nesso con noi");
+                else if (intruso != 0) patto_esito_intruso(intruso, e, a.arma_per_nome(e.arma));
                 else if (e.distanza < 1000.0) annota("SCOPPIO " + e.arma + " A " + numero(e.distanza, 0) + " M");
+                break;
+            case TipoEventoNato::eco_terzo:
+                nato_fatti_.push_back({t, e.chi + ": " + e.arma + ", " + e.perche});
+                porte_viste_.push_back("Porta 1 (" + d_ora(t) + "): " + e.chi + ", " + e.arma + ": " + e.perche + ".");
                 break;
             case TipoEventoNato::colpo_proietto:
                 effetti_.esplosione(e.x, e.y, e.z, 1.5, false);

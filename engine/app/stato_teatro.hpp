@@ -65,6 +65,10 @@ struct StatoTeatro {
         bool ovest = false;
     };
     std::vector<Ricerca> ricerche;
+    // 0.95 (regola errore_095, T2): l'ora del teatro in cui un aereo civile è stato colpito (−1 mai), e se c'era il nesso con noi. Nei giorni dopo
+    // il traffico cambia: aerovie spostate dal confine, controllori più attenti. Solo dalla 0.95: i nastri di prima non la scrivono
+    double civile_h = -1.0;
+    bool civile_nesso = false;
 
     bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty() && strade_interrotte.empty(); }
     bool perso(Genere g, const std::string& chiave) const;

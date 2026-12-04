@@ -124,6 +124,8 @@ MondoNato VoloProva::mondo_nato(double dt, bool con_cielo) const {
     m.aria.terreno = &terreno_;
     m.ambito = ambito_armi(true, false);
     m.danni = regole_.danni;
+    // 0.95 (regola errore_095, porta 1): i voli civili in aria e i numeri delle porte. A regola spenta nullptr, come prima
+    if (regole_.errore_095) m.errore = &errore_, m.civili = &civili_cielo_;
     // 0.83: i bengala e il disturbatore; la velocità minima di guida e il soffio con la durata (D56)
     if (cm_attive()) {
         m.cm = &cm_;
@@ -367,7 +369,13 @@ void VoloProva::esiti_nato() {
                 effetti_.esplosione(e.x, e.y, e.z, 6.0, false);
                 suono_a("esplosione", e.x, e.y, e.z, 2000.0, 0.9);
                 lampo(e.x, e.y, e.z, 1200.0, 10.0, 0.25);
-                if (e.distanza < 1000.0) annota("SCOPPIO " + e.arma + " A " + numero(e.distanza, 0) + " M");
+                if (e.terzo != 0) esito_su_civile(e.terzo, e, nato_->arma_per_nome(e.arma), e.categoria == CategoriaNato::caccia ? ChiSpara::caccia_nato : ChiSpara::difesa_nato, 1, true,
+                                                  "l'arma era partita contro di noi e ha preso l'eco o la sorgente più grossa vicino a noi");
+                else if (e.distanza < 1000.0) annota("SCOPPIO " + e.arma + " A " + numero(e.distanza, 0) + " M");
+                break;
+            case TipoEventoNato::eco_terzo:   // 0.95: la porta 1, per il debriefing
+                nato_fatti_.push_back({t, e.chi + ": " + e.arma + ", " + e.perche});
+                porte_viste_.push_back("Porta 1 (" + d_ora(t) + "): " + e.chi + ", " + e.arma + ": " + e.perche + ".");
                 break;
             case TipoEventoNato::colpo_proietto:
                 effetti_.esplosione(e.x, e.y, e.z, 1.5, false);

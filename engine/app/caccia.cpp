@@ -1,4 +1,5 @@
 #include "caccia.hpp"
+#include "errore.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -177,6 +178,23 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
         Pratica* p = nullptr;
         for (Pratica& q : pratiche_)
             if (q.patto == patto && q.numero == s.numero && q.aperta) p = &q;
+        // 0.95 (regola errore_095, porta 2): la traccia dell'intruso è sparita da poco, e un'eco civile senza risposta compare vicino: il centro
+        // le dà l'identità che aspetta, e la pratica (con chi è in aria) passa a lei. Estratto dal seme e dal numero della traccia nuova
+        if (!p && errore_ && civile(s.id_vero)) {
+            const double pr = errore_->p_traccia[static_cast<std::size_t>(std::clamp(gradino_errore_, 0, N_GRADINI - 1))];
+            for (Pratica& w : pratiche_) {
+                if (w.patto != patto || !w.aperta || w.creduta || t - w.t_visto <= TRACCIA_SPARITA_S || t - w.t_visto > errore_->attesa_s) continue;
+                const bool intruso = w.id_vero == 1 || (patto && std::find(militari_nato_.begin(), militari_nato_.end(), w.id_vero) != militari_nato_.end());
+                if (!intruso || std::hypot(w.x - s.x, w.y - s.y) > errore_->attesa_m) continue;
+                if (pr <= 0.0 || caso(static_cast<std::uint64_t>(s.numero) + (patto ? 97000u : 97500u), 97) >= pr) break;
+                w.nesso = w.id_vero == 1;
+                w.numero = s.numero, w.id_vero = s.id_vero;
+                w.creduta = true, w.porta = 2, w.t_creduta = t;
+                fatti_.push_back({FattoCaccia::Tipo::traccia_creduta, t, patto ? "ZGS" : "CRC", "la traccia dell'intruso è sparita e un'eco senza risposta compare vicino: le dà la sua identità", s.id_vero});
+                p = &w;
+                break;
+            }
+        }
         if (!p) {
             int aperte = 0;
             for (const Pratica& q : pratiche_)
@@ -190,6 +208,21 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
             q.t_gci = t;
             pratiche_.push_back(q);
             p = &pratiche_.back();
+            // 0.95 (regola errore_095, porta 2; docs/10 §4.4): un'eco civile senza risposta che compare vicino a dove il centro ha appena visto un
+            // intruso prende l'identità che il centro si aspetta. L'estrazione è del seme e del numero della traccia, e c'è solo per un civile
+            if (errore_ && civile(s.id_vero)) {
+                const Pratica* attesa = nullptr;
+                for (const Pratica& w : pratiche_) {
+                    if (&w == p || w.patto != patto || t - w.t_visto > errore_->attesa_s || std::hypot(w.x - s.x, w.y - s.y) > errore_->attesa_m) continue;
+                    const bool intruso = w.id_vero == 1 || (patto && std::find(militari_nato_.begin(), militari_nato_.end(), w.id_vero) != militari_nato_.end());
+                    if (intruso && (!attesa || w.id_vero == 1)) attesa = &w;
+                }
+                const double pr = errore_->p_traccia[static_cast<std::size_t>(std::clamp(gradino_errore_, 0, N_GRADINI - 1))];
+                if (attesa && pr > 0.0 && caso(static_cast<std::uint64_t>(s.numero) + (patto ? 95000u : 95500u), 95) < pr) {
+                    p->creduta = true, p->porta = 2, p->nesso = attesa->id_vero == 1, p->t_creduta = t;
+                    fatti_.push_back({FattoCaccia::Tipo::traccia_creduta, t, patto ? "ZGS" : "CRC", "un'eco senza risposta vicino a dove aspettava l'intruso: le dà la sua identità", s.id_vero});
+                }
+            }
         }
         p->x = s.x, p->y = s.y, p->z = s.z, p->ha_quota = s.ha_quota;
         // 0.82.1: una traccia appena nata può avere una velocità impossibile (due battute di due radar a un istante di distanza): si tiene quella di prima
@@ -859,6 +892,37 @@ void ReazioneAerea::radar_fallito(Caccia& c, const Pratica& p, double t, const s
     f.testo = c.nominativo + (c.patto ? frase_patto : frase_nato);
     frasi_.push_back(std::move(f));
     if (p.id_vero == 1) nota_verbale(c, p, t, "di notte, " + fatto + (basta ? ". È la terza volta: rinuncia a cercarlo col faro" : ""));
+}
+
+// 0.95 (porta 3; 06 §3.3): il pilota ha visto giusto. Il suo «un aereo di linea» arriva a terra e chiude la pratica, o no: il canale lo perde, o
+// la terra non lo crede; di notte, in coda, ha visto le luci e non il tipo. Vero se la pratica resta creduta
+bool ReazioneAerea::porta_tre(Pratica& p, const Caccia& c, double t, bool notte) {
+    if (!errore_ || !p.creduta || p.chiarita) return false;
+    double pm = errore_->p_messaggio[static_cast<std::size_t>(std::clamp(gradino_errore_, 0, N_GRADINI - 1))];
+    if (notte) pm = std::min(0.9, pm * errore_->notte_per);
+    if (pm > 0.0 && caso(static_cast<std::uint64_t>(p.numero) + (p.patto ? 96000u : 96500u), 96) < pm) {
+        p.porta = 3;
+        fatti_.push_back({FattoCaccia::Tipo::messaggio_perso, t, c.nominativo, notte ? "di notte, in coda, vede le luci e non il tipo: a terra resta l'intruso che aspettavano" : "riferisce «un aereo di linea»: a terra la decisione non cambia", p.id_vero});
+        return true;
+    }
+    p.creduta = false, p.chiarita = true;
+    fatti_.push_back({FattoCaccia::Tipo::messaggio_arrivato, t, c.nominativo, "riferisce «un aereo di linea»: a terra lo credono", p.id_vero});
+    return false;
+}
+
+std::vector<ReazioneAerea::Creduta> ReazioneAerea::credute() const {
+    std::vector<Creduta> r;
+    for (const Pratica& p : pratiche_)
+        if (p.aperta && p.creduta && !p.chiarita) r.push_back({p.id_vero, p.porta, p.patto, p.nesso, p.t_creduta});
+    return r;
+}
+
+void ReazioneAerea::prova_creduta(int id_vero, bool patto, double t) {
+    Pratica q;
+    q.numero = 90000 + static_cast<int>(pratiche_.size()), q.patto = patto, q.id_vero = id_vero;
+    q.t_ordine = t, q.t_gci = t, q.t_visto = t;
+    q.creduta = true, q.porta = 2, q.nesso = true, q.t_creduta = t;
+    pratiche_.push_back(q);
 }
 
 std::vector<int> ReazioneAerea::ordinati_patto() const {
