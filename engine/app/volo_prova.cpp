@@ -3351,6 +3351,7 @@ bool VoloProva::cielo_passo() {
         b.codice_est = !v.transponder_guasto && tipo.risponde_est ? v.codice_ssr : -1;
         b.annunciato = v.transponder_guasto || v.patto;
         b.modo_c = !v.transponder_guasto && tipo.modo_c;
+        b.modo_c_a_tutti = !regole_.modo_c_0982;   // 0.98.2: all'est la quota del modo C solo da chi risponde al loro interrogatore
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
     }
@@ -3373,6 +3374,7 @@ bool VoloProva::cielo_passo() {
             b.codice_est = c->patto && tipo.risponde_est ? codice : -1;
             b.annunciato = c->patto;
             b.modo_c = true;
+            b.modo_c_a_tutti = !regole_.modo_c_0982;
             b.con_storia = false;
             bersagli_cielo_.push_back(b);
             piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto, c->z, true});

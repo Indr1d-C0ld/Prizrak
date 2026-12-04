@@ -206,6 +206,9 @@ void foto_g(ScenaMissione& m, const std::string& nome) {
 TEST_CASE("avversario 0.98: «Porta aperta» con l'impronta di sempre, regola accesa per la 0.98.0 e spenta per la 0.97.0") {
     ScenaMissione m(DATI_G, DATI_G + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.98.2: la prova di questa regola, coi nastri rigiocati come versioni di prima, vola sul motore della 0.98.1 (regola modo_c_0982 spenta), dove
+    // l'impronta è quella di sempre. Con modo_c_0982 accesa l'impronta di oggi è E85ECF44DFB52EC6 (prove_modo_c_0982.cpp)
+    m.opzioni_gioco().regole.modo_c_0982 = false;
     m.passo(invio_g(), DT_G);
     CHECK_FALSE(m.volo().cielo_di_guerra());   // la sortita che apre la guerra: il cielo di prima
     PilotaProva pilota;
@@ -213,7 +216,7 @@ TEST_CASE("avversario 0.98: «Porta aperta» con l'impronta di sempre, regola ac
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
     CHECK(m.opzioni_gioco().regole.avversario_098);
     CHECK(m.passi() == 28776u);
-    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);
+    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);   // la 0.98.1: modo_c_0982 spenta
     CHECK(m.missione().esito() == EsitoMissione::parziale);
     CHECK(m.missione().voto() == 3);
     CHECK(m.volo().calendario_cielo()->effetto_avversario().guerra == 0);

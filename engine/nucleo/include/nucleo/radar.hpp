@@ -105,6 +105,10 @@ struct BersaglioRadar {
     int codice_est = -1;                    // agli interrogatori sovietici
     bool annunciato = false;                // non risponde, ma lo si sa: un guasto dichiarato. Per la difesa non è un problema
     bool modo_c = false;                    // e dà la quota
+    // 0.98.2 (regola modo_c_0982; docs/10 §4.5, dossier 36 §3.3): la quota del modo C arriva solo a chi interroga quel risponditore. Falso: a un
+    // radar con l'interrogatore sovietico la quota la dà solo chi gli risponde (codice_est); chi non risponde ha la quota che il radar misura, se
+    // la misura (un 3D, col suo errore), altrimenti niente. Vero (di serie): com'era fino alla 0.98.1, la quota del modo C a chiunque
+    bool modo_c_a_tutti = true;
     bool con_storia = true;                 // tiene i passaggi per il replay: non per il traffico
 };
 

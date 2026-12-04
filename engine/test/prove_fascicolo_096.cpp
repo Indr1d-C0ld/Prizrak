@@ -315,13 +315,16 @@ TEST_CASE("fascicolo 0.96, l'incidente del giorno imposto: un trasporto del cale
 TEST_CASE("fascicolo 0.96: la regola è spenta per i nastri di prima della 0.96.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre; il fascicolo di Porta aperta") {
     ScenaMissione m(DATI_F, DATI_F + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.98.2: la prova di questa regola, coi nastri rigiocati come versioni di prima, vola sul motore della 0.98.1 (regola modo_c_0982 spenta), dove
+    // l'impronta è quella di sempre. Con modo_c_0982 accesa l'impronta di oggi è E85ECF44DFB52EC6 (prove_modo_c_0982.cpp)
+    m.opzioni_gioco().regole.modo_c_0982 = false;
     m.passo(invio_f(), DT_F);
     PilotaProva pilota;
     for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo(), m.missione()), DT_F);
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
     CHECK(m.opzioni_gioco().regole.fascicolo_096);
     CHECK(m.passi() == 28776u);
-    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);
+    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);   // la 0.98.1: modo_c_0982 spenta
     CHECK(m.missione().esito() == EsitoMissione::parziale);
     CHECK(m.missione().voto() == 3);
     CHECK_FALSE(m.volo().incidente().c_e);

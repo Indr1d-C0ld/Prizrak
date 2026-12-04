@@ -157,7 +157,7 @@ TEST_CASE("0.88.1: su «Porta aperta» il pilota di prova vola come prima: la st
     CHECK_FALSE(pilota.pista().in_rientro());
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
     CHECK(m.passi() == 28776u);
-    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);
+    CHECK(m.impronta() == 0xE85ECF44DFB52EC6ull);   // dalla 0.98.2 (regola modo_c_0982); fino alla 0.98.1 B11DD66B7D36DB3C
     CHECK(m.missione().esito() == EsitoMissione::parziale);
     CHECK(m.missione().voto() == 3);
 }

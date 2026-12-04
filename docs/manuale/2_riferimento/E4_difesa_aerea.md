@@ -2341,7 +2341,7 @@ Chi tiene il nome lo decide l'ordine del confronto: la prima eco che il quadro m
 
 **L'effetto.** Alla 0.93 il Prizrak entro 15 km da un volo del corridoio era correlato col piano di quello. Dalla 0.94.0, se quel volo ha già il suo nome, il Prizrak resta un'eco ignota per l'est, e le tracce ignote di ZGS vanno ai caccia del Patto e all'autenticazione (§E4.3.4, §E4.3.15, §E4.10). I casi dubbi restano dubbi: chi ha perso la radio, ha il transponder muto o è fuori corridoio a più di 15 km dal suo piano non è spiegato. Vicino al corridoio sud il volo cambia: per questo la regola è spenta sui nastri di prima (E5, §E5.7, il secondo caso di `prove_civili_094.cpp`).
 
-**Il limite reale, e un difetto del modello.** I radar dell'est del teatro (P-37, P-18, P-19, AVIA-B) sono a due coordinate: la quota la sanno solo dal secondario sovietico, che un occidentale non ha (36 §3.3, [M]). Nel modello, però, il codice e la quota del modo C arrivano con la battuta a **ogni** radar che vede l'eco (§E4.3.4), quindi anche a un radar dell'est per un aereo che al suo interrogatore non risponde. È un difetto trovato in questo nodo e **non corretto**: correggerlo cambierebbe l'impronta e i nastri. Oggi, quindi, il segno della quota lavora sui civili occidentali col modo C. Il Prizrak non ha modo C: per lui il segno della quota non vale.
+**Il limite reale.** I radar dell'est che guardano il confine per ZGS (P-37, P-18, P-19) sono a due coordinate: la quota la sanno solo dal secondario sovietico, che un occidentale non ha (36 §3.3, [M]). Fino alla 0.98.1 il modello dava lo stesso al radar la quota del modo C di chi non gli risponde: un difetto trovato al nodo 94 e **corretto dalla 0.98.2** (regola `modo_c_0982`, §E4.14.4). Il Prizrak non ha modo C: per lui il segno della quota non vale, prima come dopo.
 
 **Per la NATO** niente di nuovo: l'identità è quella di prima, col codice e il piano; chi ha il transponder guasto e l'ha annunciato si riconosce per posizione, entro 15 km (§E4.3.4).
 
@@ -2373,9 +2373,36 @@ AEROCLUB resta com'è: non è una compagnia. Restano anche i nominativi militari
 
 ### E4.14.3 Che cosa si misura
 
-`prove_civili_094.cpp` (E5, §E5.7): ogni compagnia di `rete.toml` ha un nome inventato, come parola intera, e il calendario non cambia d'un volo; nel volo i nomi nuovi a regola accesa e quelli d'allora a regola spenta, coi nomi che non cambiano il volo, e vicino al corridoio sud il volo che cambia perché il piano di un aereo di linea non spiega più il Prizrak; i segni per il Patto su un quadro di prova: l'occidentale spiegato dal piano, l'eco in più che resta ignota, le due echi alla stessa quota che sono un aereo solo. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s).
+`prove_civili_094.cpp` (E5, §E5.7): ogni compagnia di `rete.toml` ha un nome inventato, come parola intera, e il calendario non cambia d'un volo; nel volo i nomi nuovi a regola accesa e quelli d'allora a regola spenta, coi nomi che non cambiano il volo, e vicino al corridoio sud il volo che cambia perché il piano di un aereo di linea non spiega più il Prizrak; i segni per il Patto su un quadro di prova: l'occidentale spiegato dal piano, l'eco in più che resta ignota, le due echi alla stessa quota che sono un aereo solo. L'impronta del pilota di prova su «Porta aperta» restava **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s); dalla 0.98.2 è **E85ECF44DFB52EC6**, con gli stessi passi, esito e voto (§E4.14.4).
 
-**Che cosa non fa.** Il piano dato all'eco più vicina invece che alla prima che arriva al confronto; la quota del modo C che l'est non dovrebbe leggere da chi non gli risponde.
+**Che cosa non fa.** Il piano dato all'eco più vicina invece che alla prima che arriva al confronto. (La quota del modo C che l'est leggeva da chi non gli risponde è corretta dalla 0.98.2, §E4.14.4.)
+
+### E4.14.4 La quota del modo C a est (correzione 0.98.2, regola `modo_c_0982`)
+
+**Che cosa** (`docs/09` D80, decisione dell'utente del 04/12/2026; `docs/10` §4.5; dossier 36 §3.3). Un radar dell'est non riceve la quota del modo C da chi non risponde al suo interrogatore. Usa la quota che misura lui, se la misura, col suo errore; altrimenti la traccia resta senza quota. La correlazione col piano dell'est (posto, quota e ora, §E4.14.1) usa solo ciò che il radar sa.
+
+**Come funziona.** `BersaglioRadar::modo_c_a_tutti` (`nucleo/radar.hpp`) dice se la quota del modo C arriva a chiunque, come fino alla 0.98.1. Il volo lo mette falso a regola accesa per i voli del calendario e per i caccia della reazione (`VoloProva`, dove si costruisce il cielo). `Radar::valuta` passa la quota del modo C alla battuta solo se il radar non ha l'interrogatore sovietico, o se il bersaglio gli risponde (`codice_est` ≥ 0). Se no la battuta fa come per chi non ha il modo C: un radar a tre coordinate (`fascio_el` > 0) dà la sua quota con l'errore di un quarto del fascio in elevazione alla distanza (estratto dal seme, come gli altri errori della battuta); uno a due coordinate non dà quota (`ha_quota` falso). Nessuna estrazione nuova: l'errore della quota era già nella battuta.
+
+| Radar dell'est nei dati | Coordinate | Interrogatore | La quota di un occidentale dalla 0.98.2 | Fonte |
+|---|---|---|---|---|
+| P-37, P-18, P-19 (i radar di ZGS) | due | sovietico | nessuna | dossier 13 §5, 36 §4.1 [M]; due coordinate: `fascio_el` 0 nei dati |
+| P-40, 1S91, 1S32, 9S35, RPK-2, Land Roll, 9S86, Sapfir-23, RP-21 | due (nei dati) | sovietico | nessuna | dossier 13 §5, 32 §9.1 |
+| 9S18M1 (Buk) | tre, fascio in elevazione 3° (STIMA) | sovietico | la sua: errore al più 0,25 × 3° × distanza, circa 1300 m a 100 km (STIMA) | dossier 32 §9.1, `[ENWIKI-BUK]` [M] |
+| PRV-13 (quotametro del FRA S-75) | misura solo la quota, fascio 1,2° | nessuno nei dati | non toccato: non è in nessun quadro, e nessuno legge la sua quota | dossier 13 §5 [B], 36 §4.1 [M] |
+| AVIA-B di Cottbus (civile) | due | ICAO nei dati | quella del modo C: l'occidentale gli risponde | dossier 23 §1.6 [A]; il dossier 36 §3.3 dice «secondario sovietico» (sotto) |
+
+Chi la usa: i quadri dell'est (`QuadroRadar::aggiorna`, che tiene la quota della traccia; il segno della quota e la traccia doppia «alla stessa quota» di §E4.14.1); le tracce da terra che il Prizrak riceve dai quadri militari dell'est (`volo_sensori.cpp`: senza quota, la traccia si mette alla quota del Prizrak); la guida dei caccia del Patto verso un sospetto (`caccia.cpp`: senza quota, la quota di serie). I radar di bordo dei caccia usano la posizione della traccia anche senza `ha_quota`, come prima. Le difese del Patto (`DifesaPatto`) non leggono le tracce dei loro radar.
+
+**L'effetto in «Porta aperta».** Il volo del Prizrak è identico (stessi passi, registro di bordo della stessa lunghezza, stessa posizione finale bit per bit). Cambia il quadro di ZGS: due echi di CLIPPER 711 (BLUE MERIDIAN 711) non hanno più la quota misurata, quindi non sono più «lo stesso aereo, alla stessa quota»; il piano spiega un'eco sola e l'altra resta ignota dal 205,5 s (un dubbio in più). La reazione del Patto prepara una coppia di caccia (214, 215), che resta in attesa fino alla fine. È la stessa impronta che il nodo 94 aveva misurato togliendo l'eccezione della traccia doppia. MISURATO:
+
+| | Impronta | Passi | Esito | Voto | Tempo |
+|---|---|---|---|---|---|
+| 0.98.2 (regola accesa) | **E85ECF44DFB52EC6** | 28 776 | parziale | 3 | 479,6 s |
+| 0.98.1 (regola spenta) | B11DD66B7D36DB3C | 28 776 | parziale | 3 | 479,6 s |
+
+**Il nastro.** Formato invariato, nessun tasto né bit nuovo. La regola non si scrive sul nastro: è accesa di serie e spenta per i nastri di versione più bassa della 0.98.2 (`scena_replay.cpp`), che si rivedono con la quota del modo C a chiunque.
+
+**Che cosa non fa.** Il secondario che risponde solo entro la sua portata (`ssr_km`): un radar riceve il codice e la quota da chi gli risponde a qualunque distanza, come prima; i radar occidentali e i voli del Patto (che all'interrogatore occidentale non rispondono, ma danno la quota del modo C); l'interrogatore dell'AVIA-B di Cottbus, che i dati dicono ICAO mentre il dossier 36 §3.3 dà al controllo civile della RDT «primario polacco, secondario sovietico» [A] (correggerlo è un'altra correzione dei dati del radar, non fatta); un quotametro accanto ai radar di ZGS (i dossier li citano, 23 e 13 §5, ma i dati del teatro non ne mettono nessuno in un quadro); «un piano, un'eco» nella versione forte (D80).
 
 ## E4.15 Le tre porte, il nesso, le conseguenze (nodo 95, regola `errore_095`)
 

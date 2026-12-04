@@ -543,7 +543,9 @@ void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, c
         }
     aggiorna_esiti(s, p.scoperto);
     if (b.con_storia && s.storia.size() < 20000) s.storia.push_back(p);
-    if (p.scoperto) battuta(s, t, b.x, b.y, b.z, p.distanza, b.modo_c, s.codice, seme);
+    // 0.98.2 (regola modo_c_0982): a un radar dell'est la quota del modo C la dà solo chi risponde al suo interrogatore
+    const bool modo_c = b.modo_c && (b.modo_c_a_tutti || !d_.interrogatore_sovietico || s.codice >= 0);
+    if (p.scoperto) battuta(s, t, b.x, b.y, b.z, p.distanza, modo_c, s.codice, seme);
 }
 
 void Radar::aggiorna_esiti(Stato& s, bool preso) {

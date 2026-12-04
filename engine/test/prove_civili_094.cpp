@@ -172,6 +172,10 @@ TEST_CASE("voli anonimi nel volo: a regola accesa i nomi nuovi, a regola spenta 
         RegoleVolo r;
         r.civili_094 = regola;
         r.danni = 2;
+        // 0.98.2: la prova di civili_094 sul motore della 0.98.1. Con modo_c_0982 accesa ZGS non ha la quota degli occidentali, e anche
+        // lontano dal confine due echi di uno stesso aereo di linea non sono più «lo stesso aereo»: 2 dubbi a regola civili_094 accesa e 0
+        // spenta, quindi un volo diverso (l'effetto voluto della 0.98.2: prove_modo_c_0982.cpp)
+        r.modo_c_0982 = false;
         v->imposta_regole(r);
         v->imposta_ora(11.0 * 3600.0);
         v->imposta_partenza(lat, lon, quota, prua);

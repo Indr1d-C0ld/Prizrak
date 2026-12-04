@@ -400,6 +400,9 @@ TEST_CASE("avversario 0.97: il volo di crisi intero, rigiocato dal nastro; il de
 TEST_CASE("avversario 0.97: la regola è spenta per i nastri di prima della 0.97.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre") {
     ScenaMissione m(DATI_A, DATI_A + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.98.2: la prova di questa regola, coi nastri rigiocati come versioni di prima, vola sul motore della 0.98.1 (regola modo_c_0982 spenta), dove
+    // l'impronta è quella di sempre. Con modo_c_0982 accesa l'impronta di oggi è E85ECF44DFB52EC6 (prove_modo_c_0982.cpp)
+    m.opzioni_gioco().regole.modo_c_0982 = false;
     m.passo(invio_a(), DT_A);
     CHECK_FALSE(m.volo().avversario().attivo);   // guerra convenzionale: niente
     PilotaProva pilota;
@@ -407,7 +410,7 @@ TEST_CASE("avversario 0.97: la regola è spenta per i nastri di prima della 0.97
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
     CHECK(m.opzioni_gioco().regole.avversario_097);
     CHECK(m.passi() == 28776u);
-    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);
+    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);   // la 0.98.1: modo_c_0982 spenta
     CHECK(m.missione().esito() == EsitoMissione::parziale);
     CHECK(m.missione().voto() == 3);
     CHECK(m.stato_teatro().scoperti_h < 0.0);   // in guerra la reazione del nodo 97 non c'è

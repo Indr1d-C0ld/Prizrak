@@ -436,6 +436,9 @@ TEST_CASE("errore 0.95, porte 2 e 3 nel volo, col fuori corridoio (T8): il centr
 TEST_CASE("errore 0.95: la regola è spenta per i nastri di prima della 0.95.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre") {
     ScenaMissione m(DATI_E, DATI_E + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.98.2: la prova di questa regola, coi nastri rigiocati come versioni di prima, vola sul motore della 0.98.1 (regola modo_c_0982 spenta), dove
+    // l'impronta è quella di sempre. Con modo_c_0982 accesa l'impronta di oggi è E85ECF44DFB52EC6 (prove_modo_c_0982.cpp)
+    m.opzioni_gioco().regole.modo_c_0982 = false;
     ComandiBanco c;
     c.conferma = true;
     m.passo(c, DT_E);
@@ -444,7 +447,7 @@ TEST_CASE("errore 0.95: la regola è spenta per i nastri di prima della 0.95.0 e
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
     CHECK(m.opzioni_gioco().regole.errore_095);
     CHECK(m.passi() == 28776u);
-    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);
+    CHECK(m.impronta() == 0xB11DD66B7D36DB3Cull);   // la 0.98.1: modo_c_0982 spenta
     CHECK(m.missione().esito() == EsitoMissione::parziale);
     CHECK(m.missione().voto() == 3);
     CHECK(m.volo().civili_colpiti().empty());

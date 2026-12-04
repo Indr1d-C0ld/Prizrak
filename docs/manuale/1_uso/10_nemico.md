@@ -332,7 +332,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
   livello che cambia durante il volo. *Dalla 0.98.0* le scorte sono in comune fra le difese che guardano voi e quelle che
   guardano l'intruso; i caccia del Patto, che in guerra hanno l'ordine e le armi vere dalla 0.84.1, ci sono anche col teatro in guerra aperta; i disturbatori volano ma non disturbano (§10.19).
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
-- *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina. Fino alla 0.98 la voce in cuffia non diceva i nomi nuovi delle compagnie; ora li dice.
+- *Dalla 0.94.0* (§10.16): il piano va alla prima eco che arriva al confronto, non alla più vicina. Fino alla 0.98 la voce in cuffia non diceva i nomi nuovi delle compagnie; ora li dice.
 - *Dalla 0.95.0* (§10.17): le armi a canna non hanno la porta 1; i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore.
 - *Dalla 0.97.0* (§10.18): l'avversario in guerra (pacchetti, ricognizione armata) c'è dalla 0.98.0 (§10.19); i ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; un radar non cambia posto durante il volo, solo fra un volo e l'altro.
 
@@ -763,7 +763,7 @@ Il cielo pieno (§10.8) non cambia: stessi voli, stessi orari. Cambiano i nomi d
 
 Fino alla 0.93 il Prizrak a meno di 15 km da un volo del corridoio prendeva il nome di quel volo. Ora resta un'eco ignota, e un'eco ignota per l'est può far alzare i caccia del Patto (§10.3, §10.13). I casi dubbi restano dubbi: chi ha perso la radio, chi ha il transponder muto, chi è fuori corridoio a più di 15 km dal suo piano non è spiegato.
 
-Il segno della quota, per voi, non vale. I radar dell'est del teatro (P-37, P-18, P-19, AVIA-B) sono a due coordinate: la quota la sanno solo dal secondario sovietico, che un occidentale non ha. Nel modello di oggi, però, un radar riceve la quota del modo C anche da un aereo che al suo interrogatore non risponde. È un difetto del modello, trovato in questo nodo e non corretto: correggerlo cambierebbe l'impronta e i nastri. Il Prizrak non ha modo C, quindi non ha una quota da confrontare.
+Il segno della quota, per voi, non vale. Il Prizrak non ha modo C, e i radar che guardano il confine per ZGS (P-37, P-18, P-19) sono a due coordinate: la quota non la misurano. *Dalla 0.98.2* vale anche per gli aerei occidentali: un radar dell'est riceve la quota del modo C solo da chi risponde al suo interrogatore, e un occidentale non gli risponde mai. Fino alla 0.98.1 il gioco gliela dava lo stesso: era un difetto del modello, trovato al nodo 94 e corretto con l'impronta nuova del pilota di prova. Un radar dell'est a tre coordinate (il 9S18M1 dei Buk) dà la quota che misura lui, con un errore fino a un quarto del suo fascio in elevazione (circa 1300 m a cento chilometri, STIMA); uno a due coordinate non dà niente, e allora il piano lo spiegano soltanto il posto e l'ora. Ne viene che a ZGS due echi d'uno stesso aereo di linea non sono più «lo stesso aereo, alla stessa quota»: una delle due può restare ignota, come in «Porta aperta». Il radar civile di Cottbus (AVIA-B) ha nei dati un interrogatore come quelli occidentali: l'aereo di linea gli risponde, e la quota del modo C la riceve. Per voi, accanto a un volo del corridoio, non cambia niente: restate un'eco ignota.
 
 Per la NATO non cambia niente: un civile si riconosce dal codice e dal piano, e chi ha il transponder guasto e l'ha annunciato si riconosce per posizione (capitolo 12, §12.1.5).
 
@@ -781,7 +781,7 @@ Che cosa vuol dire per voi. Passare vicino a un aereo di linea, senza altri segn
 
 Seguire un aereo di linea resta possibile, e nessuno lo consiglia: la scia, la posizione da tenere, l'eco nuova quando vi separate e gli occhi dell'equipaggio sono tutti veri.
 
-**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); la correzione della quota del modo C che l'est legge da chi non risponde; l'orario dei voli come pagina del fascicolo (nodo 96).
+**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); l'orario dei voli come pagina del fascicolo (nodo 96).
 
 ## 10.17 Ogni arma può sbagliare
 
@@ -849,7 +849,7 @@ Che cosa vuol dire per voi. Se una vostra traccia sta sui quadri dell'est entro 
 
 **In ombra.** Se una vostra traccia è su un quadro mentre lo stesso aereo civile vi sta entro 1500 m (STIMA: la cella più larga della porta 1) da almeno 30 secondi di fila (PROPOSTA DI GIOCO: chi gli passa accanto per caso non è in ombra), la prova è d'una specie a parte, di grado 8: «qualcuno ha usato dei passeggeri come schermo». La negabilità cade al livello più basso. Nessun briefing la consiglia, nessun traguardo la premia; e chi vola lì dentro ha accesi anche la porta 1, la scia, la separazione e gli occhi dell'equipaggio (§10.16).
 
-**Il pilota di prova.** «Porta aperta» è guerra convenzionale: il cielo civile è chiuso, nessun civile è in aria, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3). I nastri di prima della 0.95.0 si rivedono com'erano, con la regola spenta; la regola non si scrive sul nastro, e il nastro non ha bit nuovi.
+**Il pilota di prova.** «Porta aperta» è guerra convenzionale: il cielo civile è chiuso, nessun civile è in aria, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3; dalla 0.98.2 è **E85ECF44DFB52EC6**, con gli stessi passi ed esito, per la quota del modo C a est, §10.16). I nastri di prima della 0.95.0 si rivedono com'erano, con la regola spenta; la regola non si scrive sul nastro, e il nastro non ha bit nuovi.
 
 **Che cosa non c'è.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i voli militari fra le eco che un'arma può prendere per errore; una carriera che si chiuda davvero (la riga c'è, la carriera no).
 
@@ -907,7 +907,7 @@ Il briefing lo dice, a matita: «CI HANNO VISTI IL 16.10.» (capitolo 12, §12.1
 - In crisi **una batteria può non essere dove la dice la foto**, se fra la foto e il volo è passata una notte: una volta su due per notte, a 3–10 km. Leggete la data sulla carta (capitolo 12, §12.1.14).
 - In guerra fredda le batterie stanno al sito di pace, salvo i danni e gli spostamenti della campagna (capitolo 12, §12.1.2). Ma **dopo che vi hanno scoperti** si accendono radar che prima tacevano, e accanto alle batterie possono comparire esche: un sito che la torretta mostra e che al termico è freddo può non essere niente.
 
-**Il pilota di prova.** «Porta aperta» è guerra convenzionale: niente cambia, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s). Un nastro di prima della 0.97.0 si rivede com'era (capitolo 15).
+**Il pilota di prova.** «Porta aperta» è guerra convenzionale: niente cambia, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s; dalla 0.98.2 è **E85ECF44DFB52EC6**, con gli stessi passi ed esito, per la quota del modo C a est, §10.16). Un nastro di prima della 0.97.0 si rivede com'era (capitolo 15).
 
 **Che cosa non c'è.** L'avversario in guerra: pacchetti, ricognizione armata (*dalla 0.98.0* c'è: §10.19). Le pattuglie che intercettano. I ricognitori e gli aerei d'ascolto del Patto più vicini al confine (i loro tipi non ci sono). Un radar che cambia posto durante il volo.
 
@@ -981,7 +981,7 @@ Nel debriefing, fra le osservazioni, anche «Il cielo di guerra: *n* voli di gue
 - Dalle 5 del mattino, e di nuovo dalle 13, il corridoio di Fulda è pieno dei nostri. **A voi non danno protezione**: vi protegge il vostro piano, corridoio, finestra e codice (§10.13), non il loro.
 - Rientrare sulla Sosna mentre la NATO la attacca: capitolo 12, §12.1.15.
 
-**Il pilota di prova.** «Porta aperta» è la sortita che apre la guerra: vola col cielo di prima, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s). Se le attività di guerra volassero anche lì, cambierebbe: impronta 2436224CAA6DA53B, con gli stessi passi e lo stesso esito. Alle 11:20 i Tornado su Hassleben sono oltre il confine, tre battaglioni Buk lanciano 14 missili e ne abbattono uno, e la NATO alza i suoi caccia d'allarme 21 s prima; coi soli voli della NATO l'impronta è 9DCE124622DDFA31, coi soli voli del Patto non cambia. La Sosna attaccata al rientro non c'entra: «Porta aperta» finisce al punto U, senza rientro. «Porta aperta» volata col teatro già in guerra aperta (da riga di comando, `--teatro-ore 11.3333 --guerra-aperta`; volume 2, capitolo E5, §E5.3.13) è un altro volo: impronta 36D736195C7C9A5C, PARZIALE 3. Un nastro di prima della 0.98.0 si rivede com'era: in guerra aperta, col cielo chiuso (capitolo 15).
+**Il pilota di prova.** «Porta aperta» è la sortita che apre la guerra: vola col cielo di prima, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s; dalla 0.98.2 è **E85ECF44DFB52EC6**, con gli stessi passi ed esito, per la quota del modo C a est, §10.16). Se le attività di guerra volassero anche lì, cambierebbe: impronta 2436224CAA6DA53B, con gli stessi passi e lo stesso esito. Alle 11:20 i Tornado su Hassleben sono oltre il confine, tre battaglioni Buk lanciano 14 missili e ne abbattono uno, e la NATO alza i suoi caccia d'allarme 21 s prima; coi soli voli della NATO l'impronta è 9DCE124622DDFA31, coi soli voli del Patto non cambia. La Sosna attaccata al rientro non c'entra: «Porta aperta» finisce al punto U, senza rientro. «Porta aperta» volata col teatro già in guerra aperta (da riga di comando, `--teatro-ore 11.3333 --guerra-aperta`; volume 2, capitolo E5, §E5.3.13) è un altro volo: impronta 36D736195C7C9A5C, PARZIALE 3. Un nastro di prima della 0.98.0 si rivede com'era: in guerra aperta, col cielo chiuso (capitolo 15).
 
 **Che cosa non c'è.**
 

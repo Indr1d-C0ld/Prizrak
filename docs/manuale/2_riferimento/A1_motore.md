@@ -235,7 +235,8 @@ segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <fil
 stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Dalla 0.74.0 vola con «non ti abbattono»
 (`PilotaProva::regole`, decisione dell'utente dell'8/11/2026). Dalla 0.76.0, col carico vero e col vento di «Porta aperta»:
 
-> **B11DD66B7D36DB3C**, 28.776 passi (7 min 59,6 s), esito parziale, voto 3.
+> **E85ECF44DFB52EC6**, 28.776 passi (7 min 59,6 s), esito parziale, voto 3 (dalla 0.98.2; fino alla 0.98.1 **B11DD66B7D36DB3C**,
+> con gli stessi passi, esito e voto).
 
 È il campanello della simulazione: ogni lavoro che non deve cambiare il volo si chiude controllando che sia rimasta
 quella. Quando cambia, il README del motore dice perché.
@@ -259,7 +260,8 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.73.0–0.73.1 | `E31E14DB4DDD1603` | 26.521 | la balistica comune: eiettore a 4 m/s, KAB di 534 kg, RK4 e aria del giorno. Sgancio con scarto +240 m invece di +175, bomba a 0 m dal punto invece di 1, rientro oltre U 6 passi dopo |
 | 0.74.0 | `CFDB6DAE5E08FE1B` | 30.544 | effetti e danno unificati (capitolo E1): il MIM-23B a 11 m incendia il motore 1, che esplode; il pilota vola con «non ti abbattono» e rientra su un motore. Coi danni veri il volo finisce FALLITO (prova a parte) |
 | 0.75.0 | `44FBA7ECE91E8C71` | 33.203 | il carico vero (1470,8 kg invece di 1391) e l'aereo 534 kg più leggero dopo lo sgancio; il pilota di prova, ritoccato (in picchiata dopo lo sgancio al più 20° d'inclinazione), rientra: PARZIALE, voto 3, 553,4 s |
-| 0.76.0–0.77.1 | **`B11DD66B7D36DB3C`** | 28.776 | il vento in «Porta aperta»: il consenso lo conosce come lo misura il Doppler. Sgancio a 223 m con scarto +12 m, KAB a 0 m dal punto; l'HPI A è distrutto prima che arrivi il primo MIM-23B, niente schegge al motore 1, rientro più corto: PARZIALE, voto 3, 479,6 s. Le guidate (0.77.0) e le correzioni 0.76.1 e 0.77.1 non la cambiano |
+| 0.76.0–0.77.1 | **`B11DD66B7D36DB3C`** | 28.776 | il vento in «Porta aperta»: il consenso lo conosce come lo misura il Doppler. Sgancio a 223 m con scarto +12 m, KAB a 0 m dal punto; l'HPI A è distrutto prima che arrivi il primo MIM-23B, niente schegge al motore 1, rientro più corto: PARZIALE, voto 3, 479,6 s. Le guidate (0.77.0) e le correzioni 0.76.1 e 0.77.1 non la cambiano; resta fino alla 0.98.1 |
+| 0.98.2 | **`E85ECF44DFB52EC6`** | 28.776 | la quota del modo C a est (regola `modo_c_0982`, decisione dell'utente del 04/12/2026): i radar del Patto non ricevono più la quota del modo C da chi al loro interrogatore non risponde. Una traccia doppia dell'aereo di linea CLIPPER 711 (BLUE MERIDIAN 711) sul quadro di ZGS, senza quota, non è più «lo stesso aereo» e resta ignota dal 205,5 s: la reazione del Patto prepara una coppia che resta in attesa. Il volo del Prizrak è identico: PARZIALE, voto 3, 479,6 s |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
 `v0.72.6_finestra.prz` della §A1.3.8.
@@ -268,8 +270,11 @@ Fra il nodo 8 e la 0.12, e dove la tabella ha un trattino, il README non dà il 
 regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta finale 544F89B58F72AB35, 25.478 passi
 di nastro. Sono uno meno della scena, perché il passo col tasto `Invio` del briefing non è un passo di volo.
 
-**Quale prova la controlla.** Nessuna prova automatica contiene il valore B11DD66B7D36DB3C: si controlla a mano con
-`--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
+**Quale prova la controlla.** Dalla 0.88.1 anche le prove automatiche contengono il valore: `prove_correzione_0881.cpp`,
+`prove_correzione_0882.cpp` e `prove_modo_c_0982.cpp` controllano E85ECF44DFB52EC6 (dalla 0.98.2); le prove delle regole
+dalla 0.95 alla 0.98 (`prove_errore_095.cpp`, `prove_fascicolo_096.cpp`, `prove_avversario_097.cpp`, `prove_avversario_098.cpp`)
+volano con `modo_c_0982` spenta e controllano B11DD66B7D36DB3C, perché rigiocano il nastro come versioni di prima. Si
+controlla anche a mano con `--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
 rigiocato, dà la stessa impronta, lo stesso voto e lo stesso nastro byte per byte (`prove_replay.cpp`, «la missione
 intera rigiocata dal file dà lo stesso volo»).
 
@@ -431,6 +436,7 @@ la versione del nastro basta a deciderle.
 | `fascicolo_096` | < 0.96.0 | il fascicolo e le missioni del sospetto (capitolo E5, §E5.3.21): la pagina FASCICOLO del debriefing coi giorni dopo per versioni (che cosa dice l'occidente, l'est, gli altri, che cosa sa il nostro comando), ogni riga con la sua fonte, composta dai fatti e dalle prove del volo e dal seme, fuori dallo stato; il giudizio differito di P3 «Il volo che non c'è stato» per il sorvolo negabile in guerra fredda; l'incidente con allerta (genere 7 degli eventi di teatro, con la sua serie: un trasporto del calendario cade da solo; il centro della difesa all'erta entro 150 km, la tensione dei caccia delle due parti +1) e l'inchiesta; il volo dell'est verso Berlino Ovest (genere 8, in forma ridotta) e l'occhio di linea come fatti e sfondo del fascicolo; il compito «segui e riferisci» (`fine = "segui"`: seguito con l'IRST, la cella, la minaccia, il rapporto); i voli dichiarati dal foglio (`[[compiti.volo]]`), aggiunti dopo tutti gli altri; «Non essere la spiegazione» e «Scorta che non c'è»; D81, i giorni dopo a capo sulla pagina PROVE (D80, la striscia della radio nel replay, è disegno e vale per tutti). Ha bisogno di `eventi_088` e `compiti_087`. **Non è scritta sul nastro** (la spegne `scena_replay.cpp` per i nastri di versione più bassa); nessun tasto né bit nuovo, il formato resta `PRZRPLY9`. L'impronta del pilota di prova su «Porta aperta» è invariata (B11DD66B7D36DB3C, 28 776 passi, PARZIALE 3). Spenta: niente fascicolo, nessun evento nuovo, il calendario e il giudizio della 0.95, la pagina PROVE com'era; i due fogli nuovi non sono offerti |
 | `avversario_097` | < 0.97.0 | l'avversario in pace e in crisi (capitolo E5, §E5.3.22; E4, §E4.16): in crisi il calendario ha le missioni d'evento «crisi» (pattuglie NATO di giorno, rinforzi, ricognizione più fitta, pattuglie del Patto), dopo tutti gli altri voli e con la loro serie, e metà dell'addestramento NATO a terra; a terra la dispersione (le batterie I-HAWK lasciano il sito di pace e cambiano posto di notte, i reparti mobili di `nato_fulda.toml` anche: reparti veri, le difese li usano dove sono), un'esca al sito lasciato; il briefing e la carta dicono le difese con la data dell'informazione e le mettono dove le sa il comando; «dopo che ci ha scoperti» (una prova NATO dal grado 3 alla fine d'un volo di guerra fredda o di crisi, la riga `Y\|` dello stato) per i 7 giorni dopo: in guerra fredda SAM non pronti accesi, informazione più vecchia, esche; in crisi dispersione accelerata. In guerra fredda senza scoperta, in guerra limitata e convenzionale, il motore di prima bit per bit. Spenta: il calendario, i reparti e il briefing della 0.96 |
 | `avversario_098` | < 0.98.0 | l'avversario in guerra (capitolo E5, §E5.3.23; E4, §E4.17): in guerra limitata il calendario ha in più le missioni d'evento «guerra_limitata» (ricognizione armata e colpi mirati della NATO, scorta, soccorso) con tutta la via dentro la zona del foglio, dopo tutti gli altri voli e con la loro serie; col teatro già in guerra aperta un cielo di guerra al posto del cielo chiuso, con le sole missioni d'evento «guerra» (pacchetti NATO a bassa quota, la Sosna compresa; soppressione; interdizione; pattuglie e spazzate; le due ondate del Patto coi disturbatori e la scorta); le difese del Patto con le scorte in comune fra il Prizrak e l'intruso; il fuoco amico al rientro per un aereo delle ondate fuori dal corridoio col risponditore guasto; l'incursione sulla Sosna che può chiudere la pista per 4 ore. La sortita che apre la guerra, la guerra fredda e la crisi: il motore di prima bit per bit. Spenta: col teatro in guerra aperta il cielo chiuso della 0.55, le scorte separate |
+| `modo_c_0982` | < 0.98.2 | la quota del modo C a est (capitolo E4, §E4.14.1; E5, §E5.3.19): un radar con l'interrogatore sovietico riceve la quota del modo C solo da chi risponde al suo interrogatore (`BersaglioRadar::modo_c_a_tutti` falso, `Radar::valuta`); da un occidentale ha la quota che misura lui, se è un radar a tre coordinate (`fascio_el` > 0: un quarto del fascio in elevazione alla distanza), altrimenti nessuna. Cambia l'impronta del pilota di prova (E85ECF44DFB52EC6, dichiarata) |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre
@@ -508,7 +514,7 @@ accompagnano no.
 | Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
 | Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
 | Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
-| Impronta del pilota di prova | B11DD66B7D36DB3C, 28.776 passi | — | `--istantanea-debriefing` | README del motore, nodo 76 (invariata fino alla 0.81.0) | — |
+| Impronta del pilota di prova | E85ECF44DFB52EC6, 28.776 passi (fino alla 0.98.1 B11DD66B7D36DB3C) | — | `--istantanea-debriefing` | README del motore, nodo 76 e correzione 0.98.2 | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
 `replay.cpp` alla versione 0.78.0: nessuno script le genera.
@@ -605,8 +611,8 @@ accumulano 1.000.000 µs, cioè 59 passi (983.353 µs) col resto di 16.647 µs: 
 sessantesimo arriva al fotogramma dopo. Poi un fotogramma da 10 s: si taglia a 250.000 µs, e
 (250.000 + 16.647)/16.667 = 15,998 dà **15 passi**. Restano 16.642 µs, quindi α = 0,9985.
 
-**Fuori dalle prove automatiche.** L'impronta B11DD66B7D36DB3C del pilota di prova si controlla a mano con
-`--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
+**Fuori dalle prove automatiche.** L'impronta del pilota di prova (E85ECF44DFB52EC6 dalla 0.98.2; B11DD66B7D36DB3C fino
+alla 0.98.1) si controlla anche a mano con `--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
 con `--istantanea-replay`.
 
 ## A1.8 Fonti
