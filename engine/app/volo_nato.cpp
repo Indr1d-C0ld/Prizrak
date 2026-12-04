@@ -36,8 +36,21 @@ LivelloNato VoloProva::livello_nato() const {
     return stato_.tensione >= (nato_ ? nato_->dati().schema.tensione_allerta : 1.0) ? LivelloNato::allerta : LivelloNato::pace;
 }
 
+bool VoloProva::zona_attiva() const {
+    return regole_.zona_093 && regole_.conflitto_085 && gradino_ && *gradino_ == Gradino::guerra_limitata && zona_.size() >= 3 && !stato_.guerra_aperta;
+}
+
+LivelloNato VoloProva::livello_nato_qui(double x, double y) const {
+    const LivelloNato l = livello_nato();
+    // 0.93: dentro la zona le regole di guerra, fuori quelle della crisi (docs/10 §3.3). Solo la guerra limitata con la zona: il resto come prima
+    if (l == LivelloNato::allerta && zona_attiva()) return dentro_zona(zona_, x, y) ? LivelloNato::guerra : LivelloNato::allerta;
+    return l;
+}
+
 void VoloProva::crea_nato() {
     nato_provato_ = true;
+    zona_qui_ = 0;
+    zona_passaggi_.clear();
     nato_.reset();
     nato_colonne_.clear();
     nato_fatti_.clear();
@@ -56,6 +69,8 @@ void VoloProva::crea_nato() {
         return;
     }
     applica_qualita();   // 0.92: la qualità della NATO allo schema e ai pezzi (di linea a regola spenta)
+    // 0.93 (regola zona_093): la zona delle operazioni allo schema, che la usa anche per l'I-HAWK. Senza zona attiva niente cambia
+    if (zona_attiva()) nato_->schema().zona(zona_);
     const DatiNato& d = nato_->dati();
     difesa_->schema_nato(&nato_->schema());
     difesa_->eco_sbagliata(d.eco_vicina_m, d.p_eco_sbagliata);
@@ -161,6 +176,22 @@ void VoloProva::passo_nato(double dt, bool con_cielo) {
     if (!nato_provato_) crea_nato();
     if (!nato_) return;
     const double t = tempo();
+    // 0.93 (regola zona_093): entrando e uscendo dalla zona delle operazioni cambia il permesso di sparare di tutti, e il registro lo dice
+    if (nato_->schema().con_zona()) {
+        const bool dentro = nato_->schema().in_zona(aereo_.stato().x, aereo_.stato().y);
+        const int ora = dentro ? 1 : 2;
+        if (zona_qui_ != 0 && zona_qui_ != ora) {
+            zona_passaggi_.push_back({t, dentro});
+            if (dentro) {
+                annota("ZONA DELLE OPERAZIONI: DENTRO, REGOLE DI GUERRA");
+                nato_fatti_.push_back({t, "entrato nella zona delle operazioni: dentro valgono le regole di guerra (la NATO in WEAPONS FREE, il Patto spara agli ignoti fuori dal piano)"});
+            } else {
+                annota("ZONA DELLE OPERAZIONI: FUORI, REGOLE DI CRISI");
+                nato_fatti_.push_back({t, "uscito dalla zona delle operazioni: fuori valgono le regole della crisi (la NATO in allerta, il Patto aspetta l'ordine)"});
+            }
+        }
+        zona_qui_ = ora;
+    }
     // le armi di reparto seguono i loro mezzi
     if (colonne_ && passi_ % 60 == 45)
         for (const auto& [pezzo, mezzo] : nato_colonne_) {

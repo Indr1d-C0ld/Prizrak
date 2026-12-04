@@ -254,6 +254,20 @@ std::string DifesaAerea::perche_libera(int batteria) const {
     return schema_->puo_sparare(CategoriaNato::sam, t_, c[0], c[1], false).perche;
 }
 
+bool DifesaAerea::libera(int batteria, double bx, double by) const {
+    if (!schema_ || !armi_ferme_ || !schema_->con_zona()) return libera(batteria);
+    const auto c = centro_batteria(batteria);
+    const std::array<double, 2> b{bx, by};
+    return schema_->puo_sparare(CategoriaNato::sam, t_, c[0], c[1], false, 0, &b).si;
+}
+
+std::string DifesaAerea::perche_libera(int batteria, double bx, double by) const {
+    if (!schema_ || !armi_ferme_ || !schema_->con_zona()) return perche_libera(batteria);
+    const auto c = centro_batteria(batteria);
+    const std::array<double, 2> b{bx, by};
+    return schema_->puo_sparare(CategoriaNato::sam, t_, c[0], c[1], false, 0, &b).perche;
+}
+
 std::array<double, 2> DifesaAerea::centro_batteria(int batteria) const {
     double x = 0.0, y = 0.0;
     int n = 0;
@@ -311,7 +325,7 @@ void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p, int bers
     m.hpi = hpi;
     m.lanciatore = scelto;
     m.bersaglio = bersaglio;
-    perche_lancio_ = perche_libera(indice);
+    perche_lancio_ = perche_libera(indice, p.x, p.y);
     missili_.push_back(m);
     --e.missili;
     batterie_[static_cast<std::size_t>(indice)].t_ultimo_lancio = t;
@@ -868,7 +882,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     }
     // pronta al lancio: un MIM-23B alla volta per batteria, dai lanciatori della sezione, il successivo quando il precedente è finito e passato l'intervallo dello scenario
     const bool in_volo = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
-    if (hawk_ && libera(indice) && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) {
+    if (hawk_ && libera(indice, p.x, p.y) && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) {
         const BersaglioRadar* altro = b.sbagliata != 0 ? nel_cielo(b.sbagliata) : nullptr;
         lancia(indice, t, altro ? *altro : p, altro ? b.sbagliata : 0);
     }

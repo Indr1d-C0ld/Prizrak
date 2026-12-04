@@ -52,6 +52,9 @@ struct Protezione {
     bool nato = false;            // il bersaglio è un aereo NATO oltre il confine
     bool segnali = false;         // 0.84.1: la sequenza dei caccia è quella dei segnali (serie 1, raffiche davanti al muso), non razzi e raffica
     bool piano_spento = false;    // 0.89 (regola firma_089, P12): la sortita è fuori dal piano per ordine; solo per dire il perché nel debriefing
+    // 0.93 (regola zona_093): la guerra limitata con la zona delle operazioni. 0 senza zona; 1 dentro (il livello è «guerra»), 2 fuori («allerta»).
+    // Il livello lo mette già il volo; qui serve a dire il perché giusto
+    std::uint8_t zona = 0;
     bool nel_piano() const { return corridoio && finestra && !nato; }
     bool protetto() const { return nel_piano() || (riconosciuto && !nato); }
 };

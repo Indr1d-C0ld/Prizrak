@@ -80,6 +80,9 @@ Volo vola(const std::string& foglio, bool zona_0883 = true) {
     ScenaMissione& m = *r.m;
     PilotaProva::regole(m.opzioni_gioco().regole);
     m.opzioni_gioco().regole.zona_base_0883 = zona_0883;   // 0.88.3: spenta, la zona della base di 12 km della 0.88.2
+    // 0.93 (regola zona_093): con la zona delle operazioni, in guerra limitata «Lauda» è dentro la zona e la I-HAWK di Kitzingen è libera senza
+    // aspettare la bomba: il pilota di prova è preso prima dello sgancio (consegna del nodo 93). Qui si prova la rotta col mondo della 0.92
+    m.opzioni_gioco().regole.zona_093 = false;
     m.passo(invio(), DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     REQUIRE(m.volo().a_terra());

@@ -244,7 +244,9 @@ TEST_CASE("conflitto: nel volo. «Cintura nord» dal pilota di prova a ogni grad
         CHECK(m.volo().livello_nato() == a.livello);
         REQUIRE(m.volo().nato());
         CHECK(m.volo().nato()->schema().livello() == a.livello);          // lo schema del nodo 82
-        CHECK(m.volo().protezione_patto().livello == a.livello);          // la catena del nodo 84
+        // la catena del nodo 84. 0.93 (regola zona_093): in guerra limitata il livello della catena è quello del luogo, e la Sosna sta dentro la
+        // zona delle operazioni del foglio (il settore di Fulda arriva a 10,90 E): lì è guerra. Lo schema resta in allerta e decide per luogo
+        CHECK(m.volo().protezione_patto().livello == (a.gradino == G::guerra_limitata ? LivelloNato::guerra : a.livello));
         // le armi della batteria della missione: libere senza attesa solo nella guerra aperta di oggi
         REQUIRE(m.volo().difesa());
         CHECK(m.volo().difesa()->armi_libere() == (a.gradino == G::guerra_convenzionale));
@@ -401,7 +403,7 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
             if (m.ordini()[static_cast<std::size_t>(i)].file.rfind(DATI + "/missioni", 0) == 0) r.push_back(i);
         return r;
     };
-    REQUIRE(del_gioco().size() == 10u);   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
+    REQUIRE(del_gioco().size() == 11u);   // dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
     const auto offerti_del_gioco = [&] {
         int n = 0;
         for (const int i : del_gioco()) n += m.ordine_offerto(i);
@@ -419,7 +421,7 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
     m.passo(niente, DT);
     m.passo(destra, DT);
     CHECK(m.situazione() == G::guerra_limitata);
-    CHECK(offerti_del_gioco() == 4);
+    CHECK(offerti_del_gioco() == 5);   // dalla 0.93 anche «Zona stretta», solo in guerra limitata
     CHECK(m.ordine_offerto(m.ordine_scelto()));   // la riga scelta è andata su un ordine offerto
     m.passo(niente, DT);
     // un clic a destra della riga, poi a sinistra

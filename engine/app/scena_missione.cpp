@@ -1181,6 +1181,8 @@ void ScenaMissione::nuova() {
     const double pavimento = addestra ? dm_.tensione_minima : pavimento_del_volo();
     dm_.guerra = !addestra && (r85 ? guerra_del_gradino(gradino) : guerra_aperta);
     volo_->gradino(r85 ? std::optional<Gradino>(gradino) : std::nullopt);
+    // 0.93 (regola zona_093; la guarda il volo): la zona delle operazioni del foglio, se si vola in guerra limitata. In addestramento niente
+    volo_->zona_operazioni(r85 && !addestra && gradino == Gradino::guerra_limitata ? dm_.conflitto.zona : std::vector<std::array<double, 2>>{});
     // 0.92 (regola qualita_092): la qualità della NATO scelta e quella del Patto dal foglio. In addestramento, e a regola spenta, di linea
     volo_->qualita(qualita_accesa() ? dm_.avversario : Qualita::di_linea, qualita_accesa() ? dm_.conflitto.qualita_patto : Qualita::di_linea);
     // 0.88 (regola eventi_088): gli eventi di teatro di questa sortita e gli ordini in volo che ne vengono. Una sortita rinviata per il falso
@@ -1610,6 +1612,41 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
         };
         for (const auto& l : volo_->corridoi()) tratteggio(l, 2, 3, tinta::MATITA_BLU + 1);
         for (const auto& v : volo_->vie_sicure()) tratteggio(*v.punti, 6, 2, tinta::MATITA_BLU + 1);
+        // 0.93 (regola zona_093; docs/10 §3.9): la zona delle operazioni della guerra limitata, a matita rossa: il bordo pieno e doppio, coi
+        // trattini verso l'interno ogni 8 pixel come si segna un limite su una carta militare. Dentro si spara, fuori è crisi. Solo disegno
+        if (zona_sulla_carta()) {
+            const auto& z = dm_.conflitto.zona;
+            for (std::size_t i = 0; i < z.size(); ++i) {
+                const auto& a = z[i];
+                const auto& b = z[(i + 1) % z.size()];
+                int ax, ay, bx, by;
+                carta(a[0], a[1], ax, ay);
+                carta(b[0], b[1], bx, by);
+                t.linea(ax, ay, bx, by, tinta::MATITA_ROSSA);
+                // verso l'interno: la normale che porta dentro il poligono, provata a un chilometro dal mezzo del lato
+                const double lx = b[0] - a[0], ly = b[1] - a[1], l = std::max(std::hypot(lx, ly), 1.0);
+                double nx = -ly / l, ny = lx / l;
+                if (!dentro_zona(z, (a[0] + b[0]) / 2.0 + nx * 1000.0, (a[1] + b[1]) / 2.0 + ny * 1000.0)) nx = -nx, ny = -ny;
+                // sullo schermo y cresce verso il basso
+                const int ox = static_cast<int>(std::lround(nx)), oy = static_cast<int>(std::lround(-ny));
+                t.linea(ax + ox, ay + oy, bx + ox, by + oy, tinta::MATITA_ROSSA + 1);
+                const int passi = std::max(static_cast<int>(std::hypot(bx - ax, by - ay)) / 8, 1);
+                for (int k = 0; k < passi; ++k) {
+                    const double f = (k + 0.5) / passi;
+                    const int px = ax + static_cast<int>((bx - ax) * f), py = ay + static_cast<int>((by - ay) * f);
+                    t.linea(px, py, px + static_cast<int>(std::lround(nx * 4.0)), py + static_cast<int>(std::lround(-ny * 4.0)), tinta::MATITA_ROSSA);
+                }
+            }
+            // il nome, accanto al primo vertice che si vede, verso l'interno
+            for (const auto& q : z) {
+                int px, py;
+                carta(q[0], q[1], px, py);
+                if (px < r.x + 4 || py < r.y + 4 || px > r.x + r.w - 120 || py > r.y + r.h - 22) continue;
+                scrivi_chiaro(t, b7_, px + 6, py + 6, "ZONA DELLE OPERAZIONI", tinta::MATITA_ROSSA);
+                scrivi_chiaro(t, b7_, px + 6, py + 15, "DENTRO GUERRA, FUORI CRISI", tinta::MATITA_ROSSA);
+                break;
+            }
+        }
         // le orbite dell'E-3, a matita rossa: dove la NATO tiene il suo radar che vola (nodo 72)
         const auto orbite = volo_->orbite_awacs();
         const auto nomi = volo_->nomi_orbite_awacs();
@@ -1983,7 +2020,9 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         if (r85 && foglio_regole_) {
             righe = {"Allegato all'ordine № " + std::to_string(dm_.ordine), "REGOLE PER QUESTA NOTTE", std::string("Situazione: ") + nome_gradino(gradino) + ".", ""};
             // 0.86: se il foglio dichiara la zona delle operazioni, la voce «Oltre il confine» la dice
-            for (const std::string& r : righe_regole(gradino, voto_acceso() ? dm_.conflitto.zona_testo : std::string{})) righe.push_back(r);
+            // 0.93 (regola zona_093): e dice che è segnata sulla carta, e che cosa vale dentro e fuori
+            const std::string zona = !voto_acceso() ? std::string{} : zona_sulla_carta() ? dm_.conflitto.zona_testo + " " + TESTO_ZONA_CARTA : dm_.conflitto.zona_testo;
+            for (const std::string& r : righe_regole(gradino, zona)) righe.push_back(r);
         } else if (dm_.regime.empty())
             for (std::size_t i = 0; i < righe.size(); ++i)
                 if (righe[i].find(". Meteo") != std::string::npos) {

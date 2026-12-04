@@ -1,0 +1,7 @@
+# La zona delle operazioni che l'editor propone a un foglio di guerra limitata che non ne ha una (nodo 93, regola zona_093; docs/10 §3.3).
+# FINZIONE DICHIARATA e PROPOSTA DI GIOCO: davanti a Fulda nel 1986 una guerra limitata non c'è stata, e questa zona non imita nessun episodio.
+# È la stessa dei quattro fogli di guerra limitata del gioco (nodo 86): il «settore di Fulda», dal confine fino a un centinaio di chilometri a
+# ovest e a una cinquantina a est, dal Sauerland al Tauber. Dentro Kassel, Fulda e Würzburg; fuori Francoforte, il Reno, Heilbronn e Waldheide.
+# Vertici in gradi (lat, lon), al centesimo; nell'editor si spostano sulla carta.
+zona = [[51.80, 8.60], [51.80, 10.90], [50.00, 10.90], [49.45, 10.40], [49.45, 9.45], [50.40, 8.60]]
+zona_testo = "il settore di Fulda, dal Sauerland al Tauber."

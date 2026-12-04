@@ -869,6 +869,7 @@ radar_fino_alla_0_72_5 = "apg63"
 pronto_s = 600.0        # non trovato per il 1986: STIMA 5–15
 separazione_s = 20.0
 autonomia_min = 70.0
+in_pace_solo_spazio_internazionale = true   # 0.93: in pace (Fase Alpha) la polizia dell'aria sopra la RFT era solo delle tre potenze fino al 3/10/1990 (Trattato di Parigi del 1954); le Alarmrotten della Luftwaffe soccorrevano o pedinavano solo in spazio aereo internazionale. Dossier 30 §1.2 n. 1 [A] [AIRCOM-DE]; 23 §3.8 e §4.6. Dall'allerta in su (Fase Bravo) decide il comando alleato
 [[allarme]]
 id = "WITTMUND"
 base = "WITTMUND"
@@ -879,6 +880,7 @@ radar_fino_alla_0_72_5 = "apg63"
 pronto_s = 600.0
 separazione_s = 20.0
 autonomia_min = 70.0
+in_pace_solo_spazio_internazionale = true   # 0.93: in pace (Fase Alpha) la polizia dell'aria sopra la RFT era solo delle tre potenze fino al 3/10/1990 (Trattato di Parigi del 1954); le Alarmrotten della Luftwaffe soccorrevano o pedinavano solo in spazio aereo internazionale. Dossier 30 §1.2 n. 1 [A] [AIRCOM-DE]; 23 §3.8 e §4.6. Dall'allerta in su (Fase Bravo) decide il comando alleato
 [[allarme]]
 id = "KOETHEN_DHS"
 base = "KOETHEN"

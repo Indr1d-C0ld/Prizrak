@@ -731,7 +731,7 @@ TEST_CASE("compiti 0.87: una missione di prima non ha compiti ed è identica bit
         }
         REQUIRE(p4 >= 0);
         REQUIRE(p5 >= 0);
-        CHECK(quanti == 10);   // dalla 0.89 anche P12 e P18
+        CHECK(quanti == 11);   // dalla 0.89 anche P12 e P18; dalla 0.93 «Zona stretta», il foglio d'esempio della guerra limitata
         CHECK(m.ordini().front().nome == "Porta aperta");
         CHECK(m.situazione() == G::guerra_fredda);
         CHECK(m.ordine_scelto() == p4);

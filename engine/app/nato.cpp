@@ -1,6 +1,7 @@
 // Armi e reazione NATO (nodo 82, regola nato_082): lo schema d'ingaggio, i dati, i reparti a terra coi loro sensi. Le armi in volo e i caccia
 // stanno in nato_armi.cpp. Vedi nato.hpp.
 
+#include "conflitto.hpp"
 #include "nato.hpp"
 
 #include <algorithm>
@@ -124,7 +125,9 @@ StatoArmi SchemaNato::stato(CategoriaNato c, double t) const {
     }
 }
 
-Permesso SchemaNato::puo_sparare(CategoriaNato c, double t, double x, double y, bool a_vista, int id_caccia) const {
+bool SchemaNato::in_zona(double x, double y) const { return con_zona() && dentro_zona(zona_, x, y); }
+
+Permesso SchemaNato::puo_sparare(CategoriaNato c, double t, double x, double y, bool a_vista, int id_caccia, const std::array<double, 2>* bersaglio) const {
     Permesso p;
     p.stato = stato(c, t);
     // «the right of self-defense is never denied» (FM 44-3): chi è attaccato risponde subito, in ogni stato
@@ -136,6 +139,18 @@ Permesso SchemaNato::puo_sparare(CategoriaNato c, double t, double x, double y, 
     if (c == CategoriaNato::leggere) {
         p.perche = "armi di reparto: solo se attaccati";
         return p;
+    }
+    // 0.93 (regola zona_093): la guerra limitata con la zona. Dentro, le regole di guerra del 30 §8.2 (colonna «guerra»); fuori, quelle
+    // dell'allerta, con tutti svegli. Decide dove sta il bersaglio: la zona è uno spazio aereo, come la MEZ del dossier
+    if (bersaglio && con_zona()) {
+        if (dentro_zona(zona_, (*bersaglio)[0], (*bersaglio)[1])) {
+            p.si = true, p.stato = StatoArmi::free;
+            p.perche = c == CategoriaNato::caccia ? "guerra nella zona delle operazioni: non risponde al Mode 4" : "guerra nella zona delle operazioni: WEAPONS FREE, non è identificato come amico";
+            return p;
+        }
+        Permesso f = puo_sparare(c, t, x, y, a_vista, id_caccia, nullptr);
+        f.perche = "fuori dalla zona, allerta: " + f.perche;
+        return f;
     }
     const bool ha_attaccato = t_attacco_ >= 0.0 && t >= t_tight_;
     const bool identificato = t_identificato_ >= 0.0;
@@ -690,7 +705,8 @@ void ArmiNato::passo_pezzo(int k, const MondoNato& m) {
     }
     if (!tiene_ora) return;
     // --- il permesso (30 §8.2) ---
-    const Permesso perm = permesso_pezzo_ ? permesso_pezzo_(k, a_vista, m) : schema_.puo_sparare(s.categoria, m.t, p.x, p.y, a_vista);
+    const std::array<double, 2> dove{m.prizrak.x, m.prizrak.y};   // 0.93: con la zona decide dov'è il bersaglio
+    const Permesso perm = permesso_pezzo_ ? permesso_pezzo_(k, a_vista, m) : schema_.puo_sparare(s.categoria, m.t, p.x, p.y, a_vista, 0, &dove);
     p.perche = perm.perche;
     if (!perm.si) {
         // «lo si segue e non si spara»: è un fatto da riferire alla rete, non un bersaglio

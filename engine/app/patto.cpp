@@ -66,6 +66,10 @@ double CatenaPatto::tra(const std::array<double, 2>& r, std::uint64_t k) const {
 
 const char* CatenaPatto::iff_caccia(const std::string& tipo) { return tipo == "MIG29" ? "parol" : "kremniy"; }
 
+// 0.93 (regola zona_093): «guerra» e «crisi» dicono anche, con la zona delle operazioni, dentro o fuori; senza zona come prima
+static std::string nome_guerra(const Protezione& p) { return p.zona == 1 ? "guerra nella zona delle operazioni" : "guerra"; }
+static std::string nome_crisi(const Protezione& p) { return p.zona == 2 ? "crisi fuori dalla zona delle operazioni" : "crisi"; }
+
 std::string CatenaPatto::causa() const {
     if (pr_.nato) return "aereo della NATO oltre il confine: nessuna risposta agli interrogatori";
     std::string c;
@@ -128,7 +132,7 @@ void CatenaPatto::passo(double t, const Protezione& pr, const std::vector<PezzoN
     }
     if (!pr.protetto() && pr.livello == LivelloNato::allerta && t_fuori_ >= 0.0 && t >= t_ordine_div_ && !ordine_div_detto_) {
         ordine_div_detto_ = true;
-        fatti_.push_back({TipoFattoPatto::ordine_divisione, t, "divisione", "crisi: la divisione ordina il fuoco sulla traccia ignota (" + causa() + ")"});
+        fatti_.push_back({TipoFattoPatto::ordine_divisione, t, "divisione", nome_crisi(pr) + ": la divisione ordina il fuoco sulla traccia ignota (" + causa() + ")"});
     }
     // la RDT: vede un ignoto (il suo interrogatore è muto col Parol'), chiede a Wünsdorf e aspetta (32 §5.1, §8.2)
     if (rdt && pr.livello != LivelloNato::guerra) {
@@ -199,27 +203,27 @@ Permesso CatenaPatto::permesso(int k, const PezzoNato& p, const DatiSistema& s, 
             const double pf = (pr_.notte ? s.p_fuoco_notte : s.p_fuoco_giorno) / (guerra ? 1.0 : d_.divisore_crisi);
             st.spara = uniforme_nato(seme_, 0x84F0ull + static_cast<std::uint64_t>(k), st.incontri) < pf;
             fatti_.push_back({st.spara ? TipoFattoPatto::a_vista_si : TipoFattoPatto::a_vista_no, t, p.nome,
-                              p.nome + (st.spara ? ": lo vede, non lo riconosce e apre il fuoco" : ": lo vede e non apre il fuoco") + " (" + (guerra ? "guerra" : "crisi") + ", " + (pr_.notte ? "di notte" : "di giorno") + ")"});
+                              p.nome + (st.spara ? ": lo vede, non lo riconosce e apre il fuoco" : ": lo vede e non apre il fuoco") + " (" + (guerra ? nome_guerra(pr_) : nome_crisi(pr_)) + ", " + (pr_.notte ? "di notte" : "di giorno") + ")"});
         }
         st.t_ultimo = t;
         r.si = st.spara, r.stato = guerra ? StatoArmi::free : StatoArmi::tight;
-        r.perche = st.spara ? std::string(guerra ? "guerra" : "crisi") + ", fuoco a vista senza ordine: " + (p.iff == "nessuno" ? "nessun interrogatore" : "l'interrogatore non ha avuto risposta") + "; " + fuori
+        r.perche = st.spara ? (guerra ? nome_guerra(pr_) : nome_crisi(pr_)) + ", fuoco a vista senza ordine: " + (p.iff == "nessuno" ? "nessun interrogatore" : "l'interrogatore non ha avuto risposta") + "; " + fuori
                             : "a vista: non lo riconosce come nemico e non apre il fuoco";
         return r;
     }
     if (guerra) {
         r.si = true, r.stato = StatoArmi::free;
-        r.perche = "guerra, fuoco sugli ignoti fuori dai corridoi: " + fuori;
+        r.perche = nome_guerra(pr_) + ", fuoco sugli ignoti fuori dai corridoi: " + fuori;
         return r;
     }
     // crisi: i SAM vogliono l'ordine. La RDT quello di Wünsdorf, i sovietici quello della divisione
     if (p.nazione == "rdt" ? !ordine_rdt_ : t < t_ordine_div_) {
         r.stato = StatoArmi::tight;
-        r.perche = p.nazione == "rdt" ? "crisi: la RDT aspetta l'ordine di Wünsdorf" : "crisi: aspetta l'ordine della divisione";
+        r.perche = nome_crisi(pr_) + (p.nazione == "rdt" ? ": la RDT aspetta l'ordine di Wünsdorf" : ": aspetta l'ordine della divisione");
         return r;
     }
     r.si = true, r.stato = StatoArmi::tight;
-    r.perche = std::string(p.nazione == "rdt" ? "crisi, ordine di Wünsdorf: " : "crisi, ordine della divisione: ") + fuori;
+    r.perche = nome_crisi(pr_) + (p.nazione == "rdt" ? ", ordine di Wünsdorf: " : ", ordine della divisione: ") + fuori;
     return r;
 }
 
@@ -238,7 +242,7 @@ Permesso CatenaPatto::permesso_caccia(const std::string& tipo, bool ordinato, do
         return r;
     }
     r.si = true, r.stato = pr_.livello == LivelloNato::guerra ? StatoArmi::free : StatoArmi::tight;
-    r.perche = std::string(pr_.livello == LivelloNato::guerra ? "guerra, ordine del posto di guida: " : pr_.segnali ? "ordine di Wünsdorf dopo segnali e raffiche ignorati: " : "ordine di Wünsdorf dopo razzi e raffica ignorati: ") + causa();
+    r.perche = std::string(pr_.livello == LivelloNato::guerra ? nome_guerra(pr_) + ", ordine del posto di guida: " : pr_.segnali ? "ordine di Wünsdorf dopo segnali e raffiche ignorati: " : "ordine di Wünsdorf dopo razzi e raffica ignorati: ") + causa();
     return r;
 }
 

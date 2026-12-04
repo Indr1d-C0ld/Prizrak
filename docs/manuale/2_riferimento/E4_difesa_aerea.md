@@ -4,7 +4,7 @@
 §8.5), 23 (§1.8, §2.6, §3.7–§3.17, §4.1–§4.8, §6.7–§6.14, §8.1–§8.4), 26; progetto `docs/06_progetto_mondo_vivo.md`
 §3 e §8, piano armi `docs/07_progetto_armi_e_balistica.md` §3–§4; codice in `engine/app/`: `traffico_aereo.*`,
 `voli_vivi.*`, `quadro_radar.*`, `controllore.*`, `caccia.*`, `difesa.*`, `awacs.hpp`, `volo_awacs.cpp`, `colonne.*`,
-`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), e il collegamento in `volo_prova.cpp`,
+`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), e il collegamento in `volo_prova.cpp`,
 `volo_radio.cpp` e `volo_qualita.cpp`; `engine/nucleo/src/radar.cpp` per i punti di contatto; dati in `data/scenari/slice_fulda.toml`,
 `colonne_fulda.toml`, `data/traffico_aereo/` (`rete.toml`, `militari.toml`, `radio.toml`), `data/siti/`,
 `data/sensori/awacs.toml`, `data/radar/`.*
@@ -41,7 +41,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
 §E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
-d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12.
+d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13.
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -138,6 +138,8 @@ resta da aereo di linea. Le salite e le discese le separa il controllore in volo
 **Il transponder.** Ogni volo ha un codice in ottale per compagnia e rotta (STIMA), 7000 l'aviazione generale. Lo 0,5%
 ha il transponder guasto e l'ha annunciato (`transponder_guasto`): non risponde, e per la difesa non è un problema
 (`annunciato`, §E4.3.4).
+
+**Il cielo per gradino** (*dalla 0.93.0*, regola `zona_093`; PROPOSTA DI GIOCO). Dopo aver generato il giorno come sopra, con le stesse estrazioni, `genera` toglie per ultimo chi non vola al gradino del volo (`EventiCalendario::cielo`, `data/traffico_aereo/cielo_gradini.toml`): in crisi le aerovie basse a ridosso del confine alzate a FL245 o chiuse, e parte dei charter e dell'aviazione generale a terra; in guerra limitata a terra chi passa dalla zona delle operazioni o a 10 km dal bordo, corridoi di Berlino compresi, e fuori dalla zona il 35 % della linea occidentale in aria. Chi vola non cambia; chi resta a terra ci resta con tutti i voli dopo dello stesso aereo; i voli militari non si toccano. In guerra fredda e in guerra convenzionale il calendario è quello di prima. Regole, chiavi e misure nel capitolo E5, §E5.3.18.
 
 ### E4.3.2 I voli militari in pace
 
@@ -1111,7 +1113,7 @@ costruita sui fatti del 30 §8.1: gli stati WEAPONS HOLD, TIGHT e FREE dell'ATP-
 44-1-2 (1984) [A]; «the right of self-defense is never denied» [A]; l'aereo basso e non identificato che in TIGHT «non si
 ingaggia: lo si segue» [A]. Nessuna fonte lega i livelli d'allerta agli stati delle armi.
 
-**Dalla 0.85.0 il livello lo dice il gradino di conflitto** (regola `conflitto_085`; capitolo E5, §E5.3.10): pace in guerra fredda, allerta in crisi e in guerra limitata (dappertutto: la zona non c'è ancora), guerra in guerra convenzionale; lo schema resta quello che è. A regola spenta, e fuori da una missione, com'era:
+**Dalla 0.85.0 il livello lo dice il gradino di conflitto** (regola `conflitto_085`; capitolo E5, §E5.3.10): pace in guerra fredda, allerta in crisi e in guerra limitata (dappertutto fino alla 0.92; *dalla 0.93.0*, con la zona, «guerra» dentro e «allerta» fuori, per il luogo del bersaglio: §E4.13), guerra in guerra convenzionale; lo schema resta quello che è. A regola spenta, e fuori da una missione, com'era:
 
 **Il livello** lo dà il volo (`VoloProva::livello_nato`): *guerra* se la missione è di guerra o il teatro è in guerra aperta; *allerta* se la tensione del teatro è almeno 1 (da lì `nome_tensione` dice
 «allerta»); altrimenti *pace*. Vale per tutto il volo: la tensione cambia fra una sortita e l'altra, non dentro.
@@ -1369,7 +1371,7 @@ Non c'è nessuna probabilità di colpire: un proietto colpisce se la sua traiett
 
 - I pezzi a corto raggio non si muovono durante il volo e non hanno la sagoma a componenti: uno scoppio li mette fuori uso sopra
   50 kPa (STIMA); non restano nello stato del teatro fra una sortita e l'altra.
-- In guerra il corto raggio è WEAPONS FREE dovunque: le retrovie in TIGHT e i corridoi MRR/LLTR del 30 §8.2 non ci sono.
+- In guerra il corto raggio è WEAPONS FREE dovunque: le retrovie in TIGHT e i corridoi MRR/LLTR del 30 §8.2 non ci sono. Il nodo 93 ha fatto lo stato delle armi per luogo solo per la zona della guerra limitata (§E4.13); le retrovie restano da fare.
 - La spoletta di prossimità scatta al punto più vicino, come per il MIM-23B: con la fascia delle schegge piegata in avanti una
   testata che passa a decine di metri può non mettere una scheggia sul bersaglio. Per le testate grosse resta il soffio. Il
   MIM-23B non ha il soffio: è rimasto com'era.
@@ -1379,7 +1381,7 @@ Non c'è nessuna probabilità di colpire: un proietto colpisce se la sua traiett
 - I proietti della NATO che mancano il bersaglio cadono senza effetto a terra; la vista dall'alto del replay non disegna i
   missili nuovi; in volo hanno tutti il modello del MIM-23B.
 - L'errore d'identificazione delle difese di punto contro un aereo NATO basso (30 §8.2, il caso del Jaguar) non c'è.
-- Le Alarmrotten della Luftwaffe (Neuburg, Wittmund) in pace si alzano ancora per una traccia sopra la RFT (30 §1.2 n. 1).
+- Le Alarmrotten della Luftwaffe (Neuburg, Wittmund) in pace si alzano ancora per una traccia sopra la RFT (30 §1.2 n. 1). *Corretto alla 0.93.0* (regola `zona_093`): in pace non decollano per una traccia sopra la RFT; decolla il sito alleato più pronto (§E4.13.2).
 
 ### E4.9.8 Casi di prova
 
@@ -2271,3 +2273,42 @@ Quindi la riga «errori» del progetto (`docs/10` §3.7) **oggi non sposta nient
 Ai quattro livelli, stesso seme e stesso volo («Porta aperta» col pilota di prova, 240 s): il Prizrak nella stessa posizione bit per bit a ogni passo; ogni pezzo NATO con la stessa fase e lo stesso istante in cui comincia a tenerlo (nessun pezzo di `ArmiNato` spara in quei 240 s); la reazione del primo pezzo che lo tiene 5,90 / 5,70 / 4,35 / 3,90 s (in addestramento / di linea / esperto / scelto); l'allarme alle squadre, l'ordine della coppia NATO e i 43 confronti col piano del centro militare nell'ordine atteso. Un missile lanciato dallo stesso punto vola uguale bit per bit a ogni livello. MISURATO; le prove in E5, §E5.7 (`prove_qualita_092.cpp`).
 
 **Che cosa non fa.** Gli errori, le emissioni e i piloti restano fuori (sopra). La qualità del Patto non ha ancora un foglio del gioco che la cambi. Non cambia durante il volo.
+
+## E4.13 Lo stato delle armi per luogo, e le Alarmrotten in pace (nodo 93, regola `zona_093`)
+
+*Nodo 93, versione 0.93.0. Regola `zona_093` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.93.0, non scritta sul nastro. Il modello della zona, i fogli, il cielo civile per gradino, l'interfaccia e il nastro sono nel capitolo E5, §E5.3.18; qui ci sono le difese: come lo schema NATO, la catena del Patto e l'I-HAWK leggono la zona, e i caccia d'allarme in pace. Progetto: `docs/10` §3.3 e §3.5. La zona e il comportamento dentro e fuori sono **PROPOSTA DI GIOCO**, finzione dichiarata: lo schema dentro è la colonna «guerra» del dossier 30 §8.2, fuori la colonna «allerta», ed è lo schema del nodo 82, a sua volta PROPOSTA DI GIOCO. Le Alarmrotten in pace sono un fatto: dossier 30 §1.2 n. 1 [A]; 23 §3.8 e §4.6. Volume 1: capitolo 10, §10.15; capitolo 12, §12.1.12.*
+
+### E4.13.1 Il livello del luogo
+
+Fino alla 0.92 il livello d'un volo era uno, per tutto il volo e per tutto il teatro (`VoloProva::livello_nato`, §E4.9.1): in guerra limitata «allerta» dappertutto. Dalla 0.93.0, in guerra limitata con la zona attiva (`VoloProva::zona_attiva`: regole `zona_093` e `conflitto_085`, la zona del foglio con almeno tre vertici, il teatro non in guerra aperta), c'è anche il **livello del luogo** (`livello_nato_qui(x, y)`): «guerra» dentro il poligono, «allerta» fuori. Il punto è quello del **bersaglio**, non del reparto: la zona è uno spazio aereo, come la MEZ del dossier 30. In ogni altro caso il livello del luogo è quello del volo.
+
+| Difesa | Come legge la zona | Dentro | Fuori |
+|---|---|---|---|
+| **Schema NATO** (`SchemaNato`, §E4.9.1) | `zona(poligono)` alla nascita delle armi (`crea_nato`); `con_zona()` vero solo col livello allerta e almeno tre vertici; `puo_sparare(c, t, x, y, a_vista, id_caccia, &bersaglio)` | SAM e corto raggio `free`, «guerra nella zona delle operazioni: WEAPONS FREE, non è identificato come amico»; caccia `free`, «guerra nella zona delle operazioni: non risponde al Mode 4» | la stessa domanda senza la zona (le regole dell'allerta), col perché preceduto da «fuori dalla zona, allerta: » |
+| Autodifesa e armi di reparto | prima della zona, come prima | il reparto attaccato risponde; le armi di reparto solo se attaccate | idem |
+| **I-HAWK della batteria** (`DifesaAerea`, §E4.3.10, §E4.3.14) | `libera(batteria, bx, by)` e `perche_libera(batteria, bx, by)`, che chiedono lo schema col punto del bersaglio | libera come in guerra | come in allerta: TIGHT, e libera dopo un attacco coi ritardi dello schema |
+| **Catena del Patto** (`CatenaPatto`, §E4.10.1) | `protezione_patto`: `Protezione::livello = livello_nato_qui(...)`; `Protezione::zona` 1 dentro, 2 fuori, 0 senza zona | livello «guerra»: fuoco sugli ignoti fuori dal piano dopo l'interrogazione; armi a vista con la probabilità piena (32 §8.5) | livello «allerta», cioè crisi: ordine della divisione per i SAM sovietici (1–3 minuti), di Wünsdorf per la RDT; armi a vista con la probabilità ÷ 5 |
+| Patto, dentro il piano della sortita | `Protezione::protetto`, invariato | nessuno spara | nessuno spara |
+| Patto contro un intruso NATO oltre il confine (§E4.10.7) | il livello del luogo dove sta l'intruso | guerra | crisi |
+
+I perché del Patto: «guerra nella zona delle operazioni» e «crisi fuori dalla zona delle operazioni» al posto di «guerra» e «crisi» (`nome_guerra`, `nome_crisi` di `patto.cpp`), in tutte le righe che li portano: «… , fuoco sugli ignoti fuori dai corridoi: …», «… , ordine della divisione: …», «… , ordine di Wünsdorf: …», «… , fuoco a vista senza ordine: …», «… , ordine del posto di guida: …», e i fatti della catena («crisi fuori dalla zona delle operazioni: la divisione ordina il fuoco sulla traccia ignota (…)»).
+
+**Che cosa non legge la zona.** La prontezza e gli schieramenti si fissano al decollo (U8): in guerra limitata il livello del volo è allerta, e il corto raggio è in posizione dappertutto (§E4.9.2). I ritardi dell'allarme alle squadre del corto raggio (`SchemaNato::tra`, `allarme_shorad_allerta_s`, 60–120 s) restano quelli dell'allerta anche dentro: scelta dichiarata. La catena dei caccia d'allarme (§E4.3.7: la pratica, l'ordine, il decollo, la guida) non cambia con la zona: cambia solo il loro permesso di sparare. **Le retrovie in TIGHT** della guerra convenzionale (il corto raggio libero davanti e stretto dietro, il debito dei nodi 82 e 84 di §E4.9.7) **non sono fatte**: in guerra convenzionale la zona è tutto il teatro, e lo schema è quello della 0.92.
+
+**Ingresso e uscita.** `passo_nato` guarda a ogni passo se il Prizrak è nel poligono dello schema; a ogni cambio (non al primo passo) scrive nel registro e fra i fatti NATO l'ingresso o l'uscita (E5, §E5.3.18). Il permesso cambia nello stesso passo per tutti: per la NATO perché ogni `puo_sparare` riceve il punto del bersaglio, per il Patto perché `protezione_patto` si rifà a ogni passo.
+
+**L'identità.** In guerra fredda, in crisi, in guerra convenzionale, e in guerra limitata senza zona o a regola spenta, `con_zona()` è falso, `Protezione::zona` è 0 e `livello_nato_qui` è `livello_nato()`: le armi delle due parti sono quelle della 0.92 bit per bit. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C** (28 776 passi, parziale, voto 3, 479,6 s); «Porta aperta» e «Cintura nord» in guerra convenzionale sono identiche a regola accesa e spenta (E5, §E5.7).
+
+### E4.13.2 Le Alarmrotten in pace
+
+**Il fatto.** Fino al 3 ottobre 1990 la polizia dell'aria sopra la Germania Federale, in pace, era delle tre potenze (Trattato di Parigi del 1954): americani e britannici nel teatro. Le Alarmrotten della Luftwaffe soccorrevano un aereo in difficoltà o pedinavano un sospetto solo in spazio aereo internazionale (dossier 30 §1.2 n. 1, [A]; 23 §3.8, §4.6). Il §E4.9.7 lo segnava fra i limiti dalla 0.82.
+
+**Nel codice.** `militari.toml`: per i siti d'allarme NEUBURG e WITTMUND la chiave `in_pace_solo_spazio_internazionale = true`, col commento che cita le fonti ([AIRCOM-DE]); `SitoAllarme::solo_internazionale_in_pace`, falso di serie. Il volo, quando crea la reazione dei caccia (all'inizio del volo), chiama `ReazioneAerea::pace_tre_potenze(zona_093 && livello_nato() == pace)`: lo schema è in pace in guerra fredda con la tensione del teatro sotto 1 (`tensione_allerta`). Allora, nella scelta del sito più pronto per una pratica (`ReazioneAerea`, §E4.3.7: il tempo di prontezza più il volo fino alla traccia), i siti con la chiave si saltano per una traccia non del Patto che sta a ovest del confine (`!a_est`). Nel teatro di spazio aereo internazionale non ce n'è: in pace quei due siti **non decollano mai per una traccia**. Decolla il sito alleato più pronto: per una traccia in Baviera Bitburg invece di Neuburg, in Frisia Soesterberg invece di Wittmund. `luftwaffe_tenuta_a_terra()` conta le volte in cui uno dei due sarebbe stato il più pronto (serve alle prove). Dall'allerta in su (Fase Bravo: decide il comando alleato, 23 §3.9) può essere chiunque, come prima.
+
+**Prima.** Fino alla 0.92 NEUBURG e WITTMUND decollavano anche in pace, se erano i più pronti; i nastri di prima della 0.93.0 si rivedono così (regola spenta).
+
+### E4.13.3 Che cosa si misura
+
+`prove_zona_093.cpp` (E5, §E5.7): lo schema con la zona (dentro le regole di guerra, fuori quelle dell'allerta, l'autodifesa prima; senza zona come prima); un volo che entra ed esce, col permesso che cambia e il perché giusto; lo stesso volo senza zona, a regola spenta e in guerra convenzionale, uguale bit per bit; NEUBURG e WITTMUND che in pace non decollano per una traccia sopra la RFT e dall'allerta in su sì. «Zona stretta» volata dal pilota di prova: ingresso alle 20:25:03, uscita alle 20:31:37, nessuno ha sparato. MISURATO.
+
+**Che cosa non fa.** La prontezza per luogo; le retrovie in TIGHT; le attività per gradino del `docs/10` §3.5 (pattuglie sulla zona di giorno e di notte, ricognizione armata e colpi mirati dentro la zona, colonne verso la zona); i caccia NATO in pattuglia. Le Alarmrotten in spazio aereo internazionale non si vedono mai: il teatro non ne ha.

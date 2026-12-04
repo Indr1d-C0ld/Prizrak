@@ -13,6 +13,7 @@
 
 #include "scena_missione.hpp"
 #include "tavolo.hpp"
+#include "toml.hpp"
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
@@ -198,7 +199,7 @@ void ScenaMissione::apri_editor(const std::string& file) {
     dm_ = ed_;
     ed_file_ = file_missione_ = file;
     nome_missione_ = std::filesystem::path(file).stem().string();
-    ed_scelto_ = ed_bersaglio_ = -1;
+    ed_scelto_ = ed_bersaglio_ = ed_vertice_ = -1;
     ed_messaggio_.clear();
     scrivi(false);
     volo_->imposta_altri_siti(ed_.altri_siti);
@@ -212,6 +213,30 @@ void ScenaMissione::aggiorna_editor() {
     dm_ = ed_;
     prepara_missione();
     fase_ = Fase::editor;
+}
+
+// 0.93 (regola zona_093): la zona delle operazioni che l'editor propone a un foglio di guerra limitata che non ne ha una. È quella dei fogli del
+// gioco (il settore di Fulda, nodo 86), scritta in data/scenari/zona_operazioni.toml; poi i vertici si spostano sulla carta
+void ScenaMissione::zona_di_serie(DatiMissione& d) const {
+    if (!d.conflitto.zona.empty()) return;
+    const std::string f = dati_ + "/scenari/zona_operazioni.toml";
+    if (!std::filesystem::exists(f)) return;
+    toml::table t;
+    try {
+        t = toml::parse_file(f);
+    } catch (const toml::parse_error&) {
+        return;
+    }
+    if (const auto* a = t["zona"].as_array())
+        for (const auto& v : *a)
+            if (const auto* q = v.as_array(); q && q->size() == 2) {
+                const std::array<double, 2> geo{(*q)[0].value_or(0.0), (*q)[1].value_or(0.0)};
+                std::array<double, 2> m{};
+                volo_->terreno().metri(geo[0], geo[1], m[0], m[1]);
+                d.conflitto.zona_geo.push_back(geo), d.conflitto.zona.push_back(m);
+            }
+    if (d.conflitto.zona.size() < 3) d.conflitto.zona.clear(), d.conflitto.zona_geo.clear();
+    else d.conflitto.zona_testo = t["zona_testo"].value_or(std::string{});
 }
 
 void ScenaMissione::ricalcola_tempi() {
@@ -276,7 +301,17 @@ std::vector<std::string> ScenaMissione::verifica_editor() const {
     if (cal && !est_prima) r.push_back("L'ULTIMO PUNTO È OLTRE IL CONFINE");
     // 0.85: gli obiettivi dell'editor sono tutti di distruzione, e in guerra fredda e in crisi non si colpisce (docs/10 §3.4)
     if (!guerra_del_gradino(ed_.conflitto.di_serie)) r.push_back(ed_.conflitto.di_serie == Gradino::crisi ? "IN CRISI NON SI COLPISCE" : "IN PACE NON SI COLPISCE");
-    if (r.size() == 2) r.push_back("TUTTO IN ORDINE");
+    // 0.93 (regola zona_093): in guerra limitata la zona delle operazioni, e il bersaglio dentro
+    if (opzioni_.regole.zona_093 && ed_.conflitto.di_serie == Gradino::guerra_limitata) {
+        if (ed_.conflitto.zona.size() < 3) {
+            r.push_back("NESSUNA ZONA: FUORI È CRISI DAPPERTUTTO");
+        } else {
+            bool fuori = false;
+            for (const auto& p : ed_.rotta) fuori = fuori || (p.nome == "B" && !dentro_zona(ed_.conflitto.zona, p.x, p.y));
+            r.push_back(fuori ? "IL BERSAGLIO NON È NELLA ZONA" : "ZONA: " + std::to_string(ed_.conflitto.zona.size()) + " VERTICI, IL BERSAGLIO DENTRO");
+        }
+    }
+    if (r.size() == 2 || (r.size() == 3 && r[2].rfind("ZONA: ", 0) == 0)) r.push_back("TUTTO IN ORDINE");
     return r;
 }
 
@@ -487,8 +522,28 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
             const double d = std::hypot(sx - c.clic.x, sy - c.clic.y);
             if (d < meglio) meglio = d, vicino = i;
         }
-        if (vicino >= 0) {
-            ed_scelto_ = vicino;
+        // 0.93 (regola zona_093): in guerra limitata anche i vertici della zona delle operazioni si scelgono e si spostano, dopo i punti della rotta
+        int vertice = -1;
+        if (vicino < 0 && zona_sulla_carta())
+            for (int k = 0; k < static_cast<int>(ed_.conflitto.zona.size()); ++k) {
+                int sx = 0, sy = 0;
+                vista_editor_.schermo(ed_.conflitto.zona[static_cast<std::size_t>(k)][0], ed_.conflitto.zona[static_cast<std::size_t>(k)][1], sx, sy);
+                const double d = std::hypot(sx - c.clic.x, sy - c.clic.y);
+                if (d < meglio) meglio = d, vertice = k;
+            }
+        if (vertice >= 0) {
+            ed_vertice_ = vertice, ed_scelto_ = -1;
+        } else if (vicino < 0 && ed_vertice_ >= 0 && ed_vertice_ < static_cast<int>(ed_.conflitto.zona.size())) {
+            auto& q = ed_.conflitto.zona[static_cast<std::size_t>(ed_vertice_)];
+            vista_editor_.mondo(c.clic.x + 0.5, c.clic.y + 0.5, q[0], q[1]);
+            auto& g = ed_.conflitto.zona_geo[static_cast<std::size_t>(ed_vertice_)];
+            volo_->terreno().gradi(q[0], q[1], g[0], g[1]);
+            g[0] = std::round(g[0] * 100.0) / 100.0, g[1] = std::round(g[1] * 100.0) / 100.0;   // come nei fogli: al centesimo di grado
+            volo_->terreno().metri(g[0], g[1], q[0], q[1]);
+            aggiorna_editor();
+            ed_messaggio_.clear();
+        } else if (vicino >= 0) {
+            ed_scelto_ = vicino, ed_vertice_ = -1;
         } else if (ed_scelto_ >= 0 && ed_scelto_ < static_cast<int>(ed_.rotta.size())) {
             auto& p = ed_.rotta[static_cast<std::size_t>(ed_scelto_)];
             if (p.nome == "B") {
@@ -524,6 +579,9 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
                 }
                 ed_.conflitto.nel_foglio = true, ed_.conflitto.di_serie = ed_.gradino = g;
                 ed_.guerra = ed_.guerra_nel_foglio = guerra_del_gradino(g);
+                // 0.93 (regola zona_093): la guerra limitata ha la sua zona; se il foglio non l'ha, quella di serie, da spostare sulla carta
+                if (opzioni_.regole.zona_093 && g == Gradino::guerra_limitata) zona_di_serie(ed_);
+                ed_vertice_ = -1;
                 break;
             }
             case R_AVVERSARIO:
@@ -637,6 +695,15 @@ void ScenaMissione::disegna_editor(Tela& t) {
         if (i == ed_scelto_) t.cornice(sx - 6, sy - 6, 13, 13, colore);
         b7_.disegna(t, sx + 8, sy - 3, p.nome + " " + std::to_string(static_cast<int>(p.tempo_s / 60)) + "'" + due(static_cast<int>(p.tempo_s) % 60), colore);
     }
+    // 0.93: i vertici della zona delle operazioni, in guerra limitata; lo scelto riquadrato
+    if (zona_sulla_carta())
+        for (int k = 0; k < static_cast<int>(ed_.conflitto.zona.size()); ++k) {
+            int sx = 0, sy = 0;
+            vista_editor_.schermo(ed_.conflitto.zona[static_cast<std::size_t>(k)][0], ed_.conflitto.zona[static_cast<std::size_t>(k)][1], sx, sy);
+            if (!vista_editor_.contiene(sx, sy)) continue;
+            t.rettangolo_pieno(sx - 2, sy - 2, 5, 5, tinta::MATITA_ROSSA);
+            if (k == ed_vertice_) t.cornice(sx - 5, sy - 5, 11, 11, tinta::MATITA_ROSSA);
+        }
     std::string bersaglio = ed_bersaglio_ >= 0 ? ed_bersagli_[static_cast<std::size_t>(ed_bersaglio_)].nome
                             : !ed_.posto.empty() ? ed_.posto : !ed_.colonna.empty() ? ed_.colonna : !ed_.luogo.empty() ? ed_.luogo : ed_.nome_primari;
     bersaglio = maiuscole(bersaglio);
@@ -681,6 +748,8 @@ void ScenaMissione::disegna_editor(Tela& t) {
         }
     }
     b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 6, "CLIC: SCEGLI UN PUNTO, POI PORTALO · ROTELLA: ZOOM · DESTRO: SPOSTA · FILE SULLA FINESTRA: SI APRE", tinta::S_NERO);
+    // 0.93: in guerra limitata anche i vertici della zona, allo stesso modo
+    if (zona_sulla_carta()) b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 16, "IN GUERRA LIMITATA ANCHE I VERTICI ROSSI DELLA ZONA: CLIC, POI PORTALO", tinta::MATITA_ROSSA);
 }
 
 }  // namespace prizrak

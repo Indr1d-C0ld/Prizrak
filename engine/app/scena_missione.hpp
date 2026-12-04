@@ -66,6 +66,8 @@ public:
     // Quello con cui si vola davvero: lo scelto, mai sotto lo stato del mondo (guerra aperta: convenzionale; tensione da 1: almeno crisi)
     Gradino gradino_del_volo() const;
     bool conflitto_acceso() const { return opzioni_.regole.conflitto_085 && !dm_.esercizio.attivo(); }
+    // 0.93 (regola zona_093; docs/10 §3.9): la carta di lavoro disegna la zona delle operazioni quando si vola in guerra limitata e il foglio la ha
+    bool zona_sulla_carta() const { return opzioni_.regole.zona_093 && conflitto_acceso() && gradino_del_volo() == Gradino::guerra_limitata && dm_.conflitto.zona.size() >= 3; }
     // --- la qualità dell'avversario (nodo 92, regola qualita_092; app/qualita.hpp) ---
     // La qualità della NATO per il prossimo decollo: la sceglie la riga AVVERSARIO della scheda (e resta per gli ordini che seguono), o il
     // nastro, la riga di comando, le prove. Quella del Patto la dà il foglio
@@ -369,6 +371,8 @@ private:
     ParametriRapida rapida_;
     std::string ed_file_, ed_messaggio_;
     int ed_scelto_ = -1, rapida_riga_ = 0;
+    int ed_vertice_ = -1;   // 0.93: il vertice della zona delle operazioni scelto sulla carta dell'editor
+    void zona_di_serie(DatiMissione& d) const;   // 0.93: la zona di data/scenari/zona_operazioni.toml, se il foglio non ne ha una
     VistaCarta vista_editor_;
     DatiMissione ed_;   // la missione com'è nel foglio dell'editor: senza gli anticipi del decollo
     static constexpr Rettangolo CARTA_EDITOR{60, 40, 360, 386}, BOTTONE_VELOCE{64, 68, 150, 12}, BOTTONE_EDITOR{426, 68, 150, 12};

@@ -1,0 +1,101 @@
+# Missione «Zona stretta»: il foglio d'esempio della guerra limitata con la sua zona delle operazioni (nodo 93, regola zona_093; docs/10 §3.3).
+# FINZIONE DICHIARATA e PROPOSTA DI GIOCO, come «Porta aperta» (data/missioni/porta_aperta.toml, che spiega il formato): davanti a Fulda nel 1986
+# una guerra limitata non c'è stata, e questo foglio non imita nessun episodio. Rotta, tempi e soglie sono scelti per il gioco.
+#
+# Il bersaglio è lo stesso di «Colonna di Hersfeld» (il 3° squadrone dell'11° ACR in marcia verso il confine); la differenza è la zona: qui è
+# stretta attorno a Bad Hersfeld e non contiene la Sosna. Si decolla e si rientra fuori dalla zona, dove valgono le regole della crisi (e il
+# piano della sortita, nel quale nessuno del Patto spara); si entra nella zona prima del punto iniziale e se ne esce dopo il bersaglio. Entrando
+# il permesso di sparare di chi ci vede diventa di guerra, uscendo torna di crisi: il registro e il debriefing lo dicono.
+
+nome = "Zona stretta"
+ordine = 19
+data = "17 ottobre 1986"
+ora_partenza = [20, 20, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Esempio: la guerra dentro una zona stretta attorno a Bad Hersfeld."
+difficolta = "MEDIA"
+carta = "CARTA DI LAVORO · ASSIA"
+
+guerra = false   # come gli altri fogli di guerra limitata: lo leggono solo i nastri di prima della 0.85 (regola conflitto_085 spenta). Decide [conflitto]
+[meteo]
+vento_m_s = 4.0
+
+[conflitto]
+ammessi = ["guerra_limitata"]
+di_serie = "guerra_limitata"
+[conflitto.guerra_limitata]
+# La zona delle operazioni: PROPOSTA DI GIOCO, finzione dichiarata. Un rettangolo di circa 55 per 60 km attorno a Bad Hersfeld, dal Knüll al
+# confine e una quindicina di chilometri oltre, fino al Werra. Vertici in [lat, lon], al centesimo di grado.
+zona = [[51.15, 9.40], [51.15, 10.20], [50.65, 10.20], [50.65, 9.40]]
+zona_testo = "attorno a Bad Hersfeld, dal Knüll al Werra."
+situazione = [
+  "1. Guerra limitata, in una zona",
+  "   stretta attorno a Bad Hersfeld:",
+  "   fuori da lì non si spara.",
+]
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta, fuori dalla zona
+lat = 50.95
+lon = 10.35
+sul_terreno_m = 300.0
+prua = 265.0
+
+[[rotta]]
+nome = "PI"
+lat = 50.9
+lon = 10.05
+tempo_s = 93
+
+[[rotta]]
+nome = "B"
+lat = 50.87
+lon = 9.74
+tempo_s = 187
+
+[[rotta]]
+nome = "U"
+lat = 50.98
+lon = 10.3
+tempo_s = 362
+
+[obiettivi]
+colonna = "3° squadrone, 11° ACR"
+mezzi = 2
+primari = []
+secondari = []
+nome_primari = "Mezzi"
+finestra_s = 600
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 171/S   17.10.86"
+foto = "Foto 1  17.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Guerra limitata, in una zona",
+  "   stretta attorno a Bad Hersfeld:",
+  "   fuori da lì non si spara.",
+  "2. Compito: fermare la colonna, 2",
+  "   mezzi fuori uso, entro le {finestra}.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "   Sui mezzi: lista, poi PUNTO.",
+  "4. La zona è in rosso sulla carta:",
+  "   dentro prima del PI, fuori",
+  "   subito dopo il bersaglio.",
+  "5. Emissioni vietate. Solo questo",
+  "   bersaglio: il resto non si tocca.",
+  "   Codice di missione: {codice}.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

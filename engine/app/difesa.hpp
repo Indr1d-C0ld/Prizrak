@@ -221,6 +221,9 @@ public:
     void schema_nato(const SchemaNato* s) { schema_ = s; }
     bool libera(int batteria) const;                       // quella batteria può lanciare adesso
     std::string perche_libera(int batteria) const;         // e perché (o perché no): per il debriefing
+    // 0.93 (regola zona_093): lo stesso contro un bersaglio in quel punto; con la zona delle operazioni dello schema conta dove sta
+    bool libera(int batteria, double bx, double by) const;
+    std::string perche_libera(int batteria, double bx, double by) const;
     std::array<double, 2> centro_batteria(int batteria) const;
     const std::string& perche_ultimo_lancio() const { return perche_lancio_; }
     // 0.82 (B10): l'HPI a onda continua non ha cella di distanza: se all'acquisizione c'è un altro aereo più vicino di `m` al Prizrak, con

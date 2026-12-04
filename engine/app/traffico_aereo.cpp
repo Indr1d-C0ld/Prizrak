@@ -10,6 +10,7 @@
 #include <stdexcept>
 
 #define TOML_EXCEPTIONS 1
+#include "conflitto.hpp"
 #include "nucleo/terreno.hpp"
 #include "toml.hpp"
 
@@ -531,6 +532,25 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             c.servizi_.push_back(std::move(s));
         }
     // I militari, se ci sono: stanno accanto, in un file loro
+    // 0.93 (regola zona_093): il cielo civile per gradino, PROPOSTA DI GIOCO
+    if (const auto f = std::filesystem::path(file).replace_filename("cielo_gradini.toml"); std::filesystem::exists(f)) {
+        toml::table q;
+        try {
+            q = toml::parse_file(f.string());
+        } catch (const toml::parse_error& e) {
+            throw std::runtime_error(f.string() + ": riga " + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
+        }
+        DatiCielo& d = c.cielo_;
+        d.ci_sono = true;
+        d.crisi_confine_km = q["crisi"]["confine_km"].value_or(d.crisi_confine_km);
+        d.crisi_quota_min_m = q["crisi"]["quota_min_ft"].value_or(d.crisi_quota_min_m / 0.3048) * 0.3048;
+        d.crisi_charter = q["crisi"]["charter_a_terra"].value_or(d.crisi_charter);
+        d.crisi_generale = q["crisi"]["generale_a_terra"].value_or(d.crisi_generale);
+        d.limitata_margine_km = q["guerra_limitata"]["margine_zona_km"].value_or(d.limitata_margine_km);
+        d.limitata_resta = q["guerra_limitata"]["linea_in_aria"].value_or(d.limitata_resta);
+        for (const double p : {d.crisi_charter, d.crisi_generale, d.limitata_resta})
+            if (p < 0.0 || p > 1.0) throw std::runtime_error(f.string() + ": le frazioni stanno fra 0 e 1");
+    }
     if (const auto f = std::filesystem::path(file).replace_filename("militari.toml"); std::filesystem::exists(f)) {
         toml::table m;
         try {
@@ -1009,6 +1029,100 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
         genera_cisterna(voli_, code_);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
+    // 0.93 (regola zona_093): il cielo civile del gradino, per ultimo. Senza (eventi_.cielo < 0) niente cambia
+    effetto_cielo_ = {};
+    if (eventi_.cielo >= 1 && cielo_.ci_sono) cielo_del_gradino();
+}
+
+// --- 0.93: il cielo civile per gradino (docs/10 §4.3, PROPOSTA DI GIOCO; le fonti non dicono come sarebbe cambiato) ---
+// Tutto il calendario si genera come sempre, con le stesse estrazioni; poi si toglie chi non vola e si alza chi in crisi deve stare più in alto
+// vicino al confine. Chi resta a terra ci resta con tutti i suoi voli dopo, lo stesso giorno: l'aereo è fermo dov'è. Si decide per aereo (la
+// coda), con un'estrazione sua dal seme e dalla coda, che non tocca nessun'altra. I militari non si toccano: che cosa fanno è dei nodi 97 e 98
+void CalendarioAereo::cielo_del_gradino() {
+    constexpr std::uint64_t SALE_CIELO = 0xC1E1093ull;
+    const bool crisi = eventi_.cielo == 1;
+    const auto& z = eventi_.zona;
+    const double margine = cielo_.limitata_margine_km * 1000.0;
+    // il tratto passa dentro la zona, o a meno del margine dal suo bordo? Si guardano i punti e otto punti per tratto
+    const auto vicino_zona = [&](double x, double y) {
+        if (z.size() < 3) return false;
+        if (dentro_zona(z, x, y)) return true;
+        for (std::size_t i = 0, j = z.size() - 1; i < z.size(); j = i++) {
+            const double ax = z[j][0], ay = z[j][1], bx = z[i][0], by = z[i][1];
+            const double lx = bx - ax, ly = by - ay, l2 = std::max(lx * lx + ly * ly, 1.0);
+            const double f = std::clamp(((x - ax) * lx + (y - ay) * ly) / l2, 0.0, 1.0);
+            if (std::hypot(x - (ax + lx * f), y - (ay + ly * f)) < margine) return true;
+        }
+        return false;
+    };
+    const auto passa = [](const VoloCalendario& v, const auto& prova) {
+        for (std::size_t i = 0; i < v.punti.size(); ++i) {
+            const auto& p = v.punti[i];
+            if (prova(p.x, p.y, p.z)) return true;
+            if (i + 1 < v.punti.size()) {
+                const auto& q = v.punti[i + 1];
+                for (int k = 1; k < 8; ++k) {
+                    const double f = k / 8.0;
+                    if (prova(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f, p.z + (q.z - p.z) * f)) return true;
+                }
+            }
+        }
+        return false;
+    };
+    const double confine_m = cielo_.crisi_confine_km * 1000.0, quota_min = cielo_.crisi_quota_min_m;
+    // in crociera sotto la quota minima, vicino al confine. Le salite e le discese degli aeroporti vicini al confine restano: le aerovie sono
+    // quelle della crociera (§4.3, «alzate»)
+    double crociera = 0.0;
+    const auto basso_al_confine = [&](double x, double y, double zz) { return std::abs(zz - crociera) < 1.0 && zz < quota_min - 1.0 && dal_confine(x, y) < confine_m; };
+    std::unordered_map<int, bool> a_terra;   // la coda: da qui in poi resta a terra
+    std::vector<VoloCalendario> restano;
+    restano.reserve(voli_.size());
+    for (VoloCalendario& v : voli_) {
+        if (v.genere == GenereVolo::militare) {
+            restano.push_back(std::move(v));
+            continue;
+        }
+        bool via = a_terra.count(v.coda) > 0;
+        const double u = uniforme(seme_ ^ SALE_CIELO, static_cast<std::uint64_t>(v.coda) + 1);
+        const bool corridoio = v.noto_est && !v.patto;   // i voli occidentali per Berlino Ovest: nei corridoi
+        if (!via && crisi) {
+            crociera = v.livello();
+            if (v.genere == GenereVolo::generale) via = u < cielo_.crisi_generale;
+            else if (v.genere == GenereVolo::charter && u < cielo_.crisi_charter) via = true;
+            if (!via && !v.patto && !corridoio && passa(v, basso_al_confine)) {
+                // le aerovie a ridosso del confine: si sale, se si può; se no resta a terra (chiusa)
+                const TipoAereo& k = tipi_[static_cast<std::size_t>(v.tipo)];
+                VoloCalendario alzato = v;
+                const bool su = k.livello_max_m >= quota_min && crociera < quota_min && crociera > 1500.0 && alzato.cambia_livello(crociera, quota_min);
+                crociera = quota_min;
+                if (su && !passa(alzato, basso_al_confine)) {
+                    v = std::move(alzato);
+                    ++effetto_cielo_.alzati;
+                } else {
+                    via = true;
+                    ++effetto_cielo_.confine;
+                }
+            }
+        }
+        if (!via && !crisi) {
+            if (z.size() >= 3 && passa(v, [&](double x, double y, double) { return vicino_zona(x, y); })) {
+                via = true;
+                ++effetto_cielo_.zona;
+                if (corridoio) ++effetto_cielo_.corridoi;
+            } else if (v.genere == GenereVolo::generale || v.genere == GenereVolo::charter) {
+                via = true;
+            } else if (!v.patto && !corridoio && u >= cielo_.limitata_resta) {
+                via = true;
+            }
+        }
+        if (via) {
+            a_terra[v.coda] = true;
+            ++effetto_cielo_.a_terra;
+            continue;
+        }
+        restano.push_back(std::move(v));
+    }
+    voli_ = std::move(restano);
 }
 
 // --- 0.90: la cisterna del rifornimento in volo (docs/11 §3, §4; PROPOSTA DI GIOCO) ---

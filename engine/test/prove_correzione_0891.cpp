@@ -96,18 +96,18 @@ TEST_CASE("0.89.1: la scheda tiene tutti gli ordini a pagine di otto; quelli del
     dell_editor(dir, "lauda", "rapida_R-ABCDE-000001", "Partita veloce", 555);   // le partite veloci non sono ordini della scheda
     auto mp = scheda(dir);
     ScenaMissione& m = *mp;
-    REQUIRE(m.ordini().size() == 12u);
-    for (int i = 0; i < 10; ++i) {
+    REQUIRE(m.ordini().size() == 13u);   // 0.93: undici del gioco («Zona stretta», № 19), più i due dell'editor
+    for (int i = 0; i < 11; ++i) {
         CHECK_FALSE(m.ordini()[static_cast<std::size_t>(i)].dell_editor);
         CHECK(m.ordini()[static_cast<std::size_t>(i)].ordine == 9 + i);
     }
-    CHECK(m.ordini()[10].dell_editor);
-    CHECK(m.ordini()[10].nome == "Porta socchiusa");
     CHECK(m.ordini()[11].dell_editor);
-    CHECK(m.ordini()[11].nome == "Misura mia");
+    CHECK(m.ordini()[11].nome == "Porta socchiusa");
+    CHECK(m.ordini()[12].dell_editor);
+    CHECK(m.ordini()[12].nome == "Misura mia");
     CHECK(m.pagine_ordini() == 2);
-    CHECK(m.etichetta_ordine(10).find("DALL'EDITOR") == 0);
     CHECK(m.etichetta_ordine(11).find("DALL'EDITOR") == 0);
+    CHECK(m.etichetta_ordine(12).find("DALL'EDITOR") == 0);
     CHECK(m.etichetta_ordine(0) == m.ordini()[0].difficolta);
     // la scheda si apre come prima: guerra fredda, su «Poligono in casa», pagina 1
     CHECK(m.situazione() == G::guerra_fredda);
@@ -116,7 +116,7 @@ TEST_CASE("0.89.1: la scheda tiene tutti gli ordini a pagine di otto; quelli del
     // senza le missioni dell'editor: dieci ordini, due pagine
     {
         auto solo = scheda(cartella("solo_gioco"));
-        CHECK(solo->ordini().size() == 10u);
+        CHECK(solo->ordini().size() == 11u);
         CHECK(solo->pagine_ordini() == 2);
     }
 }
@@ -127,7 +127,7 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     dell_editor(dir, "misura", "misura_mia", "Misura mia", 120);
     auto mp = scheda(dir);
     ScenaMissione& m = *mp;
-    REQUIRE(m.ordini().size() == 12u);
+    REQUIRE(m.ordini().size() == 13u);
     // pagina 1: 1 e 8
     m.passo(tasto(0), DT);
     CHECK(m.ordine_scelto() == 0);
@@ -139,14 +139,16 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     CHECK(m.pagina_ordini() == 1);
     CHECK(m.ordine_scelto() == 8);
     CHECK(m.testo_riga_ordine(8).rfind("1.  № 17", 0) == 0);   // fino alla 0.89.0: «·   № 17»
-    CHECK(m.testo_riga_ordine(10).rfind("3.  № 9  Porta socchiusa", 0) == 0);
+    CHECK(m.testo_riga_ordine(11).rfind("4.  № 9  Porta socchiusa", 0) == 0);   // 0.93: la terza riga è «Zona stretta», № 19
     // i tasti ora sono le righe di questa pagina
     m.passo(tasto(2), DT);
     CHECK(m.ordine_scelto() == 10);
     m.passo(tasto(3), DT);
     CHECK(m.ordine_scelto() == 11);
-    m.passo(tasto(4), DT);   // la quinta riga non c'è: non cambia niente
-    CHECK(m.ordine_scelto() == 11);
+    m.passo(tasto(4), DT);
+    CHECK(m.ordine_scelto() == 12);
+    m.passo(tasto(5), DT);   // la sesta riga non c'è: non cambia niente
+    CHECK(m.ordine_scelto() == 12);
     m.passo(tasto(1), DT);
     CHECK(m.ordine_scelto() == 9);
     // oltre l'ultima pagina non si va; PagSu torna alla prima, sul primo ordine offerto («Poligono in casa»)
@@ -167,7 +169,7 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     m.passo(clic(q0.x + 100, q0.y + 10), DT);
     CHECK(m.ordine_scelto() == 8);
     // le righe stanno sopra la riga della pagina, e dentro il foglio
-    for (int i = 0; i < 12; ++i) {
+    for (int i = 0; i < 13; ++i) {
         const Rettangolo q = m.riga_ordine(i);
         CHECK(q.y + q.h <= r.y);
         CHECK(q.y >= ScenaMissione::RIGA_SITUAZIONE.y + ScenaMissione::RIGA_SITUAZIONE.h);
@@ -190,7 +192,7 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     {
         auto s = scheda(dir);
         s->passo(pag(1), DT);
-        s->passo(tasto(3), DT);   // «Misura mia»
+        s->passo(tasto(4), DT);   // «Misura mia» (0.93: la quinta riga)
         s->passo(tasto(9), DT);
         CHECK(s->fase() == ScenaMissione::Fase::editor);
         CHECK(s->missione_editor().nome == "Misura mia");
@@ -202,25 +204,29 @@ TEST_CASE("0.89.1: cambiando situazione la scelta resta su un ordine offerto, pr
     dell_editor(dir, "porta_aperta", "copia_porta", "Porta socchiusa");
     auto mp = scheda(dir);
     ScenaMissione& m = *mp;
-    REQUIRE(m.ordini().size() == 11u);
+    REQUIRE(m.ordini().size() == 12u);
     m.passo(pag(1), DT);
-    m.passo(tasto(2), DT);   // «Porta socchiusa»: solo guerra convenzionale, in guerra fredda non è offerta
-    REQUIRE(m.ordine_scelto() == 10);
-    CHECK_FALSE(m.ordine_offerto(10));
+    m.passo(tasto(3), DT);   // «Porta socchiusa» (0.93: la quarta riga): solo guerra convenzionale, in guerra fredda non è offerta
+    REQUIRE(m.ordine_scelto() == 11);
+    CHECK_FALSE(m.ordine_offerto(11));
     m.cambia_situazione(0);
     CHECK(m.ordine_scelto() == 8);   // sulla stessa pagina, «Bersaglio di controllo»
     CHECK(m.pagina_ordini() == 1);
     m.cambia_situazione(1);          // crisi: P17 c'è ancora
     CHECK(m.situazione() == G::crisi);
     CHECK(m.ordine_scelto() == 8);
-    m.cambia_situazione(1);          // guerra limitata: sulla pagina 2 non c'è niente; si torna al primo offerto, «Cintura nord», e alla pagina 1
+    m.cambia_situazione(1);          // guerra limitata: dalla 0.93 sulla pagina 2 c'è «Zona stretta», offerta solo qui: la scelta resta sulla pagina
+    CHECK(m.situazione() == G::guerra_limitata);
+    CHECK(m.ordine_scelto() == indice(m, "Zona stretta"));
+    CHECK(m.pagina_ordini() == 1);
+    m.cambia_situazione(1);          // guerra convenzionale: «Zona stretta» non c'è; sulla stessa pagina il primo offerto è la copia di «Porta aperta»
+    CHECK(m.ordine_scelto() == 11);
+    CHECK(m.pagina_ordini() == 1);
+    m.cambia_situazione(-2);         // di nuovo in crisi: sulla pagina 2 c'è «Bersaglio di controllo»
+    m.cambia_situazione(1);
+    m.passo(pag(-1), DT);            // e sulla pagina 1, in guerra limitata, il primo offerto è «Cintura nord»
     CHECK(m.situazione() == G::guerra_limitata);
     CHECK(m.ordine_scelto() == indice(m, "Cintura nord"));
-    CHECK(m.pagina_ordini() == 0);
-    m.cambia_situazione(1);          // guerra convenzionale: «Cintura nord» resta
-    CHECK(m.ordine_scelto() == indice(m, "Cintura nord"));
-    m.passo(pag(1), DT);             // e sulla pagina 2 il primo offerto è la copia di «Porta aperta»
-    CHECK(m.ordine_scelto() == 10);
     // gli ordini non offerti restano sulla pagina con la riga rossa: si disegna senza errori
     Tela t;
     m.disegna(t, 1.0, {});
@@ -236,8 +242,8 @@ TEST_CASE("0.89.1: nessuna scritta della scheda esce dalla sua riga, per ogni or
         const Carattere::Ingombro g = f.ingombro(s);
         return x + g.dx + g.w;
     };
-    REQUIRE(m.ordini().size() == 10u);
-    for (int i = 0; i < 10; ++i) {
+    REQUIRE(m.ordini().size() == 11u);   // 0.93: con «Zona stretta»
+    for (int i = 0; i < 11; ++i) {
         const auto& o = m.ordini()[static_cast<std::size_t>(i)];
         CAPTURE(o.nome);
         const Rettangolo q = m.riga_ordine(i);

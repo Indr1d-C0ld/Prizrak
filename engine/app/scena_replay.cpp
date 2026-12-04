@@ -154,6 +154,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 91) live_->opzioni_gioco().regole.rifornimento_091 = false;
         // la qualità dell'avversario è della 0.92: i nastri di prima volano tutti «di linea», col coefficiente di allora (regola qualita_092)
         if (letti >= 2 && a == 0 && b < 92) live_->opzioni_gioco().regole.qualita_092 = false;
+        // la zona delle operazioni, il cielo civile per gradino e le Alarmrotten in pace sono della 0.93: i nastri di prima si rivedono con lo
+        // stato delle armi, il calendario e i caccia d'allora (regola zona_093)
+        if (letti >= 2 && a == 0 && b < 93) live_->opzioni_gioco().regole.zona_093 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

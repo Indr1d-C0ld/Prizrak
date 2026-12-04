@@ -67,6 +67,7 @@ ReazioneAerea ReazioneAerea::carica(const std::string& file, const std::string& 
             s.pronto_s = t["pronto_s"].value_or(s.pronto_s);
             s.pronto_notte_s = t["pronto_notte_s"].value_or(s.pronto_s);
             s.separazione_s = t["separazione_s"].value_or(s.separazione_s);
+            s.solo_internazionale_in_pace = t["in_pace_solo_spazio_internazionale"].value_or(false);
             s.autonomia_s = t["autonomia_min"].value_or(90.0) * 60.0;
             r.siti_.push_back(std::move(s));
         }
@@ -214,6 +215,7 @@ void ReazioneAerea::scegli_sito(Pratica& p, double t, bool notte) {
     const bool da_elicottero = p.patto && v < 90.0 && p.z < 1500.0 && !notte;
     int scelto = -1;
     double meglio = 1e30;
+    double meglio_tenuta = 1e30;   // 0.93: la più pronta fra le Alarmrotten della Luftwaffe, che in pace sopra la RFT non decollano
     for (std::size_t i = 0; i < siti_.size(); ++i) {
         const SitoAllarme& s = siti_[i];
         if (s.patto != p.patto || (p.patto && s.lento != da_elicottero)) continue;
@@ -224,8 +226,14 @@ void ReazioneAerea::scegli_sito(Pratica& p, double t, bool notte) {
         const BaseMilitare& b = calendario_->basi()[static_cast<std::size_t>(s.base)];
         const double vel = std::max(calendario_->tipi()[static_cast<std::size_t>(s.tipo)].tas_ms, 1.0);
         const double quando = (notte ? s.pronto_notte_s : s.pronto_s) + std::hypot(b.x - p.x, b.y - p.y) / vel;
+        // 0.93 (regola zona_093; dossier 30 §1.2 n. 1): in pace, sopra la RFT, solo americani, britannici (e francesi)
+        if (pace_tre_potenze_ && !p.patto && s.solo_internazionale_in_pace && !calendario_->a_est(p.x, p.y)) {
+            meglio_tenuta = std::min(meglio_tenuta, quando);
+            continue;
+        }
         if (quando < meglio) meglio = quando, scelto = static_cast<int>(i);
     }
+    if (meglio_tenuta < meglio) ++luftwaffe_a_terra_;
     p.fatta = true;
     if (scelto < 0) return;
     p.sito = scelto;

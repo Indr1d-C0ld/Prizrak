@@ -122,6 +122,9 @@ constexpr Voce TABELLA[] = {
 
     // --- i lanci e gli sganci negati, i lanci, gli sganci, gli impatti (volo_aria_aria.cpp, volo_guidate.cpp, volo_puntamento.cpp, volo_prova.cpp)
     {"LANCIO FUORI ZONA", "LANCIO", "FUORI ZONA"},
+    // 0.93 (regola zona_093): entrando e uscendo dalla zona delle operazioni della guerra limitata
+    {"ZONA DELLE OPERAZIONI: DENTRO, REGOLE DI GUERRA", "ZONA: DENTRO", "REGOLE DI GUERRA"},
+    {"ZONA DELLE OPERAZIONI: FUORI, REGOLE DI CRISI", "ZONA: FUORI", "REGOLE DI CRISI"},
     {"LANCIO NEGATO: ARMAMENTO DISINSERITO", "LANCIO NEGATO:", "ARM. DISINSERITO"},
     {"LANCIO NEGATO: ARM. DISINSERITO", "LANCIO NEGATO:", "ARM. DISINSERITO"},
     {"LANCIO NEGATO: CARRELLO COMPRESSO", "LANCIO NEGATO:", "CARRELLO A TERRA"},

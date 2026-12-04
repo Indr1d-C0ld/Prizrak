@@ -3,7 +3,7 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -98,6 +98,7 @@ Persa la traccia per 5 minuti, la pratica si chiude: chi è in aria torna, chi n
 
 Le basi e i tempi sono in `data/traffico_aereo/militari.toml`: Bitburg e Soesterberg (F-15), Wildenrath, Neuburg e Wittmund
 (F-4), Köthen (MiG-23), Holzdorf (MiG-21), Nohra (Mi-24). I tempi di Bitburg e della NVA sono testimonianze; gli altri STIMA.
+*Dalla 0.93.0* Neuburg e Wittmund, in pace, non decollano per una traccia sopra la RFT: la polizia dell'aria era degli alleati (§10.15).
 **I radar di bordo** (*versione 0.72.6*): gli F-15 l'APG-63, Doppler a impulsi, che vede anche verso il basso; i Phantom FGR.2
 della RAF a Wildenrath l'AWG-12, anche lui Doppler; gli F-4F della Luftwaffe a Neuburg e Wittmund l'APQ-120 semplificato, a
 impulsi, che **verso il basso è quasi cieco** e vede meno lontano (dossier 04 §3.3 e 11). Bassi sotto un F-4F, il suo radar non
@@ -282,6 +283,8 @@ quel che conta per non farsi vedere.
   una su dieci (STIMA). Fino alla 0.72.5 contavano solo le luci di formazione.
 - **Urto e scia.** L'urto chiude tutto e non si nega più niente; sotto un aereo di linea la scia vi fa rollare (capitolo 12, §12.1.5).
 - **Nascondersi fra loro** è possibile e difficile: stessa cella, stessa velocità verso il radar per il CWAR, stessa quota per il TPS-43E.
+
+*Dalla 0.93.0* il cielo civile cambia col gradino: in crisi un po' meno pieno, in guerra limitata chiuso sopra la zona delle operazioni e magro fuori (§10.15).
 
 Quando **il teatro è in guerra aperta** il cielo è chiuso: niente civili, niente militari in pace, e con loro niente quadri,
 controllori, caccia d'allarme, SAM dell'est (quelli a esito di prima della 0.84) e autenticazione. Restano le batterie, il centro
@@ -711,3 +714,29 @@ Tutti i tempi di questo capitolo che hanno una forbice (un minimo e un massimo) 
 **Che cosa resta uguale a ogni livello.** Chi vi vede, quando e da dove: portate, firma, linea di vista e occhi sono gli stessi. I missili e i proietti, una volta partiti, volano uguali. Le probabilità che hanno un valore solo restano quello: l'eco sbagliata dell'I-HAWK, le tracce fuse o scambiate, il controllore che avvisa e chiama, i segnali visti e capiti, il fuoco a vista delle armi dei nostri, il radar che tace davanti all'antiradar. La batteria I-HAWK della missione lavora uguale. Quanti reparti ci sono e dove, e le regole d'ingaggio: li decide la situazione, non la qualità.
 
 **Che cosa vuol dire per voi.** Contro un avversario scelto il margine fra «mi ha visto» e «mi spara» si accorcia, e la coppia d'allarme si alza prima: le stesse cose del capitolo vanno fatte un po' prima. Contro uno in addestramento c'è più tempo, ma vi vedono uguale. Le regole del voto non cambiano: cambia il coefficiente della sortita (capitolo 12, §12.1.7).
+
+## 10.15 Che cosa cambia nelle difese e nel cielo, gradino per gradino
+
+*Nodo 93, versione 0.93.0 (regola `zona_093`). La zona delle operazioni e il cielo civile per gradino sono **PROPOSTA DI GIOCO** e finzione dichiarata (`data/missioni/*.toml`, `data/scenari/zona_operazioni.toml`, `data/traffico_aereo/cielo_gradini.toml`); le Alarmrotten in pace vengono dai fatti del dossier 30 §1.2 n. 1 [A] e del dossier 23 §3.8 e §4.6 (`data/traffico_aereo/militari.toml`). Come si vola la zona nel capitolo 12, §12.1.12; i numeri nel volume 2, capitolo E5, §E5.3.18, e capitolo E4, §E4.13.*
+
+Il gradino (capitolo 12, §12.1.6) dice a che livello stanno le difese. Dalla 0.93.0 cambia, col gradino, anche **chi vola nel cielo civile**; in guerra limitata le armi delle due parti dipendono **da dove siete**; e in pace le coppie d'allarme della Luftwaffe restano a terra.
+
+| | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale |
+|---|---|---|---|---|
+| **Armi della NATO** (§10.11) | pace | allerta | **dentro la zona** guerra, **fuori** allerta | guerra |
+| **I nostri** (§10.13) | pace: il fuoco lo ordina Wünsdorf | crisi | **dentro la zona** guerra, **fuori** crisi | guerra |
+| **Il cielo civile** (sotto) | quello di sempre | meno charter e aviazione generale; le aerovie basse vicino al confine chiuse | chiuso sopra la zona e 10 km attorno; fuori vola una parte | quello di sempre per la sortita; dopo, chiuso |
+| **Le coppie d'allarme NATO** (§10.3) | non la Luftwaffe, per una traccia sopra la RFT | chiunque | chiunque | chiunque |
+
+**La zona, per le difese.** Dentro la zona delle operazioni i SAM della NATO, l'I-HAWK della batteria e il corto raggio sono in WEAPONS FREE, e i caccia sparano a chi non risponde al Mode 4; fuori valgono le regole dell'allerta del §10.11, e nel debriefing il permesso porta davanti «fuori dalla zona, allerta: ». Le armi di reparto delle colonne sparano solo se attaccate, dentro e fuori. Per i nostri, fuori dal piano della sortita, dentro è guerra (fuoco sugli ignoti dopo l'interrogazione, armi a vista con la probabilità piena) e fuori è crisi (l'ordine della divisione o di Wünsdorf, armi a vista con la probabilità divisa per 5); dentro il piano nessuno spara. Decide dove sta il bersaglio, non il reparto. L'autodifesa viene sempre prima. Il corto raggio è in posizione dappertutto dal decollo, e l'allarme alle sue squadre ha i ritardi dell'allerta anche dentro la zona.
+
+**Il cielo civile.** Il calendario del giorno si genera come sempre dal seme, con le stesse estrazioni; poi il gradino **toglie chi non vola**. Chi resta in aria non cambia d'un bit: stesso piano, stessi orari, stessa radio. Chi resta a terra ci resta per tutto il giorno, con tutti i voli che quell'aereo avrebbe fatto dopo: l'aereo è fermo dov'è. Si decide aereo per aereo, con un'estrazione sua. I voli militari non cambiano col gradino. Tutti i numeri sono PROPOSTA DI GIOCO.
+
+- **In guerra fredda** il cielo di sempre (§10.8).
+- **In crisi** le aerovie occidentali a ridosso del confine: chi è in crociera a meno di 30 km dalla linea, più basso di FL245, sale a FL245 se il suo tipo ci arriva con una salita da linea; se no resta a terra. Le salite e le discese degli aeroporti vicini restano. Dei charter il 30 % resta a terra, dell'aviazione generale il 75 %. I corridoi di Berlino restano aperti, e i voli del Patto non cambiano. Il 17 ottobre 1986, col seme di serie, volano 746 civili su 771, e 25 restano a terra. Nessuno è alzato: le sole linee in crociera sotto FL245 vicino al confine sono le regionali, fra FL160 e FL210, con tipi che a FL245 non arrivano, e restano a terra.
+- **In guerra limitata** chi passerebbe dentro la zona delle operazioni, o a meno di 10 km dal bordo, resta a terra: anche il corridoio sud di Berlino, che passa da Fulda e da Mansbach. Charter e aviazione generale a terra. Della linea, del cargo e della posta occidentali fuori dalla zona vola il 35 %. I corridoi che non toccano la zona restano aperti, e i voli del Patto fuori dalla zona non cambiano. Lo stesso giorno, con la zona del settore di Fulda, volano 65 civili su 771: 706 a terra, 302 perché passavano dalla zona, 42 nei corridoi. Senza zona, il cielo del gradino senza le chiusure per luogo.
+- **In guerra convenzionale** la sortita è la prima ora delle operazioni, e vola col cielo di sempre; dopo, col teatro in guerra aperta, il cielo è chiuso, come dalla 0.55 (§10.8).
+
+Che cosa vuol dire per voi. In crisi il cielo è quasi quello di sempre. In guerra limitata, sopra la zona, **non c'è nessuno fra cui nascondersi** e nessun testimone civile: ogni eco è un militare, o siete voi. Fuori dalla zona vola circa un aereo di linea su tre.
+
+**Le coppie d'allarme della Luftwaffe in pace.** Fino al 3 ottobre 1990 la polizia dell'aria sopra la Germania Federale, in pace, era delle tre potenze; le *Alarmrotten* della Luftwaffe, a Neuburg e a Wittmund, si alzavano solo in spazio aereo internazionale (volume 3, capitolo 5). Nel teatro del gioco di spazio aereo internazionale non ce n'è: dalla 0.93.0, quando lo schema NATO è in pace (guerra fredda e tensione sotto 1), **NEUBURG e WITTMUND non decollano mai per una traccia**. Decolla la base alleata più pronta: Bitburg al posto di Neuburg, Soesterberg al posto di Wittmund. Dall'allerta in su comandano le autorità alleate, e la coppia può essere di chiunque, come prima. Fino alla 0.92 le due coppie tedesche decollavano anche in pace, se erano le più pronte.

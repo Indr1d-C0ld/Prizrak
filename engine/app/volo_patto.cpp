@@ -69,7 +69,9 @@ bool VoloProva::esercitazione_patto() const { return esercitazione_prova_ >= 0 ?
 // Che cosa protegge il Prizrak adesso (32 §8.2): il piano della sortita, il codice, l'IFF, il riconoscimento a vista
 Protezione VoloProva::protezione_patto() const {
     Protezione p;
-    p.livello = livello_nato();
+    // 0.93 (regola zona_093): il livello dov'è adesso il Prizrak; con la zona, dentro o fuori
+    p.livello = livello_nato_qui(aereo_.stato().x, aereo_.stato().y);
+    if (zona_attiva() && livello_nato() == LivelloNato::allerta) p.zona = dentro_zona(zona_, aereo_.stato().x, aereo_.stato().y) ? 1 : 2;
     const double t = tempo();
     const bool zona_base = nella_zona_base();   // 0.88.3: il raggio dipende dalla regola zona_base_0883
     // le vie sicure valgono a qualunque ora, sotto la loro quota (nodo 57: la difesa le conosce sempre); i corridoi della missione e la zona
@@ -208,7 +210,8 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
         if (sensori_dati_) m.ir.classe = firme_ir_.classe_di("F15");
     }
     Protezione pr;
-    pr.livello = livello_nato();
+    pr.livello = livello_nato_qui(b->x, b->y);   // 0.93: con la zona, dov'è l'intruso
+    if (zona_attiva() && livello_nato() == LivelloNato::allerta) pr.zona = dentro_zona(zona_, b->x, b->y) ? 1 : 2;
     pr.nato = true, pr.corridoio = false, pr.finestra = false;
     pr.notte = notte_ || sole_el_ <= 0.0;
     pr.esercitazione = esercitazione_patto();

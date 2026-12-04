@@ -486,7 +486,8 @@ bool ArmiNato::fuoco_caccia(const CacciaNato& c, const MondoNato& m, Permesso* d
         if (s.colpi_raffica == 0 || s.colpi == 0) s.colpi_raffica = 0, s.t_prossimo = m.t + cn.fra_raffiche_s;
         return n > 0;
     }
-    const Permesso perm = permesso_caccia_ ? permesso_caccia_(c, m) : schema_.puo_sparare(CategoriaNato::caccia, m.t, c.x, c.y, c.vede && c.identificato, c.id);
+    const std::array<double, 2> dove{m.prizrak.x, m.prizrak.y};   // 0.93: con la zona decide dov'è il bersaglio
+    const Permesso perm = permesso_caccia_ ? permesso_caccia_(c, m) : schema_.puo_sparare(CategoriaNato::caccia, m.t, c.x, c.y, c.vede && c.identificato, c.id, &dove);
     if (detto) *detto = perm;
     if (!perm.si || m.t < s.t_prossimo) return false;
     const ArmaCaccia arma_scelta = scegli_arma(c, m);

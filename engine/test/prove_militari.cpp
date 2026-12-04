@@ -329,6 +329,8 @@ TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si
         r.firma = 1000.0;   // cosi' lo vedono tutti: qui si prova la catena
         r.danni = 2;
         r.nato_082 = false;   // 0.82: con una firma così il Patriot di Giessen lo insegue e diventa lui la minaccia principale dell'SPO-15; qui si provano i caccia
+        r.zona_093 = false;   // 0.93: questo volo è in pace, e in pace la coppia di Neuburg (F-4F, APQ-120) non decolla più per una traccia sopra la RFT
+                              // (dossier 30 §1.2 n. 1): era lei che l'SPO-15 sentiva. Qui si prova la catena dei caccia e l'SPO col mondo della 0.92
         v->imposta_regole(r);
         v->imposta_ora(11.0 * 3600.0);
         v->imposta_partenza(50.75, 9.2, 3500.0, 180.0);

@@ -26,6 +26,9 @@ struct SitoAllarme {
     int base = -1, tipo = -1;
     bool patto = false, lento = false;
     double pronto_s = 300.0, pronto_notte_s = 300.0, separazione_s = 15.0, autonomia_s = 5400.0;
+    // 0.93 (regola zona_093; dossier 30 §1.2 n. 1, 23 §3.8): in pace decolla solo per una traccia in spazio aereo internazionale. Le Alarmrotten
+    // della Luftwaffe: sopra la RFT la polizia dell'aria in pace era delle tre potenze. Chiave `in_pace_solo_spazio_internazionale`
+    bool solo_internazionale_in_pace = false;
 };
 
 // Quel che il centro sa: una traccia sul suo quadro, non il vero. id_vero serve solo a sapere che cosa c'è da vedere quando ci si arriva
@@ -156,6 +159,12 @@ public:
     bool per_il_prizrak(int pratica) const { return pratiche_[static_cast<std::size_t>(pratica)].id_vero == 1; }
     bool del_patto(const std::string& chi) const;   // quel nominativo è dalla parte del Patto
     void tensione(double t) { tensione_ = t; }      // dopo i fatti: più coppie pronte, decisioni più in fretta. Dossier 23 §8.1, STIMA
+    // 0.93 (regola zona_093): lo schema NATO è in pace. Allora i siti `solo_internazionale_in_pace` non si scelgono per una traccia sopra la RFT
+    // (nel teatro non c'è spazio aereo internazionale: tutto ciò che sta a ovest del confine è RFT). Dall'allerta in su decidono le autorità
+    // alleate (Fase Bravo, 23 §3.9) e il più vicino può essere chiunque, come prima
+    void pace_tre_potenze(bool si) { pace_tre_potenze_ = si; }
+    bool pace_tre_potenze() const { return pace_tre_potenze_; }
+    int luftwaffe_tenuta_a_terra() const { return luftwaffe_a_terra_; }   // quante volte il più vicino sarebbe stato uno di quei siti
     int colpi() { const int n = colpi_; colpi_ = 0; return n; }   // quanti sono andati a segno da l'ultima volta: da consumare
     int pratiche() const { return static_cast<int>(pratiche_.size()); }
     // 0.92, per le prove: per ogni pratica di quella parte, quando arriva (o è arrivato) l'ordine di decollo
@@ -270,6 +279,8 @@ private:
     int colpi_ = 0, prossimo_id_ = 700;
     bool corridoio_ = false;
     double tensione_ = 0.0;
+    bool pace_tre_potenze_ = false;
+    int luftwaffe_a_terra_ = 0;
     bool nato_082_ = false, fuoco_nato_ = false, correzioni_0821_ = false, patto_084_ = false, caccia_0850_ = false;
     double rwr_reazione_s_ = 2.0, evasione_g_ = 6.0, evasione_s_ = 12.0, visto_m_ = 6000.0, visto_notte_m_ = 12000.0;
     std::vector<int> agganciati_;

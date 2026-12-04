@@ -3233,6 +3233,12 @@ bool VoloProva::prepara_calendario() {
         ev.rif_rientra = c.c_e && c.guasto == GuastoCisterna::rientra ? c.frazione : -1.0;
         ev.rif_finestra_s = cis_finestra_s_, ev.rif_luci = cis_luci_;
     }
+    // 0.93 (regola zona_093; docs/10 §4.3): il cielo civile del gradino. In crisi le aerovie vicino al confine alzate o chiuse e meno charter;
+    // in guerra limitata chiuso sopra la zona. In guerra fredda e in guerra convenzionale il cielo di prima
+    if (regole_.zona_093 && regole_.conflitto_085 && gradino_) {
+        if (*gradino_ == Gradino::crisi) ev.cielo = 1;
+        else if (*gradino_ == Gradino::guerra_limitata) ev.cielo = 2, ev.zona = zona_;
+    }
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
         calendario_->eventi(ev);
@@ -3457,6 +3463,7 @@ void VoloProva::reazione_sospetti(double t) {
         if (const std::string f = dati_ + "/traffico_aereo/militari.toml"; std::filesystem::exists(f))
             reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme(), regole_.correzioni_072));
         if (reazione_) reazione_->tensione(stato_.tensione);
+        if (reazione_) reazione_->pace_tre_potenze(regole_.zona_093 && livello_nato() == LivelloNato::pace);   // 0.93: le Alarmrotten in pace
         if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
         if (reazione_) reazione_->caccia_0850(regole_.caccia_0850);
         if (reazione_) reazione_->qualita(parte_qualita(false).ritardi, parte_qualita(true).ritardi);   // 0.92

@@ -86,7 +86,15 @@ public:
     StatoArmi stato(CategoriaNato c, double t) const;
     // Può sparare al Prizrak quel reparto, lì, adesso? `a_vista`: lo vede coi suoi occhi e lo riconosce come non amico (i criteri del corto
     // raggio sono visivi). `id_caccia`: per i caccia, chi chiede
-    Permesso puo_sparare(CategoriaNato c, double t, double x, double y, bool a_vista, int id_caccia = 0) const;
+    // 0.93 (regola zona_093): `bersaglio`, dove sta adesso chi si vuole colpire. Conta solo con la zona delle operazioni (qui sotto)
+    Permesso puo_sparare(CategoriaNato c, double t, double x, double y, bool a_vista, int id_caccia = 0, const std::array<double, 2>* bersaglio = nullptr) const;
+    // 0.93 (regola zona_093; docs/10 §3.3, §3.5, PROPOSTA DI GIOCO): la zona delle operazioni della guerra limitata, nel piano locale. Con lo schema
+    // in allerta e una zona di almeno tre vertici, un bersaglio dentro la zona si tratta come in guerra (WEAPONS FREE, i caccia sparano a chi
+    // non risponde al Mode 4), uno fuori come in allerta; l'autodifesa resta prima di tutto. Vuota, di serie e a regola spenta: niente cambia
+    void zona(std::vector<std::array<double, 2>> poligono) { zona_ = std::move(poligono); }
+    const std::vector<std::array<double, 2>>& zona() const { return zona_; }
+    bool con_zona() const { return livello_ == LivelloNato::allerta && zona_.size() >= 3; }
+    bool in_zona(double x, double y) const;   // con la zona: quel punto è dentro
     // 0.92 (regola qualita_092): dove cadono i ritardi dentro le loro forbici. Di serie, e a regola spenta, di linea: tutta la forbice
     void qualita(const ForbiceQualita& ritardi) { ritardi_q_ = ritardi; }
 
@@ -99,6 +107,7 @@ private:
     double t_attacco_ = -1.0, t_tight_ = 1e18, t_free_ = 1e18, t_identificato_ = -1.0;
     std::vector<std::array<double, 3>> attacchi_;   // t, x, y
     std::vector<int> caccia_attaccati_;
+    std::vector<std::array<double, 2>> zona_;
 };
 
 // --- i dati dei sistemi e dei reparti (data/scenari/nato_fulda.toml) ---

@@ -144,6 +144,10 @@ struct EventiCalendario {
     double rif_rientra = -1.0;
     double rif_finestra_s = 0.0;
     int rif_luci = 0;
+    // 0.93 (regola zona_093; docs/10 §4.3): il cielo civile del gradino. −1 come prima (guerra fredda, guerra convenzionale, regola spenta);
+    // 1 crisi; 2 guerra limitata, con la zona delle operazioni nel piano locale (vuota: il gradino senza zona)
+    int cielo = -1;
+    std::vector<std::array<double, 2>> zona;
     bool operator==(const EventiCalendario&) const = default;
 };
 
@@ -198,6 +202,22 @@ public:
         int luci = 0;
     };
     const TempiCisterna& cisterna() const { return cisterna_; }
+    // --- 0.93: il cielo civile per gradino (docs/10 §4.3; data/traffico_aereo/cielo_gradini.toml, PROPOSTA DI GIOCO) ---
+    struct DatiCielo {
+        bool ci_sono = false;   // il file c'è
+        // crisi: le aerovie a ridosso del confine. Chi ci passa più basso di quota_min_m entro confine_km dalla linea sale a quota_min_m, se il
+        // tipo ci arriva e la salita resta da linea; se no resta a terra. Charter e aviazione generale: una parte resta a terra
+        double crisi_confine_km = 30.0, crisi_quota_min_m = 7470.0, crisi_charter = 0.3, crisi_generale = 0.75;
+        // guerra limitata: chi passa dentro la zona (più un margine) resta a terra, corridoi di Berlino compresi; charter e aviazione generale
+        // a terra; della linea, del cargo e della posta occidentali fuori dalla zona vola una parte
+        double limitata_margine_km = 10.0, limitata_resta = 0.35;
+    };
+    const DatiCielo& dati_cielo() const { return cielo_; }
+    // Che cosa ha fatto il gradino al cielo dell'ultima `genera`: voli rimasti a terra (in tutto, e perché passavano dalla zona), voli alzati
+    struct EffettoCielo {
+        int a_terra = 0, zona = 0, alzati = 0, corridoi = 0, confine = 0;   // confine: in crisi, le aerovie basse vicino al confine chiuse
+    };
+    const EffettoCielo& effetto_cielo() const { return effetto_cielo_; }
     int indice_cisterna() const;   // in voli(), −1 se oggi non c'è
     // Dentro la zona riservata adesso? Il riquadro, la fascia di quota e il tempo (solo se oggi c'è un rifornimento)
     bool nella_riserva(double x, double y, double z, double t) const;
@@ -293,6 +313,9 @@ private:
     void genera_smarrito(std::vector<VoloCalendario>& dove, int& code);   // 0.89
     DatiRifornimento rif_;
     TempiCisterna cisterna_;
+    DatiCielo cielo_;
+    EffettoCielo effetto_cielo_;
+    void cielo_del_gradino();   // 0.93: dopo tutto il resto; i voli che restano in aria non cambiano d'un bit, salvo quelli alzati in crisi
     void riserva_zona();                                                  // 0.90: sposta di quota i voli militari che entrerebbero nella zona riservata
     void genera_cisterna(std::vector<VoloCalendario>& dove, int& code);   // 0.90
     static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro

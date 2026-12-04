@@ -133,6 +133,8 @@ a Wittmund e a Neuburg potevano soccorrere un aereo in difficoltà o pedinare un
 intruso sopra la RFT decollavano gli **F-15C** di Bitburg (quattro in allarme, due coppie, cinque minuti) o di Soesterberg, e i
 **Phantom FGR.2** della «Battle Flight» di Wildenrath.
 
+*Nel gioco* (dalla 0.93.0) è così: in pace le coppie d'allarme di Neuburg e di Wittmund non decollano per una traccia sopra la RFT, e nel teatro di spazio aereo internazionale non ce n'è; si alza la base alleata più pronta, Bitburg o Soesterberg. Fino alla 0.92 le due coppie tedesche partivano anche in pace, se erano le più vicine. Dall'allerta in su, quando decide il comando alleato, può partire chiunque (dossier 30 §1.2 n. 1, [A]; dossier 23 §3.8 e §4.6; volume 1, capitolo 10, §10.15).
+
 **Che cosa portavano.** L'F-15C quattro **AIM-7** Sparrow (F o M), quattro **AIM-9** Sidewinder (L o M) e il cannone **M61A1**
 con 940 colpi ([A]). Il Phantom britannico quattro **Sky Flash**, quattro AIM-9L e un cannone in gondola, il SUU-23/A, con 1200
 colpi ([M]). L'F-4F tedesco quattro AIM-9L di produzione europea e il cannone, mai l'AIM-7 ([M]). Gli F-16 in Europa nel 1986

@@ -349,7 +349,7 @@ TEST_CASE("pace: le missioni sono da negare, solo Porta aperta è guerra; le arm
         CHECK(g == (e.path().stem() == "porta_aperta"));
     }
     CHECK(guerra == 1);
-    CHECK(pace == 9);   // dalla 0.87 anche «Poligono in casa» e «Misura», che in pace ci stanno davvero; dalla 0.89 «Bersaglio di controllo» e «Ospite a Nohra»
+    CHECK(pace == 10);   // dalla 0.93 anche «Zona stretta» (guerra = false come gli altri fogli di guerra limitata, per chi legge solo `guerra`); dalla 0.87 anche «Poligono in casa» e «Misura», che in pace ci stanno davvero; dalla 0.89 «Bersaglio di controllo» e «Ospite a Nohra»
     // la soglia dipende dalla tensione: ci si arriva, e allora tutto chiude
     CHECK(std::string(nome_tensione(0.1)) == "calma");
     CHECK(std::string(nome_tensione(TENSIONE_GUERRA)) == "guerra");

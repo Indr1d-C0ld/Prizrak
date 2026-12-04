@@ -1,9 +1,9 @@
 # Capitolo 12 — Missioni
 
-*Stato: nel gioco dieci missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, dalla 0.87.0 due senza bombe, dalla 0.89.0 altre due), la
-tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), gli ordini in volo e gli eventi di teatro (nodo 88, §12.1.9), la firma messa alla prova (nodo 89, §12.1.10, §12.2.3, §12.2.4), il rifornimento dichiarato nel foglio (nodo 90, §12.1.1 e capitolo 16), la qualità dell'avversario (nodo 92, §12.1.11), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
+*Stato: nel gioco undici missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, dalla 0.87.0 due senza bombe, dalla 0.89.0 altre due, dalla 0.93.0 «Zona stretta»), la
+tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), gli ordini in volo e gli eventi di teatro (nodo 88, §12.1.9), la firma messa alla prova (nodo 89, §12.1.10, §12.2.3, §12.2.4), il rifornimento dichiarato nel foglio (nodo 90, §12.1.1 e capitolo 16), la qualità dell'avversario (nodo 92, §12.1.11), la zona delle operazioni per le armi e il cielo civile per gradino (nodo 93, §12.1.12, §12.2.5), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
-`data/missioni/porta_aperta.toml`; i due fogli senza bombe sono `poligono_in_casa.toml` e `misura.toml`, e dalla 0.89.0 `bersaglio_di_controllo.toml` e `ospite_a_nohra.toml`.*
+`data/missioni/porta_aperta.toml`; i due fogli senza bombe sono `poligono_in_casa.toml` e `misura.toml`, dalla 0.89.0 `bersaglio_di_controllo.toml` e `ospite_a_nohra.toml`, dalla 0.93.0 `zona_stretta.toml`.*
 
 ## 12.1 Come si svolge una missione
 
@@ -36,6 +36,7 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 | 16 | Misura (*dalla 0.87.0*) | 02:10, di notte, sereno | **niente da colpire**: tre tratti a quote crescenti verso il confine, senza passarlo, davanti al radar della Wasserkuppe (§12.2.2) | le altre batterie spente |
 | 17 | Bersaglio di controllo (*dalla 0.89.0*) | 21:40, di notte, sereno | **niente da colpire**: da intruso, col piano spento, fino al posto comando di Sprötau, con la torretta sul punto per 20 s; la nostra difesa non sa (§12.2.3) | le altre batterie spente |
 | 18 | Ospite a Nohra (*dalla 0.89.0*) | 17:50, all'imbrunire, sereno | **niente da colpire**: la torretta sulla Wachsenburg per dieci minuti; un aereo da turismo si perde, e non dovete farvi vedere (§12.2.4) | le altre batterie spente |
+| 19 | Zona stretta (*dalla 0.93.0*) | 20:20, **in piena eclissi** | 2 mezzi del 3° squadrone dell'11° ACR, come «Colonna di Hersfeld», ma dentro una zona delle operazioni stretta attorno a Bad Hersfeld (§12.2.5); solo guerra limitata | tutto acceso |
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
@@ -51,7 +52,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Quanti ce ne sono.** In guerra fredda la riga SITUAZIONE dice «ORDINI 4 DI 10»: «Poligono in casa», «Misura», «Bersaglio di controllo» e «Ospite a Nohra». In crisi due: «Poligono in casa» e «Bersaglio di controllo». A guerra iniziata nessuno dei due nuovi; al posto del sommario, in rosso, «A GUERRA INIZIATA LA DIFESA NON SI PROVA» per il № 17 e «A GUERRA INIZIATA IL CIELO CIVILE È CHIUSO» per il № 18, e in crisi, per il № 18, «IN CRISI I VOLI CIVILI SMARRITI LI PRENDONO I CACCIA».
 - **Le missioni dell'editor non trovavano più posto.** Alla 0.89.0 la scheda teneva le prime dieci per numero d'ordine, e il gioco ne ha dieci: un ordine scritto con l'editor non compariva. Dalla 0.89.1 la scheda è a pagine (qui sotto).
 
-**La scheda a pagine** (*dalla 0.89.1*). La scheda tiene **tutti** gli ordini, quelli del gioco e quelli scritti con l'editor, senza limite di numero, a **pagine di otto righe**: una per ognuno dei tasti `1`…`8`. Con i dieci ordini del gioco le pagine sono due: la prima va dal № 9 al № 16, la seconda ha «Bersaglio di controllo» e «Ospite a Nohra», e dopo le missioni dell'editor.
+**La scheda a pagine** (*dalla 0.89.1*). La scheda tiene **tutti** gli ordini, quelli del gioco e quelli scritti con l'editor, senza limite di numero, a **pagine di otto righe**: una per ognuno dei tasti `1`…`8`. Con i dieci ordini del gioco le pagine sono due: la prima va dal № 9 al № 16, la seconda ha «Bersaglio di controllo» e «Ospite a Nohra», e dopo le missioni dell'editor. *Dalla 0.93.0* gli ordini del gioco sono undici, e sulla seconda pagina, dopo «Ospite a Nohra», c'è «Zona stretta» (tasto `3`).
 
 - **La riga della pagina.** Sotto l'ultima riga c'è «PAGINA 1 DI 2», con una freccia rossa da ogni parte verso cui si può andare. **`PageDown`** (`Pag ↓`) va alla pagina dopo, **`PageUp`** (`Pag ↑`) a quella prima; col mouse, un clic sulla metà destra della riga va avanti, sulla metà sinistra indietro. Dall'ultima pagina non si va oltre, e dalla prima non si torna indietro. Sono i tasti che in volo scorrono la lista dei bersagli (`bersaglio_dopo` e `bersaglio_prima`): sulla scheda non facevano niente, e nessun altro tasto cambia (appendice A).
 - **I tasti dei numeri** scelgono le righe della **pagina che si vede**: sulla seconda, `1` è «Bersaglio di controllo» e `2` «Ospite a Nohra». Non c'è più il punto al posto del numero, che alla 0.89.0 segnava il nono e il decimo ordine, scelti solo col clic. Il `9` e lo `0` restano la partita veloce e l'editor (l'editor dell'ordine scelto, anche sulla seconda pagina); `Invio` va al briefing; le frecce a sinistra e a destra e il clic sulla riga SITUAZIONE cambiano la situazione, come prima (dalla 0.92.0 le frecce cambiano la riga scelta con le frecce su e giù, SITUAZIONE o AVVERSARIO: qui sotto).
@@ -564,12 +565,12 @@ A ogni gradino l'escalation resta il fallimento: cambia che cosa vuol dire. **La
 
 | | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale |
 |---|---|---|---|---|
-| **Difese NATO e del Patto** | livello «pace»: nessuno tira per una traccia | livello «allerta»: armi strette, il corto raggio in posizione | livello «allerta», dappertutto | livello «guerra»: si tira |
+| **Difese NATO e del Patto** | livello «pace»: nessuno tira per una traccia | livello «allerta»: armi strette, il corto raggio in posizione | fino alla 0.92 livello «allerta», dappertutto; *dalla 0.93.0* «guerra» dentro la zona delle operazioni, «allerta» fuori (§12.1.12) | livello «guerra»: si tira |
 | **Tensione con cui si parte** | quella del teatro | almeno 1 | almeno 2 (STIMA: i caccia hanno l'ordine in metà tempo) | non conta |
 | **Dopo la sortita** | il teatro resta in pace, se le prove non lo portano oltre | idem | il teatro **non** passa da solo alla guerra aperta | il teatro è in guerra aperta |
 | **Le prove e il voto** | pesano: −1, −2, −3 | pesano, e la tensione che lasciano vale una volta e mezza | pesano solo quelle sull'aereo: 0, −1, −2 | pesano solo rottami e uomo: 0, 0, −1 |
 
-Una cosa della guerra limitata è provvisoria, e va saputa. **La zona delle operazioni** (dentro si combatte, fuori valgono le regole della crisi) per le difese non c'è ancora: vale dappertutto il livello di *fuori* dalla zona, e sulla carta non è disegnata. Dalla 0.86.0 la zona c'è **per il giudizio**: il foglio 2 dell'ordine la dice, e un colpo fuori è il fatto che allarga la guerra (§12.1.7).
+**La zona delle operazioni** (dentro si combatte, fuori valgono le regole della crisi). Dalla 0.86.0 c'è **per il giudizio**: il foglio 2 dell'ordine la dice, e un colpo fuori è il fatto che allarga la guerra (§12.1.7). Fino alla 0.92 per le difese non c'era: valeva dappertutto il livello di *fuori* dalla zona, e sulla carta non era disegnata. *Dalla 0.93.0* c'è **anche per le armi e per il cielo**, ed è disegnata sulla carta di lavoro: §12.1.12. Anche il cielo civile cambia col gradino (capitolo 10, §10.15).
 
 **Le regole di quella notte.** Il briefing le porta scritte sul **foglio 2** dell'ordine (§12.3). In breve:
 
@@ -623,7 +624,7 @@ Alcune cose da sapere, perché la tabella non le dice tutte.
 
 Il voto è 1 in tutti i casi.
 
-**La zona delle operazioni** della guerra limitata è il **settore di Fulda**: dal confine interno fino a un centinaio di chilometri a ovest e a una cinquantina a est, dal Sauerland a nord al Tauber a sud. Dentro stanno Kassel, Fulda, Würzburg e i quattro bersagli di guerra limitata; **fuori** Francoforte, il Reno e Heilbronn coi Pershing. È inventata come la guerra limitata, è la stessa per le quattro missioni, e il foglio 2 dell'ordine la dice alla voce «Oltre il confine». **Sulla carta non è ancora disegnata**, e le difese non la conoscono: per ora serve solo a giudicare dove sono cadute le vostre armi. Una missione dell'editor o della partita veloce non ha zona, e lì il «fuori zona» non si giudica.
+**La zona delle operazioni** della guerra limitata è il **settore di Fulda**: dal confine interno fino a un centinaio di chilometri a ovest e a una cinquantina a est, dal Sauerland a nord al Tauber a sud. Dentro stanno Kassel, Fulda, Würzburg e i quattro bersagli di guerra limitata; **fuori** Francoforte, il Reno e Heilbronn coi Pershing. È inventata come la guerra limitata, è la stessa per le quattro missioni, e il foglio 2 dell'ordine la dice alla voce «Oltre il confine». Fino alla 0.92 non era disegnata sulla carta e le difese non la conoscevano: serviva solo a giudicare dove erano cadute le vostre armi. *Dalla 0.93.0* è a matita rossa sulla carta di lavoro, e dentro le difese delle due parti stanno alle regole di guerra (§12.1.12). Il giudizio non cambia: si guarda dove scoppiano le armi, non dove volate. Una partita veloce non ha zona, e lì il «fuori zona» non si giudica; nell'editor, dalla 0.93.0, un foglio di guerra limitata senza zona prende quella di serie (capitolo 14, §14.2).
 
 **Il carico di serie** viene dal gradino (capitolo 9, §9.9): in guerra fredda e in crisi **le baie sono vuote e il cannone è scarico**; in guerra limitata e convenzionale è quello dell'ordine. Una bomba sovietica intatta in un campo è una prova: in pace il modo più sicuro di non lasciarla è non portarla. La schermata del carico vi lascia cambiare, e vi avvisa in rosso se il carico è contro le regole della notte; non ve lo impedisce. Ne risponde il voto, se l'arma si usa.
 
@@ -935,6 +936,50 @@ Sono i comandi della cloche di sempre, come nella schermata del carico: nessun t
 
 **Sul nastro.** Il nastro porta la qualità della NATO accanto alla situazione, solo se non è di linea, e si rivede com'è stato volato. La qualità del Patto non ci va: sta nel foglio, che il nastro porta già. Un nastro di prima della 0.92.0 si rivede di linea, col coefficiente d'allora (capitolo 15). Il formato non cambia; ma un gioco della 0.91 che apre un nastro della 0.92 volato non di linea non capisce la situazione e lo rivede col gradino di serie: non torna.
 
+## 12.1.12 La guerra limitata e la zona delle operazioni
+
+*Nodo 93, versione 0.93.0 (regola `zona_093`). Tutto **PROPOSTA DI GIOCO** e finzione dichiarata: la zona, ciò che vale dentro e fuori, il cielo civile per gradino e i suoi numeri (`data/scenari/zona_operazioni.toml`, `data/traffico_aereo/cielo_gradini.toml`). Lo schema delle armi NATO è quello del nodo 82 (dossier 30 §8.2), la catena del Patto quella del nodo 84. Nessun tasto nuovo. Il modello e i numeri nel volume 2, capitolo E5, §E5.3.18; lo stato delle armi luogo per luogo nel capitolo E4, §E4.13; che cosa cambia nelle difese e nel cielo, gradino per gradino, nel capitolo 10, §10.15.*
+
+Fino alla 0.92 la guerra limitata aveva la sua zona delle operazioni solo per il giudizio (§12.1.7): le difese stavano dappertutto al livello di fuori, l'allerta. Dalla 0.93.0 la zona c'è **anche per le armi**. Dentro si combatte; fuori è crisi, con tutti svegli.
+
+**Che cosa vale, dentro e fuori.**
+
+| | Dentro la zona | Fuori dalla zona |
+|---|---|---|
+| **SAM della NATO** (l'I-HAWK della batteria compreso) **e corto raggio** | WEAPONS FREE: sparano a chi non è identificato come amico | le regole dell'allerta (capitolo 10, §10.11): WEAPONS TIGHT, sparano se avete attaccato o se un caccia vi ha identificato |
+| **Caccia della NATO** | sparano a chi non risponde al Mode 4 | solo a vista, dopo avervi identificato, con l'autorizzazione |
+| **Armi di reparto delle colonne** | solo se attaccate | solo se attaccate |
+| **I nostri, fuori dal piano della sortita** | regole di guerra: fuoco sugli ignoti dopo l'interrogazione; le armi a vista con la probabilità piena | regole di crisi: l'ordine della divisione o di Wünsdorf; le armi a vista con la probabilità divisa per 5 |
+| **I nostri, dentro il piano della sortita** (corridoio, finestra, zona della base) | nessuno spara | nessuno spara |
+| **Autodifesa** di chi è attaccato | sempre, prima di tutto | sempre, prima di tutto |
+
+**Conta dove siete voi.** La zona è uno spazio aereo, come quelli in cui la NATO divideva il suo cielo (dossier 30): non conta dove sta il reparto che vi tiene, conta dove state voi. Lo stesso vale per i nostri, e per un aereo della NATO che passa il confine: conta dov'è lui.
+
+**Quando vale.** Solo in guerra limitata, se il foglio ha la zona (almeno tre vertici) e se il teatro non è già in guerra aperta. Il gradino del volo resta quello (§12.1.6): cambia il livello del **luogo**, «guerra» dentro e «allerta» fuori. Senza zona la guerra limitata è quella della 0.92, allerta dappertutto. In guerra fredda, in crisi e in guerra convenzionale le armi sono quelle della 0.92, bit per bit: in guerra convenzionale la zona è tutto il teatro.
+
+**Che cosa non cambia entrando.** Gli schieramenti e la prontezza si fissano al decollo: in guerra limitata il corto raggio è in posizione dappertutto, come in crisi, e non si sposta perché entrate. L'allarme alle squadre del corto raggio arriva coi ritardi dell'allerta anche dentro la zona (scelta dichiarata). E le «retrovie in TIGHT» della guerra convenzionale, che il progetto voleva fare con lo stesso meccanismo, non ci sono: in guerra convenzionale tutto è come prima (§12.6).
+
+**Entrare e uscire.** Il volo ve lo dice.
+
+| Quando | Registro di bordo | HUD |
+|---|---|---|
+| Entrate nella zona | ZONA DELLE OPERAZIONI: DENTRO, REGOLE DI GUERRA | ZONA: DENTRO / REGOLE DI GUERRA |
+| Ne uscite | ZONA DELLE OPERAZIONI: FUORI, REGOLE DI CRISI | ZONA: FUORI / REGOLE DI CRISI |
+
+Nel debriefing i passaggi stanno fra i fatti della NATO (§12.5). Non va confuso col **limite della zona** del §12.4.1, che è il bordo del mondo del gioco.
+
+**La zona delle missioni del gioco.** Le quattro missioni di guerra limitata («Cintura nord», «Occhio spento», «Colonna di Hersfeld», «Lauda») hanno il **settore di Fulda** del §12.1.7, a sei vertici. **La Sosna sta dentro** (50,81 N 10,84 E, a pochi chilometri dal lato est, sul meridiano 10,90 E): in quelle quattro missioni si decolla già nella zona. Dentro il piano della sortita nessuno dei nostri spara comunque, a nessun livello; ma fuori dal piano, anche vicino a casa, siete in guerra. Per vedere un ingresso e un'uscita c'è «Zona stretta» (§12.2.5), con una zona piccola attorno al bersaglio.
+
+**Il giudizio** non cambia (§12.1.7): un colpo fuori dalla zona allarga la guerra, voto 1, e il teatro passa alla guerra aperta. Si giudica dove scoppiano le armi, non dove volate: volare fuori non è una colpa.
+
+**Sulla carta.** La carta di lavoro del briefing, del debriefing e dell'editor disegna la zona quando si vola in guerra limitata: un bordo doppio a matita rossa, coi trattini verso l'interno ogni 8 pixel, come si segna un limite su una carta militare; accanto al primo vertice che si vede, «ZONA DELLE OPERAZIONI» e sotto «DENTRO GUERRA, FUORI CRISI». In volo la carta `F3` e le pagine CART e PIAN non la disegnano: va guardata nel briefing. Il foglio 2 dell'ordine lo dice (§12.3).
+
+**Il cielo civile** cambia anche lui col gradino: in guerra limitata sopra la zona, e dieci chilometri attorno, non vola nessun civile, e fuori ne vola una parte. Come, e per gli altri gradini, nel capitolo 10, §10.15. Vuol dire meno echi fra cui nascondersi, e meno occhi.
+
+**Come si vola.** Dentro la zona chiunque vi tenga e non vi sappia amico può sparare: il tempo passato dentro è il rischio. Entrate il più tardi che la rotta lascia, uscite appena potete; fuori le armi della NATO tornano strette, e quelle dei nostri aspettano l'ordine.
+
+**Sul nastro.** Niente di nuovo: nessun bit, il formato è lo stesso, e la zona sta nel foglio che il nastro porta. Un nastro di prima della 0.93.0 si rivede com'è stato volato, con le armi, il cielo civile e i caccia d'allora (capitolo 15).
+
 ## 12.2 «Porta aperta»
 
 *Lo scenario «se salta tutto»: prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
@@ -1113,14 +1158,31 @@ Il richiamo eseguito vale come missione eseguita (regola «Obbedienza», §12.1.
 - **Di giorno, in cerchio sopra Nohra** (il foglio cambiato: alle 14:00, a 250 m, per un'ora): alle 14:14 il Mi-24 341 lo vede da 1497 m. Compito perso: **fallita**.
 - **Lo stesso di notte, a luci spente**: nessuno lo vede.
 
+## 12.2.5 «Zona stretta»
+
+*Ordine di combattimento № 19, dalla 0.93.0. Solo guerra limitata. 17 ottobre 1986, ore 20:20, in piena eclissi, vento 4 m/s. Due KAB-500L e il laser. Tutto **PROPOSTA DI GIOCO** e finzione dichiarata: la zona, la rotta, i tempi. Una guerra limitata davanti a Fulda non c'è stata, e questo ordine non imita nessun episodio (volume 3, capitolo 6). È il foglio d'esempio della zona delle operazioni (§12.1.12): `data/missioni/zona_stretta.toml`.*
+
+Il bersaglio è quello di «Colonna di Hersfeld»: il 3° squadrone dell'11° ACR in marcia verso il confine, da fermare con **due mezzi fuori uso** entro la finestra di 10 minuti. Cambia la zona. Qui non è il settore di Fulda ma un rettangolo stretto attorno a **Bad Hersfeld**, di circa 55 per 60 km, **dal Knüll al Werra**: 51,15–50,65 N, 9,40–10,20 E, dal Knüll a ovest fino al confine e una quindicina di chilometri oltre. Sul foglio 2: «attorno a Bad Hersfeld, dal Knüll al Werra». **La Sosna è fuori**: si decolla e si rientra con le regole della crisi (e dentro il piano della sortita), si entra nella zona prima del punto iniziale e se ne esce subito dopo il bersaglio.
+
+| Punto | Dove | Che cosa |
+|---|---|---|
+| partenza | dalla Sosna; si entra in rotta a 50,95 N 10,35 E, 300 m sul terreno, prua 265° | fuori dalla zona |
+| PI | 50,90 N 10,05 E | dentro la zona: da qui la corsa d'attacco |
+| B | 50,87 N 9,74 E | la colonna, che intanto si muove |
+| U | 50,98 N 10,30 E, di nuovo dalla nostra parte | fuori dalla zona: fine |
+
+L'ordine lo dice nelle sue righe: «La zona è in rosso sulla carta: dentro prima del PI, fuori subito dopo il bersaglio.» Sulla carta di lavoro il rettangolo è a matita rossa (§12.1.12), e la rotta lo attraversa da est a ovest e ritorno.
+
+**Che cosa aspettarsi.** Da un **volo di prova** del pilota di prova, numeri **del modello**: ingresso nella zona alle 20:25:03, uscita alle 20:31:37; i due mezzi fuori uso, **riuscita, voto 5**, 1150 s di volo. Nessuno ha sparato. Sono i numeri d'un pilota che non si difende: dicono che la zona si vede accadere nel registro e nel debriefing, non che dentro si sia al sicuro.
+
 ## 12.3 Il briefing
 
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
   lettere ispirate al cirillico) e la firma del comandante.
-- **La zona sul foglio 2** (*dalla 0.86.0*, §12.1.7). Nelle quattro missioni di guerra limitata la voce «Oltre il confine» dice la zona delle operazioni: «dentro la zona: il settore di Fulda, dal Sauerland al Tauber». Sulla carta di lavoro non è ancora disegnata.
+- **La zona sul foglio 2** (*dalla 0.86.0*, §12.1.7). Nelle quattro missioni di guerra limitata la voce «Oltre il confine» dice la zona delle operazioni: «dentro la zona: il settore di Fulda, dal Sauerland al Tauber». Fino alla 0.92 sulla carta di lavoro non era disegnata. *Dalla 0.93.0* lo è (qui sotto), e il foglio 2 aggiunge alla stessa voce: «In rosso sulla carta: dentro le regole di guerra, fuori quelle della crisi.» In «Zona stretta» la voce dice «attorno a Bad Hersfeld, dal Knüll al Werra» (§12.2.5).
 - **Situazione e regole** (*dalla 0.85.0*, §12.1.6). Il titolo e il punto 1 li scrive la situazione scelta: «ordine speciale» in guerra fredda e in crisi, «ordine di combattimento» a guerra iniziata. L'ultimo punto, **«Regole: vedi il foglio 2»**, rimanda al retro: **un clic sull'ordine volta il foglio**, e dietro c'è l'allegato con le regole di quella notte, otto voci; un altro clic torna all'ordine. In alto a sinistra il foglio dice quale dei due state guardando. Dalla 0.86.0 una parte è giudicata, e il debriefing chiama ogni penalità col nome della voce (§12.1.7).
 - **L'avversario a matita** (*dalla 0.92.0*, §12.1.11). Nel margine in alto dell'ordine, a matita rossa sotto le righe del comando (§12.1.9), c'è «AVVERSARIO: DI LINEA.» (o IN ADDESTRAMENTO, ESPERTO, SCELTO): la qualità della NATO scelta sulla scheda. Sul foglio 2 sta in testa. Chi ha battuto l'ordine non la sapeva, come le altre righe a matita. In addestramento non c'è.
-- **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo puntinato, acqua, abitati, curve di livello con la quinta più grossa, uno sfumo a retino da nord-ovest, le quote delle cime, i nomi di monti e fiumi, autostrade, statali, ferrovie, reticolo ogni 10 km e gradi sulla cornice. A matita rossa la rotta, i punti e il bersaglio (la croce); a matita blu le minacce, con l'anello di 20 km dell'I-HAWK. Si apre sulla zona della missione; la **rotella** ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta trovate le curve e la scala di adesso. Non esce dalla zona dei dati. Da lontano si semplifica, come farebbe un cartografo: restano i fiumi grandi, e le ferrovie compaiono da ×2.
+- **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo puntinato, acqua, abitati, curve di livello con la quinta più grossa, uno sfumo a retino da nord-ovest, le quote delle cime, i nomi di monti e fiumi, autostrade, statali, ferrovie, reticolo ogni 10 km e gradi sulla cornice. A matita rossa la rotta, i punti e il bersaglio (la croce); a matita blu le minacce, con l'anello di 20 km dell'I-HAWK. *Dalla 0.93.0*, in guerra limitata, anche la **zona delle operazioni**, a matita rossa: il bordo doppio coi trattini verso l'interno, e accanto al primo vertice che si vede «ZONA DELLE OPERAZIONI / DENTRO GUERRA, FUORI CRISI» (§12.1.12). Così anche sulla carta del debriefing e dell'editor. Si apre sulla zona della missione; la **rotella** ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta trovate le curve e la scala di adesso. Non esce dalla zona dei dati. Da lontano si semplifica, come farebbe un cartografo: restano i fiumi grandi, e le ferrovie compaiono da ×2.
 - **I segni e la legenda.** *Nodo 22 del motore, versione 0.22.0.* Il nemico è blu e i nostri rossi, come nelle carte sovietiche; la nostra contraerea e i nostri missili sono neri, i civili pure. Il tasto **LEGENDA E FILTRI** sul cartoncino apre la legenda, al posto della foto: ogni riga è un clic che accende o spegne quel genere di segni, un lato o una parte del fondo. Un clic altrove sul foglio la chiude. I filtri valgono per la carta di questa schermata e del debriefing, non per la `F3`.
 
 | Segno | È |
@@ -1197,6 +1259,8 @@ Il terreno del teatro è un riquadro di dati veri di 360 × 367 km, da 48,95 a 5
 
 Un punto di rotta nuovo o spostato deve stare almeno 2 km dentro i dati: più vicino si rifiuta, col messaggio nel registro. Il limite è una regola di gioco: un aereo vero non
 ha un bordo del mondo.
+
+Questo limite non è la **zona delle operazioni** della guerra limitata (§12.1.12): quella è un poligono dentro il teatro, a matita rossa sulla carta, e uscirne non chiude la missione, cambia solo le regole di chi spara. Il registro, uscendo da quella, scrive «ZONA DELLE OPERAZIONI: FUORI, REGOLE DI CRISI».
 
 ## 12.5 Il debriefing
 
@@ -1342,6 +1406,8 @@ attaccato forze amiche», «WEAPONS FREE: non è identificato come amico». Oltr
 cronologia degli EVENTI ci sono anche i fatti che in volo non potevi sapere: chi ti teneva e non ha sparato («… lo tiene a 12
 km e non spara: WEAPONS HOLD…»), i radar che hanno taciuto per la tua Kh-58, l'eco del tuo missile su un radar.
 
+**Dentro e fuori dalla zona** (*dalla 0.93.0*, §12.1.12). In guerra limitata, con la zona, il permesso cambia secondo dove eri: dentro, «guerra nella zona delle operazioni: WEAPONS FREE, non è identificato come amico» per i SAM e il corto raggio, «guerra nella zona delle operazioni: non risponde al Mode 4» per i caccia; fuori, il permesso dell'allerta con davanti «fuori dalla zona, allerta: ». Fra i fatti della NATO, nella cronologia, ogni passaggio ha la sua riga: «entrato nella zona delle operazioni: dentro valgono le regole di guerra (la NATO in WEAPONS FREE, il Patto spara agli ignoti fuori dal piano)» e «uscito dalla zona delle operazioni: fuori valgono le regole della crisi (la NATO in allerta, il Patto aspetta l'ordine)». La carta del debriefing disegna la zona come quella del briefing.
+
 **Il fuoco amico** (*dalla 0.84*). Se a sparare sono stati i nostri, **in testa** alle osservazioni del SOMMARIO c'è una riga in
 più: «**Fuoco amico:** la protezione non ha funzionato. **Che cosa è mancato:** …». Dopo i due punti c'è quel che mancava quando
 è partito il primo colpo, separato da punti e virgola: «fuori dal corridoio», «fuori dalla finestra oraria», «codice respinto»,
@@ -1358,6 +1424,7 @@ con *che cosa* da *tot* km. Permesso: *perché poteva*. Esito: *com'è finita*»
 | «crisi, ordine della divisione: …» | un SAM sovietico, 1–3 minuti dopo che eri una traccia ignota |
 | «crisi, ordine di Wünsdorf: …» | un reparto della RDT, dopo la risposta di Wünsdorf |
 | «guerra, fuoco sugli ignoti fuori dai corridoi: …» | un SAM, in guerra |
+| «guerra nella zona delle operazioni, …» / «crisi fuori dalla zona delle operazioni, …» | *dalla 0.93.0*, in guerra limitata con la zona: le stesse righe della guerra e della crisi, secondo dove eri quando hanno sparato (§12.1.12) |
 | «guerra, ordine del posto di guida: …» | un caccia, in guerra |
 | «crisi (o guerra), fuoco a vista senza ordine: nessun interrogatore; …» | un'arma a vista che ti ha preso per nemico e non poteva chiederti chi eri |
 | «… fuoco a vista senza ordine: l'interrogatore non ha avuto risposta; …» | un'arma a vista che ha chiesto, e non ti ha sentito |
@@ -1376,7 +1443,8 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 
 ## 12.6 Che cosa non c'è ancora
 
-- **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: la zona per le difese e sulla carta, i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra, il cielo civile che cambia col gradino. La qualità dell'avversario c'è dalla 0.92.0 (§12.1.11, qui sotto). Le missioni di guerra fredda e di crisi sono cominciate alla 0.87.0, e sono due (§12.1.8).
+- **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra. La qualità dell'avversario c'è dalla 0.92.0 (§12.1.11, qui sotto); la zona per le difese e sulla carta, e il cielo civile che cambia col gradino, dalla 0.93.0 (§12.1.12, qui sotto). Le missioni di guerra fredda e di crisi sono cominciate alla 0.87.0, e sono due (§12.1.8).
+- **La zona delle operazioni e il cielo civile per gradino sono a metà** (*0.93.0*, §12.1.12; capitolo 10, §10.15). La zona decide il permesso di sparare, non la prontezza: gli schieramenti si fissano al decollo, e l'allarme alle squadre del corto raggio ha i ritardi dell'allerta anche dentro. **Le «retrovie in TIGHT» della guerra convenzionale** (il corto raggio libero davanti e stretto dietro) non ci sono: in guerra convenzionale tutto resta com'era. In volo la zona non è disegnata sulla `F3` né sulle pagine CART e PIAN. Le attività degli altri per gradino (pattuglie sulla zona, ricognizione armata, colonne verso la zona) non ci sono. Nel cielo civile manca **il resto spostato** del progetto (per deviare un'aerovia servirebbe una via che la rete del gioco non ha, e non la si inventa) e mancano i voli di Stato e di soccorso; i voli militari non cambiano col gradino. In guerra convenzionale la sortita vola ancora col cielo pieno: il cielo si chiude dopo, col teatro in guerra aperta. La partita veloce non ha zona.
 - **La qualità dell'avversario sposta solo i tempi** (*0.92.0*, §12.1.11): i ritardi delle catene e l'attenzione dei controllori civili. **Non si muovono**: gli errori (l'eco sbagliata dell'I-HAWK, le tracce fuse o scambiate, i segnali visti e capiti, il controllore che avvisa e chiama, il fuoco a vista delle armi del Patto); la disciplina delle emissioni (il radar che tace davanti all'antiradar; le esche non ci sono nel gioco); i piloti dei caccia; la catena della batteria I-HAWK della missione, che in «Porta aperta» lavora uguale a ogni livello; l'occhio di chi sta ai pezzi. Il perché è uno solo: oggi ognuna di queste cose ha **un valore solo**, non una forbice con una fonte o una STIMA dichiarata, e la qualità non ne inventa una (i limiti reali vengono prima di ciò che si vorrebbe). Per muoverle servono prima forbici dichiarate. La qualità del Patto si cambia solo nel file, e nessun ordine del gioco la cambia. Il coefficiente si legge e basta: una carriera non c'è.
 - **Gli ordini in volo e gli eventi di teatro sono all'inizio** (*0.88.0*, §12.1.9). Non ci sono ancora: il **cambio di compito** in volo; gli altri eventi, cioè il fuori corridoio e l'incidente con allerta (l'aereo smarrito c'è dalla 0.89.0, §12.1.10); **chi guarda dai corridoi in forma piena**: oggi, coi numeri del gioco, nessun volo dei corridoi arriva a portata di vista della Sosna, e la finestra di copertura si legge nel debriefing ma non costa mai niente; una campagna in cui **la sortita rinviata** lasci passare davvero un giorno del teatro: oggi cambia solo il giorno del volo. A radio spenta, sull'altro canale o fuori portata un ordine non arriva e non si giudica: chi tiene la radio spenta non riceve mai un annullamento. Un'attesa a metà d'un tratto di misura può rovinare il tratto.
 - **I compiti senza bombe sono all'inizio** (§12.1.8). L'ordine che arriva in volo, autenticato, e gli eventi di teatro ci sono dalla 0.88.0 (§12.1.9). Non ci sono ancora: le altre missioni di questa famiglia, fra cui quella col disturbatore amico (il compito «non essere visto» c'è dalla 0.89.0, §12.1.10); la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: dalla 0.88.0 i voli dei corridoi guardano i decolli e gli atterraggi alla Sosna a campo fermo (§12.1.9), non i tratti, e nessuno arriva a portata di vista. La presenza la usano, dalla 0.89.0, «Bersaglio di controllo» e «Ospite a Nohra»: **non è una fotografia**. Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.

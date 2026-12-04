@@ -75,6 +75,8 @@ const std::array<VoceRegole, 8>& regole_del_gradino(Gradino g);
 std::vector<std::string> righe_regole(Gradino g, std::size_t larghezza = 33);
 // 0.86: le stesse, con la zona delle operazioni del foglio al posto di «la rotta dell'ordine» nella voce «Oltre il confine» della guerra limitata
 std::vector<std::string> righe_regole(Gradino g, const std::string& zona_testo, std::size_t larghezza = 33);
+// 0.93 (regola zona_093): ciò che il foglio 2 aggiunge alla zona, quando la carta la disegna
+inline constexpr const char* TESTO_ZONA_CARTA = "In rosso sulla carta: dentro le regole di guerra, fuori quelle della crisi.";
 // Un punto del piano locale è dentro il poligono? (pari e dispari; un poligono con meno di tre punti non contiene niente)
 bool dentro_zona(const std::vector<std::array<double, 2>>& poligono, double x, double y);
 

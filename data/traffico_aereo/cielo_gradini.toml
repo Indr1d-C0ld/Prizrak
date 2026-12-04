@@ -1,0 +1,27 @@
+# Il cielo civile per gradino (nodo 93, regola zona_093; docs/10_progetto_missioni_traffico_conflitto.md §4.3).
+#
+# TUTTO PROPOSTA DI GIOCO: le fonti dei dossier dicono com'era il cielo in pace (dossier 23 §1–§2, rete.toml) e come lo chiudeva la guerra
+# aperta, ma non come sarebbe cambiato in una crisi o in una guerra limitata davanti a Fulda, che è finzione dichiarata (docs/10 §3.3).
+# Nessun volo nuovo e nessun nome nuovo: si toglie chi non vola, e in crisi si alza chi passa basso vicino al confine. Il calendario si genera
+# come sempre dal seme; chi resta in aria non cambia d'un bit (salvo chi è alzato), e chi resta a terra ci resta con tutti i suoi voli dopo,
+# perché l'aereo è fermo dov'è. Ogni aereo (la coda) ha la sua estrazione, dal seme e dalla coda. I voli militari non si toccano (nodi 97 e 98).
+#
+# Guerra fredda: il cielo di sempre. Guerra convenzionale: il cielo di sempre per la sortita, che è la prima ora delle operazioni; dopo la
+# sortita il teatro è in guerra aperta e il cielo è chiuso, come dalla 0.55. Per questi due gradini non serve niente qui.
+
+[crisi]
+# Le aerovie della RFT a ridosso del confine (§4.3: «chiuse o alzate»): chi passa a meno di confine_km dalla linea più basso di quota_min_ft
+# sale a quella quota, se il suo tipo ci arriva e la salita resta da linea (8° al più, come la separazione dei livelli); se no resta a terra.
+# I corridoi di Berlino restano aperti e i voli del Patto volano: la crisi si tocca lì, non si chiude (§4.3)
+confine_km = 30.0         # PROPOSTA DI GIOCO
+quota_min_ft = 24500      # FL245, PROPOSTA DI GIOCO: sopra il grosso dell'aviazione militare di pace (dossier 23 §3)
+charter_a_terra = 0.30    # «meno charter»: la parte dei charter che resta a terra. PROPOSTA DI GIOCO
+generale_a_terra = 0.75   # aviazione generale «rara». PROPOSTA DI GIOCO
+
+[guerra_limitata]
+# Chiuso sopra la zona delle operazioni (§4.3), corridoio di Berlino compreso se la attraversa: chi passa dentro la zona, o a meno di
+# margine_zona_km dal bordo, resta a terra. Charter e aviazione generale a terra. Della linea, del cargo e della posta occidentali fuori dalla
+# zona vola una parte: «chi resta in aria» (§4.3). Il resto «spostato» del progetto non c'è: deviare un'aerovia vorrebbe una via che rete.toml
+# non ha, e non la si inventa. I corridoi di Berlino che non toccano la zona e i voli del Patto fuori dalla zona volano
+margine_zona_km = 10.0    # PROPOSTA DI GIOCO
+linea_in_aria = 0.35      # la parte degli aerei di linea, cargo e posta occidentali che vola fuori dalla zona. PROPOSTA DI GIOCO

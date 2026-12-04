@@ -688,6 +688,13 @@ public:
     const ArmiNato* nato() const { return nato_.get(); }
     ArmiNato* nato_per_prova() { if (!nato_provato_) crea_nato(); return nato_.get(); }
     LivelloNato livello_nato() const;
+    // 0.93 (regola zona_093; docs/10 §3.3, §3.10): il livello in quel punto. In guerra limitata con la zona delle operazioni del foglio, «guerra»
+    // dentro e «allerta» fuori; altrimenti quello di livello_nato()
+    LivelloNato livello_nato_qui(double x, double y) const;
+    bool zona_attiva() const;   // la guerra limitata di questo volo ha la sua zona, e la regola è accesa
+    const std::vector<std::array<double, 2>>& zona_operazioni() const { return zona_; }
+    // gli ingressi e le uscite dalla zona in questo volo: tempo, e vero se è un ingresso
+    const std::vector<std::pair<double, bool>>& passaggi_zona() const { return zona_passaggi_; }
     // chi ha sparato al Prizrak in questo volo, con che cosa, da dove e perché gli era permesso: i reparti del nodo 82, i caccia e l'I-HAWK
     std::vector<FuocoNato> fuoco_nato() const;
     // i fatti che il pilota non vede e che il debriefing racconta: chi lo teneva e non ha sparato, i radar spenti, l'eco del missile
@@ -1768,6 +1775,9 @@ private:
     bool firma_a_terra_ = true, firma_ordini_fissati_ = false;
     bool guerra_aperta_ = false, armi_ferme_ = false;
     std::optional<Gradino> gradino_;
+    std::vector<std::array<double, 2>> zona_;           // 0.93: la zona delle operazioni del foglio, nel piano locale; vuota se non c'è
+    int zona_qui_ = 0;                                  // 0.93: 0 non ancora guardato, 1 dentro, 2 fuori
+    std::vector<std::pair<double, bool>> zona_passaggi_;
     Qualita qualita_nato_ = Qualita::di_linea, qualita_patto_ = Qualita::di_linea;
     mutable std::unique_ptr<DatiQualita> dati_qualita_;
     void applica_qualita();   // la qualità ai moduli che ci sono già: le catene, i caccia, i quadri, i controllori
@@ -1894,6 +1904,9 @@ public:
     // delle difese viene come prima dalla guerra e dalla tensione
     void gradino(std::optional<Gradino> g) { gradino_ = g; }
     std::optional<Gradino> gradino() const { return gradino_; }   // la missione lo dice: i SAM non aspettano
+    // 0.93 (regola zona_093): la zona delle operazioni della guerra limitata, dal foglio, nel piano locale. Vale solo in guerra limitata e a regola
+    // accesa (zona_attiva); vuota: dappertutto il livello di fuori, come alla 0.92
+    void zona_operazioni(std::vector<std::array<double, 2>> z) { zona_ = std::move(z); }
     // 0.92 (regola qualita_092; docs/10 §3.7): la qualità della NATO (scelta dal giocatore) e del Patto (dal foglio). Sposta soltanto dove cadono
     // i valori dentro le forbici già dichiarate (app/qualita.hpp). A regola spenta, e di serie, di linea: il motore di prima
     void qualita(Qualita nato, Qualita patto);
