@@ -332,7 +332,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
   livello che cambia durante il volo. *Dalla 0.98.0* le scorte sono in comune fra le difese che guardano voi e quelle che
   guardano l'intruso; i caccia del Patto, che in guerra hanno l'ordine e le armi vere dalla 0.84.1, ci sono anche col teatro in guerra aperta; i disturbatori volano ma non disturbano (§10.19).
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
-- *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina; la voce in cuffia non dice i nomi nuovi delle compagnie.
+- *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina. Fino alla 0.98 la voce in cuffia non diceva i nomi nuovi delle compagnie; ora li dice.
 - *Dalla 0.95.0* (§10.17): le armi a canna non hanno la porta 1; i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore.
 - *Dalla 0.97.0* (§10.18): l'avversario in guerra (pacchetti, ricognizione armata) c'è dalla 0.98.0 (§10.19); i ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; un radar non cambia posto durante il volo, solo fra un volo e l'altro.
 
@@ -754,7 +754,7 @@ Che cosa vuol dire per voi. In crisi il cielo è quasi quello di sempre. In guer
 
 Il cielo pieno (§10.8) non cambia: stessi voli, stessi orari. Cambiano i nomi delle compagnie, che cosa dice di voi chi guarda, e che cosa ne sapete prima e dopo.
 
-**I nomi sono inventati.** Le compagnie del traffico civile si mostrano con nomi inventati, in stile d'epoca: BLUE MERIDIAN, KINGSWAY, RHEINSTERN, NORDKAP, PEGNITZ, ELBFALKE, HABICHT, AIR LUTECE, ZARNITSA, TRANSFRACHT, SPREEFLUG. Il numero del volo resta: BLUE MERIDIAN 630. I nomi nuovi stanno nella striscia della radio, nel goniometro, nel registro di bordo, negli eventi e nel sommario del debriefing, nelle prove, nel verbale e nelle etichette del replay. Aerovie, quote, tipi e orari restano quelli ricostruiti. AEROCLUB e i nominativi militari restano come sono; il trasporto militare sovietico, che in radio si chiamava come la compagnia di bandiera, si mostra ZARNITSA come tutti i testi. La voce in cuffia non ha ancora le parole nuove: salta il nome e dice il numero, mentre la striscia lo scrive. I nastri di prima della 0.94.0 mostrano i nomi d'allora. Le corrispondenze sono nel volume 2, §E4.14; il perché nel volume 3, capitolo 6.
+**I nomi sono inventati.** Le compagnie del traffico civile si mostrano con nomi inventati, in stile d'epoca: BLUE MERIDIAN, KINGSWAY, RHEINSTERN, NORDKAP, PEGNITZ, ELBFALKE, HABICHT, AIR LUTECE, ZARNITSA, TRANSFRACHT, SPREEFLUG. Il numero del volo resta: BLUE MERIDIAN 630. I nomi nuovi stanno nella striscia della radio, nel goniometro, nel registro di bordo, negli eventi e nel sommario del debriefing, nelle prove, nel verbale e nelle etichette del replay. Aerovie, quote, tipi e orari restano quelli ricostruiti. AEROCLUB e i nominativi militari restano come sono; il trasporto militare sovietico, che in radio si chiamava come la compagnia di bandiera, si mostra ZARNITSA come tutti i testi. Anche la voce in cuffia dice i nomi nuovi, nella lingua del canale (fino alla 0.98.0 li saltava e diceva solo il numero). I nastri di prima della 0.94.0 mostrano i nomi d'allora. Le corrispondenze sono nel volume 2, §E4.14; il perché nel volume 3, capitolo 6.
 
 **Accanto a un volo del corridoio restate ignoti.** Per un radar militare dell'est un aereo occidentale non risponde mai all'interrogatore: è un'eco senza risposta, come voi. Lo spiega solo il piano che l'est conosce (i voli per e dalla RDT e quelli dei corridoi), col posto, entro 15 km dal punto del piano, e con l'ora. Questo c'era già. Dalla 0.94.0, nei due centri dell'est (COTTBUS e ZGS FUERSTENWALDE), valgono altri due segni:
 
@@ -781,7 +781,7 @@ Che cosa vuol dire per voi. Passare vicino a un aereo di linea, senza altri segn
 
 Seguire un aereo di linea resta possibile, e nessuno lo consiglia: la scia, la posizione da tenere, l'eco nuova quando vi separate e gli occhi dell'equipaggio sono tutti veri.
 
-**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); la correzione della quota del modo C che l'est legge da chi non risponde; le voci della radio coi nomi nuovi; l'orario dei voli come pagina del fascicolo (nodo 96).
+**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); la correzione della quota del modo C che l'est legge da chi non risponde; l'orario dei voli come pagina del fascicolo (nodo 96).
 
 ## 10.17 Ogni arma può sbagliare
 

@@ -2369,13 +2369,13 @@ AEROCLUB resta com'è: non è una compagnia. Restano anche i nominativi militari
 
 **Dove.** La radio sentita in cuffia (la striscia, `volo_radio.cpp`), il goniometro, il registro di bordo (`VoloProva::annota`), gli eventi e il sommario del debriefing (`missione.cpp`), le prove (`volo_prova.cpp`), il verbale dei segnali (`volo_segnali.cpp`), le etichette della vista divina del replay (`vista_divina.cpp`), le aerovie del traffico previsto (`scena_missione.cpp`), l'elenco di `prizrak --calendario-aereo` (`main.cpp`).
 
-**Il limite.** La banca delle voci della radio (`data/voci`) non ha le parole nuove: la voce in cuffia salta il nome e dice il numero; la striscia lo scrive per intero. **I nastri** di prima della 0.94.0 (regola spenta) mostrano i nomi d'allora.
+**Le voci.** La banca delle voci della radio (`data/voci`) ha anche i nomi inventati: 11 chiavi per ciascuna delle otto voci (88 in tutto, +1,5 MB), generate con `tools/voci/genera.py --solo-mancanti` (G, §G.3.18), che lascia identiche byte per byte le voci di prima. Fino alla 0.98 la voce in cuffia saltava il nome e diceva il numero. La voce si compone dal testo che si mostra (`VoloProva::mostra`), fuori dalla simulazione: la durata della trasmissione nel mondo viene da `durata_di` sul testo coi nominativi d'epoca, non dai campioni, e l'impronta non cambia. **I nastri** di prima della 0.94.0 (regola spenta) mostrano i nomi d'allora.
 
 ### E4.14.3 Che cosa si misura
 
 `prove_civili_094.cpp` (E5, §E5.7): ogni compagnia di `rete.toml` ha un nome inventato, come parola intera, e il calendario non cambia d'un volo; nel volo i nomi nuovi a regola accesa e quelli d'allora a regola spenta, coi nomi che non cambiano il volo, e vicino al corridoio sud il volo che cambia perché il piano di un aereo di linea non spiega più il Prizrak; i segni per il Patto su un quadro di prova: l'occidentale spiegato dal piano, l'eco in più che resta ignota, le due echi alla stessa quota che sono un aereo solo. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s).
 
-**Che cosa non fa.** Il piano dato all'eco più vicina invece che alla prima che arriva al confronto; la quota del modo C che l'est non dovrebbe leggere da chi non gli risponde; le voci della radio coi nomi nuovi.
+**Che cosa non fa.** Il piano dato all'eco più vicina invece che alla prima che arriva al confronto; la quota del modo C che l'est non dovrebbe leggere da chi non gli risponde.
 
 ## E4.15 Le tre porte, il nesso, le conseguenze (nodo 95, regola `errore_095`)
 

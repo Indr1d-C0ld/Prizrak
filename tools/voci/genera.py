@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera data/voci: le parole e le frasi della radio, una voce per file, con Piper (tools/deps/piper_pkg, voci in tools/deps/piper_voci, fuori dal repository).
 Uso: python3 -I tools/voci/genera.py   Dopo non serve più: il gioco legge solo i .vox, e Piper non si distribuisce.
+     python3 -I tools/voci/genera.py --solo-mancanti   Solo le chiavi che un .vox non ha ancora (per esempio i nomi inventati della 0.94):
+     le voci già dette si ricopiano byte per byte dal .vox di prima, e non si rigenerano. Rifare tutto costa ~45 MB e non dà gli stessi byte.
 Solo voci CC0, di pubblico dominio o CC-BY, da MODEL_CARD: vedi CREDITI.md. A 11 025 Hz: la radio passa da 300 a 3000 Hz."""
 import concurrent.futures, os, struct, sys, tomllib
 import numpy as np
@@ -45,6 +47,13 @@ def nomi():
             n.add(x["nominativo"])
     for k in a.get("punti", {}):
         n.add(k)
+    # 0.94 (regola civili_094): le compagnie inventate, come le dice la striscia. Le vere restano: i nastri di prima le dicono ancora
+    try:
+        v = tomllib.load(open(f"{R}/data/traffico_aereo/nomi_inventati.toml", "rb"))
+        for c in v.get("compagnia", []):
+            n.add(c["nome"])
+    except FileNotFoundError:
+        pass
     return sorted(q for q in n if q)
 
 
@@ -63,13 +72,34 @@ def voci_da_dire(lingua):
     return d
 
 
-def genera(id_voce):
+def leggi_vox(percorso):
+    """Le voci di un .vox già fatto, chiave per chiave, coi campioni com'erano (int16)."""
+    uscita = {}
+    with open(percorso, "rb") as f:
+        testa = f.read(4)
+        hz, n = struct.unpack("<II", f.read(8))
+        if testa != b"VOX1" or hz != 11025:
+            raise ValueError(f"{percorso}: non è un VOX1 a 11 025 Hz")
+        for _ in range(n):
+            (lk,) = struct.unpack("<H", f.read(2))
+            k = f.read(lk).decode("utf-8")
+            (ls,) = struct.unpack("<I", f.read(4))
+            uscita[k] = np.frombuffer(f.read(ls * 2), dtype="<i2").astype(np.int16)
+    return uscita
+
+
+def genera(id_voce, solo_mancanti=False):
     from piper import PiperVoice, SynthesisConfig
     lingua, modello, speaker, _, _ = VOCI[id_voce]
     v = PiperVoice.load(f"{R}/tools/deps/piper_voci/{modello}.onnx")
     conf = SynthesisConfig(speaker_id=speaker, length_scale=0.92) if speaker is not None else SynthesisConfig(length_scale=0.92)
     voci = voci_da_dire(lingua)
     uscita = {}
+    vecchio = f"{R}/data/voci/{id_voce}.vox"
+    if solo_mancanti and os.path.exists(vecchio):
+        uscita = leggi_vox(vecchio)
+        voci = {k: t for k, t in voci.items() if k not in uscita}
+        print(id_voce, "nuove:", ", ".join(sorted(voci)) or "nessuna", flush=True)
     for chiave, testo in voci.items():
         pezzi = [c.audio_int16_array for c in v.synthesize(testo, syn_config=conf)]
         if not pezzi:
@@ -95,8 +125,9 @@ def genera(id_voce):
 
 
 def main():
+    solo = "--solo-mancanti" in sys.argv[1:]
     with concurrent.futures.ProcessPoolExecutor(4) as e:
-        for r in e.map(genera, VOCI):
+        for r in e.map(genera, VOCI, [solo] * len(VOCI)):
             print(*r, flush=True)
     with open(f"{R}/data/voci/CREDITI.md", "w") as f:
         f.write("# Le voci della radio\n\nGenerate da `tools/voci/genera.py` con Piper (piper-tts 1.8.0, GPL-3.0, solo per generarle: non si distribuisce col gioco). Frasario: `tools/voci/frasario.py`.\n\n| File | Lingua | Modello | Licenza del modello | Dati di partenza |\n|---|---|---|---|---|\n")
