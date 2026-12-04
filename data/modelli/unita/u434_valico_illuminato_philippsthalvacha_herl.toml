@@ -1,12 +1,12 @@
 # generato da tools/modelli/costruisci.py: non modificare a mano
 # 236 facce, 324 vertici
-nome = "Valico illuminato (Philippsthal–Vacha, Herleshausen–Wartha)"
+nome = "Valico illuminato (Herleshausen–Wartha)"
 categoria = "struttura"
 fonti = [
-    "misure: STIMA [B], nessuna misura nel dossier (08 §4.7 e 15 §29.1: valico illuminato di notte, riferimento visivo forte; Philippsthal–Vacha sulla B62, Herleshausen–Wartha sull'A4): carreggiata 18 m, pensilina di controllo 40 × 24 m, due edifici di 30 × 9 m, otto pali di luce da 25 m, una torre BT-9 (9 m, base 2 × 2 m, dal tratto letto in en.wikipedia Fortifications_of_the_inner_German_border): ordini di grandezza",
+    "misure: STIMA [B], nessuna misura nel dossier (08 §4.7 e 15 §29.1: valico illuminato di notte, riferimento visivo forte; Herleshausen–Wartha sull'A4; Philippsthal–Vacha sulla B62 non era un valico nel 1986, 08 §4.7 corretto): carreggiata 18 m, pensilina di controllo 40 × 24 m, due edifici di 30 × 9 m, otto pali di luce da 25 m, una torre BT-9 (9 m, base 2 × 2 m, dal tratto letto in en.wikipedia Fortifications_of_the_inner_German_border): ordini di grandezza",
     "censimento del 6/11/2026: 08 §4.7; 15 §29.1 [M]",
     "forma: generatore di famiglia, proporzioni STIMA [B]",
-    "rappresenta anche: Herleshausen–Wartha [B]",
+    "rappresenta anche: gli altri valichi stradali della frontiera interna posati nel mondo (tools/mondo/singoli.json, voce 434) [B]",
 ]
 dimensioni_m = [200.0, 76.3, 26.2]
 

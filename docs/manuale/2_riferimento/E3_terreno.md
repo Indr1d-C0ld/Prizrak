@@ -252,7 +252,10 @@ più fondo fra quelli sommati (dossier 16 §6.6 punto 6, STIMA).
 Il **diametro** viene dal danno: *D* = 0,8 · ∛(1,25·*W*) · *f* (`danni_mondo.hpp:62`, dossier 16 §6.1), con *W* i kg di
 TNT (tritolo equivalente) della testata e *f* il fattore del terreno di E3.3.4; il cratere nasce solo se la bomba scoppia a
 meno di 3 m dal suolo (`volo_prova.cpp:1464`). Per la KAB-500L (159 kg di TNT) su un campo asciutto *D* = 4,67 m,
-profondo 1,17 m (CALCOLO). I dettagli dello scoppio sono in D2.
+profondo 1,17 m (CALCOLO). I 159 kg sono il valore fino alla 0.73, ricavato da una testata di 450 kg; la testata vera è di
+360 kg [A] (dossier 29 §1, correzione 2, che supera il conflitto 450/360 del dossier 03 §2.8), e dalla 0.74 (regola
+`effetti_074`) il cratere viene da W_cratere = 198 kg e dalla profondità dello scoppio (E1): al contatto resta di 4,7 m.
+I dettagli dello scoppio sono in D2.
 
 **Chi lo sente.** Ogni lettore di `quota()`: urto, ruote, bombe, Relyef, radioaltimetro, mezzi. Luoghi e mondo no: gli
 oggetti restano sul terreno del teatro e non sprofondano. Ogni volo ha la sua copia del terreno coi suoi timbri; al massimo
@@ -345,7 +348,9 @@ città (dai 60 m), castelli, stazioni, ospedali, stadi da OSM; i paesi che CORIN
 i tralicci ogni **380 m** lungo gli elettrodotti (STIMA [B]); aerei e mezzi fermi su aeroporti e basi; 126 oggetti con
 nome e posizione (`singoli.json`, 137 voci meno 11 che il catalogo ha già in pianta); le famiglie delle basi e il
 confine interno (`militare.json`: la linea da OSM, 1046 punti semplificati a 150 m, con recinzioni ogni 40 m, torri,
-bunker e 13 valichi). Attorno a piste, piante, siti e punti delle missioni non si genera niente (`zone_escluse`).
+bunker e 13 posti di passaggio: 11 valichi del 1986, 6 stradali e 5 ferroviari, e 2 tratti che non lo erano, il muro di
+Mödlareuth e Philippsthal–Vacha, dove il ponte sulla Werra resta chiuso dal 1962 al 12/11/1989 e c'è solo il confine
+illuminato; dossier 08 §4.7). Attorno a piste, piante, siti e punti delle missioni non si genera niente (`zone_escluse`).
 
 **Le ricette** dicono che cosa il motore genera in una cella abitata.
 

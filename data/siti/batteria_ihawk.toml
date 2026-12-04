@@ -1,9 +1,9 @@
 # generato da tools/modelli/costruisci.py: non modificare a mano
 # pianta del sito, letta da engine/app/difesa.cpp: x e y in metri dal centro (x est, y nord), prua in gradi
 # dal nord in senso orario (l'asse x del modello punta lì); la quota la dà il terreno; il centro lo dà lo scenario
-nome = "Batteria I-HAWK PIP II, posizione permanente (Fulda 1986)"
+nome = "Batteria I-HAWK PIP II degli Stati Uniti, posizione permanente (Fulda 1986)"
 fonti = [
-    "dossier 08 §4.8: batteria I-HAWK vicino a Reiterswiesen, ~50,18; 10,10, circa 300 × 300 m (STIMA) [B]",
+    "dossier 08 §4.8: batteria I-HAWK americana vicino a Reiterswiesen, ~50,18; 10,10, circa 300 × 300 m (STIMA) [B]; nel 1986 in Assia nessun HAWK della Luftwaffe (dossier 04 §4.2 e dossier 30 §1.2 n. 7: Reiterswiesen è un sito USA, 1-1 ADA) [M]",
     "dossier 04 §2.3: due sezioni di tiro, ognuna con un HPI e 3 lanciatori da 3 missili; PAR, CWAR, BCC e ICC comuni [M]",
     "dossier 15 §6.1: radar al centro, HPI a 50–100 m dai lanciatori, lanciatori a ventaglio a 100–200 m dal centro in terrapieni a ferro di cavallo, BCC e generatori dietro i radar [B]",
     "Wikipedia, MIM-23 Hawk: fino alla fase III cavi pesanti, dispersione dei mezzi di circa 110 m (360 piedi) [M]; qui ogni lanciatore è a 75 m dal suo HPI",

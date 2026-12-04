@@ -29682,10 +29682,10 @@
   "La": 1.0,
   "H": 1.0,
   "vernice": "pista",
-  "stima": "nessuna misura nel dossier (08 §4.7 e 15 §29.1: valico illuminato di notte, riferimento visivo forte; Philippsthal–Vacha sulla B62, Herleshausen–Wartha sull'A4): carreggiata 18 m, pensilina di controllo 40 × 24 m, due edifici di 30 × 9 m, otto pali di luce da 25 m, una torre BT-9 (9 m, base 2 × 2 m, dal tratto letto in en.wikipedia Fortifications_of_the_inner_German_border): ordini di grandezza",
+  "stima": "nessuna misura nel dossier (08 §4.7 e 15 §29.1: valico illuminato di notte, riferimento visivo forte; Herleshausen–Wartha sull'A4; Philippsthal–Vacha sulla B62 non era un valico nel 1986, 08 §4.7 corretto): carreggiata 18 m, pensilina di controllo 40 × 24 m, due edifici di 30 × 9 m, otto pali di luce da 25 m, una torre BT-9 (9 m, base 2 × 2 m, dal tratto letto in en.wikipedia Fortifications_of_the_inner_German_border): ordini di grandezza",
   "conf": "B",
-  "rappresenta": "Herleshausen–Wartha",
-  "nome": "Valico illuminato (Philippsthal–Vacha, Herleshausen–Wartha)",
+  "rappresenta": "gli altri valichi stradali della frontiera interna posati nel mondo (tools/mondo/singoli.json, voce 434)",
+  "nome": "Valico illuminato (Herleshausen–Wartha)",
   "forma": {
    "tipo": "vuoto",
    "extra": [

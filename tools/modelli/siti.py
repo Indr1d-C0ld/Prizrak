@@ -53,9 +53,10 @@ def batteria_ihawk():
     for k, v in enumerate((-30, -10, 10, 30)):
         el.append(_el("camion", "m35_camion", f"M35 {k + 1} (rifornimento missili e servizi)", -105, v, 180))
     return dict(
-        nome="Batteria I-HAWK PIP II, posizione permanente (Fulda 1986)",
-        fonti=["dossier 08 §4.8: batteria I-HAWK vicino a Reiterswiesen, ~50,18; 10,10, circa 300 × 300 m (STIMA) "
-               "[B]", "dossier 04 §2.3: due sezioni di tiro, ognuna con un HPI e 3 lanciatori da 3 missili; PAR, "
+        nome="Batteria I-HAWK PIP II degli Stati Uniti, posizione permanente (Fulda 1986)",
+        fonti=["dossier 08 §4.8: batteria I-HAWK americana vicino a Reiterswiesen, ~50,18; 10,10, circa 300 × 300 m (STIMA) "
+               "[B]; nel 1986 in Assia nessun HAWK della Luftwaffe (dossier 04 §4.2 e dossier 30 §1.2 n. 7: "
+               "Reiterswiesen è un sito USA, 1-1 ADA) [M]", "dossier 04 §2.3: due sezioni di tiro, ognuna con un HPI e 3 lanciatori da 3 missili; PAR, "
                "CWAR, BCC e ICC comuni [M]", F_PIANTA, F_CAVI, F_LACUNA,
                "ROR AN/MPQ-51 non modellato: nella slice serve solo sotto disturbo (dossier 04 §6.4) [M]"],
         dimensioni_m=[300.0, 300.0], centro_latlon=[50.18, 10.10], prua_minaccia=ASSE_MINACCIA, elementi=el,

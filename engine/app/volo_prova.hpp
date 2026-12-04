@@ -341,7 +341,10 @@ public:
     // --- armi (nodo 5) ---
     static constexpr double BAIE_S = 2.5, LASER_MAX_S = 40.0, LASER_RAFFREDDA_S = 60.0;
     static constexpr double BAIA_M = 1.5, EIETTORE_M_S = 6.0;   // la bomba lascia la baia così, verso il ventre, più la velocità dell'aereo (fino alla 0.72)
-    // Dalla 0.73 (regola balistica_073) l'eiettore di bombe dà 4 m/s a una KAB-500L: 3,5–4,5 a 500–700 kg nel dossier 29 §13.4, STIMA [B] sui BRU-46/47
+    // Dalla 0.73 (regola balistica_073) l'eiettore di bombe dà 4 m/s a una KAB-500L: 3,5–4,5 a 500–700 kg nel dossier 29 §13.4, STIMA [B] sui BRU-46/47.
+    // Il 6,0 qui sopra resta solo per i nastri di prima della 0.73 (correzione 0.98.1: la riga 15 del dossier 29 §1, che cita EIETTORE_M_S, è già
+    // risolta così). Lo stesso valore va a ogni ordigno che esce dalla baia (bombe di ogni massa, missili dall'AKU-58): anche alla classe da
+    // 1500 kg, per cui il 29 §13.4 dà 2,5–3,5 m/s. Non cambiato qui (correzione di solo testo)
     static constexpr double EIETTORE_073_M_S = 4.0;
     double eiettore_m_s() const { return regole_.balistica_073 ? EIETTORE_073_M_S : EIETTORE_M_S; }
     const Ambiente& ambiente_armi() const { return ambiente_; }   // l'aria e il vento delle armi, dal meteo (0.73)

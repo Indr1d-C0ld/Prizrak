@@ -74,9 +74,10 @@ velocita_m_s = 222.0             # 800 km/h al suolo, quella della misura: più 
 balistico_m = 50.0               # senza laser non si corregge niente: STIMA [B], l'errore di una caduta libera dell'epoca
 
 [testata]
-# Testata in conflitto tra le fonti (dossier 03 §2.8): 450 kg con circa metà esplosivo, oppure 360 kg [B]. Per lo
-# scoppio vale il TNT equivalente W_aria del dossier 16 §2.2: C 200 kg, involucro 250 kg, RE 1,1, correzione di Fisher
-# → 159 kg [B]. È l'estremo basso del campo 159–324 kg: la slice è tarata su questo (dossier 16 §9.4 e §9.5 caso 4).
+# Testata: il conflitto 450/360 kg del dossier 03 §2.8 è superato dal dossier 29 §1 correzione 2: 360 kg [A]; i 450 kg vengono
+# solo da Deagel (ripreso da en.wikipedia), l'esplosivo non è pubblicato. Fino alla 0.73 per lo scoppio valeva il TNT equivalente
+# W_aria del dossier 16 §2.2 sulla testata di 450 kg: C 200 kg, involucro 250 kg, RE 1,1, correzione di Fisher → 159 kg [B], l'estremo
+# basso del campo 159–324 kg, su cui la slice era tarata (dossier 16 §9.4 e §9.5 caso 4). Dal nodo 74 vale la testata di 360 kg, qui sotto.
 tipo = "scoppio"
 massa_esplosivo_kg = 159.0       # fino alla 0.73 (registro del 07 §7); dal nodo 74 vale il calcolo qui sotto
 massa_testata_kg = 360.0         # dossier 29 §1 correzione 2 [A]; l'esplosivo non è pubblicato
