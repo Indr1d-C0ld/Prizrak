@@ -142,7 +142,7 @@ void VoloProva::radio_ascolta(double t_s) {
         const Ricezione r = col_guasto(etere_->riceve(q, st.x, st.y, st.z));
         if (r.stato == Ricezione::Stato::niente) continue;
         SentitaRadio s;
-        s.numero = q.numero, s.testo = q.testo, s.t0 = q.t0, s.t1 = q.t1, s.canale = q.canale, s.da_terra = q.da_terra, s.doppia = q.doppia;
+        s.numero = q.numero, s.testo = mostra(q.testo), s.t0 = q.t0, s.t1 = q.t1, s.canale = q.canale, s.da_terra = q.da_terra, s.doppia = q.doppia;
         s.soccorso = q.canale == etere_->canale_soccorso();
         s.stato = r.stato, s.perdita_db = r.perdita_db;
         s.voce = q.da_terra ? 110.0 + 25.0 * (q.canale % 4) : 105.0 + 7.0 * (q.volo % 11);
@@ -150,7 +150,7 @@ void VoloProva::radio_ascolta(double t_s) {
             // chi parla, sempre con la stessa voce: la torre è la torre, il volo è il volo
             const CanaleRadio& ca = etere_->canali()[static_cast<std::size_t>(q.canale)];
             const std::uint64_t chi = q.da_terra ? 1000u + static_cast<std::uint64_t>(q.canale) : 5000u + static_cast<std::uint64_t>(q.volo + 1);
-            s.parlato = VociRadio::di(dati_).componi(q.testo, static_cast<VociRadio::Lingua>(ca.lingua()), chi);
+            s.parlato = VociRadio::di(dati_).componi(s.testo, static_cast<VociRadio::Lingua>(ca.lingua()), chi);
         }
         s.volo = q.volo;
         const AntennaRadio da = q.da_terra ? etere_->antenna_migliore(q, st.x, st.y, st.z) : AntennaRadio{q.x, q.y, q.z};
@@ -181,7 +181,7 @@ VoloProva::RilevamentoRadio VoloProva::rilevamento_radio() const {
             out.x = p.x, out.y = p.y, out.z = p.z;
             const VoloCalendario& v = calendario_->voli()[static_cast<std::size_t>(s->volo)];
             militare = v.base >= 0 || v.patto;
-            out.chi = v.nominativo;
+            out.chi = mostra(v.nominativo);   // 0.94: il nome che si mostra (regola civili_094)
         } else {
             out.chi = etere_->canali()[static_cast<std::size_t>(s->canale)].stazione;
         }

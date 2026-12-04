@@ -31,6 +31,7 @@ difesa. Dalla 0.83 c'è anche il disturbatore di bordo, un ripetitore d'inganno:
 | Avvisatore di lancio (spia PUSK) | *nel gioco*: infrarosso, classe Mak-UL; capitolo D4, §D4.3.5 | nodo 83 (0.83.0) |
 | Localizzatore antiradar (selettore LOCALIZZ.) | *nel gioco*: ricevitore passivo che designa la Kh-58, descritto nel capitolo D1, §D1.3.8 | nodo 77 (0.77.0) |
 | Chaff e bengala | *nel gioco*: capitolo D4 | nodo 83 (0.83.0) |
+| Beryoza: il lampo del radar meteo degli aerei di linea, senza lettera, col tono un'ottava sotto; la metà davanti cieca a quei lampi quando il radar di bordo o il radar meteo emette (§C5.3.10) | *nel gioco*, solo disegno e suono | nodo 94 (0.94.0), regola `civili_094` |
 
 ## C5.3 Il modello
 
@@ -303,6 +304,57 @@ Chaff, bengala e avvisatore di lancio: capitolo D4 (0.83). Il localizzatore anti
 il modello è nel capitolo D1, §D1.3.8; non emette, quindi gli ascoltatori di questo capitolo non lo sentono. La libreria
 degli emettitori dal briefing (visione §5.2) è *concept*; l'ELINT del contenitore «Rakurs» è nel volume 1, capitolo 8.
 
+### C5.3.10 Il radar meteo degli aerei di linea (nodo 94, regola `civili_094`)
+
+*Dalla 0.94.0. Progetto: `docs/09` E10; dossier 23 §6.1 e §6.13 (il parametro `spo15.civil_wxr`); dossier 22 (il Groza); dossier 02 §4.1. Codice: `app/civili.{hpp,cpp}` (`lampi_radar_meteo`, `radar_meteo_del_volo`, `tempo_per_radar_meteo`), `app/volo_civili.cpp` (`VoloProva::lampi_radar_meteo`), `volo_prova.cpp` (`disegna_spo15`, `strumenti`), `volo_comandi.cpp` (il tono). Dati: `data/traffico_aereo/segni_civili.toml`, `[radar_meteo]`. Volume 1: capitolo 6, §6.5; capitolo 10, §10.16.*
+
+**Che cosa.** Il radar meteo degli aerei di linea lavora in banda X, dentro la banda della Beryoza (4,4–10 GHz). Il dossier 23 lo dà come «sì, a colpi»: un lampo di settore a ogni passata del fascio, senza lettera del tipo, con la direzione. È **solo disegno e suono**: i lampi si calcolano quando si disegna il pannello e quando si sceglie il suono, mai nel passo; non entrano nell'elenco dei contatti della difesa, nello stato del volo né nell'impronta.
+
+**Chi ce l'ha.** Fra i tipi del calendario: A300, A310, B727, B737-200 e -300, B747, DC-9, MD-82, DC-10, L-1011, F28, BAC 1-11, DC-8F, F27, a 10 kW, ±90°; Tu-134, Tu-154, Il-18, Il-62 col Groza, 9 kW, ±100°. Il Cessna 172 no. I voli militari no.
+
+**Chi l'ha acceso** (`radar_meteo_del_volo`). Per ogni aereo, dal seme della difesa, dalla coda e dal giorno, con un sale suo che non tocca nessun'altra estrazione del mondo: acceso o spento, il periodo della passata, la fase, l'inclinazione del fascio. La probabilità d'acceso dipende dal tempo (`tempo_per_radar_meteo`): coi temporali (celle) 1; con copertura almeno metà o pioggia 0,6; se no 0,3. Spento comunque a terra, sotto i 300 m, nel primo minuto dopo lo stacco e nell'ultimo prima del contatto.
+
+**Il lampo** (`lampi_radar_meteo`, per ogni volo civile in aria, entro 300 km). C'è se:
+
+1. il Prizrak è davanti all'aereo, dentro il suo settore (±90° o ±100° dalla prua);
+2. il fascio è su di lui adesso: `fmod(t + fase, periodo) < lampo_s`;
+3. il livello supera la soglia della Beryoza:
+
+   ```
+   P_r [dBm] = 10·log10(P_t [mW]) + G + (0 sul fascio, lobi fuori) + G_r − L − 20·log10(4π f / c) − 20·log10(R)
+   livello = P_r − S_min ≥ 0
+   ```
+
+   con la Beryoza di §C5.4.1 (G_r 0 dBi, L 3 dB, S_min −45 dBm). È «sul fascio» se l'elevazione del Prizrak vista dall'aereo sta entro metà del fascio in elevazione (2°) dall'inclinazione del volo; se no vale il lobo, −25 dB;
+4. l'elevazione sta nella copertura delle antenne della Beryoza;
+5. la metà davanti della Beryoza non è cieca: se il radar di bordo (N010) o il radar meteo del Prizrak emette, i lampi entro ±90° dalla prua non ci sono (dossier 02 §4.1);
+6. la linea di vista passa sopra il terreno: venti campioni lungo il raggio, con la Terra curva a 4/3.
+
+Portate che ne vengono (CALCOLO, come nel dossier 23 §6.13): a 10 kW sul fascio 50,9 km, sui lobi 2,9 km.
+
+**Come si vede** (`disegna_spo15`). Ogni lampo è un contatto di passaggio, solo per il disegno: accende la spia del suo settore e conta per la minaccia principale come gli altri, quindi ha l'alone se è il più forte, e le spie di potenza. **Nessuna lettera** (l'apparato non ha i radar meteo in libreria: la «С» falsa che il dossier dà come [B] non si fa) e mai AGG. Sulla striscia breve delle viste alta, sensore e carta (`strumenti`) il lampo più forte dà il settore senza sigla, ma solo se nessun radar vero è nell'elenco: le spie di un radar vero hanno la precedenza.
+
+**Come si sente** (`VoloProva::suoni`). Quando un aereo di linea entra fra quelli che lampeggiano, `spo_scoperta` a volume 0,35 (invece di 0,6) e a mezza frequenza: le due note di scoperta un'ottava sotto (PROPOSTA DI GIOCO: i toni veri non si sono trovati). Non mentre si è agganciati. Il volume è la manopola di sempre.
+
+| Parametro | Valore | Unità | Chiave | Natura |
+|---|---|---|---|---|
+| Frequenza | 9,36 | GHz | `f_ghz` | [M] (23 §6.1: 9345–9375 MHz) |
+| Potenza, tipi occidentali e F27 | 10 | kW | `[[radar_meteo.tipo]] kw` | [M] di classe (RM121, RT-1301B); per tipo STIMA (RDR-1E/4A, WXR-700 non trovati) |
+| Potenza, Groza (Tu-134, Tu-154, Il-18, Il-62) | 9 | kW | idem | [A] (22) |
+| Guadagno d'antenna | 34 | dB | `guadagno_db` | CALCOLO del dossier 23 §6.13 (i Groza 32 dB, [A]) |
+| Lobi laterali | −25 | dB | `lobi_db` | [B] |
+| Fascio in elevazione | 4 | ° | `fascio_el_deg` | CALCOLO del dossier 22 (70·λ/D su 560 mm) |
+| Inclinazione del fascio, per volo | −4…0 | ° | `inclinazione_deg` | STIMA |
+| Settore, occidentali; Groza | ±90; ±100 | ° | `settore_deg` | [M]; [A] (22) |
+| Una passata ogni, occidentali; Groza | 4–8; 4,3–5,9 | s | `periodo_s` | [B] (23 §6.13); [A] (22) |
+| Durata del lampo | 0,15 | s | `lampo_s` | [B]: 0,1–0,2 |
+| Acceso: sereno; nubi a metà cielo o pioggia; temporali | 0,3; 0,6; 1 | — | `acceso_sereno`, `acceso_nubi`, `acceso_temporali` | [B]; STIMA nostra; [B] |
+| Spento sotto | 300 | m | `quota_min_m` | STIMA (23 §6.1, «spesso spento a terra» [B]) |
+| Spento dopo lo stacco e prima del contatto | 60 | s | `civili.cpp` | STIMA |
+| Portata sul fascio; sui lobi (10 kW) | 50,9; 2,9 | km | — | CALCOLO, con la soglia STIMA [B] della Beryoza |
+
+**Che cosa non fa.** Il radar meteo dei civili in banda C, che il dossier non conferma in uso. La lettera «С» falsa. Una memoria dei lampi: ogni passata vale per sé.
+
 ## C5.4 Parametri
 
 ### C5.4.1 La Beryoza
@@ -502,6 +554,15 @@ soglia −60 dBm.
 `P_r(20 km) = 51,0 + 39,5 + 0 − 3 + 20·log10(0,02998 / (4π·20 000)) = 87,5 − 138,5 = −51,0 dBm`;
 `livello = −51,0 + 60 = 9,0 dB`, quindi `⌊9/3⌋ + 1 = 4` spie. A 5 km il livello è 21 dB: 8 spie.
 
+**Il radar meteo dei civili (0.94.0).** `engine/test/prove_civili_094.cpp` (capitolo E5, §E5.7): «radar meteo: i tipi del
+calendario, il seme, il settore, la passata, la portata sul fascio e sui lobi» (fuori dal volo); «radar meteo nel volo»:
+davanti a un aereo di linea col radar meteo acceso la Beryoza ha i lampi, senza lettera; dietro no; a regola spenta
+niente.
+
+**Esempio svolto a mano: la portata del radar meteo** (§C5.3.10). 10 kW = 70 dBm, 34 dB, Beryoza a 0 dBi con 3 dB di
+perdite e soglia −45 dBm, 9,36 GHz (`20·log10(4π f / c) = 51,9 dB`). Sul fascio
+`70 + 34 + 0 − 3 − 51,9 − 20·log10(R) ≥ −45`, cioè `20·log10(R) ≤ 94,1`: R ≤ 50,9 km. Sui lobi, 25 dB in meno: R ≤ 2,9 km.
+
 ## C5.8 Fonti
 
 - Dossier 06 §6.1 (ricevitore a una via), §6.2–§6.5 (disturbo, J/S, burn-through, home-on-jam), §8.1 (ESM NATO),
@@ -509,6 +570,9 @@ soglia −60 dBm.
 - Dossier 02 §4.1 (SPO-15LM), §4.2 (disturbatori), §4.3 (localizzatori), §4.5 (implicazioni per il gioco), §7
   (dotazione proposta), §3.7 (le emissioni proprie si sentono).
 - Dossier 22 (radar meteo Groza), dossier 04 §6.3 (che cosa sente la Beryoza nella slice).
+- Per il radar meteo degli aerei di linea (0.94.0): dossier 23 §6.1 (banda, potenze di classe, prassi) e §6.13 (che cosa
+  ne sente la Beryoza, il CALCOLO delle portate); `docs/09` E10; dati in `data/traffico_aereo/segni_civili.toml`, `[radar_meteo]`,
+  riga per riga col grado.
 - Visione §5.2 (`docs/00_VISIONE.md`); programma armi, nodo 83 (`docs/07_progetto_armi_e_balistica.md`).
 - Dati: `data/sensori/spo15.toml`, `relyef.toml`, `radioaltimetro.toml`, `doppler.toml`, `rsbn.toml`, `radar_meteo.toml`;
   `data/scenari/slice_fulda.toml` (`[[ascolto]]`, `[allerta_esm]`); `data/radar/`.

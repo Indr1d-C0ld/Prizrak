@@ -70,6 +70,7 @@
 #include <SDL3/SDL.h>
 
 #include "banco_prova.hpp"
+#include "civili.hpp"
 #include "grafica/immagine.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/orologio.hpp"
@@ -676,6 +677,7 @@ int main(int argc, char** argv) {
             const Terreno terreno = Terreno::carica(dati + "/terreno/fulda");
             CalendarioAereo c = CalendarioAereo::carica(dati + "/traffico_aereo/rete.toml", terreno);
             c.genera(giorno_c, 1986);
+            const NomiVoli nomi = NomiVoli::carica(dati + "/traffico_aereo/nomi_inventati.toml");   // 0.94: i nomi che il gioco mostra
             const auto hhmm = [](double s) {
                 const int m = static_cast<int>(std::lround((s + 86400.0) / 60.0)) % 1440;
                 char b[8];
@@ -686,7 +688,7 @@ int main(int argc, char** argv) {
                 if (ora_c < 0.0 ? !v.oggi : !v.attivo(ora_c * 3600.0)) continue;
                 const auto& da = c.aeroporti()[static_cast<std::size_t>(v.da)];
                 const auto& al = c.aeroporti()[static_cast<std::size_t>(v.a)];
-                std::printf("%s-%s %-20s %-5s %-7s %-7s coda %d", hhmm(v.t_partenza).c_str(), hhmm(v.t_arrivo).c_str(), v.nominativo.c_str(), c.tipi()[static_cast<std::size_t>(v.tipo)].id.c_str(), da.id.c_str(), al.id.c_str(), v.coda);
+                std::printf("%s-%s %-20s %-5s %-7s %-7s coda %d", hhmm(v.t_partenza).c_str(), hhmm(v.t_arrivo).c_str(), nomi.mostra(v.nominativo).c_str(), c.tipi()[static_cast<std::size_t>(v.tipo)].id.c_str(), da.id.c_str(), al.id.c_str(), v.coda);
                 if (ora_c >= 0.0) {
                     const PosaVolo p = v.posa(ora_c * 3600.0);
                     double lat = 0, lon = 0;

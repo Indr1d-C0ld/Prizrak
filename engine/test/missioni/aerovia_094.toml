@@ -1,0 +1,69 @@
+# Foglio di PROVA del nodo 94 (regola civili_094; docs/10 §4.5, T6 «l'istante»), non una missione del gioco: non sta in data/missioni e la
+# scheda degli ordini non lo offre. Il Prizrak, in pace, attraversa ad angolo retto l'aerovia che NORDKAP 603 (un B727 da nord verso
+# Francoforte, a FL300) percorre alle 11:04 del 17 ottobre 1986, nel punto e nell'istante in cui l'aereo di linea ci passa, 600 m più in
+# alto: per i radar a due coordinate (i civili e quelli dell'est) le battute di quei pochi giri d'antenna cadono nella cella della sua eco.
+# Si vola col SAU in ROTTA (prizrak --sau), alla velocità della partenza in volo. Lo vola engine/test/prove_civili_094.cpp, che ne salva il
+# nastro con PRIZRAK_NASTRO_AEROVIA. Coordinate e ora dal calendario di quel giorno (seme dello scenario slice_fulda): se il calendario
+# cambia, l'incrocio non è più lì e la prova lo dice. Tutto PROPOSTA DI GIOCO.
+
+nome = "Prova dell'aerovia"
+ordine = 94
+data = "17 ottobre 1986"
+ora_partenza = [11, 2, 30]          # 90 s prima dell'incrocio (11:04:00)
+scenario = "slice_fulda"
+sommario = "Foglio di prova: attraversare un'aerovia sotto un aereo di linea."
+difficolta = "PROVA · NON È UNA MISSIONE"
+
+[meteo]
+regime = "tavola5"
+vento_m_s = 4.0
+
+[conflitto]
+ammessi = ["guerra_fredda"]
+di_serie = "guerra_fredda"
+
+# 51,37 N 9,88 E, a 8544 m di quota (8170 m sul terreno), 600 m sotto FL300, verso ovest: col SAU la via passa sotto A dopo 90 s, ad
+# angolo retto con quella di NORDKAP 603; abbastanza vicino perché il suo equipaggio lo veda (dossier 23 §6.8: 1,5 km di giorno)
+[partenza]
+lat = 51.3734
+lon = 9.8755
+sul_terreno_m = 8170.0
+prua = 270.9
+
+[[rotta]]
+nome = "A"                          # l'aerovia: qui sotto NORDKAP 603, alle 11:04:00
+lat = 51.3763
+lon = 9.5910
+tempo_s = 90
+
+[[rotta]]
+nome = "U"
+lat = 51.3821
+lon = 8.9889
+tempo_s = 270
+
+[obiettivi]
+sito = "batteria_ihawk"             # nessuno: il foglio vuole un sito, e il volo non ci va
+primari = ["hpi"]
+finestra_s = 600
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[briefing]
+timbro = "PROVA"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 0094/P   17.10.86"
+foto = "Foto 1  17.10.86"
+righe = [
+  "FOGLIO DI PROVA № {ordine}",
+  "{data}, ore {ora}",
+  "",
+  "1. Non è una missione: è la",
+  "   prova dell'aerovia (T6).",
+  "2. Rotta A e U col SAU, a 850",
+  "   km/h, 8500 m di quota.",
+  "3. Sotto A, alle 11:04, passa",
+  "   un aereo di linea a FL300.",
+  "4. Emissioni radar vietate.",
+  "   Codice di missione: {codice}.",
+]

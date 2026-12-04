@@ -55,8 +55,9 @@ std::string VoloProva::marche_smarrito() const {
     return {};
 }
 
-void VoloProva::firma_avvistamento(double t, const std::string& chi, int genere, const std::string& come, double distanza_m) {
+void VoloProva::firma_avvistamento(double t, const std::string& chi_vero, int genere, const std::string& come, double distanza_m) {
     if (!regole_.firma_089) return;
+    const std::string chi = mostra(chi_vero);   // 0.94: il nome che si mostra; la corrispondenza è uno a uno, e chi è chi non cambia
     // uno per chi e per modo: chi ti tiene per dieci minuti ti ha visto una volta
     for (const Avvistamento& a : avvistamenti_)
         if (a.chi == chi && a.come == come) return;

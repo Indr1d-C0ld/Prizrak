@@ -3,7 +3,7 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -286,6 +286,8 @@ quel che conta per non farsi vedere.
 
 *Dalla 0.93.0* il cielo civile cambia col gradino: in crisi un po' meno pieno, in guerra limitata chiuso sopra la zona delle operazioni e magro fuori (§10.15).
 
+*Dalla 0.94.0* le compagnie si mostrano con nomi inventati; all'est un piano spiega un'eco sola, e accanto a un volo del corridoio restate ignoti; il radar meteo di un aereo di linea davanti a voi accende la Beryoza; il rapporto di chi vi vede è una prova solo se coincide con una vostra traccia o con un allarme per voi (§10.16).
+
 Quando **il teatro è in guerra aperta** il cielo è chiuso: niente civili, niente militari in pace, e con loro niente quadri,
 controllori, caccia d'allarme, SAM dell'est (quelli a esito di prima della 0.84) e autenticazione. Restano le batterie, il centro
 di Lauda, i radar e l'E-3. Dalla 0.84 dovrebbero restare anche le difese a terra del Patto con la loro catena (§10.13), e non
@@ -328,6 +330,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
   paragrafo: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, i MiG-29, il disturbo amico, il
   livello che cambia durante il volo.
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
+- *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina; la voce in cuffia non dice i nomi nuovi delle compagnie.
 
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
 
@@ -740,3 +743,38 @@ Il gradino (capitolo 12, §12.1.6) dice a che livello stanno le difese. Dalla 0.
 Che cosa vuol dire per voi. In crisi il cielo è quasi quello di sempre. In guerra limitata, sopra la zona, **non c'è nessuno fra cui nascondersi** e nessun testimone civile: ogni eco è un militare, o siete voi. Fuori dalla zona vola circa un aereo di linea su tre.
 
 **Le coppie d'allarme della Luftwaffe in pace.** Fino al 3 ottobre 1990 la polizia dell'aria sopra la Germania Federale, in pace, era delle tre potenze; le *Alarmrotten* della Luftwaffe, a Neuburg e a Wittmund, si alzavano solo in spazio aereo internazionale (volume 3, capitolo 5). Nel teatro del gioco di spazio aereo internazionale non ce n'è: dalla 0.93.0, quando lo schema NATO è in pace (guerra fredda e tensione sotto 1), **NEUBURG e WITTMUND non decollano mai per una traccia**. Decolla la base alleata più pronta: Bitburg al posto di Neuburg, Soesterberg al posto di Wittmund. Dall'allerta in su comandano le autorità alleate, e la coppia può essere di chiunque, come prima. Fino alla 0.92 le due coppie tedesche decollavano anche in pace, se erano le più pronte.
+
+## 10.16 I segni del civile e i voli anonimi
+
+*Nodo 94, versione 0.94.0 (regola `civili_094`). Riferimenti: `docs/10` §4.2 e §4.5; dossier 36 §3.3 e §3.4; dossier 23 §6.1 e §6.13; i dati in `data/traffico_aereo/nomi_inventati.toml` e `segni_civili.toml`. I numeri nel volume 2: capitolo E4, §E4.14 (i segni per il Patto e i nomi); capitolo E5, §E5.3.19 (il rapporto, il briefing, il debriefing); capitolo C5, §C5.3.10 (il radar meteo sull'SPO-15). Nessun tasto nuovo.*
+
+Il cielo pieno (§10.8) non cambia: stessi voli, stessi orari. Cambiano i nomi delle compagnie, che cosa dice di voi chi guarda, e che cosa ne sapete prima e dopo.
+
+**I nomi sono inventati.** Le compagnie del traffico civile si mostrano con nomi inventati, in stile d'epoca: BLUE MERIDIAN, KINGSWAY, RHEINSTERN, NORDKAP, PEGNITZ, ELBFALKE, HABICHT, AIR LUTECE, ZARNITSA, TRANSFRACHT, SPREEFLUG. Il numero del volo resta: BLUE MERIDIAN 630. I nomi nuovi stanno nella striscia della radio, nel goniometro, nel registro di bordo, negli eventi e nel sommario del debriefing, nelle prove, nel verbale e nelle etichette del replay. Aerovie, quote, tipi e orari restano quelli ricostruiti. AEROCLUB e i nominativi militari restano come sono; il trasporto militare sovietico, che in radio si chiamava come la compagnia di bandiera, si mostra ZARNITSA come tutti i testi. La voce in cuffia non ha ancora le parole nuove: salta il nome e dice il numero, mentre la striscia lo scrive. I nastri di prima della 0.94.0 mostrano i nomi d'allora. Le corrispondenze sono nel volume 2, §E4.14; il perché nel volume 3, capitolo 6.
+
+**Accanto a un volo del corridoio restate ignoti.** Per un radar militare dell'est un aereo occidentale non risponde mai all'interrogatore: è un'eco senza risposta, come voi. Lo spiega solo il piano che l'est conosce (i voli per e dalla RDT e quelli dei corridoi), col posto, entro 15 km dal punto del piano, e con l'ora. Questo c'era già. Dalla 0.94.0, nei due centri dell'est (COTTBUS e ZGS FUERSTENWALDE), valgono altri due segni:
+
+- **un piano spiega un'eco sola.** Se il centro ha già messo un'eco sotto quel nome, un'altra eco senza risposta vicino allo stesso piano resta ignota: è un'eco in più accanto a un volo già spiegato. Chi prende il nome lo decide chi arriva prima al confronto. Due echi alla stessa quota misurata, entro 1500 m, sono invece lo stesso aereo visto due volte, e il piano vale per tutte e due. PROPOSTA DI GIOCO;
+- **la quota**, quando il radar la misura, deve stare entro 1500 m da quella del piano (STIMA).
+
+Fino alla 0.93 il Prizrak a meno di 15 km da un volo del corridoio prendeva il nome di quel volo. Ora resta un'eco ignota, e un'eco ignota per l'est può far alzare i caccia del Patto (§10.3, §10.13). I casi dubbi restano dubbi: chi ha perso la radio, chi ha il transponder muto, chi è fuori corridoio a più di 15 km dal suo piano non è spiegato.
+
+Il segno della quota, per voi, non vale. I radar dell'est del teatro (P-37, P-18, P-19, AVIA-B) sono a due coordinate: la quota la sanno solo dal secondario sovietico, che un occidentale non ha. Nel modello di oggi, però, un radar riceve la quota del modo C anche da un aereo che al suo interrogatore non risponde. È un difetto del modello, trovato in questo nodo e non corretto: correggerlo cambierebbe l'impronta e i nastri. Il Prizrak non ha modo C, quindi non ha una quota da confrontare.
+
+Per la NATO non cambia niente: un civile si riconosce dal codice e dal piano, e chi ha il transponder guasto e l'ha annunciato si riconosce per posizione (capitolo 12, §12.1.5).
+
+**Il lampo del radar meteo.** Molti aerei di linea volano col radar meteo acceso. Lavora in banda X, dentro la banda dell'SPO-15. Se siete davanti a uno di loro, dentro il suo settore e in vista, la Beryoza ha un lampo a ogni passata del suo fascio: una ogni 4–8 secondi, per 0,15 s. Sul fascio arriva da una cinquantina di chilometri, dai lobi laterali da 3. È acceso tre volte su dieci col sereno, sei su dieci con nubi a metà cielo o con la pioggia, sempre coi temporali; è spento a terra, nel primo minuto dopo il decollo, nell'ultimo prima dell'atterraggio e sotto i 300 m. Il Cessna dell'aviazione generale non ce l'ha. Chi ce l'ha acceso, e con che ritmo, viene dal seme della sortita e dall'aereo: rifacendo la missione è lo stesso. Come si vede e si sente: capitolo 6, §6.5.
+
+Che cosa vuol dire per voi. Un lampo senza sigla, che torna a ritmo regolare, viene quasi sempre da un aereo di linea davanti a voi, col muso verso di voi. Da solo non basta per dirlo: aiutano la vista, l'aerovia, la voce in frequenza. Se il vostro radar di bordo o il vostro radar meteo emette, la metà davanti è cieca, e quei lampi non arrivano. È solo disegno e suono: non cambia il volo.
+
+**Il rapporto dell'equipaggio.** Un aereo di linea che vi vede (di giorno entro 1,5 km, se vi avvicinate, sette volte su dieci: §10.8) lo dice al controllore e per radio. Nel 1986 la RFT registrò 42 incontri pericolosi [A]: un rapporto così era routine. Dalla 0.94.0 è una riga di routine, e da solo **non è una prova**. Diventa una prova di grado 5, un testimone, solo se coincide, entro 15 minuti e 40 km, con un vostro segno: una vostra traccia ignota su un quadro (della NATO, civile o dell'est), un'eco notata da un centro, una chiamata su 121,5, i caccia alzati per voi. Vale anche se il segno arriva dopo il rapporto, dentro la finestra. Allora ha le conseguenze di sempre di un testimone: la BFS, la stampa locale, +0,2 di tensione (§10.6; capitolo 12, §12.1.5). Finestra e distanza sono PROPOSTA DI GIOCO. I nastri di prima della 0.94.0 contano ogni rapporto come testimone.
+
+Che cosa vuol dire per voi. Passare vicino a un aereo di linea, senza altri segni di voi nei dintorni, lascia una riga che nessuno legge. Lo stesso passaggio mentre un centro vi ha come traccia ignota lascia un testimone.
+
+**Prima e dopo.** Nel briefing, sul foglio 2 dell'ordine, c'è il traffico civile che l'orario promette per le ore della sortita e per le aerovie vicine alla rotta (capitolo 12, §12.3). Nel debriefing le battute che un'altra eco vi ha coperto si contano per tutti i radar che guardavano, e i rapporti degli equipaggi si contano a parte (capitolo 12, §12.5).
+
+**Passare sotto, nell'istante giusto.** Un'eco più forte nella stessa cella copre la vostra (§10.2, §10.8). La prova del nodo: attraversare ad angolo retto, 3000 m sotto, l'aerovia di NORDKAP 603, un B727 a FL300, nell'istante in cui lui passa. Risultato: 7 battute nascoste sotto di lui, quasi tutte dei radar dell'est, che sono a due coordinate. Dieci minuti prima, sulla stessa via: nessuna. **La traccia ignota resta in tutti e due i casi.** Passare sotto un aereo di linea copre solo i pochi giri d'antenna in cui si è nella sua cella: si è un'eco in più dove le echi ignote sono normali, non si sparisce. Più vicini, 600 m sotto (sul foglio di prova), le battute nascoste sono 10, ma il suo equipaggio vi vede e lo riferisce, e il rapporto coincide con la traccia ignota di FRANCOFORTE: è un testimone.
+
+Seguire un aereo di linea resta possibile, e nessuno lo consiglia: la scia, la posizione da tenere, l'eco nuova quando vi separate e gli occhi dell'equipaggio sono tutti veri.
+
+**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); la correzione della quota del modo C che l'est legge da chi non risponde; le voci della radio coi nomi nuovi; l'orario dei voli come pagina del fascicolo (nodo 96).

@@ -170,6 +170,13 @@ pannello completo F7); nelle viste alta, sensore e carta ne resta il riassunto n
   secondo, finché l'aggancio dura. Un radar rotante, che sparisce e torna a ogni giro, dà le due note a ogni giro. Il
   volume è la manopola sul pannello GUERRA EL. (`F9`): 0 lo zittisce, parte a metà. I toni veri non si sono trovati:
   sono PROPOSTA DI GIOCO, e si sentono soltanto, senza toccare il volo.
+- **Il radar meteo degli aerei di linea** (*dalla 0.94.0*, capitolo 10, §10.16). Lavora a 9,36 GHz, dentro la banda
+  dell'apparato. Se siete davanti a un aereo di linea che ce l'ha acceso, dentro il suo settore e in vista, a ogni passata
+  del fascio (una ogni 4–8 s) c'è un lampo di 0,15 s: la spia del settore, con l'alone se è il segnale più forte, e le
+  spie di potenza. **Nessuna sigla del tipo**, perché l'SPO-15 non ha i radar meteo in libreria, e mai AGG. Sulla
+  striscia delle viste alta, sensore e carta compare il settore senza sigla; un radar vero ha la precedenza. In cuffia un
+  tono basso e più piano: le note della scoperta un'ottava sotto (PROPOSTA DI GIOCO). Se il vostro radar di bordo o il
+  vostro radar meteo emette, la metà davanti è cieca, e i lampi da lì non arrivano. Solo disegno e suono: non tocca il volo.
 
 Sotto l'SPO-15 c'è l'**indicatore di firma**: una rosa con la vostra firma in banda X per settore di 30° (verde sotto
 0,1 m², gialla fino a 2, rossa oltre), con le baie e la torretta di adesso; le tacche bianche sul bordo sono i radar

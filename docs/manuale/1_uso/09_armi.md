@@ -1413,7 +1413,7 @@ Due cose cambiano insieme ai missili (regola `aria_aria_081`):
 | «LANCIO NEGATO: …» | cercatore non agganciato, serve РНП, o un limite di lancio |
 | «LANCIO FUORI ZONA» | lanciato col cercatore agganciato ma fuori dalla zona |
 | «R-73 N. 1: BERSAGLIO PERSO (…), VA DRITTO» | in volo |
-| «R-73 N. 1: ABBATTUTO LUFTHANSA 963 · A 1,2 M» | l'aereo cade |
+| «R-73 N. 1: ABBATTUTO RHEINSTERN 963 · A 1,2 M» | l'aereo cade; *dalla 0.94.0* il registro scrive le compagnie civili coi nomi inventati (capitolo 10, §10.16) |
 | «R-73 N. 1: A SEGNO, DANNEGGIATO … · A 4,1 M» | colpito, non cade |
 | «R-60M N. 1: AUTODISTRUZIONE · MANCATO DI 340 M» | fine del volo |
 | «R-27R N. 1: A TERRA», «…: A TERRA NON ARMATO, INTERO» | il missile è arrivato al suolo |

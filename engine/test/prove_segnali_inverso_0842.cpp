@@ -161,7 +161,8 @@ TEST_CASE("segnali 0.84.2 nel volo, il caso inverso completo (S9): il Prizrak fa
         CHECK(r.dato.genere == 0);
         CHECK(nel_registro(v, "SEGNALE: DONDOLIO DELLE ALI"));
         CHECK(nel_registro(v, "SEGNALE: «SEGUIMI» (SERIE 1) A "));
-        CHECK(nel_verbale(v, "Prizrak: fa lui la serie 1 a " + r.dato.chi, "davanti a sinistra, dondola le ali, «seguimi»"));
+        // 0.94 (regola civili_094): il verbale mostra i nomi inventati; r.dato.chi resta la chiave del calendario
+        CHECK(nel_verbale(v, "Prizrak: fa lui la serie 1 a " + v.mostra(r.dato.chi), "davanti a sinistra, dondola le ali, «seguimi»"));
         CHECK(nel_verbale(v, "fa lui la serie 1", "l'ha visto e capito"));   // di giorno, da 270 m, davanti a sinistra: lo vede
         REQUIRE((r.dato.esito == 2 || r.dato.esito == 3));
         const double virata = std::remainder(r.prua_dopo - r.prua_prima, 360.0);
@@ -169,13 +170,13 @@ TEST_CASE("segnali 0.84.2 nel volo, il caso inverso completo (S9): il Prizrak fa
             // segue: prende la rotta che il Prizrak ha quando lui si decide (il Prizrak intanto ha cominciato la virata a sinistra), e resta
             // scritto. Non gli si può chiedere altro
             segue = true;
-            CHECK(nel_verbale(v, r.dato.chi + ": ha visto la serie 1 e segue"));
+            CHECK(nel_verbale(v, v.mostra(r.dato.chi) + ": ha visto la serie 1 e segue"));
             CHECK(nel_verbale(v, "Il Prizrak non può pretendere altro"));
             CHECK(virata < -5.0);
             CHECK(virata > -40.0);
         } else {
             chiama = true;
-            CHECK(nel_verbale(v, r.dato.chi + ": ha visto la serie 1 e non segue: chiama sul canale di soccorso"));
+            CHECK(nel_verbale(v, v.mostra(r.dato.chi) + ": ha visto la serie 1 e non segue: chiama sul canale di soccorso"));
             (void)virata;   // va per la sua strada, che può anche essere una virata del suo piano: qui non si misura
         }
         // un aereo ignoto che intercetta un civile: pesa. Il rapporto dell'equipaggio è una prova, alta perché l'ha visto di giorno da vicino

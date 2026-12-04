@@ -282,7 +282,7 @@ void ScenaReplay::disegna_divina(Tela& t) {
             a_schermo(k.x, k.y, px, py);
             const std::uint8_t c = k.stato == Correlazione::sconosciuta ? ROSSO : k.stato == Correlazione::in_corso ? GIALLO : VERDE;
             t.cornice(px - 2, py - 2, 5, 5, c);
-            if (segui_ && !k.nominativo.empty()) b7_.disegna(t, px + 5, py - 3, k.nominativo, c);
+            if (segui_ && !k.nominativo.empty()) b7_.disegna(t, px + 5, py - 3, v.mostra(k.nominativo), c);   // 0.94: coi nomi inventati
         }
     if (const DifesaAerea* d = v.difesa()) {
         const double ora = tempo();

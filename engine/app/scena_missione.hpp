@@ -98,6 +98,10 @@ public:
     // vola il reparto di copertura. Corte: al più 27 lettere l'una
     std::vector<std::string> righe_evento() const { return righe_evento_; }
     int giorno_del_volo() const { return giorno_volo_; }
+    // 0.94 (regola civili_094; T5, docs/10 §4.5): il traffico civile che l'orario promette per le ore della sortita e per le aerovie vicine alla
+    // rotta, a matita sul foglio delle regole. Calcolato nel disegno, una volta per decollo, da un calendario fatto a parte: non tocca il volo
+    bool civili_accesi() const { return opzioni_.regole.civili_094 && conflitto_acceso() && !dm_.esercizio.attivo(); }
+    std::vector<std::string> righe_traffico_previsto();
     // l'avviso della schermata del carico, se il carico di adesso è contro le regole della notte; vuoto se no
     std::string avviso_del_carico() const;
     double pavimento_del_volo() const { return conflitto_acceso() ? std::max(dm_.tensione_minima, pavimento_tensione(gradino_del_volo())) : dm_.tensione_minima; }
@@ -312,6 +316,8 @@ private:
     bool dati_eventi_letti_ = false;
     std::vector<std::string> eventi_forzati_, righe_evento_;
     int giorno_volo_ = 290;
+    bool previsto_fatto_ = false;                     // 0.94: il traffico previsto di questo decollo è già calcolato
+    std::vector<std::string> righe_previsto_;
     void prepara_eventi(int giorno, Gradino gradino, int sortite);   // genera gli eventi, dà gli ordini al volo, scrive le righe a matita
     // 0.91: la quota del rifornimento fuori dalle nubi del giorno all'ora dell'incontro (secondi dalla mezzanotte): q0 se è libera; se no
     // 500 m sopra o sotto, poi 1000…, fra 2000 e 6000 (docs/11 §4.3); −1 se non c'è un livello libero

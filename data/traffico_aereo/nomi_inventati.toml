@@ -1,0 +1,101 @@
+# I voli anonimi (nodo 94, regola civili_094; docs/10 §4.2, U12). Le compagnie e i nominativi del traffico civile sono INVENTATI, in stile
+# d'epoca: nessun nome vero di compagnia, di persona o di volo. Aerovie, quote, tipi d'aereo e orari restano quelli ricostruiti in rete.toml.
+#
+# Come funziona: rete.toml tiene i nominativi d'epoca veri come CHIAVE interna del calendario (l'ordine dei voli a parità d'orario e la
+# flotta di ciascuna compagnia dipendono da quella stringa: cambiarla cambierebbe il cielo e i nastri). Questo file dice come il gioco li
+# MOSTRA: radio sentita in cuffia, etichette, registro di bordo, debriefing, prove e ogni testo del dopo. Solo testo: nessuna estrazione,
+# nessun ordinamento, nessun confronto che decida qualcosa usa questi nomi. A regola spenta (i nastri di prima della 0.94.0) il gioco
+# mostra i nomi di allora.
+#
+# «vero»: il nominativo radio com'è in rete.toml (e, per AEROFLOT, anche in militari.toml). «nome»: quello che si mostra. «compagnia»: come
+# la si chiama per esteso nel manuale. «paese»: da dove viene, perché lo stile resti quello. Le somiglianze con designatori veri sono
+# casuali e non volute; l'elenco completo dei designatori ICAO del 1986 non è stato consultato (da ricontrollare se serve).
+# Restano come sono: AEROCLUB (non è una compagnia) e i nominativi militari di militari.toml, che non sono compagnie.
+
+[[compagnia]]
+vero = "CLIPPER"
+nome = "BLUE MERIDIAN"
+compagnia = "Blue Meridian Airways"
+paese = "Stati Uniti"
+sigla_vera = "PA"
+sigla = "BM"
+
+[[compagnia]]
+vero = "SPEEDBIRD"
+nome = "KINGSWAY"
+compagnia = "Kingsway Air"
+paese = "Regno Unito"
+sigla_vera = "BA"
+sigla = "KW"
+
+[[compagnia]]
+vero = "LUFTHANSA"
+nome = "RHEINSTERN"
+compagnia = "Rheinstern Luftverkehr"
+paese = "Repubblica Federale"
+sigla_vera = "LH"
+sigla = "RS"
+
+[[compagnia]]
+vero = "SCANDINAVIAN"
+nome = "NORDKAP"
+compagnia = "Nordkap Air"
+paese = "Scandinavia"
+sigla_vera = "SK"
+sigla = "NK"
+
+[[compagnia]]
+vero = "NUERNBERGER"
+nome = "PEGNITZ"
+compagnia = "Pegnitz Flugdienst"
+paese = "Repubblica Federale"
+sigla_vera = "NF"
+sigla = "PZ"
+
+[[compagnia]]
+vero = "HAPAG LLOYD"
+nome = "ELBFALKE"
+compagnia = "Elbfalke Charter"
+paese = "Repubblica Federale"
+sigla_vera = "HF"
+sigla = "EF"
+
+[[compagnia]]
+vero = "CONDOR"
+nome = "HABICHT"
+compagnia = "Habicht Ferienflug"
+paese = "Repubblica Federale"
+sigla_vera = "DE"
+sigla = "HB"
+
+[[compagnia]]
+vero = "AIR FRANCE"
+nome = "AIR LUTECE"
+compagnia = "Air Lutèce"
+paese = "Francia"
+sigla_vera = "AF"
+sigla = "LT"
+
+[[compagnia]]
+vero = "AEROFLOT"
+nome = "ZARNITSA"
+compagnia = "Zarnitsa"
+paese = "Unione Sovietica"
+sigla_vera = "SU"
+sigla = "ZN"
+
+[[compagnia]]
+vero = "GERMAN CARGO"
+nome = "TRANSFRACHT"
+compagnia = "Transfracht Luftfracht"
+paese = "Repubblica Federale"
+sigla_vera = "GC"
+sigla = "TF"
+
+[[compagnia]]
+vero = "INTERFLUG"
+nome = "SPREEFLUG"
+compagnia = "Spreeflug"
+paese = "Repubblica Democratica"
+sigla_vera = "IF"
+sigla = "SF"

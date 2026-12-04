@@ -117,7 +117,7 @@ void VoloProva::osserva_passo(double t) {
         bool sue_luci = true;   // di notte, in pace, chi vola ha le luci accese
         if (b.id >= 1000) {
             for (const VoloCalendario& v : calendario_->voli())
-                if (1000 + v.coda == b.id && v.attivo(t_s)) tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)].id, marche = v.nominativo;
+                if (1000 + v.coda == b.id && v.attivo(t_s)) tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)].id, marche = mostra(v.nominativo);
         } else if (const ReazioneAerea::Caccia* c = reazione_ ? reazione_->trova(b.id) : nullptr) {
             // chi lo sta intercettando è già nel verbale, passo per passo: qui si conta chi è lui ad andare a vedere
             if (c->pratica >= 0 && reazione_->per_il_prizrak(c->pratica)) continue;
@@ -274,8 +274,8 @@ void VoloProva::serie1_del_prizrak(double t) {
     // 0.92 (regola qualita_092): la risposta a terra del Patto cade dentro la sua forbice dove dice la qualità del Patto; di linea com'è
     q.t_risposta = t + (q.esito == 5 ? S1_PATTO_TERRA_S + S1_PATTO_TERRA_PIU_S * parte_qualita(true).ritardi.sposta(caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n)) : S1_REAGISCE_S + S1_REAGISCE_PIU_S * caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n));
     RigaVerbale r;
-    r.t = t, r.del_caccia = false, r.chi = q.chi;
-    r.gesto = "fa lui la serie 1 a " + q.chi + (q.tipo.empty() || q.tipo == q.chi ? std::string() : " (" + q.tipo + ")") + ": davanti" + (s_destra <= 0.0 ? " a sinistra" : " a destra") + ", dondola le ali" + (buio ? (luci ? ", a luci accese" : ", a luci spente") : "") + ", «seguimi»";
+    r.t = t, r.del_caccia = false, r.chi = mostra(q.chi);   // 0.94: il nome che si mostra; q.chi resta la chiave del calendario
+    r.gesto = "fa lui la serie 1 a " + mostra(q.chi) + (q.tipo.empty() || q.tipo == q.chi ? std::string() : " (" + q.tipo + ")") + ": davanti" + (s_destra <= 0.0 ? " a sinistra" : " a destra") + ", dondola le ali" + (buio ? (luci ? ", a luci accese" : ", a luci spente") : "") + ", «seguimi»";
     r.visto = l.visto, r.capito = l.capito, r.perche = l.perche;
     verbale_note_.push_back(std::move(r));
     annota("SEGNALE: «SEGUIMI» (SERIE 1) A " + (q.tipo.empty() ? std::string("UN AEREO MILITARE") : q.tipo), {"SEGNALE: SEGUIMI", "A " + (q.tipo.empty() ? std::string("UN MILITARE") : q.tipo)});
@@ -295,7 +295,7 @@ void VoloProva::serie1_risposte(double t) {
             if (w.id == q.id) b = &w;
         if (!b) continue;
         RigaVerbale r;
-        r.t = t, r.nota = true, r.chi = q.chi, r.patto = q.est;
+        r.t = t, r.nota = true, r.chi = mostra(q.chi), r.patto = q.est;
         const std::string visto = q.notte ? "delle luci e una sagoma, di notte" : "un tipo che non conosce, con le stelle rosse";
         const ParteProva parte = q.est ? ParteProva::patto : ParteProva::nato;
         switch (q.esito) {
@@ -323,8 +323,8 @@ void VoloProva::serie1_risposte(double t) {
         // equipaggio descrive tipo e insegne (grado 5, sotto la fotografia); di notte luci e una sagoma (3). Ai nostri resta una riga in un registro (2)
         const int grado = q.genere == 2 ? 2 : q.notte ? 3 : 5;
         prove_.aggiungi(grado, parte, t, std::string(q.est ? "est_" : "") + "segnali:serie1:" + std::to_string(q.id),
-                        q.chi + ": intercettato da un aereo ignoto che gli ha fatto «seguimi». Ha visto " + visto);
-        fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, q.chi, "un aereo ignoto gli ha fatto la serie 1, «seguimi»: " + std::string(q.esito == 2 ? "l'ha seguito, e ha fatto rapporto" : q.esito == 3 ? "non l'ha seguito, e ha chiamato su 121,5" : q.esito == 4 ? "non l'ha seguito, e ha riferito" : "ha chiesto a terra, e non l'ha seguito"), q.id});
+                        mostra(q.chi) + ": intercettato da un aereo ignoto che gli ha fatto «seguimi». Ha visto " + visto);
+        fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, mostra(q.chi), "un aereo ignoto gli ha fatto la serie 1, «seguimi»: " + std::string(q.esito == 2 ? "l'ha seguito, e ha fatto rapporto" : q.esito == 3 ? "non l'ha seguito, e ha chiamato su 121,5" : q.esito == 4 ? "non l'ha seguito, e ha riferito" : "ha chiesto a terra, e non l'ha seguito"), q.id});
         verbale_note_.push_back(std::move(r));
     }
 }

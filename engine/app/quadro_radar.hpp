@@ -21,6 +21,8 @@ struct PianoDepositato {
     double x = 0, y = 0;   // dove dovrebbe essere adesso
     bool muto = false;     // ha il transponder guasto, e l'ha detto
     bool noto_est = false; // i piani che l'est conosce: chi vola nella RDT o nel corridoio
+    double z = 0.0;        // 0.94: la quota del piano adesso, se si sa
+    bool ha_z = false;
 };
 
 struct TracciaQuadro {
@@ -54,6 +56,11 @@ public:
     // 0.92 (regola qualita_092): dove cade, dentro la forbice di 1–3 minuti, il confronto col piano di un centro militare. Di serie di linea
     void qualita(const ForbiceQualita& ritardi) { ritardi_q_ = ritardi; }
     bool est() const { return est_; }
+    // 0.94 (regola civili_094; docs/10 §4.5, dossier 36 §3.3): i segni con cui un centro dell'est spiega un'eco che non risponde (un occidentale
+    // non risponde mai al loro interrogatore). Oltre al posto e all'ora del piano che conosce: la quota, se il radar la misura (entro quota_m);
+    // e un piano spiega un'eco sola (la prima che il centro ci ha messo sotto). Di serie spento: il centro fa quel che faceva alla 0.93
+    void segni_patto(bool si, double quota_m, bool un_piano_un_eco) { segni_ = si, segni_quota_m_ = quota_m, un_piano_ = un_piano_un_eco; }
+    int dubbi() const { return dubbi_; }   // 0.94: le volte che un'eco vicina a un piano noto è restata ignota per la quota o perché il piano era di un altro
 
 private:
     std::string nome_;
@@ -61,6 +68,9 @@ private:
     ForbiceQualita ritardi_q_;
     std::function<bool(double, double)> nostro_;
     int fusioni_ = 0, scambi_ = 0;
+    bool segni_ = false, un_piano_ = true;
+    double segni_quota_m_ = 1500.0;
+    int dubbi_ = 0;
     std::uint64_t seme_;
     int ultimo_ = 0;
     double t_ = -1.0;

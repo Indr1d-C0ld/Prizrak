@@ -48,6 +48,7 @@
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "conflitto.hpp"
+#include "civili.hpp"
 #include "danni_mondo.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
@@ -1611,6 +1612,10 @@ private:
     };
     std::vector<std::unique_ptr<CentroCielo>> centri_;   // il primo è il centro NATO della difesa
     std::vector<FattoCielo> fatti_cielo_;
+    NomiVoli nomi_voli_;                  // 0.94: data/traffico_aereo/nomi_inventati.toml
+    DatiSegniCivili segni_civili_;        // 0.94: data/traffico_aereo/segni_civili.toml
+    CoincidenzaRapporti coincidenze_;     // 0.94: i rapporti degli equipaggi e i segni del Prizrak (fuori dall'impronta, come le prove)
+    std::vector<int> spo_meteo_uditi_;    // 0.94: i voli il cui radar meteo l'SPO-15 sentiva l'ultima volta (solo per il suono)
     bool calendario_toccato_ = false;                     // deviazioni: al prossimo volo si rifà
     bool prepara_calendario();
     bool cielo_passo();          // prepara chi c'è nel cielo; falso se non c'è traffico
@@ -2084,6 +2089,25 @@ public:
     const Controllore& controllore_del_centro(int i) const { return centri_[static_cast<std::size_t>(i)]->controllore; }
     const std::vector<FattoCielo>& fatti_cielo() const { return fatti_cielo_; }
     const std::string& collisione_con() const { return collisione_con_; }
+    // --- 0.94 (regola civili_094; app/civili.hpp): i segni del civile e i voli anonimi ---
+    // Un testo come lo si mostra: coi nomi inventati delle compagnie a regola accesa, com'è a regola spenta (i nastri di prima). Solo testo
+    std::string mostra(const std::string& testo) const { return regole_.civili_094 ? nomi_voli_.mostra(testo) : testo; }
+    const NomiVoli& nomi_voli() const { return nomi_voli_; }
+    const DatiSegniCivili& segni_civili() const { return segni_civili_; }
+    // I lampi del radar meteo dei voli civili sull'SPO-15, adesso (docs/09 E10). Per il disegno e il suono: non tocca lo stato. Vuoto a regola
+    // spenta, senza calendario o con l'SPO-15 guasto
+    std::vector<LampoMeteo> lampi_radar_meteo() const;
+    // Il rapporto dell'equipaggio e la coincidenza (T4): i rapporti del volo, coincidenti o no
+    const CoincidenzaRapporti& coincidenze() const { return coincidenze_; }
+    // Le battute del Prizrak cadute sotto un'altra eco (T6): sui radar della difesa NATO, su quelli dei centri civili e dell'est, sugli E-3
+    struct BattuteNascoste {
+        int difesa = 0, centri_ovest = 0, centri_est = 0, awacs = 0;
+        int tutte() const { return difesa + centri_ovest + centri_est + awacs; }
+    };
+    BattuteNascoste battute_nascoste() const;
+    // L'orario civile del giorno, per il briefing (T5): un calendario fatto a parte col seme, il giorno e il gradino del volo, senza militari
+    // e senza imprevisti. Non tocca lo stato del volo
+    std::unique_ptr<CalendarioAereo> orario_civile(int giorno) const;
     const std::vector<std::unique_ptr<Radar>>& radar_civili() const { return radar_civili_; }
     // L'E-3 (nodo 72, app/volo_awacs.cpp): il radar che vola. In pace sta sull'E-3 del calendario; dall'allerta in su anche sulle orbite di
     // data/sensori/awacs.toml, che non hanno bisogno del calendario e ci sono anche in guerra. La traccia va al quadro NATO e al centro della difesa

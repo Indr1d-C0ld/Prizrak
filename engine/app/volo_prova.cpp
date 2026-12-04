@@ -113,6 +113,9 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     nebbia_crepuscolo_ = Colormap::carica(d + "/stile/nebbia_crepuscolo.cmap", LIVELLI_NEBBIA);
     nebbia_notte_ = Colormap::carica(d + "/stile/nebbia_notte.cmap", LIVELLI_NEBBIA);
     meteo_dati_ = Meteo::carica(d + "/scenari/meteo.toml");
+    // 0.94 (regola civili_094): i nomi inventati delle compagnie e i numeri dei segni del civile. Senza i file, i nomi veri e i valori di serie
+    nomi_voli_ = NomiVoli::carica(d + "/traffico_aereo/nomi_inventati.toml");
+    segni_civili_ = DatiSegniCivili::carica(d + "/traffico_aereo/segni_civili.toml");
     if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
         const toml::table l = toml::parse_file(f);
@@ -375,6 +378,9 @@ void VoloProva::crea_difesa() {
     collisione_con_.clear();
     prove_.svuota();
     prove_letti_ = 0;
+    coincidenze_ = {};   // 0.94
+    coincidenze_.imposta(segni_civili_.finestra_s, segni_civili_.distanza_m);
+    spo_meteo_uditi_.clear();
     caccia_s_ = 0.0;
     voli_vivi_.reset();
     reazione_.reset();
@@ -2034,7 +2040,7 @@ void VoloProva::riparti() {
 }
 
 void VoloProva::annota(const std::string& riga) {
-    registro_.push_back({static_cast<double>(passi_) / 60.0, riga});
+    registro_.push_back({static_cast<double>(passi_) / 60.0, mostra(riga)});   // 0.94: coi nomi inventati (regola civili_094)
     // Che cosa si sente: da quel che succede. Non si annota niente senza che sia successo
     const auto ha = [&riga](const char* q) { return riga.find(q) != std::string::npos; };
     if (ha("SCRICCHIOLA")) suono("klunk", 0.25, 0.55);
@@ -3273,7 +3279,7 @@ bool VoloProva::cielo_passo() {
     piani_cielo_.clear();
     bersagli_cielo_.push_back(bersaglio());
     // col codice del giorno è un «proprio»: dossier 13 §8.5, 4a. Con quello sbagliato, resta un bersaglio
-    if (iff_acceso() && (iff_codice_ == IFF_GIUSTO || iff_pericolo())) piani_cielo_.push_back({CODICE_PAROL + IFF_GIUSTO, &nome_proprio_, aereo_.stato().x, aereo_.stato().y, false, true});
+    if (iff_acceso() && (iff_codice_ == IFF_GIUSTO || iff_pericolo())) piani_cielo_.push_back({CODICE_PAROL + IFF_GIUSTO, &nome_proprio_, aereo_.stato().x, aereo_.stato().y, false, true, aereo_.stato().z, true});
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     // chi è vicino vola da sé: virate vere, e può reagire. Se poi il calendario si rifà, si riparte da capo
     if (!voli_vivi_) voli_vivi_ = std::make_unique<VoliVivi>(*calendario_, DatiAereo::carica(dati_ + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(dati_ + "/aerei/prizrak/comandi_volo.toml"));
@@ -3285,7 +3291,7 @@ bool VoloProva::cielo_passo() {
         if (!v.attivo(t_s)) continue;
         const PosaVolo p = posa_volo(static_cast<int>(n), t_s, true);
         const auto& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
-        piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, p.x, p.y, v.transponder_guasto, v.noto_est});
+        piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, p.x, p.y, v.transponder_guasto, v.noto_est, p.z, true});
         if (p.a_terra) continue;   // sulla pista non lo vede nessuno che conti
         BersaglioRadar b;
         b.id = ID_VOLI + v.coda;
@@ -3325,7 +3331,7 @@ bool VoloProva::cielo_passo() {
             b.modo_c = true;
             b.con_storia = false;
             bersagli_cielo_.push_back(b);
-            piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto});
+            piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto, c->z, true});
         }
     // 0.84: gli aerei NATO messi dalle prove oltre il confine (niente, nel gioco)
     for (const IntrusoProva& q : intrusi_prova_) {
@@ -3354,16 +3360,44 @@ void VoloProva::prove_passo(double t) {
             if (c->quadro.nome() == f.chi) est = c->est, militare = c->quadro.militare();
         const ParteProva chi = est ? ParteProva::patto : militare ? ParteProva::nato : ParteProva::civili;
         const std::string pre = est ? "est_" : "";
+        const std::string testo = mostra(f.testo);   // 0.94: coi nomi inventati (regola civili_094)
+        // 0.94 (regola civili_094; T4): il Prizrak è qui, adesso. Quel che è un segno di lui serve a dire se un rapporto coincide
+        const auto& qui = aereo_.stato();
         switch (f.tipo) {
-            case FattoCielo::Tipo::notata: prove_.aggiungi(2, chi, f.t, pre + "traccia:" + f.chi, f.chi + " " + f.testo); break;
-            case FattoCielo::Tipo::appello: prove_.aggiungi(3, chi, f.t, pre + "traccia:appello", "una chiamata su 121,5, sul nastro"); break;
-            case FattoCielo::Tipo::rapporto: prove_.aggiungi(5, ParteProva::civili, f.t, "teste:" + f.chi, f.testo); break;
-            case FattoCielo::Tipo::tasto: prove_.aggiungi(4, ParteProva::civili, f.t, "radio:tasto", f.chi + " " + f.testo); break;
+            case FattoCielo::Tipo::notata:
+                prove_.aggiungi(2, chi, f.t, pre + "traccia:" + f.chi, mostra(f.chi) + " " + testo);
+                if (regole_.civili_094) coincidenze_.segno(f.t, qui.x, qui.y, f.chi + ": un'eco notata");
+                break;
+            case FattoCielo::Tipo::appello:
+                prove_.aggiungi(3, chi, f.t, pre + "traccia:appello", "una chiamata su 121,5, sul nastro");
+                if (regole_.civili_094) coincidenze_.segno(f.t, qui.x, qui.y, f.chi + ": una chiamata su 121,5");
+                break;
+            case FattoCielo::Tipo::rapporto:
+                // 0.94 (regola civili_094; T4): un rapporto da solo è una riga di routine fra le tante dell'anno, e non entra fra le prove (il
+                // debriefing lo conta a parte). Diventa prova (grado 5) solo se coincide con una traccia o un allarme, sotto
+                if (regole_.civili_094) {
+                    coincidenze_.rapporto(f.t, qui.x, qui.y, f.chi, testo);
+                } else {
+                    prove_.aggiungi(5, ParteProva::civili, f.t, "teste:" + f.chi, testo);
+                }
+                break;
+            case FattoCielo::Tipo::tasto: prove_.aggiungi(4, ParteProva::civili, f.t, "radio:tasto", mostra(f.chi) + " " + testo); break;
             case FattoCielo::Tipo::incontro:
-                if (f.chi == "Collisione") prove_.aggiungi(8, ParteProva::civili, f.t, "rottami:collisione", f.testo);
+                if (f.chi == "Collisione") prove_.aggiungi(8, ParteProva::civili, f.t, "rottami:collisione", testo);
+                break;
+            case FattoCielo::Tipo::caccia:
+                if (regole_.civili_094) coincidenze_.segno(f.t, qui.x, qui.y, f.chi + ": i caccia");
                 break;
             default: break;
         }
+    }
+    // 0.94 (regola civili_094; T4): le tracce ignote del Prizrak sui quadri sono segni di lui; un rapporto che cade vicino nel tempo e nello spazio
+    // a uno di essi diventa prova di grado 5 (testimoni terzi), con la chiave dei testimoni di sempre
+    if (regole_.civili_094) {
+        for (const auto& c : centri_)
+            for (const TracciaQuadro& k : c->quadro.tracce())
+                if (k.id_vero == 1 && k.stato == Correlazione::sconosciuta) coincidenze_.segno(t, k.x, k.y, c->quadro.nome() + ": una traccia ignota");
+        for (const CoincidenzaRapporti::Rapporto& r : coincidenze_.nuovi_coincidenti()) prove_.aggiungi(5, ParteProva::civili, r.t, "teste:" + r.chi, r.testo + "; coincide con " + r.con);
     }
     // Una traccia ignota che dura è sul nastro, e il nastro si conserva
     constexpr double NASTRO_S = 60.0;
@@ -3615,6 +3649,8 @@ void VoloProva::quadri_passo(double t, double dt) {
         std::uint64_t quale = 2;
         for (const CentroRete& c : calendario_->centri()) {
             centri_.push_back(std::make_unique<CentroCielo>(CentroCielo{QuadroRadar(c.nome, c.militare, seme + quale, c.est, c.est ? std::function<bool(double, double)>(nostro_est) : std::function<bool(double, double)>(nostro_ovest)), {}, Controllore(c.nome, c.militare, seme + quale), c.est}));
+            // 0.94 (regola civili_094): i segni con cui l'est spiega un'eco che non risponde
+            if (c.est) centri_.back()->quadro.segni_patto(regole_.civili_094, segni_civili_.patto_quota_m, segni_civili_.un_piano_un_eco);
             ++quale;
             for (const RadarCivile& r : calendario_->radar_civili())
                 if (r.centro == c.nome) {
@@ -4302,12 +4338,21 @@ void VoloProva::disegna_spo15(Tela& t, const Rettangolo& r) {
     t.linea_verticale(cx, cy - 10, cy + 10, blocco::NERI + 5);
     t.linea_orizzontale(cx - 9, cx + 9, cy + 1, blocco::NERI + 5);
     t.linea_orizzontale(cx - 4, cx + 4, cy + 9, blocco::NERI + 5);
-    const auto& cont = difesa_ ? difesa_->beryoza() : std::vector<Contatto>{};
+    std::vector<Contatto> cont = difesa_ ? difesa_->beryoza() : std::vector<Contatto>{};
+    // 0.94 (regola civili_094; E10, dossier 23 §6.13): i lampi del radar meteo degli aerei di linea. Un contatto di passaggio, solo per il
+    // disegno: la spia del settore e la potenza, mai una lettera del tipo (l'apparato non ha i radar meteo in libreria), mai l'aggancio
+    const std::size_t radar_veri = cont.size();
+    for (const LampoMeteo& l : lampi_radar_meteo()) {
+        Contatto c;
+        c.radar = -2, c.rilevamento = l.rilevamento, c.livello_db = l.livello_db, c.tipo = 0;
+        cont.push_back(c);
+    }
     const Contatto* principale = nullptr;
     for (const auto& c : cont)
         if (!principale || (c.aggancio && !principale->aggancio) ||
             (c.aggancio == principale->aggancio && c.livello_db > principale->livello_db))
             principale = &c;
+    const bool principale_meteo = principale && static_cast<std::size_t>(principale - cont.data()) >= radar_veri;
     static constexpr double SETTORI[10] = {-10, 10, -30, 30, -50, 50, -90, 90, -150, 150};
     auto settore = [](double rr) {
         int k = 0;
@@ -4336,7 +4381,7 @@ void VoloProva::disegna_spo15(Tela& t, const Rettangolo& r) {
     // tipo dell'emettitore principale: MED l'illuminatore di un SAM a media portata, SCO un radar di scoperta
     std::string tipo;
     bool cw = false;
-    if (principale) {   // dal contatto: un radar che si muove non è in radar() (0.72.7: prima si leggeva radar()[−1])
+    if (principale && !principale_meteo) {   // dal contatto: un radar che si muove non è in radar() (0.72.7: prima si leggeva radar()[−1])
         tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
         cw = principale->tipo == 'X';
     }
@@ -4827,6 +4872,14 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
             s.spo_aggancio = principale->aggancio;
             s.spo_rilevamento_deg = principale->rilevamento;
             s.spo_tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
+        } else if (const auto lampi = lampi_radar_meteo(); !lampi.empty()) {
+            // 0.94 (regola civili_094; E10): il lampo del radar meteo di un aereo di linea, senza lettera: l'SPO-15 non lo ha in libreria
+            const LampoMeteo* piu = &lampi.front();
+            for (const LampoMeteo& l : lampi)
+                if (l.livello_db > piu->livello_db) piu = &l;
+            s.spo_contatto = true;
+            s.spo_rilevamento_deg = piu->rilevamento;
+            s.spo_tipo.clear();
         }
     }
     s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || avionica_.grave() || s.spo_aggancio || avviso_lancio();   // 0.83: anche l'avvisatore di lancio

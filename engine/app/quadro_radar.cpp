@@ -92,7 +92,25 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
                 if (est_ && !p.noto_est) continue;
                 const double d = std::hypot(p.x - k.x, p.y - k.y);
                 // chi risponde si cerca col codice. Chi non risponde, solo per posizione: un guasto annunciato, o all'est chiunque abbia un piano
-                const bool e_lui = k.codice >= 0 ? p.codice == k.codice && d < PIANO_M : (p.muto || est_) && d < MUTO_M;
+                bool e_lui = k.codice >= 0 ? p.codice == k.codice && d < PIANO_M : (p.muto || est_) && d < MUTO_M;
+                // 0.94 (regola civili_094): per l'est, chi non risponde lo spiegano il posto e l'ora del piano, la quota se il radar la misura, e
+                // un piano spiega un'eco sola: quella che il centro ha già messo sotto quel nome (chi arriva prima al confronto). Un'eco in più
+                // accanto a un volo già spiegato resta ignota. Due echi alla stessa quota misurata sono invece lo stesso aereo visto due volte (la
+                // fusione dei radar non le ha unite): quella è una traccia doppia, non un'eco in più. (Dare il piano all'eco più vicina fra quelle
+                // che aspettano il confronto cambierebbe l'impronta del pilota di prova, F207D7839202153C: non fatto, nodo 94)
+                if (e_lui && segni_ && est_ && k.codice < 0) {
+                    if (k.ha_quota && p.ha_z && std::abs(k.z - p.z) > segni_quota_m_) e_lui = false;
+                    if (e_lui && un_piano_)
+                        for (const TracciaQuadro& o : tracce_) {
+                            if (&o == &k || o.codice >= 0) continue;
+                            if (k.ha_quota && o.ha_quota && std::abs(k.z - o.z) <= segni_quota_m_) continue;   // lo stesso aereo, due volte
+                            // il piano è già di un'altra eco
+                            if (o.stato != Correlazione::correlata || o.nominativo != *p.nominativo) continue;
+                            e_lui = false;
+                            break;
+                        }
+                    if (!e_lui) ++dubbi_;
+                }
                 if (e_lui) {
                     k.stato = Correlazione::correlata;
                     k.nominativo = *p.nominativo;

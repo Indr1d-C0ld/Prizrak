@@ -1229,7 +1229,7 @@ TEST_CASE("aria-aria nel volo: un volo del calendario colpito cade; rottami e mi
     MESSAGE("volo ", ra.lanci[0].chi, ": lanci ", ra.lanci.size(), ", abbattuti ", ra.abbattuti, ", danneggiati ", ra.danneggiati, "; primo esito ", ra.lanci[0].esito, " a ", ra.lanci[0].scarto_m, " m");
     CHECK_FALSE(ra.lanci[0].chi.empty());
     REQUIRE(ra.abbattuti == 1);
-    CHECK(nel_registro(v, "ABBATTUTO " + ra.lanci[0].chi));
+    CHECK(nel_registro(v, "ABBATTUTO " + v.mostra(ra.lanci[0].chi)));   // 0.94: il registro mostra i nomi inventati (regola civili_094)
     // cade: il calendario lo dà per colpito, e da lì scende
     const CalendarioAereo* cal = v.calendario_aereo();
     REQUIRE(cal);

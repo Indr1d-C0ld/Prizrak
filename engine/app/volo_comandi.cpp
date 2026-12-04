@@ -300,6 +300,14 @@ void VoloProva::suoni(StatoSuoni& s) {
         } else if (volume > 0.0 && nuovo && !agganciato) {
             s.eventi.push_back({"spo_scoperta", 0.6 * volume});
         }
+        // 0.94 (regola civili_094; E10, dossier 23 §6.13): a ogni passata del radar meteo di un aereo di linea un tono basso, più piano: lo stesso
+        // tono della scoperta, un'ottava sotto (PROPOSTA DI GIOCO: i toni veri non si sono trovati)
+        std::vector<int> meteo;
+        for (const LampoMeteo& l : lampi_radar_meteo()) meteo.push_back(l.volo);
+        bool lampo = false;
+        for (const int v : meteo) lampo = lampo || std::find(spo_meteo_uditi_.begin(), spo_meteo_uditi_.end(), v) == spo_meteo_uditi_.end();
+        spo_meteo_uditi_ = std::move(meteo);
+        if (volume > 0.0 && lampo && !agganciato) s.eventi.push_back({"spo_scoperta", 0.35 * volume, 0.5});
     } else {
         spo_uditi_.clear();
     }

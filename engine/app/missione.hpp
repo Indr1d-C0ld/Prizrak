@@ -344,6 +344,9 @@ private:
     double quadro_sconosciuto_s_ = 0.0;
     std::string nome_quadro_;
     int battute_nascoste_ = 0;
+    // 0.94 (regola civili_094; T6): le battute nascoste di tutti i radar, per famiglia; i rapporti degli equipaggi, isolati e coincidenti
+    bool civili_ = false;
+    int nascoste_difesa_ = 0, nascoste_ovest_ = 0, nascoste_est_ = 0, nascoste_awacs_ = 0, rapporti_isolati_ = 0, rapporti_coincidenti_ = 0;
     std::vector<std::array<double, 2>> traccia_;
     std::vector<CampioneVolo> telemetria_;
 };

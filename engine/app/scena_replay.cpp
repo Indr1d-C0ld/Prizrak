@@ -157,6 +157,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // la zona delle operazioni, il cielo civile per gradino e le Alarmrotten in pace sono della 0.93: i nastri di prima si rivedono con lo
         // stato delle armi, il calendario e i caccia d'allora (regola zona_093)
         if (letti >= 2 && a == 0 && b < 93) live_->opzioni_gioco().regole.zona_093 = false;
+        // i segni del civile e i voli anonimi sono della 0.94: i nastri di prima rivedono i nomi d'allora, la correlazione dell'est d'allora e il
+        // rapporto dell'equipaggio sempre prova (regola civili_094)
+        if (letti >= 2 && a == 0 && b < 94) live_->opzioni_gioco().regole.civili_094 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

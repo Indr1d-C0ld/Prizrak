@@ -4,7 +4,7 @@
 §8.5), 23 (§1.8, §2.6, §3.7–§3.17, §4.1–§4.8, §6.7–§6.14, §8.1–§8.4), 26; progetto `docs/06_progetto_mondo_vivo.md`
 §3 e §8, piano armi `docs/07_progetto_armi_e_balistica.md` §3–§4; codice in `engine/app/`: `traffico_aereo.*`,
 `voli_vivi.*`, `quadro_radar.*`, `controllore.*`, `caccia.*`, `difesa.*`, `awacs.hpp`, `volo_awacs.cpp`, `colonne.*`,
-`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), e il collegamento in `volo_prova.cpp`,
+`prove.*`, `autenticazione.*`, `regole.*`, `stato_teatro.*`, `radio.*`, `qualita.*` (dalla 0.92.0), `nato.*`, `patto.*` e `conflitto.*` per la zona (dalla 0.93.0), `civili.*` e `volo_civili.cpp` per i segni del civile e i nomi inventati (dalla 0.94.0), e il collegamento in `volo_prova.cpp`,
 `volo_radio.cpp` e `volo_qualita.cpp`; `engine/nucleo/src/radar.cpp` per i punti di contatto; dati in `data/scenari/slice_fulda.toml`,
 `colonne_fulda.toml`, `data/traffico_aereo/` (`rete.toml`, `militari.toml`, `radio.toml`), `data/siti/`,
 `data/sensori/awacs.toml`, `data/radar/`.*
@@ -41,7 +41,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
 §E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
-d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13.
+d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14.
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -261,7 +261,9 @@ e Brocken; Deister e Cottbus stanno oltre il bordo del terreno, con la quota dat
 
 **L'est** (`est = true`) conosce solo i piani di chi vola sopra la RDT o nel corridoio (`noto_est`), e chi non risponde
 all'interrogatore sovietico lo riconosce **solo per posizione**: un piano noto entro 15 km. Un aereo occidentale nel
-corridoio è quindi correlato per posizione; il Prizrak no, salvo il Parol' (§E4.3.15).
+corridoio è quindi correlato per posizione; il Prizrak no, salvo il Parol' (§E4.3.15). *Fino alla 0.93 il Prizrak entro
+15 km da un piano noto era correlato anche lui, col nome di quel volo. Dalla 0.94.0 (regola `civili_094`) contano anche la
+quota misurata, e un piano spiega un'eco sola: §E4.14.1.*
 
 **Chi è «annunciato».** Per la catena delle batterie (`traccia_senza_risposta`) e del centro non contano le tracce
 annunciate: i transponder guasti dichiarati e tutti i voli del Patto, che all'interrogatore occidentale non rispondono
@@ -833,7 +835,7 @@ chiave che vale una volta sola; il prefisso della chiave è la fonte.
 | Un ascoltatore ha identificato | 4 | NATO | `elint:<stazione>` |
 | Il lampo sentito | 3 | NATO | `elint:lampo` |
 | Il tasto su un canale civile | 4 | civili | `radio:tasto` |
-| Il rapporto di un equipaggio | 5 | civili | `teste:<volo>` |
+| Il rapporto di un equipaggio (*dalla 0.94.0* solo se coincide con una traccia ignota o un allarme per il Prizrak entro 15 minuti e 40 km: E5, §E5.3.19) | 5 | civili | `teste:<volo>` |
 | Ordine, radar di bordo, a vista | 2, 3, 1 | chi ha i caccia | `caccia:…`, `occhi:caccia` |
 | Identificato da un caccia | 6 e 7 | chi ha i caccia | `foto:caccia`, `sagoma:caccia` |
 | Razzi, raffica, fuoco, lancio dei SAM | 6 | Patto | `spari:gun camera` |
@@ -2312,3 +2314,65 @@ I perché del Patto: «guerra nella zona delle operazioni» e «crisi fuori dall
 `prove_zona_093.cpp` (E5, §E5.7): lo schema con la zona (dentro le regole di guerra, fuori quelle dell'allerta, l'autodifesa prima; senza zona come prima); un volo che entra ed esce, col permesso che cambia e il perché giusto; lo stesso volo senza zona, a regola spenta e in guerra convenzionale, uguale bit per bit; NEUBURG e WITTMUND che in pace non decollano per una traccia sopra la RFT e dall'allerta in su sì. «Zona stretta» volata dal pilota di prova: ingresso alle 20:25:03, uscita alle 20:31:37, nessuno ha sparato. MISURATO.
 
 **Che cosa non fa.** La prontezza per luogo; le retrovie in TIGHT; le attività per gradino del `docs/10` §3.5 (pattuglie sulla zona di giorno e di notte, ricognizione armata e colpi mirati dentro la zona, colonne verso la zona); i caccia NATO in pattuglia. Le Alarmrotten in spazio aereo internazionale non si vedono mai: il teatro non ne ha.
+
+## E4.14 I segni del civile per il Patto, e i voli anonimi (nodo 94, regola `civili_094`)
+
+*Nodo 94, versione 0.94.0. Regola `civili_094` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.94.0, non scritta sul nastro. Progetto: `docs/10` §4.1 (T3), §4.2 (U12) e §4.5. Fonti: dossier 36 §3.3 [M] e §3.4 [A]; dossier 23 §6.7. Codice: `app/quadro_radar.{hpp,cpp}` (`QuadroRadar::segni_patto`, `dubbi`), `app/civili.{hpp,cpp}` (`NomiVoli`, `DatiSegniCivili`), `app/volo_prova.{hpp,cpp}` (`mostra`, il caricamento dei due file, i centri in `quadri_passo`). Dati: `data/traffico_aereo/nomi_inventati.toml`; `data/traffico_aereo/segni_civili.toml`, `[patto]`. Il rapporto dell'equipaggio, il traffico previsto nel briefing e le battute nascoste nel debriefing sono nel capitolo E5, §E5.3.19; il radar meteo dei civili sull'SPO-15 nel capitolo C5, §C5.3.10. Volume 1: capitolo 10, §10.16.*
+
+### E4.14.1 I segni del civile per l'est
+
+**Il fatto** (dossier 36 §3.3, [M]). Un aereo occidentale non porta il risponditore del sistema d'identificazione militare sovietico: per un radar militare dell'est non risponde mai. Un volo nel corridoio e un intruso sono due echi senza risposta. A distinguerli è il posto: dentro il corridoio, alla quota giusta, all'ora dell'orario.
+
+**Che cosa c'era già** (dal nodo 50, §E4.3.4). Un centro con `est = true` confronta una traccia solo coi piani `noto_est` (i voli per e dalla RDT e quelli dei corridoi), e una traccia senza codice è correlata a un piano noto se gli sta entro `MUTO_M`, 15 000 m (STIMA, dalla 0.49). Il punto del piano è quello di adesso, quindi l'ora conta già. Il progetto (`docs/10` §4.5) dava posto e ora per mancanti: c'erano.
+
+**Dalla 0.94.0** (`QuadroRadar::segni_patto(si, quota_m, un_piano_un_eco)`, chiamata in `quadri_passo` per i centri dell'est, COTTBUS e ZGS FUERSTENWALDE). Dopo la prova del posto, per le sole tracce senza codice:
+
+1. **La quota.** Se la traccia ha una quota (`ha_quota`) e il piano anche (`ha_z`), e le due differiscono di più di `quota_m`, il piano non spiega la traccia.
+2. **Un piano, un'eco.** Se un'altra traccia senza codice del quadro è già correlata a quel nominativo, il piano non spiega questa: resta in corso, poi sconosciuta. Eccezione: se le due tracce hanno una quota, ed entro `quota_m` l'una dall'altra, sono lo stesso aereo visto due volte (una traccia doppia che la fusione dei radar non ha unito), e il piano vale per tutte e due.
+3. Ogni volta che una delle due prove toglie il piano, `dubbi()` cresce di uno.
+
+Chi tiene il nome lo decide l'ordine del confronto: la prima eco che il quadro mette sotto quel nome. Dare il piano all'eco più vicina fra quelle che aspettano il confronto cambierebbe l'impronta del pilota di prova: non è fatto. A regola spenta `segni_patto(false, …)` e il centro fa quel che faceva alla 0.93.
+
+| Parametro | Valore | Unità | Fonte | Confidenza |
+|---|---|---|---|---|
+| Piano per posizione, est (invariato) | 15 000 | m | `quadro_radar.cpp`, `MUTO_M` | STIMA |
+| Quota misurata dal piano, al più | 1500 | m | `segni_civili.toml`, `[patto] quota_m` | STIMA (il piano dice il livello, il radar sbaglia di mezzo fascio) |
+| Un piano spiega un'eco sola | sì | — | `[patto] un_piano_un_eco` | PROPOSTA DI GIOCO |
+
+**L'effetto.** Alla 0.93 il Prizrak entro 15 km da un volo del corridoio era correlato col piano di quello. Dalla 0.94.0, se quel volo ha già il suo nome, il Prizrak resta un'eco ignota per l'est, e le tracce ignote di ZGS vanno ai caccia del Patto e all'autenticazione (§E4.3.4, §E4.3.15, §E4.10). I casi dubbi restano dubbi: chi ha perso la radio, ha il transponder muto o è fuori corridoio a più di 15 km dal suo piano non è spiegato. Vicino al corridoio sud il volo cambia: per questo la regola è spenta sui nastri di prima (E5, §E5.7, il secondo caso di `prove_civili_094.cpp`).
+
+**Il limite reale, e un difetto del modello.** I radar dell'est del teatro (P-37, P-18, P-19, AVIA-B) sono a due coordinate: la quota la sanno solo dal secondario sovietico, che un occidentale non ha (36 §3.3, [M]). Nel modello, però, il codice e la quota del modo C arrivano con la battuta a **ogni** radar che vede l'eco (§E4.3.4), quindi anche a un radar dell'est per un aereo che al suo interrogatore non risponde. È un difetto trovato in questo nodo e **non corretto**: correggerlo cambierebbe l'impronta e i nastri. Oggi, quindi, il segno della quota lavora sui civili occidentali col modo C. Il Prizrak non ha modo C: per lui il segno della quota non vale.
+
+**Per la NATO** niente di nuovo: l'identità è quella di prima, col codice e il piano; chi ha il transponder guasto e l'ha annunciato si riconosce per posizione, entro 15 km (§E4.3.4).
+
+### E4.14.2 I voli anonimi
+
+**Che cosa** (`docs/10` §4.2, decisione U12). Le compagnie del traffico civile si mostrano con nomi inventati in stile d'epoca. Il file `nomi_inventati.toml` li dichiara inventati: le somiglianze con designatori veri sono casuali, e l'elenco completo dei designatori ICAO del 1986 non è stato consultato. Aerovie, quote, tipi e orari restano quelli ricostruiti in `rete.toml` (volume 3, capitolo 6).
+
+| Nominativo in `rete.toml` | Si mostra | Compagnia, per esteso | Stile |
+|---|---|---|---|
+| CLIPPER | BLUE MERIDIAN | Blue Meridian Airways | Stati Uniti |
+| SPEEDBIRD | KINGSWAY | Kingsway Air | Regno Unito |
+| LUFTHANSA | RHEINSTERN | Rheinstern Luftverkehr | RFT |
+| SCANDINAVIAN | NORDKAP | Nordkap Air | Scandinavia |
+| NUERNBERGER | PEGNITZ | Pegnitz Flugdienst | RFT |
+| HAPAG LLOYD | ELBFALKE | Elbfalke Charter | RFT |
+| CONDOR | HABICHT | Habicht Ferienflug | RFT |
+| AIR FRANCE | AIR LUTECE | Air Lutèce | Francia |
+| AEROFLOT | ZARNITSA | Zarnitsa | URSS |
+| GERMAN CARGO | TRANSFRACHT | Transfracht Luftfracht | RFT |
+| INTERFLUG | SPREEFLUG | Spreeflug | RDT |
+
+AEROCLUB resta com'è: non è una compagnia. Restano anche i nominativi militari di `militari.toml`, che non sono compagnie; il trasporto militare sovietico che in `militari.toml` ha il nominativo AEROFLOT si mostra ZARNITSA, come ogni testo. Il numero del volo resta: CLIPPER 630 si mostra BLUE MERIDIAN 630.
+
+**Come funziona.** `rete.toml` tiene i nominativi d'epoca come **chiave interna** del calendario: l'ordine dei voli che partono alla stessa ora e la flotta di ciascuna compagnia dipendono da quella stringa, e cambiarla cambierebbe il cielo e i nastri. Il gioco li sostituisce solo nel testo che si mostra: `NomiVoli::mostra` cambia ogni nominativo vero del file, come **parola intera** (le lettere accanto non devono essere lettere), in quello inventato, cominciando dai più lunghi; `VoloProva::mostra` lo fa a regola accesa. Nessuna estrazione, nessun ordinamento, nessun confronto che decida qualcosa usa i nomi nuovi. Senza il file non c'è nessun nome nuovo; un file sbagliato ferma il caricamento con un errore.
+
+**Dove.** La radio sentita in cuffia (la striscia, `volo_radio.cpp`), il goniometro, il registro di bordo (`VoloProva::annota`), gli eventi e il sommario del debriefing (`missione.cpp`), le prove (`volo_prova.cpp`), il verbale dei segnali (`volo_segnali.cpp`), le etichette della vista divina del replay (`vista_divina.cpp`), le aerovie del traffico previsto (`scena_missione.cpp`), l'elenco di `prizrak --calendario-aereo` (`main.cpp`).
+
+**Il limite.** La banca delle voci della radio (`data/voci`) non ha le parole nuove: la voce in cuffia salta il nome e dice il numero; la striscia lo scrive per intero. **I nastri** di prima della 0.94.0 (regola spenta) mostrano i nomi d'allora.
+
+### E4.14.3 Che cosa si misura
+
+`prove_civili_094.cpp` (E5, §E5.7): ogni compagnia di `rete.toml` ha un nome inventato, come parola intera, e il calendario non cambia d'un volo; nel volo i nomi nuovi a regola accesa e quelli d'allora a regola spenta, coi nomi che non cambiano il volo, e vicino al corridoio sud il volo che cambia perché il piano di un aereo di linea non spiega più il Prizrak; i segni per il Patto su un quadro di prova: l'occidentale spiegato dal piano, l'eco in più che resta ignota, le due echi alla stessa quota che sono un aereo solo. L'impronta del pilota di prova su «Porta aperta» resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s).
+
+**Che cosa non fa.** Il piano dato all'eco più vicina invece che alla prima che arriva al confronto; la quota del modo C che l'est non dovrebbe leggere da chi non gli risponde; le voci della radio coi nomi nuovi.

@@ -866,7 +866,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
         for (; fatti_letti_ < v.fatti_cielo().size(); ++fatti_letti_) {
             const FattoCielo& f = v.fatti_cielo()[fatti_letti_];
-            if (f.id_vero == 1) evento(f.chi + ": " + f.testo);
+            if (f.id_vero == 1) evento(v.mostra(f.chi) + ": " + v.mostra(f.testo));   // 0.94: coi nomi inventati (regola civili_094)
         }
         if (const QuadroRadar* q = v.quadro_militare()) {
             quadro_sconosciuto_s_ = q->prizrak_sconosciuto_s();
@@ -874,7 +874,15 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
             battute_nascoste_ = 0;
             for (const auto& r : d->radar()) battute_nascoste_ += r->nascoste(1);
         }
-        if (collisione_.empty()) collisione_ = v.collisione_con();
+        // 0.94 (regola civili_094; T6): tutti i radar, non solo quelli della difesa; e i rapporti degli equipaggi (T4)
+        civili_ = v.regole().civili_094;
+        if (civili_) {
+            const VoloProva::BattuteNascoste b = v.battute_nascoste();
+            nascoste_difesa_ = b.difesa, nascoste_ovest_ = b.centri_ovest, nascoste_est_ = b.centri_est, nascoste_awacs_ = b.awacs;
+            rapporti_isolati_ = v.coincidenze().isolati();
+            rapporti_coincidenti_ = static_cast<int>(v.coincidenze().rapporti().size()) - rapporti_isolati_;
+        }
+        if (collisione_.empty()) collisione_ = v.mostra(v.collisione_con());
         echi_notati_ = 0, echi_falsi_ = 0;
         radio_sentite_ = v.sentite_n(), radio_soccorso_ = v.sentite_soccorso();
         for (int i = 0; i < v.quanti_centri(); ++i) echi_notati_ += v.controllore_del_centro(i).notate(), echi_falsi_ += v.controllore_del_centro(i).notate_false();
@@ -1172,7 +1180,24 @@ std::vector<std::string> Missione::osservazioni() const {
     if (!collisione_.empty()) o.push_back("Collisione con " + collisione_ + ": nessuno potrà negare.");
     if (radio_sentite_ > 0) o.push_back("In cuffia: " + std::to_string(radio_sentite_) + " trasmissioni" + (radio_soccorso_ > 0 ? ", " + std::to_string(radio_soccorso_) + " sul soccorso." : "."));
     if (echi_notati_ > 0) o.push_back("Echi notati dai centri: " + std::to_string(echi_notati_) + ", falsi " + std::to_string(echi_falsi_) + ".");
-    if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
+    if (civili_) {
+        // 0.94 (regola civili_094; T6): sotto un'altra eco, per tutti i radar che guardavano; e i rapporti degli equipaggi (T4)
+        const int n = nascoste_difesa_ + nascoste_ovest_ + nascoste_est_ + nascoste_awacs_;
+        if (n > 0) {
+            std::string r = "Sotto un'altra eco: " + std::to_string(n) + (n == 1 ? " battuta (" : " battute (");
+            std::vector<std::string> pezzi;
+            if (nascoste_difesa_ > 0) pezzi.push_back("difesa NATO " + std::to_string(nascoste_difesa_));
+            if (nascoste_ovest_ > 0) pezzi.push_back("radar civili " + std::to_string(nascoste_ovest_));
+            if (nascoste_est_ > 0) pezzi.push_back("radar dell'est " + std::to_string(nascoste_est_));
+            if (nascoste_awacs_ > 0) pezzi.push_back("E-3 " + std::to_string(nascoste_awacs_));
+            for (std::size_t i = 0; i < pezzi.size(); ++i) r += (i ? ", " : "") + pezzi[i];
+            o.push_back(r + ").");
+        }
+        if (rapporti_isolati_ + rapporti_coincidenti_ > 0)
+            o.push_back("Rapporti di equipaggi: " + std::to_string(rapporti_isolati_ + rapporti_coincidenti_) + (rapporti_coincidenti_ > 0 ? ", " + std::to_string(rapporti_coincidenti_) + " coincidono con una traccia o un allarme: è una prova." : ", nessuno coincide con altro: routine."));
+    } else if (battute_nascoste_ > 0) {
+        o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
+    }
     if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
     if (!aria_riga_.empty()) o.push_back(aria_riga_);
     if (!cm_riga_.empty()) o.push_back(cm_riga_);

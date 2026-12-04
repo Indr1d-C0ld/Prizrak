@@ -1153,6 +1153,7 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
 
 void ScenaMissione::nuova() {
     applica_partenza();
+    previsto_fatto_ = false;   // 0.94: il traffico previsto si rifà col decollo nuovo
     scatti_attesi_.clear();
     figurine_.clear();
     visti_missione_ = visti_registro_ = 0;
@@ -1976,6 +1977,28 @@ void ScenaMissione::disegna_legenda(Tela& t) {
     b7_.disegna(t, f.x + 212, f.y + 143, "FUORI USO", tinta::S_NERO);
 }
 
+std::vector<std::string> ScenaMissione::righe_traffico_previsto() {
+    if (previsto_fatto_) return righe_previsto_;
+    previsto_fatto_ = true;
+    righe_previsto_.clear();
+    const auto orario = volo_->orario_civile(giorno_volo_);
+    if (!orario) return righe_previsto_;
+    // dalla partenza all'ultimo punto del piano, più mezz'ora: le ore in cui si vola
+    const double t0 = dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2];
+    const double t1 = t0 + (dm_.rotta.empty() ? 3600.0 : dm_.rotta.back().tempo_s + 1800.0);
+    std::vector<std::array<double, 2>> rotta;
+    double bx = 0.0, by = 0.0;
+    volo_->terreno().metri(BASE_LAT, BASE_LON, bx, by);
+    if (da_base_) rotta.push_back({bx, by});
+    for (const auto& p : dm_.rotta) rotta.push_back({p.x, p.y});
+    if (da_base_) rotta.push_back({bx, by});
+    const DatiSegniCivili& d = volo_->segni_civili();
+    TrafficoPrevisto p = traffico_previsto(*orario, rotta, t0, t1, d.previsto_vicino_m, d.previsto_aerovie);
+    for (auto& w : p.aerovie) w.nome = volo_->mostra(w.nome);
+    righe_previsto_ = prizrak::righe_traffico_previsto(p);
+    return righe_previsto_;
+}
+
 void ScenaMissione::disegna_briefing(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     // la carta di lavoro, piegata sul tavolo
@@ -2046,8 +2069,29 @@ void ScenaMissione::disegna_briefing(Tela& t) {
                     break;
                 }
         // se le righe sono tante (il foglio delle regole, o un ordine lungo col punto in più) si stringe l'interlinea: la firma resta sopra il protocollo
-        const int passo_riga = std::clamp((oy + oa - 30 - y) / std::max(static_cast<int>(righe.size()), 1), 13, 16);
+        // 0.94 (regola civili_094; T5): sul foglio delle regole, sotto, il traffico civile previsto a matita. Le sue righe stanno nello spazio
+        std::vector<std::string> matita;
+        if (r85 && foglio_regole_ && civili_accesi())
+            for (const std::string& riga : righe_traffico_previsto()) {
+                std::string cur;
+                std::istringstream parole(riga);
+                for (std::string w; parole >> w;) {
+                    const std::string prova = cur.empty() ? w : cur + " " + w;
+                    if (!cur.empty() && b7_.misura(prova) > ol - 24) matita.push_back(cur), cur = "  " + w;
+                    else cur = prova;
+                }
+                if (!cur.empty()) matita.push_back(cur);
+            }
+        const int spazio_matita = matita.empty() ? 0 : 6 + 9 * static_cast<int>(matita.size());
+        const int passo_riga = std::clamp((oy + oa - 30 - spazio_matita - y) / std::max(static_cast<int>(righe.size()), 1), 13, 16);
         for (std::size_t i = 0; i < righe.size(); ++i, y += passo_riga) scrivi(t, ox + 12, y, righe[i], 100 + i);
+        if (!matita.empty()) {
+            int ym = std::min(y, oy + oa - 30 - spazio_matita) + 2;
+            for (const std::string& m : matita) {
+                b7_.disegna(t, ox + 12, ym, m, tinta::MATITA_ROSSA);
+                ym += 9;
+            }
+        }
     }
     // firma a penna e protocollo
     for (int i = 0; i < 30 && !(conflitto_acceso() && foglio_regole_); ++i) {   // l'allegato delle regole non è firmato

@@ -193,7 +193,7 @@ void VoloProva::copertura_passo(double t) {
             if (p.a_terra || !calendario_->a_est(p.x, p.y)) continue;   // nel corridoio: sopra la RDT
             if (std::hypot(p.x - s.x, p.y - s.y, p.z - s.z) > vista) continue;
             if (!Radar::linea_di_vista(terreno_, p.x, p.y, p.z, s.x, s.y, s.z + SOPRA_LA_PISTA_M) || nube_fra(p.x, p.y, p.z, s.x, s.y, s.z + SOPRA_LA_PISTA_M)) continue;
-            if (f.osservatori++ == 0) f.primo = v.nominativo;
+            if (f.osservatori++ == 0) f.primo = mostra(v.nominativo);   // 0.94: il nome che si mostra
         }
         if (f.osservatori > 0) {
             // una prova della scala del nodo 54 (dossier 23 §4.8), non un numero nuovo: di notte luci su un campo che doveva essere fermo

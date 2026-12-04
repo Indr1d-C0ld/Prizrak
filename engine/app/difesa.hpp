@@ -128,6 +128,7 @@ public:
     const std::vector<Istanza>& istanze() const { return istanze_; }
     const std::vector<std::unique_ptr<Radar>>& radar() const { return radar_; }
     const std::vector<Contatto>& beryoza() const { return contatti_; }
+    const DatiBeryoza& dati_beryoza() const { return beryoza_; }   // 0.94: per il lampo del radar meteo dei civili (solo disegno)
     const std::vector<ElementoSito>& elementi() const { return elementi_; }
     const std::vector<MissileHawk>& missili() const { return missili_; }   // in volo
     const std::vector<EventoDifesa>& eventi() const { return eventi_; }    // dall'ultima volta che si sono consumati

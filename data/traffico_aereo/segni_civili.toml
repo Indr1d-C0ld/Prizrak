@@ -1,0 +1,58 @@
+# I segni del civile (nodo 94, regola civili_094; docs/10 §4.1 T3–T6, §4.5; dossier 36 §3.3, §8.1–§8.2; dossier 23 §6.1 e §6.13; dossier 22).
+# Ogni valore ha la sua natura scritta accanto: [A]/[M]/[B] con la fonte, STIMA o PROPOSTA DI GIOCO.
+
+# --- Il radar meteo degli aerei di linea sull'avvisatore SPO-15 (docs/09 E10; dossier 23 §6.13, parametro spo15.civil_wxr) ---
+# Banda X, 9345–9375 MHz, dentro la banda dell'SPO-15 (4,4–10 GHz) [M] (23 §6.1). Guarda avanti, ±90° circa [M]; i Groza ±100° [A] (22).
+# Sull'SPO-15: un lampo di settore a ogni passata del fascio (fascio ~3°, ogni 4–8 s, 0,1–0,2 s), con la potenza, SENZA lettera del tipo
+# (l'apparato non ha in libreria i radar meteo: la lettera «С» falsa è [B] e non si fa) e senza aggancio. Spesso spento in sereno e a terra [B].
+[radar_meteo]
+f_ghz = 9.36                  # [M] 23 §6.1
+guadagno_db = 34.0            # antenna di 30" circa: 23 §6.13 (CALCOLO); i Groza 32 dB, 22 [A]
+lobi_db = -25.0               # i lobi laterali sotto il principale: 23 §6.13, ipotesi [B]
+fascio_el_deg = 4.0           # il fascio in elevazione: 70·λ/D su 560 mm dà 4,0° (22, CALCOLO)
+inclinazione_deg = [-4.0, 0.0]   # il tilt in crociera, uno per volo dal seme: STIMA
+settore_deg = 90.0            # ±90° davanti [M]; i Groza hanno ±100° (sotto, per tipo)
+periodo_s = [4.0, 8.0]        # una passata ogni 4–8 s [B] (23 §6.13); i Groza 0,17–0,23 cicli/s [A], cioè 4,3–5,9 s
+lampo_s = 0.15                # 0,1–0,2 s sul fascio [B]
+acceso_sereno = 0.3           # 23 §6.13: P = 0,3 in sereno [B]
+acceso_nubi = 0.6             # STIMA mia: nubi che coprono metà del cielo o pioggia, senza celle
+acceso_temporali = 1.0        # 23 §6.13: P = 1 con temporali [B]
+quota_min_m = 300.0           # a terra e in decollo è spento: STIMA (23 §6.1 «spesso spento a terra» [B])
+
+# I tipi del calendario che hanno il radar meteo, con la potenza di picco. 10 kW: magnetrone di classe (RM121, RT-1301B dell'RDR-1300) [M]
+# (23 §6.1); gli apparati esatti di ciascun tipo (RDR-1E/4A, WXR-700) non si sono trovati, quindi la potenza per tipo è STIMA di classe.
+# Groza: ≥ 9 kW [A], ±100° (22). Il Cessna 172 non ne ha. Il Fokker F27 e l'Il-18: STIMA (radar meteo in muso, potenza di classe).
+[[radar_meteo.tipo]]
+tipi = ["A300", "A310", "B727", "B732", "B733", "B742", "DC93", "MD82", "DC10", "L101", "F28", "BA11", "DC8F", "F27"]
+kw = 10.0
+settore_deg = 90.0
+[[radar_meteo.tipo]]
+tipi = ["T134", "T154", "IL18", "IL62"]
+kw = 9.0
+settore_deg = 100.0
+periodo_s = [4.3, 5.9]
+
+# --- Il rapporto dell'equipaggio e la coincidenza (T4; dossier 36 §3.4 e §8.1 T4) ---
+# Un equipaggio che riferisce un aereo vicino è routine (42 incontri pericolosi registrati nella RFT nel 1986 [A], 36 §3.4): una riga che
+# di solito non porta a nulla. Diventa una prova di grado 5 (testimoni terzi) solo se coincide con una traccia ignota del Prizrak su un
+# quadro, o con un allarme per lui (caccia, chiamata su 121,5, eco notata da un centro militare), vicina nel tempo e nello spazio.
+# Finestra e distanza: PROPOSTA DI GIOCO (nessuna fonte dice quanto vicino debba essere perché qualcuno li metta insieme).
+[coincidenza]
+finestra_s = 900.0            # ±15 minuti: PROPOSTA DI GIOCO
+distanza_km = 40.0            # 40 km fra il punto del rapporto e la traccia: PROPOSTA DI GIOCO (l'errore di un radar a 200 km è di km)
+
+# --- I segni per le difese del Patto (T3, §4.5; dossier 36 §3.3) ---
+# Per un radar militare dell'est un aereo occidentale non risponde mai all'interrogatore: lo spiega solo il piano che l'est conosce (corridoio,
+# aerovie dell'est, voli del calendario per e dalla RDT) col posto e l'ora, e la quota quando il radar la misura. Un piano spiega un'eco sola:
+# un'eco in più accanto a un volo già spiegato resta un'eco ignota. Chi è fuori dal suo piano (deviato, fuori corridoio) resta dubbio.
+[patto]
+quota_m = 1500.0              # quanto la quota misurata può stare dal piano ed essere lui: STIMA (il piano dice il livello, il radar sbaglia di
+                              # mezzo fascio). I radar dell'est del teatro (P-37, P-18, P-19, AVIA-B) sono 2D: la quota la sanno solo dal
+                              # secondario sovietico, che un occidentale non ha [M] (36 §3.3)
+un_piano_un_eco = true        # PROPOSTA DI GIOCO: due echi per un piano, uno è di troppo
+
+# --- Il traffico previsto nel briefing (T5; docs/10 §4.5) ---
+# Dall'orario: le partenze come sono scritte, senza i ritardi (che il pilota non conosce) e senza i voli militari. Calcolato nel disegno.
+[previsto]
+vicino_km = 25.0              # un'aerovia «tocca» la rotta se passa a meno di tanto da un suo tratto: PROPOSTA DI GIOCO
+aerovie = 4                   # quante aerovie scrivere, le più trafficate: PROPOSTA DI GIOCO

@@ -99,6 +99,33 @@ Il teatro arriva più in là del varco. Nell'angolo ovest passa il Reno fra Mago
 sito dei Pershing II di Waldheide, i missili da crociera di Wüschheim, le basi di Ramstein, Sembach e Zweibrücken.
 Restano fuori, oltre i bordi, Mutlangen e Neu-Ulm a sud, Hahn, Büchel, Spangdahlem e Bitburg a ovest.
 
+### Il cielo civile: i nomi inventati, e chi vedeva che cosa
+
+*Dalla 0.94.0. Fonti: `docs/10` §4.2 e §4.5; dossier 36 §3.3 e §3.4; dossier 23 §6.1 e §6.13, con la confidenza indicata lì. Come si usa: volume 1, capitolo 10, §10.16; i numeri: volume 2, §E4.14, §E5.3.19 e §C5.3.10.*
+
+**I nomi sono inventati.** Il cielo civile del teatro è ricostruito: le aerovie del 1968–78, gli orari del 1983 del corridoio e di Francoforte, i tipi d'aereo, i flussi stimati dove l'orario manca (volume 1, capitolo 12, §12.1.5). Le compagnie che lo volavano erano vere: nel corridoio di Berlino solo americani, britannici e francesi. Il gioco, però, non mostra i loro nomi. Dalla 0.94.0 ogni compagnia si mostra con un nome **inventato**, in stile d'epoca e del suo paese: BLUE MERIDIAN per l'americana del corridoio, KINGSWAY per la britannica, AIR LUTECE per la francese, RHEINSTERN per la compagnia di bandiera della RFT, SPREEFLUG per quella della RDT, ZARNITSA per quella sovietica, e così via (la tabella nel volume 2, §E4.14.2). Il numero del volo resta.
+
+Il perché è uno: nel gioco un aereo di linea può essere sfiorato, può riferire di avervi visti, può cadere. Nessun relitto, nessun rapporto e nessuna prova deve portare il nome di una compagnia vera (`docs/10` §4.2). Restano veri i luoghi, le aerovie, le quote, i tipi e gli orari ricostruiti. Le somiglianze dei nomi nuovi con designatori veri sono casuali e non volute; l'elenco completo dei designatori dell'ICAO del 1986 non è stato consultato, quindi una coincidenza non è esclusa. I nastri di prima della 0.94.0 mostrano i nominativi d'epoca.
+
+**Chi vedeva che cosa nel 1986** (dossier 36 §3.3, che completa il 23 §6.7).
+
+| Chi guarda | Che cosa ha | Di un aereo di linea occidentale vede | Di un intruso senza risposta vede | Conf. |
+|---|---|---|---|---|
+| Controllore civile della RFT | primario in banda L, secondario (modi 3/A e C) | un'etichetta con codice e quota | forse un'eco primaria senza quota, se il primario è sullo schermo | [M] |
+| Difesa aerea NATO | radar a tre coordinate, interrogatore, i piani di volo passati dal controllo civile | una traccia correlata al piano | una traccia non correlata: da identificare, alla fine a vista coi caccia | [M] |
+| Controllore civile della RDT | primario polacco, secondario sovietico | i voli di Schönefeld; i corridoi li gestivano gli alleati da Berlino | come sopra | [A] |
+| Difesa aerea del Patto | radar metrici e centimetrici, quotametri, l'interrogatore del sistema militare sovietico | **nessuna risposta**: un aereo occidentale non porta quel risponditore | una risposta amica solo col risponditore acceso e il codice giusto | [M] |
+
+Per un radar militare dell'est un aereo di linea nel corridoio e un intruso erano la stessa cosa: due echi senza risposta. A distinguerli era il posto: dentro il corridoio, alla quota giusta, all'ora dell'orario. Mathias Rust, nel 1987, fu una traccia senza risposta che ricevette prima un numero di bersaglio e poi, per errore, lo stato di amico [M]; il KAL 007 è la stessa struttura con l'esito opposto (capitolo 9). Se gli aerei del blocco portassero il transponder civile occidentale sui voli verso ovest non è chiaro: è coerente con quel che si è letto, ma una fonte tecnica diretta non si è trovata [B].
+
+**Quanto si separano due echi** (`docs/10` §4.5, a livello di manuale). In distanza due aerei si separano presto, da un paio di centinaia di metri a un chilometro e mezzo secondo l'impulso. Di traverso restano uno solo per chilometri, tanto più quanto più il radar è lontano; e i radar metrici, che vedono meglio una bassa firma, sono quelli che separano peggio. In quota non separa quasi nessuno. Poiché i radar guardano da direzioni diverse, per essere un'eco sola per tutti bisogna stare a poche centinaia di metri: lì la scia, l'urto e gli occhi dell'equipaggio sono veri. Sul solo secondario chi non risponde non esiste. A decidere non è quasi mai il radar: è se qualcuno guarda.
+
+**Gli incontri pericolosi** (dossier 36 §3.4, [A]). Nel 1986 la RFT ne registrò 42, di cui 18 con militari: uno ogni nove giorni circa. Un equipaggio che riferiva un jet militare troppo vicino faceva una cosa di routine: il rapporto c'era, con l'ora e il posto, e quasi sempre non portava a nulla.
+
+**Il radar meteo** (dossier 23 §6.1 e §6.13). Gli aerei di linea occidentali avevano il radar meteo in banda X, 9345–9375 MHz [M], che guarda avanti per circa ±90° ed era spesso spento in sereno e a terra [B]. I sovietici avevano il Groza, ±100° [A]. La banda cade in quella dell'SPO-15: l'avvisatore lo sente a colpi, con la direzione e senza una lettera del tipo. Gli apparati esatti di ciascun tipo occidentale non si sono trovati: la potenza è di classe.
+
+**Che cosa ne prende il gioco, e che cosa è nostro.** Il gioco prende il nodo: all'est un aereo di linea lo spiega solo il suo piano. Sono nostri, e dichiarati: la regola «un piano, un'eco» (PROPOSTA DI GIOCO), i 1500 m di quota (STIMA), la finestra di 15 minuti e 40 km in cui un rapporto si lega a una traccia (PROPOSTA DI GIOCO), il tono un'ottava sotto per il lampo del radar meteo (PROPOSTA DI GIOCO). Un limite va detto: i radar dell'est del teatro sono a due coordinate, e la quota la sanno solo dal secondario sovietico; il modello di oggi la dà loro anche per chi non risponde, ed è un difetto noto, non corretto (volume 2, §E4.14.1).
+
 ## Fianco nord e Baltico
 
 *Concept: niente di questa sezione è nel gioco.*
