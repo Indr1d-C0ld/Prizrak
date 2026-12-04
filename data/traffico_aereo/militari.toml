@@ -1197,3 +1197,91 @@ finestra_s = 1200.0                 # l'attesa dall'ora dell'incontro: 20 minuti
 riserva_m = [2000.0, 6000.0]        # la fascia riservata nella zona
 riserva_margine_s = 900.0           # da 15 minuti prima a 15 minuti dopo
 pavimento_m = 2000.0                # sotto non svolge il tubo (R2-A): un foglio più basso sale qui
+
+# --- nodo 97 (regola avversario_097; docs/10 §3.5, prima e seconda tabella, righe «In volo»): l'avversario in crisi ---
+# Tutto ciò che sta qui sotto si legge sempre e vola solo a regola accesa e in crisi: a regola spenta, in guerra fredda e in guerra il calendario
+# è quello di sopra, volo per volo. Le missioni «crisi» nascono dopo tutti gli altri voli, con la loro serie (SALE_097), e prendono le code che
+# restano. In guerra fredda il traffico militare di sopra è già quello del §3.5: addestramento basso nelle aree e negli orari del dossier 23 §3.4–§3.5,
+# ricognizione lungo il confine (RICOGNIZIONE, §3.7: 236 voli l'anno su tutto il confine), l'E-3 del calendario, le pattuglie dell'11° ACR.
+# Quante e quando: STIMA; che vadano così: PROPOSTA DI GIOCO (docs/10 §9.3). Nessun tipo, reparto o base nuovi: tipi e basi di sopra.
+[avversario_097]
+# in crisi «meno addestramento» (docs/10 §3.5): delle formazioni d'addestramento NATO ne vola questa parte. STIMA
+crisi_addestramento_resta = 0.5
+addestramento = ["BASSO_F16", "BASSO_TORNADO", "BASSO_F4", "A10", "HEERESFLIEGER", "TANGO"]
+
+# Pattuglie di giorno guidate dall'E-3 (§3.5, riga «Caccia» in crisi). CAP del dossier 23 §3.11 (dal dossier 11 §2.0): F-15 a 6000–9000 m,
+# gambe di 40–60 km, «non è routine in pace» [M]. Qui una gamba di circa 48 km parallela al confine, 30–40 km dentro la RFT, a 7600 m; coppie
+# di Bitburg, un'ora e mezza ciascuna, dalle 7 alle 17 (STIMA). L'E-3 che le guida è l'orbita di crisi di data/sensori/awacs.toml (NATO 51).
+# Il nominativo è inventato (dossier 23 §5.4)
+[[missione_evento]]
+evento = "crisi"
+id = "PATTUGLIA"
+radio = "GCI_NATO"
+tipo = "orbita"
+basi = ["BITBURG"]
+aerei = ["F15"]
+nominativi = ["SABER"]
+formazioni = 6.0
+ore = [7.0, 17.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 20.0
+lato_m = 2800.0
+quota_m = 7600.0
+tratto_min = 90.0
+via = [[50.95, 9.35], [50.53, 9.55]]
+# Rinforzi in arrivo (§3.5, «In volo» in crisi): i trasporti del dossier 23 §3.17 («C-130 … da Rhein-Main alla base»), più fitti e anche nei
+# festivi, verso Sickels (l'11° ACR). Che i rinforzi dagli Stati Uniti arrivino a Rhein-Main con C-5 e C-141 è fuori dal teatro e quei tipi
+# non ci sono: qui il tratto dentro il teatro, coi C-130 del calendario. Numeri STIMA; nominativo «MAC», del Military Airlift Command [B]
+[[missione_evento]]
+evento = "crisi"
+id = "RINFORZO"
+radio = "zona"
+tipo = "trasferta"
+basi = ["RHEIN_MAIN"]
+a = "SICKELS"
+aerei = ["C130"]
+nominativi = ["MAC"]
+formazioni = 6.0
+ore = [6.0, 22.0]
+giorni = "tutti"
+aerei_formazione = 1
+quota_m = 4500.0
+# Ricognizione più fitta lungo il confine (§3.5 in crisi): la stessa orbita di RICOGNIZIONE (30–50 km dal confine, dossier 23 §3.7 e §3.17),
+# giorno e notte, un volo in più al giorno in media. STIMA
+[[missione_evento]]
+evento = "crisi"
+id = "RICOGNIZIONE"
+radio = "zona"
+tipo = "orbita"
+basi = ["RHEIN_MAIN"]
+aerei = ["RC135", "C130"]
+nominativi = ["ASK", "HERKY"]
+formazioni = 1.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 1
+quota_m = 8000.0
+tratto_min = 240.0
+via = [[50.2, 9.5], [51.4, 9.4]]
+# Il Patto in crisi: pattuglie lungo il confine (§3.5, seconda tabella, «In volo» in crisi). MiG-23 dei reggimenti di sopra, coppie su una gamba
+# parallela al confine, 50–60 km dentro la RDT (lontano dalla Sosna), a 6000 m, giorno e notte: sedici coppie d'un'ora e mezza al giorno. Le altre voci della riga ci sono già: «più
+# coppie pronte» (la prontezza che sale con la tensione, app/caccia.cpp), i reparti nei campi (la catena del Patto in allerta, nodo 84). I
+# ricognitori e gli aerei d'ascolto più vicini al confine no: i loro tipi non ci sono. Numeri STIMA; nominativi di tre cifre inventati (§5.4)
+[[missione_evento]]
+evento = "crisi"
+id = "PATTUGLIA_PATTO"
+radio = "GCI_PATTO"
+tipo = "orbita"
+basi = ["KOETHEN", "MERSEBURG"]
+aerei = ["MIG23"]
+nominativi = ["600"]
+formazioni = 16.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 2000.0
+quota_m = 6000.0
+tratto_min = 90.0
+via = [[51.25, 11.05], [50.55, 11.15]]

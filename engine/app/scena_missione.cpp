@@ -807,6 +807,18 @@ VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
     return v;
 }
 
+std::vector<std::string> ScenaMissione::righe_difese() const {
+    // 0.97: «DIFESE: ELINT E FOTO DEL 15.10, 31 ORE.»; in crisi «SI SPOSTANO DI NOTTE.»; dopo la scoperta «CI HANNO VISTI IL 16.10.»
+    std::vector<std::string> r;
+    const auto& a = volo_->avversario();
+    if (!a.attivo) return r;
+    const int ore = static_cast<int>(std::lround(a.eta_h));
+    r.push_back("DIFESE: " + a.fonte + " DEL " + data_teatro(a.info_t) + ", " + (ore < 48 ? std::to_string(ore) + " ORE." : std::to_string((ore + 12) / 24) + " GIORNI."));
+    if (a.crisi) r.push_back("IN CRISI SI SPOSTANO DI NOTTE.");
+    if (a.scoperti) r.push_back("CI HANNO VISTI IL " + data_teatro(a.scoperti_t) + ".");
+    return r;
+}
+
 std::vector<VoloProva::Punto> ScenaMissione::piano_originale() const {
     std::vector<VoloProva::Punto> r;
     int id = 0;
@@ -1325,6 +1337,9 @@ void ScenaMissione::nuova() {
     }
     stato_esercizio_ = addestra;
     tensione_alzata_ = !addestra && pavimento > teatro.tensione;
+    // 0.97 (regola avversario_097): gradino, giorno, ora e stato del teatro sono quelli del volo: la dispersione, l'informazione, le esche. Se
+    // cambia qualcosa la difesa si rifà; a regola spenta niente
+    volo_->aggiorna_avversario();
     registro_.testa.stato = in_volo.vuoto() && in_volo.tensione == 0.0 ? std::string{} : in_volo.in_testo();
     registro_.testa.testo_missione.clear();
     {
@@ -1814,6 +1829,12 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
                         const int w = b10i_.misura("I-HAWK");
                         if (nomi.libero(px + 7, py - 4, w, 11)) scrivi_chiaro(t, b10i_, px + 7, py - 4, "I-HAWK", tinta::MATITA_BLU);
                         else if (nomi.libero(px - 7 - w, py - 4, w, 11)) scrivi_chiaro(t, b10i_, px - 7 - w, py - 4, "I-HAWK", tinta::MATITA_BLU);
+                        // 0.97 (regola avversario_097): al briefing, la data dell'informazione sotto il nome; al debriefing niente, è dov'era davvero
+                        if (const auto& avv = volo_->avversario(); avv.attivo && !debriefing) {
+                            const std::string data = data_teatro(avv.info_t);
+                            if (nomi.libero(px + 7, py + 8, b7_.misura(data), 9)) scrivi_chiaro(t, b7_, px + 7, py + 8, data, tinta::MATITA_BLU);
+                            else if (nomi.libero(px - 7 - b7_.misura(data), py + 8, b7_.misura(data), 9)) scrivi_chiaro(t, b7_, px - 7 - b7_.misura(data), py + 8, data, tinta::MATITA_BLU);
+                        }
                     }
                 }
             } else if (e.ruolo == "tps43e" && filtri_[F_RADAR]) {
@@ -1821,6 +1842,19 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
                 disegna_simbolo(t, segno, px, py, tinta::MATITA_BLU, tinta::FOGLIO + 14);
             }
         }
+        // 0.97 (regola avversario_097): le esche. Al briefing quelle che il comando crede batterie, col simbolo della batteria; al debriefing tutte,
+        // dette esche
+        if (filtri_[F_NEMICO] && filtri_[F_SAM])
+            for (const auto& e : volo_->avversario().esche) {
+                if (!debriefing && !e.nota) continue;
+                if (!debriefing && volo_->avversario().crisi) continue;   // in crisi l'esca sta al sito che la carta già segna
+                int px, py;
+                carta(e.x, e.y, px, py);
+                segno.tipo = Luogo::Tipo::sam, segno.segno = "sam";
+                disegna_simbolo(t, segno, px, py, tinta::MATITA_BLU, tinta::FOGLIO + 14);
+                const std::string n = debriefing ? std::string("ESCA") : std::string("I-HAWK");
+                if (filtri_[F_NOMI] && nomi.libero(px + 7, py - 4, b10i_.misura(n), 11)) scrivi_chiaro(t, b10i_, px + 7, py - 4, n, tinta::MATITA_BLU);
+            }
         if (debriefing) {
             // dove i radar l'hanno scoperto: cerchietti blu
             for (const auto& rp : d->radar())
@@ -2165,6 +2199,13 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         for (auto& ch : a) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
         const int n = eventi_accesi() && !foglio_regole_ ? static_cast<int>(std::min<std::size_t>(righe_evento_.size(), 5)) : 0;
         b7_.disegna(t, ox + 12, oy + 20 + n * 9, "AVVERSARIO: " + a + ".", tinta::MATITA_ROSSA);
+    }
+    // 0.97 (regola avversario_097; concept 05 §5.1–§5.3): di quando è ciò che il comando sa delle difese, sotto, a matita. In crisi si spostano;
+    // dopo che ci hanno scoperti, il comando lo dice
+    if (const auto& avv = volo_->avversario(); avv.attivo && !foglio_regole_) {
+        int n = eventi_accesi() ? static_cast<int>(std::min<std::size_t>(righe_evento_.size(), 5)) : 0;
+        n += qualita_accesa() && conflitto_acceso();
+        for (const std::string& r : righe_difese()) b7_.disegna(t, ox + 12, oy + 20 + n++ * 9, r, tinta::MATITA_ROSSA);
     }
 
     // la foto di ricognizione con la graffetta: piccola accanto alla legenda; un clic la ingrandisce

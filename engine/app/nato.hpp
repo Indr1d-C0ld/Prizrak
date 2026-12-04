@@ -318,12 +318,20 @@ struct MondoNato {
     const std::vector<int>* civili = nullptr;
 };
 
+// 0.97 (regola avversario_097; app/avversario.hpp): dove stanno i reparti dello scenario in questo volo. Gli spostamenti (per nome del reparto, in
+// metri) li mettono altrove con tutti i loro pezzi e radar; `tutte_pronte`: in pace anche le batterie SAM non pronte sono in posizione (dopo che ci
+// hanno scoperti). Senza, lo scenario com'è
+struct SchieramentoNato {
+    std::map<std::string, std::array<double, 2>> spostati;
+    bool tutte_pronte = false;
+};
+
 class ArmiNato {
 public:
     // Senza il file dello scenario non c'è niente: lancia std::runtime_error se il file c'è ed è sbagliato
     // `scenario`: il file di data/scenari. Dalla 0.84 lo stesso motore serve le difese del Patto (app/patto.*) con `patto_fulda.toml`
     ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_t seme, LivelloNato livello, const Sagome* sagome, const FirmeIR* firme, const DatiIrst* irst,
-             const std::string& scenario = "nato_fulda.toml");
+             const std::string& scenario = "nato_fulda.toml", const SchieramentoNato* schieramento = nullptr);
     // 0.84: chi dà il permesso di sparare al posto dello schema NATO (la catena del Patto). Vuote: lo schema del 30 §8.2, come sempre
     using PermessoPezzo = std::function<Permesso(int pezzo, bool a_vista, const MondoNato& m)>;
     using PermessoCaccia = std::function<Permesso(const CacciaNato& c, const MondoNato& m)>;

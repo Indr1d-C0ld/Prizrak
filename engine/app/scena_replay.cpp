@@ -165,6 +165,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 95) live_->opzioni_gioco().regole.errore_095 = false;
         // il fascicolo, gli eventi del giorno nuovi e i fogli del sospetto d'allora (regola fascicolo_096)
         if (letti >= 2 && a == 0 && b < 96) live_->opzioni_gioco().regole.fascicolo_096 = false;
+        // l'avversario in pace e in crisi: il calendario, i reparti e il briefing d'allora (regola avversario_097)
+        if (letti >= 2 && a == 0 && b < 97) live_->opzioni_gioco().regole.avversario_097 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

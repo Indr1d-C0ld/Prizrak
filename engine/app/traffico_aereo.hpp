@@ -160,6 +160,10 @@ struct EventiCalendario {
         bool operator==(const VoloDichiarato&) const = default;
     };
     std::vector<VoloDichiarato> dichiarati;
+    // 0.97 (regola avversario_097; docs/10 §3.5): l'attività dell'avversario per gradino. −1 come prima (regola spenta, guerra fredda, guerre);
+    // 1 crisi: le missioni d'evento «crisi» di militari.toml (pattuglie, rinforzi, ricognizione più fitta, pattuglie del Patto lungo il confine),
+    // dopo tutti gli altri voli e con una serie loro, e meno addestramento NATO (una parte delle formazioni resta a terra, senza toccare le altre)
+    int avversario = -1;
     bool operator==(const EventiCalendario&) const = default;
 };
 
@@ -232,6 +236,16 @@ public:
         int a_terra = 0, zona = 0, alzati = 0, corridoi = 0, confine = 0;   // confine: in crisi, le aerovie basse vicino al confine chiuse
     };
     const EffettoCielo& effetto_cielo() const { return effetto_cielo_; }
+    // --- 0.97: l'avversario in crisi (data/traffico_aereo/militari.toml [avversario_097], STIMA) ---
+    struct DatiAvversario097 {
+        double addestramento_resta = 0.5;              // delle formazioni d'addestramento NATO, in crisi ne vola questa parte
+        std::vector<std::string> addestramento;        // quali missioni sono addestramento
+    };
+    const DatiAvversario097& dati_avversario() const { return avv_; }
+    struct EffettoAvversario {
+        int nuovi = 0, a_terra = 0;   // i voli delle missioni di crisi; i voli d'addestramento rimasti a terra
+    };
+    const EffettoAvversario& effetto_avversario() const { return effetto_avv_; }
     int indice_cisterna() const;   // in voli(), −1 se oggi non c'è
     // Dentro la zona riservata adesso? Il riquadro, la fascia di quota e il tempo (solo se oggi c'è un rifornimento)
     bool nella_riserva(double x, double y, double z, double t) const;
@@ -335,6 +349,9 @@ private:
     void riserva_zona();                                                  // 0.90: sposta di quota i voli militari che entrerebbero nella zona riservata
     void genera_cisterna(std::vector<VoloCalendario>& dove, int& code);   // 0.90
     static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro
+    static constexpr std::uint64_t SALE_097 = 0xA77E0970C0FFEEull;      // 0.97: le missioni di crisi, con la loro serie
+    DatiAvversario097 avv_;
+    mutable EffettoAvversario effetto_avv_;   // lo conta genera_militari
     bool basi_corrette_ = false;
     std::vector<MissioneMilitare> missioni_;
     std::vector<std::array<double, 2>> confine_;   // la linea, senza la chiusura verso est

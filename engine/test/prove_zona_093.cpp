@@ -62,6 +62,7 @@ std::unique_ptr<VoloProva> in_volo(double lat, double lon, double prua, bool zon
     auto v = std::make_unique<VoloProva>(DATI);
     RegoleVolo r = v->regole();
     r.zona_093 = regola;
+    r.avversario_097 = regola;   // 0.97: in crisi la regola del nodo 97 aggiunge i suoi voli; «spenta» qui vuol dire il calendario della 0.92
     r.danni = 2;
     r.guasti_avionica = false;
     v->imposta_regole(r);

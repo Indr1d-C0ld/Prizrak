@@ -101,6 +101,7 @@ public:
     // Le righe a matita nel margine dell'ordine: il canale del comando, l'evento del giorno che il pilota sa prima di partire, e quando
     // vola il reparto di copertura. Corte: al più 27 lettere l'una
     std::vector<std::string> righe_evento() const { return righe_evento_; }
+    std::vector<std::string> righe_difese() const;   // 0.97: a matita sull'ordine, di quando è ciò che si sa delle difese
     int giorno_del_volo() const { return giorno_volo_; }
     // 0.94 (regola civili_094; T5, docs/10 §4.5): il traffico civile che l'orario promette per le ore della sortita e per le aerovie vicine alla
     // rotta, a matita sul foglio delle regole. Calcolato nel disegno, una volta per decollo, da un calendario fatto a parte: non tocca il volo

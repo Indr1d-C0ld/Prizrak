@@ -559,6 +559,13 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             throw std::runtime_error(f.string() + ": riga " + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
         }
         leggi_tipi(m);
+        // 0.97 (regola avversario_097): quanto addestramento NATO resta in crisi, e quali missioni lo sono. STIMA
+        if (const auto* q = m["avversario_097"].as_table()) {
+            c.avv_.addestramento_resta = (*q)["crisi_addestramento_resta"].value_or(c.avv_.addestramento_resta);
+            if (c.avv_.addestramento_resta < 0.0 || c.avv_.addestramento_resta > 1.0) throw std::runtime_error(f.string() + ": crisi_addestramento_resta sta fra 0 e 1");
+            if (const auto* l = (*q)["addestramento"].as_array())
+                for (const auto& n : *l) c.avv_.addestramento.push_back(n.value_or(std::string{}));
+        }
         for (const char* quali : {"base", "base_riservata"})
           if (const auto* a = m[quali].as_array())
             for (const auto& n : *a) {
@@ -998,6 +1005,7 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
     voli_.clear();
     code_ = 0;
     separati_ = 0;
+    effetto_avv_ = {};
     // Il giorno e i suoi vicini: chi è partito ieri sera vola ancora, e una missione può passare la mezzanotte
     std::vector<Coda> flotta;
     for (const int quale : {-1, 0, 1}) {
@@ -1033,6 +1041,14 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
     code_dichiarati_.clear();
     if (militari > 0.0 && !eventi_.dichiarati.empty()) {
         genera_dichiarati(voli_, code_);
+        std::stable_sort(voli_.begin(), voli_.end(), per_ora);
+    }
+    // 0.97 (regola avversario_097): le missioni di crisi, dopo tutti gli altri voli e con la loro serie: quelli di sempre non cambiano d'un numero.
+    // L'addestramento rimasto a terra l'ha già tolto genera_militari, consumando le code come se volasse
+    if (militari > 0.0 && eventi_.avversario == 1) {
+        const std::size_t prima = voli_.size();
+        for (const int quale : {-1, 0, 1}) genera_militari(giorno_anno + quale, quale, missioni_eventi_, SALE_097, seme_, militari_x_, eventi_, voli_, code_);
+        effetto_avv_.nuovi = static_cast<int>(voli_.size() - prima);
         std::stable_sort(voli_.begin(), voli_.end(), per_ora);
     }
     // 0.93 (regola zona_093): il cielo civile del gradino, per ultimo. Senza (eventi_.cielo < 0) niente cambia
@@ -1934,7 +1950,14 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vec
         const bool allarme = m.evento == "allarme_generale";
         if (m.evento == "copertura" && !eventi.copertura) continue;
         if (allarme && (!eventi.allarme_generale || quale != 0)) continue;
-        if (!m.evento.empty() && m.evento != "copertura" && !allarme) continue;
+        // 0.97: le missioni di crisi volano solo nella loro chiamata (sale SALE_097), e solo in crisi; in quella chiamata nient'altro
+        const bool crisi_097 = m.evento == "crisi";
+        if (crisi_097 != (sale == SALE_097)) continue;
+        if (crisi_097 && eventi.avversario != 1) continue;
+        if (!m.evento.empty() && m.evento != "copertura" && !allarme && !crisi_097) continue;
+        // 0.97: in crisi meno addestramento NATO. Una formazione resta a terra con un'estrazione sua (h ^ SALE_097): le altre non cambiano, e le
+        // code si consumano come se volasse
+        const bool addestra_097 = sale == 0 && eventi.avversario == 1 && std::find(avv_.addestramento.begin(), avv_.addestramento.end(), m.id) != avv_.addestramento.end();
         const std::uint64_t base_h = seme ^ sale ^ (static_cast<std::uint64_t>(giorno_anno) << 24) ^ ((n + 1) * 0x9E3779B97F4A7C15ull);
         for (std::size_t q = 0; q < m.basi.size(); ++q) {
             const std::uint64_t h0 = base_h ^ ((q + 1) * 0xC2B2AE3D27D4EB4Full);
@@ -1952,6 +1975,7 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vec
                 const std::string& sigla = m.nominativi[static_cast<std::size_t>(uniforme(h, 5) * static_cast<double>(m.nominativi.size())) % m.nominativi.size()];
                 const bool patto = base_di(m.basi[q]).patto;
                 const int numero = 10 + static_cast<int>(uniforme(h, 6) * 80.0);
+                const bool parco_097 = addestra_097 && uniforme(h ^ SALE_097, 97) >= avv_.addestramento_resta;
                 VoloCalendario capo;
                 for (int a = 0; a < m.aerei; ++a) {
                     VoloCalendario v;
@@ -2007,6 +2031,10 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale, const std::vec
                     v.t_partenza += scarto, v.t_arrivo += scarto, v.t_stacco += scarto, v.t_contatto += scarto, v.fermo_fino += scarto;
                     for (auto& w : v.punti) w.t += scarto;
                     v.oggi = quale == 0;
+                    if (parco_097) {
+                        ++effetto_avv_.a_terra;
+                        continue;
+                    }
                     dove.push_back(std::move(v));
                 }
             }

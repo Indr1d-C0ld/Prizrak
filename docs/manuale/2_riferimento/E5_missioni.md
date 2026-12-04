@@ -3,7 +3,7 @@
 *Riferimenti: visione §10.8 (editor, seme e scambio), §10.2–10.3 e §10.7, §15 (nucleo deterministico); dossier 09 §1.3
 (la ricetta del determinismo), dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 05 §3.2 (il
 voto da 2 a 5). Codice: `engine/app/missione.*`, `missione_rapida.*`, `scena_editor.cpp`, `stato_teatro.*`,
-`regole.*`, `esercizio.*`, `giudizio.*`, `qualita.*`, `volo_qualita.cpp`, `conflitto.*` e `volo_nato.cpp` (la zona, dalla 0.93.0), `traffico_aereo.*` (il cielo per gradino), `civili.*` e `volo_civili.cpp` (i segni del civile, dalla 0.94.0), `errore.*` e `volo_errore.cpp` (ogni arma può sbagliare, dalla 0.95.0), `fascicolo.*` e `volo_fascicolo.cpp` (il fascicolo e le missioni del sospetto, dalla 0.96.0), `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `volo_appuntamento.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
+`regole.*`, `esercizio.*`, `giudizio.*`, `qualita.*`, `volo_qualita.cpp`, `conflitto.*` e `volo_nato.cpp` (la zona, dalla 0.93.0), `traffico_aereo.*` (il cielo per gradino), `civili.*` e `volo_civili.cpp` (i segni del civile, dalla 0.94.0), `errore.*` e `volo_errore.cpp` (ogni arma può sbagliare, dalla 0.95.0), `fascicolo.*` e `volo_fascicolo.cpp` (il fascicolo e le missioni del sospetto, dalla 0.96.0), `avversario.*` e `volo_avversario.cpp` (l'avversario in pace e in crisi, dalla 0.97.0), `volo_compiti.cpp`, `volo_firma.cpp`, `volo_rifornimento.cpp`, `sonda.hpp`, `cestello.*`, `volo_cestello.cpp`, `volo_appuntamento.cpp`, `pilota_rifornimento.hpp`, `eventi_teatro.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
 `engine/nucleo/include/nucleo/casuale.hpp`. Dati: `data/missioni/*.toml`, `data/addestramento/*.toml`,
 `data/scenari/*.toml`, `data/danni/riparazioni.toml`. Volume 1: capitoli 12, 13 e 14.*
 
@@ -43,7 +43,8 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; una carriera che si chiuda (l'incidente con allerta c'è dalla 0.96.0, §E5.3.21) | *concept* | `docs/10` §4.4, §5; §E5.3.20 |
 | L'orario dei voli nel fascicolo (il fascicolo c'è dalla 0.96.0, l'orario no); il piano dato all'eco più vicina; la quota del modo C che l'est non legge da chi non risponde; le voci coi nomi nuovi | *concept* | `docs/10` §4.1 T6, §4.5; §E5.3.19 |
 | Il fascicolo e le missioni del sospetto: la pagina FASCICOLO (T12) coi giorni dopo per versioni e la fonte d'ogni riga; il giudizio differito del sorvolo negabile (P3, «Il volo che non c'è stato»); l'incidente con allerta (genere 7) e l'inchiesta; il volo dell'est verso Berlino Ovest (genere 8, T9) e l'occhio di linea (T10) come fatti e sfondo; il compito «segui e riferisci» (T13); i voli dichiarati dal foglio; «Non essere la spiegazione» e «Scorta che non c'è»; i giorni dopo a capo (D81); la striscia della radio nel replay (D80) | *nel gioco* | nodo 96 (0.96.0), regola `fascicolo_096`; §E5.3.21 |
-| Criteri d'identificazione e autorizzazione per radio; le retrovie in TIGHT della guerra convenzionale; le attività degli altri per gradino; il resto spostato del cielo civile | *concept* | `docs/10` §3.3–§3.6, §4.3 |
+| L'avversario in pace e in crisi: in crisi le missioni d'evento «crisi» del calendario (pattuglie NATO di giorno, rinforzi, ricognizione più fitta, pattuglie del Patto) con la loro serie, e metà dell'addestramento NATO a terra; la dispersione delle batterie I-HAWK e dei reparti mobili, di notte, coi reparti veri per chi difende; le esche; l'informazione del comando con la sua età, sull'ordine e sulla carta del briefing, e la verità sulla carta del debriefing; «dopo che ci ha scoperti» nello stato del teatro (`Y\|`) con le reazioni per gradino | *nel gioco* | nodo 97 (0.97.0), regola `avversario_097`; §E5.3.22 |
+| Criteri d'identificazione e autorizzazione per radio; le retrovie in TIGHT della guerra convenzionale; le attività degli altri in guerra (pacchetti, ricognizione armata: nodo 98; quelle di pace e di crisi ci sono dalla 0.97.0, §E5.3.22); le pattuglie che intercettano; il resto spostato del cielo civile | *concept* | `docs/10` §3.3–§3.6, §4.3 |
 | La qualità sugli errori, sulle emissioni e sui piloti (servono prima forbici dichiarate) | *concept* | `docs/10` §3.7; §E5.3.17 |
 | Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
 | Pacchetti (un file con missione, foto, anteprima, controllo d'integrità, dipendenze) | *concept* | visione §10.8 |
@@ -250,6 +251,8 @@ sul posto, un gruppo esaurito blocca il pezzo per sempre.
 | `M` | corpo del mondo (blocco << 32 \| indice), 2 grave o 3 crollato |
 | `I`, `K` | strada interrotta (x, y, ora); cratere (x, y, diametro; negativo: bruciatura) |
 | `R` | colonna, ore di ritardo |
+| `V` | ora del teatro d'un aereo civile colpito, nesso (0/1): solo dalla 0.95 (§E5.3.20) |
+| `Y` | ora del teatro (come `orologio_h`) della fine dell'ultimo volo di guerra fredda o di crisi in cui la NATO ha avuto una nostra prova dal grado 3: «dopo che ci ha scoperti»; solo dalla 0.97, e solo se c'è stata (§E5.3.22) |
 
 I reali sono scritti con 6 decimali (le posizioni con 1, le ore delle ricerche con 3). Il file `replay/teatro.txt` è
 la prima riga con la versione del gioco e poi questo testo (`salva_stato`, `scena_missione.cpp:270`); lo stato di
@@ -1799,6 +1802,130 @@ A 2400 m o a 300 m sul suolo l'est tiene il Prizrak e lo prende per la minaccia;
 
 **Che cosa non fa.** Il fascicolo non cambia il voto e non ha l'orario dei voli (T6). Il volo verso Berlino Ovest non è un volo nel cielo. L'occhio di linea non ha sensori nuovi (G11): è un rapporto isolato. L'allerta dopo un incidente non tocca batterie, radar e quadri. I voli dichiarati non decollano. Nessun ordine chiede un sorvolo negabile, e la ricognizione che lo renderebbe utile non c'è.
 
+### E5.3.22 L'avversario in pace e in crisi (nodo 97)
+
+*Nodo 97, versione 0.97.0; regola `avversario_097` (A1, §A1.3.8). Progetto: `docs/10_progetto_missioni_traffico_conflitto.md` §3.5 (la prima e la seconda tabella: «In volo», «A terra», «Dopo che ci ha scoperti»), §8.1 riga 97, §9.3 (le attività per gradino sono PROPOSTA DI GIOCO, quante e quando STIMA); concept `docs/05_concept_ricognizione.md` §5.1–§5.3 (il fascicolo del bersaglio, l'età dell'informazione, la tabella degli errori) e §6.4 (le reazioni). Fonti: dossier 04 §4.2 (le batterie I-HAWK in tensione), 11 §2.0 e 23 §3.11 (le CAP), 23 §3.4–§3.5 (aree e orari dell'addestramento basso), §3.7 e §3.17 (ricognizione e trasporti), 18 §5.3 (le esche) e §11.5 (le reazioni), 30 §2.1 (il Nike a siti fissi). Codice: `app/avversario.{hpp,cpp}` (`DatiAvversario`, `CrisiTeatro`, `posizione_reparto`, `seme_posto`, `eta_informazione_h`, `lascia_esca`, `porta_esca`, `data_teatro`), `app/volo_avversario.cpp` (`VoloProva::Avversario097`, `leggi_avversario`, `calcola_avversario`, `aggiorna_avversario`, `fuori_dal_noto`, `prepara_esche`), `app/traffico_aereo.{hpp,cpp}` (le missioni «crisi» con la serie `SALE_097`, l'addestramento a terra, `effetto_avversario`), `app/nato.cpp` (i reparti spostati e `tutte_pronte`), `app/stato_teatro.*` (`scoperti_h`, la riga `Y|`), `app/scena_missione.cpp` (`righe_difese`, la carta). Dati: `data/scenari/avversario_097.toml`, `data/traffico_aereo/militari.toml` (`[avversario_097]` e le `[[missione_evento]]` con `evento = "crisi"`).*
+
+**Quando vale.** `calcola_avversario` dà un `Avversario097` attivo solo se la regola è accesa, la situazione è a gradini (`conflitto_085`) col gradino del volo, il teatro non è in guerra aperta e il cielo del giorno c'è; e solo in **guerra fredda** o in **crisi**. In addestramento, in guerra limitata e convenzionale l'`Avversario097` è vuoto e il motore è quello di prima, bit per bit. In guerra fredda senza una scoperta l'`Avversario097` è attivo ma non sposta niente: dà solo l'età dell'informazione per il briefing.
+
+**In volo: le missioni di crisi.** Quattro `[[missione_evento]]` con `evento = "crisi"` in `militari.toml`. Volano solo a regola accesa e in crisi (`eventi.avversario == 1`), in una chiamata loro di `genera_militari` con la serie `SALE_097`, **dopo tutti gli altri voli** e con le code che restano; il calendario poi si riordina per ora, in modo stabile. I voli di sempre non cambiano d'un numero.
+
+| Missione | Tipo | Basi; aerei; nominativo | Formazioni al giorno; aerei | Ore; giorni | Quota; tratto | Via; radio |
+|---|---|---|---|---|---|---|
+| `PATTUGLIA` | orbita | Bitburg; F-15; SABER (inventato) | 6; 2 | 7–17; tutti | 7600 m; 90 min | (50,95 N 9,35 E) → (50,53 N 9,55 E), circa 48 km parallela al confine, 30–40 km dentro la RFT; `GCI_NATO` |
+| `RINFORZO` | trasferta a Sickels | Rhein-Main; C-130; MAC [B] | 6; 1 | 6–22; tutti | 4500 m | —; zona |
+| `RICOGNIZIONE` | orbita | Rhein-Main; RC-135 o C-130; ASK, HERKY | 1; 1 | 0–24; tutti | 8000 m; 240 min | (50,2 N 9,5 E) → (51,4 N 9,4 E), l'orbita di pace, 30–50 km dal confine; zona |
+| `PATTUGLIA_PATTO` | orbita | Köthen, Merseburg; MiG-23; tre cifre inventate | 16; 2 | 0–24; tutti | 6000 m; 90 min | (51,25 N 11,05 E) → (50,55 N 11,15 E), 50–60 km dentro la RDT, lontano dalla Sosna; `GCI_PATTO` |
+
+Numeri **STIMA**, l'idea **PROPOSTA DI GIOCO**. La base della CAP: F-15 a 6000–9000 m su gambe di 40–60 km, «non è routine in pace» [M] (dossier 23 §3.11, dal dossier 11 §2.0). L'E-3 che guida la pattuglia è l'orbita di crisi NATO 51 di `data/sensori/awacs.toml`, che c'è dalla 0.72 (dall'allerta in su, giorno e notte). I rinforzi dagli Stati Uniti con C-5 e C-141 arrivano fuori dal teatro, e quei tipi non ci sono. Ogni volo nuovo ha il suo piano, i guasti del calendario (il 2 % d'abort) e la sua radio, come ogni volo militare, e c'è anche se il giocatore non passa di lì. Nessun tipo, reparto o base nuovi.
+
+**Meno addestramento NATO.** In crisi, nella chiamata di sempre (serie 0), le formazioni delle missioni in `[avversario_097] addestramento` (BASSO_F16, BASSO_TORNADO, BASSO_F4, A10, HEERESFLIEGER, TANGO) restano a terra se `uniforme(h ⊕ SALE_097, 97) ≥ crisi_addestramento_resta` (0,5, STIMA): un'estrazione loro, e le code si consumano come se volassero. Gli altri voli non cambiano. `effetto_avversario()` conta i voli nuovi (`nuovi`) e quelli rimasti a terra (`a_terra`).
+
+**In guerra fredda il calendario non cambia.** C'era già ciò che il §3.5 chiede: l'addestramento basso nelle aree del dossier 23 §3.4 (LFA 3 Nordhessen; i confini del 1986 non si sono trovati: STIMA) e negli orari del §3.5 (feriali 9–17 [M]; la pausa delle 12:30–13:30 da maggio a ottobre, dal 1986 [A]); `RICOGNIZIONE`, 236 voli l'anno su tutto il confine [M], qui 0,35 al giorno; l'E-3 del calendario; le pattuglie dell'11° ACR.
+
+**Che cosa c'era già, e non si rifà.** L'orbita propria dell'E-3 in crisi (`awacs.toml`, 0.72); «più coppie pronte», cioè la prontezza dei caccia d'allarme che si dimezza con la tensione da 1 (`caccia.cpp`); i reparti del Patto «nei campi» in crisi (la catena del Patto in allerta, nodo 84). Le pattuglie del calendario **non intercettano**: chi si alza per una traccia resta la coppia d'allarme delle basi d'allarme.
+
+**A terra: la dispersione in crisi.** `CrisiTeatro::di` dà l'ora della prima notte:
+
+```
+durata   = giorni₀ + ⌊caso(seme, 1, 0) · (giorni₁ − giorni₀ + 1)⌋            2–6 giorni, dal seme del teatro soltanto
+primo    = min(giorno_riferimento, giorno del volo) − durata                giorno_riferimento = 290, il 17 ottobre 1986
+inizio_t = primo · 24 + ora_spostamento                                     le 2 di notte
+```
+
+Le ore sono **ore del teatro**, giorno dell'anno × 24 + ora. La crisi è la stessa per tutte le sortite. `posizione_reparto(chi, t, scoperti_t)` dice dove sta un reparto all'ora t:
+
+```
+t < inizio_t                     →  −1, il sito di pace (la crisi non era cominciata)
+notti = ⌊(t − inizio_t) / 24⌋;  posto = 0                       la notte 0 lascia il sito di pace
+per n = 1 … notti:
+   quando   = inizio_t + 24 n
+   accelera = scoperti_t ≥ 0  ∧  quando > scoperti_t  ∧  quando − scoperti_t ≤ 24 · scoperti_giorni
+   se caso(seme ⊕ nome(chi), 2, n) < (accelera ? p_notte_scoperti : p_notte):  posto = n
+```
+
+Il posto n si sceglie con `VoloProva::posto_piano` (terreno piano, lontano dalle città grandi, dentro il teatro: la stessa regola delle batterie spostate in guerra), a una distanza fra i due estremi della forbice, in ogni direzione, col seme `seme_posto(seme, chi, n)`. Chi si sposta:
+
+| Che cosa | Da dove | Distanza | Da quando |
+|---|---|---|---|
+| Batterie I-HAWK (`slice_fulda.toml`, `siti` e `siti_teatro` con `sito = "batteria_ihawk"`) | il sito di pace, la posizione permanente del catalogo | `hawk_km` 3–10 km | la notte 0 |
+| SAM mobili a lungo raggio (`lunghi`: il Patriot) | la posizione di schieramento di `nato_fulda.toml` | `lunga_km` 3–10 km | la notte 1; la notte 0 sta alla posizione dei dati |
+| Il corto raggio (`mobili`: Roland, Gepard, Redeye, FK 20, Chaparral, Vulcan, Stinger) | la posizione di schieramento | `corta_km` 1–4 km | la notte 1; la notte 0 sta alla posizione dei dati |
+| Nike Hercules, TPS-43E | — | non si spostano: siti fissi [M] (dossier 30 §2.1); il TPS-43E è una stazione fissa in questa ricostruzione | — |
+
+Per l'I-HAWK è storia: «ogni batteria aveva una posizione permanente NATO, ma in tensione si spostava, anche ogni notte» [M] (dossier 04 §4.2). Qui si sposta tutta la batteria insieme: l'unità d'assalto che si muoveva per prima e la mezza batteria che restava pronta non ci sono (semplificazione). La probabilità 0,5 per notte viene dalla tabella «Gli errori del fascicolo» del concept 05 §5.3 («bersaglio mobile spostato», crisi 50 %): STIMA.
+
+**Il reparto spostato è un reparto vero.** `aggiorna_avversario`, chiamato da `ScenaMissione::nuova` quando gradino, giorno, ora e stato del teatro sono quelli del volo, rifà la difesa (`crea_difesa`) se l'`Avversario097` è cambiato. La batteria I-HAWK si costruisce al suo posto vero; i reparti dello scenario NATO si costruiscono spostati (`schieramento->spostati`), pezzi e radar d'allarme insieme. Il posto è uno per tutto il volo: lo spostamento è di notte, fra un volo e l'altro.
+
+**L'informazione del comando** (il fascicolo del bersaglio, 05 §5.1–§5.2). `eta_informazione_h(seme, giorno del volo, gradino, coperte)`:
+
+```
+u = caso(seme, 3, giorno del volo)
+crisi:          età = ore₀ + (ore₁ − ore₀) · u                       10–60 h, «ELINT E FOTO»
+guerra fredda:  età = 24 · (giorni₀ + (giorni₁ − giorni₀) · u)       3–20 giorni, «FOTO SATELLITE»;  × coperte_x se coperte
+info_t = t del volo − età
+```
+
+Il comando sa ogni batteria I-HAWK al posto di `posizione_reparto(chi, info_t, scoperti_t)`. `VoloProva::scarto_noto` aggiunge alla differenza della campagna (gli spostamenti di guerra) la differenza fra il posto vero e il posto noto: così la carta del briefing e la lista dei bersagli in volo mettono la batteria **dove la sa il comando**. `fuori_dal_noto()` conta le batterie col posto vero diverso dal noto. Un'informazione sbaglia solo se fra `info_t` e il volo c'è una notte, alle 2, in cui la batteria si è spostata.
+
+**L'ordine e le carte.** `righe_difese()` dà le righe a matita, sotto «AVVERSARIO: …» (o sotto le righe degli eventi), solo con l'`Avversario097` attivo e non sul foglio 2:
+
+```
+"DIFESE: " + fonte + " DEL " + gg.mm(info_t) + ", " + (età < 48 h ? "<ore> ORE." : "<⌊(ore + 12)/24⌋> GIORNI.")
+"IN CRISI SI SPOSTANO DI NOTTE."                      in crisi
+"CI HANNO VISTI IL " + gg.mm(scoperti_t) + "."        nei giorni della reazione
+```
+
+Sulla carta del briefing, sotto il nome I-HAWK, la data `gg.mm` dell'informazione a matita blu; sulla carta del debriefing niente data, e la batteria al posto vero. Le esche: al briefing solo quelle che il comando crede batterie (`nota`), col simbolo SAM e il nome «I-HAWK» (in crisi nessuna: l'esca sta al sito di pace, che la carta segna già quando il comando sa solo quello); al debriefing tutte, col nome «ESCA». Tutto filtrato come il nemico e i SAM (la legenda).
+
+**Le esche.** Due generi, solo accanto alle batterie che in questo volo ci sono:
+
+| Quando | Dove | Probabilità | Il comando la crede una batteria se |
+|---|---|---|---|
+| Crisi, quando la batteria lascia il sito di pace (`lascia_esca`, una per batteria) | al sito di pace | `p_esca` 0,2; `p_esca_scoperti` 0,4 nei giorni della reazione | sa la batteria solo al sito di pace (`noto < 0`) |
+| Guerra fredda, dopo la scoperta (`porta_esca`, una per scoperta: l'estrazione cambia con l'ora della scoperta) | a 2–5 km (`esca_fredda_km`) dal posto della batteria, dagli `esca_dopo_h` = 24 h dopo la scoperta | `p_esca_fredda` 0,5 | `info_t ≥ scoperti_t + esca_dopo_h` |
+
+STIMA: 05 §5.3 («esca al posto del vero», crisi 20 %). Le esche gonfiabili e rigide di radar e mezzi c'erano, anche per l'esercito tedesco [B] (dossier 18 §5.3, rapporto DTIC ADA099800); un'esca per batteria I-HAWK nel 1986 non è documentata. **L'esca è solo disegno** (`prepara_esche`): i modelli della batteria di quel posto, spostati sul punto dell'esca; nessun radar, nessuna emissione, fredda al termico (05 §5.4, niente generatori), non si colpisce.
+
+**Dopo che ci ha scoperti** (05 §6.4; dossier 18 §11.5; PROPOSTA DI GIOCO). Alla fine d'un volo (`chiudi_sortita`) in guerra fredda o in crisi, non in guerra aperta, se il registro delle prove ha un indizio della NATO di grado ≥ `scoperti.grado` (3: traccia registrata, la scala del dossier 23 §4.8), lo stato scrive `scoperti_h` = l'ora del teatro della fine del volo (riga `Y|`, §E5.3.4). Il volo dopo la riporta sulla sua scala (`scoperti_t`) e la reazione vale se `0 ≤ t − scoperti_t ≤ 24 · scoperti_giorni` (7 giorni, STIMA). Nello stesso volo reagiscono soltanto le catene che c'erano già: il centro all'erta, i caccia d'allarme.
+
+| Gradino | Reazione | Come |
+|---|---|---|
+| Guerra fredda | «radar accesi più a lungo» | `pronte`: le batterie SAM di `nato_fulda.toml` con `pronta_in_pace = false` (il Nike di Schöneck, il Patriot di Hanau) si mettono in posizione coi radar accesi (`schieramento->tutte_pronte`) |
+| Guerra fredda | «attività coperte» | l'età dell'informazione × `coperte_x` = 2 (PROPOSTA DI GIOCO) |
+| Guerra fredda | «esche» | `porta_esca`, sopra |
+| Crisi | «dispersione accelerata» | dalle notti dopo la scoperta `p_notte_scoperti` = 0,85 invece di 0,5; le esche al sito con 0,4 (STIMA) |
+
+| Parametro | Valore | Unità | Chiave (`avversario_097.toml`) | Natura |
+|---|---|---|---|---|
+| Da quanti giorni dura la crisi al 17 ottobre | 2–6 | giorni | `[crisi] giorni`, `giorno_riferimento` = 290 | STIMA; PROPOSTA DI GIOCO (è cominciata prima) |
+| Ora dello spostamento | 2 | h | `ora_spostamento` | STIMA |
+| Probabilità di spostarsi per notte; dopo la scoperta | 0,5; 0,85 | — | `p_notte`, `p_notte_scoperti` | STIMA (05 §5.3, crisi 50 %) |
+| Distanza: I-HAWK dal sito di pace; Patriot; corto raggio dalla posizione di schieramento | 3–10; 3–10; 1–4 | km | `hawk_km`, `lunga_km`, `corta_km` | STIMA |
+| Chi si sposta; a lungo raggio | patriot, roland, gepard, redeye, fk20, chaparral, vulcan, stinger; patriot | — | `mobili`, `lunghi` | il Nike no: siti fissi [M] |
+| Esca al sito lasciato; dopo la scoperta | 0,2; 0,4 | — | `p_esca`, `p_esca_scoperti` | STIMA (05 §5.3, crisi 20 %) |
+| Età dell'informazione: guerra fredda; crisi | 3–20 giorni; 10–60 ore | — | `[informazione]` | STIMA (05 §5.2) |
+| Fonte: guerra fredda; crisi | FOTO SATELLITE; ELINT E FOTO | — | `fonte_guerra_fredda`, `fonte_crisi` | PROPOSTA DI GIOCO |
+| La scoperta: grado della prova NATO; durata | 3; 7 | —; giorni | `[scoperti] grado`, `giorni` | PROPOSTA DI GIOCO; STIMA |
+| Guerra fredda: SAM non pronti accesi; informazione × | sì; 2 | — | `sam_pronti`, `coperte_x` | PROPOSTA DI GIOCO |
+| Guerra fredda: esca accanto alla batteria; distanza; dopo | 0,5; 2–5 km; 24 h | — | `p_esca_guerra_fredda`, `esca_guerra_fredda_km`, `esca_dopo_h` | STIMA |
+| Addestramento NATO che resta in crisi | 0,5 | — | `militari.toml`, `[avversario_097] crisi_addestramento_resta` | STIMA |
+
+Senza il file valgono i numeri scritti in `avversario.hpp`, gli stessi. Un file sbagliato si rifiuta col suo nome (`crisi_addestramento_resta` fuori da 0–1, per esempio).
+
+**Le misure** (col seme 1986, numeri del modello).
+
+- Il 17 ottobre: in guerra fredda 56 voli d'addestramento, in crisi 28; i voli nuovi della crisi sono 22 aerei di `PATTUGLIA`, 64 di `PATTUGLIA_PATTO`, 2 di `RICOGNIZIONE`, 9 di `RINFORZO`. Un giorno di crisi costa circa 70 ms di generazione in più.
+- Dal 13 al 26 ottobre, in guerra fredda: 372 voli bassi d'addestramento, nessuno fuori dalle 8–16:30; 9 voli di ricognizione, in 9 giorni.
+- Su 2000 teatri, per un volo alle 22: un'informazione di 12 ore non sbaglia mai (nessuna notte in mezzo), una di 60 ore sbaglia 1514 volte, dopo la scoperta 1953.
+- «Bersaglio di controllo» in crisi: informazione ELINT E FOTO del 15.10, 52 ore; la batteria della missione è al quarto posto della crisi (indice 3), a 3,5 km dal sito di pace, e il comando la sa al secondo (indice 1): la carta la sbaglia; 11 reparti NATO spostati.
+
+**L'identità.** A regola spenta, in guerra fredda senza scoperta, in guerra limitata e convenzionale: il calendario e lo scenario sono quelli di prima, bit per bit. In guerra fredda la sola cosa nuova è la riga a matita, fuori dal volo. «Porta aperta» è in guerra convenzionale: l'impronta del pilota di prova resta **B11DD66B7D36DB3C**, 28 776 passi (479,6 s), PARZIALE 3, invariata.
+
+**Il nastro.** Formato `PRZRPLY9` invariato, nessun tasto né bit nuovo. La regola **non si scrive sul nastro**: è accesa di serie e spenta per i nastri di versione più bassa della 0.97.0 (`scena_replay.cpp`). La dispersione, l'informazione e le esche si rifanno dal seme, dal giorno e dall'ora; l'ora della scoperta sta nello stato del teatro, che va nell'intestazione del nastro (§E5.3.4). Un volo di crisi intero rigiocato dal nastro torna fedele (§E5.7).
+
+**Che cosa non fa.** L'avversario in guerra: pacchetti, ricognizione armata, attacchi alla Sosna (nodo 98). Le pattuglie che intercettano. I ricognitori e gli aerei d'ascolto del Patto più vicini al confine (i loro tipi non ci sono). Lo spostamento dei radar durante il volo. La batteria che si sposta a pezzi. Le esche che emettono.
+
 ## E5.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
@@ -1913,6 +2040,13 @@ A 2400 m o a 300 m sul suolo l'est tiene il Prizrak e lo prende per la minaccia;
 | Fascicolo (0.96): segui e riferisci, distanza del seguito; rapporto; minaccia entro, per | 2000–30 000; 10 000; 8000, 60 | m; m; m, s | `[scorta]` | PROPOSTA DI GIOCO |
 | Fascicolo (0.96): voli dichiarati, quota minima sul terreno; un punto ogni; velocità minima; finale | 300; 1500; 40; 5 km a 3° | m; m; m/s; — | `traffico_aereo.cpp`, `genera_dichiarati` | PROPOSTA DI GIOCO |
 | Fascicolo (0.96): pilota dei tratti, dietro; sul suolo; al largo | 11 000; 100; 25 000 | m | `pilota_tratti.hpp` | scelta delle prove |
+| Avversario (0.97): crisi cominciata prima del 17 ottobre; ora dello spostamento; probabilità per notte (dopo la scoperta) | 2–6; 2; 0,5 (0,85) | giorni; h; — | `avversario_097.toml`, `[crisi]` | STIMA; PROPOSTA DI GIOCO |
+| Avversario (0.97): distanza dei posti, I-HAWK, Patriot, corto raggio | 3–10, 3–10, 1–4 | km | `[crisi] hawk_km`, `lunga_km`, `corta_km` | STIMA |
+| Avversario (0.97): esca al sito lasciato (dopo la scoperta); in guerra fredda dopo la scoperta, distanza, dopo | 0,2 (0,4); 0,5, 2–5 km, 24 h | — | `[crisi] p_esca`; `[scoperti]` | STIMA |
+| Avversario (0.97): età dell'informazione, guerra fredda; crisi; coperte | 3–20 giorni; 10–60 h; × 2 | — | `[informazione]`; `[scoperti] coperte_x` | STIMA; PROPOSTA DI GIOCO |
+| Avversario (0.97): la scoperta, grado; durata | 3; 7 | —; giorni | `[scoperti]` | PROPOSTA DI GIOCO; STIMA |
+| Avversario (0.97): in crisi, coppie di pattuglia NATO (7–17, 7600 m, 90 min); rinforzi (6–22, 4500 m); ricognizione in più; coppie del Patto (0–24, 6000 m, 90 min) | 6; 6; 1; 16 | al giorno | `militari.toml`, `[[missione_evento]]` «crisi» | STIMA |
+| Avversario (0.97): addestramento NATO che resta in crisi | 0,5 | — | `militari.toml`, `[avversario_097]` | STIMA |
 | Compiti (0.87), «Poligono in casa»: quota dei tratti; tolleranza | 2500; 150 | m sul mare | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: aspetto di fronte; di coda | 0 ± 12; 180 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
 | «Poligono in casa»: virata col ventre: gradi di prua; ventre al radar | 140; 45 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
@@ -1986,6 +2120,7 @@ A 2400 m o a 300 m sul suolo l'est tiene il Prizrak e lo prende per la minaccia;
 
 ## E5.6 Limiti noti
 
+- **L'avversario in pace e in crisi (0.97.0)** (§E5.3.22). Le pattuglie della crisi non intercettano: per una traccia si alza la coppia d'allarme. I ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; i rinforzi coi C-5 e i C-141 sono fuori dal teatro. La batteria I-HAWK si sposta tutta insieme (l'unità che si muove per prima e la mezza batteria pronta no), e solo fra un volo e l'altro; il TPS-43E è fisso. L'esca è solo disegno, e per una batteria I-HAWK del 1986 non è documentata. Il posto noto e la data sulla carta ci sono per le batterie I-HAWK; per i reparti mobili dello scenario NATO l'informazione del comando non è modellata. Le aree dell'addestramento basso hanno confini del 1986 non trovati (STIMA). L'avversario in guerra è del nodo 98.
 - **Il fascicolo e le missioni del sospetto (0.96.0)** (§E5.3.21). Il fascicolo si legge e non conta, e non ha l'orario dei voli (T6). Le sue frasi sono poche: il seme sceglie fra due forme. L'allerta dopo un incidente sale solo per il centro della difesa (all'erta senza sapere dove) e per la tensione dei caccia: le batterie, i radar e i quadri non cambiano. Il volo verso Berlino Ovest è in forma ridotta, senza un volo nel cielo. L'occhio di linea è il rapporto isolato del nodo 94, senza sensori nuovi (G11). I voli dichiarati non decollano: compaiono in quota al primo punto. Il sorvolo negabile si giudica coi giorni dopo, ma nessun ordine lo chiede e la ricognizione non c'è. Il pilota dei tratti ha tenuto IVOLGA 22 solo da basso: a 2400 m o a 300 m sul suolo l'est lo tiene e lo prende per la minaccia, e di notte l'IRST perde l'An-26 oltre una quindicina di chilometri. Senza il file dei dati il seguito e la minaccia hanno i numeri di `fascicolo.hpp` (25 e 20 km), diversi da quelli del file del gioco (30 e 8 km).
 - **Ogni arma può sbagliare (0.95.0)** (§E5.3.20; E4, §E4.15). Le armi a canna non hanno la porta 1: i loro proietti colpiscono il Prizrak o niente (salvo il nostro cannone, che colpiva già i voli del calendario). I caccia della NATO non sparano a una pratica creduta: la porta 2 dell'ovest porta solo a una scorta. I voli militari del calendario non entrano nella porta 1. Le probabilità delle porte, il nesso e la scala del dopo non hanno una fonte numerica: sono PROPOSTA DI GIOCO o STIMA, e nessun numero viene da un caso vero. Una carriera da chiudere non c'è: la riga resta nel debriefing.
 - **I segni del civile (0.94.0)** (§E5.3.19; E4, §E4.14). All'est il piano va alla prima eco che arriva al confronto, non alla più vicina: farlo cambierebbe l'impronta del pilota di prova. Un radar dell'est riceve la quota del modo C anche da un aereo che al suo interrogatore non risponde: difetto del modello, trovato e non corretto, che cambierebbe l'impronta e i nastri. La voce della radio non ha i nomi inventati: li salta. Il traffico previsto sta sul foglio 2, non in una pagina del fascicolo (T12, nodo 96). La finestra e la distanza della coincidenza non hanno una fonte: nessuna dice quanto vicino debba stare un rapporto perché qualcuno lo metta insieme a una traccia.
@@ -2125,6 +2260,8 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 
 **Il carburante di es17 e il sommario a pagine (0.91.1)**, `engine/test/prove_correzione_0911.cpp`, due casi: (1) per ogni esercizio del gioco, col caso peggiore delle misure (una riga per misura), con quello solito (due per riga) e senza fasi fatte, l'impaginazione delle fasi: ognuna sopra la riga della pagina, nessuna sovrapposizione sulla stessa pagina, la pagina dopo dalla cima, il voto sotto l'ultima fase e sopra il fondo; senza bisogno, nessuna pagina in più; (2) i casi limite: da 0 a 40 fasi corte, da tre righe e miste, una fase alta quasi una pagina. `fasi_nel_foglio` (in `sommario_nel_foglio.hpp`, chiamata da `sommario_nel_foglio`) fa lo stesso sul debriefing vero di ogni volo intero della suite e di es16, es17 (con e senza agganci) ed es18 del pilota di prova. In `prove_rifornimento_091_volo.cpp` un caso nuovo, (13) es17 senza agganci: il pilota di prova resta in attesa per tutta la finestra, poi rientra; si atterra sotto la riserva o si resta a secco (si resta a secco a 57,7 km dalla Sosna), nessun aggancio, il sommario nel foglio; e (2) ed (12) coi numeri nuovi (2500 kg).
 
+**L'avversario in pace e in crisi (0.97.0)**, `engine/test/prove_avversario_097.cpp`, otto casi: (1) i numeri dei file; la dispersione e l'informazione come funzioni del seme: la crisi comincia fra il 284° e il 288° giorno alle 2 ed è la stessa per ogni giorno del volo, un reparto è al sito di pace prima e al posto 0 dalla prima notte, i posti non tornano indietro; su 2000 teatri un'informazione di 12 ore non sbaglia mai, una di 60 ore più d'una volta su due, dopo la scoperta più spesso; le età dentro le forbici, coperte il doppio; `data_teatro` («17.10», «15.10»); (2) a regola spenta il calendario di prima (la stessa impronta, nessun volo nuovo, nessuno a terra); un giorno di crisi generato: mancano solo voli d'addestramento, gli altri hanno gli stessi punti, i nuovi hanno le code dopo le altre e la loro radio, le pattuglie a mezzogiorno e il Patto di notte; lo stesso giorno rigenerato è uguale; (3) un giorno di guerra fredda col traffico di sempre: dal 13 al 26 ottobre più di 100 voli bassi, nessuno fuori orario, voli di ricognizione; la riga «FOTO SATELLITE», nessuna esca, i radar della missione al loro posto, e il volo uguale a regola spenta; (4) un giorno di crisi nel volo: la batteria della missione a 3–10 km dal sito di pace, le istanze e i pezzi della difesa spostati di quanto dice la dispersione, lo scarto noto, i reparti NATO spostati veri per chi difende, le righe a matita, le pattuglie del Patto in orbita alle 21:42; (5) dopo che ci ha scoperti: la fine del volo lo scrive solo in guerra fredda e in crisi, con la regola, dal grado 3; in guerra fredda SAM accesi, informazione coperta, esche; in crisi la dispersione accelera; (6) il volo di crisi intero rigiocato dal nastro, fedele, e il debriefing coi reparti dov'erano; (7) la regola spenta per i nastri di prima della 0.97.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre; (8) le istantanee di un giorno di guerra fredda e uno di crisi (solo con `PRIZRAK_FOTO_097`).
+
 **Il fascicolo e le missioni del sospetto (0.96.0)**, `engine/test/prove_fascicolo_096.cpp`, sette casi: (1) i numeri di `fascicolo_096.toml`; su 40 000 giorni in guerra fredda col seme 1986 78 incidenti e 83 voli verso Berlino Ovest, sempre dentro le ore, mai in guerra convenzionale; nessun foglio di prima riceve un evento nuovo (al giorno del foglio e a quello dopo, a ogni gradino); per un esercizio il seme può darne uno (es14, l'incidente), ma l'esercizio non lo riceve; (2) `componi_fascicolo`: ogni riga ha la sua fonte, due composizioni dello stesso volo sono uguali, nessuna parola che conti i morti, la fonte «prova di grado 6 in mano a la NATO», P3 con una foto «il volo c'è stato» e senza prove «il volo non c'è stato»; il giudizio di P3 sui fatti scritti a mano (5 con negabilità piena, 4 con sospetto, fallita con una prova dal 6); (3) T11 dalla Sosna: obbedendo, SOKOL 412 cade dal foglio, niente accanto, riuscita, «caso chiuso»; lo stesso volo rivisto dal nastro è fedele e dà lo stesso fascicolo; andando a vedere a 1200 m, qualcosa accanto, fallita, «rapporto di minoranza», e dallo stesso seme due fascicoli diversi; (4) T13: da lontano seguito almeno 300 s e mai dentro la cella; da 300 m dietro alla sua quota dentro la cella, fallita; (5) l'incidente del giorno imposto su «Ospite a Nohra» alle 18,1 h: un trasporto del calendario in aria cade da solo, non del foglio; (6) «Porta aperta» col pilota di prova: regola accesa, 28 776 passi, impronta B11DD66B7D36DB3C, parziale, voto 3, nessun incidente, il fascicolo in guerra convenzionale non vuoto; lo stesso nastro dichiarato 0.96.0 e 0.95.0 è fedele, a regola accesa e spenta, col fascicolo e senza; (7) D81: su «Porta aperta» con un aereo civile colpito messo a mano, sulle pagine PROVE e FASCICOLO nessun punto d'inchiostro nero oltre il margine destro. Le istantanee del debriefing si salvano con `PRIZRAK_FOTO_096`; `PRIZRAK_SEGUI` cambia dietro, sotto e al largo del pilota dei tratti; i nastri con `PRIZRAK_NASTRO_T11`, `PRIZRAK_NASTRO_T13`, `PRIZRAK_NASTRO_096`.
 
 **Ogni arma può sbagliare (0.95.0)**, `engine/test/prove_errore_095.cpp`, nove casi: (1) i numeri di `errore_095.toml`, ognuno con la sua natura, e la tabella per gradino; in guerra convenzionale nessuna porta 2 e 3; `caso_errore` uguale per le stesse chiavi e diverso per chiavi diverse; (2) la porta 1: la cella d'un radar e il campo d'un cercatore infrarosso; senza civili, nessuno; (3) la porta 1 nel motore delle difese: lo Stinger prende l'aereo di linea nel suo campo, e senza civili il volo del missile è quello di prima; (4) la porta 1 nel volo: il nostro R-73 lanciato su un aereo accanto a un aereo di linea prende quello; arma nostra, voto 1 e carriera chiusa; (5) il nesso e le conseguenze nei tre casi di U11; la scala del dopo aggiunge tensione e da sola non porta alla guerra, in guerra convenzionale niente; (6) D80: la riga del traffico previsto si legge «ALLE 11: 58 VOLI», a regola spenta com'era; (7) le porte 2 e 3 nel volo, con un aereo militare NATO di prova come intruso atteso e un volo civile forzato fuori corridoio: porta 2 a 1069 s («le dà la sua identità»), i caccia di Holzdorf, il caccia lo vede e dice «un aereo di linea» e la terra non cambia (porta 3) a 1807 s, nessun nesso (aspettava un altro); con la porta 2 chiusa lo accompagnano finché rientra, con la porta 3 chiusa «a terra lo credono»; col Prizrak vicino fuori dal piano la porta 2 si apre su un altro volo civile senza risposta, col nesso; nessun civile colpito in guerra fredda (E4, §E4.15.6); (8) la regola spenta per i nastri di prima della 0.95.0 e accesa per quelli di adesso; «Porta aperta» con l'impronta di sempre; (9) la prova a lotti della rarità (U10): in guerra fredda nessun civile colpito; molte sortite con `PRIZRAK_LOTTI=da:quante:gradino` (il risultato: E4, §E4.15.6).
@@ -2155,6 +2292,7 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale). L'ordine dell
 - Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
   §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
 - Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
+- Per l'avversario in pace e in crisi (0.97.0): `docs/10_progetto_missioni_traffico_conflitto.md` §3.5, §8.1 riga 97 e §9.3; concept `docs/05_concept_ricognizione.md` §5.1–§5.4 e §6.4; dossier 04 §4.2 (l'I-HAWK in tensione, [M]), dossier 11 §2.0 e 23 §3.11 (le CAP, [M]), 23 §3.4–§3.5 (aree e orari dell'addestramento basso, [M] e [A]), §3.7 (la ricognizione, [M]) e §3.17 (i trasporti), dossier 18 §5.3 (le esche, [B], rapporto DTIC ADA099800) e §11.5 (le reazioni), dossier 30 §2.1 (il Nike). Ogni numero ha la sua natura scritta in `data/scenari/avversario_097.toml` e in `militari.toml`: STIMA o PROPOSTA DI GIOCO. I nominativi SABER e quelli del Patto sono inventati (volume 3, capitolo 3).
 - Per il fascicolo e le missioni del sospetto (0.96.0): `docs/10_progetto_missioni_traffico_conflitto.md` §4.1 (T9–T13), §4.6, §5.1 (P3), §5.3 e §8.1 riga 96; dossier 36 §8.3–§8.4 (T9, T10, T11, T12, T13, con la loro coerenza), dossier 35 §3 (P3, e il modo in cui si chiudevano i casi veri). Ogni numero ha la sua natura scritta in `data/scenari/fascicolo_096.toml`: STIMA o PROPOSTA DI GIOCO. Aerei, nominativi e persone dei due fogli sono inventati; nessun nome è vero, nessun numero viene da un caso vero (volume 3, capitolo 3).
 - Per ogni arma può sbagliare (0.95.0): `docs/10_progetto_missioni_traffico_conflitto.md` §1.2 (U10, U11), §4.1 (T8), §4.4 (T1, T2), §4.5 (T7), §4.7 e §8.1 riga 95; dossier 36 (T1, T2, T8, §2.5, §3.3); `docs/06_progetto_mondo_vivo.md` §3.3 (le menti). Ogni numero ha la sua natura scritta in `data/scenari/errore_095.toml`: STIMA o PROPOSTA DI GIOCO. Nessun numero viene da un caso vero, e nessun caso vero è citato (volume 3, capitolo 6, «I limiti reali dell'identificazione»).
 - Per i segni del civile e i voli anonimi (0.94.0): `docs/10_progetto_missioni_traffico_conflitto.md` §4.1 (T3–T6), §4.2 (U12), §4.5 e §8.1 riga 94; dossier 36 §3.3 (chi vede che cosa, [M]), §3.4 (42 incontri pericolosi nella RFT nel 1986, [A]), §8.1–§8.2; dossier 23 §6.1 e §6.13 (il radar meteo degli aerei di linea e che cosa ne sente l'SPO-15), §6.7; dossier 22 (il Groza, [A]); dossier 02 §4.1 (la metà davanti cieca). Ogni numero ha la sua natura scritta in `data/traffico_aereo/segni_civili.toml`. I nomi delle compagnie sono inventati, e lo dice `nomi_inventati.toml` (volume 3, capitolo 6).

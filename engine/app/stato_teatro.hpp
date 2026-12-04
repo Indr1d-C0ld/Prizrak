@@ -69,6 +69,9 @@ struct StatoTeatro {
     // il traffico cambia: aerovie spostate dal confine, controllori più attenti. Solo dalla 0.95: i nastri di prima non la scrivono
     double civile_h = -1.0;
     bool civile_nesso = false;
+    // 0.97 (regola avversario_097; concept 05 §6.4): l'ora del teatro (come orologio_h) della fine dell'ultimo volo di guerra fredda o di crisi in
+    // cui la NATO ha avuto una nostra prova dal grado 3 in su; −1 mai. Nei giorni dopo l'avversario reagisce (app/avversario.hpp). Solo dalla 0.97
+    double scoperti_h = -1.0;
 
     bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty() && strade_interrotte.empty(); }
     bool perso(Genere g, const std::string& chiave) const;

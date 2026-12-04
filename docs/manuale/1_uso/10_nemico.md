@@ -3,10 +3,10 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
-- *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
-- *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
+- *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`, `avversario` (dalla 0.97.0);*
+- *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`, `data/scenari/avversario_097.toml` (dalla 0.97.0).*
 
 *Il capitolo 6 spiega i radar uno per uno, il 12 le missioni. Qui c'è il quadro d'insieme: chi vi guarda, che cosa sa, che cosa fa,
 e quanto costa ogni cosa che lasciate in mano agli altri. Quasi tutti i tempi e le probabilità sono STIMA del dossier 23 o
@@ -318,20 +318,21 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 
 ## 10.10 Che cosa non c'è ancora
 
-- **CAP:** nessun caccia in pattuglia. La pattuglia di giorno compare solo come notizia, nei giorni dopo una crisi.
+- **CAP:** in guerra fredda nessun caccia in pattuglia, come nel 1986; la pattuglia di giorno compare solo come notizia, nei giorni dopo una crisi. *Dalla 0.97.0*, in crisi, le pattuglie ci sono nel calendario (F-15 della NATO di giorno, MiG-23 del Patto giorno e notte, §10.18), ma **non intercettano**: per una traccia si alza sempre la coppia d'allarme (§10.3). Le pattuglie in guerra sono del nodo 98.
 - **I caccia NATO** dalla 0.82 hanno le armi e le usano secondo lo schema del §10.11; in guerra aperta però non si alza nessuno, perché il cielo è chiuso.
 - Nessuna azione dei caccia oltre identificare, scortare, difendersi e, dove lo schema lo permette, sparare: niente atterraggio imposto, niente scorta fino a terra.
 - Un solo controllore per centro, senza settori né stanchezza; all'est la chiamata di un controllore resta un fatto, senza seguito.
 - Dalla 0.82 l'illuminatore dell'I-HAWK può prendere l'eco sbagliata fra due aerei a meno di 400 m (una volta su tre, STIMA), e il missile va su quella; non ci sono radar sul Baltico né oltre il bordo est.
 - Il corridoio concordato per i caccia del Patto c'è nel codice, ma nessuna missione lo usa.
-- Le colonne dalla 0.82 rispondono con le armi di reparto solo se attaccate (§10.11); Stinger e Gepard ci sono, ma fermi nelle loro posizioni.
-- Il TPS-43E e il centro non si spostano; i siti dei SAM dell'est non si colpiscono.
+- Le colonne dalla 0.82 rispondono con le armi di reparto solo se attaccate (§10.11); Stinger e Gepard ci sono, ma fermi nelle loro posizioni. *Dalla 0.97.0*, in crisi, il corto raggio dello scenario NATO cambia posto di notte, fra un volo e l'altro, mai durante il volo (§10.18).
+- Il TPS-43E e il centro non si spostano, nemmeno in crisi (§10.18); i siti dei SAM dell'est non si colpiscono.
 - **Le difese amiche** dalla 0.84 hanno le armi vere e la catena del §10.13. Di loro manca ancora quel che dice il fondo di quel
   paragrafo: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, i MiG-29, il disturbo amico, il
   livello che cambia durante il volo.
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
 - *Dalla 0.94.0* (§10.16): l'est legge la quota del modo C anche da chi non risponde, un difetto non corretto; il piano va alla prima eco che arriva al confronto, non alla più vicina; la voce in cuffia non dice i nomi nuovi delle compagnie.
 - *Dalla 0.95.0* (§10.17): le armi a canna non hanno la porta 1; i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore.
+- *Dalla 0.97.0* (§10.18): l'avversario in guerra (pacchetti, ricognizione armata) è del nodo 98; i ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; un radar non cambia posto durante il volo, solo fra un volo e l'altro.
 
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
 
@@ -849,3 +850,61 @@ Che cosa vuol dire per voi. Se una vostra traccia sta sui quadri dell'est entro 
 **Il pilota di prova.** «Porta aperta» è guerra convenzionale: il cielo civile è chiuso, nessun civile è in aria, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3). I nastri di prima della 0.95.0 si rivedono com'erano, con la regola spenta; la regola non si scrive sul nastro, e il nastro non ha bit nuovi.
 
 **Che cosa non c'è.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i voli militari fra le eco che un'arma può prendere per errore; una carriera che si chiuda davvero (la riga c'è, la carriera no).
+
+
+## 10.18 Che cosa fa l'avversario, gradino per gradino
+
+*Nodo 97, versione 0.97.0 (regola `avversario_097`). Riferimenti: `docs/10` §3.5 e §9.3; concept `docs/05` §5.1–§5.3 e §6.4; dossier 04 §4.2, 11 §2.0, 18 §5.3 e §11.5, 23 §3.4–§3.17; i dati in `data/traffico_aereo/militari.toml` (la sezione `[avversario_097]` e le missioni con `evento = "crisi"`) e in `data/scenari/avversario_097.toml`. Che l'avversario faccia queste cose per gradino è **PROPOSTA DI GIOCO**; quante e quando sono **STIMA**, riga per riga. I numeri nel volume 2, capitolo E5, §E5.3.22, e per le difese capitolo E4, §E4.16; che cosa vuol dire per il briefing nel capitolo 12, §12.1.14. Nessun tasto nuovo.*
+
+Il gradino (§10.15) dice a che livello stanno le armi. Dalla 0.97.0 dice anche **che cosa fa l'avversario** fuori dal vostro volo: chi vola nel cielo, dove stanno i reparti a terra, che cosa ne sa il nostro comando, e come reagisce nei giorni dopo che vi ha scoperti. Ogni attività è fatta di voli del calendario e di reparti dello scenario, ognuno col suo piano, i suoi guasti e la sua radio: ci sono anche se non passate di lì.
+
+Vale **in guerra fredda e in crisi**, fuori dall'addestramento e quando il teatro non è già in guerra aperta. In guerra limitata e in guerra convenzionale non cambia niente: l'avversario in guerra è del nodo 98.
+
+| | Guerra fredda | Crisi |
+|---|---|---|
+| **In volo, la NATO** | il calendario di sempre: addestramento basso, ricognizione lungo il confine, l'E-3, le pattuglie dell'11° ACR | in più: pattuglie di F-15 di giorno, rinforzi coi C-130 verso Sickels, un volo di ricognizione in più al giorno; dell'addestramento vola metà |
+| **In volo, il Patto** | il calendario di sempre | in più: pattuglie di MiG-23 lungo il confine, giorno e notte |
+| **A terra** | i reparti al loro posto | la **dispersione**: le batterie I-HAWK lasciano il sito di pace, i reparti mobili vanno alle posizioni di schieramento, e ogni notte ognuno cambia posto una volta su due; al sito lasciato, a volte, un'esca |
+| **Che cosa sa il nostro comando** | una foto satellite di 3–20 giorni prima | ELINT e foto di 10–60 ore prima |
+| **Dopo che vi ha scoperti** (7 giorni) | i SAM non pronti in pace si accendono; l'informazione utile è vecchia il doppio; esche accanto alle batterie | la dispersione accelera: ogni notte cambia posto l'85 % |
+
+**In guerra fredda il cielo è quello che c'era.** Il calendario militare aveva già ciò che il progetto chiede per la pace, e non cambia: l'addestramento a bassa quota nelle aree del dossier 23 (la LFA 3, Nordhessen: i confini del 1986 non si sono trovati, e l'area è una STIMA) e negli orari veri, i feriali dalle 9 alle 17 [M] con la pausa delle 12:30–13:30 da maggio a ottobre, introdotta nel 1986 [A]; la ricognizione lungo il confine, che il dossier conta in 236 voli l'anno su tutto il confine [M] e il gioco in 0,35 al giorno nel teatro; l'E-3 del calendario; le pattuglie a coppie dell'11° ACR (§10.8; capitolo 12, §12.1.5). Misurato dal 13 al 26 ottobre 1986 col seme di serie: 372 voli bassi d'addestramento, nessuno fuori dalle 8–16:30; 9 voli di ricognizione al confine, in 9 giorni.
+
+**In crisi, in volo.** Quattro attività nuove, che nascono dopo tutti gli altri voli e con un'estrazione loro: i voli di sempre non cambiano.
+
+- **Le pattuglie della NATO** (CAP): coppie di F-15 di Bitburg, col nominativo inventato SABER, in orbita su una gamba di circa 48 km parallela al confine, 30–40 km dentro la RFT (da 50,95 N 9,35 E a 50,53 N 9,55 E), a 7600 m; un'ora e mezza a coppia, sei coppie fra le 7 e le 17, di giorno. Le guida l'E-3 della crisi (NATO 51, §10.5), sulla radio dei controllori NATO. Pattuglie di F-15 a 6000–9000 m su gambe di 40–60 km c'erano, e il dossier le dice «non routine in pace» [M]: qui ci sono soltanto in crisi; quota, gamba e numero di coppie sono STIMA.
+- **I rinforzi**: C-130 da Rhein-Main a Sickels, dove sta l'11° ACR, sei al giorno fra le 6 e le 22, anche nei festivi, a 4500 m, col nominativo MAC, del comando del trasporto aereo americano [B]. I rinforzi che arrivavano dagli Stati Uniti coi C-5 e i C-141 atterrano fuori dal teatro, e quei tipi nel gioco non ci sono: qui c'è solo il tratto dentro il teatro.
+- **La ricognizione più fitta**: la stessa orbita della ricognizione di pace, 30–50 km dal confine, con un RC-135 o un C-130, a 8000 m per 4 ore; un volo in più al giorno in media, di giorno e di notte.
+- **Le pattuglie del Patto**: coppie di MiG-23 di Köthen e di Merseburg su una gamba parallela al confine, 50–60 km dentro la RDT (da 51,25 N 11,05 E a 50,55 N 11,15 E), lontano dalla Sosna, a 6000 m; sedici coppie da un'ora e mezza al giorno, di giorno e di notte, coi nominativi di tre cifre inventati, sulla radio dei controllori del Patto.
+
+E **meno addestramento NATO**: delle formazioni d'addestramento (i jet bassi F-16, Tornado e F-4, gli A-10, gli elicotteri anticarro dell'esercito tedesco da Fritzlar, l'esercitazione di decollo su allarme da Bitburg) ne vola metà (STIMA); le altre restano a terra, scelte con un'estrazione loro, senza toccare gli altri voli. Il 17 ottobre 1986 col seme di serie: 56 voli d'addestramento in guerra fredda, 28 in crisi; e in crisi, in più, 22 aerei di pattuglia NATO, 64 del Patto, 2 di ricognizione e 9 di rinforzo. Ogni volo nuovo ha il suo piano, i guasti del calendario (il 2 % rinuncia) e la sua radio, come ogni volo militare. Tutte le quantità sono STIMA.
+
+**Che cosa c'era già.** Il progetto dava per nuove tre cose che il motore aveva: l'orbita propria dell'E-3 in crisi (NATO 51, dall'allerta in su, giorno e notte, dalla 0.72: §10.5); «più coppie pronte», cioè la prontezza dei caccia d'allarme che si dimezza con la tensione da 1 (§10.3); i reparti del Patto «nei campi» in crisi, con la catena del Patto in allerta (dalla 0.84, §10.13). Restano com'erano. **Le pattuglie non intercettano**: chi si alza per una traccia resta la coppia d'allarme delle basi d'allarme (§10.3). Sono eco in più nel cielo, sui quadri e alla radio.
+
+**In crisi, a terra: la dispersione.** Nel gioco la crisi è cominciata da 2 a 6 giorni prima del 17 ottobre: quanti, lo dice il seme del teatro, lo stesso per tutte le sortite (STIMA, PROPOSTA DI GIOCO). La prima notte, alle 2 (STIMA):
+
+- le **batterie I-HAWK** lasciano il **sito di pace**, la posizione permanente del catalogo, e si mettono a 3–10 km;
+- i **reparti mobili** dello scenario NATO (Patriot, Roland, Gepard, Redeye, FK 20, Chaparral, Vulcan, Stinger) vanno alla loro posizione di schieramento. Il Nike Hercules no: ha siti fissi.
+
+Poi **ogni notte** ogni reparto cambia posto con probabilità 0,5 (STIMA, dalla tabella degli errori del concept 05): l'I-HAWK a 3–10 km dal sito di pace, il Patriot a 3–10 km dalla posizione di schieramento, il corto raggio a 1–4 km. Il posto vuole terreno piano, lontano dalle città grandi, dentro il teatro. Per l'I-HAWK è storia: ogni batteria aveva una posizione permanente NATO, ma in tensione si spostava, anche ogni notte [M]. Nel gioco si sposta **tutta la batteria insieme**: l'unità che si muoveva per prima e la mezza batteria che restava pronta non ci sono.
+
+Il reparto spostato è un reparto vero: radar, pezzi e missili stanno lì, e chi difende li usa da lì. Lo spostamento avviene di notte, **fra un volo e l'altro**: per tutto un volo il posto è uno. Il TPS-43E non si sposta: in questa ricostruzione è una stazione fissa.
+
+**Le esche.** Quando una batteria I-HAWK lascia il sito di pace, al sito può restare un'**esca**, una volta su cinque (0,2; 0,4 dopo che vi hanno scoperti; STIMA). Le esche gonfiabili di radar e mezzi c'erano, anche per l'esercito tedesco [B]; un'esca per una batteria I-HAWK nel 1986 non è documentata. Nel gioco è solo disegno: i modelli della batteria, **nessun radar, nessuna emissione**, fredda al termico (niente generatori accesi), e non si colpisce. Vista con la torretta di giorno è una batteria; al termico è fredda, e la Beryoza non sente niente.
+
+**Dopo che vi ha scoperti.** Se alla fine d'un volo di guerra fredda o di crisi la NATO ha una vostra prova di grado 3 o più (una traccia registrata: la scala del §10.6), lo stato del teatro lo ricorda, e per i voli dei **7 giorni dopo** (STIMA) l'avversario reagisce (PROPOSTA DI GIOCO). Nello stesso volo reagiscono le catene di sempre: il centro all'erta, i caccia d'allarme.
+
+- **In guerra fredda**, tre cose. **I radar accesi più a lungo**: le batterie SAM che in pace non erano pronte (il Nike di Schöneck, il Patriot di Hanau) si mettono in posizione coi radar accesi. **Le attività coperte**: l'informazione utile del nostro comando è vecchia il doppio. **Le esche**: ogni batteria I-HAWK, una volta su due, mette un'esca a 2–5 km da sé, dal giorno dopo la scoperta (STIMA).
+- **In crisi**, la **dispersione accelerata**: dalle notti dopo la scoperta ogni reparto cambia posto con probabilità 0,85 invece di 0,5 (STIMA). Le foto invecchiano prima.
+
+Il briefing lo dice, a matita: «CI HANNO VISTI IL 16.10.» (capitolo 12, §12.1.14).
+
+**Che cosa vuol dire per voi.**
+
+- In crisi **il cielo è più pieno di militari**: un'orbita di F-15 di giorno davanti al confine dal lato NATO, un'orbita di MiG-23 giorno e notte dal nostro, i C-130 verso Sickels. Meno jet bassi della NATO nelle valli. Le pattuglie non vengono a cercarvi, ma sono eco in più sui quadri e voci in più alla radio.
+- In crisi **una batteria può non essere dove la dice la foto**, se fra la foto e il volo è passata una notte: una volta su due per notte, a 3–10 km. Leggete la data sulla carta (capitolo 12, §12.1.14).
+- In guerra fredda le batterie stanno al sito di pace, salvo i danni e gli spostamenti della campagna (capitolo 12, §12.1.2). Ma **dopo che vi hanno scoperti** si accendono radar che prima tacevano, e accanto alle batterie possono comparire esche: un sito che la torretta mostra e che al termico è freddo può non essere niente.
+
+**Il pilota di prova.** «Porta aperta» è guerra convenzionale: niente cambia, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3, 479,6 s). Un nastro di prima della 0.97.0 si rivede com'era (capitolo 15).
+
+**Che cosa non c'è.** L'avversario in guerra: pacchetti, ricognizione armata (nodo 98). Le pattuglie che intercettano. I ricognitori e gli aerei d'ascolto del Patto più vicini al confine (i loro tipi non ci sono). Un radar che cambia posto durante il volo.

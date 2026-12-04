@@ -423,6 +423,9 @@ void VoloProva::crea_difesa() {
     try {
         std::map<std::string, std::array<double, 2>> spostati;
         for (const auto& q : stato_.spostati) spostati[q.posto] = {q.dx, q.dy};
+        // 0.97 (regola avversario_097): in crisi le batterie I-HAWK stanno dove la dispersione le ha portate, oltre agli spostamenti di guerra
+        for (const auto& [posto, d] : avv_.batterie_vere)
+            if (d[0] != 0.0 || d[1] != 0.0) spostati[posto][0] += d[0], spostati[posto][1] += d[1];
         difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_, altri_siti_, &spostati);
         if (regole_.allerta != 1.0) difesa_->fattore_allerta(regole_.allerta);
     } catch (const std::exception& e) {
@@ -431,6 +434,7 @@ void VoloProva::crea_difesa() {
     colonne_ = std::make_unique<Colonne>(dati_, terreno_, 1986);
     prepara_strutture();
     applica_stato();
+    prepara_esche();   // 0.97: solo disegno
 }
 
 void VoloProva::carica_fari(const std::string& dati) {
@@ -1218,8 +1222,13 @@ void VoloProva::aggiorna_rete() {
 
 std::array<double, 2> VoloProva::scarto_noto(const std::string& posto, int batteria) const {
     if (batteria < 0) return {0.0, 0.0};
-    if (const auto* q = stato_.spostamento(posto.empty() ? std::string("missione") : posto)) return {q->dx - q->noto_dx, q->dy - q->noto_dy};
-    return {0.0, 0.0};
+    std::array<double, 2> r{0.0, 0.0};
+    const std::string chiave = posto.empty() ? std::string("missione") : posto;
+    if (const auto* q = stato_.spostamento(chiave)) r = {q->dx - q->noto_dx, q->dy - q->noto_dy};
+    // 0.97 (regola avversario_097): in crisi il comando sa la batteria dov'era all'ora della sua informazione
+    if (const auto v = avv_.batterie_vere.find(chiave); v != avv_.batterie_vere.end())
+        if (const auto n = avv_.batterie_note.find(chiave); n != avv_.batterie_note.end()) r[0] += v->second[0] - n->second[0], r[1] += v->second[1] - n->second[1];
+    return r;
 }
 
 std::optional<std::array<double, 2>> VoloProva::posto_piano(double x, double y, double da_m, double a_m, double verso_gradi, double apertura_gradi, std::uint64_t seme) const {
@@ -1383,6 +1392,12 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
     }
     // la macchina: persa, o in officina per quanto serve al guasto peggiore. Il rivestimento rappezzato resta peggiore, anche dopo il rappezzo
     if (s.sortite == 0) s.inizio_h = ora_partenza_ / 3600.0;
+    // 0.97 (regola avversario_097; concept 05 §6.4): in guerra fredda e in crisi, se la NATO ha una nostra prova dal grado della reazione in su,
+    // ci ha scoperti: l'ora del teatro alla fine del volo. I voli dei giorni dopo la vedono (calcola_avversario)
+    if (regole_.avversario_097 && regole_.conflitto_085 && gradino_ && (*gradino_ == Gradino::guerra_fredda || *gradino_ == Gradino::crisi) && !s.guerra_aperta) {
+        const int soglia = avv_letti_ ? dati_avv_.scoperti_grado : DatiAvversario{}.scoperti_grado;
+        if (std::any_of(prove_.indizi().begin(), prove_.indizi().end(), [&](const Indizio& i) { return i.chi == ParteProva::nato && i.grado >= soglia; })) s.scoperti_h = s.inizio_h + ora;
+    }
     if (s.flotta.empty())
         for (int i = 0; i < riparazioni_.macchine; ++i) s.flotta.push_back({i + 1, false, 0.0, 1.0, 0.0});
     if (const int m = s.macchina_pronta(); m >= 0) {
@@ -3258,6 +3273,8 @@ bool VoloProva::prepara_calendario() {
     // come in crisi. Solo se lo stato del teatro lo dice: senza, il calendario è quello di prima
     // 0.96 (regola fascicolo_096): i voli dichiarati dal foglio (T11, T13). Senza un foglio che li dichiari la lista è vuota e niente cambia
     if (regole_.fascicolo_096) ev.dichiarati = dichiarati_;
+    // 0.97 (regola avversario_097; docs/10 §3.5): in crisi le missioni dell'avversario e meno addestramento. In guerra fredda il calendario di prima
+    if (regole_.avversario_097 && regole_.conflitto_085 && gradino_ && *gradino_ == Gradino::crisi) ev.avversario = 1;
     if (regole_.errore_095 && regole_.zona_093 && ev.cielo == 0 && stato_.civile_h >= 0.0 && stato_.orologio_h() - stato_.civile_h < 24.0 * errore_.giorni_cielo) ev.cielo = 1;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {
@@ -3987,6 +4004,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     mondo_sul_suolo(t, cam, il_.visibilita, 0.0);
     if (il_.ombre_modelli > 0.0) {
         if (difesa_) resa_->disegna_ombre(t, cam, difesa_->istanze());
+        if (!esche_istanze_.empty()) resa_->disegna_ombre(t, cam, esche_istanze_);   // 0.97
         if (colonne_) resa_->disegna_ombre(t, cam, colonne_->istanze());
         resa_->disegna_ombre(t, cam, istanze_luoghi());
         if (!squadre_vive_.empty()) resa_->disegna_ombre(t, cam, squadre_vive_);
@@ -3995,6 +4013,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     mondo_modelli(t, cam, 0.0);
     if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
+    if (!esche_istanze_.empty()) resa_->disegna_istanze(t, cam, esche_istanze_, 0.0);   // 0.97: le esche, ferme
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
     if (nato_ && !nato_->istanze().empty()) resa_->disegna_istanze(t, cam, nato_->istanze(), static_cast<double>(passi_) / 60.0);   // 0.82
     if (patto_ && !patto_->armi().istanze().empty()) resa_->disegna_istanze(t, cam, patto_->armi().istanze(), static_cast<double>(passi_) / 60.0);   // 0.84
@@ -4136,6 +4155,7 @@ void VoloProva::disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam)
     if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
     // STIME: un mezzo in marcia 40 K dietro (dossier 07 §6.4), un relitto che ha bruciato 10 K
     if (difesa_) resa_->disegna_istanze(t, cam, scaldate(difesa_->istanze(), MT::lamiera, -1.0, 10.0), tempo);
+    if (!esche_istanze_.empty()) resa_->disegna_istanze(t, cam, scaldate(esche_istanze_, MT::lamiera, 0.0, 0.0), 0.0);   // 0.97: fredde, niente generatori (05 §5.4)
     if (colonne_) {
         std::vector<Istanza> mezzi = scaldate(colonne_->istanze(), MT::corazza, 40.0, 10.0);
         resa_->disegna_istanze(t, cam, mezzi, tempo);

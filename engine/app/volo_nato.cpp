@@ -62,8 +62,12 @@ void VoloProva::crea_nato() {
     if (!regole_.nato_082 || !difesa_ || !std::filesystem::exists(dati_ + "/scenari/nato_fulda.toml")) return;
     try {
         const bool sensori = regole_.sensori_078 && sensori_dati_;
+        // 0.97 (regola avversario_097): i reparti mobili dispersi in crisi, le batterie non pronte accese dopo che ci hanno scoperti. Senza, lo scenario
+        SchieramentoNato sch;
+        sch.spostati = avv_.reparti, sch.tutte_pronte = avv_.pronte;
+        const bool con_sch = !sch.spostati.empty() || sch.tutte_pronte;
         nato_ = std::make_unique<ArmiNato>(dati_, terreno_, difesa_->seme(), livello_nato(), regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr, sensori ? &firme_ir_ : nullptr,
-                                           sensori ? &dati_irst_ : nullptr);
+                                           sensori ? &dati_irst_ : nullptr, "nato_fulda.toml", con_sch ? &sch : nullptr);
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();
         return;

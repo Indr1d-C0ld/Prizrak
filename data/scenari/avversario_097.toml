@@ -1,0 +1,56 @@
+# Nodo 97 (regola avversario_097; docs/10_progetto_missioni_traffico_conflitto.md §3.5, §8.1 riga 97, §9.3): l'avversario in pace e in crisi, a
+# terra e «dopo che ci ha scoperti». Letto da engine/app/avversario.hpp. I voli nuovi della crisi stanno in data/traffico_aereo/militari.toml
+# ([avversario_097] e le [[missione_evento]] «crisi»).
+# Natura: le attività per gradino sono PROPOSTA DI GIOCO (docs/10 §9.3); quante e quando sono STIMA, fissate qui. Le percentuali vengono dalla
+# tabella «Gli errori del fascicolo» del concept docs/05_concept_ricognizione.md §5.3 (STIMA da tarare), le età dell'informazione dal §5.2, le
+# reazioni dal §6.4 e dal dossier 18 §11.5 (PROPOSTA su base [M]). Nessun reparto, sistema o apparato nuovo: si spostano quelli che ci sono.
+
+[crisi]
+# La crisi è cominciata qualche giorno prima del giorno di riferimento (il 17 ottobre 1986): quanti, dal seme del teatro. STIMA
+giorni = [2, 6]
+giorno_riferimento = 290
+# La prima notte i reparti mobili lasciano i siti di pace (docs/10 §3.5: «i lanciatori mobili lasciano i siti noti, i reparti vanno alle posizioni
+# di schieramento»); dalle notti dopo cambiano posto di notte («i radar cambiano posto di notte»), ognuno con questa probabilità. 05 §5.3:
+# «bersaglio mobile spostato» in crisi 50 %. Per l'I-HAWK è storia: «ogni batteria aveva una posizione permanente NATO, ma in tensione si
+# spostava, anche ogni notte» [M] (dossier 04 §4.2, VA16-1, UAG-ADA2); qui si sposta tutta la batteria insieme (l'AFU che si muove per prima e
+# la mezza batteria che resta pronta non ci sono: semplificazione). Ora dello spostamento: STIMA
+ora_spostamento = 2.0
+p_notte = 0.5
+p_notte_scoperti = 0.85            # dopo che ci ha scoperti: «dispersione accelerata: le foto invecchiano prima» (05 §6.4). STIMA
+# Quanto lontano dal sito di pace (batterie I-HAWK) o dalla posizione di schieramento dei dati (gli altri): STIMA. Il punto vuole terreno piano,
+# lontano dalle città grandi, dentro il teatro (la stessa regola delle batterie spostate in guerra)
+hawk_km = [3.0, 10.0]
+lunga_km = [3.0, 10.0]
+corta_km = [1.0, 4.0]
+# I sistemi di data/scenari/nato_fulda.toml che si spostano. Il Nike Hercules no: siti fissi, coi missili in rampe e magazzini [M] (dossier 30 §2.1)
+mobili = ["patriot", "roland", "gepard", "redeye", "fk20", "chaparral", "vulcan", "stinger"]
+lunghi = ["patriot"]
+# Un'esca al sito di pace quando la batteria se ne va. Le esche gonfiabili e rigide per radar e mezzi c'erano, anche per l'esercito tedesco
+# (dossier 18 §5.3 [B], rapporto DTIC ADA099800); una per batteria I-HAWK nel 1986 non è documentata: STIMA. 05 §5.3: crisi 20 %
+p_esca = 0.2
+p_esca_scoperti = 0.4
+
+[informazione]
+# L'età dell'informazione sulle difese che ha il nostro comando (il fascicolo del bersaglio, 05 §5.1–§5.2). In guerra fredda il satellite a
+# pellicola, 3–20 giorni; in crisi si guarda di più: ELINT (ore–giorni) e foto oblique dal confine. STIMA
+guerra_fredda_giorni = [3.0, 20.0]
+crisi_ore = [10.0, 60.0]
+fonte_guerra_fredda = "FOTO SATELLITE"
+fonte_crisi = "ELINT E FOTO"
+
+[scoperti]
+# «Dopo che ci ha scoperti» (05 §6.4; dossier 18 §11.5). Scatta alla fine d'un volo in guerra fredda o in crisi in cui la NATO ha una nostra prova
+# almeno di questo grado (3: una traccia registrata, la scala del dossier 23 §4.8): PROPOSTA DI GIOCO. Vale per i voli dei giorni dopo, nella
+# campagna; nello stesso volo reagiscono le catene che c'erano già (il centro all'erta, i caccia d'allarme)
+grado = 3
+giorni = 7.0                       # quanto dura la reazione: STIMA
+# guerra fredda: «accende più a lungo i radar»: le batterie SAM non pronte in pace (nato_fulda.toml, pronta_in_pace = false) si mettono in
+# posizione coi radar accesi
+sam_pronti = true
+# guerra fredda: «copre le attività nei giorni seguenti»: le nostre foto nuove servono meno, l'informazione utile è più vecchia di tanto.
+# PROPOSTA DI GIOCO
+coperte_x = 2.0
+# guerra fredda: «porta esche». Una batteria I-HAWK mette un'esca accanto a sé, il giorno dopo la scoperta. STIMA
+p_esca_guerra_fredda = 0.5
+esca_guerra_fredda_km = [2.0, 5.0]
+esca_dopo_h = 24.0

@@ -44,6 +44,7 @@
 #include "guidate.hpp"
 #include "localizzatore.hpp"
 #include "fascicolo.hpp"
+#include "avversario.hpp"
 #include "irst.hpp"
 #include "radar_bordo.hpp"
 #include "aria_aria.hpp"
@@ -202,6 +203,36 @@ public:
     int fuochi() const { return static_cast<int>(fuochi_.size()); }
     // quanto una batteria sta lontana da dove la crede l'intelligence: la carta e la lista la mettono dov'era
     std::array<double, 2> scarto_noto(const std::string& posto, int batteria) const;
+    // --- 0.97 (regola avversario_097; app/avversario.hpp, app/volo_avversario.cpp): l'avversario in pace e in crisi ---
+    // Ciò che vale per questo volo: dove stanno davvero le batterie e i reparti mobili, dove li sa il comando e da quando, le esche, i SAM pronti.
+    // Vuoto (attivo falso) a regola spenta, in addestramento, in guerra limitata e convenzionale: allora tutto com'era
+    struct Avversario097 {
+        bool attivo = false, crisi = false, scoperti = false, pronte = false;
+        double t = 0.0, info_t = 0.0, eta_h = 0.0, scoperti_t = -1.0;   // ore del teatro (giorno × 24 + ora); l'età dell'informazione
+        std::string fonte;
+        std::map<std::string, std::array<double, 2>> batterie_vere, batterie_note;   // I-HAWK, per posto («missione» o il nome): dal sito di pace
+        std::map<std::string, int> indice_vero, indice_noto;                          // −1 al sito di pace, n il posto della notte n
+        std::map<std::string, std::array<double, 2>> reparti;                         // nato_fulda.toml, per nome: dalla posizione dei dati
+        struct Esca {
+            std::string posto;
+            double x = 0.0, y = 0.0;
+            bool nota = false;   // il comando la crede una batteria (la carta la mette)
+            bool operator==(const Esca&) const = default;
+        };
+        std::vector<Esca> esche;
+        bool operator==(const Avversario097&) const = default;
+    };
+    const Avversario097& avversario() const { return avv_; }
+    // Da chiamare quando gradino, giorno, ora e stato del teatro sono quelli del volo (ScenaMissione::nuova): se ciò che vale cambia, la difesa si rifà
+    void aggiorna_avversario();
+    // Le batterie I-HAWK fuori dal sito che il comando sa (per le prove e il debriefing): posto, dove sta, dove la crede
+    int fuori_dal_noto() const;
+    const DatiAvversario& dati_avversario() const { return dati_avv_; }
+    struct SitoPace {
+        std::string posto;   // «missione» o il nome
+        double x = 0.0, y = 0.0;
+    };
+    const std::vector<SitoPace>& siti_di_pace() const { return siti_hawk_; }   // le batterie I-HAWK al loro sito di pace (catalogo)
     const std::vector<Istanza>& squadre_al_lavoro() const { return squadre_vive_; }   // in volo, dove si sta riparando
     void prova_colpo_vicino(double x, double y, double z) { colpo_strutture(x, y, z, "scoppio"); }
     void disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const;
@@ -1365,6 +1396,20 @@ private:
     std::unique_ptr<Modello> modello_squadra_;
     TabelleDanni danni_mezzi_;
     std::vector<std::array<double, 2>> scarto_radar_;
+    // 0.97
+    Avversario097 avv_;
+    DatiAvversario dati_avv_;
+    bool avv_letti_ = false;
+    std::vector<SitoPace> siti_hawk_;
+    struct RepartoNato097 {
+        std::string nome, sistema;
+        double x = 0.0, y = 0.0;
+    };
+    std::vector<RepartoNato097> reparti_097_;
+    std::vector<Istanza> esche_istanze_;   // il disegno delle esche: i modelli della batteria, spostati
+    void leggi_avversario();
+    Avversario097 calcola_avversario() const;
+    void prepara_esche();
     std::vector<std::string> hanno_sparato_;
     std::optional<std::array<double, 2>> posto_piano(double x, double y, double da_m, double a_m, double verso_gradi, double apertura_gradi, std::uint64_t seme) const;
     int macchina_ = 0;
