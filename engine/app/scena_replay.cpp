@@ -177,6 +177,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 100) live_->opzioni_gioco().regole.canna_100 = false;
         // l'operazione aerea di fronte (disturbo, difese NATO contro le ondate, fuoco amico «o») è della 0.101: i nastri di prima hanno il cielo di guerra della 0.98 (regola fronte_101)
         if (letti >= 2 && a == 0 && b < 101) live_->opzioni_gioco().regole.fronte_101 = false;
+        // i radar di D85 (Cottbus col secondario sovietico, il modo C a ovest solo da chi risponde) e l'eiettore
+        // per classe di peso sono della 0.101.1: i nastri di prima hanno i radar e l'eiettore d'allora (regole radar_01011 ed eiettore_01011)
+        if (letti >= 2 && a == 0 && (b < 101 || (b == 101 && k < 1))) live_->opzioni_gioco().regole.radar_01011 = false, live_->opzioni_gioco().regole.eiettore_01011 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

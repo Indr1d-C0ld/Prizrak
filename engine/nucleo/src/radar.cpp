@@ -546,7 +546,9 @@ void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, c
     aggiorna_esiti(s, p.scoperto);
     if (b.con_storia && s.storia.size() < 20000) s.storia.push_back(p);
     // 0.98.2 (regola modo_c_0982): a un radar dell'est la quota del modo C la dà solo chi risponde al suo interrogatore
-    const bool modo_c = b.modo_c && (b.modo_c_a_tutti || !d_.interrogatore_sovietico || s.codice >= 0);
+    // 0.101.1 (regola radar_01011): anche a ovest, la quota del modo C solo a chi il risponditore risponde
+    // (i radar dell'est restano della 0.98.2, regola modo_c_0982; questa bandiera guarda solo quelli con l'interrogatore occidentale)
+    const bool modo_c = b.modo_c && (s.codice >= 0 || (d_.interrogatore_sovietico ? b.modo_c_a_tutti : !b.modo_c_da_chi_risponde));
     if (p.scoperto) battuta(s, t, b.x, b.y, b.z, p.distanza, modo_c, s.codice, seme);
 }
 

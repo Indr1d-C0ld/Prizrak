@@ -493,6 +493,10 @@ file = "avia_b"
 lat = 51.75
 lon = 14.32
 quota_m = 80.0                 # oltre il bordo; AVIA-B a Cottbus dal 1969 [A]
+# 0.101.1 (regola radar_01011, D85): il secondario della stazione. Il controllo civile della RDT ha «primario polacco, secondario sovietico»
+# (dossier 36 §3.3, [A] `[TREMPLER]`; il KOREN con l'AVIA-D a Rotberg dal 1978, 23 §1.6 [A]); un interrogatore ICAO nella RDT non lo dà nessuna
+# fonte. Che il secondario di Cottbus fosse proprio sovietico la fonte non lo dice per nome: [M]. A regola spenta, quello del tipo (avia_b.toml: icao)
+interrogatore = "sovietico"
 [[radar]]
 nome = "INSELSBERG P-37"
 centro = "ZGS FUERSTENWALDE"

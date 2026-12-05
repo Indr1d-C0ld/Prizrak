@@ -938,7 +938,7 @@ Il gradino (§12.1.6) dice **che cosa** fanno gli altri stanotte. La qualità de
 **Chi la sceglie.**
 
 - **La NATO** la scegliete voi, con la riga AVVERSARIO della scheda degli ordini (qui sotto); nella partita veloce e nell'editor c'è la riga con lo stesso nome (capitolo 14).
-- **Il Patto** lo dice il foglio della missione (`[conflitto] qualita_patto`, capitolo 14, §14.3); senza la riga è di linea. **Oggi tutti gli ordini del gioco sono di linea** per il Patto. La notte d'esercitazione dei nostri (un giorno su otto la catena tarda tre volte tanto, §12.1.1, «Il rigore») resta com'era: non è un livello di qualità.
+- **Il Patto** lo dice il foglio della missione (`[conflitto] qualita_patto`, capitolo 14, §14.3); senza la riga è di linea. **Tutti gli ordini del gioco sono di linea** per il Patto. *Dalla 0.101.1* (correzione 0.101.1, D86) la scegliete anche voi, ma solo per le missioni vostre: la riga PATTO della partita veloce e dell'editor (capitolo 14, §14.1 e §14.2) la scrive nel foglio. Sulla scheda degli ordini non c'è una riga sua: vale quella del foglio, e un nastro la rivede col foglio che porta. La notte d'esercitazione dei nostri (un giorno su otto la catena tarda tre volte tanto, §12.1.1, «Il rigore») resta com'era: non è un livello di qualità.
 - **In addestramento** la qualità non c'è: è tutto di linea.
 
 **La riga AVVERSARIO.** Sta sotto SITUAZIONE, battuta a macchina: «AVVERSARIO: ESPERTO», e a destra «COEFFICIENTE DELLA SORTITA 1,25».

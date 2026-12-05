@@ -392,7 +392,18 @@ public:
     // risolta così). Lo stesso valore va a ogni ordigno che esce dalla baia (bombe di ogni massa, missili dall'AKU-58): anche alla classe da
     // 1500 kg, per cui il 29 §13.4 dà 2,5–3,5 m/s. Non cambiato qui (correzione di solo testo)
     static constexpr double EIETTORE_073_M_S = 4.0;
-    double eiettore_m_s() const { return regole_.balistica_073 ? EIETTORE_073_M_S : EIETTORE_M_S; }
+    // 0.101.1 (regola eiettore_01011; docs/09 A14): l'eiettore per classe di peso, dossier 29 §13.4 (STIMA [B] sui BRU-46/47 [M]): 3,5–4,5 m/s a
+    // 500–700 kg (resta 4,0) e 2,5–3,5 m/s a 1500 kg (3,0, il mezzo). Il 29 non dà nulla fra 700 e 1500 kg e nel carico non c'è niente lì (la
+    // più pesante delle leggere 534 kg, la più leggera delle pesanti 1550): la soglia è 1000 kg, STIMA (il BRU-46/47 dà ancora «oltre 3,4 m/s» a
+    // 907 kg). I missili dall'AKU-58 (Kh-29, Kh-58) restano a 4,0: la velocità dell'AKU-58 del 1980 non si è trovata (29 §15), e l'AKU-58AE dà
+    // «fino a 5 m/s» [B], un tetto che il 4,0 rispetta. L'R-27R dall'AKU-470 non passa di qui (data/sensori/aria_aria.toml, [eiettore]).
+    // A regola spenta, 4,0 per tutti come dalla 0.73
+    static constexpr double EIETTORE_PESANTE_M_S = 3.0, SOGLIA_PESANTE_KG = 1000.0;
+    double eiettore_m_s(const DatiArma& d) const {
+        if (!regole_.balistica_073) return EIETTORE_M_S;
+        if (regole_.eiettore_01011 && d.tipo != TipoArma::missile && d.massa >= SOGLIA_PESANTE_KG) return EIETTORE_PESANTE_M_S;
+        return EIETTORE_073_M_S;
+    }
     const Ambiente& ambiente_armi() const { return ambiente_; }   // l'aria e il vento delle armi, dal meteo (0.73)
     bool baie_aperte() const { return baie_aperte_ && baie_moto_ <= 0.0; }   // del tutto
     bool baie_in_moto() const { return baie_moto_ > 0.0; }
@@ -1269,6 +1280,9 @@ public:
     // Le regole del volo valgono dal decollo; la grafica subito, e non tocca la simulazione
     void imposta_regole(const RegoleVolo& r);
     const RegoleVolo& regole() const { return regole_; }
+    // 0.101.1 (regola radar_01011): solo per le prove, quali delle due parti valgono a regola accesa (1 Cottbus col secondario della stazione,
+    // 4 il modo C a ovest solo da chi risponde; il 2, la portata del secondario, è rimandato). Di serie tutte: nel gioco non si tocca
+    void parti_radar_01011(int m) { parti_01011_ = m; }
     void grafica(const OpzioniGrafica& g);
     const OpzioniGrafica& grafica() const { return grafica_; }
     void regolazioni_brandeggio(const RegolazioniBrandeggio& r) { brandeggio_ = Brandeggio(r); }   // dalle opzioni
@@ -2484,6 +2498,8 @@ private:
         double x = 0, y = 0, z = 0, vx = 0, vy = 0;
     };
     std::vector<IntrusoProva> intrusi_prova_;
+    int parti_01011_ = 7;   // 0.101.1: le parti della regola radar_01011 (parti_radar_01011, solo per le prove)
+    bool modo_c_da_chi_risponde() const { return regole_.radar_01011 && (parti_01011_ & 4); }
     FirmaRadar firma_intruso_ = FirmaRadar::costante(5.0);
     void crea_patto();
     void passo_patto(double dt, bool con_cielo);

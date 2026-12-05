@@ -414,7 +414,7 @@ void VoloProva::serie_passo(const std::array<double, 3>& vel, const std::array<d
     b.seme = static_cast<std::uint64_t>(b.id);
     b.massa = d->massa;
     b.x = s.x + giu[0] * BAIA_M, b.y = s.y + giu[1] * BAIA_M, b.z = s.z + giu[2] * BAIA_M;
-    b.vx = vel[0] + giu[0] * eiettore_m_s(), b.vy = vel[1] + giu[1] * eiettore_m_s(), b.vz = vel[2] + giu[2] * eiettore_m_s();
+    b.vx = vel[0] + giu[0] * eiettore_m_s(*d), b.vy = vel[1] + giu[1] * eiettore_m_s(*d), b.vz = vel[2] + giu[2] * eiettore_m_s(*d);
     bombe_.push_back(b);
     --vive_[i];
     applica_carico();
@@ -444,7 +444,7 @@ void VoloProva::calcola_consenso_libera() {
     // al suolo: l'aria più il vento che il calcolatore crede
     const double x = s.x + (vel[0] + w[0]) * attesa, y = s.y + (vel[1] + w[1]) * attesa, z = s.z + vel[2] * attesa;
     const std::array<double, 3> p0{x + giu[0] * BAIA_M, y + giu[1] * BAIA_M, z + giu[2] * BAIA_M};
-    const std::array<double, 3> v0{vel[0] + w[0] + giu[0] * eiettore_m_s(), vel[1] + w[1] + giu[1] * eiettore_m_s(), vel[2] + giu[2] * eiettore_m_s()};
+    const std::array<double, 3> v0{vel[0] + w[0] + giu[0] * eiettore_m_s(*d), vel[1] + w[1] + giu[1] * eiettore_m_s(*d), vel[2] + giu[2] * eiettore_m_s(*d)};
     // lontano non si conta: oltre 12 km in pianta dal designato
     if (std::hypot(des.x - s.x, des.y - s.y) > 12000.0) return;
     const auto p = Balistica::impatto_balistico(*d, p0, v0, ambito_misurato());

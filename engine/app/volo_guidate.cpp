@@ -339,7 +339,7 @@ void VoloProva::lancio_passo(const std::array<double, 3>& vel, const std::array<
     b.massa = d.massa;
     // dall'AKU-58 o dalla trave: l'eiettore, come le bombe (STIMA: la spinta dell'AKU-58 non è pubblicata, dossier 29 §13.4)
     b.x = s.x + giu[0] * BAIA_M, b.y = s.y + giu[1] * BAIA_M, b.z = s.z + giu[2] * BAIA_M;
-    b.vx = vel[0] + giu[0] * eiettore_m_s(), b.vy = vel[1] + giu[1] * eiettore_m_s(), b.vz = vel[2] + giu[2] * eiettore_m_s();
+    b.vx = vel[0] + giu[0] * eiettore_m_s(d), b.vy = vel[1] + giu[1] * eiettore_m_s(d), b.vz = vel[2] + giu[2] * eiettore_m_s(d);
     GuidaOrdigno g;
     g.id = b.id, g.f = f, g.codice = codice_baia(baia);
     if (f == Famiglia::tv) g.x = cercatore_.x, g.y = cercatore_.y, g.z = cercatore_.z, g.mezzo = cercatore_.mezzo;

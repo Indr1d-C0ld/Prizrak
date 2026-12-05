@@ -50,7 +50,7 @@ const char* ParametriRapida::nome_ora(int o) {
 
 std::string ParametriRapida::codice_base() const {
     ParametriRapida p = *this;
-    p.avversario = Qualita::di_linea;
+    p.avversario = p.patto = Qualita::di_linea;
     return p.codice();
 }
 
@@ -62,6 +62,7 @@ std::string ParametriRapida::codice() const {
     s += in_volo ? 'V' : 'B';
     s += teatro_acceso ? 'A' : 'S';
     if (avversario != Qualita::di_linea) s += lettera_qualita(avversario);   // 0.92: solo se non è di linea
+    if (patto != Qualita::di_linea) s += 'P', s += lettera_qualita(patto);   // 0.101.1 (D86): il Patto, solo se non è di linea
     s += '-';
     std::string n;
     std::uint32_t v = seme;
@@ -70,6 +71,14 @@ std::string ParametriRapida::codice() const {
 }
 
 bool ParametriRapida::da_codice(const std::string& c, ParametriRapida& p) {
+    // 0.101.1 (D86): la qualità del Patto, «P» e la lettera (A, E, S), in fondo alle lettere prima del trattino: 16 o 17 lettere
+    if ((c.size() == 16 || c.size() == 17) && c[c.size() - 9] == 'P') {
+        Qualita q{};
+        if (!qualita_da_lettera(c[c.size() - 8], q) || q == Qualita::di_linea) return false;   // la L non si scrive: un codice ha una forma sola
+        if (!da_codice(c.substr(0, c.size() - 9) + c.substr(c.size() - 7), p)) return false;
+        p.patto = q;
+        return true;
+    }
     // 0.92: 15 lettere con la qualità dopo il teatro (A, E, S); 14 senza, e allora è di linea, come tutti i codici di prima
     if (c.size() == 15) {
         Qualita q{};
@@ -304,6 +313,7 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
     // 0.85: il gradino di conflitto, uno solo. `guerra` qui sopra resta per chi legge il foglio come prima
     t_ += "\n[conflitto]\nammessi = [\"" + std::string(chiave_gradino(p.gradino)) + "\"]\ndi_serie = \"" + chiave_gradino(p.gradino) + "\"\n";
     if (p.avversario != Qualita::di_linea) t_ += "avversario = \"" + std::string(chiave_qualita(p.avversario)) + "\"\n";   // 0.92: la qualità della NATO del codice
+    if (p.patto != Qualita::di_linea) t_ += "qualita_patto = \"" + std::string(chiave_qualita(p.patto)) + "\"\n";   // 0.101.1 (D86): e quella del Patto
     t_ += "\n[partenza]\n" + std::string(p.in_volo ? "" : "decollo = true\n") + "lat = " + gradi(alat) + "\nlon = " + gradi(alon) + "\nsul_terreno_m = 300.0\nprua = " + gradi(prua) + "\n";
     t_ += righe_rotta;
     t_ += "\n[obiettivi]\n" + b.riga_obiettivi + "\nfinestra_s = " + std::to_string(static_cast<int>(std::lround(t_b + 600.0))) + "\nraggio_punto_m = 2000.0\nraggio_uscita_m = 3000.0\n";

@@ -109,6 +109,10 @@ struct BersaglioRadar {
     // radar con l'interrogatore sovietico la quota la dà solo chi gli risponde (codice_est); chi non risponde ha la quota che il radar misura, se
     // la misura (un 3D, col suo errore), altrimenti niente. Vero (di serie): com'era fino alla 0.98.1, la quota del modo C a chiunque
     bool modo_c_a_tutti = true;
+    // 0.101.1 (regola radar_01011; docs/09 D85). `modo_c_da_chi_risponde` vero: per un radar con l'interrogatore occidentale la quota del modo C la dà solo chi gli
+    // risponde (un volo del Patto non risponde mai); falso (di serie): a chiunque, come fino alla 0.101.0. I radar dell'est li regola `modo_c_a_tutti`,
+    // come dalla 0.98.2. Il codice arriva ancora a qualunque distanza: la portata del secondario è rimandata, in attesa di una ricerca
+    bool modo_c_da_chi_risponde = false;
     bool con_storia = true;                 // tiene i passaggi per il replay: non per il traffico
 };
 

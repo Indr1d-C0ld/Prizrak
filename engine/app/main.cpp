@@ -43,6 +43,7 @@
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
 //   prizrak --avversario <chiave> ...          con le stesse e con --istantanea-ordini: la qualità della NATO (in_addestramento, di_linea, esperto,
 //                                              scelto; 0.92). Con --istantanea-ordini anche --riga-avversario: le frecce sulla riga AVVERSARIO
+//   prizrak --patto <chiave> ...               con --istantanea-ordini --schermata rapida: la riga PATTO, la qualità del Patto (0.101.1, D86)
 //   prizrak --intero ...                     con le stesse, per un foglio coi compiti: il volo intero dalla Sosna, decollo e atterraggio (0.88.1)
 //   prizrak --evento <nome> ...                con le stesse: un evento di teatro imposto (0.88; app/eventi_teatro.cpp, forza_evento); non sta sul nastro (0.89: anche aereo_smarrito[:ora[:passaggio]])
 //   prizrak --canale <n> ...                   con le stesse: la radio su quel canale al decollo (il 20 è quello del comando)
@@ -173,6 +174,7 @@ int pag_giu_scelte = 0;   // --pag-giu: quante volte PagGiù sulla scheda degli 
 std::string missione_scelta = "porta_aperta";
 std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiave di app/conflitto.hpp); vuoto: quello di serie
 std::string avversario_scelto;    // --avversario: la qualità della NATO (chiave di app/qualita.hpp); vuoto: quella del foglio (0.92)
+std::string patto_scelto;         // --patto: con --istantanea-ordini --schermata rapida, la qualità del Patto della riga PATTO (0.101.1, D86)
 int riga_testa_scelta = 0;        // --riga-avversario: con --istantanea-ordini, la riga AVVERSARIO scelta (frecce su e giù)
 std::string schermata_scelta;    // --schermata: con --istantanea-ordini, «rapida» o «editor» invece della scheda
 std::vector<double> bombe_scelte;   // --bomba: lat e lon, a coppie
@@ -591,6 +593,7 @@ int main(int argc, char** argv) {
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
             else if (a == "--avversario" && i + 1 < argc) avversario_scelto = argv[++i];
+            else if (a == "--patto" && i + 1 < argc) patto_scelto = argv[++i];
             else if (a == "--riga-avversario") riga_testa_scelta = 1;
             else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
             else if (a == "--foglio-regole") foglio_regole_scelto = true;
@@ -756,6 +759,10 @@ int main(int argc, char** argv) {
             m.passo(c, 1.0 / 60.0);
             if (schermata_scelta == "rapida" && !situazione_scelta.empty()) m.rapida().gradino = g;
             if (schermata_scelta == "rapida") m.rapida().avversario = q;
+            if (Qualita qp = Qualita::di_linea; schermata_scelta == "rapida" && !patto_scelto.empty()) {
+                if (!qualita_da_chiave(patto_scelto, qp)) throw std::runtime_error("--patto: qualità sconosciuta");
+                m.rapida().patto = qp;
+            }
             Tela t;
             m.disegna(t, 1.0, {});
             t.salva_bmp(istantanea_ord, m.palette());

@@ -32,8 +32,8 @@ std::string cartella_prova() {
     return p.string();
 }
 // una riga del pannello dell'editor (scena_editor.cpp): a sinistra o a destra della metà
-ClicSchermo riga(int i, bool destra = true) { return {ClicSchermo::Tipo::sinistro, destra ? 430 + 186 : 430 + 10, 44 + i * 19 + 8}; }
-enum { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_AVVERSARIO, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA };
+ClicSchermo riga(int i, bool destra = true) { return {ClicSchermo::Tipo::sinistro, destra ? 430 + 186 : 430 + 10, 44 + i * 18 + 8}; }   // 0.101.1: righe di 18 punti, col PATTO
+enum { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_AVVERSARIO, R_PATTO, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA };
 // PRIZRAK_FOTO_EDITOR=cartella: le pagine si salvano, per guardarle
 void foto(ScenaMissione& m, const std::string& nome) {
     const char* c = std::getenv("PRIZRAK_FOTO_EDITOR");
@@ -251,6 +251,67 @@ TEST_CASE("editor: il bersaglio si sceglie fra quelli veri, dall'altra parte del
     CHECK(b.luogo == a.luogo);
     CHECK(b.primari == a.primari);
     CHECK(b.punto_raggio_m == 0.0);
+}
+
+TEST_CASE("0.101.1 (D86): la qualità del Patto si sceglie nell'editor e va nel foglio e nel volo; i fogli di serie restano di linea") {
+    const VoloProva& v = teatro();
+    CHECK(DatiMissione::carica(DATI + "/missioni/porta_aperta.toml", v.terreno()).conflitto.qualita_patto == Qualita::di_linea);
+    const std::string cartella = cartella_prova() + "/patto";
+    auto m = editor_aperto(cartella);
+    REQUIRE(m->fase() == ScenaMissione::Fase::editor);
+    CHECK(m->missione_editor().conflitto.qualita_patto == Qualita::di_linea);
+    clic(*m, riga(R_PATTO));   // esperto
+    CHECK(m->missione_editor().conflitto.qualita_patto == Qualita::esperto);
+    CHECK(m->missione_editor().conflitto.avversario == Qualita::di_linea);   // la NATO non si tocca
+    clic(*m, riga(R_PATTO, false));
+    clic(*m, riga(R_PATTO, false));   // in addestramento
+    CHECK(m->missione_editor().conflitto.qualita_patto == Qualita::in_addestramento);
+    foto(*m, "editor_patto");
+    clic(*m, riga(R_PROVA));
+    REQUIRE(m->fase() == ScenaMissione::Fase::briefing);
+    const DatiMissione d = DatiMissione::carica(cartella + "/missioni/porta_aperta.toml", v.terreno());
+    CHECK(d.conflitto.qualita_patto == Qualita::in_addestramento);
+    CHECK(m->registro().testa.testo_missione.find("qualita_patto = \"in_addestramento\"") != std::string::npos);
+    CHECK(m->volo().qualita_patto() == Qualita::in_addestramento);
+}
+
+TEST_CASE("0.101.1 (D86): la partita veloce porta la qualità del Patto nel codice e nel foglio; i codici di prima si leggono di linea") {
+    ParametriRapida p;
+    REQUIRE(ParametriRapida::da_codice("R-23GBAE-0007C2", p));   // un codice della 0.92
+    CHECK(p.patto == Qualita::di_linea);
+    CHECK(p.codice() == "R-23GBAE-0007C2");
+    REQUIRE(ParametriRapida::da_codice("R-23GBA-0007C2", p));
+    CHECK(p.patto == Qualita::di_linea);
+    p.patto = Qualita::scelto;
+    CHECK(p.codice() == "R-23GBAPS-0007C2");
+    CHECK(p.codice_base() == "R-23GBA-0007C2");
+    p.avversario = Qualita::esperto;
+    CHECK(p.codice() == "R-23GBAEPS-0007C2");
+    CHECK(p.codice_base() == "R-23GBA-0007C2");
+    for (int a = 0; a < N_QUALITA; ++a)
+        for (int b = 0; b < N_QUALITA; ++b) {
+            ParametriRapida x = p, y;
+            x.avversario = static_cast<Qualita>(a), x.patto = static_cast<Qualita>(b);
+            REQUIRE(ParametriRapida::da_codice(x.codice(), y));
+            CHECK(y.avversario == x.avversario);
+            CHECK(y.patto == x.patto);
+            CHECK(y.codice() == x.codice());
+        }
+    ParametriRapida r;
+    CHECK_FALSE(ParametriRapida::da_codice("R-23GBAPL-0007C2", r));   // di linea non ha la lettera: un codice ha una forma sola
+    CHECK_FALSE(ParametriRapida::da_codice("R-23GBAPX-0007C2", r));
+    CHECK_FALSE(ParametriRapida::da_codice("R-23GBAXS-0007C2", r));
+    // il foglio: la qualità del Patto c'è solo se non è di linea, e la missione è la stessa
+    const VoloProva& v = teatro();
+    ParametriRapida q;
+    q.tipo = ParametriRapida::batteria, q.gradino = Gradino::guerra_convenzionale;
+    const MissioneRapida linea = genera_rapida(q, DATI, v.terreno(), v.luoghi());
+    CHECK(linea.toml.find("qualita_patto") == std::string::npos);
+    q.patto = Qualita::esperto;
+    const MissioneRapida esperto = genera_rapida(q, DATI, v.terreno(), v.luoghi());
+    CHECK(esperto.toml.find("qualita_patto = \"esperto\"") != std::string::npos);
+    CHECK(esperto.nome == linea.nome);
+    CHECK(esperto.bersaglio == linea.bersaglio);
 }
 
 TEST_CASE("editor: forze e meteo vanno nel file, e la tensione va sul nastro senza restare al teatro") {

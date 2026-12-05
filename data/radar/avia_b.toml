@@ -19,5 +19,5 @@ v_min_ms = 15.0
 h_antenna_m = 30.0
 risoluzione_m = 1000.0
 ssr_km = 300.0
-interrogatore = "icao"
+interrogatore = "icao"         # fino alla 0.101.0 per Cottbus. Dalla 0.101.1 (regola radar_01011) vale quello della stazione in rete.toml: sovietico (D85)
 m_di_n = [2, 3]

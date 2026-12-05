@@ -2239,9 +2239,9 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         b.x = s.x + giu[0] * BAIA_M;
         b.y = s.y + giu[1] * BAIA_M;
         b.z = s.z + giu[2] * BAIA_M;
-        b.vx = vel[0] + giu[0] * eiettore_m_s();
-        b.vy = vel[1] + giu[1] * eiettore_m_s();
-        b.vz = vel[2] + giu[2] * eiettore_m_s();
+        b.vx = vel[0] + giu[0] * eiettore_m_s(*kb);
+        b.vy = vel[1] + giu[1] * eiettore_m_s(*kb);
+        b.vz = vel[2] + giu[2] * eiettore_m_s(*kb);
         // dalla 0.76 la bomba parte con la velocità al suolo dell'aereo: fino alla 0.75 quella nell'aria, e col vento le mancava il vento
         if (regole_.aggancio_076) b.vx += aereo_.vento()[0], b.vy += aereo_.vento()[1];
         bombe_.push_back(b);
@@ -2343,7 +2343,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         impatto_.reset();   // senza calcolatore niente indice di sgancio: la bomba cade lo stesso
     } else if (const DatiArma* di = arma_indice(); di && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
         const std::array<double, 3> p0{s.x + giu[0] * BAIA_M, s.y + giu[1] * BAIA_M, s.z + giu[2] * BAIA_M};
-        std::array<double, 3> v0{vel[0] + giu[0] * eiettore_m_s(), vel[1] + giu[1] * eiettore_m_s(), vel[2] + giu[2] * eiettore_m_s()};
+        std::array<double, 3> v0{vel[0] + giu[0] * eiettore_m_s(*di), vel[1] + giu[1] * eiettore_m_s(*di), vel[2] + giu[2] * eiettore_m_s(*di)};
         if (regole_.aggancio_076) {
             // 0.76: la bomba scelta, nell'aria del calcolatore: col vento che misurano Doppler e inerziale, sulla velocità al suolo che crede
             const auto w = vento_mis_.vento();
@@ -3115,7 +3115,7 @@ void VoloProva::getto_passo(const ComandiBanco& c, double dt, const std::array<d
             b.massa = b.d->massa;
             const auto& s = aereo_.stato();
             b.x = s.x + giu[0] * BAIA_M, b.y = s.y + giu[1] * BAIA_M, b.z = s.z + giu[2] * BAIA_M;
-            b.vx = vel[0] + giu[0] * eiettore_m_s(), b.vy = vel[1] + giu[1] * eiettore_m_s(), b.vz = vel[2] + giu[2] * eiettore_m_s();
+            b.vx = vel[0] + giu[0] * eiettore_m_s(*b.d), b.vy = vel[1] + giu[1] * eiettore_m_s(*b.d), b.vz = vel[2] + giu[2] * eiettore_m_s(*b.d);
             gettati_.push_back(b);
             getto_prossimo_s_ += GETTO_INTERVALLO_S;
             annota("GETTATA " + b.d->nome + " DALLA " + baie_.baie[i].nome);
@@ -3359,6 +3359,7 @@ bool VoloProva::cielo_passo() {
         b.annunciato = v.transponder_guasto || v.patto;
         b.modo_c = !v.transponder_guasto && tipo.modo_c;
         b.modo_c_a_tutti = !regole_.modo_c_0982;   // 0.98.2: all'est la quota del modo C solo da chi risponde al loro interrogatore
+        b.modo_c_da_chi_risponde = modo_c_da_chi_risponde();   // 0.101.1: e la quota del modo C solo a chi interroga, anche a ovest
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
     }
@@ -3382,6 +3383,7 @@ bool VoloProva::cielo_passo() {
             b.annunciato = c->patto;
             b.modo_c = true;
             b.modo_c_a_tutti = !regole_.modo_c_0982;
+            b.modo_c_da_chi_risponde = modo_c_da_chi_risponde();
             b.con_storia = false;
             bersagli_cielo_.push_back(b);
             piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto, c->z, true});
@@ -3737,7 +3739,10 @@ void VoloProva::quadri_passo(double t, double dt) {
             ++quale;
             for (const RadarCivile& r : calendario_->radar_civili())
                 if (r.centro == c.nome) {
-                    radar_civili_.push_back(std::make_unique<Radar>(DatiRadar::carica(dati_ + "/radar/" + r.file + ".toml"), 9000 + static_cast<int>(radar_civili_.size()), r.x, r.y, r.z));
+                    DatiRadar d = DatiRadar::carica(dati_ + "/radar/" + r.file + ".toml");
+                    // 0.101.1 (regola radar_01011, D85): l'interrogatore della stazione, se la rete lo dice (Cottbus: il secondario sovietico)
+                    if (regole_.radar_01011 && (parti_01011_ & 1) && !r.interrogatore.empty()) d.interrogatore_sovietico = r.interrogatore == "sovietico";
+                    radar_civili_.push_back(std::make_unique<Radar>(std::move(d), 9000 + static_cast<int>(radar_civili_.size()), r.x, r.y, r.z));
                     radar_civili_.back()->falsi(true);
                     centri_.back()->radar.push_back(radar_civili_.back().get());
                 }

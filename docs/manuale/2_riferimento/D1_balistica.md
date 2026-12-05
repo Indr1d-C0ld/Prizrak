@@ -116,6 +116,23 @@ l'eiettore dà **4 m/s** a una KAB-500L (`EIETTORE_073_M_S`): il dossier 29 §13
 a cartucce del 1985, sul modello dei BRU-46/47 (4,4–4,9 m/s a 227 kg, 3,1–4,5 a 454 kg). Fino alla 0.72 era 6 m/s, il valore dei
 missili leggeri.
 
+**Per classe di peso** (*dalla 0.101.1*, regola `eiettore_01011`; `docs/09` A14, decisione dell'utente del 05/12/2026). Fino alla
+0.101.0 lo stesso 4,0 m/s andava a ogni ordigno della baia, anche alle bombe da 1500 kg, per cui il dossier 29 §13.4 dà
+**2,5–3,5 m/s**. Ora la velocità d'uscita viene dalla massa dell'arma (`VoloProva::eiettore_m_s(arma)`, `app/volo_prova.hpp`):
+
+| Ordigno | Massa | Uscita | Fonte |
+|---|---|---|---|
+| Bombe libere, frenate e guidate sotto 1000 kg (FAB-500, KAB-500L, KAB-500Kr, ODAB-500PM, le FAB-250 e le altre) | da 80 a 534 kg | **4,0 m/s**, come dalla 0.73 | 29 §13.4: 3,5–4,5 a 500–700 kg, STIMA [B] sui BRU-46/47 [M] |
+| Bombe da 1000 kg in su (FAB-1500M54, KAB-1500L) | 1550 e 1560 kg | **3,0 m/s** | 29 §13.4: 2,5–3,5 a 1500 kg, STIMA [B]; 3,0 è il mezzo |
+| Missili dall'AKU-58 (Kh-29L, Kh-29T, Kh-58) | 650–680 kg | **4,0 m/s**, invariati | la velocità dell'AKU-58 del 1980 non si è trovata (29 §15); l'AKU-58AE, più tardo, dà «fino a 5 m/s» [B]: un tetto che il 4,0 rispetta |
+| R-27R dall'AKU-470 | 253 kg | il suo valore, in `data/sensori/aria_aria.toml` (capitolo D3): non passa di qui, non toccato | — |
+
+**La soglia, 1000 kg, è STIMA**: il dossier dà due classi, 500–700 e 1500 kg, e niente in mezzo; nel carico del Prizrak non c'è niente
+fra 534 e 1550 kg, quindi qualunque soglia fra le due dà gli stessi voli. 1000 kg sta dove il BRU-46/47 dà ancora «oltre 3,4 m/s» (a
+907 kg). Lo stesso valore va all'indice di sgancio, al consenso, al conto all'impatto e al getto delle armi: la bomba che si prevede è
+quella che si sgancia. A regola spenta (nastri di prima della 0.101.1) 4,0 m/s per tutti, e prima della 0.73 6 m/s. «Porta aperta»
+sgancia una KAB-500L: non cambia.
+
 L'indice di sgancio dell'HUD e il conto all'impatto (KAB T−18, il laser AUTO a T−12) volano la bomba senza guida con lo stesso
 integratore e la stessa aria. Fino alla 0.75 **senza vento**. **Dalla 0.76** (regola `aggancio_076`) l'indice e il consenso volano
 nell'aria del calcolatore (`VoloProva::ambiente_misurato`, `ambito_misurato`): la temperatura del giorno e il **vento misurato**

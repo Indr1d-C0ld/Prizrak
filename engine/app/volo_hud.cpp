@@ -264,7 +264,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
     b.d = kp;
     b.massa = kp->massa;
     b.x = x + giu[0] * BAIA_M, b.y = y + giu[1] * BAIA_M, b.z = z + giu[2] * BAIA_M;
-    b.vx = ex * vs + w[0] + giu[0] * eiettore_m_s(), b.vy = ey * vs + w[1] + giu[1] * eiettore_m_s(), b.vz = vz + giu[2] * eiettore_m_s();
+    b.vx = ex * vs + w[0] + giu[0] * eiettore_m_s(*kp), b.vy = ey * vs + w[1] + giu[1] * eiettore_m_s(*kp), b.vz = vz + giu[2] * eiettore_m_s(*kp);
     // a T−12 un po' più tardi del vero: una macchia che il cercatore vede appena non si promette. Il calore: il laser si spegne da solo dopo 40 s in tutto
     constexpr double T12_PRUDENTE_S = 0.25;
     const double laser_da = a_t12 ? std::max(caduta_s_ - LASER_AUTO_S + T12_PRUDENTE_S, 1.0) : 0.0;   // subito è il caso peggiore per il calore: si spegne prima

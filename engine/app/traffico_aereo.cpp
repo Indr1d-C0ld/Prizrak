@@ -464,6 +464,9 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.nome = t["nome"].value_or(std::string{});
             k.file = t["file"].value_or(std::string{});
             k.centro = t["centro"].value_or(std::string{});
+            k.interrogatore = t["interrogatore"].value_or(std::string{});
+            if (!k.interrogatore.empty() && k.interrogatore != "sovietico" && k.interrogatore != "icao")
+                throw std::runtime_error(file + ": [[radar]] " + k.nome + ": interrogatore «" + k.interrogatore + "» sconosciuto (sovietico, icao)");
             terreno.metri(t["lat"].value_or(0.0), t["lon"].value_or(0.0), k.x, k.y);
             k.z = t["quota_m"].value_or(terreno.quota(k.x, k.y));
             c.radar_civili_.push_back(std::move(k));

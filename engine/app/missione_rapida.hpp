@@ -31,6 +31,9 @@ struct ParametriRapida {
     // di linea: un codice di linea è quello di prima, e un codice di prima (14 lettere) si legge di linea. Il nome della missione e il
     // protocollo vengono dal codice senza la lettera (codice_base): la qualità non cambia il foglio né la carta del giorno, solo l'avversario
     Qualita avversario = Qualita::di_linea;
+    // 0.101.1 (D86): la qualità del Patto, che va nel foglio ([conflitto] qualita_patto). Nel codice è una «P» seguita da A, E o S, dopo la
+    // lettera della NATO se c'è («R-B3GBAPS-0007C2», «R-B3GBAEPA-0007C2»), solo se non è di linea: i codici di prima si leggono di linea
+    Qualita patto = Qualita::di_linea;
     std::string codice() const;
     std::string codice_base() const;
     static bool da_codice(const std::string& c, ParametriRapida& p);

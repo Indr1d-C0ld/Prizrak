@@ -48,6 +48,7 @@ struct AeroportoRete {
 
 struct RadarCivile {
     std::string nome, file, centro;
+    std::string interrogatore;    // 0.101.1 (regola radar_01011): quello della stazione, «sovietico» o «icao», al posto di quello del tipo; vuoto: del tipo
     double x = 0, y = 0, z = 0;   // z: il suolo
 };
 
