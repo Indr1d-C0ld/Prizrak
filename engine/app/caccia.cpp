@@ -20,7 +20,8 @@ constexpr double ETA_MINIMA_S = 180.0;        // un eco falso dura 30–180 s (d
 constexpr double VIVA_S = 300.0;              // persa tanto, la pratica si chiude: §3.15, Rust
 constexpr double TRACCIA_SPARITA_S = 3.0, STESSA_PRATICA_M = 8000.0, DEVIAZIONE_M_S = 100.0, NATA_PRIMA_S = 5.0, V_MASSIMA_TRACCIA = 1200.0;   // 0.82.1: dopo quanto una traccia è sparita; quanto vicino a dove sarebbe la nuova è la stessa, e quanto si allarga col tempo; quanto prima della sparizione può essere nata; oltre che velocità non è un aereo. STIME
 constexpr double V_AEREO_M_S = 300.0;   // 0.85: fin dove può essere arrivato un aereo perso dal quadro: non più veloce di così, qualunque cosa dicesse l'ultima battuta. STIMA
-constexpr double GCI_NATO_S = 20.0, GCI_PATTO_S = 30.0;   // ogni 10–30 s, ogni 10–60 s: §5.8
+constexpr double GCI_NATO_S = 20.0, GCI_PATTO_S = 30.0;   // ogni 10–30 s, ogni 10–60 s: §5.8. Il Patto di linea; gli altri livelli: data/scenari/qualita.toml [gci_patto]
+static_assert(GCI_PATTO_S == DatiQualita::GCI_DI_LINEA_S, "la guida da terra del Patto di linea è quella di sempre");
 constexpr int PRATICHE_MAX = 2;               // per parte, in aria insieme: STIMA
 constexpr double VISTA_GIORNO_M = 5000.0, VISTA_NOTTE_SPENTO_M = 400.0, VISTA_NOTTE_ACCESO_M = 8000.0;   // §3.3: 5–10 s per identificare; §6.8. STIME
 constexpr double SCORTA_FIANCO_M = 150.0, SCORTA_DIETRO_M = 1800.0;   // il capo di fianco, il gregario un miglio dietro: §4.6
@@ -345,8 +346,12 @@ void ReazioneAerea::richiama_prizrak(double t) {
     }
 }
 
+double ReazioneAerea::gci_patto_s() const { return gci_patto_q_ > 0.0 ? gci_patto_q_ : GCI_PATTO_S; }
+
 void ReazioneAerea::gci(Pratica& p, double t) {
-    const double ogni = p.patto ? GCI_PATTO_S : GCI_NATO_S;
+    // 0.99 (regola forbici_099): per il Patto la cadenza della sua qualità (10–60 s, dossier 23 §5.8 [B]); di linea GCI_PATTO_S. La NATO resta
+    // fissa: il suo 10–30 s non ha fonte (dossier 38 P8)
+    const double ogni = p.patto ? gci_patto_s() : GCI_NATO_S;
     if (t - p.t_gci < ogni) return;
     Caccia* capo = nullptr;
     for (auto& c : caccia_)

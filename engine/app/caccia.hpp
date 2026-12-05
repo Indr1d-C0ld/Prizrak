@@ -201,6 +201,10 @@ public:
     // 0.92 (regola qualita_092): dove cadono, dentro le loro forbici, i ritardi delle pratiche: l'ordine di decollo per le due parti; il permesso,
     // gli avvisi e la decisione a terra per i caccia del Patto. Di serie di linea, cioè com'era
     void qualita(const ForbiceQualita& nato, const ForbiceQualita& patto) { ritardi_nato_ = nato, ritardi_patto_ = patto; }
+    // 0.99 (regola forbici_099; dossier 23 §5.8, dossier 38 P8): ogni quanto parla la guida da terra del Patto, per la sua qualità. Sono solo le
+    // frasi alla radio: la guida del caccia è sulla traccia, a ogni passo. < 0: GCI_PATTO_S, com'era
+    void gci_patto(double ogni_s) { gci_patto_q_ = ogni_s; }
+    double gci_patto_s() const;
     // --- 0.84 (regola patto_084; dossier 32 §4, §6; app/patto.*) ---
     // Le armi del Patto hanno la traiettoria vera: i SAM d'armata astratti di qui (un tempo e un esito) tacciono, li fa app/patto; e il caccia
     // che ha esaurito i segnali (razzi, raffica) non estrae più un esito: riceve l'ordine, e le sue armi vere le spara app/patto. La sequenza
@@ -288,6 +292,7 @@ private:
     std::string cartella_radar_;
     std::uint64_t seme_ = 0;
     ForbiceQualita ritardi_nato_, ritardi_patto_;
+    double gci_patto_q_ = -1.0;   // 0.99: la cadenza della guida da terra del Patto per la sua qualità; < 0 GCI_PATTO_S
     std::vector<SitoAllarme> siti_;
     std::vector<Pratica> pratiche_;
     std::vector<std::unique_ptr<Caccia>> caccia_;

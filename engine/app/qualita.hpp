@@ -36,11 +36,30 @@ struct ForbiceQualita {
     double sposta(double u) const { return di_linea ? u : da + (a - da) * u; }
 };
 
+// 0.99 (regola forbici_099; dossier 38 §2.3 E10): la soglia del fuoco a vista del Patto, una probabilità confrontata con un numero già estratto
+// (l'incontro). Si sposta la soglia, non il numero: nessuna estrazione in più. `di_linea` vero: p così com'è, bit per bit. Il fattore sta nel
+// rapporto 2 della fonte; sopra 1 la soglia non passa il tetto (e non scende sotto p), sotto 1 resta ≥ 0: sempre dentro [0, 1]
+struct FuocoVistaQualita {
+    double fattore = 1.0, tetto = 0.9;
+    bool di_linea = true;
+    double soglia(double p) const {
+        if (di_linea) return p;
+        const double q = p * fattore;
+        if (fattore > 1.0 && q > tetto) return p > tetto ? p : tetto;
+        return q;
+    }
+};
+
 // Le forbici di una parte (la NATO o il Patto) in un volo
 struct QualitaParte {
     Qualita livello = Qualita::di_linea;
     ForbiceQualita ritardi;      // i ritardi delle catene: traccia, identificazione, ordine, allarme alle squadre, reazione dei pezzi
     ForbiceQualita attenzione;   // l'attenzione di chi guarda uno schermo: dove sta fra il settore scarico e quello carico
+    // 0.99 (regola forbici_099; dossier 38 §1 punto 2): le tre forbici con fonte, solo per il Patto. Di linea, a regola spenta e per la NATO i
+    // valori di oggi: il fattore 1 (la soglia com'è) e −1, cioè «il valore del file o della costante di sempre»
+    FuocoVistaQualita fuoco_vista;   // E10: la probabilità di fuoco a vista delle armi del Patto (patto_fulda.toml, p_fuoco_giorno e _notte)
+    double p_risponditore = -1.0;    // E11: il risponditore guasto degli aerei delle ondate (avversario_098.toml, p_risponditore_guasto)
+    double gci_s = -1.0;             // P8: ogni quanto parla la guida da terra del Patto (caccia.cpp, GCI_PATTO_S)
 };
 
 // Il campo «conflitto» dell'intestazione del nastro (PRZRPLY9, nodo 85: una chiave di al più 64 byte). Dalla 0.92 dopo la chiave del gradino
@@ -58,6 +77,16 @@ struct DatiQualita {
     std::array<std::array<double, 2>, N_QUALITA> ritardi{{{2.0 / 3.0, 1.0}, {0.0, 1.0}, {0.0, 0.5}, {0.0, 1.0 / 3.0}}};
     std::array<std::array<double, 2>, N_QUALITA> attenzione{{{2.0 / 3.0, 1.0}, {0.0, 1.0}, {0.0, 0.5}, {0.0, 1.0 / 3.0}}};
     std::array<double, N_QUALITA> coefficiente{0.8, 1.0, 1.25, 1.5};   // il coefficiente della sortita (U6), con le regole di volo di serie
+    // 0.99 (regola forbici_099; dossier 38): un punto per livello dentro le forbici con fonte. «Di linea» è il valore di oggi (fattore 1; 30 s);
+    // il risponditore di linea non ha un punto qui, è quello di avversario_098.toml; −1: il valore di oggi anche a quel livello
+    std::array<double, 2> fuoco_vista_forbice{0.7, 1.4};   // E10, il rapporto 2 fra i capi (ARI 1987–89 [M])
+    std::array<double, N_QUALITA> fuoco_vista{1.4, 1.0, 0.85, 0.7};
+    double fuoco_vista_tetto = 0.9;
+    std::array<double, 2> risponditore_forbice{0.05, 0.12};   // E11, solo verso l'alto (FAA 1997 [B])
+    std::array<double, N_QUALITA> p_risponditore{0.12, -1.0, -1.0, -1.0};
+    std::array<double, 2> gci_forbice{10.0, 60.0};   // P8, dossier 23 §5.8 [B]
+    std::array<double, N_QUALITA> gci_s{60.0, 30.0, 20.0, 10.0};
+    static constexpr double GCI_DI_LINEA_S = 30.0;   // GCI_PATTO_S di caccia.cpp: il valore di oggi, che «di linea» deve ripetere
     static DatiQualita carica(const std::string& percorso);           // lancia std::runtime_error; i valori di serie se il file non c'è
     QualitaParte parte(Qualita q) const;
     double coefficiente_di(Qualita q) const { return coefficiente[static_cast<std::size_t>(q)]; }

@@ -41,7 +41,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
 §E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
-d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14; dalla 0.95.0 ogni arma può sbagliare, e un aereo civile può essere colpito per una delle tre porte, al §E4.15.
+d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.99.0 anche tre valori del Patto con una forbice con fonte (il fuoco a vista, il risponditore guasto delle ondate, la guida da terra), al §E4.12.2bis; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14; dalla 0.95.0 ogni arma può sbagliare, e un aereo civile può essere colpito per una delle tre porte, al §E4.15.
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -2249,7 +2249,27 @@ Il controllore civile prende la parte intera (`QualitaParte`): `attenzione` per 
 | 10 | Centri e controllori dell'est | come 4 e 5, coi centri dell'est | come 4 e 5 | come 4 e 5 | §E4.3.4, §E4.3.5 |
 | 11 | La risposta a terra quando il Prizrak fa la serie 1 a un caccia del Patto | `VoloProva::serie1_del_prizrak` (`volo_segnali.cpp`), `S1_PATTO_TERRA_S`, `S1_PATTO_TERRA_PIU_S` | 30–90 s | STIMA | §E4.11.10 |
 
-Oggi ogni foglio del gioco è di linea per il Patto: i punti 7–11 si muovono solo con `[conflitto] qualita_patto` scritto a mano (E5, §E5.3.17).
+Oggi ogni foglio del gioco è di linea per il Patto: i punti 7–11 (e 12–14 qui sotto) si muovono solo con `[conflitto] qualita_patto` scritto a mano (E5, §E5.3.17).
+
+### E4.12.2bis Le tre forbici con fonte del Patto (nodo 99, regola `forbici_099`)
+
+*Nodo 99, versione 0.99.0. Regola `forbici_099` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.99.0, non scritta sul nastro; ha bisogno di `qualita_092`. Istruzioni `docs/07` §6 «Nodo 99»; `docs/09` D78; ricerca: dossier 38 (§1 punto 2, §2.3, §4.3); decisioni dell'utente del 04–05/12/2026. Codice: `app/qualita.{hpp,cpp}` (`FuocoVistaQualita`, i campi nuovi di `QualitaParte` e `DatiQualita`), `app/volo_qualita.cpp`, `patto.{hpp,cpp}`, `volo_guerra.cpp`, `caccia.{hpp,cpp}`. Dati: `data/scenari/qualita.toml`, sezioni `[fuoco_vista]`, `[risponditore_guasto]`, `[gci_patto]`.*
+
+Tre valori che fino alla 0.98 erano **uno solo** hanno ora una forbice **con fonte** e un **punto per livello**, solo per il Patto. Nessuna estrazione nuova: per il fuoco a vista e per il risponditore cambia la **soglia** confrontata col numero già estratto; per la guida da terra cambia una cadenza. «Di linea» è il valore di oggi bit per bit: la soglia di linea è `p` così com'è (`FuocoVistaQualita::soglia` non calcola nemmeno `p · 1`), il risponditore è quello di `avversario_098.toml`, la cadenza è `GCI_PATTO_S` (un `static_assert` la lega al 30 del file). A regola spenta, e per la NATO, `VoloProva::parte_qualita` rimette i valori di oggi. La scelta dei punti è **PROPOSTA DI GIOCO**; le forbici hanno la fonte e il grado del dossier 38. Il file non si carica se un punto esce dalla sua forbice o se «di linea» non è il valore di oggi.
+
+| # | Che cosa | Dove nel codice | Valore di oggi (di linea) | Forbice con fonte | Punti: in addestramento / di linea / esperto / scelto | Sezione |
+|---|---|---|---|---|---|---|
+| 12 | Il fuoco a vista delle armi del Patto (7 armi di `patto_fulda.toml`), su chi non risponde | `CatenaPatto::permesso` (`patto.cpp`), `FuocoVistaQualita::soglia`; nelle due difese (`patto_`, `patto_nato_`) | `p_fuoco_giorno`, `p_fuoco_notte` per arma (0,05–0,5), in crisi ÷ 5 | **[p × 0,7 ; p × 1,4]**, al più 0,9: il rapporto 2 fra i capi, ARI RN 91-06, RN 90-12, TR 822 (allievi circa doppio degli esperti) **[M]**; fuoco sugli amici 0,04–0,44 **[A]** (Stati Uniti 1987–89) | p × 1,4 (non oltre 0,9, e mai sotto p) / p / p × 0,85 / p × 0,7. Strela-2M di giorno: 0,7 / 0,5 / 0,425 / 0,35 | §E4.10.4 |
+| 13 | Il risponditore guasto d'un aereo delle ondate del Patto (E6) | `VoloProva::rientro_fuori_corridoio_098` (`volo_guerra.cpp`), `p_risponditore_guasto_099` | 0,05 (STIMA, `avversario_098.toml`) | **[0,05 ; 0,12]**, solo verso l'alto: transponder civili americani muti o a tratti il 12 % (DOT/FAA/CT-97/7, 1997), per analogia **[B]**; Rust 1987 (dossier 13 §8.4) **[B]** | 0,12 / 0,05 / 0,05 / 0,05 | §E4.17 |
+| 14 | La cadenza della guida da terra del Patto | `ReazioneAerea::gci`, `gci_patto_s` (`caccia.cpp`) | `GCI_PATTO_S` = 30 s | **10–60 s**, dossier 23 §5.8 `[ACIG-KAL]` **[B]** | 60 / 30 / 20 / 10 s | §E4.3.7 |
+
+**Il fuoco a vista** (12). Ciò che decide **se** un pezzo a vista può sparare resta sopra la soglia e non cambia: la risposta Parol' giusta, il piano della sortita, il riconosciuto, la pace (§E4.10.2). La qualità dice solo **quanto volentieri sbaglia** davanti a chi non risponde. La soglia alzata ha il tetto 0,9 (dossier 38 §2.3) ma non abbassa una `p` che sta già sopra (le armi di prova con p = 1); oggi nessuna arma dei dati supera 0,9 / 1,4 = 0,64. Con lo stesso numero estratto le decisioni sono **annidate**: chi apre il fuoco a un livello lo apre anche a ogni livello meno addestrato. Vale per i due motori del Patto: quello che guarda il Prizrak e quello che guarda gli intrusi e i nostri che rientrano fuori dal corridoio (il fuoco amico al rientro). Portate, vista, armi, regole: uguali.
+
+**Il risponditore** (13). È la qualità degli equipaggi del Patto, quindi quella del foglio. La stessa estrazione di sempre (seme, coda del volo): cambia la soglia. Sotto 0,05 nessuna fonte: esperto e scelto restano 0,05.
+
+**La guida da terra** (14). `ReazioneAerea::gci` dà solo **frasi alla radio** («ROTTA… QUOTA… DISTANZA…», canale GCI_PATTO): la guida del caccia (`Fase::vettore`) è sulla traccia del quadro a ogni passo, e non legge `t_gci`. Quindi la cadenza cambia quanto parla il posto di guida, non dove va il caccia: verificato bit per bit (§E4.12.4). La radio sta fuori dall'impronta (`radio.hpp`).
+
+**Restano fissi** (dossier 38 §1, §2.3, §3.4, §4.3; decisioni dell'utente): `IDENTIFICA_S` 15 s (la fonte 5–10 s **[B]** lo lascia fuori dalla forbice, e portarlo dentro cambierebbe «di linea»: decisione del 05/12/2026); `GCI_NATO_S` 20 s (il 10–30 s del dossier 23 §5.8 è STIMA); la distanza di vista dei piloti (5,5–8,7 km con fonte, ma è una portata); le emissioni (nessun numero con fonte); le porte del nodo 95 (`errore_095.toml`, senza fonte). La conseguenza di `docs/10` §4.4 («poco addestrato, più pericoloso per i civili») **non si fa**: un Patto in addestramento è più pericoloso per il Prizrak e per i nostri, non per i civili.
 
 ### E4.12.3 Che cosa non si sposta, e perché
 
@@ -2259,7 +2279,8 @@ Oggi ogni foglio del gioco è di linea per il Patto: i punti 7–11 si muovono s
 | Tracce fuse o scambiate sul quadro | 0,1 e 0,02 al secondo (`P_FONDE`, `P_SCAMBIA`) | `quadro_radar.cpp` (§E4.3.4) | STIMA, «nessun dato»: valori soli |
 | Visto e letto dei segnali d'intercettazione | 0,5 al bordo (`P_BORDO`), 0,75 di notte (`P_LETTO_NOTTE`) | `segnali.hpp` (§E4.11.2) | STIMA, valori soli |
 | Il controllore che avvisa e chiama | 0,35; 0,3 in sala e 0,1 fuori | `controllore.cpp` (§E4.3.5) | valori soli |
-| Il fuoco a vista delle armi del Patto | una probabilità per arma, di giorno e di notte; in crisi ÷ 5 | `patto_fulda.toml` (dossier 32 §8.5; §E4.10.4) | valori soli |
+| Il fuoco a vista delle armi del Patto | una probabilità per arma, di giorno e di notte; in crisi ÷ 5 | `patto_fulda.toml` (dossier 32 §8.5; §E4.10.4) | *fino alla 0.98*: valori soli. **Dalla 0.99.0 si sposta** con la qualità del Patto (§E4.12.2bis, punto 12) |
+| Il tempo d'identificazione dei piloti, la guida da terra della NATO | `IDENTIFICA_S` 15 s; `GCI_NATO_S` 20 s | `caccia.cpp`, `caccia_segnali.cpp` | 15 s sta fuori dalla forbice 5–10 s [B] (decisione dell'utente del 05/12/2026: resta); il 10–30 s della NATO è STIMA. La guida del Patto si sposta dalla 0.99.0 (punto 14) |
 | La disciplina delle emissioni: il radar che tace davanti a un'antiradar | dopo 4 s, per 90 s, entro 40 km | `nato_fulda.toml`, `[schema]` (§E4.9.2) | STIMA, valori soli; le esche non esistono nel motore |
 | I piloti dei caccia | i numeri dei segnali, della scorta, della vista | `caccia.cpp`, `caccia_segnali.cpp` (§E4.3.7, §E4.11) | nessuno ha una forbice |
 | La catena dell'I-HAWK della missione | `[catena_ihawk]`, `[centro]`, `[allerta_esm]` | `slice_fulda.toml` (§E4.3.10) | valori soli: la batteria di «Porta aperta» lavora uguale a ogni livello |
@@ -2268,13 +2289,15 @@ Oggi ogni foglio del gioco è di linea per il Patto: i punti 7–11 si muovono s
 | Numero e posto dei reparti, batterie pronte, regole d'ingaggio | — | gli scenari, il gradino (E5, §E5.3.10) | sono il gradino e lo scenario |
 | Gli eventi di teatro, il calendario civile e militare | — | E5, §E5.3.13; §E4.3.1–§E4.3.2 | non sono difesa |
 
-Quindi la riga «errori» del progetto (`docs/10` §3.7) **oggi non sposta niente**: per farlo servirebbero forbici dichiarate, con una fonte o una STIMA, che non ci sono. Lo stesso per le emissioni e per i piloti.
+Quindi la riga «errori» del progetto (`docs/10` §3.7) fino alla 0.98 non spostava niente. **Dalla 0.99.0** sposta i due errori che hanno una forbice con fonte (il fuoco a vista del Patto e il risponditore guasto delle ondate), e per i piloti la sola guida da terra del Patto (§E4.12.2bis); gli altri restano fissi perché la ricerca (dossier 38) non ha trovato una fonte. Le emissioni restano tutte fisse.
 
 ### E4.12.4 Che cosa si misura
 
 Ai quattro livelli, stesso seme e stesso volo («Porta aperta» col pilota di prova, 240 s): il Prizrak nella stessa posizione bit per bit a ogni passo; ogni pezzo NATO con la stessa fase e lo stesso istante in cui comincia a tenerlo (nessun pezzo di `ArmiNato` spara in quei 240 s); la reazione del primo pezzo che lo tiene 5,90 / 5,70 / 4,35 / 3,90 s (in addestramento / di linea / esperto / scelto); l'allarme alle squadre, l'ordine della coppia NATO e i 43 confronti col piano del centro militare nell'ordine atteso. Un missile lanciato dallo stesso punto vola uguale bit per bit a ogni livello. MISURATO; le prove in E5, §E5.7 (`prove_qualita_092.cpp`).
 
-**Che cosa non fa.** Gli errori, le emissioni e i piloti restano fuori (sopra). La qualità del Patto non ha ancora un foglio del gioco che la cambi. Non cambia durante il volo.
+*Dalla 0.99.0* (§E4.12.2bis, `prove_forbici_099.cpp`): sopra la colonna della 79ª in guerra, sei passaggi, stesso seme, il Prizrak identico bit per bit e 10 decisioni a vista agli stessi istanti a ogni livello del Patto, col fuoco 6 / 4 / 4 / 4 (annidate); la catena da sola, 400 incontri, Strela-2M di giorno in guerra 290 / 206 / 170 / 132; la guida da terra in 15 minuti 9 / 17 / 25 / 47 vettori coi caccia nelle stesse posizioni. MISURATO.
+
+**Che cosa non fa.** Gli errori, le emissioni e i piloti restano fuori (sopra), salvo i tre valori del Patto con fonte dalla 0.99.0. La qualità del Patto non ha ancora un foglio del gioco che la cambi. Non cambia durante il volo.
 
 ## E4.13 Lo stato delle armi per luogo, e le Alarmrotten in pace (nodo 93, regola `zona_093`)
 
@@ -2512,7 +2535,7 @@ In pratica la porta 2 restringe la finestra ai suoi 900 s e 60 km. Il nesso **lo
 
   ```
   guasto del calendario (Imprevisto::rientro, il 2 %)  →  torna dritto alla base, fuori dal corridoio
-  ∧ risponditore guasto: uniforme(seme, SALE_RISPONDITORE, coda) < p_risponditore_guasto (0,05, STIMA)
+  ∧ risponditore guasto: uniforme(seme, SALE_RISPONDITORE, coda) < p_risponditore_guasto (0,05, STIMA; dalla 0.99.0 0,12 col Patto in addestramento, §E4.12.2bis)
   ∧ a est del confine, non colpito, in volo
   →  candidato per il motore dell'intruso; protezione: non NATO, fuori corridoio, fuori finestra (nessuno lo protegge)
   →  la catena di sempre (32 §5–§8): in guerra le armi a vista con la probabilità piena (32 §8.5)

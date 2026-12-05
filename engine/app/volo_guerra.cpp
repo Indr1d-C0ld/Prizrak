@@ -102,7 +102,8 @@ bool VoloProva::rientro_fuori_corridoio_098(const VoloCalendario& v, double t_s)
     if (std::find(forzati_098_.begin(), forzati_098_.end(), v.nominativo) != forzati_098_.end()) return v.t_sul_bersaglio >= 0.0 && t_s > v.t_sul_bersaglio;
     if (v.imprevisto != Imprevisto::rientro || t_s < v.t_imprevisto) return false;
     const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
-    return uniforme_nato(seme, SALE_RISPONDITORE, static_cast<std::uint64_t>(v.coda)) < dati_guerra_.p_risponditore_guasto;
+    // 0.99 (regola forbici_099; dossier 38 E11): la soglia per la qualità del Patto, 0,05–0,12 solo verso l'alto; di linea quella del file
+    return uniforme_nato(seme, SALE_RISPONDITORE, static_cast<std::uint64_t>(v.coda)) < p_risponditore_guasto_099();
 }
 
 // Le scorte in comune (docs/10 §8.1 riga 98: «le scorte in comune»). I due motori del Patto hanno gli stessi pezzi nello stesso ordine (quelli dello

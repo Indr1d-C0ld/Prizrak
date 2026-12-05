@@ -3562,6 +3562,7 @@ void VoloProva::reazione_sospetti(double t) {
         if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
         if (reazione_) reazione_->caccia_0850(regole_.caccia_0850);
         if (reazione_) reazione_->qualita(parte_qualita(false).ritardi, parte_qualita(true).ritardi);   // 0.92
+        if (reazione_) reazione_->gci_patto(parte_qualita(true).gci_s);   // 0.99 (regola forbici_099): la guida da terra del Patto
     }
     if (!reazione_) return;
     const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {

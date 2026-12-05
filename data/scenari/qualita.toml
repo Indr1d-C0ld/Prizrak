@@ -6,7 +6,9 @@
 # Tutti i numeri di questo file sono PROPOSTA DI GIOCO. Le forbici su cui agiscono sono le STIME già dichiarate nei loro file (nato_fulda.toml,
 # patto_fulda.toml, i tempi delle pratiche dei caccia, dei quadri radar e dei controllori): la qualità sceglie IN CHE PARTE della forbice cade
 # il valore, e non la allarga. Dove oggi c'è un valore solo (le probabilità d'errore, l'eco sbagliata, il radar che tace davanti a
-# un'antiradar, le probabilità di fuoco delle armi a vista) la qualità non fa niente: non si inventa una forbice.
+# un'antiradar) la qualità non fa niente: non si inventa una forbice. Dalla 0.99 (regola forbici_099, docs/09 D78) tre valori che erano uno solo
+# hanno una forbice CON FONTE (dossier 38 §1 punto 2) e un punto per livello, in fondo al file: il fuoco a vista del Patto, il risponditore
+# guasto delle ondate, la guida da terra del Patto. Gli altri restano fissi (dossier 38 §2.3, §3.4, §4.3).
 #
 # Ogni riga è una parte della forbice, da 0 (il minimo) a 1 (il massimo). «Di linea» è tutta la forbice, [0, 1]: il motore di prima, bit per
 # bit (il codice lo garantisce anche se qui si scrivesse altro, e il file con un altro valore non si carica).
@@ -39,3 +41,43 @@ in_addestramento = 0.8
 di_linea = 1.0
 esperto = 1.25
 scelto = 1.5
+
+# --- 0.99 (regola forbici_099; docs/09 D78; dossier 38 §1 punto 2, §2.3, §4.3; decisioni dell'utente del 04–05/12/2026) ---
+# Le tre forbici con fonte che il dossier 38 dà usabili dalla qualità. Valgono per la qualità del PATTO (il foglio, [conflitto] qualita_patto;
+# senza la riga, di linea). Sono numeri che oggi sono uno solo: la qualità non estrae niente di nuovo, dà un punto fisso per livello, e «di
+# linea» è il valore di oggi, bit per bit. Le forbici hanno la fonte e il grado del dossier 38; la scelta dei punti dentro la forbice è
+# PROPOSTA DI GIOCO. Il file non si carica se un punto esce dalla sua forbice o se «di linea» non è il valore di oggi.
+# Restano fissi, per decisione dell'utente o perché senza fonte: IDENTIFICA_S (15 s, decisione del 05/12/2026), GCI_NATO_S, la distanza di vista
+# (è una portata), le emissioni, le porte del nodo 95 (errore_095.toml): la conseguenza di docs/10 §4.4 verso i civili non si fa.
+
+# Il fuoco a vista del Patto (dossier 38 E10): moltiplica p_fuoco_giorno e p_fuoco_notte delle 7 armi a vista di patto_fulda.toml, che sono la
+# soglia confrontata col numero già estratto per l'incontro. Forbice: il rapporto 2 fra i capi, [p × 0,7 ; p × 1,4], al più 0,9. Fonte: prove
+# dell'Army Research Institute 1987–89 su squadre Stinger, Vulcan e Chaparral, errore d'identificazione degli allievi circa doppio di quello degli
+# esperti (ARI RN 91-06, RN 90-12, TR 822) [M]; fuoco sugli amici fra 0,04 e 0,44 secondo condizione ed esperienza [A], per gli Stati Uniti del
+# 1987–89 (nessun dato su serventi del Patto). Non tocca portata, vista, armi né regole d'ingaggio: la regola (guerra o crisi, fuori dal piano,
+# senza IFF) decide SE può sparare, la qualità solo quanto volentieri sbaglia. Dove oggi il fuoco a vista è chiuso, resta chiuso.
+# Esempio, Strela-2M di giorno (0,5): 0,7 / 0,5 / 0,425 / 0,35
+[fuoco_vista]
+forbice = [0.7, 1.4]       # i capi del fattore: rapporto 2 [M]
+tetto = 0.9                # la soglia alzata non supera questo (dossier 38 §2.3). PROPOSTA DI GIOCO
+in_addestramento = 1.4     # sbaglia di più: spara di più su chi non risponde (il Prizrak, e gli amici fuori dal piano). PROPOSTA DI GIOCO
+di_linea = 1.0             # com'è
+esperto = 0.85             # PROPOSTA DI GIOCO
+scelto = 0.7               # PROPOSTA DI GIOCO
+
+# Il risponditore guasto degli aerei delle ondate del Patto (dossier 38 E11): avversario_098.toml p_risponditore_guasto, 0,05 (STIMA), che resta il
+# valore di linea e non si riscrive qui. Forbice: 0,05–0,12, solo verso l'alto. Fonte: transponder civili americani che non rispondono o
+# rispondono a tratti nel 12 % dei casi (Talotta e altri, DOT/FAA/CT-97/7, 1997), per analogia [B]; Rust 1987, piloti inesperti che dimenticano
+# le impostazioni dell'IFF (dossier 13 §8.4) [B], senza numero. Sotto 0,05 nessuna fonte: esperto e scelto restano 0,05
+[risponditore_guasto]
+forbice = [0.05, 0.12]     # [B]
+in_addestramento = 0.12    # il capo alto della forbice. PROPOSTA DI GIOCO
+
+# Ogni quanto parla la guida da terra del Patto a un caccia in intercettazione (dossier 38 P8): GCI_PATTO_S di engine/app/caccia.cpp, 30 s.
+# Forbice: 10–60 s, dossier 23 §5.8 [ACIG-KAL] [B]. Sono le frasi alla radio: la guida del caccia segue la traccia a ogni passo e non cambia
+[gci_patto]
+forbice = [10.0, 60.0]     # [B]
+in_addestramento = 60.0    # PROPOSTA DI GIOCO
+di_linea = 30.0            # com'è (GCI_PATTO_S)
+esperto = 20.0             # PROPOSTA DI GIOCO
+scelto = 10.0              # PROPOSTA DI GIOCO

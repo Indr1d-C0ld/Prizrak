@@ -257,6 +257,8 @@ public:
     };
     const std::vector<Incursione098>& incursioni() const { return incursioni_; }
     bool pista_sosna_chiusa() const;   // adesso
+    // 0.99 (regola forbici_099): la probabilità che il risponditore d'un aereo delle ondate taccia, per la qualità del Patto (di linea: il file)
+    double p_risponditore_guasto_099() const { return risponditore_q_ >= 0.0 ? risponditore_q_ : dati_guerra_.p_risponditore_guasto; }
     int fuoco_amico_098() const { return fuoco_amico_; }   // i nostri rientranti abbattuti o colpiti dalle difese amiche in questo volo
     int scorte_condivise_098() const { return scorte_toccate_; }   // quante volte un motore ha consumato le scorte dell'altro
     std::vector<std::string> righe_guerra() const;   // per il debriefing: che cosa è successo intorno, in guerra
@@ -1881,6 +1883,7 @@ private:
     std::vector<std::pair<double, bool>> zona_passaggi_;
     Qualita qualita_nato_ = Qualita::di_linea, qualita_patto_ = Qualita::di_linea;
     mutable std::unique_ptr<DatiQualita> dati_qualita_;
+    double risponditore_q_ = -1.0;   // 0.99 (regola forbici_099): il risponditore guasto delle ondate per la qualità del Patto; < 0 quello del file
     void applica_qualita();   // la qualità ai moduli che ci sono già: le catene, i caccia, i quadri, i controllori
     bool iff_acceso() const;
     std::map<std::string, std::unique_ptr<Modello>> modelli_sam_;

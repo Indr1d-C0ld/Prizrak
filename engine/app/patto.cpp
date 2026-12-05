@@ -200,7 +200,10 @@ Permesso CatenaPatto::permesso(int k, const PezzoNato& p, const DatiSistema& s, 
         if (!st.deciso || t - st.t_ultimo > d_.incontro_s) {
             st.deciso = true;
             ++st.incontri;
-            const double pf = (pr_.notte ? s.p_fuoco_notte : s.p_fuoco_giorno) / (guerra ? 1.0 : d_.divisore_crisi);
+            // 0.99 (regola forbici_099; dossier 38 E10): la qualità del Patto sposta la soglia dentro il rapporto 2 della fonte (ARI 1987–89 [M]);
+            // lo stesso numero estratto, nessuna estrazione in più. Di linea la soglia è p, bit per bit. Se può sparare lo decide ciò che sta sopra
+            const double soglia = fuoco_q_.soglia(pr_.notte ? s.p_fuoco_notte : s.p_fuoco_giorno);
+            const double pf = soglia / (guerra ? 1.0 : d_.divisore_crisi);
             st.spara = uniforme_nato(seme_, 0x84F0ull + static_cast<std::uint64_t>(k), st.incontri) < pf;
             fatti_.push_back({st.spara ? TipoFattoPatto::a_vista_si : TipoFattoPatto::a_vista_no, t, p.nome,
                               p.nome + (st.spara ? ": lo vede, non lo riconosce e apre il fuoco" : ": lo vede e non apre il fuoco") + " (" + (guerra ? nome_guerra(pr_) : nome_crisi(pr_)) + ", " + (pr_.notte ? "di notte" : "di giorno") + ")"});
