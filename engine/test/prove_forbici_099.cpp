@@ -56,6 +56,7 @@ std::unique_ptr<ScenaMissione> in_guerra_f(const std::string& foglio, double ora
     auto m = std::make_unique<ScenaMissione>(DATI_F, DATI_F + "/missioni/" + foglio + ".toml");
     PilotaProva::regole(m->opzioni_gioco().regole);
     m->opzioni_gioco().regole.forbici_099 = forbici;
+    m->opzioni_gioco().regole.fronte_101 = false;   // 0.101: la prova è del cielo di guerra della 0.99 (prove_fronte_101.cpp per quello di oggi)
     StatoTeatro st;
     st.sortite = 1, st.ora_h = ora_h, st.guerra_aperta = true;
     m->imposta_stato(st);

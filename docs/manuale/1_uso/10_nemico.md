@@ -969,7 +969,7 @@ Con una zona che a est si ferma prima di Ohrdruf il colpo sul posto comando non 
 
 - **La prima ondata**: MiG-27 e Su-17 di Altenburg e di Allstedt, sei formazioni da quattro, in partenza fra le 5 e le 6, bassi a 150 m per il **corridoio di Fulda**, contro la fascia HAWK.
 - **La seconda ondata**: Su-24 di Großenhain, quattro coppie, in partenza fra le 13 e le 14, per il corridoio fino a Fritzlar.
-- **I disturbatori**: Mi-8 da guerra elettronica (i Mi-8PPA della visione) in orbita dietro il confine a 1500 m, fra le 4:30 e le 14:30. **Il disturbo non c'è**: sono voli, coi loro piani e la loro radio, e nessun radar della NATO ne è disturbato.
+- **I disturbatori**: Mi-8 da guerra elettronica (i Mi-8PPA della visione) in orbita dietro il confine a 1500 m, fra le 4:30 e le 14:30. Alla 0.98 **il disturbo non c'era**: erano voli, coi loro piani e la loro radio. **Dalla 0.101.0 disturbano davvero**, partono da Cochstedt, volano a 1000 m e stanno in orbita durante i due colpi: §10.20.
 - **La scorta**: coppie di MiG-23 di Köthen e di Merseburg in orbita sopra il corridoio a 5000 m, fra le 4:30 e le 14:30: la «pulizia dello spazio aereo» davanti alle ondate [M].
 
 Chi rientra torna per la stessa via: il **corridoio**, dove le difese amiche non sparano. Misurato il 17 ottobre col seme di serie: 223 voli di guerra, 128 della NATO e 95 del Patto.
@@ -979,7 +979,7 @@ Chi rientra torna per la stessa via: il **corridoio**, dove le difese amiche non
 - **Le difese del Patto contro i pacchetti.** Dal nodo 84 le difese del Patto hanno un secondo motore che guarda un aereo della NATO oltre il confine, uno alla volta, con la catena di sempre (§10.13): in guerra, fuoco sugli ignoti fuori dai corridoi. Finora, in guerra aperta, il cielo era chiuso e non c'era nessuno da guardare. Misurato su «Porta aperta» alle 11:20 col teatro già in guerra aperta: i Buk di Mühlhausen, di Bad Langensalza e di Gotha lanciano sui Tornado di Hassleben, uno è abbattuto alle 11:20:57, gli altri tre rientrano.
 - **Le scorte in comune.** I due motori del Patto hanno gli stessi pezzi: ciò che uno spara, missili o colpi, lo perde anche l'altro, prima dalla riserva. Il motore dell'intruso, quando nasce, parte con le scorte che il primo ha in quel momento. Finché il motore dell'intruso non spara, contro di voi niente cambia. Il debriefing lo dice: «Scorte in comune: i reparti che hanno sparato agli intrusi hanno avuto meno missili per te.»
 - **I caccia del Patto con le armi vere.** In guerra i caccia d'allarme del Patto, con l'ordine, sparano con le armi vere, dalla 0.84.1: il MiG-23 con quattro R-60M e il cannone GSh-23L, il MiG-21 con due R-13M e il GSh-23L. Nel cielo di guerra i caccia d'allarme ci sono; col cielo chiuso non c'erano.
-- **Il fuoco amico al rientro.** Un aereo delle ondate che rientra per il corridoio è nel piano, e le difese amiche non gli sparano. Uno che un guasto fa tornare dritto, fuori dal corridoio, **e** col risponditore guasto (0,05, STIMA) è per le difese amiche una traccia che non risponde: lo guarda il motore dell'intruso, con la catena di sempre e, in guerra, le armi a vista con la probabilità piena. Sul registro: «FUOCO AMICO: ABBATTUTO …» (o COLPITO); nel debriefing: «Fuoco amico al rientro: *n* dei nostri colpiti dalle difese amiche, fuori dal corridoio col risponditore muto, *m* abbattuti.» Non è una prova per la NATO: è il prezzo dell'operazione.
+- **Il fuoco amico al rientro.** (Dalla 0.101.0 la condizione è cambiata: §10.20.) Un aereo delle ondate che rientra per il corridoio è nel piano, e le difese amiche non gli sparano. Uno che un guasto fa tornare dritto, fuori dal corridoio, **e** col risponditore guasto (0,05, STIMA) è per le difese amiche una traccia che non risponde: lo guarda il motore dell'intruso, con la catena di sempre e, in guerra, le armi a vista con la probabilità piena. Sul registro: «FUOCO AMICO: ABBATTUTO …» (o COLPITO); nel debriefing: «Fuoco amico al rientro: *n* dei nostri colpiti dalle difese amiche, fuori dal corridoio col risponditore muto, *m* abbattuti.» Non è una prova per la NATO: è il prezzo dell'operazione.
 - **L'incursione sulla Sosna.** Quando un Tornado del pacchetto della Sosna le passa entro 3 km, sotto 600 m dal suolo (STIMA), c'è un'incursione, una per formazione, e la pista può restare chiusa per 4 ore. Le difese attorno alla Sosna (il Kub di Ohrdruf, le Shilka, gli Igla, il Buk di Gotha) ingaggiano i Tornado. Tutto nel capitolo 12, §12.1.15.
 
 Nel debriefing, fra le osservazioni, anche «Il cielo di guerra: *n* voli di guerra nel calendario del giorno.» e «Le difese del Patto hanno abbattuto *n* aerei della NATO.».
@@ -996,9 +996,54 @@ Nel debriefing, fra le osservazioni, anche «Il cielo di guerra: *n* voli di gue
 **Che cosa non c'è.**
 
 - Le armi aria-superficie della NATO: niente bombe, niente crateri, niente danni alla Sosna né agli aeroporti del Patto. Gli F-4G della soppressione non lanciano niente: mancano gli antiradar coi loro dati, e i SAM non ne sono colpiti.
-- Il disturbo dei Mi-8PPA (sono solo voli), gli A-50, i diversivi.
+- Il disturbo dei Mi-8PPA (sono solo voli), gli A-50, i diversivi. *Dalla 0.101.0 il disturbo e le difese NATO contro le ondate ci sono: §10.20. L'A-50 resta fuori.*
 - Le difese della NATO contro le ondate del Patto: il motore della NATO guarda soltanto voi.
 - Più d'un intruso alla volta per le difese del Patto.
 - Il sito d'allarme dei MiG-29 (la base e il tipo non sono nel calendario), l'R-24 e l'R-3S (non hanno dati), i Mi-24 di confine con le armi vere.
 - La torre che vi nega l'atterraggio con la pista chiusa, il campo di riserva, i tratti d'autostrada.
 - Un aereo di linea come bersaglio in guerra aperta: il cielo civile è chiuso. In guerra limitata le tre porte del §10.17 valgono come prima.
+
+## 10.20 L'operazione aerea di fronte: il disturbo, le difese NATO contro le ondate, il fuoco amico
+
+*Nodo 101, versione 0.101.0 (regola `fronte_101`). Riferimenti: visione §4.1 (E6); dossier 05 §2 e §8.2, 06 §6 e §8.2, 13 §2.5, §2.6 e §8.5; `docs/09` D84; i dati in `data/scenari/fronte_101.toml` e in `data/traffico_aereo/militari.toml` (la missione `DISTURBO` e, in fondo, `DISTURBO_2` e la base riservata di Cochstedt). I numeri nel volume 2: il disturbo nel capitolo C5, §C5.3.11; le difese e il fuoco amico nel capitolo E4, §E4.18; il calendario nel capitolo E5, §E5.3.24. Nessun tasto nuovo.*
+
+Tutto questo vale **solo col teatro già in guerra aperta**, cioè dalla sortita dopo quella che apre la guerra. La sortita che apre la guerra, «Porta aperta» compresa, vola col cielo di prima (è una decisione dell'utente del 04/12/2026, `docs/09` D84). In guerra fredda, in crisi e in guerra limitata niente cambia.
+
+**Il disturbo dei Mi-8PPA.** Il Mi-8PPA («Hip-K») del 292° battaglione di guerra elettronica di Cochstedt porta la stazione «Azaliya»: 150–250 W, bande centimetriche e decimetriche, a passi di 240 MHz, per i **radar di scoperta** [M]. Nel gioco i Mi-8PPA:
+
+- partono da **Cochstedt** (il reparto vi sta dal maggio 1985 [M]) e orbitano dietro il confine, fra Vacha e Meiningen, a **1000 m** sul mare, 500–800 m sopra il terreno (il dato è 500–1000 m [M]);
+- sono in orbita **durante i due colpi**: dalle 5 circa alle 7 per la prima ondata, dalle 13 alle 15 per la seconda (STIMA);
+- **emettono solo sulla loro orbita**, e disturbano ogni radar di scoperta che gira, **della NATO o nostro**, la cui frequenza cade in una delle finestre di 240 MHz che coprono i radar della NATO. Il PAR e il CWAR dell'HAWK, il TPS-43E, l'E-3, l'HIPAR del Nike, il radar d'allarme dei reparti leggeri, del Roland e del Gepard; dei nostri, i radar che stanno nelle stesse bande (un P-37 in banda S, per esempio). I radar di tiro e quelli dei caccia non sono disturbati.
+
+Il disturbo è rumore. Un radar lo prende dai **lobi laterali**, debole, se voi non state nella direzione del Mi-8PPA; dal **lobo principale**, mille volte più forte, se il Mi-8PPA vi sta **alle spalle** visto dal radar. Esempi (PAR dell'HAWK, Mi-8PPA a 40 km): di lato la portata su di voi si riduce a meno di metà; dietro di voi a un decimo.
+
+**Che cosa vuol dire per voi.**
+
+- **Aiuta**, se il Mi-8PPA vi sta dietro rispetto al radar che temete: volate dal disturbatore verso il radar, e il radar non vi vede.
+- **Aiuta poco** altrove: dai lobi laterali il disturbo toglie solo una parte di portata, e solo ai radar che il Mi-8PPA vede oltre l'orizzonte e le colline. Misurato su «Porta aperta» volata alle 13:42 col teatro in guerra aperta: con due Mi-8PPA in orbita, 6 radar disturbati, 112 passaggi del fascio su di voi su 2653 erano nel disturbo, e vi hanno visto 130 volte invece di 131.
+- **Tradisce**: acceca anche i radar nostri nelle stesse bande, e con loro la guida dei nostri caccia contro chi vi insegue. E il disturbo si vede: la NATO sa da dove viene l'operazione.
+- **Non lo comandate**: è dell'operazione, non vostro. Il vostro disturbatore di bordo è un'altra cosa (§10.12).
+
+Nel debriefing: «Disturbo amico: i Mi-8PPA hanno emesso per *n* min (sommati). Dei *m* passaggi dei radar NATO di scoperta su di te, *k* nel disturbo; ti hanno visto *v* volte.»
+
+**Chi resta fuori.** Lo **Yak-28PP** del 151° reggimento di Brzeg: le bande e le potenze delle sue stazioni «Buket» non sono state trovate, né nel dossier né in una ricerca nuova del 05/12/2026; senza dati non vola. Il **Fasol'** del Mi-8PPA (20 W, onde metriche): c'è il dato, ma la NATO non ha radar metrici, e disturberebbe solo i nostri P-18: l'equipaggio lo tiene spento. L'**A-50**: in servizio dal 1984–85, ma la banda del suo radar è contesa fra le fonti, e le sue orbite note (Baltico, Polonia) stanno a 330–500 km dal teatro, oltre la sua portata su un aereo basso; nessuna fonte lo mette sopra la RDT. Resta fuori.
+
+**Le difese NATO contro le ondate.** Fino alla 0.100 la NATO guardava solo voi. Dalla 0.101.0 un secondo motore coi reparti della NATO (Nike, Patriot, Roland, Chaparral, Gepard, Vulcan, Stinger, Redeye) e coi caccia della reazione che hanno la traccia guarda **un aereo del Patto alla volta**: il più dentro, di qua dal confine o appena oltre. In guerra sparano (WEAPONS FREE). Un missile abbatte per distanza di scoppio; un colpo di cannone a segno danneggia, e l'aereo torna dritto alla sua base, **fuori dal corridoio**. L'I-HAWK della missione guarda solo voi.
+
+- **Le scorte in comune.** Quello che un reparto spara alle ondate lo perde anche contro di voi, prima dalla riserva. È il **diversivo** che le ondate vi danno: missili, colpi e caccia spesi su di loro.
+- **Dove passano.** I reparti della NATO del teatro stanno dove servono contro il Prizrak; le vie delle ondate passano per lo più fuori dalla loro portata (il Gepard di Homberg tiene la seconda ondata a 4,8 km e non arriva). Con un Roland sotto la via della seconda ondata (una prova): 6 lanci, un Su-24 abbattuto, uno colpito che rientra dritto.
+
+Sul registro: «DIFESE NATO: ABBATTUTO …» o «COLPITO …»; nel debriefing: «Le difese NATO contro le ondate: *n* lanci, *m* dei nostri abbattuti, *k* colpiti che rientrano dritti.» e, se è successo, «Scorte in comune: i reparti NATO che hanno sparato alle ondate hanno avuto meno missili per te.»
+
+**Il fuoco amico al rientro: «fuori dal corridoio o senza IFF».** Il dossier 05 dice che al rientro si rischia il fuoco amico «se si esce dal corridoio o l'IFF non risponde». Fino alla 0.100 servivano le due cose insieme. Dalla 0.101.0 un nostro che rientra è giudicato **come voi** (§10.13): la catena guarda il suo corridoio, la sua finestra e il suo Parol'.
+
+| Chi rientra | Che cosa succede |
+|---|---|
+| per il corridoio, col Parol' che risponde | nessuno spara |
+| per il corridoio, senza IFF | nessuno spara: è nel piano (come voi) |
+| fuori dal corridoio, col Parol' che risponde | chi interroga lo sente e non lancia; le armi a vista, che non interrogano, possono sparare |
+| fuori dal corridoio, senza IFF | come alla 0.98: tutti possono sparare |
+
+Fuori dal corridoio è chi un guasto **o un colpo della NATO** fa tornare dritto. Misurato alle 5:35 imponendo il rientro alla prima ondata: fuori e muti, 2 dei nostri colpiti; fuori col Parol', 2 colpiti dalle armi a vista e 7 lanci bloccati dal Parol'; nel corridoio senza IFF, nessuno.
+
+**Il pilota di prova.** «Porta aperta» è la sortita che apre la guerra: impronta **E85ECF44DFB52EC6**, 28 776 passi, PARZIALE 3, invariata. Un nastro di prima della 0.101.0 si rivede col cielo di guerra della 0.98.

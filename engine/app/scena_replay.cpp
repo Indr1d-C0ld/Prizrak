@@ -175,6 +175,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 99) live_->opzioni_gioco().regole.forbici_099 = false;
         // la porta 1 delle armi a canna è della 0.100: i nastri di prima hanno i proietti che toccano soltanto il bersaglio (regola canna_100)
         if (letti >= 2 && a == 0 && b < 100) live_->opzioni_gioco().regole.canna_100 = false;
+        // l'operazione aerea di fronte (disturbo, difese NATO contro le ondate, fuoco amico «o») è della 0.101: i nastri di prima hanno il cielo di guerra della 0.98 (regola fronte_101)
+        if (letti >= 2 && a == 0 && b < 101) live_->opzioni_gioco().regole.fronte_101 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

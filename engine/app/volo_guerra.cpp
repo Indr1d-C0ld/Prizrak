@@ -193,6 +193,7 @@ std::vector<std::string> VoloProva::righe_guerra() const {
     if (fuoco_amico_ > 0) r.push_back("Fuoco amico al rientro: " + std::to_string(fuoco_amico_) + " dei nostri colpiti dalle difese amiche, fuori dal corridoio col risponditore muto" +
                                        (amici_abbattuti_ > 0 ? ", " + std::to_string(amici_abbattuti_) + " abbattuti." : "."));
     if (scorte_toccate_ > 0) r.push_back("Scorte in comune: i reparti che hanno sparato agli intrusi hanno avuto meno missili per te.");
+    for (std::string& q : righe_fronte()) r.push_back(std::move(q));   // 0.101
     return r;
 }
 

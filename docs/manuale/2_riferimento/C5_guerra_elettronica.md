@@ -355,6 +355,44 @@ Portate che ne vengono (CALCOLO, come nel dossier 23 §6.13): a 10 kW sul fascio
 
 **Che cosa non fa.** Il radar meteo dei civili in banda C, che il dossier non conferma in uso. La lettera «С» falsa. Una memoria dei lampi: ogni passata vale per sé.
 
+### C5.3.11 Il disturbo dei Mi-8PPA sui radar di scoperta (nodo 101, regola `fronte_101`)
+
+*Nodo 101, versione 0.101.0. Regola `fronte_101` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.101.0, non scritta sul nastro. Vale solo col cielo di guerra, cioè col teatro già in guerra aperta (`VoloProva::fronte_101_acceso`). Codice: `nucleo/radar` (`DisturboRadar`, `Radar::disturbi`, `Radar::disturbo_verso`), `app/volo_fronte.cpp` (`disturbo_passo_101`, `scoperta_prizrak_101`). Dati: `data/scenari/fronte_101.toml` `[disturbo]`. Fonti: dossier 06 §6.2, §6.4 [A], §8.2 e §9.4; dossier 13 §2.6 e §8.5; 16va.be (Mi-8 del GSFG, parte 4) [M]. Per il gioco: volume 1, §10.20.*
+
+**Chi disturba.** I voli delle missioni `DISTURBO` e `DISTURBO_2` del calendario (capitolo E5, §E5.3.24), quando sono **in volo e sulla loro orbita**: entro `stazione_m` = 8000 m dalla via (PROPOSTA DI GIOCO: vanno e tornano in silenzio). Una volta al secondo (`passi_ % 60 == 49`) se ne fa l'elenco; `prova_disturbo_101(false)` li fa volare muti, per le prove.
+
+**La stazione.** «Azaliya» (SPS-63 o SPS-66) [M]: 150–250 W, bande centimetriche e decimetriche, 360°, scansione a passi di 240 MHz, senza ricevitore.
+
+| Parametro | Valore | Natura |
+|---|---|---|
+| `potenza_w` | 200 W | [M], il mezzo di 150–250 |
+| `guadagno_db` | 5 dB | STIMA (la «classe Mi-8PPA» del dossier 06 §9.4) |
+| `banda_mhz` | 240 MHz, la banda istantanea | [M], il passo |
+| `banda_min_ghz`–`banda_max_ghz` | 0,3–30 GHz | [M] decimetriche e centimetriche, alla lettera |
+| `rumore_db` (F_n dei ricevitori) | 5 dB | STIMA, come nell'esempio del dossier 06 §6.4 |
+| `portata_m` | 400 km | STIMA, il limite di calcolo |
+
+**Quali radar.** I passi: le finestre di 240 MHz che coprono le frequenze dei radar NATO di scoperta elencati in `radar_bersaglio` (PAR 0,75 GHz; FAAR, Roland e HIPAR 1,3–1,4; TPS-43E, E-3 e Gepard 3,0–3,1; CWAR 10): **quattro finestre**, e su ciascuna la stazione sta un quarto del tempo (`presenza` = 1/4; dossier 06 §6.2: «barrage con ciclo di presenza < 1»; quanti passi e come si sceglievano: PROPOSTA DI GIOCO). Disturbato è **ogni radar che gira** (`TipoRadar::rotante`), della NATO o del Patto, con la frequenza in una finestra, che vede il disturbatore (orizzonte e terreno, `Radar::linea_di_vista`): i radar della difesa, i radar civili e dell'est dei centri, l'E-3, i radar dei reparti del nodo 82 e del Patto. I radar a settore (caccia, Patriot, PRV-13) e gli inseguitori no: l'Azaliya è contro i radar di scoperta [M].
+
+**Il conto.** Per ogni disturbatore che il radar vede, in `Radar::stima` e nella bolla:
+
+```
+J/N = presenza · P_j·G_j · G_r · λ² / ((4π)² · R_j² · B_j · k · T₀ · F_n)
+G_r = guadagno del radar                         se in azimut bersaglio e disturbatore distano ≤ mezzo fascio (lobo principale)
+    = guadagno + lobi laterali (−30 … −40 dB)    altrimenti
+SNR' = SNR / (1 + Σ J/N)                          poi Pd di Swerling 1 come sempre
+```
+
+Il rumore non ha il guadagno d'integrazione del radar; il segnale calibrato (`K_r`) sì, quindi J/N e SNR stanno sulla stessa scala del rumore termico. Senza disturbatori la lista è vuota e il conto non si fa: il radar è quello di prima, bit per bit. Il passaggio scrive J/N in `Passaggio::disturbo`.
+
+**Numeri** (CALCOLO, presenza 1/4, Mi-8PPA a 40 km): PAR dell'HAWK, lobo laterale **+13 dB**, portata ×0,46; lobo principale **+43 dB**, portata ×0,08. TPS-43E: +4 dB e +34 dB. CWAR: −7 dB (quasi niente) e +23 dB. HIPAR: +18 dB e +48 dB. E-3 (lobi a −40 dB): +1 dB e +41 dB. Nella prova (radar PAR, bersaglio di 0,05 m² a 30 km): Pd 0,66 senza disturbo, 0,0036 col Mi-8PPA di lato, 10⁻⁶ col Mi-8PPA dietro.
+
+**Nel volo.** Misurato su «Porta aperta» alle 13:42 col teatro in guerra aperta (`prove_fronte_101.cpp`): due Mi-8PPA in orbita, 6 radar disturbati, 958 s·disturbatore; dei 2653 passaggi dei radar NATO di scoperta sul Prizrak, 112 nel disturbo; visto 130 volte col disturbo, 131 senza, il primo passaggio allo stesso istante. Il disturbo dai lobi laterali, a 40–80 km, toglie poco a un radar che il Prizrak già batte con la firma; aiuta molto nel lobo principale, cioè col Mi-8PPA alle spalle.
+
+**Il fuoco amico elettronico.** I radar dell'est nelle stesse finestre (un P-37 in banda S, un P-19 vicino al PAR) sono disturbati come quelli della NATO (dossier 13 §2.6 [M]). Il Fasol' (20 W, onde metriche [M]) resta spento: la NATO non ha radar metrici (dossier 04 §1.4) e toglierebbe solo i P-18 nostri (PROPOSTA DI GIOCO). L'IFF perso sotto disturbo e la radio corta del dossier 13 §8.5 (STIMA) non sono fatti.
+
+**Chi resta fuori.** Lo Yak-28PP: bande e potenze delle stazioni «Buket» non trovate (dossier 06 §10.1 n. 3; ricerca del 05/12/2026 senza esito). L'A-50: banda del radar contesa [B], orbite note a 330–500 km dal teatro [B], oltre la portata su un caccia basso (200–230 km [M]).
+
 ## C5.4 Parametri
 
 ### C5.4.1 La Beryoza

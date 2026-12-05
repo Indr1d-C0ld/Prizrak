@@ -167,6 +167,8 @@ struct EventiCalendario {
     // 0.98 (regola avversario_098; docs/10 §3.5): 2 guerra limitata, le missioni d'evento «guerra_limitata» dopo tutti gli altri voli e con la loro
     // serie, solo quelle la cui via sta dentro la zona; 3 guerra convenzionale col teatro già in guerra aperta: il cielo di pace è chiuso (come
     // sempre dalla 0.55) e si generano solo le missioni d'evento «guerra», con la loro serie
+    // 0.101 (regola fronte_101): 4 come 3, ma le missioni che hanno `basi_101` e `quota_m_101` (i Mi-8PPA) partono da lì e volano a quella quota.
+    // Stesse estrazioni, stesse code: gli altri voli di guerra non cambiano d'un numero
     int avversario = -1;
     bool operator==(const EventiCalendario&) const = default;
 };
@@ -272,6 +274,8 @@ public:
     // 0.82 (D49, regola nato_082), con `devia`: non continua il suo piano. Da lì va dritto al campo più vicino dalla sua parte del confine e atterra;
     // i voli dopo di quell'aereo non ci sono più. Restituisce l'aeroporto scelto, o −1 se ha solo dichiarato l'emergenza
     int danneggiato(const std::string& nominativo, double t, bool devia = false);
+    // 0.101 (regola fronte_101): un militare colpito che non cade torna dritto alla sua base da lì, come per un guasto (abort). Falso se non vola
+    bool rientra_dritto(const std::string& nominativo, double t);
     bool sotto_minimi(int aeroporto, double t) const { return sotto_minimi_ && sotto_minimi_(aeroporto, t); }
     // Il piazzale: tratti di cemento, nell'asse della pista. STIMA: la fila delle piazzole e il raccordo, non le piante vere
     struct TrattoPiazzale {
@@ -282,7 +286,8 @@ public:
 
     const std::vector<VoloCalendario>& voli() const { return voli_; }
     const std::vector<TipoAereo>& tipi() const { return tipi_; }
-    std::vector<std::vector<std::array<double, 2>>> vie_missione(const std::string& id) const;   // i punti delle missioni militari con quell'id (le orbite)
+    std::vector<std::vector<std::array<double, 2>>> vie_missione(const std::string& id) const;
+    std::vector<std::array<double, 2>> via_evento(const std::string& id) const;   // 0.101: la via d'una missione d'evento (x, y); vuota se non c'è   // i punti delle missioni militari con quell'id (le orbite)
     const std::vector<AeroportoRete>& aeroporti() const { return aeroporti_; }
     int giorno() const { return giorno_; }
     std::uint64_t seme() const { return seme_; }
@@ -333,6 +338,12 @@ private:
         std::string radio;
         std::vector<std::array<double, 2>> via;   // x, y
         std::string evento;   // nodo 88: «copertura», «allarme_generale». Le ore dell'allarme sono ore dopo il suo inizio
+        // 0.101 (regola fronte_101): col cielo di guerra della 0.101 (EventiCalendario::avversario 4) la missione parte da queste basi e vola a
+        // questa quota, se ci sono. Servono ai Mi-8PPA: il reparto con fonte è a Cochstedt, e la quota con fonte è 500–1000 m
+        std::vector<int> basi_101;
+        double quota_m_101 = 0.0;
+        double ora0_101 = -1.0, ora1_101 = -1.0;   // e le ore delle partenze, se ci sono: i disturbatori stanno in orbita durante i colpi
+        bool solo_101 = false;                     // una missione che vola solo col cielo di guerra della 0.101: in fondo alla lista, gli altri non cambiano
     };
     // `lista`: le missioni di sempre, o quelle degli eventi (nodo 88), che estraggono con un loro sale e dicono a quale evento appartengono
     void genera_militari(int giorno_anno, int quale, const std::vector<MissioneMilitare>& lista, std::uint64_t sale, std::uint64_t seme, double militari,
@@ -358,6 +369,7 @@ private:
     static constexpr std::uint64_t SALE_EVENTI = 0x0E7E0880C0FFEEull;   // le missioni degli eventi estraggono per conto loro
     static constexpr std::uint64_t SALE_097 = 0xA77E0970C0FFEEull;      // 0.97: le missioni di crisi, con la loro serie
     static constexpr std::uint64_t SALE_098 = 0x6E7E0980C0FFEEull;      // 0.98: le missioni di guerra, con la loro serie
+    static constexpr std::uint64_t SALE_101 = 0xF2017E101C0FFEEull;     // 0.101: le missioni del solo cielo di guerra della 0.101, dopo tutte
     DatiAvversario097 avv_;
     mutable EffettoAvversario effetto_avv_;   // lo conta genera_militari
     bool basi_corrette_ = false;

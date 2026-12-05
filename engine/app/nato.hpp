@@ -354,6 +354,7 @@ public:
     const std::vector<FuocoNato>& fuoco() const { return fuoco_; }          // tutto il volo
     const std::vector<EsitoComponenti>& colpi_prizrak() const { return colpi_prizrak_; }
     std::vector<const Radar*> radar_accesi() const;                         // per la Beryoza: quelli che emettono
+    std::vector<Radar*> radar_tutti();                                      // 0.101: tutti, accesi o no, per metterci il disturbo
     const DatiArma* arma(const std::string& id) const;
     const DatiCannoneNato* cannone(const std::string& id) const;
     const DatiArma* proietto_di(const std::string& cannone) const;

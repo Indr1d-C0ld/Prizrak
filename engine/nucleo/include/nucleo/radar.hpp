@@ -121,9 +121,22 @@ struct TracciaRadar {
     int codice = -1;
 };
 
+// 0.101 (regola fronte_101; dossier 06 §6.2, §6.4, §6.5): un disturbatore di rumore a distanza come lo vede un radar, messo da chi conosce il
+// cielo. Il rumore entra dal lobo principale se il bersaglio sta nella sua direzione, se no dai lobi laterali, e non ha il guadagno d'integrazione
+// del radar: J/N = P_j·G_j·G_r·λ²/((4π)²·R_j²·B_j·k·T₀·F_n), per la frazione del tempo in cui il disturbatore sta sulla frequenza del radar. La SNR
+// del bersaglio diventa SNR/(1 + J/N). Nessun disturbatore: niente cambia, bit per bit
+struct DisturboRadar {
+    double x = 0, y = 0, z = 0;
+    double erp_w = 0.0;          // P_j·G_j verso il radar
+    double banda_hz = 240e6;     // B_j: la banda istantanea del rumore
+    double presenza = 1.0;       // la frazione del tempo sulla frequenza di questo radar
+    double rumore_db = 5.0;      // F_n del ricevitore: STIMA, come nell'esempio del dossier 06 §6.4
+};
+
 // Esito di un passaggio del fascio, per le bolle di scoperta e il debriefing
 struct Passaggio {
     double t = 0, distanza = 0, sigma = 0, snr = 0, pd = 0;
+    double disturbo = 0;   // 0.101: J/N in quel passaggio (lineare); 0 senza disturbo
     double x = 0, y = 0;   // dove era il bersaglio
     bool visibile = false, nel_notch = false, scoperto = false;
     int nascosto_da = 0;   // un'eco sola con quel bersaglio, più forte: questa non è uscita
@@ -141,6 +154,10 @@ public:
     // 0.83: anche un radar in inseguimento ha una cella. Gli echi con l'id in quell'intervallo (le nubi di chaff) che cadono nella cella del
     // bersaglio puntato e valgono di più lo coprono, come per i radar che girano. Intervallo vuoto (di serie): nessuno, come alla 0.82.1
     void celle_inseguimento(int id_da, int id_a) { cella_da_ = id_da, cella_a_ = id_a; }
+    // 0.101: i disturbatori in vista di questo radar in questo passo (vuoto di serie: come prima)
+    void disturbi(std::vector<DisturboRadar> d) { disturbi_ = std::move(d); }
+    const std::vector<DisturboRadar>& disturbi() const { return disturbi_; }
+    double disturbo_verso(double bx, double by, double bz) const;   // J/N lineare per un bersaglio in quel punto; 0 senza disturbatori
 
     const DatiRadar& dati() const { return d_; }
     int id() const { return id_; }
@@ -218,6 +235,7 @@ private:
     int inseguito_ = -1;
     int cella_da_ = 0, cella_a_ = -1;
     std::vector<Stato> stati_;
+    std::vector<DisturboRadar> disturbi_;
 };
 
 }  // namespace prizrak

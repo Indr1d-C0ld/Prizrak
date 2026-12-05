@@ -168,7 +168,12 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
             if (v.genere == GenereVolo::militare && !v.patto && v.attivo(t_s)) candidati.push_back(1000 + v.coda);
         for (const IntrusoProva& q : intrusi_prova_) candidati.push_back(q.id);
         // 0.98 (regola avversario_098, E6): un aereo nostro dell'ondata che rientra fuori dal corridoio col risponditore guasto
-        if (avversario_098_acceso())
+        // 0.101 (regola fronte_101; dossier 05 §8.2): «fuori dal corridoio o senza IFF». Candidato chi è fuori dal corridoio, col risponditore
+        // o senza; chi è dentro senza IFF è nel piano, e nessuno gli spara (32 §8.2): non occupa il posto dell'intruso
+        if (fronte_101_acceso()) {
+            for (const VoloCalendario& v : calendario_->voli())
+                if (rientro_101(v, t_s).fuori) candidati.push_back(1000 + v.coda);
+        } else if (avversario_098_acceso())
             for (const VoloCalendario& v : calendario_->voli())
                 if (rientro_fuori_corridoio_098(v, t_s)) candidati.push_back(1000 + v.coda);
         // 0.95 (regola errore_095, porte 2 e 3): un civile che la terra crede l'intruso, e non ha chiarito
@@ -224,7 +229,15 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
     // 0.98 (E6): un aereo nostro che rientra fuori dal corridoio, col risponditore muto: non è la NATO, ma nessuno lo protegge
     if (avversario_098_acceso() && patto_intruso_ >= 1000)
         for (const VoloCalendario& v : calendario_->voli())
-            if (1000 + v.coda == patto_intruso_ && v.patto) pr.nato = false;
+            if (1000 + v.coda == patto_intruso_ && v.patto) {
+                pr.nato = false;
+                // 0.101 (regola fronte_101): la protezione è quella che ha davvero, giudicata come quella del Prizrak: fuori dal corridoio, dentro la
+                // finestra della sua missione; il Parol' risponde se il risponditore non è guasto
+                if (fronte_101_acceso()) {
+                    const Rientro101 q = rientro_101(v, (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0);
+                    pr.corridoio = !q.fuori, pr.finestra = true, pr.iff_parol = !q.muto;
+                }
+            }
     pr.notte = notte_ || sole_el_ <= 0.0;
     pr.esercitazione = esercitazione_patto();
     // 0.84.1 (D61): i caccia del Patto contro un intruso della NATO. La stessa sequenza (identificazione, segnali, raffiche), e il fuoco solo con
@@ -293,13 +306,18 @@ void VoloProva::patto_esito_intruso(int id, const EventoNato& e, const DatiArma*
     if (chi.empty()) chi = "un aereo della NATO";
     if (nostro) {
         // 0.98 (E6): uno dei nostri, rientrando fuori dal corridoio col risponditore muto. Non è una prova per la NATO: è il prezzo dell'operazione
+        // 0.101 (regola fronte_101): fuori dal corridoio, col risponditore muto o no
+        std::string come = "fuori dal corridoio col risponditore muto";
+        if (fronte_101_acceso() && id >= 1000)
+            for (const auto& vc : calendario_->voli())
+                if (1000 + vc.coda == id) come = rientro_101(vc, t_s).muto ? "fuori dal corridoio col risponditore muto" : "fuori dal corridoio, col Parol' che risponde";
         ++fuoco_amico_;
         if (caduto) {
             effetti_.esplosione(e.x, e.y, e.z, 14.0, false);
             rottami_aerei_.push_back({static_cast<float>(e.x), static_cast<float>(e.y)});
             ++patto_abbattuti_, ++amici_abbattuti_;
         }
-        nato_fatti_.push_back({t, e.chi + " con " + e.arma + ": " + chi + " dei nostri, fuori dal corridoio col risponditore muto, " + (caduto ? "abbattuto" : "colpito") + " (fuoco amico)"});
+        nato_fatti_.push_back({t, e.chi + " con " + e.arma + ": " + chi + " dei nostri, " + come + ", " + (caduto ? "abbattuto" : "colpito") + " (fuoco amico)"});
         fatti_cielo_.push_back({FattoCielo::Tipo::caccia, t, e.chi, chi + (caduto ? ": abbattuto dalle difese amiche al rientro" : ": colpito dalle difese amiche al rientro"), id});
         annota("FUOCO AMICO: " + std::string(caduto ? "ABBATTUTO " : "COLPITO ") + chi);
         return;

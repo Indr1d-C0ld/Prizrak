@@ -2004,6 +2004,17 @@ Fino alla 0.97 `prepara_calendario` non dava nessun calendario col teatro in gue
 
 **Che cosa non fa.** Le armi NATO aria-superficie, quindi bombe, crateri e danni alla Sosna e agli aeroporti del Patto; i SAM colpiti dalla soppressione (gli F-4G non lanciano: mancano gli AGM-45 e AGM-88 coi dati). Il disturbo dei Mi-8PPA, gli A-50, i diversivi. Le difese della NATO contro le ondate del Patto (il motore NATO guarda solo il Prizrak). Più d'un intruso alla volta per le difese del Patto. Il sito d'allarme dei MiG-29, l'R-24, l'R-3S, i Mi-24 con armi vere (§E4.17). La torre che nega l'atterraggio con la pista chiusa, il campo di riserva, le autostrade (E13). Un aereo di linea come bersaglio in guerra aperta (il cielo civile è chiuso); in guerra limitata le porte del nodo 95 valgono come prima (§E5.3.20).
 
+### E5.3.24 Il cielo di guerra della 0.101: i Mi-8PPA (nodo 101)
+
+*Nodo 101, versione 0.101.0; regola `fronte_101`. Dati: `data/traffico_aereo/militari.toml` (`DISTURBO` con `basi_101`, `quota_m_101`, `ore_101`; in fondo `DISTURBO_2` con `solo_101`; la base riservata `COCHSTEDT`). Codice: `CalendarioAereo::genera`, `genera_militari` (`EventiCalendario::avversario` = 4, `SALE_101`), `VoloProva::prepara_calendario`.*
+
+Col cielo di guerra e la regola accesa il calendario ha `avversario` = 4: come 3 (§E5.3.23), e in più:
+
+- **`DISTURBO`** parte dalla base riservata **Cochstedt** (51,856 N 11,420 E; il 292° battaglione di guerra elettronica dal maggio 1985 [M]), vola a **1000 m** sul mare (500–1000 m [M]) ed è in partenza fra le **4:18 e le 4:36** (in orbita durante la prima ondata: STIMA). Alla 0.98: Nohra, 1500 m, fra le 4:30 e le 14:30. Stesse estrazioni, stesse code: gli altri voli non cambiano.
+- **`DISTURBO_2`**, solo con `avversario` = 4: Mi-8PPA di Cochstedt per la seconda ondata, due formazioni da uno fra le 12:18 e le 12:36, la stessa orbita, 1000 m. Generata dopo tutti gli altri voli, con la sua serie (`SALE_101`): le code degli altri non cambiano.
+
+Misurato il 17 ottobre col seme di serie: 226 voli di guerra (223 alla 0.98), sei Mi-8PPA da Cochstedt nel giorno e nelle sue code; ogni altro volo identico punto per punto. In orbita dalle 4:55 alle 7:05 circa e dalle 12:53 alle 15:10. L'A-50 non c'è (volume 1, §10.20).
+
 ## E5.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |

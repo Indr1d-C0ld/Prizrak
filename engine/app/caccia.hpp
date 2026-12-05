@@ -160,6 +160,7 @@ public:
     double caccia_patto_vicino(double x, double y, double z) const;   // la distanza dal più vicino del Patto che lo sta guardando; altrimenti molto
     void richiama_prizrak(double t);                                   // è dei nostri: chi è in aria torna a casa, e la pratica si chiude
     bool per_il_prizrak(int pratica) const { return pratiche_[static_cast<std::size_t>(pratica)].id_vero == 1; }
+    int id_vero_pratica(int pratica) const { return pratica >= 0 && pratica < static_cast<int>(pratiche_.size()) ? pratiche_[static_cast<std::size_t>(pratica)].id_vero : 0; }   // 0.101
     bool del_patto(const std::string& chi) const;   // quel nominativo è dalla parte del Patto
     void tensione(double t) { tensione_ = t; }      // dopo i fatti: più coppie pronte, decisioni più in fretta. Dossier 23 §8.1, STIMA
     // 0.93 (regola zona_093): lo schema NATO è in pace. Allora i siti `solo_internazionale_in_pace` non si scelgono per una traccia sopra la RFT

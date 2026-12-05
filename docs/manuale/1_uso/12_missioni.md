@@ -1140,6 +1140,21 @@ Col teatro già in guerra aperta la NATO attacca anche la vostra base: il pacche
 
 **Sul nastro.** Niente di nuovo: nessun tasto, nessun bit. Le incursioni vengono dal calendario e dal seme, e lo stato del teatro, guerra aperta compresa, è nell'intestazione del nastro (capitolo 15): rivedendo il volo le ritrovate. Un nastro di prima della 0.98.0 si rivede com'era: in guerra aperta il cielo chiuso, e nessuna incursione.
 
+## 12.1.16 La sortita dentro un'operazione aerea
+
+*Nodo 101, versione 0.101.0 (regola `fronte_101`). Il nemico e i numeri: capitolo 10, §10.19 e §10.20.*
+
+Col teatro già in guerra aperta la vostra sortita non è sola: è la punta di un'**operazione aerea di fronte** (volume 3, capitolo 4). Due colpi al giorno, alle 5 e alle 13 circa, ondate di MiG-27, Su-17 e Su-24 per i corridoi, MiG-23 sopra il corridoio e, durante i colpi, i Mi-8PPA di Cochstedt che disturbano i radar di scoperta.
+
+**Pianificare con l'operazione.**
+
+- **L'ora.** Durante un colpo i radar di scoperta sono disturbati e i reparti della NATO hanno altri bersagli; fuori dai colpi il cielo è più vuoto, e voi più soli.
+- **La direzione.** Il disturbo aiuta davvero solo se il Mi-8PPA vi sta alle spalle rispetto al radar che temete. Le orbite stanno dietro il confine fra Vacha e Meiningen, a 1000 m.
+- **Il diversivo.** Quello che la NATO spara alle ondate lo perde contro di voi: ma i reparti della NATO stanno dove servono contro di voi, e le ondate per lo più passano altrove.
+- **Il rientro.** Il corridoio delle ondate non vi protegge: vi protegge il vostro piano (§10.13). E le difese amiche giudicano allo stesso modo un nostro che rientra fuori dal corridoio: lo vedrete, a volte, cadere.
+
+**Nel debriefing**, fra le osservazioni di guerra: il disturbo amico (quanto, e quanti passaggi dei radar NATO su di voi erano nel disturbo), le difese NATO contro le ondate, il fuoco amico al rientro.
+
 ## 12.2 «Porta aperta»
 
 *Lo scenario «se salta tutto»: prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il

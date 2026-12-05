@@ -178,6 +178,7 @@ ComandiBanco invio_g() {
 std::unique_ptr<ScenaMissione> in_guerra(const std::string& foglio, double ora_h, bool regola = true) {
     auto m = std::make_unique<ScenaMissione>(DATI_G, DATI_G + "/missioni/" + foglio + ".toml");
     m->opzioni_gioco().regole.avversario_098 = regola;
+    m->opzioni_gioco().regole.fronte_101 = false;   // 0.101: la prova è del cielo di guerra della 0.98 (prove_fronte_101.cpp per quello di oggi)
     StatoTeatro st;
     st.sortite = 1, st.ora_h = ora_h, st.guerra_aperta = true;
     m->imposta_stato(st);

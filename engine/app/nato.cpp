@@ -537,6 +537,16 @@ int ArmiNato::in_posizione() const {
     return static_cast<int>(std::count_if(pezzi_.begin(), pezzi_.end(), [](const PezzoNato& p) { return p.stato == StatoPezzo::in_posizione; }));
 }
 
+std::vector<Radar*> ArmiNato::radar_tutti() {
+    std::vector<Radar*> r;
+    for (auto& p : pezzi_) {
+        if (p.ricerca) r.push_back(p.ricerca.get());
+        if (p.tiro) r.push_back(p.tiro.get());
+    }
+    for (auto& f : faar_) r.push_back(f.get());
+    return r;
+}
+
 std::vector<const Radar*> ArmiNato::radar_accesi() const {
     std::vector<const Radar*> r;
     for (const auto& p : pezzi_) {

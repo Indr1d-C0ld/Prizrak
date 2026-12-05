@@ -1006,6 +1006,17 @@ lon = 13.750
 pista = 70
 patto = true
 
+# nodo 101 (regola fronte_101): Cochstedt, il 292° battaglione autonomo di guerra elettronica (OVE REB) coi Mi-8PPA, ad Allstedt dal 1981 e a
+# Cochstedt dal maggio 1985 [M] (16va.be, Mi-8 del GSFG parte 4; dossier 06 §8.2, 13 §2.6). Fuori dal teatro, a nord. Riservata come Brand:
+# chi cerca il campo più vicino non la conosce, e i voli di sempre non cambiano. Posizione dell'aeroporto [A]; la pista 08/26 [A], l'angolo STIMA
+[[base_riservata]]
+id = "COCHSTEDT"
+nome = "Cochstedt"
+lat = 51.856
+lon = 11.420
+pista = 80
+patto = true
+
 # P20 «L'aereo di copertura» (U13: cacciabombardieri). Una squadriglia di Su-17M4 distaccata alla Sosna, che spiega la pista, i ricoveri e i
 # voli di notte a chi guarda dall'alto e dai corridoi. Il tipo: nella RDT del 1986 il Su-17M4 è in servizio al 730° APIB di Neuruppin (il
 # primo è confermato dalla missione militare americana nel luglio 1982); al 20° gv. APIB di Groß Dölln arriva solo nel 1989, prima erano
@@ -1577,19 +1588,27 @@ transito_m = 4000.0
 via = [[50.80, 10.60], [50.75, 10.10], [51.00, 9.60], [51.114, 9.288]]
 # I disturbatori: Mi-8 da guerra elettronica (Mi-8PPA: visione §4.1; dossier 05 §2.5 [M]) in orbita dietro il confine durante i colpi. Il
 # disturbo stesso non è nel motore: sono voli, coi loro piani e la loro radio. STIMA
+# 0.101 (regola fronte_101): il disturbo c'è (data/scenari/fronte_101.toml). Il reparto con fonte è a Cochstedt dal maggio 1985, non a Nohra, e
+# il Mi-8PPA disturbava da 500–1000 m [M] (16va.be): col cielo di guerra della 0.101 parte da lì e vola a 1000 m sul mare, cioè 500–800 m sopra
+# il terreno dell'orbita. I disturbatori accompagnano le ondate (dossier 13 §9.3 [B]): partono in tempo per stare in orbita durante il primo
+# colpo (ore_101: due ore d'orbita dalle 5 circa, STIMA); per il secondo colpo DISTURBO_2, in fondo al file. Base, quota e ore di sopra restano
+# per i nastri della 0.98–0.100
 [[missione_evento]]
 evento = "guerra"
 id = "DISTURBO"
 radio = "GCI_PATTO"
 tipo = "orbita"
 basi = ["NOHRA"]
+basi_101 = ["COCHSTEDT"]
 aerei = ["MI8"]
 nominativi = ["214"]
 formazioni = 2.0
 ore = [4.5, 14.5]
+ore_101 = [4.3, 4.6]
 giorni = "tutti"
 aerei_formazione = 1
 quota_m = 1500.0
+quota_m_101 = 1000.0
 tratto_min = 120.0
 via = [[50.95, 10.45], [50.65, 10.55]]
 # La pulizia dello spazio aereo davanti alle ondate (05 §2.6 [M]): MiG-23 di Köthen e Merseburg in orbita sopra il corridoio. STIMA
@@ -1610,3 +1629,23 @@ lato_m = 2000.0
 quota_m = 5000.0
 tratto_min = 60.0
 via = [[50.95, 10.30], [50.60, 10.40]]
+
+# --- 0.101 (regola fronte_101): il disturbo del secondo colpo. I Mi-8PPA di Cochstedt in orbita durante la seconda ondata (13–14, a 8 ore dalla
+# prima [A], dossier 05 §2.3), come DISTURBO per la prima. Vola solo col cielo di guerra della 0.101 (solo_101), ed è l'ultima missione del file:
+# gli altri voli non cambiano d'un numero. Ore, quante formazioni e orbita: STIMA ---
+[[missione_evento]]
+evento = "guerra"
+id = "DISTURBO_2"
+radio = "GCI_PATTO"
+tipo = "orbita"
+basi = ["COCHSTEDT"]
+aerei = ["MI8"]
+nominativi = ["214"]
+formazioni = 2.0
+ore = [12.3, 12.6]
+giorni = "tutti"
+aerei_formazione = 1
+quota_m = 1000.0
+tratto_min = 120.0
+via = [[50.95, 10.45], [50.65, 10.55]]
+solo_101 = true

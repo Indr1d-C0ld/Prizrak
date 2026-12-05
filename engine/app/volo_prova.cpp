@@ -416,6 +416,7 @@ void VoloProva::crea_difesa() {
     lista_pronta_ = false;
     errore_difesa_.clear();
     guerra_azzera_098();   // 0.98
+    fronte_azzera_101();   // 0.101
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
     if (terreno_.origine() == "procedurale" || !std::filesystem::exists(sc)) {
         prepara_strutture();
@@ -2803,6 +2804,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     dati_aa_.v_guida_min_mach = cm_attive() ? cm_dati_valori_.v_guida_min_mach : 0.0;   // D56: anche nella zona di lancio promessa
     if (cm_attive()) passo_contromisure(c, dt);
     const bool nel_cielo = cielo_passo();
+    if (regole_.fronte_101) disturbo_passo_101();   // 0.101: i Mi-8PPA che emettono, sui radar di scoperta. A regola spenta niente
     awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
     // 0.78: i sensori passivi aria-aria guardano il cielo di questo passo; l'interrogazione IFF in corso è un'emissione per chi ascolta
     cielo_c_e_ = nel_cielo;
@@ -2851,6 +2853,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (nel_cielo) passo_cestello(dt);
     // 0.82: i reparti e le armi della NATO che il motore non aveva, sotto lo schema d'ingaggio
     if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
+    // 0.101: le difese NATO contro le ondate del Patto, col cielo di guerra. A regola spenta niente
+    if (regole_.fronte_101 && regole_.nato_082 && difesa_) nato_ondate_passo_101(dt, nel_cielo || con_missili);
     // 0.84: le difese del Patto con le armi vere, sotto la loro catena
     if (regole_.patto_084 && regole_.nato_082 && difesa_) passo_patto(dt, nel_cielo || con_missili);
     // 0.98: le scorte in comune fra i due motori del Patto, l'incursione sulla Sosna. A regola spenta niente
@@ -3286,6 +3290,8 @@ bool VoloProva::prepara_calendario() {
     // teatro non è ancora in guerra aperta: «Porta aperta») vola col cielo di prima
     if (avversario_098_acceso() && *gradino_ == Gradino::guerra_limitata) ev.avversario = 2;
     if (cielo_di_guerra()) ev = EventiCalendario{}, ev.avversario = 3;
+    // 0.101 (regola fronte_101): il cielo di guerra della 0.101, coi Mi-8PPA da Cochstedt alla quota con fonte. Gli altri voli identici
+    if (fronte_101_acceso()) ev.avversario = 4;
     if (regole_.errore_095 && regole_.zona_093 && ev.cielo == 0 && stato_.civile_h >= 0.0 && stato_.orologio_h() - stato_.civile_h < 24.0 * errore_.giorni_cielo) ev.cielo = 1;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
         calendario_->basi_corrette() != regole_.segnali_0842 || !(calendario_->eventi() == ev)) {

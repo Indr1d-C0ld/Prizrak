@@ -1,0 +1,46 @@
+# L'operazione aerea di fronte, seconda parte (nodo 101, regola fronte_101; docs/09 E6 e D84; visione §4.1; dossier 05 §2 e §8.2, 06 §6 e §8.2,
+# 13 §2.5, §2.6 e §8.5). Vale solo col teatro già in guerra aperta (dalla sortita dopo quella che apre la guerra: decisione D84 dell'utente).
+# Letto da engine/app/volo_fronte.cpp. Ogni numero con la sua natura.
+#
+# Chi resta fuori, perché manca il dato con fonte:
+#  - lo Yak-28PP (151° reggimento di Brzeg): le bande e le potenze delle stazioni «Buket» (SPS-22/33/44/55) non sono state trovate (dossier 06
+#    §8.2 e §10.1 n. 3; cercato di nuovo il 05/12/2026, senza esito). Il volo non c'è e il disturbo nemmeno;
+#  - il «Fasol'» del Mi-8PPA (20 W, bande metriche, passi di 20 MHz [M]): c'è il dato, ma la NATO non ha radar metrici (visione §5.1, dossier 04
+#    §1.4). Disturberebbe solo i P-18 nostri: l'equipaggio lo tiene spento (PROPOSTA DI GIOCO);
+#  - l'A-50: in servizio dal 1984–85 [M] a Šiauliai, orbite sul Baltico e sulla Polonia [B], scoperta di un caccia basso a 200–230 km [M]; la
+#    banda del radar «Shmel'» è contesa (centimetrica o decimetrica [B]) e decide come vede il Prizrak; dalle orbite con fonte il teatro di Fulda
+#    sta a 330–500 km, oltre la sua portata. Nessuna orbita sulla RDT con fonte. Resta fuori.
+
+# Il disturbo dei radar di scoperta: il Mi-8PPA «Hip-K» con la stazione «Azaliya» (SPS-63 o SPS-66): bande centimetriche e decimetriche,
+# 150–250 W, copertura di 360°, scansione della banda a passi di 240 MHz, fino a 10 ore, senza ricevitore [M] (16va.be, dossier 06 §8.2). Il
+# modello è quello del dossier 06 §6.2 e §6.4 [A]: rumore a distanza, J/N = P_j·G_j·G_r·λ²/((4π)²·R_j²·B_j·k·T₀·F_n), dal lobo principale del
+# radar se il bersaglio sta nella direzione del disturbatore, se no dai lobi laterali.
+[disturbo]
+missioni = ["DISTURBO", "DISTURBO_2"]   # le missioni del calendario coi Mi-8PPA (data/traffico_aereo/militari.toml), per il primo e il secondo colpo
+potenza_w = 200.0                # 150–250 W [M]: il mezzo
+guadagno_db = 5.0                # copertura di 360°: STIMA, come la «classe Mi-8PPA» del dossier 06 §9.4
+banda_mhz = 240.0                # il passo della scansione [M]: la banda istantanea del rumore
+banda_min_ghz = 0.3              # decimetriche e centimetriche [M]: 0,3–30 GHz, alla lettera
+banda_max_ghz = 30.0
+rumore_db = 5.0                  # F_n dei ricevitori radar: STIMA, come nell'esempio del dossier 06 §6.4
+stazione_m = 8000.0              # emette quando è sulla sua orbita, entro questa distanza dalla via: PROPOSTA DI GIOCO (va e torna in silenzio)
+portata_m = 400000.0             # oltre, nessun radar lo conta: STIMA (l'orizzonte da 1000 m è a ~130 km per un radar basso)
+# A passi: la stazione salta fra le finestre di 240 MHz che coprono le frequenze dei radar NATO di scoperta del teatro, e su ciascuna sta la
+# stessa parte del tempo (dossier 06 §6.2: «barrage con ciclo di presenza < 1»). Quali finestre: quelle dei radar qui sotto. PROPOSTA DI GIOCO:
+# le fonti non dicono come l'equipaggio scegliesse i passi. Un radar di scoperta che gira, di qualunque parte, con la frequenza in una di quelle
+# finestre è disturbato; gli altri no. Quelli a settore (caccia, Patriot) e gli inseguitori no: l'Azaliya è contro i radar di scoperta [M]
+radar_bersaglio = ["an_mpq50_par", "an_mpq55_cwar", "an_tps43e", "apy2", "nike_hipar", "an_mpq49_faar", "roland_ricerca", "gepard_mpdr12"]
+
+# Le difese NATO contro le ondate del Patto (docs/10 §3.5; dossier 30 §8.2): i reparti del nodo 82 (Nike, Patriot, Roland, Chaparral, Gepard,
+# Vulcan, Stinger, Redeye) e i caccia della reazione guidati sulla traccia. Un aereo del Patto alla volta, come le difese del Patto contro la NATO
+# (nodo 84), con le scorte in comune col motore che guarda il Prizrak. L'I-HAWK della missione guarda solo il Prizrak.
+[ondate]
+missioni = ["ONDATA_1", "ONDATA_2", "SCORTA_PATTO", "DISTURBO", "DISTURBO_2"]   # chi del Patto vola nel cielo di guerra e può essere ingaggiato
+oltre_confine_m = 10000.0       # anche appena oltre il confine, verso est, se lo tengono: STIMA
+letale_per_raggio = 0.4         # entro questa parte del raggio della spoletta cade di sicuro, oltre forse: come patto_fulda.toml (app/aria_aria). STIMA
+# Un colpo di cannone a segno su un aereo delle ondate lo danneggia: torna dritto alla sua base, fuori dal corridoio. STIMA
+
+# Il fuoco amico al rientro (dossier 05 §8.2: «se si esce dal corridoio o l'IFF non risponde»). Fuori dal corridoio: chi un guasto o un danno
+# fa tornare dritto. Il risponditore muto: la probabilità di avversario_098.toml (e della qualità, 0.99). Decide la catena di sempre (32 §5–§8),
+# come per il Prizrak: dentro il corridoio e nella finestra nessuno spara anche senza IFF (32 §8.2, 13 §8.5 punto 4a); fuori, chi interroga e
+# sente il Parol' non lancia (32 §7.3), chi non interroga (le armi a vista) decide con la sua probabilità.

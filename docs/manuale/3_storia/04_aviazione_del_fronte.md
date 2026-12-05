@@ -182,6 +182,18 @@ pista per 4 ore con probabilità 0,23, cioè 3,5 piste su 15.
 pacchetti passano e non sganciano. Il disturbo (i Mi-8PPA sono voli), gli A-50, i diversivi. Le difese della NATO contro
 le ondate. Il terzo colpo del secondo giorno: nel gioco le due ondate volano ogni giorno di guerra aperta, alle stesse ore.
 
+## L'operazione aerea di fronte, seconda parte: che cosa è ricostruito (0.101)
+
+*Dalla 0.101.0 (volume 1, capitolo 10, §10.20, e capitolo 12, §12.1.16; volume 2, capitolo C5, §C5.3.11, E4, §E4.18, E5, §E5.3.24). Fonti: dossier 05 §2.5, §2.6 e §8.2; 06 §6 e §8.2; 13 §2.5, §2.6, §8.5 e §9.3; 16va.be per il Mi-8PPA. Una ricerca nuova, il 05/12/2026, sulle stazioni «Buket» dello Yak-28PP: senza esito.*
+
+**Il disturbo.** La visione nomina due disturbatori, lo Yak-28PP e il Mi-8PPA. Le fonti non li trattano allo stesso modo. Dello **Yak-28PP** si sa chi lo aveva (il 151° reggimento autonomo di guerra elettronica di Brzeg, in Polonia, dal 1984 [M]), che cosa portava (una stazione «Buket» per aereo, scelta secondo i radar attesi; il «Fasol'» a orari pianificati; il «Siren'» d'autoprotezione) e che disturbava anche i radar amici [M]; non si sanno le bande né le potenze. Il gioco non le inventa: lo Yak-28PP non vola. Del **Mi-8PPA** una fonte ex sovietica dà la stazione «Azaliya» (150–250 W, bande centimetriche e decimetriche, a passi di 240 MHz, fino a 10 ore), il «Fasol'» per le onde metriche, l'efficacia («quasi totale» a 20–70 km dai radar) e il reparto, il 292° battaglione di Allstedt e poi, dal maggio 1985, di Cochstedt [M]. È ciò che vola: il rumore entra nei radar di scoperta col calcolo del dossier 06, e la differenza fra lobo principale e laterali fa il resto. Il disturbo amico acceca anche i nostri radar nelle stesse bande, come le fonti dicono dello Yak-28PP.
+
+**L'A-50.** Nei reparti dal 1984–85, con la 67ª squadriglia di Šiauliai [M]; orbite sul Baltico e sulla Polonia [B]; scoperta d'un caccia basso a 200–230 km [M]; la banda del radar «Shmel'» è contesa fra centimetrica e decimetrica [B]. Dalle orbite note il teatro di Fulda dista 330–500 km: un A-50 lì non vedrebbe la guerra bassa del teatro, e nessuna fonte lo mette sopra la RDT nel 1986. Non vola.
+
+**Le difese NATO contro le ondate.** La CIA nel 1979 contava 200 sortite per sopprimere 30–35 batterie HAWK in tre corridoi [A] e dubitava che ci si riuscisse. Nel gioco le ondate passano davanti ai reparti della NATO del teatro, che le ingaggiano un aereo alla volta, e quello che sparano alle ondate manca contro il Prizrak: è il diversivo della visione. I reparti del teatro, però, sono posati dove servono contro il Prizrak, e l'I-HAWK della missione guarda solo lui; le ondate passano per lo più fuori dalla portata dei reparti leggeri.
+
+**Il fuoco amico al rientro.** Il dossier 05 lo lega a due cose, il corridoio e l'IFF; il dossier 13, ricostruendo la catena della difesa sovietica, dice che un aereo nel piano resta amico anche senza IFF. Il gioco tiene la regola che vale per il Prizrak: fuori dal corridoio si rischia, e il Parol' che risponde ferma chi interroga ma non le armi a vista.
+
 ## Un reggimento d'attacco
 
 **I tipi e i ruoli** (dossier 05 §3.1). I Su-24 dei reggimenti da bombardamento erano lo scaglione d'urto in
@@ -246,9 +258,9 @@ stato raro: pochi aerei, pochi piloti scelti.
 
 ## Che cosa non c'è ancora
 
-- Le ondate amiche volano dalla 0.98.0, col teatro in guerra aperta; il disturbo amico (i Mi-8PPA volano, il disturbo no) e la
-  guida da terra durante la missione (visione §4.1) restano *concept*. Il terzo colpo del secondo giorno, il passaggio al
-  sostegno delle truppe, gli A-50 e i diversivi non ci sono. Per il nodo 98 non si è fatta ricerca nuova: tutto viene dai dossier 05 e 11.
+- Le ondate amiche volano dalla 0.98.0, col teatro in guerra aperta; dalla 0.101.0 il disturbo dei Mi-8PPA e le difese NATO
+  contro le ondate ci sono (sotto). La guida da terra durante la missione (visione §4.1) resta *concept*. Il terzo colpo del
+  secondo giorno, il passaggio al sostegno delle truppe, lo Yak-28PP e gli A-50 non ci sono.
 - Il ciclo di reparto completo: la preparazione preliminare, la prova a terra e il «volo a piedi» sul plastico
   (dossier 05 §8.1): *concept*. C'è l'analisi del volo col voto.
 - I reparti del fianco nord e del fianco sud: i loro ordini di battaglia per anno non sono confermati (dossier 05 §9).

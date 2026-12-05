@@ -392,6 +392,7 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     if (p.visibile && !p.nel_notch) {
         p.snr = k_r_ * p.sigma / (r * r * r * r);
         if (b.pioggia) p.snr = snr_nella_pioggia(p.snr, p.sigma, r, d_, *b.pioggia, x_, y_, b.x, b.y);
+        if (!disturbi_.empty()) p.disturbo = disturbo_verso(b.x, b.y, b.z), p.snr /= 1.0 + p.disturbo;   // 0.101
         p.pd = pd_sw1(p.snr, d_.pfa);
     }
     // chi risponde al secondario si vede anche senza eco, e anche di traverso: dossier 23 §6.7
@@ -440,7 +441,8 @@ Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar
         const double bz = ux * c.giu[0] + uy * c.giu[1] + uz * c.giu[2];
         const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni) * c.moltiplica_sigma;
         const double secco = k_r_ * sigma / (r * r * r * r);
-        return c.pioggia ? snr_nella_pioggia(secco, sigma, r, d_, *c.pioggia, x_, y_, c.x, c.y) : secco;
+        const double s = c.pioggia ? snr_nella_pioggia(secco, sigma, r, d_, *c.pioggia, x_, y_, c.x, c.y) : secco;
+        return disturbi_.empty() ? s : s / (1.0 + disturbo_verso(c.x, c.y, c.z));   // 0.101
     };
     if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) return q;
     // il notch dipende dalla direzione, quasi non dalla distanza: si guarda a 20 km
@@ -640,6 +642,25 @@ void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersag
         const double avanzato = std::fmod(rilevamento - prima + 360.0, 360.0);
         if (avanzato < giro) valuta(t, b, firma, terreno, seme, &bersagli);   // il fascio è passato sul bersaglio
     }
+}
+
+double Radar::disturbo_verso(double bx, double by, double) const {
+    constexpr double K_BOLTZMANN = 1.380649e-23, T0 = 290.0, C = 299792458.0;
+    const double lambda = C / (d_.f_ghz * 1e9);
+    const double tx = bx - x_, ty = by - y_;
+    const double az_t = std::atan2(tx, ty) / GRADI;
+    double jn = 0.0;
+    for (const DisturboRadar& q : disturbi_) {
+        const double jx = q.x - x_, jy = q.y - y_, jz = q.z - z_;
+        const double rj = std::max(std::sqrt(jx * jx + jy * jy + jz * jz), 100.0);
+        // il lobo principale copre bersaglio e disturbatore insieme se in azimut fra le due direzioni c'è meno di mezzo fascio (il fascio in
+        // elevazione dei radar di scoperta è largo: un disturbatore basso e un bersaglio alto nella stessa direzione stanno nello stesso lobo)
+        const bool principale = std::abs(std::remainder(std::atan2(jx, jy) / GRADI - az_t, 360.0)) <= 0.5 * d_.fascio_az;
+        const double g_r = std::pow(10.0, (d_.guadagno_dbi + (principale ? 0.0 : d_.lobi_laterali_db)) / 10.0);
+        const double n = K_BOLTZMANN * T0 * std::pow(10.0, q.rumore_db / 10.0);
+        jn += q.presenza * q.erp_w * g_r * lambda * lambda / (16.0 * std::numbers::pi * std::numbers::pi * rj * rj * q.banda_hz * n);
+    }
+    return jn;
 }
 
 std::uint64_t Radar::impronta() const {

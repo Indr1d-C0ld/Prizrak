@@ -264,6 +264,50 @@ public:
     std::vector<std::string> righe_guerra() const;   // per il debriefing: che cosa è successo intorno, in guerra
     // Per le prove: il risponditore di quel volo del calendario guasto, e il volo fuori dal corridoio al rientro (un guasto che lo fa tornare dritto)
     void prova_rientro_098(const std::string& nominativo) { forzati_098_.push_back(nominativo); }
+    // --- 0.101 (regola fronte_101; app/volo_fronte.cpp; docs/09 E6 e D84; data/scenari/fronte_101.toml): l'operazione aerea di fronte ---
+    // Vale col cielo di guerra (il teatro già in guerra aperta): la sortita che apre la guerra resta quella di prima
+    bool fronte_101_acceso() const;
+    struct DatiFronte101 {
+        std::vector<std::string> disturbatori{"DISTURBO", "DISTURBO_2"};   // le missioni coi Mi-8PPA
+        double potenza_w = 200.0, guadagno_db = 5.0, banda_mhz = 240.0;   // Azaliya: 150–250 W e passi di 240 MHz [M]; il guadagno STIMA
+        double banda_min_ghz = 0.3, banda_max_ghz = 30.0;    // decimetriche e centimetriche [M]
+        double rumore_db = 5.0;                              // F_n dei ricevitori: STIMA
+        double stazione_m = 8000.0, portata_m = 400000.0;    // PROPOSTA DI GIOCO, STIMA
+        std::vector<std::string> radar_bersaglio;            // i radar NATO di scoperta che danno le finestre
+        std::vector<std::string> ondate{"ONDATA_1", "ONDATA_2", "SCORTA_PATTO", "DISTURBO", "DISTURBO_2"};   // chi del Patto le difese NATO possono ingaggiare
+        double oltre_confine_m = 10000.0;                    // STIMA
+        double letale_per_raggio = 0.4;                      // come patto_fulda.toml: STIMA
+        static DatiFronte101 carica(const std::string& file);   // lancia std::runtime_error; senza file, i valori qui sopra
+    };
+    const DatiFronte101& dati_fronte() const { return dati_fronte_; }
+    void dati_fronte(const DatiFronte101& d) { dati_fronte_ = d, dati_fronte_letti_ = true, finestre_101_.clear(); }   // per le prove
+    // Per le prove: i Mi-8PPA volano ma tacciono (il disturbo spento), per misurare la scoperta del Prizrak nei due casi
+    void prova_disturbo_101(bool acceso) { disturbo_spento_101_ = !acceso; }
+    // Per le prove: un reparto NATO in più (un sistema di nato_fulda.toml) in quel punto, nei due motori, quando nasce quello delle ondate
+    void prova_reparto_101(const std::string& sistema, double lat, double lon) { reparti_prova_101_.push_back({sistema, lat, lon}); }
+    // Per le prove: quel volo delle ondate rientra fuori dal corridoio (o no), col risponditore muto (o no)
+    void prova_rientro_101(const std::string& nominativo, bool fuori, bool muto) { forzati_101_.push_back({nominativo, fuori, muto}); }
+    struct Rientro101 {
+        bool fuori = false, muto = false;
+    };
+    Rientro101 rientro_101(const VoloCalendario& v, double t_s) const;   // un nostro delle ondate che rientra: fuori dal corridoio, risponditore muto
+    int disturbatori_101() const { return static_cast<int>(disturbatori_ora_.size()); }   // quanti emettono adesso
+    double disturbo_s_101() const { return disturbo_s_; }                // secondi d'emissione, sommati sui disturbatori
+    int radar_disturbati_101() const { return radar_disturbati_; }       // i radar che nell'ultimo secondo avevano un disturbatore in vista
+    // La scoperta del Prizrak sui radar di scoperta della NATO (difesa, E-3, reparti del nodo 82): i passaggi del fascio, quelli in cui c'era il
+    // disturbo, e quelli che l'hanno visto. Per le prove e il debriefing
+    struct Scoperta101 {
+        int passaggi = 0, disturbati = 0, scoperti = 0;
+        double primo_t = -1.0;   // il primo passaggio che l'ha visto
+    };
+    Scoperta101 scoperta_prizrak_101() const;
+    int ondate_lanci_101() const { return ondate_lanci_; }
+    int ondate_abbattute_101() const { return ondate_abbattute_; }
+    int ondate_colpite_101() const { return ondate_colpite_; }
+    int scorte_nato_101() const { return scorte_nato_toccate_; }         // quante volte le scorte NATO sono passate da un motore all'altro
+    int ondata_ingaggiata_101() const { return nato_ondata_id_; }        // l'aereo del Patto che le difese NATO guardano adesso; 0 nessuno
+    const ArmiNato* nato_ondata() const { return nato_ondata_.get(); }   // il motore delle difese NATO contro le ondate, se è nato
+    std::vector<std::string> righe_fronte() const;                       // per il debriefing
     void prova_colpo_vicino(double x, double y, double z) { colpo_strutture(x, y, z, "scoppio"); }
     void disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const;
     // le annotazioni del pilota sulla carta, a matita: si fanno nel briefing e restano in volo, su F3, CART e PIAN. Non contano per il volo
@@ -1440,6 +1484,36 @@ private:
     void guerra_passo_098();
     void scorte_in_comune_098();
     bool rientro_fuori_corridoio_098(const VoloCalendario& v, double t_s) const;
+    // 0.101
+    DatiFronte101 dati_fronte_;
+    bool dati_fronte_letti_ = false, disturbo_spento_101_ = false;
+    struct Forzato101 {
+        std::string nominativo;
+        bool fuori = false, muto = false;
+    };
+    std::vector<Forzato101> forzati_101_;
+    std::vector<std::array<double, 2>> finestre_101_;   // le finestre del disturbo (GHz, da–a), dai radar NATO di scoperta
+    std::vector<std::array<double, 3>> disturbatori_ora_;
+    std::vector<std::string> disturbatori_visti_;
+    double disturbo_s_ = 0.0;
+    int radar_disturbati_ = 0;
+    std::unique_ptr<ArmiNato> nato_ondata_;
+    bool nato_ondata_provato_ = false;
+    int nato_ondata_id_ = 0, ondate_lanci_ = 0, ondate_abbattute_ = 0, ondate_colpite_ = 0, scorte_nato_toccate_ = 0, esiti_ondate_ = 0;
+    std::vector<std::array<int, 2>> scorte_nato_a_, scorte_nato_b_;
+    std::vector<int> coppie_nato_;
+    struct RepartoProva101 {
+        std::string sistema;
+        double lat = 0, lon = 0;
+    };
+    std::vector<RepartoProva101> reparti_prova_101_;
+    std::vector<int> ondate_colpite_id_;
+    void fronte_azzera_101();
+    void disturbo_passo_101();
+    std::vector<Radar*> radar_del_teatro_101();
+    void nato_ondate_passo_101(double dt, bool con_cielo);
+    void esiti_ondata_101();
+    void esito_ondata_101(int id, const EventoNato& e, const DatiArma* d, bool proietto);
     // 0.97
     Avversario097 avv_;
     DatiAvversario dati_avv_;

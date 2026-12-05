@@ -497,6 +497,6 @@ std::vector<FuocoNato> VoloProva::fuoco_nato() const {
     return r;
 }
 
-std::uint64_t VoloProva::impronta_nato() const { return nato_ ? nato_->impronta() : 0u; }
+std::uint64_t VoloProva::impronta_nato() const { return (nato_ ? nato_->impronta() : 0u) ^ (nato_ondata_ ? nato_ondata_->impronta() * 37u : 0u); }   // 0.101: le difese contro le ondate
 
 }  // namespace prizrak
