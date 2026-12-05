@@ -130,6 +130,7 @@ MondoNato VoloProva::mondo_nato(double dt, bool con_cielo) const {
     m.danni = regole_.danni;
     // 0.95 (regola errore_095, porta 1): i voli civili in aria e i numeri delle porte. A regola spenta nullptr, come prima
     if (regole_.errore_095) m.errore = &errore_, m.civili = &civili_cielo_;
+    m.canna = regole_.errore_095 && regole_.canna_100;   // 0.100: la porta 1 delle armi a canna
     // 0.83: i bengala e il disturbatore; la velocità minima di guida e il soffio con la durata (D56)
     if (cm_attive()) {
         m.cm = &cm_;
@@ -383,6 +384,9 @@ void VoloProva::esiti_nato() {
                 break;
             case TipoEventoNato::colpo_proietto:
                 effetti_.esplosione(e.x, e.y, e.z, 1.5, false);
+                if (e.terzo != 0)   // 0.100 (porta 1 delle armi a canna): la raffica era per noi. Nesso
+                    esito_canna_su_civile(e.terzo, e, nato_->arma_per_nome(e.arma), e.categoria == CategoriaNato::caccia ? ChiSpara::caccia_nato : ChiSpara::difesa_nato, true,
+                                          "la raffica era diretta a noi e un colpo ha preso un aereo che stava sulla linea di tiro");
                 break;
             case TipoEventoNato::abbattuto:
                 if (regole_.danni >= 1) {

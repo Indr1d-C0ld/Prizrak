@@ -2319,6 +2319,13 @@ private:
     int porta_uno_nostra(const Ordigno& b, const GuidaOrdigno& g, const SorgenteIR& bersaglio) const;
     // l'esito d'uno scoppio d'un motore NATO o del Patto vicino a un civile preso per la porta 1 (o per le porte 2 e 3 dal motore dell'intruso)
     void esito_su_civile(int id, const EventoNato& e, const DatiArma* d, ChiSpara da, int porta, bool nesso, const std::string& perche);
+    // 0.100 (regola canna_100): un colpo d'un'arma a canna della NATO o del Patto ha toccato un civile sulla linea di tiro. Per colpo: cade, o
+    // (al primo) è danneggiato e devia. L'estrazione dal seme della sortita, per (civile, numero del colpo su di lui): solo quando un colpo lo tocca
+    void esito_canna_su_civile(int id, const EventoNato& e, const DatiArma* d, ChiSpara da, bool nesso, const std::string& perche);
+    std::map<int, int> colpi_canna_civili_;          // 0.100: per civile, i colpi a canna che lo hanno toccato in questo volo
+public:
+    const std::map<int, int>& colpi_canna_civili() const { return colpi_canna_civili_; }   // per le prove
+private:
     void errore_passo(double t);                     // le porte 2 e 3 dalla reazione, il fuori corridoio, l'ombra (T7)
 public:
     std::string d_ora(double t) const {              // l'ora del giorno di quell'istante del volo, «11:24:07»

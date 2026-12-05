@@ -223,7 +223,7 @@ Giudizio giudica_volo(const FattiVolo& f) {
     q.civile = caso_civile(f.civili_colpiti);
     for (const CivileColpito& c : f.civili_colpiti)
         q.righe_civili.push_back("Solo il comando lo sa: " + c.chi + (c.caduto ? " caduto" : " colpito") + ", " + nome_chi_spara(c.da) + (c.tiratore.empty() || c.da == ChiSpara::noi ? std::string() : " (" + c.tiratore + ")") +
-                                 (c.arma.empty() ? std::string() : " con " + c.arma) + (c.porta == 1 ? ", porta 1 (la cella o il campo)" : c.porta == 2 ? ", porta 2 (la traccia sbagliata)" : c.porta == 3 ? ", porta 3 (l'identificazione che non risale)" : "") +
+                                 (c.arma.empty() ? std::string() : " con " + c.arma) + (c.porta == 1 ? (c.perche.find("linea di tiro") != std::string::npos ? ", porta 1 (la linea di tiro)" : ", porta 1 (la cella o il campo)") : c.porta == 2 ? ", porta 2 (la traccia sbagliata)" : c.porta == 3 ? ", porta 3 (l'identificazione che non risale)" : "") +
                                  (c.nesso ? ". Nesso con noi: " : ". Nessun nesso con noi: ") + c.perche + ".");
     for (const std::string& r : f.righe_porte) q.righe_civili.push_back(r);
     switch (q.civile) {

@@ -391,7 +391,11 @@ void VoloProva::esiti_patto(DifesaPatto& dp, int intruso) {
                 break;
             case TipoEventoNato::colpo_proietto:
                 effetti_.esplosione(e.x, e.y, e.z, 1.5, false);
-                if (intruso != 0) {
+                if (e.terzo != 0) {   // 0.100 (porta 1 delle armi a canna): un civile sulla linea di tiro. Nesso se la raffica era per il Prizrak
+                    esito_canna_su_civile(e.terzo, e, a.arma_per_nome(e.arma), e.categoria == CategoriaNato::caccia ? ChiSpara::caccia_patto : ChiSpara::difesa_patto, intruso == 0,
+                                          intruso == 0 ? "la raffica era diretta a noi e un colpo ha preso un aereo che stava sulla linea di tiro"
+                                                       : "la raffica era diretta a un altro aereo: nessun nesso con noi");
+                } else if (intruso != 0) {
                     std::string chi;
                     bool caduto = false;
                     if (intruso < 1000) nato_aereo_colpito(intruso, false, chi, caduto);

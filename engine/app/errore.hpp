@@ -51,6 +51,12 @@ struct DatiErrore {
     // --- la scala del dopo (T2, PROPOSTA DI GIOCO): la tensione che il fatto aggiunge, e il margine che lascia sotto la guerra ---
     double tensione_nostra = 1.5, tensione_reagiva = 1.0, tensione_senza = 0.5, sotto_guerra = 0.5;
     int giorni_cielo = 7;              // i giorni in cui il traffico cambia: aerovie spostate dal confine, controllori più attenti
+    // --- 0.100 (regola canna_100, docs/09 D81): la porta 1 delle armi a canna. Il colpo è il proietto della balistica comune, con la dispersione
+    // dell'arma: tocca il civile che incontra. Gli stessi numeri del nostro cannone (data/armi/gsh301.toml, STIMA) ---
+    double canna_raggio_m = 7.0;       // STIMA: il civile come una sfera di 0,2 volte l'apertura alare (il corpo), un aereo di linea medio 35 m
+    double canna_p_esplosivo = 0.12;   // STIMA: un colpo esplosivo a segno fa cadere un aereo grande (p_ofz_grandi del GSh-301)
+    double canna_fattore_inerte = 0.5; // STIMA: un colpo senza esplosivo (la palla da 12,7 mm) fa la metà (fattore_perforante del GSh-301)
+    double canna_margine_m = 400.0;    // il riquadro dei proietti in volo, allargato di tanto: fuori, un civile non si controlla (lo stesso del Prizrak)
     // Senza file: i valori qui sopra. Lancia std::runtime_error se il file c'è ed è sbagliato
     static DatiErrore carica(const std::string& file);
 };
@@ -72,7 +78,7 @@ struct CivileColpito {
     std::string chi;                // il volo, come si mostra (i nomi inventati, se la regola del nodo 94 è accesa)
     std::string arma, tiratore;     // con che cosa, e chi
     ChiSpara da = ChiSpara::noi;
-    int porta = 1;                  // 1 la cella o il campo, 2 la traccia sbagliata, 3 l'identificazione che non risale
+    int porta = 1;                  // 1 la cella o il campo (0.100: o la linea di tiro dunarma a canna), 2 la traccia sbagliata, 3 l'identificazione che non risale
     bool caduto = false;
     bool nesso = false;             // l'arma era nostra, o la catena era partita da una traccia o da un attacco nostro
     std::string perche;             // perché c'è o non c'è nesso, per il debriefing del comando

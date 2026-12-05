@@ -381,6 +381,7 @@ void VoloProva::crea_difesa() {
     prove_letti_ = 0;
     coincidenze_ = {};   // 0.94
     civili_colpiti_.clear(), porte_viste_.clear(), civili_cielo_.clear();   // 0.95
+    colpi_canna_civili_.clear();   // 0.100
     fuori_corridoio_ = -1, attribuzione_fuori_ = {}, in_ombra_di_.clear(), ombra_id_ = 0, ombra_s_ = 0.0;
     incidente_ = {}, accanto_.clear(), candidati_.clear(), accanto_visti_.clear(), accanto_indizi_ = accanto_avvistamenti_ = 0, tensione_incidente_ = 0.0, scorta_ = {};   // 0.96
     coincidenze_.imposta(segni_civili_.finestra_s, segni_civili_.distanza_m);

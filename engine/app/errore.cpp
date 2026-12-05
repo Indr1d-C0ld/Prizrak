@@ -94,6 +94,15 @@ DatiErrore DatiErrore::carica(const std::string& file) {
         d.sotto_guerra = q["sotto_guerra"].value_or(d.sotto_guerra);
         d.giorni_cielo = q["giorni_cielo"].value_or(d.giorni_cielo);
     }
+    if (const auto* p = t["canna"].as_table()) {
+        const auto& q = *p;
+        d.canna_raggio_m = q["raggio_m"].value_or(d.canna_raggio_m);
+        d.canna_p_esplosivo = q["p_colpo_esplosivo"].value_or(d.canna_p_esplosivo);
+        d.canna_fattore_inerte = q["fattore_senza_esplosivo"].value_or(d.canna_fattore_inerte);
+        d.canna_margine_m = q["margine_m"].value_or(d.canna_margine_m);
+        if (d.canna_raggio_m <= 0.0 || d.canna_p_esplosivo < 0.0 || d.canna_p_esplosivo > 1.0 || d.canna_fattore_inerte < 0.0 || d.canna_fattore_inerte > 1.0 || d.canna_margine_m < d.canna_raggio_m)
+            throw std::runtime_error(file + ": [canna] fuori dai limiti");
+    }
     return d;
 }
 

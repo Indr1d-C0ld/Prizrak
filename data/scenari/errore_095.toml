@@ -58,3 +58,13 @@ tensione_reagiva = 1.0     # PROPOSTA DI GIOCO
 tensione_senza_nesso = 0.5 # PROPOSTA DI GIOCO
 sotto_guerra = 0.5         # PROPOSTA DI GIOCO
 giorni_cielo = 7           # PROPOSTA DI GIOCO
+
+# 0.100 (regola canna_100; docs/09 D81): la porta 1 per le armi a canna della NATO e del Patto (Gepard, Vulcan, Rh 202, M2, M242, Shilka,
+# ZU-23, i cannoni dei caccia). Nessun numero nuovo per la balistica: il colpo è il proietto dell'arma, con la sua dispersione e il suo errore di
+# mira; tocca il primo che incontra nel passo, il Prizrak o un volo civile del calendario sulla linea di tiro o nella rosa. L'esito sul civile
+# prende gli stessi numeri del nostro cannone sugli aerei grandi (data/armi/gsh301.toml). La «nuvola» delle armi individuali (MG3) non ha porta.
+[canna]
+raggio_m = 7.0                  # STIMA: 0,2 volte l'apertura alare (raggio_aereo del GSh-301: il corpo, non le estremità); un aereo di linea medio, 35 m
+p_colpo_esplosivo = 0.12        # STIMA: per colpo esplosivo a segno, l'aereo cade (p_ofz_grandi del GSh-301); se no è danneggiato e devia
+fattore_senza_esplosivo = 0.5   # STIMA: un colpo senza esplosivo (M33 da 12,7 mm) fa la metà (fattore_perforante del GSh-301)
+margine_m = 400.0               # PROPOSTA DI GIOCO (costo): un civile si controlla solo dentro il riquadro dei proietti in volo, allargato di tanto

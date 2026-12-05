@@ -173,6 +173,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 98 || (b == 98 && k < 2))) live_->opzioni_gioco().regole.modo_c_0982 = false;
         // le forbici con fonte nella qualità del Patto sono della 0.99: i nastri di prima hanno i valori d'allora a ogni livello (regola forbici_099)
         if (letti >= 2 && a == 0 && b < 99) live_->opzioni_gioco().regole.forbici_099 = false;
+        // la porta 1 delle armi a canna è della 0.100: i nastri di prima hanno i proietti che toccano soltanto il bersaglio (regola canna_100)
+        if (letti >= 2 && a == 0 && b < 100) live_->opzioni_gioco().regole.canna_100 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

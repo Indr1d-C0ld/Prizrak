@@ -9,6 +9,7 @@
 #include "caccia.hpp"
 #include "eventi_teatro.hpp"
 #include "nato.hpp"
+#include "nucleo/testate.hpp"
 #include "quadro_radar.hpp"
 #include "testo.hpp"
 #include "traffico_aereo.hpp"
@@ -49,9 +50,15 @@ void VoloProva::civili_cielo_aggiorna() {
 
 void VoloProva::registra_civile(int id, ChiSpara da, int porta, bool caduto, const std::string& arma, const std::string& tiratore, bool nesso, const std::string& perche) {
     if (!regole_.errore_095 || !calendario_ || id < ID_VOLI) return;
+    // 0.100: lo stesso aereo (la coda) fa più voli nel giorno; quello colpito è quello in aria adesso (o appena caduto). Fino alla 0.99 si
+    // prendeva l'ultimo volo della coda, e il debriefing poteva nominare il volo dopo
+    const double t_ora = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     const VoloCalendario* v = nullptr;
     for (const VoloCalendario& q : calendario_->voli())
-        if (ID_VOLI + q.coda == id) v = &q;
+        if (ID_VOLI + q.coda == id && (!regole_.canna_100 || !v || q.colpito || q.attivo(t_ora))) {
+            v = &q;
+            if (regole_.canna_100 && (q.colpito || q.attivo(t_ora))) break;
+        }
     if (!v || v->genere == GenereVolo::militare) return;
     for (CivileColpito& c : civili_colpiti_)
         if (c.chi == mostra(v->nominativo)) {   // lo stesso volo, colpito di nuovo: si tiene il caso peggiore
@@ -111,6 +118,36 @@ void VoloProva::esito_su_civile(int id, const EventoNato& e, const DatiArma* d, 
     }
     nato_fatti_.push_back({tempo(), e.chi + " con " + e.arma + ": " + mostra(chi) + (abbattuto ? " abbattuto" : " colpito") + ", scoppio a " + numero(e.distanza, 0) + " m"});
     registra_civile(id, da, porta, abbattuto, e.arma, e.chi, nesso, perche);
+}
+
+// 0.100 (regola canna_100): un colpo d'un'arma a canna su un civile. La stessa regola del nostro cannone sugli aerei grandi (gsh301.toml): per
+// colpo esplosivo canna_p_esplosivo che cada, la metà senza esplosivo; il primo colpo che non basta lo danneggia, e il volo devia al campo più
+// vicino. Il nesso, le conseguenze e la scala del dopo come per i missili (registra_civile, porta 1)
+void VoloProva::esito_canna_su_civile(int id, const EventoNato& e, const DatiArma* d, ChiSpara da, bool nesso, const std::string& perche) {
+    if (!regole_.errore_095 || !regole_.canna_100 || !calendario_ || id < ID_VOLI) return;
+    const int n = ++colpi_canna_civili_[id];
+    const bool esplosivo = d && Testata::di(*d).w_aria > 0.0;
+    const double p = errore_.canna_p_esplosivo * (esplosivo ? 1.0 : errore_.canna_fattore_inerte);
+    const bool abbattuto = caso_errore(seme_sortita_, 0x10A0u, static_cast<std::uint64_t>(id), static_cast<std::uint64_t>(n)) < p;
+    if (!abbattuto && n > 1) return;   // già danneggiato: un altro colpo che non basta non cambia niente
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    std::string chi;
+    for (const auto& vc : calendario_->voli())
+        if (ID_VOLI + vc.coda == id && vc.attivo(t_s)) {
+            chi = vc.nominativo;
+            if (abbattuto) calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
+            else calendario_->danneggiato(vc.nominativo, t_s, true);
+            calendario_toccato_ = true;
+            break;
+        }
+    if (chi.empty()) return;
+    if (abbattuto) {
+        effetti_.esplosione(e.x, e.y, e.z, 14.0, false);
+        rottami_aerei_.push_back({static_cast<float>(e.x), static_cast<float>(e.y)});
+    }
+    nato_fatti_.push_back({tempo(), e.chi + " con " + e.arma + ": " + mostra(chi) + (abbattuto ? " abbattuto" : " colpito") + ", sulla linea di tiro"});
+    if (n == 1) porte_viste_.push_back("Porta 1 (" + d_ora(tempo()) + "): " + e.chi + ", " + e.arma + ": un colpo della raffica ha preso " + mostra(chi) + ", che stava sulla linea di tiro.");
+    registra_civile(id, da, 1, abbattuto, e.arma, e.chi, nesso, perche);
 }
 
 // Una volta al secondo (la chiama la parte del passo che gira a passi_ % 60 == 0, dopo le prove)

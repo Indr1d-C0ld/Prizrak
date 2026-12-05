@@ -443,6 +443,10 @@ void ArmiNato::spara(V3 bocca, V3 vel_bocca, const DatiCannoneNato& c, const Mon
     }
 }
 
+// 0.100 (regola canna_100, porta 1 delle armi a canna; docs/09 D81): un colpo diretto al bersaglio di questo motore tocca anche un volo civile
+// del calendario che sta sulla sua strada, con la balistica e la dispersione che l'arma ha già. Nel passo vince il primo che il colpo incontra.
+// I civili si guardano solo se stanno nel riquadro dei proietti in volo, allargato del margine: senza civili lì non si controlla niente, e ogni
+// colpo fa ciò che faceva. Nessuna estrazione qui: l'esito sul civile lo decide chi legge l'evento (VoloProva), dal seme della sortita
 void ArmiNato::passo_proietti(const MondoNato& m) {
     if (proietti_.in_volo() == 0) return;
     const BersaglioRadar& b = m.prizrak;
@@ -451,18 +455,52 @@ void ArmiNato::passo_proietti(const MondoNato& m) {
     std::vector<ColpoProietto> arrivati;
     proietti_.avanza(m.dt, m.ambito, arrivati);
     for (const ColpoProietto& a : arrivati) di_chi_.erase(a.id);
+    // i civili vicini ai proietti in volo (0.100)
+    std::vector<const BersaglioRadar*> civili;
+    if (m.canna && m.errore && m.civili && m.tutti && !m.civili->empty() && proietti_.in_volo() > 0) {
+        const double mg = m.errore->canna_margine_m;
+        double x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300, z0 = 1e300, z1 = -1e300;
+        for (const auto& c : proietti_.colpi())
+            x0 = std::min(x0, c.x), x1 = std::max(x1, c.x), y0 = std::min(y0, c.y), y1 = std::max(y1, c.y), z0 = std::min(z0, c.z), z1 = std::max(z1, c.z);
+        for (const BersaglioRadar& q : *m.tutti)
+            if (q.id != b.id && q.x >= x0 - mg && q.x <= x1 + mg && q.y >= y0 - mg && q.y <= y1 + mg && q.z >= z0 - mg && q.z <= z1 + mg &&
+                std::binary_search(m.civili->begin(), m.civili->end(), q.id))
+                civili.push_back(&q);
+        if (!civili.empty()) ++passi_civile_canna_;
+    }
     struct Preso {
         int id;
         V3 h, vel;
+        int terzo;   // 0.100: il civile toccato; 0 il bersaglio
     };
     std::vector<Preso> presi;
     for (const auto& c : proietti_.colpi()) {
-        if (std::abs(c.x - b.x) > 400.0 || std::abs(c.y - b.y) > 400.0 || std::abs(c.z - b.z) > 400.0) continue;
-        const V3 dopo{c.x - b.x, c.y - b.y, c.z - b.z};
-        const V3 prima{c.x - c.vx * m.dt - (b.x - b.vx * m.dt), c.y - c.vy * m.dt - (b.y - b.vy * m.dt), c.z - c.vz * m.dt - (b.z - b.vz * m.dt)};
-        double f = 0.0;
-        if (minima(prima, dopo, &f) > r_colpo) continue;
-        presi.push_back({c.id, {b.x + prima[0] + (dopo[0] - prima[0]) * f, b.y + prima[1] + (dopo[1] - prima[1]) * f, b.z + prima[2] + (dopo[2] - prima[2]) * f}, {c.vx - b.vx, c.vy - b.vy, c.vz - b.vz}});
+        double f_meglio = 2.0;
+        Preso p{c.id, {}, {}, 0};
+        if (std::abs(c.x - b.x) <= 400.0 && std::abs(c.y - b.y) <= 400.0 && std::abs(c.z - b.z) <= 400.0) {
+            const V3 dopo{c.x - b.x, c.y - b.y, c.z - b.z};
+            const V3 prima{c.x - c.vx * m.dt - (b.x - b.vx * m.dt), c.y - c.vy * m.dt - (b.y - b.vy * m.dt), c.z - c.vz * m.dt - (b.z - b.vz * m.dt)};
+            double f = 0.0;
+            if (minima(prima, dopo, &f) <= r_colpo) {
+                f_meglio = f;
+                p.h = {b.x + prima[0] + (dopo[0] - prima[0]) * f, b.y + prima[1] + (dopo[1] - prima[1]) * f, b.z + prima[2] + (dopo[2] - prima[2]) * f};
+                p.vel = {c.vx - b.vx, c.vy - b.vy, c.vz - b.vz};
+            }
+        }
+        for (const BersaglioRadar* q : civili) {
+            const double mg = m.errore->canna_margine_m;
+            if (std::abs(c.x - q->x) > mg || std::abs(c.y - q->y) > mg || std::abs(c.z - q->z) > mg) continue;
+            ++controlli_canna_;
+            const V3 dopo{c.x - q->x, c.y - q->y, c.z - q->z};
+            const V3 prima{c.x - c.vx * m.dt - (q->x - q->vx * m.dt), c.y - c.vy * m.dt - (q->y - q->vy * m.dt), c.z - c.vz * m.dt - (q->z - q->vz * m.dt)};
+            double f = 0.0;
+            if (minima(prima, dopo, &f) > m.errore->canna_raggio_m || f >= f_meglio) continue;
+            f_meglio = f;
+            p.terzo = q->id;
+            p.h = {q->x + prima[0] + (dopo[0] - prima[0]) * f, q->y + prima[1] + (dopo[1] - prima[1]) * f, q->z + prima[2] + (dopo[2] - prima[2]) * f};
+            p.vel = {c.vx - q->vx, c.vy - q->vy, c.vz - q->vz};
+        }
+        if (f_meglio <= 1.0) presi.push_back(p);
     }
     for (const Preso& q : presi) {
         const auto chi = di_chi_.find(q.id);
@@ -473,6 +511,15 @@ void ArmiNato::passo_proietti(const MondoNato& m) {
         if (!cn) continue;
         const DatiArma& d = *armi_.at(cn->proietto);
         const FuocoNato* fu = fuoco >= 0 ? &fuoco_[static_cast<std::size_t>(fuoco)] : nullptr;
+        if (q.terzo != 0) {
+            // 0.100: un civile sulla linea di tiro. Chi sparava: un pezzo a terra (il cannone è l'arma d'un sistema) o un caccia
+            const bool da_terra = std::any_of(dati_.sistemi.begin(), dati_.sistemi.end(), [&](const DatiSistema& s) { return s.cannone && s.arma == cn->id; });
+            EventoNato e{TipoEventoNato::colpo_proietto, m.t, q.h[0], q.h[1], q.h[2], 0.0, fu ? fu->chi : std::string(), d.nome, fu ? fu->perche : std::string(), -1,
+                         da_terra ? CategoriaNato::shorad : CategoriaNato::caccia};
+            e.terzo = q.terzo;
+            eventi_.push_back(std::move(e));
+            continue;
+        }
         eventi_.push_back({TipoEventoNato::colpo_proietto, m.t, q.h[0], q.h[1], q.h[2], 0.0, fu ? fu->chi : std::string(), d.nome, fu ? fu->perche : std::string(), -1, CategoriaNato::shorad});
         colpo_diretto(d, q.h, q.vel, m, fuoco, 0x100000ull + static_cast<std::uint64_t>(q.id));
     }

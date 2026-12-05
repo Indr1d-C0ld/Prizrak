@@ -433,7 +433,7 @@ TEST_CASE("forbici 0.99: a regola spenta i valori di oggi a ogni livello del Pat
     if (const char* q = std::getenv("PRIZRAK_NASTRO_099")) m.registro().salva(q);
     // il nastro: della 0.99.0 a regola accesa, della 0.98.2 a regola spenta; fedele in tutti e due
     const RegistroComandi nastro = RegistroComandi::da_byte(m.registro().in_byte());
-    CHECK(nastro.testa.versione == "0.99.0");
+    CHECK(nastro.testa.versione == PRIZRAK_VERSIONE);   // 0.100: la versione di oggi (era "0.99.0")
     for (const char* versione : {"0.99.0", "0.98.2"}) {
         CAPTURE(versione);
         RegistroComandi n = nastro;

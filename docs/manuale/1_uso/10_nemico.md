@@ -333,7 +333,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
   guardano l'intruso; i caccia del Patto, che in guerra hanno l'ordine e le armi vere dalla 0.84.1, ci sono anche col teatro in guerra aperta; i disturbatori volano ma non disturbano (§10.19).
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
 - *Dalla 0.94.0* (§10.16): il piano va alla prima eco che arriva al confronto, non alla più vicina. Fino alla 0.98 la voce in cuffia non diceva i nomi nuovi delle compagnie; ora li dice.
-- *Dalla 0.95.0* (§10.17): le armi a canna non hanno la porta 1; i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore.
+- *Dalla 0.95.0* (§10.17): i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore. Le armi a canna hanno la porta 1 *dalla 0.100.0* (la linea di tiro); le armi individuali (la «nuvola» della MG3) no.
 - *Dalla 0.97.0* (§10.18): l'avversario in guerra (pacchetti, ricognizione armata) c'è dalla 0.98.0 (§10.19); i ricognitori e gli aerei d'ascolto del Patto più vicini al confine non ci sono, perché i loro tipi non ci sono; un radar non cambia posto durante il volo, solo fra un volo e l'altro.
 
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
@@ -798,9 +798,19 @@ In un cielo pieno (§10.8) un'arma non sa chi insegue: sa che davanti c'è un'ec
 - Contano solo i voli civili del calendario in aria. I militari no: è una scelta del nodo.
 - Senza un civile nella cella o nel campo non si estrae niente, e il volo è quello di prima, bit per bit.
 
-Vale per i vostri missili aria-aria, gli R-73 e R-60M a infrarosso e l'R-27R semiattivo (capitolo 9, §9.17.8), col registro che dice «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO»; per i missili delle difese della NATO e del Patto e dei loro caccia; anche per le difese del Patto contro un intruso della NATO. L'I-HAWK lo faceva già dalla 0.82: il suo illuminatore prende l'eco d'un aereo a meno di 400 m una volta su tre circa (0,35, STIMA), e resta così. Le armi a canna (il cannone, il Gepard, la Shilka) in questo nodo non hanno la porta 1: i loro proietti colpiscono voi o niente. Il vostro cannone colpiva già i voli del calendario, e continua.
+Vale per i vostri missili aria-aria, gli R-73 e R-60M a infrarosso e l'R-27R semiattivo (capitolo 9, §9.17.8), col registro che dice «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO»; per i missili delle difese della NATO e del Patto e dei loro caccia; anche per le difese del Patto contro un intruso della NATO. L'I-HAWK lo faceva già dalla 0.82: il suo illuminatore prende l'eco d'un aereo a meno di 400 m una volta su tre circa (0,35, STIMA), e resta così. Il vostro cannone colpiva già i voli del calendario, e continua.
 
-Che cosa vuol dire per voi. Un missile lanciato su un aereo che vola accanto a un aereo di linea può prendere l'aereo di linea. E una difesa che spara a voi mentre gli passate vicino può prendere lui.
+**Porta 1 per le armi a canna: la linea di tiro** (*dalla 0.100.0*, regola `canna_100`). Alla 0.95 le armi a canna della NATO e del Patto (il Gepard, il Vulcan, il Rh 202, la M2, la Shilka, la ZU-23, i cannoni dei caccia) non l'avevano: i loro proietti colpivano voi o niente. Ora una raffica diretta a voi è fatta degli stessi proietti di sempre, con la stessa mira, lo stesso errore e la stessa dispersione, e i colpi che vi mancano continuano: se un volo civile del calendario sta sulla loro strada, dietro di voi sulla linea di tiro o accanto a voi nella rosa, un colpo può prenderlo. Non c'è un dado per «sbagliare bersaglio»: c'è un proietto che passa dove passa un aereo.
+
+- Un aereo di linea conta come una sfera di 7 m di raggio (STIMA: il corpo, non le estremità delle ali, come per il vostro cannone).
+- Ogni colpo esplosivo che lo prende lo fa cadere una volta su otto circa (0,12, STIMA: lo stesso numero del vostro GSh-301 sugli aerei grandi); un colpo senza esplosivo, come la palla da 12,7 mm della M2, la metà. Il primo colpo che non basta lo danneggia: dichiara l'emergenza e va al campo più vicino.
+- Se lo stesso colpo vi passerebbe accanto e prende lui, o il contrario, vale chi incontra per primo.
+- Senza un civile vicino ai proietti in volo non cambia niente, bit per bit.
+- Le armi individuali (la MG3: un'arma «a nuvola», senza proietti) restano senza porta.
+
+Nel debriefing la riga è «Porta 1 (*ora*): *chi*, *proietto*: un colpo della raffica ha preso *volo*, che stava sulla linea di tiro.», e fra le righe del comando «porta 1 (la linea di tiro)». Il nesso c'è se la raffica era diretta a voi; non c'è se era una difesa del Patto contro un intruso della NATO. Le conseguenze sono quelle della tabella qui sotto.
+
+Che cosa vuol dire per voi. Un missile lanciato su un aereo che vola accanto a un aereo di linea può prendere l'aereo di linea. E una difesa che spara a voi mentre gli passate vicino può prendere lui: con un missile, se è nella cella o nel campo; con una raffica, se è sulla linea di tiro o nella rosa. Basta un Gepard o una Shilka che vi tiene mentre un aereo di linea vi segue a poche centinaia di metri.
 
 **Porta 2: la traccia sbagliata.** Un centro che ha appena visto un intruso lo aspetta. Se il CRC della NATO o la ZGS del Patto hanno una pratica su un intruso vista negli ultimi 15 minuti (900 s) ed entro 60 km, e aprono una pratica nuova su un'eco civile senza risposta lì vicino, possono darle l'identità che si aspettano (PROPOSTA DI GIOCO). La porta ha anche un'altra forma: se la traccia dell'intruso è sparita da poco (entro 900 s) e un'eco civile senza risposta compare entro 60 km, la pratica dell'intruso passa a lei, coi caccia che sono già in aria («la traccia dell'intruso è sparita e un'eco senza risposta compare vicino: le dà la sua identità»). L'intruso è il Prizrak; per il Patto anche un aereo militare della NATO.
 
@@ -851,7 +861,7 @@ Che cosa vuol dire per voi. Se una vostra traccia sta sui quadri dell'est entro 
 
 **Il pilota di prova.** «Porta aperta» è guerra convenzionale: il cielo civile è chiuso, nessun civile è in aria, e l'impronta resta **B11DD66B7D36DB3C** (28 776 passi, PARZIALE 3; dalla 0.98.2 è **E85ECF44DFB52EC6**, con gli stessi passi ed esito, per la quota del modo C a est, §10.16). I nastri di prima della 0.95.0 si rivedono com'erano, con la regola spenta; la regola non si scrive sul nastro, e il nastro non ha bit nuovi.
 
-**Che cosa non c'è.** La porta 1 delle armi a canna; i caccia della NATO che sparano a una pratica creduta; i voli militari fra le eco che un'arma può prendere per errore; una carriera che si chiuda davvero (la riga c'è, la carriera no).
+**Che cosa non c'è.** La porta 1 delle armi individuali (la «nuvola» della MG3; quella delle armi a canna c'è dalla 0.100.0); i caccia della NATO che sparano a una pratica creduta; i voli militari fra le eco che un'arma può prendere per errore; una carriera che si chiuda davvero (la riga c'è, la carriera no).
 
 
 ## 10.18 Che cosa fa l'avversario, gradino per gradino

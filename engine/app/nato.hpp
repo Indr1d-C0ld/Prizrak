@@ -316,6 +316,9 @@ struct MondoNato {
     // 0.95 (regola errore_095, porta 1): i numeri delle porte e gli id dei voli civili in aria (ordinati). nullptr: niente porta, come alla 0.94
     const DatiErrore* errore = nullptr;
     const std::vector<int>* civili = nullptr;
+    // 0.100 (regola canna_100, porta 1 delle armi a canna): i proietti toccano anche i voli civili di `civili` sulla loro strada. Ha bisogno di
+    // `errore` e `civili`; spento: i proietti provano soltanto il bersaglio di questo motore, come alla 0.99
+    bool canna = false;
 };
 
 // 0.97 (regola avversario_097; app/avversario.hpp): dove stanno i reparti dello scenario in questo volo. Gli spostamenti (per nome del reparto, in
@@ -355,6 +358,10 @@ public:
     const DatiCannoneNato* cannone(const std::string& id) const;
     const DatiArma* proietto_di(const std::string& cannone) const;
     int in_posizione() const;
+    // 0.100 (regola canna_100): quanti controlli colpo–civile ha fatto, e in quanti passi un civile stava nel riquadro dei proietti in volo.
+    // Solo per misurare il costo: fuori dallo stato e dall'impronta
+    std::uint64_t controlli_canna() const { return controlli_canna_; }
+    std::uint64_t passi_civile_canna() const { return passi_civile_canna_; }
 
     // --- i caccia (li muove ReazioneAerea; qui armi, scorte e scelta) ---
     ScorteCaccia& scorte(const CacciaNato& c);   // la prima volta le carica dal tipo e dal sito
@@ -440,6 +447,7 @@ private:
     std::map<int, ScorteCaccia> scorte_;
     int prossimo_missile_ = 5000;
     std::uint64_t colpi_ = 0;
+    std::uint64_t controlli_canna_ = 0, passi_civile_canna_ = 0;   // 0.100: per misurare il costo, fuori dall'impronta
     double t_ = 0.0, t_spegni_ = 1e18, t_riaccendi_ = -1e18, arm_x_ = 0.0, arm_y_ = 0.0;
     int secondo_ = -1;
     PermessoPezzo permesso_pezzo_;
