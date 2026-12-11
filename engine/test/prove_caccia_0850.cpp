@@ -44,6 +44,13 @@ std::unique_ptr<ScenaMissione> sull_hunsruck(bool regola, const std::string& nom
     r.firma = 1000.0, r.danni = 1, r.guasti_avionica = false;
     r.caccia_0850 = regola;
     r.eventi_088 = false;   // 0.88: il caso è quello misurato nel cielo della 0.85. Col reparto di copertura della Sosna in volo il quadro ha altre tracce e la storia della pratica cambia
+    // 0.102.1 (regola portata_01012): il caso è quello misurato coi radar d'allora. Con la portata strumentale del PAR (100 km: l'Hunsrück sta oltre
+    // lo schermo delle batterie) il centro vede il Prizrak più tardi: la chiamata a Bitburg parte a 311 s invece che a 275 e il capo decolla a
+    // 611 s invece che a 575; nei 620 s della prova il gregario non è ancora partito, e a regola caccia_0850 spenta la seconda chiamata (a
+    // Wildenrath) non c'è: un decollo d'allarme in meno. È l'effetto atteso (il PAR vede meno lontano), ma il caso che questa prova misura, la
+    // traccia persa in virata a 288 s con la coppia appena chiamata, non è più quello: qui la regola portata_01012 è spenta.
+    // PRIZRAK_PORTATA_0850=1 la accende, per rivedere la storia
+    r.portata_01012 = std::getenv("PRIZRAK_PORTATA_0850") != nullptr;
     m->imposta_gradino(Gradino::guerra_fredda);
     ComandiBanco via;
     via.conferma = true;

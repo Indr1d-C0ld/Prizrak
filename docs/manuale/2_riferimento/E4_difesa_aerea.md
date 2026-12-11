@@ -295,6 +295,8 @@ alle batterie col collegamento (§E4.19).*
 
 *Dalla 0.92.0 (regola `qualita_092`) il carico sentito (fra 0,5 e 0,1 al minuto) e il ritardo della chiamata ai militari cadono dove dice la qualità dell'avversario della parte del centro, dentro la stessa forbice: §E4.12.*
 
+*Dalla 0.102.1 (regola `controllore_01021`) il controllore civile dell'ovest lascia stare un'eco senza risposta che è un volo noto con la risposta persa (oltre la portata del secondario del radar che la dà, dove dice il piano d'un volo atteso): non ci fa caso, non avvisa, non chiama i militari: §E4.14.6.*
+
 `Controllore::passo` (una volta al secondo, `controllore.cpp`) guarda le tracce **sconosciute** del suo quadro che non
 ha ancora guardato. Non sa chi c'è dietro: Prizrak, eco falso o volo muto.
 
@@ -2430,7 +2432,7 @@ Chi la usa: i quadri dell'est (`QuadroRadar::aggiorna`, che tiene la quota della
 
 **Il nastro.** Formato invariato, nessun tasto né bit nuovo. La regola non si scrive sul nastro: è accesa di serie e spenta per i nastri di versione più bassa della 0.98.2 (`scena_replay.cpp`), che si rivedono con la quota del modo C a chiunque.
 
-**Che cosa non fa.** Il secondario che risponde solo entro la sua portata (`ssr_km`): un radar riceve il codice e la quota da chi gli risponde a qualunque distanza, come prima; i radar occidentali e i voli del Patto (che all'interrogatore occidentale non rispondono, ma danno la quota del modo C); l'interrogatore dell'AVIA-B di Cottbus, che i dati dicono ICAO mentre il dossier 36 §3.3 dà al controllo civile della RDT «primario polacco, secondario sovietico» [A] (correggerlo è un'altra correzione dei dati del radar, non fatta); un quotametro accanto ai radar di ZGS (i dossier li citano, 23 e 13 §5, ma i dati del teatro non ne mettono nessuno in un quadro); «un piano, un'eco» nella versione forte (D80). *Dalla 0.101.1 Cottbus e il modo C a ovest sono corretti (§E4.14.5); la portata del secondario resta un'approssimazione dichiarata (§E4.14.5).*
+**Che cosa non fa.** Il secondario che risponde solo entro la sua portata (`ssr_km`): un radar riceve il codice e la quota da chi gli risponde a qualunque distanza, come prima; i radar occidentali e i voli del Patto (che all'interrogatore occidentale non rispondono, ma danno la quota del modo C); l'interrogatore dell'AVIA-B di Cottbus, che i dati dicono ICAO mentre il dossier 36 §3.3 dà al controllo civile della RDT «primario polacco, secondario sovietico» [A] (correggerlo è un'altra correzione dei dati del radar, non fatta); un quotametro accanto ai radar di ZGS (i dossier li citano, 23 e 13 §5, ma i dati del teatro non ne mettono nessuno in un quadro); «un piano, un'eco» nella versione forte (D80). *Dalla 0.101.1 Cottbus e il modo C a ovest sono corretti (§E4.14.5); dalla 0.102.1 lo è anche la portata del secondario (§E4.14.6).*
 
 ### E4.14.5 I radar di D85: Cottbus e il modo C a ovest (correzione 0.101.1, regola `radar_01011`)
 
@@ -2441,13 +2443,76 @@ Chi la usa: i quadri dell'est (`QuadroRadar::aggiorna`, che tiene la quota della
 
 Nessun numero nuovo, nessuna estrazione nuova. I bersagli che portano la bandiera sono quelli del volo: i voli del calendario e i caccia della reazione.
 
-**La portata del secondario non si fa: è un'approssimazione dichiarata.** La terza voce di D85 (il codice e la quota del modo C solo entro `ssr_km`) è stata provata e tolta dalla 0.101.1 per decisione dell'utente: con le difese NATO di oggi, che reagiscono alle tracce senza risposta dei loro radar senza i piani di volo del centro, faceva vedere ai PAR della I-HAWK i propri aerei oltre i 100 km del loro IFF (una STIMA dei dati) come intrusi, e cambiava l'esito di altre missioni. Il codice è conservato a parte, con le misure (`correzione_01011_portata_secondario.patch`, consegna della 0.101.1). La ricerca è stata fatta (dossier 39): la batteria vera riceveva l'identità degli aerei dal centro di controllo, e il suo radar non mostrava tracce oltre 100–120 km. Una seconda prova (portata del PAR e IFF della batteria, 0.101.2) cambiava ancora l'esito di «Cintura nord», e il nodo che doveva dare alla batteria l'identità dal centro si è fermato. Per decisione dell'utente del 06/12/2026 il gioco tiene il comportamento della 0.101.1: ogni radar riceve codice e quota da chi gli risponde a qualunque distanza, e la batteria I-HAWK sceglie dalle sue tracce senza l'identità del centro. È più generoso del vero verso gli aerei amici lontani e meno informato del vero sugli aerei vicini.
+**La portata del secondario: rimandata alla 0.101.1, fatta alla 0.102.1.** La terza voce di D85 (il codice e la quota del modo C solo entro la portata dell'interrogatore) alla 0.101.1 è stata provata e tolta: faceva vedere ai PAR della I-HAWK i propri aerei oltre i 100 km del loro IFF (una STIMA dei dati) come intrusi, e cambiava l'esito di altre missioni. Il codice è rimasto a parte (`correzione_01011_portata_secondario.patch`), poi la ricerca (dossier 39), una seconda prova fermata (0.101.2), il nodo 102 che dà alla batteria l'identità dal centro (§E4.19), e infine la correzione 0.102.1, che la mette nel gioco insieme alla portata strumentale dei radar e alla chiamata del controllore civile: §E4.14.6.
 
 **L'effetto in «Porta aperta».** Nessuno. Misurato prima del codice dei documenti, ogni parte accesa da sola (`VoloProva::parti_radar_01011`, solo per le prove): (a), (c), l'eiettore per peso (D1) e tutto insieme danno **E85ECF44DFB52EC6**, 28 776 passi, parziale, voto 3, 479,6 s, con i quadri bit per bit uguali. Cottbus non vede niente del volo (è oltre i 300 km); nessun volo del Patto in aria passa col modo C dai radar occidentali.
 
 **Il nastro.** Formato invariato, nessun tasto né bit nuovo. La regola non si scrive sul nastro: accesa di serie, spenta per i nastri di versione più bassa della 0.101.1 (`scena_replay.cpp`), che si rivedono col modo C a ovest a chiunque e Cottbus con l'ICAO.
 
-**Che cosa non fa.** La portata del secondario (sopra); un interrogatore diverso per le altre stazioni civili; la quota misurata da un quotametro accanto ai radar di ZGS; le altre voci da guardare di D85–D88.
+**Che cosa non fa.** La portata del secondario (dalla 0.102.1: §E4.14.6); un interrogatore diverso per le altre stazioni civili; la quota misurata da un quotametro accanto ai radar di ZGS; le altre voci da guardare di D85–D88.
+
+### E4.14.6 La portata dei radar, l'IFF della batteria, la chiamata del controllore civile (correzione 0.102.1, regole `portata_01012` e `controllore_01021`)
+
+*Correzione 0.102.1 (`docs/09` D90 (a), decisione dell'utente dell'11/12/2026). Due regole (A1, §A1.3.8), accese di serie, spente per i nastri di prima della 0.102.1, non scritte sul nastro. Codice: `nucleo/radar.{hpp,cpp}` (`portata_strumentale_km`, `ssr_portata_km`, `ssr_regola_km`, `Radar::iff_da`), `app/difesa.cpp` (il CWAR con l'IFF del PAR), `app/quadro_radar.{hpp,cpp}` (`risposta_persa`), `app/controllore.cpp`. Prove: `prove_portata_01012.cpp`, `prove_controllore_01021.cpp` (E5, §E5.7).*
+
+**Che cosa** (in quest'ordine, com'è stata fatta e misurata).
+
+**Parte B, regola `portata_01012`: la patch della 0.101.2, riapplicata sopra il nodo 102.**
+
+- **(1) La portata strumentale.** Un radar con `portata_strumentale_km` nei dati non mette sullo schermo un'eco oltre quella distanza, per grande che sia: la probabilità di scoperta del passaggio è zero, e la bolla si ferma lì (`Radar::stima`, `raggio_bolla`). Dentro, la scoperta non cambia d'un bit. Prima la portata si scalava solo con la sezione radar (R ∝ σ^¼), e il PAR vedeva un aereo di 100 m² a circa 230 km, il doppio del suo schermo (dossier 39 §6, 04 §0: «il limite dello schermo, non della scoperta»).
+- **(2) Il secondario entro la portata dell'interrogatore.** Il codice, e con lui la quota del modo C, arriva a un radar solo entro la portata del suo interrogatore (`ssr_portata_km` se c'è, altrimenti `ssr_km`; 0: non ne ha, nessuna risposta). L'interrogatore della batteria I-HAWK è l'AN/TPX-46(V) sull'ICC, non sul PAR: nei dati sta nel file del PAR e serve anche il CWAR della stessa batteria (`Radar::iff_da`), finché il PAR è acceso. `ssr_km` del PAR (100 km, STIMA) resta per i nastri di prima e per la Pd del secondario.
+
+| Radar | Chiave | Valore | Fonte | Natura |
+|---|---|---|---|---|
+| AN/MPQ-50 PAR | `portata_strumentale_km` | 100 km | dossier 04 §2.3, 39 §2.3 («oltre 120 km» per i belgi: si tiene il più citato) | [M] |
+| AN/TPS-43E | `portata_strumentale_km` | 450 km | dossier 04 §1.1 | [A] |
+| TTR del Nike Hercules | `portata_strumentale_km` | 183 km (200 000 iarde) | dossier 04 §2.2 | [M] |
+| AN/MPQ-53 del Patriot (ricerca e guida) | `portata_strumentale_km` | 170 km | dossier 04 §1.5 e §2.4 | [M] |
+| AN/MPQ-55 CWAR, HPI, HIPAR, i radar dell'est, i civili, l'E-3 | — | nessun limite | nessuna portata detta strumentale nelle fonti | lasciati com'erano |
+| IFF della batteria I-HAWK (TPX-46, nel file del PAR) | `ssr_portata_km` | 370 km («200 nautical miles minimum») | dossier 39 §2 | [M] |
+| GRS-3100 (civile, Francoforte) | `ssr_km` | 370 km (200 NM) | com'era nei dati | [A] |
+| AN/TPS-43E | `ssr_km` | 400 km | com'era nei dati | STIMA |
+
+**Parte A, regola `controllore_01021`: la chiamata del controllore civile.** Che cosa faceva `Controllore` (§E4.3.5): per lui ogni traccia «sconosciuta» del quadro è un'eco ignota, e col 30% (10% senza militari in sala) chiama i militari. Con la portata del secondario questo diventava un errore. **Misurato**: il centro di Francoforte ha due GRS-3100 (Neunkirchen e Deister); un aereo di linea a 200 km da Neunkirchen ne ha l'etichetta, ma il Deister lo vede col primario a 428 km, oltre i 370 km del suo secondario, senza risposta. I due radar danno al quadro due tracce dello stesso aereo, una col codice e una senza (il quadro fonde solo tracce con lo stesso codice, o senza codice tutte e due), e il controllore chiamava i militari per la seconda: in «Cintura nord» in guerra convenzionale a 359 s per SCANDINAVIAN 410, con l'allerta NATO dal 788 s che copriva l'attacco del Prizrak (FALLITA 1); in «Porta aperta» a 394 s per un volo AIR FRANCE, senza effetto sull'esito.
+
+A regola accesa il quadro d'un centro **civile dell'ovest** segna un'eco senza risposta come **volo noto con la risposta persa** (`TracciaQuadro::risposta_persa`) quando:
+
+1. gliela dà solo un radar che la vede **oltre la portata del suo secondario** (la distanza in pianta più l'errore della battuta), e da 40 s (`PERDITA_S`, la STIMA che c'era) nessun radar del centro l'ha data senza codice da dentro la portata del suo: lì chi non risponde non è un volo atteso;
+2. sta **dove dice il piano** d'un volo che deve rispondere (un volo del calendario in aria, non del Patto, senza guasto: `PianoDepositato::atteso`), entro 15 km (`MUTO_M`, la STIMA che già vale per il guasto annunciato): **un volo che devia dal piano non è spiegato**;
+3. non c'è un'altra eco senza risposta più vicina a quel piano (un piano, un'eco). La traccia col codice dello stesso volo, se un altro radar del centro la dà, non toglie niente: è lo stesso aereo.
+
+Il controllore civile un'eco così non la guarda: non ci «fa caso», non avvisa e non sposta chi le viene incontro, non chiama i militari (`Controllore::noti_senza_risposta` le conta). Per il quadro resta una traccia «sconosciuta»: l'impronta del quadro non cambia per questo. Il controllore militare e i centri dell'est fanno quello che facevano.
+
+**Le fonti, e che cosa è PROPOSTA DI GIOCO.** Le fonti dicono che cosa il controllore ha davanti (dossier 23 §6.7: l'etichetta col codice e il primario collegato [A]; senza risposta la sola eco primaria [M]; «unidentified» è l'eco osservata ma senza identità [M]) e che un'eco senza risposta si spiega col posto del piano e nient'altro (36 §3.3 [M]; 23 §3.10, la correlazione col piano). **La procedura per il volo che perde la risposta, o la radio, nei dossier non c'è**: la condizione dei tre punti è **PROPOSTA DI GIOCO**. Nessun numero nuovo: 15 km e 40 s sono le STIME che il quadro aveva già.
+
+**Che cosa resta com'era.** La chiamata per un'eco davvero ignota: il Prizrak non ha un piano all'ovest e i radar civili che lo vedono lo vedono dentro la portata del loro secondario (provato: sul banco un intruso accanto al piano d'un volo atteso, visto da un radar dentro la portata, resta ignoto bit per bit; nei voli misurati il Prizrak non è mai segnato). Da sola, senza `portata_01012`, la regola non fa niente: il secondario risponde a ogni distanza e un'eco così non nasce (misurato: i cinque voli identici, impronta per impronta).
+
+**Che cosa si misura** (`PRIZRAK_MISURA_01021`, pilota di prova; A = `controllore_01021`, (1) e (2) le parti di `portata_01012`).
+
+| Volo | regole spente | A sola | (1) | (2) senza A | (1)+(2) senza A | **A + (1) + (2)** |
+|---|---|---|---|---|---|---|
+| «Porta aperta» | E85ECF44DFB52EC6 | uguale | 6DD6A4C4CE1E1FEF | E20FAA3F66A17DC6, una chiamata a 394 s | D16ABD3DE3746A86 | **6A78DFAAD2A08B30**, nessuna chiamata |
+| | PARZIALE 3, 28 776 passi, 479,6 s in ogni colonna; lancio da A1 a 184,9 s, KAB sul punto a 192,4 s | | | | | |
+| Nodo 74 (danni veri) | ACBFFF20341CA52A | uguale | A93A449BC32259BE | 7E552610B3E8911F | 0C5C18E0B5863D81 | 0C5C18E0B5863D81 |
+| | 16 888 passi in ogni colonna; lancio da B1 a 206,4 s, scoppio a 11 m | | | | | |
+| «Cintura nord», guerra limitata | 8463C393A98E7480 | uguale | 2BD8A6BAE9B63BE4 | 0E744528D2A9CF08 | F633E95439ABFE91 | F633E95439ABFE91 |
+| | PARZIALE 3, 161 129 passi in ogni colonna | | | | | |
+| «Cintura nord», guerra convenzionale | E19DEB58AD8EB3F9, PARZIALE 3 | uguale | 9C22CFE40EA383B6, PARZIALE 3 | **41A9E29EBB61DFAF, FALLITA 1**, 59 386 passi | **C3E782E4032002A4, FALLITA 1** | **7C58DB4EDBB39C9D, PARZIALE 3**, 161 129 passi |
+| «Lauda» | 24F0D6ED8A9821EF | uguale | 36978ED14A363820 | 24F0D6ED8A9821EF | 36978ED14A363820 | 36978ED14A363820 |
+| | FALLITA 1, 43 586 passi in ogni colonna, gli stessi quattro lanci da Schweinfurt | | | | | |
+
+Con le due regole accese «Cintura nord» in guerra convenzionale ha gli eventi di sempre (la KAB a 934,3 s, il lancio da B1 di Flechtdorf a 978,6 s, lo scoppio a 15 m). **Nessun volo intero cambia esito.**
+
+**L'impronta del pilota di prova cambia, dichiarata**: da E85ECF44DFB52EC6 a **6A78DFAAD2A08B30**, con gli stessi 28 776 passi, PARZIALE, voto 3, 479,6 s e gli stessi due fatti del volo. Cambiano i quadri: il PAR non vede più oltre i 100 km, e i radar lontani non ricevono più le risposte. A regole spente torna quella di prima.
+
+**Che cosa cambia altrove** (misurato nelle prove di prima, che per questo volano coi radar d'allora: E5, §E5.7).
+
+- **I caccia d'allarme NATO lontano dalle batterie.** Sull'Hunsrück (50,0 N 7,6 E), oltre lo schermo dei PAR, il centro vede un intruso più tardi: nel caso della prova dei caccia 0.85 la chiamata a Bitburg parte a 311 s invece che a 275; nel copione della «serie 4» il Prizrak è una traccia ignota a 185 s invece che a 76, Bitburg è già partita per un'eco falsa e tocca a Wildenrath, che gli arriva accanto a 1682 s invece che a 484 (con la sola parte (1): 902 s). È l'effetto atteso della portata strumentale, ed è grande.
+- **Il TPS-43E e i voli lontani.** Oltre i 400 km del suo interrogatore (una STIMA) il TPS-43E vede col primario aerei di linea che non gli rispondono: al centro NATO sono tracce ignote (misurato al nodo 102: SCANDINAVIAN 610 a 412,6 km, uno scramble da Wittmund). La regola del controllore vale solo per i centri civili: questo resta.
+
+**Il nastro.** Formato invariato, nessun tasto né bit nuovo. Le due regole non si scrivono sul nastro: accese di serie, spente per i nastri di versione più bassa della 0.102.1 (`scena_replay.cpp`), che si rivedono con lo schermo senza limite, il secondario a ogni distanza e il controllore per cui ogni eco senza risposta è ignota.
+
+**Che cosa non fa.** Il caso (b) di D90 (il Prizrak «amico» per un guasto annunciato); la fusione delle due tracce dello stesso aereo sul quadro (il quadro ne tiene ancora due, e il centro militare la seconda la guarda); la portata strumentale del CWAR e degli altri radar senza fonte; un interrogatore del TPS-43E con la portata dalla fonte; il volo noto che perde la risposta **dentro** la portata del secondario senza averlo annunciato (per il controllore è un'eco ignota, come prima); la chiamata per radio al volo che non risponde.
 
 ## E4.15 Le tre porte, il nesso, le conseguenze (nodo 95, regola `errore_095`)
 

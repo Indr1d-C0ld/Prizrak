@@ -320,6 +320,10 @@ TEST_CASE("fronte 0.101: a regola spenta il cielo di guerra della 0.98: niente d
 TEST_CASE("fronte 0.101: «Porta aperta» del pilota di prova con l'impronta di oggi; la regola spenta per i nastri di prima della 0.101.0") {
     ScenaMissione m(DATI_F, DATI_F + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m.opzioni_gioco().regole.portata_01012 = false;
     CHECK(m.opzioni_gioco().regole.fronte_101);
     m.passo(invio_f(), DT_F);
     CHECK_FALSE(m.volo().fronte_101_acceso());   // la sortita che apre la guerra: il cielo di prima

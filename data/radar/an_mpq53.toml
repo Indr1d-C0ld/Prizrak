@@ -7,6 +7,7 @@ nome = "AN/MPQ-53 (ricerca)"
 banda = "G"
 f_ghz = 5.5
 r_rif_km = 170.0
+portata_strumentale_km = 170.0   # 0.102.1 (regola portata_01012): «portata 3–170 km», strumentale [M] (dossier 04 §1.5 e §2.4 `[RT-MPQ53]`)
 sigma_rif_m2 = 5.0
 pd_rif = 0.5
 pfa = 1.0e-6

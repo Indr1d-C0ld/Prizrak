@@ -46,11 +46,12 @@ struct Volato {
     std::unique_ptr<ScenaMissione> m;
     std::uint64_t impronta = 0;
 };
-Volato vola(const std::string& missione, int passi, const G* gradino = nullptr, bool regola = true) {
+Volato vola(const std::string& missione, int passi, const G* gradino = nullptr, bool regola = true, bool radar_di_prima = false) {
     Volato v;
     v.m = std::make_unique<ScenaMissione>(DATI, DATI + "/missioni/" + missione + ".toml");
     PilotaProva::regole(v.m->opzioni_gioco().regole);
     v.m->opzioni_gioco().regole.conflitto_085 = regola;
+    if (radar_di_prima) v.m->opzioni_gioco().regole.portata_01012 = false;   // 0.102.1: un nastro di prima spegne anche questa regola
     if (gradino) v.m->imposta_gradino(*gradino);
     v.m->passo(invio(), DT);
     PilotaProva pilota;
@@ -300,7 +301,7 @@ TEST_CASE("conflitto: il nastro porta il gradino, e un nastro di prima vola in p
     // un nastro della 0.84.3 di «Cintura nord»: volato in pace, col foglio di allora. Oggi il foglio dice guerra limitata: il nastro resta fedele,
     // perché la sua versione spegne la regola
     {
-        Volato v = vola("cintura_nord", 1300, nullptr, false);
+        Volato v = vola("cintura_nord", 1300, nullptr, false, true);   // 0.102.1: coi radar d'allora (regola portata_01012 spenta)
         RegistroComandi n = v.m->registro();
         n.testa.impronta_finale = v.impronta;
         n.testa.versione = "0.84.3";

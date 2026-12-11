@@ -39,6 +39,13 @@ void Controllore::passo(double t, double dt, const QuadroRadar& quadro, bool mil
     const auto secondo = static_cast<std::uint64_t>(std::llround(t));
     for (const TracciaQuadro& k : tracce) {
         if (k.stato != Correlazione::sconosciuta || viste_.count(k.numero)) continue;
+        // 0.102.1 (regola controllore_01021): un volo noto che ha solo smesso di rispondere al limite della portata del secondario non è
+        // un'eco ignota: il controllore civile ne ha la striscia, non avvisa nessuno e non chiama i militari. Se poi devia dal piano, o un
+        // radar la vede dentro la portata del suo secondario e non risponde, il quadro non la segna più e torna un'eco come le altre
+        if (!militare_ && k.risposta_persa) {
+            if (note_.insert(k.numero).second) ++noti_senza_risposta_;
+            continue;
+        }
         // Al militare la traccia arriva quando il confronto è finito: la guarda, è il suo lavoro. Il civile ha altro da fare
         if (!militare_) {
             if (k.t_ultima - k.t_prima < BATTUTE_S) continue;
@@ -100,6 +107,8 @@ void Controllore::passo(double t, double dt, const QuadroRadar& quadro, bool mil
             }
     }
     // chi non c'è più si può dimenticare: i numeri non tornano
+    if (note_.size() > 256)
+        std::erase_if(note_, [&](int n) { return std::none_of(tracce.begin(), tracce.end(), [n](const TracciaQuadro& k) { return k.numero == n; }); });
     if (viste_.size() > 256)
         std::erase_if(viste_, [&](int n) { return std::none_of(tracce.begin(), tracce.end(), [n](const TracciaQuadro& k) { return k.numero == n; }); });
 }

@@ -2985,6 +2985,8 @@ BersaglioRadar VoloProva::bersaglio() const {
     // il Parol': acceso, risponde agli interrogatori dei nostri. Agli altri no. Dossier 13 §8.2, §8.5
     // 0.80: col PERICOLO risponde come aereo in emergenza, qualunque codice abbia (02 §6.2; che valga senza il codice del giorno è PROPOSTA DI GIOCO)
     b.codice_est = iff_acceso() ? CODICE_PAROL + (iff_pericolo() ? IFF_GIUSTO : iff_codice_) : -1;
+    b.ssr_in_portata = ssr_in_portata();   // 0.102.1 (portata_01012): il Parol' risponde solo all'interrogatore che lo raggiunge
+    b.portata_strumentale = portata_strumentale();   // 0.102.1: e nessuno schermo lo mostra oltre la sua portata strumentale
     return b;
 }
 
@@ -3394,7 +3396,9 @@ bool VoloProva::cielo_passo() {
         const auto& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
         // 0.95 (T8): il piano del volo fuori corridoio resta quello depositato: chi correla lo cerca nel corridoio, non dov'è
         const PosaVolo pp = static_cast<int>(n) == fuori_corridoio_ ? fuori_piano_.posa(t_s) : p;
-        piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, pp.x, pp.y, v.transponder_guasto, v.noto_est, pp.z, true});
+        piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, pp.x, pp.y, v.transponder_guasto, v.noto_est, pp.z, true,
+                                // 0.102.1 (regola controllore_01021): un volo in aria che all'ovest deve rispondere
+                                regole_.controllore_01021 && !v.patto && !v.transponder_guasto && !p.a_terra});
         if (p.a_terra) continue;   // sulla pista non lo vede nessuno che conti
         BersaglioRadar b;
         b.id = ID_VOLI + v.coda;
@@ -3413,6 +3417,8 @@ bool VoloProva::cielo_passo() {
         b.annunciato = (!regole_.rete_102 && v.transponder_guasto) || v.patto;
         b.modo_c = !v.transponder_guasto && tipo.modo_c;
         b.modo_c_a_tutti = !regole_.modo_c_0982;   // 0.98.2: all'est la quota del modo C solo da chi risponde al loro interrogatore
+        b.ssr_in_portata = ssr_in_portata();   // 0.102.1 (portata_01012): il codice solo entro la portata dell'interrogatore
+        b.portata_strumentale = portata_strumentale();   // 0.102.1: l'eco solo entro lo schermo
         b.modo_c_da_chi_risponde = modo_c_da_chi_risponde();   // 0.101.1: e la quota del modo C solo a chi interroga, anche a ovest
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
@@ -3437,6 +3443,8 @@ bool VoloProva::cielo_passo() {
             b.annunciato = c->patto;
             b.modo_c = true;
             b.modo_c_a_tutti = !regole_.modo_c_0982;
+            b.ssr_in_portata = ssr_in_portata();
+            b.portata_strumentale = portata_strumentale();
             b.modo_c_da_chi_risponde = modo_c_da_chi_risponde();
             b.con_storia = false;
             bersagli_cielo_.push_back(b);
@@ -3451,6 +3459,7 @@ bool VoloProva::cielo_passo() {
         b.avanti = {q.vx / vq, q.vy / vq, 0.0};
         b.destra = {q.vy / vq, -q.vx / vq, 0.0};
         b.firma = &firma_intruso_;
+        b.portata_strumentale = portata_strumentale();   // 0.102.1 (portata_01012)
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
     }
@@ -3466,6 +3475,7 @@ bool VoloProva::cielo_passo() {
         b.destra = {q.vy / vq, -q.vx / vq, 0.0};
         b.firma = &firma_intruso_;
         b.annunciato = !regole_.rete_102 && q.piano;
+        b.portata_strumentale = portata_strumentale();   // 0.102.1 (portata_01012)
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
         if (q.piano) piani_cielo_.push_back({2777, &q.nome, b.x, b.y, true, false, b.z, true});
@@ -3806,6 +3816,8 @@ void VoloProva::quadri_passo(double t, double dt) {
             centri_.push_back(std::make_unique<CentroCielo>(CentroCielo{QuadroRadar(c.nome, c.militare, seme + quale, c.est, c.est ? std::function<bool(double, double)>(nostro_est) : std::function<bool(double, double)>(nostro_ovest)), {}, Controllore(c.nome, c.militare, seme + quale), c.est}));
             // 0.94 (regola civili_094): i segni con cui l'est spiega un'eco che non risponde
             if (c.est) centri_.back()->quadro.segni_patto(regole_.civili_094, segni_civili_.patto_quota_m, segni_civili_.un_piano_un_eco);
+            // 0.102.1 (regola controllore_01021): il centro civile dell'ovest riconosce il volo noto che ha perso la risposta
+            if (!c.est && !c.militare) centri_.back()->quadro.noti_senza_risposta(regole_.controllore_01021);
             ++quale;
             for (const RadarCivile& r : calendario_->radar_civili())
                 if (r.centro == c.nome) {

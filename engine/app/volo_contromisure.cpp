@@ -107,6 +107,7 @@ void VoloProva::nubi_nel_cielo() {
         q.pioggia = &campo_pioggia_;
         q.firma = &cm_.firma(n);
         q.moltiplica_sigma = std::max(cm_.frazione_eco(n), 1e-4);
+        q.portata_strumentale = portata_strumentale();   // 0.102.1: oltre lo schermo, nessuna eco
         q.con_storia = false;
         bersagli_cielo_.push_back(q);
     }

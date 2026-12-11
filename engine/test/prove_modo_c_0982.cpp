@@ -215,6 +215,10 @@ TEST_CASE("modo C 0.98.2: «Porta aperta» del pilota di prova con l'impronta nu
     const auto vola = [&fase_patto](bool regola) {
         auto m = std::make_unique<ScenaMissione>(DATI_C, DATI_C + "/missioni/porta_aperta.toml");
         PilotaProva::regole(m->opzioni_gioco().regole);
+        // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+        // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+        // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+        m->opzioni_gioco().regole.portata_01012 = false;
         m->opzioni_gioco().regole.modo_c_0982 = regola;
         ComandiBanco c;
         c.conferma = true;
@@ -274,7 +278,9 @@ TEST_CASE("modo C 0.98.2: «Porta aperta» del pilota di prova con l'impronta nu
     if (const char* q = std::getenv("PRIZRAK_NASTRO_0982")) a->registro().salva(q);
     // il nastro di oggi rigiocato come 0.98.2: fedele, regola accesa
     {
-        ScenaReplay r(DATI_C, RegistroComandi::da_byte(a->registro().in_byte()));
+        RegistroComandi oggi = RegistroComandi::da_byte(a->registro().in_byte());
+        oggi.testa.versione = "0.102.0";   // 0.102.1: il volo è quello della 0.102.0 (portata_01012 spenta)
+        ScenaReplay r(DATI_C, oggi);
         r.completa();
         CHECK_FALSE(r.divergenza());
         CHECK(r.dal_vivo().opzioni_gioco().regole.modo_c_0982);

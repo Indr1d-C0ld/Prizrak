@@ -183,6 +183,12 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // l'identità dalla rete NATO alla batteria I-HAWK (il centro che correla, il ritardo e la perdita del collegamento, il modo autonomo, gli stati
         // delle armi con l'identità) è della 0.102: i nastri di prima hanno la catena che sceglie fra le tracce senza risposta (regola rete_102)
         if (letti >= 2 && a == 0 && b < 102) live_->opzioni_gioco().regole.rete_102 = false;
+        // il controllore civile dell'ovest che riconosce il volo noto con la risposta persa oltre la portata del secondario è della 0.102.1: i
+        // nastri di prima hanno il controllore per cui ogni eco senza risposta è ignota (regola controllore_01021)
+        if (letti >= 2 && a == 0 && (b < 102 || (b == 102 && k < 1))) live_->opzioni_gioco().regole.controllore_01021 = false;
+        // la portata strumentale dei radar e il secondario entro la portata dell'interrogatore, con l'IFF della batteria I-HAWK (la patch della
+        // 0.101.2), sono della 0.102.1: i nastri di prima hanno lo schermo senza limite e il secondario a ogni distanza (regola portata_01012)
+        if (letti >= 2 && a == 0 && (b < 102 || (b == 102 && k < 1))) live_->opzioni_gioco().regole.portata_01012 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

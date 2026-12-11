@@ -335,6 +335,10 @@ TEST_CASE("0.90.1: la regola d'aiuto si scrive sul nastro e si rilegge; la 0.90.
     // sul nastro di una missione, e dal nastro al replay
     ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m.opzioni_gioco().regole.portata_01012 = false;
     m.opzioni_gioco().regole.rifornimento_aiuto = true;
     m.passo(invio(), DT);
     PilotaProva pilota;

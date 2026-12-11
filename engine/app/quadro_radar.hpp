@@ -23,6 +23,9 @@ struct PianoDepositato {
     bool noto_est = false; // i piani che l'est conosce: chi vola nella RDT o nel corridoio
     double z = 0.0;        // 0.94: la quota del piano adesso, se si sa
     bool ha_z = false;
+    // 0.102.1 (regola controllore_01021): un volo del calendario che sta in aria e che all'interrogatore occidentale deve rispondere (non è del
+    // Patto, non ha il risponditore guasto). Il controllore civile dell'ovest ne ha la striscia: se di lui resta la sola eco, sa chi è
+    bool atteso = false;
 };
 
 struct TracciaQuadro {
@@ -34,6 +37,12 @@ struct TracciaQuadro {
     std::string nominativo;
     int id_vero = 0;   // solo per il debriefing, il replay e le prove: il centro non lo sa
     double t_ricontrolla = -1.0;   // etichette scambiate: al prossimo confronto tornano giuste
+    // 0.102.1 (regola controllore_01021): un'eco senza risposta che per chi guarda questo quadro è un volo noto con la risposta persa: gliela dà
+    // solo un radar che la vede oltre la portata del suo secondario, e sta dove dice il piano d'un volo atteso. Resta «sconosciuta» per il quadro
+    // (nessuno le ha dato un codice): cambia solo ciò che ne fa il controllore. Fuori dall'impronta, come i due tempi che servono a dirlo:
+    // l'ultima battuta venuta da un radar per cui l'eco è oltre la portata del secondario, e l'ultima venuta da uno per cui è dentro
+    bool risposta_persa = false;
+    double t_oltre_ssr = -1e9, t_dentro_ssr = -1e9;
 };
 
 class QuadroRadar {
@@ -72,6 +81,9 @@ public:
     // non risponde mai al loro interrogatore). Oltre al posto e all'ora del piano che conosce: la quota, se il radar la misura (entro quota_m);
     // e un piano spiega un'eco sola (la prima che il centro ci ha messo sotto). Di serie spento: il centro fa quel che faceva alla 0.93
     void segni_patto(bool si, double quota_m, bool un_piano_un_eco) { segni_ = si, segni_quota_m_ = quota_m, un_piano_ = un_piano_un_eco; }
+    // 0.102.1 (regola controllore_01021; dossier 23 §6.7, 36 §3.3; la condizione è PROPOSTA DI GIOCO): il quadro d'un centro civile dell'ovest
+    // segna le echi senza risposta che sono voli noti con la risposta persa (TracciaQuadro::risposta_persa). Di serie spento
+    void noti_senza_risposta(bool si) { noti_ = si; }
     int dubbi() const { return dubbi_; }   // 0.94: le volte che un'eco vicina a un piano noto è restata ignota per la quota o perché il piano era di un altro
 
 private:
@@ -83,6 +95,9 @@ private:
     bool segni_ = false, un_piano_ = true;
     double segni_quota_m_ = 1500.0;
     int dubbi_ = 0;
+    bool noti_ = false;
+    bool risposta_persa(const TracciaQuadro& k, const std::vector<PianoDepositato>& piani) const;
+    std::vector<const Radar*> arrivate_da_;   // 0.102.1: da quale radar viene ogni traccia arrivata
     std::uint64_t seme_;
     int ultimo_ = 0;
     double t_ = -1.0;

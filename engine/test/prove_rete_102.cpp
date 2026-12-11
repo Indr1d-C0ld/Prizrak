@@ -114,6 +114,10 @@ struct Banco {
 std::unique_ptr<ScenaMissione> vola_n(const std::string& foglio, bool regola, std::optional<Gradino> gradino = std::nullopt, int minuti = 15, bool nodo74 = false) {
     auto m = std::make_unique<ScenaMissione>(DATI_N, DATI_N + "/missioni/" + foglio + ".toml");
     PilotaProva::regole(m->opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m->opzioni_gioco().regole.portata_01012 = false;
     m->opzioni_gioco().regole.rete_102 = regola;
     if (nodo74) m->opzioni_gioco().regole.danni = 0, m->opzioni_gioco().regole.carico_075 = false, m->opzioni_gioco().regole.aggancio_076 = false;
     if (gradino) m->imposta_gradino(*gradino);
@@ -663,14 +667,14 @@ TEST_CASE("rete 0.102: «Porta aperta» col pilota di prova a regola accesa e sp
     if (const char* q = std::getenv("PRIZRAK_NASTRO_102")) a->registro().salva(q);
     const RegistroComandi nastro = RegistroComandi::da_byte(a->registro().in_byte());
     CHECK(nastro.testa.versione == PRIZRAK_VERSIONE);
-    for (const char* versione : {PRIZRAK_VERSIONE, "0.101.1"}) {
+    for (const char* versione : {"0.102.0", "0.101.1"}) {   // 0.102.1: era PRIZRAK_VERSIONE; il volo è quello della 0.102.0 (portata_01012 spenta)
         CAPTURE(versione);
-        RegistroComandi n = std::string(versione) == PRIZRAK_VERSIONE ? nastro : RegistroComandi::da_byte(b->registro().in_byte());
+        RegistroComandi n = std::string(versione) == "0.102.0" ? nastro : RegistroComandi::da_byte(b->registro().in_byte());
         n.testa.versione = versione;
         ScenaReplay r(DATI_N, n);
         r.completa();
         CHECK_FALSE(r.divergenza());
-        CHECK(r.dal_vivo().opzioni_gioco().regole.rete_102 == (std::string(versione) == PRIZRAK_VERSIONE));
+        CHECK(r.dal_vivo().opzioni_gioco().regole.rete_102 == (std::string(versione) == "0.102.0"));
     }
 }
 

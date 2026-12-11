@@ -252,6 +252,17 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
             }
         }
     }
+    // 0.102.1 (regola portata_01012, IFF di batteria): il CWAR della I-HAWK riceve le risposte dell'IFF della sua batteria, che nel motore sta
+    // nel file del PAR (dossier 39 §2–§3: il TPX-46 sta sull'ICC e serve PAR e CWAR, sincroni a 20 giri/min [M]; dossier 04 §2.3). Conta solo
+    // per i bersagli con ssr_in_portata: a regola spenta non cambia niente
+    for (const auto& e : elementi_) {
+        if (e.ruolo != "cwar" || e.radar < 0 || e.batteria < 0) continue;
+        for (const auto& q : elementi_)
+            if (q.ruolo == "par" && q.radar >= 0 && q.batteria == e.batteria && radar_[static_cast<std::size_t>(q.radar)]->dati().ssr_km > 0.0) {
+                radar_[static_cast<std::size_t>(e.radar)]->iff_da(radar_[static_cast<std::size_t>(q.radar)].get());
+                break;
+            }
+    }
     const std::string spo = dati + "/sensori/spo15.toml";
     if (std::filesystem::exists(spo)) beryoza_ = DatiBeryoza::carica(spo);
     // missili e vulnerabilità (nodo 5): senza i file la batteria arriva solo a «pronta al lancio»

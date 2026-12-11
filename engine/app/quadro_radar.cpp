@@ -36,10 +36,15 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
     const double dt = t_ >= 0.0 ? t - t_ : 0.0;
     t_ = t;
     arrivate_.clear();
+    arrivate_da_.clear();
     for (const Radar* r : radar)
-        if (r->acceso()) r->tracce(arrivate_);
+        if (r->acceso()) {
+            r->tracce(arrivate_);
+            arrivate_da_.resize(arrivate_.size(), r);
+        }
     // Le tracce dei radar si fondono per vicinanza: un'identità non c'è. Stesso codice, o nessun codice tutte e due
-    for (const TracciaRadar& a : arrivate_) {
+    for (std::size_t n_a = 0; n_a < arrivate_.size(); ++n_a) {
+        const TracciaRadar& a = arrivate_[n_a];
         TracciaQuadro* q = nullptr;
         double meglio = 1e30;
         for (TracciaQuadro& k : tracce_) {
@@ -58,6 +63,16 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
             n.t_decide = t + (militare_ ? CORRELA_MIN_S + CORRELA_PIU_S * ritardi_q_.sposta(uniforme(seme_, static_cast<std::uint64_t>(n.numero))) : 0.0);
             tracce_.push_back(std::move(n));
             q = &tracce_.back();
+        }
+        // 0.102.1 (regola controllore_01021): un'eco senza risposta viene da un radar che la vede oltre la portata del suo secondario (lì nessuno
+        // può rispondergli: la distanza in pianta più l'errore della battuta), o da uno che la vede dentro (e allora chi non risponde non risponde
+        // davvero). Un radar senza interrogatore non dice niente: conta come «dentro»
+        if (noti_ && a.codice < 0) {
+            const Radar* r = arrivate_da_[n_a];
+            const double ssr_m = r->dati().ssr_regola_km() * 1000.0;
+            const bool oltre = ssr_m > 0.0 && std::hypot(a.x - r->x(), a.y - r->y()) + a.incertezza_m > ssr_m;
+            double& quando = oltre ? q->t_oltre_ssr : q->t_dentro_ssr;
+            quando = std::max(quando, a.t);
         }
         if (a.t >= q->t_ultima) {
             q->x = a.x, q->y = a.y, q->vx = a.vx, q->vy = a.vy, q->t_ultima = a.t, q->incertezza_m = a.incertezza_m;
@@ -129,11 +144,36 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
         }
         // chi resta senza nome è un problema solo dalla parte nostra: passa il confine, e lo diventa
         if ((k.stato == Correlazione::sconosciuta || k.stato == Correlazione::oltre) && nostro_) k.stato = nostro_(k.x, k.y) ? Correlazione::sconosciuta : Correlazione::oltre;
+        // 0.102.1 (regola controllore_01021): un'eco senza risposta che è un volo noto con la risposta persa
+        k.risposta_persa = noti_ && !est_ && k.codice < 0 && k.stato == Correlazione::sconosciuta && risposta_persa(k, piani);
         if (k.id_vero == ID_PRIZRAK) {
             prizrak_visto_ = true;
             if (k.stato == Correlazione::sconosciuta) prizrak_sconosciuto_s_ += dt;
         }
     }
+}
+
+// 0.102.1 (regola controllore_01021). Le fonti dicono che cosa il controllore ha davanti (dossier 23 §6.7: l'etichetta col codice e il primario
+// collegato [A]; senza risposta la sola eco primaria [M]; un'eco «unidentified» è quella osservata ma senza identità [M]) e che un'eco senza
+// risposta si spiega col posto del piano e nient'altro (36 §3.3 [M]; 23 §3.10 la correlazione col piano). La procedura per il volo che perde la
+// risposta nei dossier non c'è: la condizione qui sotto è PROPOSTA DI GIOCO. Un'eco senza risposta è un volo noto con la risposta persa se:
+//  1. viene solo da radar che la vedono oltre la portata del loro secondario (lì nessuno può rispondere, e chi guarda lo sa), e da PERDITA_S
+//     nessun radar del centro che la vede dentro la portata del suo l'ha data senza codice: dentro la portata, chi non risponde non è un volo atteso;
+//  2. sta dove dice il piano d'un volo atteso, entro MUTO_M (la STIMA che già vale per il guasto annunciato): chi devia dal piano non è spiegato;
+//  3. non c'è un'altra eco senza risposta più vicina a quel piano (un piano, un'eco). La traccia col codice di quel piano, se un altro radar
+//     del centro la dà, non toglie niente: è lo stesso aereo, che al radar lontano non risponde e a quello vicino sì.
+bool QuadroRadar::risposta_persa(const TracciaQuadro& k, const std::vector<PianoDepositato>& piani) const {
+    if (t_ - k.t_oltre_ssr > PERDITA_S || t_ - k.t_dentro_ssr <= PERDITA_S) return false;
+    for (const PianoDepositato& p : piani) {
+        if (!p.atteso || p.codice < 0) continue;
+        const double d = std::hypot(p.x - k.x, p.y - k.y);
+        if (d >= MUTO_M) continue;
+        bool di_un_altra = false;
+        for (const TracciaQuadro& o : tracce_)
+            if (&o != &k && o.codice < 0 && std::hypot(p.x - o.x, p.y - o.y) < d) di_un_altra = true;
+        if (!di_un_altra) return true;
+    }
+    return false;
 }
 
 bool QuadroRadar::ha_un_piano(const TracciaQuadro& k, const std::vector<PianoDepositato>& piani) const {

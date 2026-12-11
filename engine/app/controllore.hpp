@@ -44,6 +44,8 @@ public:
     int notate() const { return notate_; }
     int notate_false() const { return notate_false_; }
     int notato_prizrak() const { return notato_prizrak_; }
+    // 0.102.1 (regola controllore_01021): le echi senza risposta che ha lasciato stare perché erano voli noti con la risposta persa
+    int noti_senza_risposta() const { return noti_senza_risposta_; }
     std::uint64_t impronta() const;
     // 0.92 (regola qualita_092): l'attenzione (dove sta fra il settore scarico e quello carico) e la chiamata ai militari (2–10 minuti) dentro le
     // loro forbici. Di serie di linea
@@ -55,6 +57,8 @@ private:
     QualitaParte qualita_;
     std::uint64_t seme_;
     std::unordered_set<int> viste_;
+    std::unordered_set<int> note_;   // 0.102.1: i voli noti con la risposta persa, contati una volta
+    int noti_senza_risposta_ = 0;
     std::vector<double> chiamate_;
     std::vector<FattoCielo> fatti_;
     std::vector<Deviazione> deviazioni_;

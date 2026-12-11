@@ -99,7 +99,7 @@ Da mettere in testa a ogni sottosessione, di ricerca o di codice:
 > **Determinismo (per chi scrive codice):**
 > - passo fisso 1/60 s, RK4 a sotto-passi di 1/120 s; compilazione con `-ffp-contract=off`, da non toccare;
 > - stessi ingressi, stesso risultato bit per bit: casuale solo da `nucleo/casuale.hpp` col seme; niente orologio di sistema, thread o ordine di contenitori non ordinati nella simulazione; il disegno non tocca lo stato;
-> - l'**impronta del pilota di prova** su «Porta aperta» (dalla 0.98.2 `E85ECF44DFB52EC6`, 28.776 passi, PARZIALE 3, 479,6 s; dalla 0.76.0 fino alla 0.98.1 `B11DD66B7D36DB3C`, stessi passi ed esito; alla 0.75 `44FBA7ECE91E8C71`, 33.203 passi, col carico vero e danni = 1; prima `CFDB6DAE5E08FE1B` alla 0.74, `E31E14DB4DDD1603` alla 0.73, `104F47F961AB2EEA` fino alla 0.72.7) è un contratto: se cambia, dillo, misura e scrivi perché nel README;
+> - l'**impronta del pilota di prova** su «Porta aperta» (dalla 0.102.1 `6A78DFAAD2A08B30`, 28.776 passi, PARZIALE 3, 479,6 s; dalla 0.98.2 fino alla 0.102.0 `E85ECF44DFB52EC6`, stessi passi ed esito; dalla 0.76.0 fino alla 0.98.1 `B11DD66B7D36DB3C`, stessi passi ed esito; alla 0.75 `44FBA7ECE91E8C71`, 33.203 passi, col carico vero e danni = 1; prima `CFDB6DAE5E08FE1B` alla 0.74, `E31E14DB4DDD1603` alla 0.73, `104F47F961AB2EEA` fino alla 0.72.7) è un contratto: se cambia, dillo, misura e scrivi perché nel README;
 > - ogni comportamento nuovo dietro una regola di `RegoleVolo` (`app/regole.hpp`), spenta per i nastri di prima e fuori dal nastro; i nastri di `prova_a_mano/nastri_riferimento/` (vedi il `LEGGIMI.txt`) e «Porta aperta» della regia restano fedeli;
 > - `engine/costruisci.sh` deve passare tutto; prove nuove in `engine/test/`; dopo, niente processi lasciati accesi.
 >

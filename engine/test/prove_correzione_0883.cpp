@@ -154,6 +154,10 @@ TEST_CASE("0.88.3: il bordo della zona: dentro a 19,9 km, fuori a 20,1 km in ogn
 TEST_CASE("0.88.3: la regola zona_base_0883 è spenta per i nastri di prima della 0.88.3 e accesa per quelli di adesso") {
     ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m.opzioni_gioco().regole.portata_01012 = false;
     m.passo(invio(), DT);
     PilotaProva pilota;
     for (int i = 0; i < 60 * 20; ++i) m.passo(pilota.comandi(m.volo(), m.missione()), DT);

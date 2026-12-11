@@ -230,6 +230,10 @@ TEST_CASE("0.88.2: l'urto col suolo va nel registro e negli eventi; il debriefin
 TEST_CASE("0.88.2: la regola correzione_0882 è spenta per i nastri di prima della 0.88.2 e accesa per quelli di adesso") {
     ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m.opzioni_gioco().regole.portata_01012 = false;
     m.passo(invio(), DT);
     PilotaProva pilota;
     for (int i = 0; i < 60 * 20; ++i) m.passo(pilota.comandi(m.volo(), m.missione()), DT);
@@ -255,7 +259,8 @@ TEST_CASE("0.88.2: su «Porta aperta» il pilota col foglio vola come senza: la 
     for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo(), m.missione()), DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
     CHECK(m.passi() == 28776u);
-    CHECK(m.impronta() == 0xE85ECF44DFB52EC6ull);   // dalla 0.98.2 (regola modo_c_0982); fino alla 0.98.1 B11DD66B7D36DB3C
+    // dalla 0.102.1 (regola portata_01012); dalla 0.98.2 alla 0.102.0 E85ECF44DFB52EC6 (regola modo_c_0982); fino alla 0.98.1 B11DD66B7D36DB3C
+    CHECK(m.impronta() == 0x6A78DFAAD2A08B30ull);
     CHECK(m.missione().esito() == EsitoMissione::parziale);
     CHECK(m.missione().voto() == 3);
     CHECK_FALSE(nel_registro(m.volo(), "URTO"));

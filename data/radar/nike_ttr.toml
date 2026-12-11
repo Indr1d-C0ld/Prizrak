@@ -7,6 +7,7 @@ nome = "TTR (Nike Hercules)"
 banda = "X"
 f_ghz = 9.0
 r_rif_km = 150.0
+portata_strumentale_km = 183.0   # 0.102.1 (regola portata_01012): 200 000 iarde, strumentale [M] (dossier 04 §2.2)
 sigma_rif_m2 = 5.0
 pd_rif = 0.5
 pfa = 1.0e-6

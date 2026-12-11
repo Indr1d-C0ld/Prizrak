@@ -146,6 +146,8 @@ DatiRadar DatiRadar::carica(const std::string& p) {
     d.risoluzione_m = t["risoluzione_m"].value_or(d.risoluzione_m);
     d.fascio_el = t["fascio_el_deg"].value_or(d.fascio_el);
     d.ssr_km = t["ssr_km"].value_or(d.ssr_km);
+    d.ssr_portata_km = t["ssr_portata_km"].value_or(d.ssr_portata_km);
+    d.portata_strumentale_km = t["portata_strumentale_km"].value_or(d.portata_strumentale_km);
     d.interrogatore_sovietico = t["interrogatore"].value_or(std::string{"icao"}) == "sovietico";
     d.falsi_per_ora = t["falsi_per_ora"].value_or(d.falsi_per_ora);
     if (const auto* mn = t["m_di_n"].as_array(); mn && mn->size() == 2) {
@@ -410,6 +412,8 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     // chi risponde al secondario si vede anche senza eco, e anche di traverso: dossier 23 §6.7
     constexpr double PD_SSR = 0.98;   // STIMA
     if (p.visibile && risposta(b) >= 0 && r <= d_.ssr_km * 1000.0) p.pd = std::max(p.pd, PD_SSR);
+    // 0.102.1 (regola portata_01012): oltre la portata strumentale lo schermo non mostra niente, né l'eco né la risposta (dossier 04 §0, 39 §6)
+    if (oltre_lo_schermo(b, r)) p.pd = 0.0;
     return p;
 }
 
@@ -478,6 +482,8 @@ Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar
         a_distanza(q.az, m);
         (snr() > snr_soglia ? lo : hi) = m;
     }
+    // 0.102.1 (regola portata_01012): la bolla si ferma allo schermo (la distanza in piano: per la bolla basta)
+    if (b.portata_strumentale && d_.portata_strumentale_km > 0.0) lo = std::min(lo, d_.portata_strumentale_km * 1000.0);
     // i limiti di elevazione tagliano un intervallo di distanze, uguale in tutte le direzioni (la quota è costante)
     const double r_soglia = lo;
     const double r0 = std::max(el_dentro, 1.0), r1 = std::min(r_soglia, el_fuori);
@@ -544,6 +550,16 @@ void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, c
     s.codice = risposta(b);
     s.annunciato = b.annunciato;
     Passaggio p = stima(b, firma, terreno);
+    // 0.102.1 (regola portata_01012): oltre la portata del suo interrogatore il radar non riceve la risposta (la Pd l'ha già guardata in stima)
+    if (b.ssr_in_portata) {
+        // 0.102.1: con l'IFF di batteria le risposte sono quelle dell'interrogatore dell'altro radar, entro la sua portata e finché è acceso
+        if (iff_da_) {
+            const double ix = b.x - iff_da_->x_, iy = b.y - iff_da_->y_, iz = b.z - iff_da_->z_;
+            if (!iff_da_->acceso_ || std::sqrt(ix * ix + iy * iy + iz * iz) > iff_da_->d_.ssr_regola_km() * 1000.0) s.codice = -1;
+        } else if (p.distanza > d_.ssr_regola_km() * 1000.0) {
+            s.codice = -1;
+        }
+    }
     p.t = t;
     p.scoperto = uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni) < p.pd;
     // Vicino a uno più grosso, un'eco sola: a volte ne escono due, il «ghost»: STIMA 5–10% per giro, dossier 23 §6.14. Chi risponde al secondario non si perde

@@ -902,6 +902,7 @@ RegistroComandi volo_breve(int passi, double dt, bool come_prima, const std::str
     m.opzioni_gioco().regole.guidate_077 = versione == PRIZRAK_VERSIONE;
     m.opzioni_gioco().regole.correzioni_0771 = versione == PRIZRAK_VERSIONE;
     m.opzioni_gioco().regole.sensori_078 = versione == PRIZRAK_VERSIONE;
+    m.opzioni_gioco().regole.portata_01012 = versione == PRIZRAK_VERSIONE;   // 0.102.1: i radar d'allora, che un nastro di prima ritrova
     m.passo(invio(), dt);
     PilotaProva pilota;
     for (int i = 0; i < passi && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), dt);

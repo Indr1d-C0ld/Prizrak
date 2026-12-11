@@ -422,6 +422,10 @@ TEST_CASE("forbici 0.99: a regola spenta i valori di oggi a ogni livello del Pat
     // «Porta aperta» del pilota di prova: il Patto di linea, regola accesa; l'impronta di oggi, i passi, l'esito e il voto
     ScenaMissione m(DATI_F, DATI_F + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m.opzioni_gioco().regole.portata_01012 = false;
     CHECK(m.opzioni_gioco().regole.forbici_099);
     m.passo(invio_f(), DT_F);
     PilotaProva pilota;

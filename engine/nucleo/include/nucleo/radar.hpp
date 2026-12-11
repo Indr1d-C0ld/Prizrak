@@ -32,9 +32,16 @@ struct DatiRadar {
     double potenza_picco_kw = 100.0, lobi_laterali_db = -30.0, guadagno_dbi = 33.0;
     double risoluzione_m = 1000.0, fascio_el = 0.0;   // la cella: dentro, più aerei fanno un'eco sola. fascio_el 0: un 2D, non separa in quota
     double ssr_km = 0.0;                              // l'interrogatore: chi ha il transponder risponde, senza contare l'eco
+    // 0.102.1 (regola portata_01012, solo per i bersagli con `ssr_in_portata`): la portata dell'interrogatore dalla fonte, al posto di `ssr_km`
+    // (che resta per i nastri di prima e per la Pd del secondario in `stima`). 0: vale `ssr_km`. Chiave `ssr_portata_km`
+    double ssr_portata_km = 0.0;
+    // 0.102.1 (regola portata_01012, solo per i bersagli con `portata_strumentale`): la portata strumentale, cioè lo schermo (dossier 04 §0:
+    // «il limite dello schermo, non della scoperta»): oltre, nessuna eco, per grande che sia. 0: nessun limite. Chiave `portata_strumentale_km`
+    double portata_strumentale_km = 0.0;
     bool interrogatore_sovietico = false;             // Kremniy o Parol': gli occidentali non rispondono
     double falsi_per_ora = 4.0;                       // echi senza nessuno dietro che fanno traccia: STIMA
 
+    double ssr_regola_km() const { return ssr_portata_km > 0.0 ? ssr_portata_km : ssr_km; }   // 0.102.1: la portata dell'interrogatore a regola accesa
     double k_r() const;   // costante calibrata (m⁴/m²)
     static DatiRadar carica(const std::string& percorso);   // lancia std::runtime_error
 };
@@ -110,9 +117,15 @@ struct BersaglioRadar {
     // radar con l'interrogatore sovietico la quota la dà solo chi gli risponde (codice_est); chi non risponde ha la quota che il radar misura, se
     // la misura (un 3D, col suo errore), altrimenti niente. Vero (di serie): com'era fino alla 0.98.1, la quota del modo C a chiunque
     bool modo_c_a_tutti = true;
-    // 0.101.1 (regola radar_01011; docs/09 D85). `modo_c_da_chi_risponde` vero: per un radar con l'interrogatore occidentale la quota del modo C la dà solo chi gli
-    // risponde (un volo del Patto non risponde mai); falso (di serie): a chiunque, come fino alla 0.101.0. I radar dell'est li regola `modo_c_a_tutti`,
-    // come dalla 0.98.2. Il codice arriva ancora a qualunque distanza: la portata del secondario è rimandata, in attesa di una ricerca
+    // 0.102.1 (regola portata_01012; dossier 39 §2, §6). `ssr_in_portata` vero: il codice (e con lui la quota del modo C) arriva a un radar solo
+    // entro la portata del suo interrogatore (`ssr_portata_km`, se no `ssr_km`; 0: non ne ha, nessuna risposta), o di quello della sua batteria
+    // (`Radar::iff_da`); falso (di serie): a qualunque distanza, come fino alla 0.102.0. `portata_strumentale` vero: un radar con la portata
+    // strumentale nei dati non vede il bersaglio oltre quella distanza; falso (di serie): nessun limite, come fino alla 0.102.0.
+    // 0.101.1 (regola radar_01011; docs/09 D85). `modo_c_da_chi_risponde` vero: per un radar con l'interrogatore occidentale la quota del modo C la
+    // dà solo chi gli risponde (un volo del Patto non risponde mai); falso (di serie): a chiunque, come fino alla 0.101.0. I radar dell'est li regola
+    // `modo_c_a_tutti`, come dalla 0.98.2
+    bool ssr_in_portata = false;
+    bool portata_strumentale = false;
     bool modo_c_da_chi_risponde = false;
     bool con_storia = true;                 // tiene i passaggi per il replay: non per il traffico
 };
@@ -164,6 +177,12 @@ public:
     const std::vector<DisturboRadar>& disturbi() const { return disturbi_; }
     double disturbo_verso(double bx, double by, double bz) const;   // J/N lineare per un bersaglio in quel punto; 0 senza disturbatori
 
+    // 0.102.1 (regola portata_01012, IFF di batteria; dossier 39 §2–§3: il TPX-46 sta sull'ICC e serve PAR e CWAR, che girano sincroni; dossier
+    // 04 §2.3): un radar senza interrogatore suo che riceve le risposte raccolte da quello di un altro radar della stessa batteria, entro la portata
+    // di quell'interrogatore (`ssr_portata_km` dell'altro, se no `ssr_km`, misurata dalla sua antenna) e finché quel radar è acceso. Vale solo per
+    // i bersagli con `ssr_in_portata`: a regola spenta il codice arriva a ogni distanza come prima. nullptr (di serie): il suo interrogatore, o nessuno
+    void iff_da(const Radar* r) { iff_da_ = r; }
+    const Radar* iff_da() const { return iff_da_; }
     const DatiRadar& dati() const { return d_; }
     int id() const { return id_; }
     double x() const { return x_; }
@@ -244,6 +263,9 @@ private:
     int cella_da_ = 0, cella_a_ = -1;
     std::vector<Stato> stati_;
     std::vector<DisturboRadar> disturbi_;
+    const Radar* iff_da_ = nullptr;   // 0.102.1: l'interrogatore comune della batteria
+    // 0.102.1 (regola portata_01012): il bersaglio, a distanza r (m), è oltre lo schermo
+    bool oltre_lo_schermo(const BersaglioRadar& b, double r) const { return b.portata_strumentale && d_.portata_strumentale_km > 0.0 && r > d_.portata_strumentale_km * 1000.0; }
 };
 
 }  // namespace prizrak

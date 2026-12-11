@@ -46,10 +46,13 @@ void regole_di_prova(RegoleVolo& r, bool regola) {
     r.guasti_avionica = false;
     r.segnali_0841 = regola;
 }
-std::unique_ptr<VoloProva> in_volo(double lat, double lon, double sul_terreno, double prua, bool pace, double ora_h, bool regola = true, bool in_cerchio = true, double tensione = -1.0) {
+// `portata`: la regola portata_01012 (0.102.1); spenta per i copioni scritti sui tempi dei radar d'allora (Copione::radar_di_prima)
+std::unique_ptr<VoloProva> in_volo(double lat, double lon, double sul_terreno, double prua, bool pace, double ora_h, bool regola = true, bool in_cerchio = true, double tensione = -1.0,
+                                   bool portata = true) {
     auto v = std::make_unique<VoloProva>(DATI);
     RegoleVolo r = v->regole();
     regole_di_prova(r, regola);
+    r.portata_01012 = portata;
     v->imposta_regole(r);
     prepara(*v, lat, lon, sul_terreno, prua, pace, ora_h, tensione);
     ComandiBanco k;
@@ -201,6 +204,8 @@ struct Copione {
     bool radio_due_volte = false;   // cinque secondi dopo, il tasto un'altra volta
     const char* foto_pronta = nullptr;   // la cabina con la frase pronta, prima di premere il tasto
     double dopo_radio_s = -1.0;     // se positivo, la prova finisce tanti secondi dopo il tasto della radio
+    // --- 0.102.1 ---
+    bool radar_di_prima = false;    // il copione è scritto sui tempi dei radar d'allora: vola con la regola portata_01012 spenta
 };
 struct Esito {
     bool arrivato = false, serie1 = false, visto_dondolio = false, riferito = false, richiamo = false, serie2 = false, serie3 = false, raffica = false, ordine = false, sparato = false, riconosciuto = false;
@@ -233,7 +238,7 @@ Esito scambio(const Copione& k, ScenaMissione* m = nullptr, RegistroComandi* reg
         m->volo().aereo_prova().sau_circuito(m->volo().aereo().stato().x + 8000.0, m->volo().aereo().stato().y, 8000.0, 1);
         r.v = &m->volo();
     } else {
-        r.volo = in_volo(lat, lon, sul_terreno, 0.0, k.tensione < 0.0, k.ora_h, k.regola, true, k.tensione);
+        r.volo = in_volo(lat, lon, sul_terreno, 0.0, k.tensione < 0.0, k.ora_h, k.regola, true, k.tensione, !k.radar_di_prima);
         r.v = r.volo.get();
     }
     VoloProva& v = *r.v;
@@ -1298,6 +1303,11 @@ TEST_CASE("segnali 0.84.2 nel volo, NATO: WILCO per radio su 121,5 vale come il 
 TEST_CASE("segnali 0.84.2 nel volo, NATO: la serie 4 sopra la pista (carrello su): il caccia rialza il suo e rifà la serie 1 verso un altro campo") {
     Copione k;
     k.patto = false, k.serie4 = true, k.tempi_arrivo = IN_FRETTA;
+    // 0.102.1 (regola portata_01012): coi radar d'oggi sull'Hunsrück, oltre lo schermo dei PAR (100 km), il centro vede il Prizrak a 185 s invece
+    // che a 76; Bitburg è già partita per un'eco falsa e tocca a Wildenrath, che arriva accanto a 1682 s invece che a 484 e guida verso Finthen
+    // invece che Pferdsfeld: il copione, scritto sui tempi di Pferdsfeld, non vede la serie 3 e non fa la serie 4. Qui si prova lo scambio dei
+    // segnali, non la catena dell'allarme: il copione vola coi radar d'allora
+    k.radar_di_prima = true;
     k.fino_a = "campo inadatto";
     k.dopo_s = 75.0;
     const Esito r = scambio(k);
@@ -1424,6 +1434,10 @@ TEST_CASE("segnali 0.84.2 nel volo, in esercitazione e in crisi la terra non tro
 TEST_CASE("segnali 0.84.2 nel volo, Patto: il circuito dietro al caccia volato davvero: dalla serie 3 il sottovento, la virata base, il finale e l'atterraggio, senza essere messi sul finale") {
     Copione k;
     k.finestra = false, k.atterra = true, k.circuito_vero = true, k.tempi_arrivo = IN_FRETTA;
+    // 0.102.1 (regola portata_01012): col secondario entro la portata lo scambio è lo stesso fino alla serie 3 (982 s), spostato d'un secondo
+    // (il dondolio a 774 s invece che a 773), e il pilota del copione, che vola il circuito a tempi fissi dietro al caccia, arriva corto sul
+    // finale e tocca il suolo a 94 m di quota e 80 m/s. Il copione è tarato sui tempi di prima: vola coi radar d'allora
+    k.radar_di_prima = true;
     k.dopo_s = 10.0;
     const Esito r = scambio(k);
     INFO("la storia dei caccia:" << r.storia << "\n  il verbale:" << r.verbale << "\n  finale preso a " << r.finale_da_m << " m dalla soglia; quota " << r.v->aereo().stato().z << ", velocità " << r.v->aereo().velocita());

@@ -328,6 +328,7 @@ TEST_CASE("radio 0.84.3: la frase pronta, caso per caso, e che cosa dice la leva
 TEST_CASE("radio 0.84.3: un nastro registrato coi clic sulla leva a due posizioni (com'era fino alla 0.84.2) si rigioca fedele") {
     ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
     m.opzioni_gioco().regole.radio_0843 = false;   // come il gioco della 0.84.2
+    m.opzioni_gioco().regole.portata_01012 = false;   // 0.102.1: e coi radar d'allora (un nastro di prima spegne anche questa regola)
     ComandiBanco inv;
     inv.conferma = true;
     m.passo(inv, DT);

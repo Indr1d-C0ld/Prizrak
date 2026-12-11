@@ -69,6 +69,10 @@ BersaglioRadar aereo(int codice, int codice_est, bool regola) {
 std::unique_ptr<ScenaMissione> porta_aperta(int parti, bool eiettore) {
     auto m = std::make_unique<ScenaMissione>(DATI_R, DATI_R + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m->opzioni_gioco().regole);
+    // 0.102.1: questa prova rigioca il suo nastro come versioni di prima, che spengono la regola portata_01012 (la portata strumentale dei radar e il
+    // secondario entro la portata): vola sul motore della 0.102.0, con quella regola spenta. A regole accese l'impronta di oggi su «Porta aperta» è
+    // 6A78DFAAD2A08B30 (prove_controllore_01021.cpp); a regola spenta resta quella di prima
+    m->opzioni_gioco().regole.portata_01012 = false;
     m->opzioni_gioco().regole.radar_01011 = parti != 0;
     m->opzioni_gioco().regole.eiettore_01011 = eiettore;
     m->volo().parti_radar_01011(parti);
@@ -247,7 +251,7 @@ TEST_CASE("0.101.1: «Porta aperta» col pilota di prova a regole accese, impron
     if (const char* q = std::getenv("PRIZRAK_NASTRO_01011")) a->registro().salva(q);
     const RegistroComandi nastro = RegistroComandi::da_byte(a->registro().in_byte());
     CHECK(nastro.testa.versione == PRIZRAK_VERSIONE);
-    for (const char* versione : {PRIZRAK_VERSIONE, "0.101.0"}) {
+    for (const char* versione : {"0.102.0", "0.101.0"}) {   // 0.102.1: era PRIZRAK_VERSIONE; il volo è quello della 0.102.0 (portata_01012 spenta)
         CAPTURE(versione);
         RegistroComandi n = nastro;
         n.testa.versione = versione;

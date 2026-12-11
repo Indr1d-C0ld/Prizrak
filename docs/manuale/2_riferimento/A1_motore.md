@@ -235,8 +235,8 @@ segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <fil
 stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Dalla 0.74.0 vola con «non ti abbattono»
 (`PilotaProva::regole`, decisione dell'utente dell'8/11/2026). Dalla 0.76.0, col carico vero e col vento di «Porta aperta»:
 
-> **E85ECF44DFB52EC6**, 28.776 passi (7 min 59,6 s), esito parziale, voto 3 (dalla 0.98.2; fino alla 0.98.1 **B11DD66B7D36DB3C**,
-> con gli stessi passi, esito e voto).
+> **6A78DFAAD2A08B30**, 28.776 passi (7 min 59,6 s), esito parziale, voto 3 (dalla 0.102.1; dalla 0.98.2 alla 0.102.0
+> **E85ECF44DFB52EC6**, fino alla 0.98.1 **B11DD66B7D36DB3C**, con gli stessi passi, esito e voto).
 
 È il campanello della simulazione: ogni lavoro che non deve cambiare il volo si chiude controllando che sia rimasta
 quella. Quando cambia, il README del motore dice perché.
@@ -267,6 +267,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.101.1 | **`E85ECF44DFB52EC6`** | 28.776 | invariata: Cottbus col secondario sovietico e il modo C a ovest solo da chi risponde (regola `radar_01011`) non toccano i quadri di «Porta aperta», e l'eiettore per peso (`eiettore_01011`) lascia la KAB-500L a 4,0 m/s. La portata del secondario, che la cambiava, è rimandata, in attesa di una ricerca (E4, §E4.14.5). PARZIALE, voto 3, 479,6 s |
 | 0.100.0 | **`E85ECF44DFB52EC6`** | 28.776 | invariata: la porta 1 delle armi a canna (regola `canna_100`) guarda solo i voli civili in aria, e in «Porta aperta», guerra convenzionale, non ce n'è nessuno (zero controlli). PARZIALE, voto 3, 479,6 s |
 | 0.102.0 | **`E85ECF44DFB52EC6`** | 28.776 | invariata: l'identità dalla rete NATO alla batteria (regola `rete_102`). Per la NATO il Prizrak non è mai un amico, in «Porta aperta» nessun aereo della NATO sta senza risposta davanti a una batteria e nessun collegamento cade: la catena fa quello che faceva. Uguali, a regola accesa e spenta, anche «Cintura nord» in guerra limitata e convenzionale, «Lauda» e il volo del nodo 74 coi danni veri (E4, §E4.19). PARZIALE, voto 3, 479,6 s |
+| 0.102.1 | **`6A78DFAAD2A08B30`** | 28.776 | la portata strumentale dei radar e il secondario entro la portata dell'interrogatore, con l'IFF della batteria I-HAWK (regola `portata_01012`, la patch della 0.101.2), e il controllore civile che riconosce il volo noto con la risposta persa (regola `controllore_01021`; `docs/09` D90 (a), decisione dell'utente dell'11/12/2026). Cambiano i quadri: il PAR non vede oltre i 100 km del suo schermo e i radar lontani non ricevono le risposte. Il volo del Prizrak ha gli stessi fatti (il lancio da A1 a 184,9 s, la KAB sul punto a 192,4 s): PARZIALE, voto 3, 479,6 s. A regole spente torna E85ECF44DFB52EC6; con la sola `controllore_01021` anche. Nessun volo intero cambia esito (E4, §E4.14.6) |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
 `v0.72.6_finestra.prz` della §A1.3.8.
@@ -276,7 +277,8 @@ regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta
 di nastro. Sono uno meno della scena, perché il passo col tasto `Invio` del briefing non è un passo di volo.
 
 **Quale prova la controlla.** Dalla 0.88.1 anche le prove automatiche contengono il valore: `prove_correzione_0881.cpp`,
-`prove_correzione_0882.cpp`, `prove_modo_c_0982.cpp`, `prove_radar_01011.cpp` e `prove_rete_102.cpp` controllano E85ECF44DFB52EC6 (dalla 0.98.2); le prove delle regole
+`prove_correzione_0882.cpp` e `prove_controllore_01021.cpp` controllano 6A78DFAAD2A08B30 (dalla 0.102.1); `prove_modo_c_0982.cpp`, `prove_radar_01011.cpp`, `prove_rete_102.cpp`
+e le prove delle regole dalla 0.99 alla 0.101 volano con `portata_01012` spenta e controllano E85ECF44DFB52EC6 (dalla 0.98.2 alla 0.102.0); le prove delle regole
 dalla 0.95 alla 0.98 (`prove_errore_095.cpp`, `prove_fascicolo_096.cpp`, `prove_avversario_097.cpp`, `prove_avversario_098.cpp`)
 volano con `modo_c_0982` spenta e controllano B11DD66B7D36DB3C, perché rigiocano il nastro come versioni di prima. Si
 controlla anche a mano con `--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
@@ -448,6 +450,8 @@ la versione del nastro basta a deciderle.
 | `radar_01011` | < 0.101.1 | i radar di D85 (capitolo E4, §E4.14.5): (a) l'interrogatore della stazione in `rete.toml` (Cottbus: sovietico) al posto di quello del tipo; (c) la quota del modo C solo al radar a cui il risponditore risponde, anche a ovest (`BersaglioRadar::modo_c_da_chi_risponde`). La portata del secondario (b) è rimandata. Spenta: il modo C a ovest a chiunque, Cottbus con l'ICAO, come alla 0.101.0. Non cambia l'impronta |
 | `eiettore_01011` | < 0.101.1 | l'eiettore della baia per classe di peso (capitolo D1, §D1.3.5): con `balistica_073` le bombe da 1000 kg in su (FAB-1500M54, KAB-1500L) escono a 3,0 m/s, le altre e i missili dall'AKU-58 a 4,0 (`VoloProva::eiettore_m_s(arma)`). Spenta: 4,0 per tutti, come dalla 0.73 |
 | `rete_102` | < 0.102.0 | l'identità dalla rete NATO alla batteria (capitolo E4, §E4.19): il centro NATO dà a ogni sua traccia un'identità (amico se correlata con un piano o con una risposta) e la manda alle batterie I-HAWK col ritardo del collegamento (15–60 s); una traccia senza risposta che la rete dice amica non sveglia la catena; il collegamento cade per un'interruzione dal seme o col centro distrutto, e la batteria in autonomo vede solo il proprio IFF, non riceve ordini e tiene il suo stato delle armi; l'illuminatore si aggancia anche su un altro aereo, e in WEAPONS FREE la batteria lo ingaggia se nella sua zona non è identificato come amico (in TIGHT e in HOLD lo segue); il guasto annunciato non è più «annunciato» per le batterie. Spenta: la catena sceglie fra le tracce senza risposta, come alla 0.101.1. Non cambia l'impronta |
+| `portata_01012` | < 0.102.1 | la portata dei radar e l'IFF della batteria (capitolo E4, §E4.14.6): (1) un radar con `portata_strumentale_km` nei dati (PAR 100 km, TPS-43E 450, TTR del Nike 183, MPQ-53 170) non mostra un'eco oltre quella distanza; (2) il codice e la quota del modo C arrivano a un radar solo entro la portata del suo interrogatore (`ssr_portata_km`, se no `ssr_km`), e il CWAR della I-HAWK riceve le risposte dell'IFF della sua batteria (370 km, nel file del PAR). Spenta: lo schermo senza limite e il secondario a ogni distanza, come alla 0.102.0. **Cambia l'impronta** |
+| `controllore_01021` | < 0.102.1 | la chiamata del controllore civile (capitolo E4, §E4.14.6; la condizione è PROPOSTA DI GIOCO): per il controllore civile dell'ovest un'eco senza risposta data solo da un radar che la vede oltre la portata del suo secondario, dove dice il piano d'un volo che deve rispondere (entro 15 km), è un volo noto con la risposta persa: non ci fa caso, non avvisa, non chiama i militari. Spenta: ogni eco senza risposta è ignota. Da sola non cambia l'impronta: conta con `portata_01012` |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre
@@ -525,7 +529,7 @@ accompagnano no.
 | Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
 | Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
 | Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
-| Impronta del pilota di prova | E85ECF44DFB52EC6, 28.776 passi (fino alla 0.98.1 B11DD66B7D36DB3C) | — | `--istantanea-debriefing` | README del motore, nodo 76 e correzione 0.98.2 | — |
+| Impronta del pilota di prova | 6A78DFAAD2A08B30, 28.776 passi (dalla 0.98.2 alla 0.102.0 E85ECF44DFB52EC6; fino alla 0.98.1 B11DD66B7D36DB3C) | — | `--istantanea-debriefing` | README del motore, nodo 76, correzioni 0.98.2 e 0.102.1 | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
 `replay.cpp` alla versione 0.78.0: nessuno script le genera.
@@ -622,8 +626,8 @@ accumulano 1.000.000 µs, cioè 59 passi (983.353 µs) col resto di 16.647 µs: 
 sessantesimo arriva al fotogramma dopo. Poi un fotogramma da 10 s: si taglia a 250.000 µs, e
 (250.000 + 16.647)/16.667 = 15,998 dà **15 passi**. Restano 16.642 µs, quindi α = 0,9985.
 
-**Fuori dalle prove automatiche.** L'impronta del pilota di prova (E85ECF44DFB52EC6 dalla 0.98.2; B11DD66B7D36DB3C fino
-alla 0.98.1) si controlla anche a mano con `--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
+**Fuori dalle prove automatiche.** L'impronta del pilota di prova (6A78DFAAD2A08B30 dalla 0.102.1; E85ECF44DFB52EC6 dalla 0.98.2
+alla 0.102.0; B11DD66B7D36DB3C fino alla 0.98.1) si controlla anche a mano con `--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
 con `--istantanea-replay`.
 
 ## A1.8 Fonti

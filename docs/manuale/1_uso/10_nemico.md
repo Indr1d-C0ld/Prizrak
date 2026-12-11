@@ -67,6 +67,17 @@ La NATO si preoccupa di chi non risponde a ovest; l'est di chi non risponde a es
 Una chiamata che arriva mette la difesa NATO **all'erta senza sapere dove siete** (§10.4). Un equipaggio civile che vi vede da
 vicino fa rapporto: il controllore, una volta su due, lo passa ai militari.
 
+**I radar hanno uno schermo, e il secondario una portata** (*correzione 0.102.1, regole `portata_01012` e `controllore_01021`*). Dalla 0.102.1
+il radar di scoperta della I-HAWK non mostra niente oltre i **100 km** del suo schermo, per grande che sia l'eco (il TPS-43E oltre i 450, il
+radar del Patriot oltre i 170), e un radar riceve il codice e la quota d'un aereo solo entro la portata del suo interrogatore (370 km per i
+radar civili di Francoforte e per l'IFF della batteria, 400 per il TPS-43E). Per voi vuol dire due cose. Lontano dalle batterie il centro
+NATO vi vede più tardi, e i caccia d'allarme arrivano dopo. E il controllore civile **non chiama più i militari per un aereo di linea**
+che uno dei suoi radar vede oltre la portata del secondario: se l'eco sta dove dice il piano d'un volo atteso, per lui è un volo noto che
+a quel radar non risponde (è una PROPOSTA DI GIOCO: la procedura vera non l'abbiamo trovata). Per voi non cambia: non avete un piano
+all'ovest, e chi vi vede vi vede da vicino. Un aereo che esce dal suo piano di più di 15 km resta un'eco ignota anche per lui.
+I numeri nel volume 2, capitolo E4, §E4.14.6. L'impronta del pilota di prova su «Porta aperta» cambia, dichiarata: **6A78DFAAD2A08B30**
+(28 776 passi, PARZIALE 3, 479,6 s, come prima; fino alla 0.102.0 E85ECF44DFB52EC6).
+
 ## 10.3 I caccia d'allarme
 
 *Nodo 53, versione 0.53.0.* Il QRA, il turno d'allarme: due aerei pronti, a ogni base. Partono per una traccia che resta ignota sul

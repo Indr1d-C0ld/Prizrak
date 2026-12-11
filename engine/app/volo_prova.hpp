@@ -1291,6 +1291,9 @@ public:
     // 0.101.1 (regola radar_01011): solo per le prove, quali delle due parti valgono a regola accesa (1 Cottbus col secondario della stazione,
     // 4 il modo C a ovest solo da chi risponde; il 2, la portata del secondario, è rimandato). Di serie tutte: nel gioco non si tocca
     void parti_radar_01011(int m) { parti_01011_ = m; }
+    // 0.102.1 (regola portata_01012): solo per le prove, quali delle due parti valgono a regola accesa (1 la portata strumentale dei radar,
+    // 2 il secondario entro la portata dell'interrogatore, con l'IFF della batteria I-HAWK). Di serie tutte e due: nel gioco non si tocca
+    void parti_portata_01012(int m) { parti_01012_ = m; }
     void grafica(const OpzioniGrafica& g);
     const OpzioniGrafica& grafica() const { return grafica_; }
     void regolazioni_brandeggio(const RegolazioniBrandeggio& r) { brandeggio_ = Brandeggio(r); }   // dalle opzioni
@@ -2516,6 +2519,9 @@ private:
     static constexpr int ID_MUTI_PROVA = 980;
     std::vector<MutoProva> muti_prova_;
     int parti_01011_ = 7;   // 0.101.1: le parti della regola radar_01011 (parti_radar_01011, solo per le prove)
+    int parti_01012_ = 3;   // 0.102.1: le parti della regola portata_01012 (parti_portata_01012, solo per le prove)
+    bool ssr_in_portata() const { return regole_.portata_01012 && (parti_01012_ & 2); }
+    bool portata_strumentale() const { return regole_.portata_01012 && (parti_01012_ & 1); }
     bool modo_c_da_chi_risponde() const { return regole_.radar_01011 && (parti_01011_ & 4); }
     FirmaRadar firma_intruso_ = FirmaRadar::costante(5.0);
     void crea_patto();

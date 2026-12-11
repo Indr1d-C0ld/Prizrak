@@ -457,6 +457,7 @@ void VoloProva::missili_nel_cielo() {
         q.destra = {b.vy / v, -b.vx / v, 0.0};
         q.pioggia = &campo_pioggia_;
         q.firma = &firma;
+        q.portata_strumentale = portata_strumentale();   // 0.102.1: oltre lo schermo, nessuna eco
         q.con_storia = false;
         bersagli_cielo_.push_back(q);
     }
