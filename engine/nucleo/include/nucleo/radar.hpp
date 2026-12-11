@@ -9,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -176,6 +177,9 @@ public:
     bool emette_su(int id_bersaglio) const;          // illuminatore puntato su quel bersaglio
     bool traccia_senza_risposta() const;             // una traccia aperta che all'IFF non risponde
     int senza_risposta_vicina() const;               // la più vicina al radar di quelle: l'id, 0 se non ce n'è. Un eco falso ha l'id negativo
+    // 0.102 (regola rete_102): la stessa scelta, saltando le tracce che chi chiede sa amiche da un'altra fonte (`salta(id)` vero: l'identità che
+    // il centro ha mandato alla batteria). Senza funzione è `senza_risposta_vicina()`
+    int senza_risposta_vicina(const std::function<bool(int)>& salta) const;
     const TracciaRadar* traccia_di(int id_bersaglio) const;
     int inseguito() const { return inseguito_; }
     void falsi(bool si) { falsi_attivi_ = si; }      // gli echi falsi: solo quando il radar ha davanti il traffico

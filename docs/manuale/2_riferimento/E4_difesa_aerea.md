@@ -268,6 +268,8 @@ quota misurata, e un piano spiega un'eco sola: §E4.14.1.*
 **Chi è «annunciato».** Per la catena delle batterie (`traccia_senza_risposta`) e del centro non contano le tracce
 annunciate: i transponder guasti dichiarati e tutti i voli del Patto, che all'interrogatore occidentale non rispondono
 per costruzione. Sul quadro NATO un volo del Patto di qua dal confine resta comunque una traccia sconosciuta.
+*Dalla 0.102.0 (regola `rete_102`) è annunciato solo chi è del Patto: il guasto dichiarato lo sa il centro, che lo dice
+alle batterie col collegamento (§E4.19).*
 
 **I caccia sul quadro.** Anche i caccia d'allarme in aria sono bersagli dei radar, con un codice e un piano depositato
 (NATO 7400 + id, Patto 6000 + id): i quadri li correlano.
@@ -599,6 +601,9 @@ le tracce.
 `DifesaAerea::catena` (`difesa.cpp:583–671`), ogni passo, per ogni batteria. La batteria (sito con gli illuminatori, la
 `batteria_ihawk` di `data/siti/`) ha un PAR, un CWAR, due HPI con le loro sezioni di lanciatori e un BCC. Gli stati sono
 quelli del volume 1, capitolo 6, §6.3; qui le transizioni.
+
+*Dalla 0.102.0 (regola `rete_102`) le tracce senza risposta che il centro ha detto amiche non contano, l'illuminatore si
+aggancia anche su un altro aereo, e una batteria senza collegamento non riceve l'ordine: §E4.19.*
 
 **Che cosa la sveglia.**
 
@@ -2610,7 +2615,7 @@ Nel motore delle armi **non si estrae niente**. L'esito lo decide il volo (`esit
 - **I caccia.** Quelli della reazione NATO la cui pratica ha quell'aereo come vero (`ReazioneAerea::id_vero_pratica`) sparano con `fuoco_caccia` nel motore delle ondate. Le loro scorte stanno nel motore che le usa (ognuno ha una pratica sola).
 - **L'esito** (`esito_ondata_101`). Un missile: per distanza di scoppio contro il raggio della spoletta, come le difese del Patto su un aereo NATO (§E4.10.7): entro `letale_per_raggio` = 0,4 del raggio cade, fino al raggio cade con probabilità che cala (estrazione `uniforme_nato(seme, 0x101E5, n)`), se no è colpito. Un colpo di cannone a segno: colpito. Colpito vuol dire **torna dritto alla sua base** da lì (`CalendarioAereo::rientra_dritto`, lo stesso `abort_militare` d'un guasto): fuori dal corridoio (STIMA). Caduto: `CalendarioAereo::colpito`, i rottami, l'esplosione.
 - **Le scorte in comune** (`in_comune`): la regola del nodo 98 (§E4.17) fra `nato_` e `nato_ondata_`, coi pezzi accoppiati **per nome** (il primo motore ha dopo quelli dello scenario le armi di reparto delle colonne). Il motore delle ondate nasce con le scorte che il primo ha in quel momento; un pezzo fuori uso in uno è fuori uso nell'altro.
-- **L'I-HAWK** della missione (`DifesaAerea`, §E4.3) guarda solo il Prizrak: non entra.
+- **L'I-HAWK** della missione (`DifesaAerea`, §E4.3) guarda solo il Prizrak: non entra. *Dalla 0.102.0 può ingaggiare un aereo della NATO non identificato come amico (§E4.19); quelli del Patto restano fuori dalla sua catena.*
 - **Misure** (`prove_fronte_101.cpp`, «Porta aperta» alle 13:42, teatro in guerra aperta). Coi reparti dello scenario: il Patriot di Hanau e il Nike di Lich inseguono la seconda ondata appena entra, il Gepard di Homberg la tiene a 4,8 km e non arriva a sparare, i Redeye la scoprono; nessun lancio. Con un Roland di prova sotto la via (50,90 N 9,80 E): **6 lanci, un Su-24 abbattuto, uno colpito** che rientra dritto, scorte in comune toccate in 488 passi.
 
 **Il fuoco amico al rientro «o»** (dossier 05 §8.2: «se si esce dal corridoio o l'IFF non risponde»). Con `fronte_101` un nostro delle ondate al rientro (`rientro_101`):
@@ -2625,3 +2630,109 @@ protezione: nato = falso, corridoio = ¬fuori, finestra = vero, iff_parol = ¬mu
 La catena decide come per il Prizrak (§E4.10): chi sente il Parol' giusto non lancia (32 §7.3); dentro il corridoio e la finestra nessuno spara (32 §8.2); fuori, le armi a vista decidono con la loro probabilità. Chi è nel corridoio senza IFF non è candidato: è nel piano (dossier 13 §8.5 punto 4a), e non occupa il posto del solo intruso. Misurato alle 5:35, rientro imposto alla prima ondata (`prova_rientro_101`): fuori e muti 2 colpiti; fuori col Parol' 2 colpiti dalle armi a vista e 7 lanci bloccati dal Parol'; dentro e muti nessuno. Il fatto dice com'era: «… dei nostri, fuori dal corridoio, col Parol' che risponde, colpito (fuoco amico)».
 
 **Che cosa non fa.** Più d'un aereo alla volta, contro le ondate come contro i pacchetti. L'I-HAWK contro le ondate. I radar NATO che triangolano il disturbo. A regola spenta, nella sortita che apre la guerra, in guerra fredda, in crisi e in guerra limitata: il motore di prima, bit per bit.
+
+## E4.19 L'identità dalla rete NATO alla batteria (nodo 102, regola `rete_102`)
+
+*Nodo 102, versione 0.102.0. Regola `rete_102` (A1, §A1.3.8): accesa di serie, spenta per i nastri di prima della 0.102.0, non scritta sul nastro. Codice: `app/difesa.{hpp,cpp}` (`identita_dal_centro`, `identita`, `aggiorna_rete`, `stato_armi`, `libera_rete`, `libera_su`, e le parti segnate 0.102 di `aggiorna_centro`, `catena`, `lancia`, `passo`), `nucleo/radar.{hpp,cpp}` (`senza_risposta_vicina(salta)`), `app/quadro_radar.{hpp,cpp}` (`ha_un_piano`), `app/nato.hpp` (`SchemaNato::ostile_dichiarato`), `app/volo_prova.cpp` (`quadri_passo`, `cielo_passo`, `esiti_difesa`). Dati: `data/scenari/slice_fulda.toml` `[rete]`. Fonti: dossier 39 §4, §5, §6 (strada b); 30 §8.1, §8.2; 04 §4, §6.4. Per il giocatore: volume 1, capitolo 10, §10.21.*
+
+**Che cosa dicono le fonti, e che cosa ne prende il motore.**
+
+| Fatto | Confidenza | Nel motore |
+|---|---|---|
+| La correlazione coi piani di volo la fa il centro (CRC), non la batteria | [A] (dossier 39 §4.2) | la fa `QuadroRadar` del centro NATO (§E4.3.4), com'era; la batteria non correla |
+| L'identità scende al battaglione (TSQ-73, TADIL-B) e alla batteria (ATDL-1) | [A] per l'esercito USA del 1984; [M] per MCC e BOC in Germania (39 §4.1) | `identita_dal_centro`, una volta al secondo |
+| La rete dati non ha riserva; senza collegamento la batteria va in autonomo e vede solo il proprio IFF | [A] (39 §4.1, §4.3) | `Batteria::collegata`, `aggiorna_rete` |
+| WEAPONS FREE: si spara su ciò che non è identificato come amico; TIGHT: solo su un ostile positivo; HOLD: solo autodifesa | [A] (39 §5.1; 30 §8.1) | `stato_armi`, `libera_rete`, `libera_su` |
+| La mancata risposta all'IFF non è prova d'ostilità | [A] (39 §5.1) | uno sconosciuto in TIGHT si segue e non s'ingaggia |
+| Nei corridoi MRR/LLTR lo stato resta TIGHT | [A] (39 §5.1) | `nel_corridoio`; **nessun corridoio nei dati** (quelli veri non si sono trovati) |
+| Nelle MEZ gli amici sono esclusi: è la posizione che identifica | [A] (39 §5.1) | la zona d'ingaggio per chi non è il Prizrak: a ovest del confine interno (`rete_zona`) |
+
+**L'identità al centro.** Una volta al secondo, dopo l'aggiornamento dei quadri, il volo passa a `DifesaAerea` ogni traccia del quadro NATO col suo aereo vero (`TracciaQuadro::id_vero`, che qui fa da numero di traccia sul collegamento):
+
+```
+amico al centro  ⇔  la traccia è correlata, o VFR (codice 7000),
+                    o è in corso, nata nei primi 60 s del volo, e ha già un piano che la spiega (ha_un_piano)
+```
+
+L'ultima riga è per l'inizio del volo: il centro conosceva già chi era in aria prima del decollo del Prizrak (60 s: STIMA, il tempo perché i radar del centro aprano le tracce). Più tracce del quadro per lo stesso aereo (una col codice da un radar, una senza da un altro): basta che una sia amica. Una traccia che il quadro non ha è sconosciuta. Il centro di `DifesaAerea` (§E4.3.9) usa l'identità **subito**: una traccia senza risposta che è amica al centro non lo sveglia e non è il suo bersaglio.
+
+**Il ritardo del collegamento.** Ogni cambio d'identità al centro arriva alle batterie dopo
+
+```
+ritardo = ritardo_s[0] + (ritardo_s[1] − ritardo_s[0]) · U(seme, 0x102D00 + id, numero del cambio)        15–60 s
+```
+
+Fino ad allora le batterie hanno l'identità di prima. Un cambio che torna indietro prima d'arrivare non arriva mai (il centro che perde la traccia per qualche secondo). Per le tracce «già note» all'inizio del volo il ritardo è zero.
+
+**L'identità alla batteria** (`identita(batteria, id)`), nell'ordine:
+
+1. una risposta al suo IFF su PAR o CWAR accesi → **amico** (l'interrogatore sta sull'ICC e serve i due radar: dossier 39 §3);
+2. senza collegamento → **sconosciuto**;
+3. l'identità d'amico arrivata dal centro → **amico**;
+4. il Prizrak, se lo schema lo ha dichiarato ostile (`SchemaNato::ostile_dichiarato`: ha attaccato e sono passati i ritardi del §E4.9.1, o in allerta un caccia l'ha identificato a vista) → **ostile**;
+5. altrimenti **sconosciuto**.
+
+**Il collegamento** (`aggiorna_rete`, ogni passo, per batteria). Cade per un'interruzione, perché lo tagliano da fuori (`collegamento`, per le prove), o perché il centro non è più attivo (via il bunker o le antenne: §E4.3.9). Le interruzioni sono un processo di Poisson per batteria:
+
+```
+t_giu(n) = t_su(n−1) − interruzione_media_s · ln U(seme, 0x102A00 + batteria, 2n)
+t_su(n)  = t_giu(n) + durata[0] + (durata[1] − durata[0]) · U(seme, 0x102A00 + batteria, 2n + 1)
+```
+
+Uno scenario senza `[centro]` non ha collegamento: le batterie sono in autonomo da sempre, senza fatti nel debriefing.
+
+**In autonomo** la batteria: vede solo il proprio IFF (punto 2); non riceve l'ordine del centro (`punto` falso) e non sa che l'ordine è andato a un'altra (`a_un_altra` falso); il centro non le assegna bersagli; tiene lo stato delle armi dell'istante in cui ha perso il collegamento.
+
+**Lo stato delle armi della batteria** (`stato_armi(batteria, bx, by)`, per un bersaglio in quel punto):
+
+```
+senza schema NATO:            FREE se le armi sono libere (§E4.3.14), se no HOLD
+armi non ferme (guerra):      FREE
+con la zona delle operazioni: FREE se il bersaglio è dentro (§E4.13), se no lo stato dello schema
+altrimenti:                   SchemaNato::stato(SAM, t)          t = adesso, o l'istante della perdita del collegamento
+dentro un corridoio:          mai più di TIGHT
+```
+
+**Chi si ingaggia.**
+
+| Bersaglio | FREE | TIGHT | HOLD |
+|---|---|---|---|
+| Il Prizrak, batteria collegata, fuori dai corridoi | come prima: `libera` (§E4.9.1), bit per bit | come prima | come prima |
+| Il Prizrak, in autonomo | sì | no: l'identificazione d'ostilità non arriva (salvo autodifesa) | no (salvo autodifesa) |
+| Il Prizrak, il centro lo dà per amico (sotto) | no | no | no |
+| Un altro aereo, amico per la batteria | no: non entra nemmeno fra le tracce da valutare | no | no |
+| Un altro aereo, sconosciuto, nella zona d'ingaggio | **sì** | no: seguito | no: seguito |
+| Un altro aereo, sconosciuto, fuori dalla zona | no: seguito | no | no |
+
+**La catena con gli altri aerei.** A regola accesa `scoperto` e `scelta` (§E4.3.10) guardano le tracce senza risposta **che non sono amiche per la rete** (`Radar::senza_risposta_vicina(salta)`). L'illuminatore si aggancia anche su un altro aereo, se è la traccia scelta e se è un aereo (un volo del calendario o un caccia: `rete_aerei`); echi falsi, missili e nubi di chaff no, come sempre. Per un altro aereo la distanza dall'illuminatore è la sua, non quella del Prizrak. In Pronta al lancio parte un MIM-23B se `libera_su` lo permette (`MissileHawk::voluto`), guidato finché l'illuminatore lo tiene; lo scoppio vicino dà l'evento `colpito_ingaggiato`, e l'aereo cade entro 8 m o resta danneggiato (come per l'eco sbagliata, §E4.9.6). Un aereo colpito non è più un bersaglio. Se l'identità d'amico arriva dopo, la batteria molla la traccia (`FattoRete::cessato`) e il missile in volo resta senza illuminatore.
+
+**Il guasto annunciato.** Fino alla 0.101 un volo col risponditore guasto era «annunciato» (`BersaglioRadar::annunciato`) e nessuna batteria lo guardava. A regola accesa è annunciato solo chi è del Patto (che resta fuori dalla catena, come prima); il guasto lo sa il centro, che correla per posizione entro 15 km dal piano (§E4.3.4), e lo dice alle batterie.
+
+**Il Prizrak.** Non ha un piano depositato a ovest e non risponde: per il centro NATO è sconosciuto, mai amico. Un caso solo: il quadro correla per posizione un'eco senza risposta col piano d'un volo che ha annunciato il guasto, e se quell'eco è il Prizrak gli dà quel nome (è così dal nodo 49). Allora, dalla 0.102, anche le batterie collegate lo hanno per amico. Misurato nei cinque voli della tabella qui sotto: 0 secondi.
+
+*Parametri (`data/scenari/slice_fulda.toml`, `[rete]`; `DatiRete`)*
+
+| Parametro | Valore | Unità | Fonte | Confidenza |
+|---|---|---|---|---|
+| `ritardo_s` | 15–60 | s | dossier 04 §6.4 («CRC → batteria 15–60 s»), 30 §7 | STIMA |
+| `interruzione_media_s` | 28 800 | s | nessuna: la rete non ha riserva [A], quanto spesso cadesse non si è trovato | STIMA senza fonte |
+| `interruzione_durata_s` | 60–300 | s | nessuna | STIMA senza fonte |
+| `[[rete.corridoio]]` | nessuno | — | i corridoi veri della fascia HAWK del 1986 non si sono trovati (39 §7) | — |
+| Tracce «già note» all'inizio | 60 | s | `volo_prova.cpp`, `GIA_NOTE_S` | STIMA |
+| Aereo che cade per lo scoppio | ≤ 8 | m | come §E4.9.6 | STIMA |
+
+**Che cosa si misura** (`prove_rete_102.cpp`; la misura con `PRIZRAK_MISURA_102=tutti`).
+
+| Volo col pilota di prova | Regola spenta | Regola accesa |
+|---|---|---|
+| «Porta aperta», guerra convenzionale | E85ECF44DFB52EC6, 28 776 passi, PARZIALE 3 | **uguale** |
+| «Porta aperta» coi danni veri (nodo 74) | ACBFFF20341CA52A, 16 888 passi, MIM-23B a 11 m | **uguale** |
+| «Cintura nord», guerra limitata | 8463C393A98E7480, 161 129 passi, PARZIALE 3 | **uguale** |
+| «Cintura nord», guerra convenzionale | E19DEB58AD8EB3F9, 161 129 passi, PARZIALE 3 | **uguale** |
+| «Lauda», guerra limitata | 24F0D6ED8A9821EF, 43 586 passi, FALLITA 1 | **uguale** |
+
+In nessuno dei cinque un aereo della NATO sta senza risposta davanti a un PAR o a un CWAR di una batteria, e nessun collegamento cade (il seme non ne estrae in quei minuti). Con le interruzioni forzate a una ogni 600 s (`VoloProva::prova_interruzioni`, solo per le prove): «Porta aperta» ha una caduta a 318 s, impronta 742E61975BC63D97, stesso esito e stesso voto; «Lauda» cinque cadute, impronta 956831AEC97A1C8D, stessi lanci e stesso esito.
+
+Sul banco (una batteria, un aereo senza risposta che le va incontro da 30 km, WEAPONS FREE): amico per il centro e collegata, nessun lancio e la batteria resta a riposo; col collegamento tagliato, aggancio, lancio e scoppio sull'aereo; sconosciuto e collegata, lo stesso; in TIGHT e in HOLD, agganciato e nessun lancio; fuori dalla zona o in un corridoio di prova, agganciato e nessun lancio. Il ritardo misurato su una traccia: 25,9 s.
+
+**Che cosa non fa.** I corridoi (mancano i dati). Il collegamento che porta l'identità alla traccia sbagliata. Il battaglione come gradino a parte, con un suo ritardo. Il quadro del centro che perde le tracce dei radar d'una batteria in autonomo (continua a riceverle). La qualità dell'avversario (§E4.12) non sposta il ritardo del collegamento né le interruzioni. Gli aerei del Patto nella catena dell'I-HAWK (contro le ondate lavora il motore del §E4.18). Le difese del nodo 82 (Nike, Patriot, corto raggio) decidono come prima, sul solo Prizrak. La portata strumentale del PAR e l'IFF della batteria (la correzione rimandata della 0.101.2, §E4.14.5) vengono dopo.

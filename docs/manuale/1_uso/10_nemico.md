@@ -3,7 +3,7 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18); dalla 0.98.0 l'avversario in guerra: in guerra limitata i colpi mirati della NATO dentro la zona, col teatro in guerra aperta il cielo di guerra coi pacchetti della NATO, le ondate del Patto, le scorte in comune delle difese amiche, il fuoco amico al rientro e l'incursione sulla Sosna (§10.19). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18); dalla 0.98.0 l'avversario in guerra: in guerra limitata i colpi mirati della NATO dentro la zona, col teatro in guerra aperta il cielo di guerra coi pacchetti della NATO, le ondate del Patto, le scorte in comune delle difese amiche, il fuoco amico al rientro e l'incursione sulla Sosna (§10.19); dalla 0.102.0 l'identità che scende dal centro alla batteria I-HAWK: amico, sconosciuto, ostile, il ritardo del collegamento, il modo autonomo, gli stati delle armi con l'identità (§10.21). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`, `avversario` (dalla 0.97.0), `volo_guerra.cpp` (dalla 0.98.0);*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`, `data/scenari/avversario_097.toml` (dalla 0.97.0), `data/scenari/avversario_098.toml` (dalla 0.98.0).*
@@ -150,6 +150,8 @@ ora compare solo se quel caccia voi lo vedete: prima compariva anche col caccia 
 
 Le batterie I-HAWK, la loro catena e i missili sono al capitolo 6, §6.3; il centro di Lauda al §6.3, e come lo si zittisce al
 capitolo 12, §12.1.1. Qui le cose che stanno intorno.
+
+*Dalla 0.102.0 il centro dice alle batterie chi è chi, e una batteria può restare senza collegamento: §10.21.*
 
 **Il centro sa dove siete se:** un PAR, un CWAR o un TPS-43E acceso ha la vostra traccia senza risposta (un radar rotto da una
 bomba non riporta più niente, nemmeno la traccia che aveva quando si è rotto: dalla 0.73.1); l'E-3 ce l'ha; due ascoltatori vi
@@ -323,7 +325,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 - **I caccia NATO** dalla 0.82 hanno le armi e le usano secondo lo schema del §10.11; in guerra aperta però fino alla 0.97 non si alzava nessuno, perché il cielo era chiuso; *dalla 0.98.0* c'è il cielo di guerra, e i caccia d'allarme ci sono (§10.19).
 - Nessuna azione dei caccia oltre identificare, scortare, difendersi e, dove lo schema lo permette, sparare: niente atterraggio imposto, niente scorta fino a terra.
 - Un solo controllore per centro, senza settori né stanchezza; all'est la chiamata di un controllore resta un fatto, senza seguito.
-- Dalla 0.82 l'illuminatore dell'I-HAWK può prendere l'eco sbagliata fra due aerei a meno di 400 m (una volta su tre, STIMA), e il missile va su quella; non ci sono radar sul Baltico né oltre il bordo est.
+- Dalla 0.82 l'illuminatore dell'I-HAWK può prendere l'eco sbagliata fra due aerei a meno di 400 m (una volta su tre, STIMA), e il missile va su quella; non ci sono radar sul Baltico né oltre il bordo est. *Dalla 0.102.0* la batteria può anche ingaggiare per scelta un aereo che non è identificato come amico (§10.21); i corridoi degli amici attraverso la fascia dei missili non ci sono, perché quelli veri non si sono trovati.
 - Il corridoio concordato per i caccia del Patto c'è nel codice, ma nessuna missione lo usa.
 - Le colonne dalla 0.82 rispondono con le armi di reparto solo se attaccate (§10.11); Stinger e Gepard ci sono, ma fermi nelle loro posizioni. *Dalla 0.97.0*, in crisi, il corto raggio dello scenario NATO cambia posto di notte, fra un volo e l'altro, mai durante il volo (§10.18).
 - Il TPS-43E e il centro non si spostano, nemmeno in crisi (§10.18); i siti dei SAM dell'est non si colpiscono.
@@ -1047,3 +1049,54 @@ Sul registro: «DIFESE NATO: ABBATTUTO …» o «COLPITO …»; nel debriefing: 
 Fuori dal corridoio è chi un guasto **o un colpo della NATO** fa tornare dritto. Misurato alle 5:35 imponendo il rientro alla prima ondata: fuori e muti, 2 dei nostri colpiti; fuori col Parol', 2 colpiti dalle armi a vista e 7 lanci bloccati dal Parol'; nel corridoio senza IFF, nessuno.
 
 **Il pilota di prova.** «Porta aperta» è la sortita che apre la guerra: impronta **E85ECF44DFB52EC6**, 28 776 passi, PARZIALE 3, invariata. Un nastro di prima della 0.101.0 si rivede col cielo di guerra della 0.98.
+
+## 10.21 Chi è chi: l'identità che scende dal centro alla batteria
+
+*Nodo 102, versione 0.102.0 (regola `rete_102`). Riferimenti: dossier 39 §4, §5 e §6 (la strada b), 30 §8, 04 §4; decisione dell'utente del 06/12/2026. I numeri nel volume 2: capitolo E4, §E4.19. I dati in `data/scenari/slice_fulda.toml`, `[rete]`. Nessun tasto nuovo, nessuna spia nuova.*
+
+**Che cosa c'era prima.** Fino alla 0.101 una batteria I-HAWK decideva da sola, guardando i propri radar: una traccia che non rispondeva all'IFF era un problema, una che rispondeva no. Un aereo della NATO col risponditore guasto e il guasto annunciato «non era un problema» per nessuna batteria, perché il motore lo sapeva al posto loro. Nelle fonti non va così: **la batteria non confronta le tracce coi piani di volo**. Lo fa il centro (il CRC), e l'identità scende al battaglione e da lì alla batteria sulla rete dati [A]. La batteria di suo ha soltanto l'IFF.
+
+**Tre identità.** Per ogni traccia dei suoi radar la batteria ha sullo schermo una di queste:
+
+| Identità | Da dove viene |
+|---|---|
+| **amico** | risponde all'IFF della batteria, oppure il centro l'ha correlata con un piano di volo o con una risposta al suo secondario, e gliel'ha detto |
+| **sconosciuto** | tutto il resto: nessuna risposta, nessun piano, oppure la notizia non è ancora arrivata |
+| **ostile** | lo dichiara chi ne ha l'autorità: ha attaccato e la notizia ha fatto il giro, o in crisi un caccia l'ha identificato a vista (§10.11) |
+
+La mancata risposta all'IFF non fa un ostile: «la mancata risposta non è prova positiva che sia un nemico» [A].
+
+**Il ritardo.** Quando il centro cambia idea su una traccia, alla batteria la notizia arriva **da 15 a 60 secondi dopo** (STIMA: i ritardi veri fra centro e batteria non si sono trovati). Il valore lo sceglie il seme, traccia per traccia. Il centro, dal canto suo, ci mette da 1 a 3 minuti a confrontare una traccia nuova coi piani (§10.2). Ciò che il centro trova già in aria nel primo minuto del volo le batterie lo sanno subito: il mondo c'era prima del vostro decollo.
+
+**Gli stati delle armi, con l'identità.**
+
+| Stato | Quando | Che cosa fa la batteria |
+|---|---|---|
+| WEAPONS HOLD | in pace | segue, non spara; solo l'autodifesa di chi è attaccato |
+| WEAPONS TIGHT | in crisi; in pace dopo un attacco; **sempre dentro un corridoio degli amici** | spara solo su un **ostile** dichiarato. Uno sconosciuto lo segue con l'illuminatore e non spara |
+| WEAPONS FREE | in guerra; in guerra limitata dentro la zona delle operazioni (§10.15) | spara, **nella sua zona**, su ciò che **non è identificato come amico** |
+
+La zona della batteria, per chi non siete voi, sta a ovest del confine interno: un aereo di là «non è un problema», come sempre. I corridoi degli amici attraverso la fascia dei missili (MRR, LLTR) nel gioco **non ci sono**: quelli veri del 1986 non si sono trovati. Il motore li sa leggere dallo scenario, se un giorno qualcuno li mette.
+
+**Il modo autonomo.** La rete dati non ha riserva [A]. Una batteria perde il collegamento col centro:
+
+- per un'**interruzione**: in media una ogni 8 ore per batteria, lunga da 1 a 5 minuti (STIMA, senza fonte: quanto spesso cadesse non si sa);
+- quando **il centro non c'è più**: via le antenne o il bunker di Lauda (capitolo 12, §12.1.1).
+
+Senza collegamento la batteria è **in autonomo**: vede solo il proprio IFF, non riceve gli ordini del centro, non sa a chi il centro ha dato il bersaglio, e tiene lo stato delle armi che aveva. Decide da sé.
+
+**Che cosa vuol dire per voi.**
+
+- **Per la NATO non siete mai un amico.** Con la batteria collegata il vostro ingaggio è quello di prima, bit per bit: la catena, i tempi, lo schema del §10.11.
+- **Una batteria in autonomo in guerra** spara lo stesso, e non aspetta l'ordine: se il centro aveva dato il bersaglio a un'altra, lei non lo sa e lavora su ciò che vede.
+- **Una batteria in autonomo in crisi** non riceve la dichiarazione d'ostilità: resta a seguirvi senza sparare, salvo che l'abbiate attaccata.
+- **Togliere Lauda** lascia ogni batteria da sola, come prima; dalla 0.102 la lascia anche **senza l'identità degli altri**: può prendere per sconosciuto uno dei suoi.
+- **Non lo vedete in volo.** Lo dice il debriefing: «la batteria I-HAWK di … perde il collegamento col centro», «… ritrova il collegamento».
+
+**Gli altri aerei.** Dalla 0.102 l'illuminatore dell'I-HAWK può agganciare **un aereo che non siete voi**, e con le armi libere la batteria lo ingaggia. Succede a un aereo della NATO che non risponde all'IFF (un risponditore guasto) quando la batteria non ha la sua identità: perché è in autonomo, o perché il centro non l'ha ancora correlato. Se l'identità arriva dopo, la batteria molla la traccia e il missile in volo resta senza illuminatore. Sul registro: «LANCIO MIM-23B DA … SU UN ALTRO AEREO», «MIM-23B SU UN ALTRO AEREO: ABBATTUTO …». Non è colpa vostra, e nel fascicolo non c'è nesso con voi. Gli aerei del Patto restano fuori dalla catena dell'I-HAWK, come prima: contro le ondate lavorano le altre difese (§10.20).
+
+**L'ombra di un guasto annunciato.** Il centro riconosce un volo col risponditore guasto solo per posizione: un'eco senza risposta entro 15 km da dove il piano lo vuole (§10.2). Se quell'eco siete voi, il centro vi dà il suo nome, e dalla 0.102 lo dice anche alle batterie collegate, che non vi cercano. Un volo su duecento ha il guasto (STIMA): non è una tattica, è un caso.
+
+**Il pilota di prova.** «Porta aperta» è guerra convenzionale, WEAPONS FREE, e nel suo cielo nessun aereo della NATO resta senza risposta davanti a una batteria: impronta **E85ECF44DFB52EC6**, 28 776 passi, PARZIALE 3, **invariata**. Un nastro di prima della 0.102.0 si rivede con la catena d'allora.
+
+**Che cosa non c'è.** I corridoi veri. Le procedure di rientro degli amici e le fasce di quota (non trovate). Un collegamento che sbaglia traccia: l'identità arriva alla traccia giusta, o non arriva. Il battaglione come gradino a parte: il ritardo è uno solo, dal centro alla batteria. La portata del PAR e l'IFF della batteria (la correzione rimandata della 0.101.2) vengono dopo questo nodo.

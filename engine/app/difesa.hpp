@@ -25,6 +25,7 @@ namespace prizrak {
 class Terreno;
 class SchemaNato;
 class Contromisure;
+enum class StatoArmi : std::uint8_t;   // app/nato.hpp
 
 enum class StatoBatteria : std::uint8_t { riposo, scoperta, valutazione, acquisizione, aggancio, lancio };
 const char* nome_stato(StatoBatteria s);
@@ -80,12 +81,15 @@ struct Contatto {
 
 // Ciò che è successo in un passo, per gli effetti e per la scena
 // colpito_altro (0.82, B10): il missile è scoppiato vicino a un altro aereo, quello che il suo illuminatore teneva per sbaglio: `elemento` è l'id dell'aereo
-enum class TipoEvento : std::uint8_t { lancio, scoppio, abbattuto, danneggiato, distrutto_elemento, danneggiato_elemento, colpito_altro };
+// colpito_ingaggiato (0.102, regola rete_102): il missile è scoppiato vicino all'aereo che la batteria aveva ingaggiato perché non identificato come
+// amico (non un'eco sbagliata: una scelta). `elemento` è l'id dell'aereo
+enum class TipoEvento : std::uint8_t { lancio, scoppio, abbattuto, danneggiato, distrutto_elemento, danneggiato_elemento, colpito_altro, colpito_ingaggiato };
 struct EventoDifesa {
     TipoEvento tipo = TipoEvento::lancio;
     double x = 0, y = 0, z = 0;
     double distanza = 0.0;   // scoppio: distanza dal Prizrak
     int elemento = -1;       // per gli elementi del sito: indice in elementi()
+    int altro = 0;           // 0.102: lancio contro un altro aereo, per scelta: il suo id. 0: contro il Prizrak (o l'eco presa per lui)
 };
 
 // Un elemento di un sito, col suo stato di danno
@@ -108,6 +112,38 @@ struct MissileHawk {
     int hpi = -1;              // indice in radar()
     int lanciatore = -1;       // indice in elementi()
     int bersaglio = 0;         // 0.82 (B10): l'id di chi l'illuminatore teneva al lancio; 0: il Prizrak, come sempre
+    bool voluto = false;       // 0.102: quel bersaglio la batteria l'ha scelto (non identificato come amico), non è un'eco presa per sbaglio
+};
+
+// --- 0.102 (regola rete_102; dossier 39 §4, §5, §6 strada b): l'identità che scende dal centro alla batteria ---
+// La batteria non correla coi piani di volo: riceve dal centro (CRC, poi battaglione su TADIL-B, poi batteria su ATDL-1 [A]) un simbolo d'amico, di
+// sconosciuto o di ostile, e ha di suo soltanto l'IFF [A]. Senza collegamento va in autonomo e vede solo il proprio IFF [A]
+enum class IdentitaRete : std::uint8_t { sconosciuto, amico, ostile };
+const char* nome_identita(IdentitaRete i);
+
+// I numeri del collegamento (data/scenari/<scenario>.toml, [rete]). Nessuno ha una fonte diretta: i ritardi reali fra centro e batteria non si sono
+// trovati (dossier 39 §6, «che cosa resta senza fonte»)
+struct DatiRete {
+    std::array<double, 2> ritardo_s{15.0, 60.0};              // dal centro alla batteria: STIMA, dossier 04 §6.4 e 30 §7 («ordine ai SAM: 15–60 s»)
+    double interruzione_media_s = 28800.0;                    // fra un'interruzione e la successiva, per batteria: STIMA senza fonte (la rete dati non ha riserva [A]; quanto spesso cade non si sa)
+    std::array<double, 2> interruzione_durata_s{60.0, 300.0}; // quanto dura: STIMA senza fonte
+    std::vector<std::vector<std::array<double, 2>>> corridoi; // MRR/LLTR: poligoni nel piano locale, dentro si resta in WEAPONS TIGHT [A]. Di serie nessuno: i corridoi veri del 1986 non si sono trovati
+};
+
+// Ciò che il centro sa d'una traccia in questo secondo, per chi la porta alle batterie. `id`: il numero di traccia sul collegamento (nel motore,
+// l'id interno); `amico`: correlata col piano di volo o con una risposta al secondario; `nota`: la sapeva già da prima del volo (nessun ritardo)
+struct IdentitaCentro {
+    int id = 0;
+    bool amico = false, nota = false;
+};
+
+// Che cosa è successo sul collegamento e alle tracce degli altri aerei, per il debriefing
+struct FattoRete {
+    enum class Tipo : std::uint8_t { perso, ritrovato, lancio_su_altro, cessato };
+    Tipo tipo = Tipo::perso;
+    double t = 0.0;
+    int batteria = -1, id = 0;
+    std::string perche;
 };
 
 // Dove è scoppiata una bomba rispetto al confine interno (0.73.1). Di serie: a ovest, lontano dalla linea, come ogni bomba fino alla 0.73.0
@@ -240,6 +276,36 @@ public:
     // i colpi del Prizrak per ogni scoppio che l'ha preso (evento «danneggiato» con l'indice qui in `elemento`)
     const std::vector<EsitoComponenti>& colpi_prizrak() const { return colpi_prizrak_; }
     void falsi_radar(bool si) { for (auto& r : radar_) r->falsi(si); }
+    // --- 0.102 (regola rete_102) ---
+    // Accesa: la catena e il centro non guardano più il solo «non risponde»: una traccia che il centro ha identificato come amica non è un problema
+    // (per il centro subito, per la batteria col ritardo del collegamento e finché è collegata); la batteria può agganciare e, se lo stato delle armi
+    // e l'identità lo permettono, ingaggiare anche un aereo che non è il Prizrak. Spenta (di serie): tutto come alla 0.101.1, bit per bit
+    void rete_102(bool si) { rete_ = si; }
+    bool rete_accesa() const { return rete_; }
+    const DatiRete& dati_rete() const { return dati_rete_; }
+    DatiRete& dati_rete() { return dati_rete_; }
+    // la zona d'ingaggio (la MEZ) per chi non è il Prizrak: dentro, un punto del piano locale. Vuota: dappertutto
+    void rete_zona(std::function<bool(double, double)> dentro) { rete_zona_ = std::move(dentro); }
+    // quali id sono aerei (voli, caccia): solo su quelli l'illuminatore si aggancia. Echi falsi, missili e nubi di chaff no, come sempre. Vuota: nessuno
+    void rete_aerei(std::function<bool(int)> aereo) { rete_aereo_ = std::move(aereo); }
+    bool rete_con_aerei() const { return static_cast<bool>(rete_aereo_); }
+    // una volta al secondo, da chi tiene il quadro del centro: l'identità d'ogni traccia. Chi manca è sconosciuto
+    void identita_dal_centro(double t, const std::vector<IdentitaCentro>& tracce);
+    IdentitaRete identita_al_centro(int id) const;        // quel che sa il centro adesso
+    IdentitaRete identita(int batteria, int id) const;    // quel che ha sullo schermo la batteria: il suo IFF, e ciò che il collegamento le ha portato
+    bool collegata(int batteria) const { return batterie_[static_cast<std::size_t>(batteria)].collegata; }
+    // per le prove e per gli eventi: il collegamento di quella batteria tagliato (falso) o lasciato alla sua sorte (vero)
+    void collegamento(int batteria, bool si) { batterie_[static_cast<std::size_t>(batteria)].tagliato = !si; }
+    int inseguito_da(int batteria) const;                 // l'id che l'illuminatore assegnato tiene, o −1
+    // lo stato delle armi della batteria contro un bersaglio in quel punto: dal livello (armi ferme o no, lo schema NATO, la zona delle operazioni),
+    // fermo a quello dell'ultimo momento col collegamento se è in autonomo, e mai più di TIGHT dentro un corridoio
+    StatoArmi stato_armi(int batteria, double bx, double by) const;
+    bool nel_corridoio(double x, double y) const;
+    // può lanciare contro quell'aereo (l'id nel cielo) in quel punto, e perché
+    bool libera_su(int batteria, int id, double bx, double by, std::string* perche = nullptr) const;
+    std::vector<FattoRete>& fatti_rete() { return fatti_rete_; }   // da consumare
+    int interruzioni() const { return interruzioni_; }             // quante volte un collegamento è caduto, in tutto il volo
+    int lanci_su_altri() const { return lanci_su_altri_; }         // quanti MIM-23B sono partiti contro un aereo che non è il Prizrak, per scelta
     void allerta_da_fuori(double t) {   // una chiamata da un altro centro: si sta all'erta, senza sapere dove. Dossier 23 §1.8, AMIS
         if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
         allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
@@ -254,7 +320,31 @@ private:
         int valutata = 0;   // la traccia che l'ICC sta valutando: un'altra si rivaluta da capo
         int sbagliata = 0;  // 0.82 (B10): l'altro aereo che l'HPI ha preso al posto del Prizrak
         int tentativi = 0;  // quante acquisizioni ha provato: per l'estrazione
+        // 0.102: il collegamento col centro. `tagliato` da fuori; l'interruzione in corso o prossima va da t_giu a t_su (dal seme)
+        bool collegata = true, tagliato = false;
+        double t_giu = -1.0, t_su = -1.0, t_perso = -1e18;
+        std::uint64_t cadute = 0;
     };
+    // 0.102
+    struct VoceRete {
+        bool al_centro = false, alle_batterie = false;   // amico per il centro adesso; amico per le batterie prima dell'ultimo cambio
+        double t_arriva = -1e18;                         // da quando il cambio è arrivato alle batterie
+        std::uint64_t cambi = 0;
+    };
+    bool consegnata(const VoceRete& k) const { return t_ >= k.t_arriva ? k.al_centro : k.alle_batterie; }
+    bool rete_salta(int batteria, int id) const;   // per quella batteria non è un bersaglio: amico per la rete, o già colpito
+    bool rete_e_aereo(int id, int prizrak) const { return id > 0 && id != prizrak && rete_aereo_ && rete_aereo_(id); }
+    bool libera_rete(int batteria, double bx, double by, std::string* perche = nullptr) const;   // contro il Prizrak, a regola accesa
+    void aggiorna_rete(double t);
+    bool rete_ = false;
+    DatiRete dati_rete_;
+    std::function<bool(double, double)> rete_zona_;
+    std::function<bool(int)> rete_aereo_;
+    std::map<int, VoceRete> voci_rete_;
+    std::vector<int> rete_colpiti_;
+    std::vector<FattoRete> fatti_rete_;
+    int interruzioni_ = 0, lanci_su_altri_ = 0, prizrak_id_ = 1;
+    bool centro_c_era_ = false;   // lo scenario ha un centro: senza, nessun collegamento da perdere
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
     void metti_fuori_uso(ElementoSito& e);
@@ -272,7 +362,7 @@ private:
         int mirato = 0;   // quale traccia ha dato l'ordine: 0 il Prizrak di cui si ha il punto
     } centro_;
     void ascolta(double t, const BersaglioRadar& p);
-    void lancia(int indice, double t, const BersaglioRadar& p, int bersaglio = 0);
+    void lancia(int indice, double t, const BersaglioRadar& p, int bersaglio = 0, bool voluto = false);
     const SchemaNato* schema_ = nullptr;
     std::string perche_lancio_;
     double eco_vicina_m_ = 0.0, p_eco_sbagliata_ = 0.0;

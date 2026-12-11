@@ -472,7 +472,10 @@ void VoloProva::esiti_nato() {
             }
         }
         f.esito = "vedi il registro";
-        nato_fatti_.push_back({t, f.chi + " lancia un MIM-23B da " + numero(f.distanza_m / 1000.0, 1) + " km: " + f.perche});
+        // 0.102 (regola rete_102): un lancio contro un altro aereo sta nella lista, e dice che non era per noi (il fatto l'ha già scritto il collegamento)
+        const bool su_altro = regole_.rete_102 && difesa_->missili().size() >= dalla_fine && difesa_->missili()[difesa_->missili().size() - dalla_fine].voluto;
+        if (su_altro) f.esito = "contro un altro aereo";
+        else nato_fatti_.push_back({t, f.chi + " lancia un MIM-23B da " + numero(f.distanza_m / 1000.0, 1) + " km: " + f.perche});
         nato_fuoco_hawk_.push_back(std::move(f));
         if (!regole_.correzioni_0821) break;   // come alla 0.82.0: uno per passo
     }

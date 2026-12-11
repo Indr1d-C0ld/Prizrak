@@ -80,6 +80,9 @@ public:
     bool attaccato(double t, double x, double y) const;   // quel punto è stato attaccato: l'autodifesa è sua
     bool caccia_attaccato(int id) const;
     bool c_e_stato_un_attacco() const { return t_attacco_ >= 0.0; }
+    // 0.102 (regola rete_102): chi ha l'autorità lo ha dichiarato ostile (i criteri di WEAPONS TIGHT di puo_sparare: ha attaccato e la notizia ha
+    // fatto il giro, o in allerta un caccia lo ha identificato a vista). Solo lettura
+    bool ostile_dichiarato(double t) const { return (t_attacco_ >= 0.0 && t >= t_tight_) || (livello_ == LivelloNato::allerta && t_identificato_ >= 0.0); }
     double t_attacco() const { return t_attacco_; }
     double t_altri_tight() const { return t_tight_; }   // da quando gli altri siti lo trattano da ostile; 1e18 se mai
     double t_allarme_shorad() const;                    // il ritardo dell'allarme fino alla squadra, per questo volo

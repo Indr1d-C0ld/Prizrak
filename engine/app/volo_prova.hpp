@@ -879,6 +879,14 @@ public:
     // tornano indietro al confine): questo serve a provare le difese del Patto contro la NATO dentro il volo vero, coi radar e il terreno veri
     void prova_intruso_nato(double lat, double lon, double z, double prua_deg, double v_ms);
     bool intruso_in_volo() const { return !intrusi_prova_.empty(); }
+    // 0.102 (regola rete_102), per le prove: un aereo della NATO col risponditore guasto che vola dritto a ovest del confine. `piano`: il guasto è
+    // annunciato e il piano è depositato (il centro lo correla per posizione); senza, per tutti è uno sconosciuto. Restituisce il suo id nel cielo
+    int prova_aereo_muto(double lat, double lon, double z, double prua_deg, double v_ms, bool piano);
+    bool muto_colpito(int id) const;
+    // 0.102, per le prove: il collegamento di quella batteria col centro, tagliato o lasciato alla sua sorte (DifesaAerea::collegamento)
+    void prova_collegamento(int batteria, bool si) { if (difesa_) difesa_->collegamento(batteria, si); }
+    // 0.102, per le prove: ogni quanto cade in media il collegamento d'una batteria (al posto di `[rete] interruzione_media_s`)
+    void prova_interruzioni(double media_s) { if (difesa_) difesa_->dati_rete().interruzione_media_s = media_s; }
     void prova_iff(bool acceso, int codice) { posizioni_["iff_modo"] = acceso ? 1 : 0, iff_codice_ = codice; }
     // D49: un caccia della reazione o un E-3 in orbita colpito da un'arma del Prizrak cade o rientra danneggiato. Per le prove
     bool prova_aereo_colpito(int id, bool abbattuto) { std::string chi; bool caduto = false; return nato_aereo_colpito(id, abbattuto, chi, caduto); }
@@ -2498,6 +2506,15 @@ private:
         double x = 0, y = 0, z = 0, vx = 0, vy = 0;
     };
     std::vector<IntrusoProva> intrusi_prova_;
+    struct MutoProva {   // 0.102
+        int id = 0;
+        double x0 = 0, y0 = 0, z = 0, vx = 0, vy = 0;
+        std::uint64_t passo0 = 0;
+        bool piano = false, colpito = false;
+        std::string nome;
+    };
+    static constexpr int ID_MUTI_PROVA = 980;
+    std::vector<MutoProva> muti_prova_;
     int parti_01011_ = 7;   // 0.101.1: le parti della regola radar_01011 (parti_radar_01011, solo per le prove)
     bool modo_c_da_chi_risponde() const { return regole_.radar_01011 && (parti_01011_ & 4); }
     FirmaRadar firma_intruso_ = FirmaRadar::costante(5.0);

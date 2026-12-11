@@ -54,6 +54,10 @@ public:
             if (k.id_vero == id_vero && k.stato == Correlazione::correlata) k.stato = Correlazione::in_corso, k.t_decide = t, c_e = true;
         return c_e;
     }
+    // 0.102 (regola rete_102): quella traccia ha un piano che la spiega adesso? Lo stesso confronto di `aggiorna` per un centro dell'ovest (col
+    // codice, il piano con quel codice; senza, un guasto annunciato che sta dove dice il piano), senza toccare niente. Per chi deve dire alle
+    // batterie, all'inizio del volo, ciò che il centro sapeva già
+    bool ha_un_piano(const TracciaQuadro& k, const std::vector<PianoDepositato>& piani) const;
     int quante(Correlazione c) const;
     // per il debriefing: se il Prizrak è mai stato sul quadro, e per quanto come traccia che nessuno sa dire chi sia
     bool prizrak_visto() const { return prizrak_visto_; }

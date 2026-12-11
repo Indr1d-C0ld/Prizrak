@@ -33,6 +33,17 @@ ritardo_batteria_s = 30.0
 perdita_s = 30.0             # senza tracce per questo tempo dimentica il bersaglio (STIMA)
 autodifesa_m = 15000.0       # più vicino di così una batteria spara anche senza ordine (weapons hold salvo autodifesa, dossier 04 §4.4; la distanza è STIMA)
 
+# 0.102 (regola rete_102): il collegamento dati fra il centro e le batterie (dossier 39 §4, §6 strada b). Il CRC correla coi piani di volo, l'identità
+# scende al battaglione (TSQ-73, TADIL-B) e alla batteria (ATDL-1) [A]; la rete dati non ha riserva, e senza collegamento la batteria va in autonomo e
+# vede solo il proprio IFF [A]. I numeri non hanno una fonte diretta: i ritardi reali fra MCC e batteria e quanto spesso cadesse il collegamento
+# non si sono trovati (dossier 39 §6, §7)
+[rete]
+ritardo_s = [15.0, 60.0]              # dal centro alla batteria, per ogni cambio d'identità: STIMA (dossier 04 §6.4 «CRC → batteria 15–60 s», 30 §7)
+interruzione_media_s = 28800.0        # fra un'interruzione e la successiva, per batteria: STIMA senza fonte (una ogni 8 ore). 0: mai
+interruzione_durata_s = [60.0, 300.0] # quanto dura un'interruzione: STIMA senza fonte
+# i corridoi degli amici attraverso la fascia (MRR/LLTR), dove lo stato resta WEAPONS TIGHT [A] (FM 44-1-2 p. 9-5): un [[rete.corridoio]] per
+# ognuno, con `punti = [[lat, lon], …]` (almeno tre). Nessuno, qui: i corridoi veri della fascia HAWK nel 1986 non si sono trovati (dossier 39 §7)
+
 # chi sente il Relyef (dossier 06 §6.1). Gli ESM terrestri NATO sono una lacuna del dossier 06 §8.1: posizioni e numeri STIMA, sensibilità e guadagno dall'esempio di §6.1
 [allerta_esm]
 ritardo_s = 20.0             # dalla stazione alla batteria (STIMA)

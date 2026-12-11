@@ -149,6 +149,36 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         centro_.ritardo_batteria_s = (*c)["ritardo_batteria_s"].value_or(centro_.ritardo_batteria_s);
         centro_.perdita_s = (*c)["perdita_s"].value_or(centro_.perdita_s);
         centro_.autodifesa_m = (*c)["autodifesa_m"].value_or(centro_.autodifesa_m);
+        centro_c_era_ = true;
+    }
+    // 0.102 (regola rete_102): il collegamento fra il centro e le batterie. Contano solo a regola accesa
+    if (const auto* c = sc["rete"].as_table()) {
+        const auto coppia = [&](const char* chiave, std::array<double, 2>& v) {
+            if (const auto* a = (*c)[chiave].as_array(); a && a->size() == 2) {
+                v[0] = (*a)[0].value<double>().value_or(v[0]);
+                v[1] = (*a)[1].value<double>().value_or(v[1]);
+                if (v[0] < 0.0 || v[1] < v[0]) errore(scenario, std::string("[rete] ") + chiave + ": due numeri, minimo e massimo, non negativi");
+            }
+        };
+        coppia("ritardo_s", dati_rete_.ritardo_s);
+        coppia("interruzione_durata_s", dati_rete_.interruzione_durata_s);
+        dati_rete_.interruzione_media_s = (*c)["interruzione_media_s"].value_or(dati_rete_.interruzione_media_s);
+        // i corridoi (MRR/LLTR): [[rete.corridoio]] con `punti = [[lat, lon], …]`, almeno tre
+        if (const auto* lista = (*c)["corridoio"].as_array())
+            for (const auto& n : *lista) {
+                const auto* k = n.as_table();
+                const auto* punti = k ? (*k)["punti"].as_array() : nullptr;
+                if (!punti || punti->size() < 3) errore(scenario, "[[rete.corridoio]]: `punti` con almeno tre coppie [lat, lon]");
+                std::vector<std::array<double, 2>> poligono;
+                for (const auto& q : *punti) {
+                    const auto* ll = q.as_array();
+                    if (!ll || ll->size() != 2) errore(scenario, "[[rete.corridoio]]: ogni punto è [lat, lon]");
+                    double x = 0, y = 0;
+                    terreno_.metri((*ll)[0].value<double>().value_or(0.0), (*ll)[1].value<double>().value_or(0.0), x, y);
+                    poligono.push_back({x, y});
+                }
+                dati_rete_.corridoi.push_back(std::move(poligono));
+            }
     }
     const auto* siti = sc["siti"].as_array();
     if (!siti) errore(scenario, "manca [[siti]]");
@@ -283,7 +313,190 @@ const BersaglioRadar* DifesaAerea::nel_cielo(int id) const {
     return nullptr;
 }
 
-void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p, int bersaglio) {
+// --- 0.102 (regola rete_102): l'identità dalla rete, il collegamento, gli stati delle armi con l'identità ---
+
+const char* nome_identita(IdentitaRete i) {
+    switch (i) {
+        case IdentitaRete::sconosciuto: return "SCONOSCIUTO";
+        case IdentitaRete::amico: return "AMICO";
+        case IdentitaRete::ostile: return "OSTILE";
+    }
+    return "?";
+}
+
+void DifesaAerea::identita_dal_centro(double t, const std::vector<IdentitaCentro>& tracce) {
+    // più tracce del quadro per lo stesso aereo (una col codice da un radar, una senza da un altro): basta che una sia amica
+    std::map<int, std::array<bool, 2>> ora;   // amico, nota
+    for (const IdentitaCentro& c : tracce) {
+        auto& v = ora[c.id];
+        v[0] = v[0] || c.amico;
+        v[1] = v[1] || (c.amico && c.nota);
+    }
+    for (const auto& [id, v] : ora) voci_rete_.try_emplace(id);
+    for (auto it = voci_rete_.begin(); it != voci_rete_.end();) {
+        VoceRete& k = it->second;
+        const auto q = ora.find(it->first);
+        const bool amico = q != ora.end() && q->second[0];
+        if (amico != k.al_centro) {
+            // il cambio parte adesso e arriva alle batterie dopo il ritardo del collegamento, dentro la sua forbice (dal seme, per traccia e per cambio).
+            // Ciò che il centro sapeva già prima del volo le batterie lo hanno già
+            k.alle_batterie = consegnata(k);
+            k.al_centro = amico;
+            ++k.cambi;
+            const double u = 0.5 * (scarto(seme_, 0x102D00ull + static_cast<std::uint64_t>(static_cast<std::int64_t>(it->first)), k.cambi) + 1.0);
+            k.t_arriva = amico && q->second[1] ? t : t + dati_rete_.ritardo_s[0] + (dati_rete_.ritardo_s[1] - dati_rete_.ritardo_s[0]) * u;
+        }
+        // una traccia che il centro non ha più, e che per tutti è tornata sconosciuta, si dimentica
+        if (q == ora.end() && !k.al_centro && t >= k.t_arriva) it = voci_rete_.erase(it);
+        else ++it;
+    }
+}
+
+IdentitaRete DifesaAerea::identita_al_centro(int id) const {
+    if (const auto it = voci_rete_.find(id); it != voci_rete_.end() && it->second.al_centro) return IdentitaRete::amico;
+    if (id == prizrak_id_ && schema_ && schema_->ostile_dichiarato(t_)) return IdentitaRete::ostile;
+    return IdentitaRete::sconosciuto;
+}
+
+bool DifesaAerea::rete_salta(int batteria, int id) const {
+    if (std::find(rete_colpiti_.begin(), rete_colpiti_.end(), id) != rete_colpiti_.end()) return true;
+    if (!batterie_[static_cast<std::size_t>(batteria)].collegata) return false;   // in autonomo: solo il proprio IFF
+    const auto it = voci_rete_.find(id);
+    return it != voci_rete_.end() && consegnata(it->second);
+}
+
+IdentitaRete DifesaAerea::identita(int batteria, int id) const {
+    // il proprio IFF: una risposta su uno dei radar di scoperta della batteria (l'interrogatore sta sull'ICC e serve PAR e CWAR: dossier 39 §3)
+    for (const auto& e : elementi_)
+        if (e.batteria == batteria && e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar")) {
+            const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
+            if (!r.acceso()) continue;
+            if (const TracciaRadar* k = r.traccia_di(id); k && k->codice >= 0) return IdentitaRete::amico;
+        }
+    const Batteria& b = batterie_[static_cast<std::size_t>(batteria)];
+    if (!b.collegata) return IdentitaRete::sconosciuto;
+    if (const auto it = voci_rete_.find(id); it != voci_rete_.end() && consegnata(it->second)) return IdentitaRete::amico;
+    if (id == prizrak_id_ && schema_ && schema_->ostile_dichiarato(t_)) return IdentitaRete::ostile;
+    return IdentitaRete::sconosciuto;
+}
+
+int DifesaAerea::inseguito_da(int batteria) const {
+    const Batteria& b = batterie_[static_cast<std::size_t>(batteria)];
+    return b.hpi >= 0 ? radar_[static_cast<std::size_t>(b.hpi)]->inseguito() : -1;
+}
+
+bool DifesaAerea::nel_corridoio(double x, double y) const {
+    // dentro un poligono: il conto dei lati attraversati verso est
+    for (const auto& c : dati_rete_.corridoi) {
+        bool dentro = false;
+        for (std::size_t i = 0, j = c.size() - 1; i < c.size(); j = i++)
+            if ((c[i][1] > y) != (c[j][1] > y) && x < (c[j][0] - c[i][0]) * (y - c[i][1]) / (c[j][1] - c[i][1]) + c[i][0]) dentro = !dentro;
+        if (dentro) return true;
+    }
+    return false;
+}
+
+StatoArmi DifesaAerea::stato_armi(int batteria, double bx, double by) const {
+    const Batteria& b = batterie_[static_cast<std::size_t>(batteria)];
+    // in autonomo lo stato è l'ultimo ricevuto: ciò che il centro cambia dopo non arriva. La zona delle operazioni è uno spazio: la batteria la sa
+    const double t = b.collegata ? t_ : std::min(t_, b.t_perso);
+    StatoArmi s = StatoArmi::hold;
+    if (!schema_) s = armi_libere() ? StatoArmi::free : StatoArmi::hold;
+    else if (!armi_ferme_) s = StatoArmi::free;
+    else if (schema_->con_zona() && schema_->in_zona(bx, by)) s = StatoArmi::free;
+    else s = schema_->stato(CategoriaNato::sam, t);
+    // nei corridoi lo stato resta WEAPONS TIGHT (FM 44-1-2 p. 9-5 [A], dossier 39 §5.1)
+    if (s == StatoArmi::free && nel_corridoio(bx, by)) s = StatoArmi::tight;
+    return s;
+}
+
+bool DifesaAerea::libera_rete(int batteria, double bx, double by, std::string* perche) const {
+    const Batteria& b = batterie_[static_cast<std::size_t>(batteria)];
+    // il centro ha preso la sua eco per quella d'un volo col guasto annunciato (QuadroRadar, dal nodo 49) e l'ha detto alla batteria: per lei è un amico
+    if (rete_salta(batteria, prizrak_id_)) {
+        if (perche) *perche = "identificato come amico dal centro: non è un bersaglio";
+        return false;
+    }
+    const bool corridoio = nel_corridoio(bx, by);
+    // collegata e fuori dai corridoi: per il Prizrak niente cambia. Per la NATO non è mai un amico, e l'ostilità la dichiara lo schema come prima
+    if (b.collegata && !corridoio) {
+        if (perche) *perche = perche_libera(batteria, bx, by);
+        return libera(batteria, bx, by);
+    }
+    const auto c = centro_batteria(batteria);
+    const auto dico = [&](bool si, const std::string& testo) {
+        if (perche) *perche = testo;
+        return si;
+    };
+    if (schema_ && armi_ferme_ && schema_->attaccato(t_, c[0], c[1])) return dico(true, "autodifesa: il reparto è stato attaccato");
+    const std::string dove = corridoio ? " nel corridoio" : "";
+    const std::string sola = b.collegata ? "" : ", in autonomo (collegamento perso: solo il proprio IFF)";
+    switch (stato_armi(batteria, bx, by)) {
+        case StatoArmi::free: return dico(true, "WEAPONS FREE" + sola + ": non è identificato come amico");
+        case StatoArmi::tight:
+            // l'identificazione positiva d'ostilità viene da chi ne ha l'autorità, e scende col collegamento: in autonomo non arriva
+            if (b.collegata && schema_ && schema_->ostile_dichiarato(t_)) return dico(true, "WEAPONS TIGHT" + dove + ": dichiarato ostile da chi ne ha l'autorità");
+            return dico(false, "WEAPONS TIGHT" + dove + sola + ": non identificato come ostile: lo si segue e non si spara");
+        case StatoArmi::hold:
+        default: return dico(false, "WEAPONS HOLD" + sola + ": si insegue e non si spara");
+    }
+}
+
+bool DifesaAerea::libera_su(int batteria, int id, double bx, double by, std::string* perche) const {
+    const auto dico = [&](bool si, const std::string& testo) {
+        if (perche) *perche = testo;
+        return si;
+    };
+    const Batteria& b = batterie_[static_cast<std::size_t>(batteria)];
+    if (rete_salta(batteria, id) || identita(batteria, id) == IdentitaRete::amico) return dico(false, "identificato come amico: non è un bersaglio");
+    if (rete_zona_ && !rete_zona_(bx, by)) return dico(false, "fuori dalla zona d'ingaggio: lo si segue e non si spara");
+    const std::string sola = b.collegata ? "" : ", in autonomo (collegamento perso: solo il proprio IFF)";
+    switch (stato_armi(batteria, bx, by)) {
+        case StatoArmi::free: return dico(true, "WEAPONS FREE" + sola + ": nella zona d'ingaggio e non identificato come amico");
+        case StatoArmi::tight: return dico(false, "WEAPONS TIGHT" + sola + ": sconosciuto, non identificato come ostile: lo si segue e non si spara");
+        case StatoArmi::hold:
+        default: return dico(false, "WEAPONS HOLD" + sola + ": si insegue e non si spara");
+    }
+}
+
+void DifesaAerea::aggiorna_rete(double t) {
+    // Il collegamento d'ogni batteria col centro. Cade per un'interruzione (un processo di Poisson dal seme, per batteria: STIMA), perché l'hanno
+    // tagliato da fuori, o perché il centro non c'è più (via le antenne o il bunker); allora la batteria è in autonomo
+    for (int i = 0; i < static_cast<int>(batterie_.size()); ++i) {
+        Batteria& b = batterie_[static_cast<std::size_t>(i)];
+        if (!centro_c_era_) {   // uno scenario senza centro: le batterie fanno da sé da sempre, e non c'è niente da raccontare
+            b.collegata = false;
+            continue;
+        }
+        bool interrotto = false;
+        if (dati_rete_.interruzione_media_s > 0.0) {
+            const auto estrai = [&](double da) {
+                const double u = std::max(0.5 * (scarto(seme_, 0x102A00ull + static_cast<std::uint64_t>(i), b.cadute * 2) + 1.0), 1e-12);
+                const double v = 0.5 * (scarto(seme_, 0x102A00ull + static_cast<std::uint64_t>(i), b.cadute * 2 + 1) + 1.0);
+                b.t_giu = da - dati_rete_.interruzione_media_s * std::log(u);
+                b.t_su = b.t_giu + dati_rete_.interruzione_durata_s[0] + (dati_rete_.interruzione_durata_s[1] - dati_rete_.interruzione_durata_s[0]) * v;
+            };
+            if (b.t_su < 0.0) estrai(t);
+            while (t >= b.t_su) {
+                ++b.cadute;
+                estrai(b.t_su);
+            }
+            interrotto = t >= b.t_giu;
+        }
+        const bool collegata = centro_.attivo && !b.tagliato && !interrotto;
+        if (collegata == b.collegata) continue;
+        b.collegata = collegata;
+        if (!collegata) {
+            b.t_perso = t;
+            ++interruzioni_;
+            fatti_rete_.push_back({FattoRete::Tipo::perso, t, i, 0, !centro_.attivo ? "il centro non risponde più" : b.tagliato ? "il collegamento è stato tagliato" : "la rete dati è caduta"});
+        } else {
+            fatti_rete_.push_back({FattoRete::Tipo::ritrovato, t, i, 0, {}});
+        }
+    }
+}
+
+void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p, int bersaglio, bool voluto) {
     const int hpi = batterie_[static_cast<std::size_t>(indice)].hpi;
     // il primo lanciatore della sezione dell'HPI assegnato con missili e in condizione di tirare
     int scelto = -1;
@@ -325,11 +538,20 @@ void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p, int bers
     m.hpi = hpi;
     m.lanciatore = scelto;
     m.bersaglio = bersaglio;
-    perche_lancio_ = perche_libera(indice, p.x, p.y);
+    m.voluto = voluto;
+    if (voluto) {
+        libera_su(indice, bersaglio, p.x, p.y, &perche_lancio_);
+        ++lanci_su_altri_;
+        fatti_rete_.push_back({FattoRete::Tipo::lancio_su_altro, t, indice, bersaglio, perche_lancio_});
+    } else if (rete_) {
+        libera_rete(indice, p.x, p.y, &perche_lancio_);
+    } else {
+        perche_lancio_ = perche_libera(indice, p.x, p.y);
+    }
     missili_.push_back(m);
     --e.missili;
     batterie_[static_cast<std::size_t>(indice)].t_ultimo_lancio = t;
-    eventi_.push_back({TipoEvento::lancio, m.o.x, m.o.y, m.o.z, 0.0, scelto});
+    eventi_.push_back({TipoEvento::lancio, m.o.x, m.o.y, m.o.z, 0.0, scelto, voluto ? bersaglio : 0});
 }
 
 void DifesaAerea::metti_fuori_uso(ElementoSito& e) {
@@ -739,17 +961,33 @@ void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     for (const auto& e : elementi_)
         if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) {
             const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
+            if (rete_) {
+                // 0.102: per il centro una traccia senza risposta che ha correlato con un piano è un amico, non un problema; quelle già colpite neppure
+                if (correzioni_0731_ && !r.acceso()) continue;
+                const int id = r.senza_risposta_vicina([this](int k) {
+                    if (std::find(rete_colpiti_.begin(), rete_colpiti_.end(), k) != rete_colpiti_.end()) return true;
+                    const auto it = voci_rete_.find(k);
+                    return it != voci_rete_.end() && it->second.al_centro;
+                });
+                if (id == 0) continue;
+                vede = true;
+                if (centro_.mirato == 0) centro_.mirato = id;
+                continue;
+            }
             if (!r.traccia_senza_risposta() || (correzioni_0731_ && !r.acceso())) continue;   // rotto, tiene le tracce di quando vedeva: non le dice più a nessuno (0.73.1)
             vede = true;
             if (centro_.mirato == 0) centro_.mirato = r.senza_risposta_vicina();
         }
     // l'E-3 passa la sua traccia al CRC (Link 11, dossier 04 §3.1 e §6.4): quella del Prizrak, che all'IFF non risponde
     for (const Radar* r : radar_aerei_)
-        if (r->acceso() && r->traccia(p.id)) {
+        if (r->acceso() && r->traccia(p.id) && !(rete_ && identita_al_centro(p.id) == IdentitaRete::amico)) {   // 0.102: se il centro lo ha preso per un amico, non è un problema
             vede = true;
             if (centro_.mirato == 0) centro_.mirato = p.id;
         }
-    const BersaglioRadar q = dove_mira(centro_.mirato, p);
+    BersaglioRadar q = dove_mira(centro_.mirato, p);
+    // 0.102: la traccia d'un altro aereo sta dov'è lui, non dov'è il Prizrak
+    if (rete_ && rete_e_aereo(centro_.mirato, p.id))
+        if (const BersaglioRadar* altro = nel_cielo(centro_.mirato)) q = *altro;
     // il punto dei due ascoltatori arriva per la sua strada, col suo ritardo (allerta_esm)
     const bool punto = (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_;
     if (vede || punto) {
@@ -765,7 +1003,8 @@ void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     if (!centro_.sa) return;
     const auto a_tiro = [&](int i) {
         const double d = distanza_batteria(i, q);
-        return d >= 0.0 && d <= ingaggio_max_m_;
+        // 0.102: a una batteria senza collegamento l'ordine non arriva
+        return d >= 0.0 && d <= ingaggio_max_m_ && (!rete_ || batterie_[static_cast<std::size_t>(i)].collegata);
     };
     if (centro_.assegnata >= 0 && a_tiro(centro_.assegnata)) return;
     centro_.assegnata = -1;
@@ -786,7 +1025,14 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     for (const auto& e : elementi_) {
         if (e.radar < 0 || e.batteria != indice) continue;
         const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
-        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta() && (!correzioni_0731_ || r.acceso())) {   // chi risponde all'IFF non è un problema; un radar rotto non scopre (0.73.1)
+        if (rete_) {
+            // 0.102: chi risponde all'IFF della batteria non è un problema, e neppure chi il centro le ha detto amico (finché è collegata)
+            if ((e.ruolo == "par" || e.ruolo == "cwar") && (!correzioni_0731_ || r.acceso()))
+                if (const int id = r.senza_risposta_vicina([this, indice](int k) { return rete_salta(indice, k); }); id != 0) {
+                    scoperto = true;
+                    if (scelta == 0) scelta = id;
+                }
+        } else if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta() && (!correzioni_0731_ || r.acceso())) {   // chi risponde all'IFF non è un problema; un radar rotto non scopre (0.73.1)
             scoperto = true;
             if (scelta == 0) scelta = r.senza_risposta_vicina();
         }
@@ -795,14 +1041,19 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     // l'illuminatore ha agganciato solo se guarda proprio lui: su un eco falso non si aggancia niente
     // 0.82 (B10): se all'acquisizione ha preso l'eco d'un altro aereo vicino, per la batteria è «agganciato» lo stesso: non sa di avere sbagliato
     if (b.sbagliata != 0 && (b.hpi < 0 || !nel_cielo(b.sbagliata))) b.sbagliata = 0;
-    const int mirato = b.sbagliata != 0 ? b.sbagliata : p.id;
+    int mirato = b.sbagliata != 0 ? b.sbagliata : p.id;
+    // 0.102: l'illuminatore si aggancia anche su un altro aereo, se è lui che la batteria ha scelto (un'eco falsa, un missile, una nube: no)
+    int voluto = 0;
+    if (rete_ && b.sbagliata == 0 && b.hpi >= 0)
+        if (const int q = radar_[static_cast<std::size_t>(b.hpi)]->inseguito(); rete_e_aereo(q, p.id) && nel_cielo(q)) mirato = voluto = q;
+    const bool sola = rete_ && !b.collegata;   // in autonomo: nessun ordine dal centro, e nessuna notizia di ciò che il centro ha dato ad altri
     const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->inseguito() == mirato && radar_[static_cast<std::size_t>(b.hpi)]->traccia(mirato) &&
                              (!cm_ || mirato != p.id || cm_->tiene(radar_[static_cast<std::size_t>(b.hpi)].get(), "mim23b"));
     // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
     // l'ordine del centro: la batteria sa dov'è senza averlo scoperto, e punta l'HPI di là. Agganciarlo resta affare del radar. Senza centro, il punto dei due ascoltatori va alla batteria della missione
-    const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_);
+    const bool punto = sola && centro_.attivo ? false : centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_);
     // l'ordine è andato a un'altra: questa non spreca missili, salvo che sia sotto attacco o abbia un missile in volo da guidare
-    const bool a_un_altra = centro_.attivo && centro_.assegnata >= 0 && centro_.assegnata != indice;
+    const bool a_un_altra = centro_.attivo && centro_.assegnata >= 0 && centro_.assegnata != indice && !sola;
     const bool autodifesa = distanza_batteria(indice, p) >= 0.0 && distanza_batteria(indice, p) < centro_.autodifesa_m;
     if (a_un_altra && !autodifesa) {
         const bool guida = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
@@ -825,7 +1076,16 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     };
     // oltre questa distanza non si assegna un illuminatore, e quello assegnato molla: il missile non ci arriverebbe
     if (scelta == 0) scelta = centro_.attivo && centro_.assegnata == indice && centro_.mirato != 0 ? centro_.mirato : p.id;
-    const BersaglioRadar mira = dove_mira(b.hpi >= 0 ? radar_[static_cast<std::size_t>(b.hpi)]->inseguito() : scelta, p);
+    const int mira_id = b.hpi >= 0 ? radar_[static_cast<std::size_t>(b.hpi)]->inseguito() : scelta;
+    BersaglioRadar mira = dove_mira(mira_id, p);
+    if (rete_ && rete_e_aereo(mira_id, p.id))   // 0.102: la traccia d'un altro aereo sta dov'è lui
+        if (const BersaglioRadar* altro = nel_cielo(mira_id)) mira = *altro;
+    // 0.102: l'identità è arrivata dopo, o l'aereo è già stato colpito: la batteria lo molla (un missile in volo resta senza illuminatore)
+    if (voluto != 0 && rete_salta(indice, voluto)) {
+        fatti_rete_.push_back({FattoRete::Tipo::cessato, t, indice, voluto, "identificato come amico dal centro, o già colpito"});
+        rinuncia();
+        return;
+    }
     const auto a_tiro = [&](int r) { return std::hypot(radar_[static_cast<std::size_t>(r)]->x() - mira.x, radar_[static_cast<std::size_t>(r)]->y() - mira.y) <= ingaggio_max_m_; };
     if (b.hpi >= 0 && !a_tiro(b.hpi)) {
         rinuncia();
@@ -882,7 +1142,15 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     }
     // pronta al lancio: un MIM-23B alla volta per batteria, dai lanciatori della sezione, il successivo quando il precedente è finito e passato l'intervallo dello scenario
     const bool in_volo = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
-    if (hawk_ && libera(indice, p.x, p.y) && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) {
+    if (voluto != 0) {
+        // 0.102: contro un altro aereo decide lo stato delle armi con la sua identità: FREE su chi non è identificato come amico, dentro la zona
+        // d'ingaggio; in TIGHT e in HOLD lo si segue e basta
+        const BersaglioRadar* q = nel_cielo(voluto);
+        if (hawk_ && q && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_ && libera_su(indice, voluto, q->x, q->y))
+            lancia(indice, t, *q, voluto, true);
+        return;
+    }
+    if (hawk_ && (rete_ ? libera_rete(indice, p.x, p.y) : libera(indice, p.x, p.y)) && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) {
         const BersaglioRadar* altro = b.sbagliata != 0 ? nel_cielo(b.sbagliata) : nullptr;
         lancia(indice, t, altro ? *altro : p, altro ? b.sbagliata : 0);
     }
@@ -900,6 +1168,8 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         for (auto& r : radar_) r->passo(t, dt, bersagli, firma, terreno_, seme_);
     }
 
+    prizrak_id_ = p.id;
+    if (rete_) aggiorna_rete(t);   // 0.102: chi è collegato al centro in questo passo
     if (centro_.attivo) aggiorna_centro(t, p);
     for (int i = 0; i < static_cast<int>(batterie_.size()); ++i) catena(i, t, p);
 
@@ -916,7 +1186,8 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
             else Balistica::avanza(m.o, dt, rif, altro, terreno_);
             if (m.o.esito == EsitoOrdigno::esploso_prossimita) {
                 eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, 1e9, -1});
-                eventi_.push_back({TipoEvento::colpito_altro, m.o.ex, m.o.ey, m.o.ez, m.o.distanza_minima, m.bersaglio});
+                eventi_.push_back({m.voluto ? TipoEvento::colpito_ingaggiato : TipoEvento::colpito_altro, m.o.ex, m.o.ey, m.o.ez, m.o.distanza_minima, m.bersaglio});
+                if (m.voluto) rete_colpiti_.push_back(m.bersaglio);   // 0.102: colpito: non è più un bersaglio per nessuno
             } else if (m.o.esito == EsitoOrdigno::esploso_impatto) {
                 eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, 1e9, -1});
             }

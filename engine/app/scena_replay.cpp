@@ -180,6 +180,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // i radar di D85 (Cottbus col secondario sovietico, il modo C a ovest solo da chi risponde) e l'eiettore
         // per classe di peso sono della 0.101.1: i nastri di prima hanno i radar e l'eiettore d'allora (regole radar_01011 ed eiettore_01011)
         if (letti >= 2 && a == 0 && (b < 101 || (b == 101 && k < 1))) live_->opzioni_gioco().regole.radar_01011 = false, live_->opzioni_gioco().regole.eiettore_01011 = false;
+        // l'identità dalla rete NATO alla batteria I-HAWK (il centro che correla, il ritardo e la perdita del collegamento, il modo autonomo, gli stati
+        // delle armi con l'identità) è della 0.102: i nastri di prima hanno la catena che sceglie fra le tracce senza risposta (regola rete_102)
+        if (letti >= 2 && a == 0 && b < 102) live_->opzioni_gioco().regole.rete_102 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

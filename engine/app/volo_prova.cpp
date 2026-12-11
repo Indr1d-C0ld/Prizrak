@@ -2414,6 +2414,10 @@ void VoloProva::esiti_difesa() {
                 for (int i = 0; i < 4; ++i) effetti_.scia(e.x + i * 1.5, e.y, e.z + 1.0);
                 suono_a("esplosione_grande", e.x, e.y, e.z, 2000.0, 1.0);
                 lampo(e.x, e.y, e.z, 1500.0, 14.0, 1.0);
+                if (e.altro != 0) {   // 0.102: non su di noi
+                    annota("LANCIO MIM-23B DA " + difesa_->elementi()[static_cast<std::size_t>(e.elemento)].nome + " SU UN ALTRO AEREO");
+                    break;
+                }
                 annota("LANCIO MIM-23B DA " + difesa_->elementi()[static_cast<std::size_t>(e.elemento)].nome);
                 if (const std::string chi = difesa_->elementi()[static_cast<std::size_t>(e.elemento)].posto.empty() ? "missione" : difesa_->elementi()[static_cast<std::size_t>(e.elemento)].posto;
                     std::find(hanno_sparato_.begin(), hanno_sparato_.end(), chi) == hanno_sparato_.end())
@@ -2491,9 +2495,48 @@ void VoloProva::esiti_difesa() {
                 fatti_cielo_.push_back({FattoCielo::Tipo::incontro, static_cast<double>(passi_) / 60.0, "Batteria I-HAWK", "l'illuminatore ha preso l'eco di " + chi + " al posto della traccia: il missile è scoppiato a " + numero(e.distanza, 0) + " m da lui", 1});
                 break;
             }
+            case TipoEvento::colpito_ingaggiato: {
+                // 0.102 (regola rete_102): la batteria ha ingaggiato un aereo che non era identificato come amico (WEAPONS FREE nella sua zona,
+                // di solito senza il collegamento col centro). Non c'entriamo: nessun nesso
+                const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+                std::string chi = "un altro aereo";
+                const bool vicino = e.distanza <= 8.0;   // come per l'eco sbagliata: dentro metà del raggio della spoletta cade, se no è danneggiato
+                if (e.elemento >= 1000 && calendario_) {
+                    for (const auto& vc : calendario_->voli())
+                        if (1000 + vc.coda == e.elemento && vc.attivo(t_s)) {
+                            chi = vc.nominativo;
+                            if (vicino) calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
+                            else calendario_->danneggiato(vc.nominativo, t_s, true);
+                            calendario_toccato_ = true;
+                            break;
+                        }
+                } else {
+                    bool caduto = false;
+                    nato_aereo_colpito(e.elemento, vicino, chi, caduto);
+                    for (MutoProva& q : muti_prova_)   // l'aereo d'una prova: colpito, esce dal cielo
+                        if (q.id == e.elemento) q.colpito = true, chi = q.nome;
+                }
+                annota("MIM-23B SU UN ALTRO AEREO: " + std::string(vicino ? "ABBATTUTO " : "DANNEGGIATO ") + mostra(chi));
+                registra_civile(e.elemento, ChiSpara::difesa_nato, 2, vicino, "MIM-23B", "Batteria I-HAWK", false, "per la batteria non era identificato come amico: non rispondeva al suo IFF e l'identità del centro non le era arrivata");
+                fatti_cielo_.push_back({FattoCielo::Tipo::incontro, static_cast<double>(passi_) / 60.0, "Batteria I-HAWK", "ha ingaggiato " + mostra(chi) + ", che per lei non era identificato come amico: il missile è scoppiato a " + numero(e.distanza, 0) + " m da lui", 1});
+                nato_fatti_.push_back({tempo(), "una batteria I-HAWK ha colpito " + mostra(chi) + ": per lei non era identificato come amico"});
+                break;
+            }
         }
     }
     difesa_->consuma_eventi();
+    // 0.102 (regola rete_102): ciò che succede sul collegamento fra il centro e le batterie è un fatto della NATO: il pilota lo legge nel debriefing
+    for (const FattoRete& f : difesa_->fatti_rete()) {
+        const std::string posto = difesa_->nome_batteria(f.batteria);
+        const std::string chi = posto == "batteria della missione" ? std::string("la batteria I-HAWK della missione") : "la batteria I-HAWK di " + posto;
+        switch (f.tipo) {
+            case FattoRete::Tipo::perso: nato_fatti_.push_back({f.t, chi + " perde il collegamento col centro (" + f.perche + "): va in autonomo, vede solo il proprio IFF e decide da sé"}); break;
+            case FattoRete::Tipo::ritrovato: nato_fatti_.push_back({f.t, chi + " ritrova il collegamento col centro"}); break;
+            case FattoRete::Tipo::lancio_su_altro: nato_fatti_.push_back({f.t, chi + " lancia un MIM-23B contro un altro aereo: " + f.perche}); break;
+            case FattoRete::Tipo::cessato: nato_fatti_.push_back({f.t, chi + " molla la traccia d'un altro aereo: " + f.perche}); break;
+        }
+    }
+    difesa_->fatti_rete().clear();
     // scie dei missili in volo finché il motore brucia, fiamma all'ugello
     for (const auto& m : difesa_->missili()) {
         double combustione = 0.0;
@@ -2826,6 +2869,15 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     }
     if (iff_pericolo()) pericolo_s_ += dt;
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
+    // 0.102 (regola rete_102): l'identità dalla rete NATO alla batteria. La zona d'ingaggio per chi non è il Prizrak sta a ovest del confine interno
+    // (di là «non è un problema», come sempre); un aereo è un volo del calendario o un caccia della reazione
+    if (difesa_) {
+        difesa_->rete_102(regole_.rete_102);
+        if (regole_.rete_102 && !difesa_->rete_con_aerei()) {
+            difesa_->rete_aerei([this](int id) { return id >= 1000 || (reazione_ && reazione_->trova(id) != nullptr) || (id >= ID_MUTI_PROVA && id < ID_MUTI_PROVA + static_cast<int>(muti_prova_.size())); });
+            difesa_->rete_zona([this](double x, double y) { return !calendario_ || !calendario_->a_est(x, y); });
+        }
+    }
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
     if (difesa_) difesa_->effetti_074(regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr);
@@ -3356,7 +3408,9 @@ bool VoloProva::cielo_passo() {
         // chi è del Patto risponde solo ai suoi; e per la batteria occidentale, di là dal confine, non è un problema
         b.codice = v.patto ? -1 : v.codice_a(t_s);
         b.codice_est = !v.transponder_guasto && tipo.risponde_est ? v.codice_ssr : -1;
-        b.annunciato = v.transponder_guasto || v.patto;
+        // 0.102 (regola rete_102): il guasto annunciato lo sa il centro, che correla col piano, non la batteria: a lei lo dice il collegamento
+        // (DifesaAerea::identita_dal_centro). Chi è del Patto resta fuori dalla catena della I-HAWK, come sempre
+        b.annunciato = (!regole_.rete_102 && v.transponder_guasto) || v.patto;
         b.modo_c = !v.transponder_guasto && tipo.modo_c;
         b.modo_c_a_tutti = !regole_.modo_c_0982;   // 0.98.2: all'est la quota del modo C solo da chi risponde al loro interrogatore
         b.modo_c_da_chi_risponde = modo_c_da_chi_risponde();   // 0.101.1: e la quota del modo C solo a chi interroga, anche a ovest
@@ -3399,6 +3453,22 @@ bool VoloProva::cielo_passo() {
         b.firma = &firma_intruso_;
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
+    }
+    // 0.102: gli aerei NATO col risponditore guasto messi dalle prove (niente, nel gioco). Col piano depositato sono un guasto annunciato
+    for (const MutoProva& q : muti_prova_) {
+        if (q.colpito) continue;
+        const double dt = static_cast<double>(passi_ - q.passo0) / 60.0;
+        BersaglioRadar b;
+        b.id = q.id;
+        b.x = q.x0 + q.vx * dt, b.y = q.y0 + q.vy * dt, b.z = q.z, b.vx = q.vx, b.vy = q.vy;
+        const double vq = std::max(std::hypot(q.vx, q.vy), 1.0);
+        b.avanti = {q.vx / vq, q.vy / vq, 0.0};
+        b.destra = {q.vy / vq, -q.vx / vq, 0.0};
+        b.firma = &firma_intruso_;
+        b.annunciato = !regole_.rete_102 && q.piano;
+        b.con_storia = false;
+        bersagli_cielo_.push_back(b);
+        if (q.piano) piani_cielo_.push_back({2777, &q.nome, b.x, b.y, true, false, b.z, true});
     }
     if (regole_.guidate_077) missili_nel_cielo();   // 0.77: i missili in volo, un'eco per i radar
     if (cm_attive()) nubi_nel_cielo();              // 0.83: le nubi di chaff, un'eco anche loro
@@ -3781,6 +3851,19 @@ void VoloProva::quadri_passo(double t, double dt) {
             difesa_->allerta_da_fuori(t);
             appello_previsto(t);
         }
+    }
+    // 0.102 (regola rete_102): l'identità che il centro NATO dà a ogni sua traccia scende alle batterie. Amico: correlata con un piano o con una
+    // risposta (anche un VFR che risponde). Le tracce che il centro trova nel primo minuto del volo le conosceva già: il mondo c'era prima
+    if (regole_.rete_102 && !centri_.empty()) {
+        constexpr double GIA_NOTE_S = 60.0;   // STIMA: il tempo perché i radar del centro aprano le tracce di chi è già in aria
+        const QuadroRadar& q = centri_.front()->quadro;
+        std::vector<IdentitaCentro> identita;
+        identita.reserve(q.tracce().size());
+        for (const TracciaQuadro& k : q.tracce()) {
+            const bool nota = k.stato == Correlazione::in_corso && k.t_prima <= GIA_NOTE_S && q.ha_un_piano(k, piani_cielo_);
+            identita.push_back({k.id_vero, k.stato == Correlazione::correlata || k.stato == Correlazione::vfr || nota, k.t_prima <= GIA_NOTE_S});
+        }
+        difesa_->identita_dal_centro(t, identita);
     }
     etere_passo((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, t);
     reazione_sospetti(t);

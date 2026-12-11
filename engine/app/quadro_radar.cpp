@@ -136,6 +136,16 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
     }
 }
 
+bool QuadroRadar::ha_un_piano(const TracciaQuadro& k, const std::vector<PianoDepositato>& piani) const {
+    if (est_) return false;
+    if (k.codice == CODICE_VFR) return true;
+    for (const PianoDepositato& p : piani) {
+        const double d = std::hypot(p.x - k.x, p.y - k.y);
+        if (k.codice >= 0 ? p.codice == k.codice && d < PIANO_M : p.muto && d < MUTO_M) return true;
+    }
+    return false;
+}
+
 int QuadroRadar::quante(Correlazione c) const {
     return static_cast<int>(std::count_if(tracce_.begin(), tracce_.end(), [c](const TracciaQuadro& k) { return k.stato == c; }));
 }

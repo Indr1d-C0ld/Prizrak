@@ -56,6 +56,23 @@ void VoloProva::crea_patto() {
     }
 }
 
+int VoloProva::prova_aereo_muto(double lat, double lon, double z, double prua_deg, double v_ms, bool piano) {
+    MutoProva q;
+    q.id = ID_MUTI_PROVA + static_cast<int>(muti_prova_.size());
+    terreno_.metri(lat, lon, q.x0, q.y0);
+    q.z = z, q.vx = std::sin(prua_deg * G) * v_ms, q.vy = std::cos(prua_deg * G) * v_ms;
+    q.passo0 = passi_, q.piano = piano;
+    q.nome = "MUTO " + std::to_string(q.id);
+    muti_prova_.push_back(q);
+    return q.id;
+}
+
+bool VoloProva::muto_colpito(int id) const {
+    for (const MutoProva& q : muti_prova_)
+        if (q.id == id) return q.colpito;
+    return false;
+}
+
 void VoloProva::prova_intruso_nato(double lat, double lon, double z, double prua_deg, double v_ms) {
     IntrusoProva q;
     q.id = 950 + static_cast<int>(intrusi_prova_.size());

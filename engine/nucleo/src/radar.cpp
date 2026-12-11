@@ -311,6 +311,18 @@ int Radar::senza_risposta_vicina() const {
     return id;
 }
 
+int Radar::senza_risposta_vicina(const std::function<bool(int)>& salta) const {
+    if (!salta) return senza_risposta_vicina();
+    int id = 0;
+    double meglio = 1e30;
+    for (const Stato& s : stati_) {
+        if (!s.traccia || s.codice >= 0 || s.annunciato || salta(s.id)) continue;
+        const double d = std::hypot(s.ultima.x - x_, s.ultima.y - y_);
+        if (d < meglio) meglio = d, id = s.id;
+    }
+    return id;
+}
+
 const TracciaRadar* Radar::traccia_di(int id) const {
     for (const Stato& s : stati_)
         if (s.id == id && s.traccia) return &s.ultima;
