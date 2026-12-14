@@ -119,7 +119,7 @@ Una missione è un file solo, `replay/missioni/<nome>.toml`: si manda così com'
 - **COPIA** (a sinistra della riga degli appunti) mette la missione negli appunti del sistema, come testo: si incolla in un messaggio. **INCOLLA** (a destra) la prende dagli appunti.
 - **Un file trascinato sulla finestra** del gioco, mentre si è fra gli ordini, nella partita veloce, nell'editor o nel briefing: una missione (`.toml`) si apre nell'editor; un nastro (`.prz`) va nella cartella dei replay.
 - Prima di entrare, una missione si controlla: se il gioco non la sa leggere, non entra, e lo dice. Prende il suo nome; se ce n'è già una diversa con quel nome, la nuova prende un numero. I file del gioco non si toccano mai.
-- **Il nastro porta la sua missione.** Dalla 0.70 il nastro di una missione che non è del gioco (dell'editor, una partita veloce, una ricevuta) ne contiene il file: si rivede quella volata, anche se dopo è cambiata o se il nastro arriva da un altro giocatore. Il gioco la scrive in `replay/missioni/dai_nastri`, così non tocca la missione con lo stesso nome che c'è già. I nastri di prima si leggono come prima.
+- **Il nastro porta la sua missione.** Dalla 0.70 il nastro di una missione che non è del gioco (dell'editor, una partita veloce, una ricevuta) ne contiene il file: si rivede quella volata, anche se dopo è cambiata o se il nastro arriva da un altro giocatore. Il gioco legge la scheda in memoria. Due registrazioni con lo stesso nome possono contenere versioni diverse della missione e si possono rivedere insieme. I nastri di prima si leggono come prima.
 
 ## 14.5 Le partite che tornano uguali
 

@@ -4,7 +4,7 @@ Motore di simulazione di volo in tempo reale (C++20 + SDL3 + CMake), con fisica 
 
 Il progetto ricostruisce, a scopo di simulazione, intrattenimento e studio storico, il comportamento di un velivolo ipotetico e di sistemi di difesa aerea del periodo della Guerra Fredda (teatro del Fulda Gap, 1986), basandosi esclusivamente su dati storici pubblici, formule di dominio pubblico e modelli semplificati. Non contiene dati classificati, né modelli utilizzabili per progettazione reale di sistemi d’arma. Tutti i modelli balistici, di sensori e di effetti sono implementazioni software.
 
-Stato al 3/11/2026: **nodo 7**.
+Ultima versione numerata al 12/12/2026 **0.102.1**. Le aggiunte successive in collaudo sono nel [catalogo](../docs/09_catalogo_e_percorso.md). Per conoscere la versione di un eseguibile usare `--versione`.
 
 Funzionalità implementate:
 - modello di volo a 6 DoF con fly-by-wire e autopilota
@@ -13,6 +13,10 @@ Funzionalità implementate:
 - modelli di sensori e di catena di engagement (radar, firma, logica di scoperta)
 - modelli balistici di munizioni guidate e non guidate (traiettorie, guida proporzionale, effetti sul terreno)
 - cockpit completo, missione giocabile, replay deterministico
+
+## MFD su Android
+
+Su Linux, dalla radice del progetto, `./tablet.sh` compila e avvia il gioco con il servizio per la rete domestica. Con `./tablet.sh --sola-lettura` il tablet riceve soltanto le immagini. Servono Python 3.11, OpenSSL e le dipendenze di compilazione abituali. Per l'installazione e il primo PIN vedere la [guida Android](../android/PrizrakTablet/README.md) e il [collaudo](../docs/12_mfd_tablet_android.md).
 
 ## Struttura
 
@@ -23,7 +27,7 @@ Funzionalità implementate:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `volo_hud.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, modelli di munizioni; la difesa aerea simulata; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (140): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, modelli balistici (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (conteggio aggiornato con `prove --count`), orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, modelli balistici (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -421,7 +425,7 @@ Istruzioni `docs/07` §6 «Nodo 92»; progetto `docs/10` §3.7, §3.9, §1.2 (U5
 
 Istruzioni `docs/07` §6 «Correzione 0.91.1»; decisione dell'utente del 03/12/2026 (docs/09 D77): es17 parte con 2500 kg. Manuale: volume 1 capitoli 16 (§16.6, §16.20, §16.22, §16.24), 13, 12 (§12.5), 14, appendice A; volume 2 E5 (§E5.3.15, il nodo 91, §E5.7). **Nessuna regola nuova, nessun tasto, nessun formato del nastro.**
 
-- **Il primo passo: il nastro porta il foglio.** Un esercizio non sta in `data/missioni/`, e dalla 0.70 il nastro di una missione che non è del gioco ne porta il file (`Testa::testo_missione`, `ScenaMissione::nuova`): `ScenaReplay` lo scrive in `replay/missioni/dai_nastri/` e vola quello. `v0.91.0_es17_pilota.prz` ha dentro `carburante_kg = 3000.0` e resta fedele col foglio nuovo (rigiocato: fedele). Niente regola per versione.
+- **Il primo passo: il nastro porta il foglio.** Un esercizio non sta in `data/missioni/`, e dalla 0.70 il nastro di una missione che non è del gioco ne porta il file (`Testa::testo_missione`, `ScenaMissione::nuova`): `ScenaReplay` lo legge direttamente dal testo incorporato. Ogni registrazione mantiene una copia indipendente anche quando due esercizi hanno lo stesso nome (D78). `v0.91.0_es17_pilota.prz` ha dentro `carburante_kg = 3000.0` e resta fedele col foglio nuovo (rigiocato: fedele). Niente regola per versione.
 - **es17** (`data/addestramento/es17_sczepka1.toml`): `[partenza] carburante_kg = 2500`, il commento di testa, il sommario («Senza non si torna con la riserva») e il briefing («1. Carburante 2500 kg», «4. Alla Sosna con 800 kg almeno: senza travaso non ci si arriva»). Circuito, tempi, la cisterna che cede 3000 kg in tre agganci, soglie: quelli della 0.91.0. La misura `carburante` (800 kg, soglie 1/2/3 kg) resta: fa della riserva un sì o un no.
 - **Misurato** col pilota di prova in aria calma (MISURA del modello, non dato storico): all'incontro (840 s) 1634,6 kg; il minimo prima del primo aggancio 1146,9 kg (aggancio al primo tratto dritto, 1474,6 s; chi aggancia al secondo ci arriva con circa 980 kg, al terzo con 815); tre agganci a 1474,6, 1730,1 e 1989,6 s, 3000 kg, atterraggio con 2722 kg, voto 5. Senza agganciare e aspettando tutta la finestra: 474 kg quando la cisterna chiude (2530 s), a secco a 3037,7 s a 57,7 km dalla Sosna, l'aereo cade. Rientrando all'ora dell'incontro si atterra con 781 kg, dopo dieci minuti d'attesa con 152.
 - **Il pilota di prova** (`app/pilota_rifornimento.hpp`, solo prove): (a) sotto le 18,2 t (pieno sotto le 17,9), vicino alla cisterna, lo smorzamento della velocità di rollio sulla cloche di lato (0,02 per grado al secondo, quello di `pilota_pista.hpp`): a 17,9 t, 8 m dietro la bocca, il rollio entrava in un ciclo di ±29° con periodo di 6–7 s e il pilota non chiudeva per un tratto dritto intero; senza la correzione es17 faceva due agganci, mancava il terzo e cadeva; (b) `finestra_chiusa`: vista la cisterna nella sua finestra, se la finestra si chiude prima della fine dell'esercizio rientra (prima la seguiva verso Brand); (c) `aggancia = false` per la prova senza rifornimento. Sopra le 18,2 t (es16, es18) il pilota è quello della 0.91.0.
@@ -1137,7 +1141,7 @@ Volume 1: capitoli nuovi 1 (introduzione), 4 (navigazione), 5 (firma e stealth),
 
 ### L'editor cresce (0.70.0)
 
-`scena_editor.cpp`: righe BERSAGLIO (`bersagli_teatro` in `missione_rapida.cpp`, gli stessi della partita veloce, a ovest di `CalendarioAereo::a_est`; B sul bersaglio, PI 13 km prima, il punto 2 dell'ordine da `righe_compito`, che va a capo fra le parole anche nella partita veloce), DIFESE, TENSIONE (`DatiMissione::tensione_minima`, chiave `[forze] tensione`; in `prepara_missione` lo stato del volo prende il massimo, va sul nastro in `testa.stato` anche a teatro vuoto, e dopo il volo al teatro si toglie l'aggiunta), METEO (`Meteo::nomi_regimi`, `fisso`), TURBOLENZA, il foglio TESTO DELL'ORDINE (`passo_testo`, `disegna_testo`: `Ingressi::scrittura` accende l'input di testo di SDL, i tasti non fanno azioni; segnaposto mostrati fra `<` e `>`), COPIA e INCOLLA (`ServiziIngressi::negli_appunti`, `dagli_appunti`), `importa_missione` (prova in un file provvisorio, poi il nome), `Scena::file_ricevuto` da `SDL_EVENT_DROP_FILE`. Il file prende il nome della missione (`per_file`, mai `rapida_`). `in_toml` ora scrive anche il punto di misura (`[obiettivi] punto`), che si perdeva. **Nastro `PRZRPLY7`:** dopo le regole il file della missione, per quelle che non sono in `data/missioni`; `ScenaReplay` lo scrive in `replay/missioni/dai_nastri` e lo usa; i `6` si leggono senza. `prove_editor.cpp`.
+`scena_editor.cpp`: righe BERSAGLIO (`bersagli_teatro` in `missione_rapida.cpp`, gli stessi della partita veloce, a ovest di `CalendarioAereo::a_est`; B sul bersaglio, PI 13 km prima, il punto 2 dell'ordine da `righe_compito`, che va a capo fra le parole anche nella partita veloce), DIFESE, TENSIONE (`DatiMissione::tensione_minima`, chiave `[forze] tensione`; in `prepara_missione` lo stato del volo prende il massimo, va sul nastro in `testa.stato` anche a teatro vuoto, e dopo il volo al teatro si toglie l'aggiunta), METEO (`Meteo::nomi_regimi`, `fisso`), TURBOLENZA, il foglio TESTO DELL'ORDINE (`passo_testo`, `disegna_testo`: `Ingressi::scrittura` accende l'input di testo di SDL, i tasti non fanno azioni; segnaposto mostrati fra `<` e `>`), COPIA e INCOLLA (`ServiziIngressi::negli_appunti`, `dagli_appunti`), `importa_missione` (prova in un file provvisorio, poi il nome), `Scena::file_ricevuto` da `SDL_EVENT_DROP_FILE`. Il file prende il nome della missione (`per_file`, mai `rapida_`). `in_toml` ora scrive anche il punto di misura (`[obiettivi] punto`), che si perdeva. **Nastro `PRZRPLY7`:** dopo le regole il file della missione, per quelle che non sono in `data/missioni`; `ScenaReplay` lo usa in memoria; i `6` si leggono senza. `prove_editor.cpp`.
 
 ### Partita veloce ed editor (nodo 64, 0.69.0)
 
@@ -1845,8 +1849,7 @@ legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione de
 Con l'aereo inclinato oltre 45° le fasce diventano verticali. Tempi sul banco (Xeon E5-2696 v2, 24 thread), nodo 4:
 il volo, cioè vista dal muso 640×236 con l'HUD più torretta 256×192, si disegna in 12–18 ms secondo l'assetto, con
 25 000–50 000 triangoli. Nodo 6, a 500 m sul terreno, media su 60 fotogrammi con la macchina carica (carico medio
-circa 8 su 24 thread): cockpit frontale 23 ms, vista alta 16, sensore 15, vista esterna 14. Il cockpit si ridisegna
-tutto a ogni fotogramma: tenerne in memoria le parti ferme è il primo risparmio possibile.
+circa 8 su 24 thread): cockpit frontale 23 ms, vista alta 16, sensore 15, vista esterna 14. Questi tempi storici comprendono l'intero fotogramma. Nel profilo separato per fasi riportato sopra, il disegno dei soli strumenti e pannelli richiedeva 0,2 ms.
 
 ## Compilazione (senza sudo)
 
@@ -1955,7 +1958,7 @@ sbagliato.
 | tastierino `+` / `−`, tastiera `Z` | campo più stretto / più largo; `Z` in ciclo |
 | tastierino `0`, Maiuscolo | lento (× 0,25) |
 | tastierino `.`, tastiera `A` | asservire |
-| tastierino `5`, `/`, `*`; `K` | aggancio, canale, scatto: per ora solo mostrati in diagnostica |
+| tastierino `5`, `/`, `*`; `K` | assegnazioni di serie in `data/comandi/comandi.toml`, vedi [appendice A](../docs/manuale/1_uso/A_tasti.md) |
 | `T`; `B`; `L` o `Invio` del tastierino; `Spazio` | torretta fuori o dentro; baie; laser acceso o spento; sgancio |
 | `Alt` e `Ctrl` sinistri, tenuti; `` ` ``; `\`; `/` | grilletto del cannone e primo scatto (0.76: ВПУ e sportello in AUTO; dalla 0.79 il cannone spara; su joystick e gamepad il grilletto unico `grilletto_arma`); combattimento vicino e IFF (dalla 0.78); la griglia dell'HUD |
 | mouse: sinistro tenuto sull'immagine della torretta | a sfera: la linea di mira va dove va il mouse (`inverti_mouse`: si trascina il terreno) |
@@ -1995,4 +1998,4 @@ tastierino, mostra i valori di tutti gli assi dei joystick e l'ultimo comando co
 | `data/armi/*.toml`, `data/danni/*.toml` | armi e vulnerabilità (formato in `data/armi/FORMATO.md`) | `tools/armi/` (47 prove sui casi dei dossier 04, 16 e 17) |
 | `data/missioni/*.toml` | missioni: partenza, rotta, obiettivi, ordine (commentato nel file) | a mano, dossier 08 §4.9 |
 | `data/stile/palette_carta.pal` | la palette del tavolo di briefing e debriefing | `tools/stile/esporta_motore.py` |
-| `data/terreno/fulda/quote.ter`, `suolo.ter`, `terreno.toml` | `TER1` e `SUO1` (formato in `tools/terreno/README.md`), griglia 1334 × 1360 da 90 m | `tools/terreno/costruisci_fulda.py` |
+| `data/terreno/fulda/quote.ter`, `suolo.ter`, `terreno.toml` | `TER1` e `SUO1` (formato in `tools/terreno/README.md`), griglia 4000 × 4078 da 90 m | `tools/terreno/costruisci_fulda.py` |

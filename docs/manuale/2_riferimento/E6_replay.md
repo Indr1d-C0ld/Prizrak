@@ -174,9 +174,7 @@ dipendenza dall'orologio della macchina) sono nel capitolo A1 e nel dossier 09 �
    muso, pagine CART e TV, carta a 40 km, frequenze di serie), rotta, carta del giorno, ora, meteo, Sole, turbolenza.
    Il replay rimette prima le regole del nastro, lo stato del teatro e il piano di volo al decollo
    (`ScenaReplay::ScenaReplay`, `scena_replay.cpp:41–107`).
-2. **La stessa missione.** Si cerca `data/missioni/<nome>.toml`, poi `replay/missioni/<nome>.toml`; se il nastro
-   porta il file (formato 7), si scrive in `replay/missioni/dai_nastri/<nome>.toml` e si usa quello; se manca tutto e il
-   nome è `rapida_<codice>`, la missione si rigenera dal codice. Se non c'è niente, il replay non si apre.
+2. **La stessa missione.** Dalla versione 7 del formato la scheda, quando presente, ha la precedenza e si legge in memoria. Si conserva anche alla ripresa. Per i nastri senza scheda si cerca prima in `data/missioni`, poi in `replay/missioni`. Se manca il file di una partita veloce si prova a rigenerarlo dal codice. Senza una missione valida il replay non si apre.
 3. **Le stesse regole del mondo di allora.** Quel che è cambiato dopo si spegne secondo la versione scritta nel
    nastro, senza scriverlo sul nastro (`scena_replay.cpp:66–103`):
 
@@ -303,6 +301,8 @@ Il disegno non tocca lo stato: le prove lo verificano disegnando tutte le viste 
 
 ### E6.3.8 Statistiche e debriefing
 
+Il fascicolo riassume le righe DANNI e RADIO della cronologia di EVENTI. Per ogni gruppo mostra il numero di righe e il primo e ultimo orario, oppure un solo orario per la voce unica. Il conteggio riguarda annotazioni, anche più di una nello stesso secondo. L’attribuzione del volo riprende il giudizio delle prove nel fascicolo, distinto dal voto di missione. Il resoconto non deduce chi ha causato un danno.
+
 Tutto quel che il debriefing mostra viene da `Missione` mentre vola (`missione.cpp:216–390`), quindi anche dal replay,
 che rifà la missione: è il senso della visione §10.4, «statistiche e debriefing nascono dalla stessa traccia del
 replay». Niente di questo entra nell'impronta.
@@ -417,9 +417,6 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 - **Statistiche cumulative** (personali e globali, visione §10.3), camera libera, camere sui mezzi e segnalibri non
   ci sono. La telemetria è a 1 Hz: picchi di carico più brevi di un secondo possono mancare dal massimo del sommario.
 - **«Percorsi»** misura in orizzontale fra campioni a 1 s: in virata stretta sottostima di poco.
-- **Il file della missione dal nastro** si scrive in `replay/missioni/dai_nastri` relativo alla cartella da cui si
-  lancia il gioco, non nella cartella dei replay scelta (`scena_replay.cpp:54`); con un nome uguale sovrascrive quello
-  di un nastro precedente.
 - **Il messaggio del nastro ricevuto** rimanda a un «menu dei replay» che non esiste (`scena_editor.cpp:371`).
 
 ## E6.7 Casi di prova

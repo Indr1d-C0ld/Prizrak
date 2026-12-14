@@ -168,6 +168,8 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Rotella avanti su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto. È l'unico modo |
 | Rotella indietro | indietro di un livello; non esce mai dal programma |
 
+Sul [tablet Android](02_cockpit.md#232-portare-i-due-mfd-sul-tablet-android) il tocco seleziona il lato e preme il tasto corrispondente. Non occorre assegnare nuovi comandi alla tastiera, alla mascherina o al joystick.
+
 ## I tasti degli MFD
 
 I pulsanti sono lisci: la funzione la dice la legenda sullo schermo, accanto a ciascuno, e cambia con la pagina. Da tastiera valgono sull'**MFD attivo**, quello con la

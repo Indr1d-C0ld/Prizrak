@@ -1,3 +1,4 @@
+#include "tablet_mfd.hpp"
 #include "volo_prova.hpp"
 
 #include "giudizio.hpp"
@@ -6016,6 +6017,43 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     disegna_torretta(fuori, {0, 0, 200, 150}, a, az, el);
 }
 
+void VoloProva::copia_pannelli(const Tela& t, const StrumentiVolo& s, const Posa& a, double az, double el) {
+    auto copia = [&](const Tela& da, std::string_view vista) {
+        copia_mfd_->copia(da, cockpit_.zona(vista, "mfd_s"), 0);
+        copia_mfd_->copia(da, cockpit_.zona(vista, "mfd_d"), 1);
+    };
+    copia_mfd_->pronta_ = true;
+    if (ingr_.livello != 3 && cockpit_.zona(vista_, "mfd_s").w && cockpit_.zona(vista_, "mfd_d").w) {
+        copia(t, vista_);
+        return;
+    }
+    // Fuori vista solo il pannello, senza mondo, HUD, puntatore o finestre sovrapposte.
+    Tela fuori;
+    cockpit_.disegna(fuori, "frontale", s);
+    if (notte_ && uv_ == 0)
+        for (int y = 312; y < 480; ++y)
+            for (int x = 160; x < 480; ++x)
+                if (BAYER4[y & 3][x & 3] < 14) fuori.pixel(x, y, blocco::NERI);
+    const auto sx = cockpit_.interno("frontale", "mfd_s"), dx = cockpit_.interno("frontale", "mfd_d");
+    if (pagina_[0] == CART) disegna_mfd_carta(fuori, sx, a);
+    else disegna_pagina(fuori, sx, 0, a);
+    if (pagina_[1] == TV) {
+        // Il disegno supplementare non deve sostituire la registrazione di bordo o gli effetti della vista PC.
+        const auto gia = torretta_disegnata_;
+        const auto luce = il_;
+        auto tracce = bruciature_;
+        const auto fine = abbaglio_fine_s_;
+        auto registrazione = std::move(registrazione_);
+        disegna_torretta(fuori, dx, a, az, el);
+        registrazione_ = std::move(registrazione);
+        abbaglio_fine_s_ = fine;
+        bruciature_ = std::move(tracce);
+        il_ = luce;
+        torretta_disegnata_ = gia;
+    } else disegna_pagina(fuori, dx, 1, a);
+    copia(fuori, "frontale");
+}
+
 void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     // posa interpolata tra due passi (la prua per la via più corta)
     auto mix = [alfa](double a, double b) { return a + (b - a) * alfa; };
@@ -6029,6 +6067,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     const StrumentiVolo s = strumenti(a);
 
     if (ingr_.livello == 3) {
+        if (copia_mfd_) copia_pannelli(t, s, a, az, el);
         disegna_mfd_pieno(t, a, az, el, s);
         disegna_striscia_radio(t, 4, 4 + testata_px_, LARGHEZZA_TELA - 8);
         disegna_aiuto(t);
@@ -6090,6 +6129,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
             if (notte_) carta_al_buio(t, {z.r.x, z.r.y, LARGHEZZA_TELA - z.r.x, z.r.h});
         }
     }
+    if (copia_mfd_) copia_pannelli(t, s, a, az, el);
     if (mondo.w > 0 && cam) disegna_anello_casco(t, *cam, mondo, a);   // 0.78: l'anello del casco, nelle viste di cabina in ШЛЕМ
     if (mondo.w > 0 && grafica_.bordo_casco) bordo_casco(t, mondo);
     disegna_evidenza(t);

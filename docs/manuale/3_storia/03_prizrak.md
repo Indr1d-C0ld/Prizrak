@@ -286,6 +286,8 @@ del cestello rimasto sulla sonda; e sono PROPOSTA DI GIOCO i tempi del comando, 
 
 **La scorta che non c'è** (T13). Seguire da lontano l'aereo d'una persona importante della propria parte, senza farsi vedere: il dossier 36 la giudica plausibile, **senza precedenti**. L'aereo e la persona sono inventati, senza nome. Il rischio della cella viene dalla fisica dei radar del gioco (volume 2, capitolo E4; volume 1, capitolo 10, §10.16), non da un caso.
 
+**Come leggere il fascicolo.** Il registro riassume gli eventi annotati dalla simulazione. La ricostruzione successiva racconta come le parti potrebbero interpretarli. Le due sezioni appartengono al gioco e non riproducono un verbale storico.
+
 **Il fascicolo** (T12). Le versioni delle parti, il comunicato, il rapporto tecnico e quello di minoranza, ciò che dice un terzo: è il modo in cui i casi veri si raccontavano e si chiudevano, e il gioco ne prende la forma. Non ne prende nessun testo, nessuna data, nessun nome. Le voci che parlano sono generiche («Le capitali», «Radio dall'est», «Chi viene creduto»); quelle che hanno un nome sono istituzioni del 1986 che il gioco ha già (Wünsdorf, ZGS, la BFS).
 
 | Vero | STIMA | Inventato (PROPOSTA DI GIOCO o finzione) |
@@ -315,6 +317,10 @@ del cestello rimasto sulla sonda; e sono PROPOSTA DI GIOCO i tempi del comando, 
 | Vero | STIMA | Inventato (PROPOSTA DI GIOCO o finzione) |
 |---|---|---|
 | L'addestramento basso NATO nel Nordhessen negli orari feriali [M], con la pausa estiva di mezzogiorno dal 1986 [A]; la ricognizione lungo il confine, 236 voli l'anno [M]; le pattuglie dell'11° ACR; le CAP di F-15 «non routine in pace» [M]; i C-130 del MAC [B]; REFORGER; la batteria I-HAWK che in tensione si spostava anche ogni notte [M]; il Nike a siti fissi [M]; le esche gonfiabili per radar e mezzi [B]; il satellite a pellicola (concept della ricognizione, §5.2) | I confini della LFA 3; la ricognizione a 0,35 al giorno; quando è cominciata la crisi (2–6 giorni prima); le gambe, le quote e il numero delle pattuglie e dei rinforzi; metà dell'addestramento a terra; l'ora e la probabilità degli spostamenti; le distanze; le esche per l'I-HAWK e quanto spesso; l'età dell'informazione; la durata della reazione | La crisi dell'ottobre 1986. Le pattuglie del Patto in crisi come le vola il gioco. Lo spostamento del Patriot e del corto raggio di notte. La batteria che si sposta tutta insieme, il TPS-43E fisso. La riga «DIFESE» e la data sulla carta. La soglia della scoperta e le reazioni per gradino. I nominativi SABER e quelli di tre cifre del Patto |
+
+## Gli strumenti sulla scrivania
+
+Il tablet è una periferica moderna del giocatore. Riproduce i pannelli disegnati per la cabina immaginaria del 1986, comprese le cornici e le legende. La barra di collegamento appartiene all'app Android e rimane fuori dalla rappresentazione storica.
 
 ## Che cosa non c'è ancora
 

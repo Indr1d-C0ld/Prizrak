@@ -30,7 +30,7 @@ public:
     enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor, addestramento, carico };
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
-    ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
+    ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {}, const std::string& testo_missione = {});
     ~ScenaMissione() override;
 
     void passo(const ComandiBanco& c, double dt) override;
@@ -409,8 +409,8 @@ private:
     void scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna = false) const;
 
     std::string dati_, nome_missione_;
-    std::string file_missione_;
-    bool tensione_alzata_ = false;   // il volo ha la tensione delle forze della missione, non quella del teatro   // da dove viene dm_: se non è del gioco, il nastro ne porta il testo
+    std::string file_missione_, testo_missione_;   // origine di dm_: file oppure testo originale del nastro
+    bool tensione_alzata_ = false;   // il volo ha la tensione delle forze della missione, non quella del teatro
     DatiMissione dm_;
     RegolazioniBrandeggio regolazioni_;
     RegistroComandi registro_;

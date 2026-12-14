@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <numbers>
+#include <sstream>
 
 #include "doctest.h"
 #include "grafica/tela.hpp"
@@ -927,6 +928,53 @@ Rivisto rivedi(const RegistroComandi& n, double dt) {
     return {!r.divergenza(), r.passo_nastro(), r.tentativi(), r.impronta()};
 }
 }  // namespace
+
+TEST_CASE("replay: due nastri omonimi conservano ciascuno la propria scheda in memoria (D78)") {
+    RegistroComandi n = volo_breve(120, DT, false);
+    n.testa.missione = "prova_d78_omonimi";
+    const std::string file = "replay/missioni/dai_nastri/" + n.testa.missione + ".toml";
+    REQUIRE_FALSE(std::filesystem::exists(file));
+
+    std::ifstream f(FILE_MISSIONE, std::ios::binary);
+    std::ostringstream originale;
+    originale << f.rdbuf();
+    const std::string prima = originale.str() + "\n# prima scheda\r\n";
+    std::string seconda = prima;
+    const std::string nome = "\"Porta aperta\"";
+    const auto pos = seconda.find(nome);
+    REQUIRE(pos != std::string::npos);
+    seconda.replace(pos, nome.size(), "\"Seconda scheda\"");
+
+    n.testa.testo_missione = prima;
+    ScenaReplay a(DATI, n);
+    n.testa.testo_missione = seconda;
+    ScenaReplay b(DATI, n);
+    CHECK_FALSE(std::filesystem::exists(file));
+    a.completa();
+    b.completa();
+    CHECK(a.dal_vivo().dati_missione().nome == "Porta aperta");
+    CHECK(b.dal_vivo().dati_missione().nome == "Seconda scheda");
+    a.salta(1.5);
+    a.completa();
+    a.salta(0.5);
+    a.completa();
+    CHECK(a.dal_vivo().registro().testa.testo_missione == prima);
+    ComandiBanco c;
+    c.volo.riparti = true;
+    a.passo(c, DT);
+    REQUIRE(a.ripreso());
+    a.passo({}, DT);
+    auto& scena = a.dal_vivo();
+    CHECK(scena.registro().testa.missione == n.testa.missione);
+    CHECK(scena.registro().testa.testo_missione == prima);
+    CHECK(b.dal_vivo().registro().testa.testo_missione == seconda);
+    scena.apri_scelta();
+    REQUIRE_FALSE(scena.ordini().empty());
+    scena.scegli_ordine(0);
+    scena.decolla();
+    CHECK(scena.registro().testa.testo_missione.empty());
+    CHECK_FALSE(std::filesystem::exists(file));
+}
 
 TEST_CASE("replay: in finestra e in regia il passo è lo stesso, 1/60 esatto (0.72.7)") {
     // la finestra dà alla scena Orologio::passo(); regia, prove e pilota di prova 1/60: stesso volo

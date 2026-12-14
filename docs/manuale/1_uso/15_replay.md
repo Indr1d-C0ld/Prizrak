@@ -11,6 +11,8 @@ non potevate guardare.
 
 ## 15.1 Come si apre
 
+Quando la scheda è inclusa nel nastro, ogni replay ne conserva la propria copia in memoria. Se tornate indietro e riprendete il volo, il nuovo nastro conserva quella stessa scheda. Scegliendo una nuova missione userete invece il suo foglio.
+
 - **Dal debriefing:** `R` rivede il volo appena finito. `Esc` torna al debriefing.
 - **Da un file:** a ogni fine missione il gioco salva il nastro in `replay/`, col nome della missione, la data e l'ora, per
   esempio `replay/porta_aperta_20261104_153012.prz`. Lo si riapre così:

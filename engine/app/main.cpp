@@ -86,6 +86,7 @@
 #include "mascherina.hpp"
 #include "opzioni.hpp"
 #include "scena_missione.hpp"
+#include "tablet_mfd.hpp"
 #include "traffico_aereo.hpp"
 #include "regia.hpp"
 #include "scena_intro.hpp"
@@ -848,6 +849,7 @@ int main(int argc, char** argv) {
         } else {
             scena = volo();
         }
+        TabletMfd tablet;
         Orologio orologio(1.0 / 60.0);
         double tono_hz = 1020.0;
         Audio audio;   // il Morse dell'ARK: senza audio tace, e il resto va uguale
@@ -901,8 +903,12 @@ int main(int argc, char** argv) {
             prima = ora;
             if (dt > 0) fps += (1.0 / dt - fps) * 0.05;
             const int passi = orologio.avanza(dt);
-            for (int i = 0; i < passi; ++i) scena->passo(ingressi.comandi_passo(), orologio.passo());
-            scena->disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
+            for (int i = 0; i < passi; ++i) {
+                auto comandi_pilota = ingressi.comandi_passo();
+                tablet.ingressi(*scena, comandi_pilota);
+                scena->passo(comandi_pilota, orologio.passo());
+            }
+            tablet.disegna(*scena, tela, orologio.alfa(), {ingressi.diagnostica(), fps});
             {
                 StatoSuoni q;
                 scena->suoni(q);

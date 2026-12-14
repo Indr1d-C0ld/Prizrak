@@ -145,6 +145,14 @@ Dalla 0.81, con un missile aria-aria sulla stazione (**L** per R-73 e R-60M, **B
 | **ВОЗД.** | Dalla 0.78, **premendo ancora RCS dalla pagina MET** (RCS, MET, ВОЗД., e di nuovo RCS; il tasto diventa ВОЗ): la lista aria, cioè le tracce dell'IRST e quelle ricevute da terra, col filtro, lo stato dell'IRST e le interrogazioni IFF. In basso FIL, SET, SEL, AGG e FIN; con FIN i primi quattro spostano la finestra dell'IRST (AZ−, AZ+, EL+, EL−). Capitolo 9, §9.14.2 Dalla 0.80 il tasto **MEN** gira fra la lista, la finestra di ricerca e il **radar**, che mostra il suo quadro distanza–azimut coi tasti MOD, SEC, BAR, PAS (capitolo 9, §9.16.2) |
 | **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 
+### 2.3.2 Portare i due MFD sul tablet Android
+
+Avviate il gioco dal terminale con `./tablet.sh` nella cartella del progetto. Sul tablet aprite **Prizrak MFD** sulla stessa rete Wi-Fi. Se il PC non compare, scegliete **Rete** e scrivete il suo indirizzo. Confrontate i sedici caratteri dell'impronta sul tablet e sul terminale. Solo se coincidono, spuntate la casella e inserite il PIN di sei cifre, compreso l'eventuale zero iniziale. Il PIN cambia a ogni avvio del gioco. Dopo l'installazione potete disattivare il debug wireless.
+
+Entrate in cabina. Toccate **NAV** sul sinistro e poi **CART** dal PC. Cambia la stessa pagina su entrambi. Vale il pulsante oppure la sua legenda. Il comando parte al rilascio, una volta sola. Per annullare portate il dito fuori dall'area del tasto. Il vetro centrale non riceve tocchi. Con **Coppia** scegliete i due strumenti o uno ingrandito. La vista del pilota resta invariata.
+
+In pausa, fuori volo, in vista esterna e nel replay gli schermi si oscurano. Con il blocco appunti aperto restano in sola lettura. Per tenerli sempre in lettura avviate con `./tablet.sh --sola-lettura`. Per l'installazione consultate la [guida Android](../../../android/PrizrakTablet/README.md).
+
 ## 2.4 Il pannello completo (F7)
 
 Sotto la fila principale:

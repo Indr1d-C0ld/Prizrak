@@ -510,6 +510,10 @@ volume 1, §15.6. Lo stesso vale per i nastri di prima della 0.15, perché sono 
 Gli eventi del volo (scoperte, lanci, guasti, la radio dei controllori) sono simulazione. Il suono e il disegno che li
 accompagnano no.
 
+### A1.3.10 Gli MFD sul tablet
+
+Il collegamento facoltativo copia due pannelli di 160 × 168 indici e la palette RGB. Il gioco campiona le pressioni prima del passo a 1/60 s. Il nastro conserva il cambio di lato e il tasto come per la tastiera. Un replay si esegue anche senza rete. La trasmissione, il tempo di risposta e le conferme restano fuori dall'impronta. I dettagli sono nel [documento 12](../../12_mfd_tablet_android.md).
+
 ## A1.4 Parametri
 
 | Grandezza | Valore | Unità | Dove | Fonte | Confidenza |

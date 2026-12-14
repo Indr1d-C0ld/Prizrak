@@ -44,10 +44,10 @@ const char* nome_esito(EsitoMissione e) {
     return "?";
 }
 
-DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) {
+DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno, const std::string& testo) {
     toml::table t;
     try {
-        t = toml::parse_file(p);
+        t = testo.empty() ? toml::parse_file(p) : toml::parse(testo, p);
     } catch (const toml::parse_error& e) {
         errore(p, std::string("riga ") + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
     }

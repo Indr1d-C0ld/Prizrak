@@ -1009,6 +1009,25 @@ void ScenaMissione::pagina_fascicolo(Tela& t) {
         int dopo;   // quanto spazio sotto
     };
     std::vector<Riga> v;
+    // Lettura del registro già chiuso. Un evento non prova la causa di quello successivo.
+    v.push_back({12, "DURANTE IL VOLO  /  REGISTRO EVENTI", tinta::S_GRIGIO, 11});
+    for (const auto genere : {GenereEvento::danno, GenereEvento::radio}) {
+        int n = 0;
+        std::string prima, ultima;
+        for (const auto& evento : eventi_d_) {
+            if (evento.classe.genere != genere) continue;
+            ultima = dm_.orologio(evento.t);
+            if (++n == 1) prima = ultima;
+        }
+        std::string voce = genere == GenereEvento::danno ? "SEGNALAZIONI DI DANNO" : "VOCI RADIO";
+        if (!n) voce += "  /  NESSUNA NEL REGISTRO";
+        else if (n == 1) voce += "  /  UNA ALLE " + prima;
+        else voce += "  /  " + std::to_string(n) + "     PRIMA " + prima + "     ULTIMA " + ultima;
+        v.push_back({20, voce, tinta::S_NERO, 10});
+    }
+    v.push_back({12, dm_.guerra ? "DOPO IL VOLO  /  IPOTESI IN TEMPO DI PACE" : "DOPO IL VOLO  /  RICOSTRUZIONE", tinta::S_GRIGIO, 11});
+    const std::string bilancio = "ATTRIBUZIONE DEL VOLO  /  " + maiuscolo_it(nome_negabilita(volo_->esito_prove().negabilita));
+    v.push_back({20, bilancio, tinta::S_NERO, 15});
     int parte = -1;
     for (const RigaFascicolo& r : righe) {
         if (static_cast<int>(r.parte) != parte) {

@@ -63,9 +63,10 @@ std::string da_registro(const std::string& s) {
 
 ScenaMissione::~ScenaMissione() = default;
 
-ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, RegolazioniBrandeggio r)
+ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, RegolazioniBrandeggio r, const std::string& testo_missione)
     : dati_(d),
       nome_missione_(std::filesystem::path(missione).stem().string()),
+      testo_missione_(testo_missione),
       regolazioni_(r),
       impronta_dati_(impronta_dati(d, &impronta_dati_0730_)),
       volo_(std::make_unique<VoloProva>(d, r)),
@@ -81,8 +82,8 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     rapida_.gradino = Gradino::guerra_limitata;   // 0.85: la partita veloce parte dal primo gradino a cui ha missioni
     opzioni_serie_ = opzioni_;
     pagina_opzioni_ = std::make_unique<PaginaOpzioni>(opzioni_, opzioni_serie_);
-    dm_ = DatiMissione::carica(missione, volo_->terreno());
-    file_missione_ = missione;
+    dm_ = DatiMissione::carica(missione, volo_->terreno(), testo_missione_);
+    if (testo_missione_.empty()) file_missione_ = missione;
     volo_->imposta_altri_siti(dm_.altri_siti);
     // il tavolo: venature del legno a retino (tavola 7)
     legno_.resize(640 * 480);
@@ -129,6 +130,7 @@ void ScenaMissione::applica_partenza() {
 }
 
 void ScenaMissione::prepara_missione() {
+    if (!file_missione_.empty()) testo_missione_.clear();
     partenza_salvata_ = piano_da_nastro_ = false;
     anticipo_piano_ = 0.0;
     // la zona della carta: la rotta, la partenza e i radar della difesa, con un margine
@@ -1341,11 +1343,11 @@ void ScenaMissione::nuova() {
     // cambia qualcosa la difesa si rifà; a regola spenta niente
     volo_->aggiorna_avversario();
     registro_.testa.stato = in_volo.vuoto() && in_volo.tensione == 0.0 ? std::string{} : in_volo.in_testo();
-    registro_.testa.testo_missione.clear();
-    {
+    registro_.testa.testo_missione = testo_missione_;
+    if (!file_missione_.empty()) {
         std::error_code e;
         const auto qui = std::filesystem::weakly_canonical(std::filesystem::path(file_missione_).parent_path(), e);
-        if (!file_missione_.empty() && qui != std::filesystem::weakly_canonical(dati_ + "/missioni", e)) {
+        if (qui != std::filesystem::weakly_canonical(dati_ + "/missioni", e)) {
             std::ifstream f(file_missione_, std::ios::binary);
             std::ostringstream o;
             o << f.rdbuf();

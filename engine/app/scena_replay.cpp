@@ -49,28 +49,25 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
       b10_(Carattere::carica(d + "/stile/caratteri/gost_b10.fnt")),
       a14_(Carattere::carica(d + "/stile/caratteri/gost_a14.fnt")),
       fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")) {
-    // la missione: del gioco, o dell'editor; una partita veloce si rifà dal suo codice
-    std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
-    if (!std::filesystem::exists(f)) f = "replay/missioni/" + nastro_.testa.missione + ".toml";
-    // dalla 0.70 il nastro di una missione che non è del gioco ne porta il file: si rivede quello volato, anche se nel frattempo è cambiato o se il nastro viene da un altro.
-    // Va in una cartella a parte, così non tocca la missione che c'è qui con lo stesso nome
-    if (!nastro_.testa.testo_missione.empty()) {
-        std::filesystem::create_directories("replay/missioni/dai_nastri");
-        f = "replay/missioni/dai_nastri/" + nastro_.testa.missione + ".toml";
-        std::ofstream(f, std::ios::binary) << nastro_.testa.testo_missione;
+    const auto& testa = nastro_.testa;
+    std::string f = testa.missione + ".toml";
+    if (testa.testo_missione.empty()) {
+        // Senza scheda nel nastro si cerca quella del gioco o dell'editor, o si rigenera la rapida.
+        f = d + "/missioni/" + f;
+        if (!std::filesystem::exists(f)) f = "replay/missioni/" + testa.missione + ".toml";
+        ParametriRapida pr;
+        if (!std::filesystem::exists(f) && testa.missione.rfind("rapida_", 0) == 0 && ParametriRapida::da_codice(testa.missione.substr(7), pr)) {
+            const VoloProva teatro(d);
+            std::filesystem::create_directories("replay/missioni");
+            std::ofstream(f) << genera_rapida(pr, d, teatro.terreno(), teatro.luoghi()).toml;
+        }
+        if (!std::filesystem::exists(f)) throw std::runtime_error("replay: manca la missione «" + testa.missione + "» (" + f + ")");
     }
-    ParametriRapida pr;
-    if (!std::filesystem::exists(f) && nastro_.testa.missione.rfind("rapida_", 0) == 0 && ParametriRapida::da_codice(nastro_.testa.missione.substr(7), pr)) {
-        const VoloProva teatro(d);
-        std::filesystem::create_directories("replay/missioni");
-        std::ofstream(f) << genera_rapida(pr, d, teatro.terreno(), teatro.luoghi()).toml;
-    }
-    if (!std::filesystem::exists(f)) throw std::runtime_error("replay: manca la missione «" + nastro_.testa.missione + "» (" + f + ")");
     {
         // Fino alla 0.65 era spianata solo la Sosna: linee di vista e radar di quel volo erano su quel terreno
         int a = 0, b = 0;
         VoloProva::usa_terreno_di_allora(std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 66);
-        live_ = std::make_unique<ScenaMissione>(d, f, r);
+        live_ = std::make_unique<ScenaMissione>(d, f, r, testa.testo_missione);
         VoloProva::usa_terreno_di_allora(false);
     }
     // fino alla 0.54 tutte le missioni erano di guerra: quel nastro si rivede com'è stato volato

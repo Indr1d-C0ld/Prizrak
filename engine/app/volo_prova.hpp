@@ -123,7 +123,10 @@ struct Annotazione {
     int numero = 0;
 };
 
+class TabletMfd;
 class VoloProva : public Scena {
+    friend class TabletMfd;
+    TabletMfd* copia_mfd_ = nullptr;  // solo per la durata di un disegno richiesto dal tablet
 public:
     // un E-3 (nodo 72, app/volo_awacs.cpp)
     struct Awacs {
@@ -1384,6 +1387,7 @@ private:
     void disegna_mondo(Tela& t, const Camera& cam);
     void disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, double az, double el);
     // la vista di adesso; disegna() ci aggiunge il registratore, se la torretta non era a schermo (0.72.2)
+    void copia_pannelli(const Tela& t, const StrumentiVolo& s, const Posa& a, double az, double el);
     void disegna_vista(Tela& t, double alfa, const Diagnostica& d);
     bool torretta_disegnata_ = false;
     void disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a);
