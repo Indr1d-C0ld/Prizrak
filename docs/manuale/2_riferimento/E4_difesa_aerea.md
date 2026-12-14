@@ -1313,6 +1313,8 @@ fisso: l'anticipo lo calcola come i pezzi a terra, con 4 mrad d'errore del pilot
 
 **Una pratica, una coppia** (0.85.0, regola `caccia_0850`; `ReazioneAerea::guarda`). La correzione della 0.82.1 qui sotto riconosceva la traccia rinata solo vicino a dove l'**ultima velocità** della vecchia l'avrebbe portata. Ma le ultime battute di una traccia che sta per sparire sono le peggiori. Caso misurato dentro «Occhio spento», col Prizrak in cerchio sull'Hunsrück a 200 m/s: il quadro perde la traccia a 288 s con una velocità di 528 m/s, e la ritrova a 503 s (nata a 301 s) a 3,5 km dall'ultimo punto; tirata dritta per i 215 s di buio, la vecchia sarebbe stata a 110 km da lì, contro una tolleranza di 8 km + 100 m/s × 215 s = 29,5 km. Non riconosciuta, la traccia nuova apriva una **seconda pratica**; la prima moriva a 300 s dall'ultima battuta, due secondi dopo il decollo del capo da Bitburg, che rientrava senza il gregario; la seconda chiamava Wildenrath. Così, a ripetizione, fino a quattro decolli per lo stesso aereo. Ora chi guida ragiona anche dall'ultimo punto visto: la traccia nuova è la stessa se sta entro 8 km più la strada che un aereo può aver fatto nel buio, con la velocità della traccia tenuta fra 100 e 300 m/s (STIMA). Nello stesso caso la coppia di Bitburg decolla una volta, tutta, e a 897 s è in fase I. Il codice è lo stesso per i caccia del Patto (`guarda` serve le due parti): lo stesso difetto, e la stessa correzione. Resta vero che una coppia può perdere la traccia: se il quadro non la ritrova entro 300 s la pratica si chiude, com'è giusto. Caso di prova: `prove_caccia_0850.cpp`.
 
+**La traccia rinata con la battuta vecchia** (0.102.2, regola `allarme_01022`, D91; §E4.14.7). Un terzo buco della stessa famiglia: quando l'eco senza risposta finisce sotto l'etichetta d'un volo che le passa accanto e rinasce, la traccia nuova prende come prima battuta quella che un altro radar aveva dato alla vecchia, qualche secondo prima della sparizione; chi guida la scartava come «un altro aereo, nato prima» (più di 5 s). Ora «nata prima» si misura con l'ora in cui il centro l'ha messa sul quadro. Sull'Hunsrück coi radar della 0.102.1 la prima coppia di Wildenrath è in fase I a 925 s invece che a 1682.
+
 **La guida da terra e la traccia che cambia numero** (0.82.1, regola `correzioni_0821`; `ReazioneAerea::guarda`). Il quadro
 radar fonde le battute per vicinanza: quando un aereo passa dalla copertura di un radar a quella di un altro la traccia può
 morire e rinascere lì accanto con un altro numero, e per un istante con una velocità impossibile (due battute a un attimo di
@@ -2513,6 +2515,43 @@ Con le due regole accese «Cintura nord» in guerra convenzionale ha gli eventi 
 **Il nastro.** Formato invariato, nessun tasto né bit nuovo. Le due regole non si scrivono sul nastro: accese di serie, spente per i nastri di versione più bassa della 0.102.1 (`scena_replay.cpp`), che si rivedono con lo schermo senza limite, il secondario a ogni distanza e il controllore per cui ogni eco senza risposta è ignota.
 
 **Che cosa non fa.** Il caso (b) di D90 (il Prizrak «amico» per un guasto annunciato); la fusione delle due tracce dello stesso aereo sul quadro (il quadro ne tiene ancora due, e il centro militare la seconda la guarda); la portata strumentale del CWAR e degli altri radar senza fonte; un interrogatore del TPS-43E con la portata dalla fonte; il volo noto che perde la risposta **dentro** la portata del secondario senza averlo annunciato (per il controllore è un'eco ignota, come prima); la chiamata per radio al volo che non risponde.
+
+*Dalla 0.102.2 il ritardo dei caccia d'allarme sull'Hunsrück con le due regole accese (1682 s) non c'è più: era un difetto della guida da terra, non l'effetto della portata. Accanto al Prizrak a 925 s, contro i 902 s della sola parte (1). §E4.14.7.*
+
+### E4.14.7 I caccia d'allarme che arrivavano tardi (correzione 0.102.2, regola `allarme_01022`)
+
+*Correzione 0.102.2 (`docs/09` D91, richiesta dell'utente del 14/12/2026). Una regola (A1, §A1.3.8), accesa di serie, spenta per i nastri di prima della 0.102.2, non scritta sul nastro. Codice: `app/caccia.{hpp,cpp}` (`ReazioneAerea::guarda`), `app/quadro_radar.{hpp,cpp}` (`TracciaQuadro::t_nata`, solo un dato in più), `app/volo_prova.cpp`. Prova: `prove_allarme_01022.cpp` (E5, §E5.7).*
+
+**Il caso.** Nel copione dei segnali sull'Hunsrück (50,0 N 7,6 E, in pace, firma ×1000, il Prizrak in cerchio a 3500 m dal terreno), con le regole della 0.102.1 i caccia d'allarme NATO gli arrivavano accanto a 1682 s: 484 s a regole spente, 902 s con la sola portata strumentale. La prima coppia di Wildenrath prendeva il contatto a 257 s e non arrivava; ne partiva una seconda a 954 s.
+
+**La catena delle cause, coi tempi** (misurata secondo per secondo sul quadro NATO e sulla pratica):
+
+| s | Che cosa |
+|---|---|
+| 179 | Bitburg decolla per un'eco falsa (la sua coppia è occupata) |
+| 185 | Il Prizrak è una traccia ignota sul quadro NATO (n. 19), visto dal TPS-43E: è oltre lo schermo dei PAR |
+| 189 | La pratica chiama Wildenrath, a 167 km; decollo a 204 e 224 s |
+| 257 | Il capo ha il contatto sul radar di bordo a 145 km; la coppia va verso il Prizrak a circa 265 m/s, giusta |
+| 640–648 | L'aereo di linea LUFTHANSA 160 (codice 2204) incrocia l'eco del Prizrak a qualche centinaio di metri. A 640,5 s e a 641,8 s due radar danno ancora l'eco alla traccia 19 |
+| 649 | Il quadro mette l'eco senza risposta sotto l'etichetta del volo che risponde (la «fusione» del §E4.3.4, 0,1 al secondo sotto i 1,5 km, STIMA): la traccia 19 sparisce. L'ultima volta che la pratica l'ha vista ignota è 648 s |
+| 650 | L'eco rinasce come traccia nuova (n. 610), in esame per il confronto col piano (1–3 minuti, STIMA). La sua prima battuta è quella del radar che l'aveva data a 640,5 s, prima della sparizione |
+| 649–764 | La pratica non ha traccia: la guida tira dritta l'ultima velocità (158 m/s verso est). Il capo, a 47 km, passa 20 km a nord del Prizrak e continua verso est |
+| 764 | La traccia 610 è di nuovo «sconosciuta». **Chi guida la scarta**: per lui è nata a 640,5 s, più di 5 s prima della sparizione della 19, quindi «un altro aereo, più vecchio, lì vicino». Una pratica nuova per lei non si apre: le pratiche aperte della NATO sono già due (questa e quella per un'altra eco falsa) |
+| 948 | La pratica muore 300 s dopo l'ultima vista: la coppia di Wildenrath rientra, senza dirlo |
+| 954 | Pratica nuova per la traccia 610: Wildenrath di nuovo (Bitburg è sull'eco falsa). Decollo a 969 s, fase I a 1682 s |
+
+**Difetto, non limite reale.** Il radar non perde mai il Prizrak: lo dà ogni dieci secondi per tutto il volo, e il quadro lo ritrova un secondo dopo la fusione nello stesso punto. Quello che si perde è la pratica, per un dettaglio di come si conta il tempo: «nata quando la vecchia è sparita, o dopo» (correzione 0.82.1, `NATA_PRIMA_S`, 5 s) guardava l'ora della **prima battuta** della traccia nuova, e una traccia rinata prende come prima battuta quella che un altro radar aveva dato alla vecchia. Le fonti dicono che la guida è sulla traccia del CRC e che chi guida la segue fino alla vista (dossier 23 §3.15, punti 1–4; i tempi del §3.10: ID visivo 10–30 minuti dalla prima traccia, non dopo mezz'ora di più); una traccia che il radar continua a dare nello stesso punto non è persa per portata, quota o copertura. È la stessa famiglia di D65 (§E4.9.4, «una pratica, una coppia»): là la traccia rinata non si riconosceva per la velocità sbagliata della vecchia, qui per l'ora della sua prima battuta. Non è la stessa causa: la regola `caccia_0850` qui riconosceva il posto (15 km dall'ultimo punto, contro i 27 km concessi), e scartava per l'ora.
+
+**Che cosa fa la regola.** `TracciaQuadro::t_nata`: l'ora in cui il centro ha messo la traccia sul quadro (un dato in più, fuori dall'impronta del quadro). La lista delle tracce ignote che il centro passa a chi guida (`Sospetto::t_nata`) lo porta con sé, e «nata prima della sparizione» si misura con quell'ora. Una traccia che c'era già sul quadro mentre la vecchia era viva resta un altro aereo, come prima; senza l'ora del quadro (`t_nata` < 0) vale la prima battuta, come prima. **Nessun numero nuovo.** Vale per le due parti (`guarda` serve la NATO e il Patto).
+
+**Che cosa si misura.** Nello stesso copione, a regola accesa: la catena fino al contatto è identica (Wildenrath a 189 s, contatto a 256,7 s); a 764 s la pratica riprende la traccia 610; il capo lo vede a 829,5 s ed è in fase I a **925 s**, con una chiamata sola. Il copione della serie 4 della NATO, che alla 0.102.1 volava coi radar d'allora, ora vola coi radar d'oggi: serie 3 su Pferdsfeld a 1272 s, serie 4 a 1284 s. «Porta aperta» col pilota di prova: **impronta invariata, 6A78DFAAD2A08B30**, 28 776 passi, PARZIALE 3, 479,6 s; il nastro rigiocato come 0.102.0 non diverge. Invariati, impronta per impronta, gli altri quattro voli interi della misura della 0.102.1 (`PRIZRAK_MISURA_01021`, tutte le regole accese): il nodo 74 coi danni veri (0C5C18E0B5863D81), «Cintura nord» in guerra limitata (F633E95439ABFE91, PARZIALE 3) e in guerra convenzionale (7C58DB4EDBB39C9D, PARZIALE 3), «Lauda» (36978ED14A363820, FALLITA 1). Nessun volo intero cambia esito.
+
+**Che cosa resta, visto e non toccato.**
+
+- Nei 115 s in cui la traccia rinata è in esame la guida tira dritta l'ultima velocità: il capo si allontana di una ventina di chilometri. La guida segue solo le tracce «sconosciute» del quadro; seguire anche quelle in esame sarebbe un'altra scelta, non fatta.
+- Quando la scorta è stretta, l'eco del Prizrak sta sotto l'etichetta del gregario (meno di 1,5 km) e il quadro la fa rinascere ogni venti secondi circa, sempre in esame. Se il capo lo perde di vista (nel copione dove il Prizrak non segue, a 1131 s) non ritrova la pratica, che muore 300 s dopo: a 1542 s parte Bitburg.
+- La pratica che muore manda i caccia a casa senza un fatto nel registro né una frase alla radio.
+- Due pratiche aperte per parte (`PRATICHE_MAX`, STIMA): un'eco falsa ne tiene occupata una per cinque minuti.
 
 ## E4.15 Le tre porte, il nesso, le conseguenze (nodo 95, regola `errore_095`)
 

@@ -37,6 +37,9 @@ struct TracciaQuadro {
     std::string nominativo;
     int id_vero = 0;   // solo per il debriefing, il replay e le prove: il centro non lo sa
     double t_ricontrolla = -1.0;   // etichette scambiate: al prossimo confronto tornano giuste
+    // 0.102.2 (regola allarme_01022, D91): quando il centro l'ha messa sul quadro. t_prima è l'ora della prima battuta, che può essere più
+    // vecchia: una traccia rinata prende la battuta che un altro radar aveva dato alla vecchia. Fuori dall'impronta
+    double t_nata = 0.0;
     // 0.102.1 (regola controllore_01021): un'eco senza risposta che per chi guarda questo quadro è un volo noto con la risposta persa: gliela dà
     // solo un radar che la vede oltre la portata del suo secondario, e sta dove dice il piano d'un volo atteso. Resta «sconosciuta» per il quadro
     // (nessuno le ha dato un codice): cambia solo ciò che ne fa il controllore. Fuori dall'impronta, come i due tempi che servono a dirlo:

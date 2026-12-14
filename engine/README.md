@@ -4,7 +4,7 @@ Motore di simulazione di volo in tempo reale (C++20 + SDL3 + CMake), con fisica 
 
 Il progetto ricostruisce, a scopo di simulazione, intrattenimento e studio storico, il comportamento di un velivolo ipotetico e di sistemi di difesa aerea del periodo della Guerra Fredda (teatro del Fulda Gap, 1986), basandosi esclusivamente su dati storici pubblici, formule di dominio pubblico e modelli semplificati. Non contiene dati classificati, né modelli utilizzabili per progettazione reale di sistemi d’arma. Tutti i modelli balistici, di sensori e di effetti sono implementazioni software.
 
-Ultima versione numerata al 12/12/2026 **0.102.1**. Le aggiunte successive in collaudo sono nel [catalogo](../docs/09_catalogo_e_percorso.md). Per conoscere la versione di un eseguibile usare `--versione`.
+Ultima versione numerata al 14/12/2026 **0.102.2**. Le aggiunte successive in collaudo sono nel [catalogo](../docs/09_catalogo_e_percorso.md). Per conoscere la versione di un eseguibile usare `--versione`.
 
 Funzionalità implementate:
 - modello di volo a 6 DoF con fly-by-wire e autopilota
@@ -226,6 +226,17 @@ Istruzioni `docs/07` §6 «Nodo 95»; progetto `docs/10` §4.4 (T1, T2), §4.5 (
 - **D80**: `righe_traffico_previsto(p, alle)`: «IN ARIA NEL TEATRO: ALLE 11: 58 VOLI, ALLE 12: 61.» Solo disegno.
 - **Misure**: pilota di prova su «Porta aperta» **`B11DD66B7D36DB3C`**, 28 776 passi, PARZIALE 3, 479,6 s: **invariata** a regola accesa (guerra convenzionale: cielo civile chiuso). Porta 1 nel motore: lo Stinger con un aereo di linea 60 m dietro il Prizrak lo prende e scoppia su di lui; senza civili gli stessi eventi bit per bit. Porta 1 nostra: un R-73 su un aereo di prova 500 m davanti a un aereo di linea prende quello (p forzata a 1): arma nostra, voto 1. Porte 2 e 3 col fuori corridoio (CLIPPER 686, 14:19): aspettando un intruso NATO di prova, porta 2 a 1069 s, i caccia di Holzdorf, porta 3 a 1807 s, nessun nesso; porta 2 chiusa: lo accompagnano; porta 3 chiusa: «a terra lo credono». Prova a lotti: 500 sortite in guerra fredda, **nessun civile colpito**, una prova «in ombra»; 200 in crisi: nessun civile colpito, nessuna porta aperta.
 - **Prove** (`test/prove_errore_095.cpp`, 10 casi, l'ultimo solo con `PRIZRAK_FOTO_095`): i numeri e la tabella; la geometria della porta 1; la porta 1 nel motore delle difese (Stinger, col civile nel campo e senza, bit per bit); la porta 1 nel volo col nostro R-73; le porte 2 e 3 nel volo col fuori corridoio; nesso e conseguenze; D80; «Porta aperta» e i nastri di prima; la prova a lotti (`PRIZRAK_LOTTI=da:quante:gradino:minuti`). Nastro del pilota con `PRIZRAK_NASTRO_095`.
+
+### I caccia d'allarme NATO che arrivano tardi (correzione 0.102.2)
+
+Istruzioni `docs/07` §6 «Correzione 0.102.2»; `docs/09` D91, richiesta dell'utente del 14/12/2026; dossier 23 §3.10, §3.15. Manuale: volume 2 E4 **§E4.14.7 nuovo** (note nei §E4.9.4 e §E4.14.6), A1, E5; volume 1 §10.2.
+
+- **Regola** `allarme_01022` (`app/regole.hpp`): accesa di serie, spenta per i nastri < 0.102.2 in `scena_replay.cpp`, fuori dal nastro. Formato invariato, nessun tasto né bit nuovo.
+- **La causa** (copione della serie 4 sull'Hunsrück, regole della 0.102.1): a 649 s l'aereo di linea LUFTHANSA 160 incrocia l'eco del Prizrak e il quadro NATO la fonde sotto la sua etichetta (`STESSA_ECO_M`, `P_FONDE`); a 650 s l'eco rinasce come traccia nuova, con la prima battuta (`t_prima`) di 640,5 s, data da un altro radar prima della sparizione. `ReazioneAerea::guarda` la scartava come «nata prima» (`NATA_PRIMA_S`, 5 s, contro `t_visto` 648 s): la pratica restava senza traccia fino a 948 s, la coppia di Wildenrath rientrava e ne partiva un'altra a 954 s (fase I a 1682 s). Difetto: il radar non perde mai il Prizrak.
+- **La correzione**: `TracciaQuadro::t_nata` (l'ora del quadro in cui la traccia nasce, fuori dall'impronta del quadro), portata da `Sospetto::t_nata`; a regola accesa «nata prima» si misura con quella. Senza `t_nata` (< 0) vale `t_prima`, come prima. Nessun numero nuovo; vale per le due parti.
+- **Misure**: nel copione la prima coppia di Wildenrath è in fase I a 925 s (902 s con la sola portata strumentale, 484 coi radar d'allora). **Impronta del pilota di prova su «Porta aperta» invariata: `6A78DFAAD2A08B30`**, 28 776 passi, PARZIALE 3, 479,6 s. Invariati anche il nodo 74 coi danni veri (0C5C18E0B5863D81), «Cintura nord» in guerra limitata (F633E95439ABFE91) e in guerra convenzionale (7C58DB4EDBB39C9D), «Lauda» (36978ED14A363820).
+- **Prove** (`test/prove_allarme_01022.cpp`, 5 casi): elenco nel manuale, E5. **Prova di prima toccata**: il copione «NATO: la serie 4» di `prove_segnali_volo.cpp` torna ai radar d'oggi.
+- **Visto e non toccato**: nei 1–3 minuti in cui la traccia rinata è in esame la guida tira dritta l'ultima velocità; con la scorta stretta l'eco del Prizrak sta sotto l'etichetta del gregario e rinasce di continuo, sempre in esame (se il capo lo perde di vista non ritrova la pratica); la pratica che muore rimanda a casa i caccia senza un fatto nel registro.
 
 ### La chiamata del controllore civile, la portata del PAR e l'IFF della batteria (correzione 0.102.1)
 

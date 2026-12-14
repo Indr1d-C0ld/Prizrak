@@ -57,6 +57,7 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
             TracciaQuadro n;
             n.numero = ++ultimo_;
             n.t_prima = n.t_ultima = a.t;
+            n.t_nata = t;   // 0.102.2: l'ora del quadro, non della battuta
             n.x = a.x, n.y = a.y;
             n.codice = a.codice;
             // 0.92 (regola qualita_092): la stessa estrazione, spostata dentro la forbice dalla qualità; di linea com'è

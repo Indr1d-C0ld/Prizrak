@@ -186,6 +186,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // la portata strumentale dei radar e il secondario entro la portata dell'interrogatore, con l'IFF della batteria I-HAWK (la patch della
         // 0.101.2), sono della 0.102.1: i nastri di prima hanno lo schermo senza limite e il secondario a ogni distanza (regola portata_01012)
         if (letti >= 2 && a == 0 && (b < 102 || (b == 102 && k < 1))) live_->opzioni_gioco().regole.portata_01012 = false;
+        // la pratica dei caccia che riprende la traccia rinata dopo la fusione con un volo che risponde è della 0.102.2: i nastri di prima la
+        // scartano quando la sua prima battuta è più vecchia della sparizione (regola allarme_01022, D91)
+        if (letti >= 2 && a == 0 && (b < 102 || (b == 102 && k < 2))) live_->opzioni_gioco().regole.allarme_01022 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

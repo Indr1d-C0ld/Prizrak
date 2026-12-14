@@ -78,6 +78,13 @@ all'ovest, e chi vi vede vi vede da vicino. Un aereo che esce dal suo piano di p
 I numeri nel volume 2, capitolo E4, §E4.14.6. L'impronta del pilota di prova su «Porta aperta» cambia, dichiarata: **6A78DFAAD2A08B30**
 (28 776 passi, PARZIALE 3, 479,6 s, come prima; fino alla 0.102.0 E85ECF44DFB52EC6).
 
+**Una coppia d'allarme non si perde più dietro a un aereo di linea** (*correzione 0.102.2, regola `allarme_01022`*). Se un aereo di linea
+vi passa vicino (meno di un chilometro e mezzo), il centro NATO può mettere la vostra eco sotto la sua etichetta e ritrovarla un attimo dopo
+con un numero nuovo, da riesaminare per uno o tre minuti. Fino alla 0.102.1 chi guidava i caccia poteva scambiare la traccia ritrovata
+per un altro aereo: la coppia in volo restava senza guida, tornava a casa e dopo cinque minuti ne decollava un'altra. Dalla 0.102.2 la
+riprende appena il centro la dice di nuovo ignota. Per voi: passare accanto a un aereo di linea vi dà un paio di minuti in cui la guida
+dei caccia tira dritta, non di più. I numeri nel volume 2, capitolo E4, §E4.14.7.
+
 ## 10.3 I caccia d'allarme
 
 *Nodo 53, versione 0.53.0.* Il QRA, il turno d'allarme: due aerei pronti, a ogni base. Partono per una traccia che resta ignota sul

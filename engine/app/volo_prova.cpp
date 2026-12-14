@@ -3651,13 +3651,14 @@ void VoloProva::reazione_sospetti(double t) {
         if (reazione_) reazione_->pace_tre_potenze(regole_.zona_093 && livello_nato() == LivelloNato::pace);   // 0.93: le Alarmrotten in pace
         if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
         if (reazione_) reazione_->caccia_0850(regole_.caccia_0850);
+        if (reazione_) reazione_->allarme_01022(regole_.allarme_01022);   // 0.102.2 (D91)
         if (reazione_) reazione_->qualita(parte_qualita(false).ritardi, parte_qualita(true).ritardi);   // 0.92
         if (reazione_) reazione_->gci_patto(parte_qualita(true).gci_s);   // 0.99 (regola forbici_099): la guida da terra del Patto
     }
     if (!reazione_) return;
     const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {
         for (const TracciaQuadro& k : q.tracce())
-            if (k.stato == Correlazione::sconosciuta) f.push_back({k.numero, k.id_vero, k.x, k.y, k.z, k.vx, k.vy, k.t_prima, k.ha_quota});
+            if (k.stato == Correlazione::sconosciuta) f.push_back({k.numero, k.id_vero, k.x, k.y, k.z, k.vx, k.vy, k.t_prima, k.ha_quota, k.t_nata});
     };
     std::vector<Sospetto> ovest, est;
     if (const QuadroRadar* q = quadro_militare()) riempi(*q, ovest);

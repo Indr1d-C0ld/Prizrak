@@ -1304,10 +1304,9 @@ TEST_CASE("segnali 0.84.2 nel volo, NATO: la serie 4 sopra la pista (carrello su
     Copione k;
     k.patto = false, k.serie4 = true, k.tempi_arrivo = IN_FRETTA;
     // 0.102.1 (regola portata_01012): coi radar d'oggi sull'Hunsrück, oltre lo schermo dei PAR (100 km), il centro vede il Prizrak a 185 s invece
-    // che a 76; Bitburg è già partita per un'eco falsa e tocca a Wildenrath, che arriva accanto a 1682 s invece che a 484 e guida verso Finthen
-    // invece che Pferdsfeld: il copione, scritto sui tempi di Pferdsfeld, non vede la serie 3 e non fa la serie 4. Qui si prova lo scambio dei
-    // segnali, non la catena dell'allarme: il copione vola coi radar d'allora
-    k.radar_di_prima = true;
+    // che a 76; Bitburg è già partita per un'eco falsa e tocca a Wildenrath. Alla 0.102.1 la prima coppia non arrivava (D91): accanto a 1682 s,
+    // verso Finthen, e il copione volava coi radar d'allora. Dalla 0.102.2 (regola allarme_01022) la coppia di Wildenrath è in fase I a 925 s
+    // (a 484 coi radar d'allora), guida verso Pferdsfeld e il copione fa la serie 4 coi radar d'oggi (la serie 3 a 1272 s, la serie 4 a 1284 s)
     k.fino_a = "campo inadatto";
     k.dopo_s = 75.0;
     const Esito r = scambio(k);

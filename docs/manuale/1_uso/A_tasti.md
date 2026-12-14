@@ -326,3 +326,5 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *0.102.0 (nodo 102, «L'identità dalla rete NATO alla batteria», regola `rete_102`): nessun tasto nuovo, nessun bit sul nastro. L'identità che il centro manda alle batterie I-HAWK, il collegamento che cade e il modo autonomo non aggiungono, non cambiano e non spostano nessun tasto, pulsante o spia (capitolo 10, §10.21): si leggono nel debriefing. Mascherina e scheda comandi invariate.*
 
 *0.102.1 (correzione 0.102.1, «La chiamata del controllore civile, poi la portata del PAR e l'IFF della batteria», regole `controllore_01021` e `portata_01012`): nessun tasto nuovo, nessun bit sul nastro. Lo schermo dei radar, la portata del secondario e il controllore civile che riconosce un volo noto non aggiungono, non cambiano e non spostano nessun tasto, pulsante o spia (capitolo 10, §10.2). Mascherina e scheda comandi invariate.*
+
+*0.102.2 (correzione 0.102.2, «I caccia d'allarme NATO che arrivano tardi», regola `allarme_01022`): nessun tasto nuovo, nessun bit sul nastro. Cambia solo chi guida i caccia d'allarme da terra (volume 2, E4, §E4.14.7). Mascherina e scheda comandi invariate.*

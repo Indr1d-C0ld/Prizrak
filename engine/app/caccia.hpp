@@ -39,6 +39,7 @@ struct Sospetto {
     int numero = 0, id_vero = 0;
     double x = 0, y = 0, z = 0, vx = 0, vy = 0, t_prima = 0;
     bool ha_quota = false;
+    double t_nata = -1.0;   // 0.102.2 (regola allarme_01022): quando il centro l'ha messa sul quadro (TracciaQuadro::t_nata); < 0 non si sa
 };
 
 // Un SAM d'armata: un radar di tiro, delle rampe, una regola. Dossier 13 §4.2, §8.5
@@ -199,6 +200,11 @@ public:
     // 0.85 (regola caccia_0850, D65): la traccia rinata si riconosce anche dall'ultimo punto visto della vecchia, non solo da dove la sua ultima
     // velocità la porterebbe: una pratica, una coppia. Vale per le due parti
     void caccia_0850(bool si) { caccia_0850_ = si; }
+    // 0.102.2 (regola allarme_01022, D91): «nata quando la vecchia è sparita, o dopo» si misura con l'ora in cui il centro ha messo sul quadro la
+    // traccia nuova, non con l'ora della sua prima battuta. Quando un'eco senza risposta finisce sotto l'etichetta d'un volo che le passa
+    // accanto e rinasce, la traccia nuova prende la battuta che un altro radar aveva dato alla vecchia, più vecchia della sparizione: era
+    // presa per un altro aereo, la pratica restava senza traccia fino a morire, la coppia in aria rientrava e ne partiva un'altra
+    void allarme_01022(bool si) { allarme_01022_ = si; }
     // 0.92 (regola qualita_092): dove cadono, dentro le loro forbici, i ritardi delle pratiche: l'ordine di decollo per le due parti; il permesso,
     // gli avvisi e la decisione a terra per i caccia del Patto. Di serie di linea, cioè com'era
     void qualita(const ForbiceQualita& nato, const ForbiceQualita& patto) { ritardi_nato_ = nato, ritardi_patto_ = patto; }
@@ -315,7 +321,7 @@ private:
     double tensione_ = 0.0;
     bool pace_tre_potenze_ = false;
     int luftwaffe_a_terra_ = 0;
-    bool nato_082_ = false, fuoco_nato_ = false, correzioni_0821_ = false, patto_084_ = false, caccia_0850_ = false;
+    bool nato_082_ = false, fuoco_nato_ = false, correzioni_0821_ = false, patto_084_ = false, caccia_0850_ = false, allarme_01022_ = false;
     double rwr_reazione_s_ = 2.0, evasione_g_ = 6.0, evasione_s_ = 12.0, visto_m_ = 6000.0, visto_notte_m_ = 12000.0;
     std::vector<int> agganciati_;
     std::vector<MissileVisto> missili_;

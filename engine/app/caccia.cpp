@@ -142,7 +142,9 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
                     for (const Sospetto& w : lista) ancora = ancora || w.numero == q.numero;
                     if (ancora) continue;
                     // nata quando quella è sparita, o dopo: una traccia più vecchia lì vicino è un altro aereo
-                    if (s.t_prima < q.t_visto - NATA_PRIMA_S) continue;
+                    // (0.102.2, regola allarme_01022, D91: con l'ora in cui il centro l'ha messa sul quadro. La prima battuta d'una traccia rinata
+                    // può essere più vecchia della sparizione: un altro radar l'aveva data alla vecchia)
+                    if ((allarme_01022_ && s.t_nata >= 0.0 ? s.t_nata : s.t_prima) < q.t_visto - NATA_PRIMA_S) continue;
                     // e vicino a dove la vecchia sarebbe adesso: 8 km, più quel che un aereo può aver deviato (100 m/s) nel tempo passato. Il quadro
                     // ci mette da uno a tre minuti a dire «sconosciuta» una traccia nuova, e intanto il bersaglio vola
                     const double buio = t - q.t_visto;
