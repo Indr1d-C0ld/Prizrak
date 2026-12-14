@@ -397,12 +397,16 @@ public:
     // per le prove: un reparto in più, o lo stato di un pezzo
     int aggiungi_pezzo(const std::string& sistema, double x, double y, const std::string& nome, double prua = 0.0);
     void aggiungi_faar(double x, double y);
+    // 0.104 (regola sickels_104): un reparto dichiarato dal foglio della missione, dopo quelli dello scenario, con lo stato che il livello gli dà
+    // come a quelli (in pace il corto raggio in caserma). Lancia std::runtime_error se il sistema non c'è
+    void aggiungi_reparto(const DatiReparto& rep, LivelloNato livello);
     void togli_reparti();   // via i reparti dello scenario, coi loro radar d'allarme: resta solo quel che la prova aggiunge   // un radar d'allarme avanzato lì: avvisa per radio i pezzi entro la sua rete
     PezzoNato& pezzo(int k) { return pezzi_[static_cast<std::size_t>(k)]; }
     // lancia un missile di quel tipo da un punto contro il Prizrak, senza catena: per provare le armi una per una
     int prova_lancio(const std::string& arma, const std::array<double, 3>& pos, const std::array<double, 3>& vel, int pezzo = -1, int caccia = 0, const std::string& chi = "prova");
 
 private:
+    void metti_reparto(std::size_t r, LivelloNato livello, const SchieramentoNato* schieramento);   // i pezzi e il radar d'allarme d'un reparto dei dati
     void passo_pezzo(int k, const MondoNato& m);
     bool tiene(PezzoNato& p, const DatiSistema& s, const MondoNato& m, bool* a_vista);
     bool occhi(PezzoNato& p, const MondoNato& m, double beta);

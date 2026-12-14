@@ -189,6 +189,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // la pratica dei caccia che riprende la traccia rinata dopo la fusione con un volo che risponde è della 0.102.2: i nastri di prima la
         // scartano quando la sua prima battuta è più vecchia della sparizione (regola allarme_01022, D91)
         if (letti >= 2 && a == 0 && (b < 102 || (b == 102 && k < 2))) live_->opzioni_gioco().regole.allarme_01022 = false;
+        // i reparti dichiarati dal foglio, l'obiettivo dei velivoli a terra e i mezzi militari del mondo che non contano fra i civili sono della
+        // 0.104: i nastri di prima hanno le armi NATO dello scenario e il conto dei civili d'allora (regola sickels_104)
+        if (letti >= 2 && a == 0 && b < 104) live_->opzioni_gioco().regole.sickels_104 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

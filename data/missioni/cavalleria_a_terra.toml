@@ -1,0 +1,174 @@
+# Missione «Cavalleria a terra» (nodo 104, versione 0.104.0; dossier 08 §4.9 n. 4): colpo all'alba sui piazzali di Sickels Army Airfield,
+# presso Fulda, prima che gli elicotteri dell'11° reggimento di cavalleria corazzata partano contro le colonne. Il formato è quello di
+# «Porta aperta» (data/missioni/porta_aperta.toml). Rotta, tempi, soglie e ora del decollo degli elicotteri sono PROPOSTA DI GIOCO.
+# Le fonti dei luoghi: Sickels AAF ~50,535 N 9,645 E, ruolo [M], posizione [B] (dossier 08 §4.5 e §4.8); nel gioco la voce «Fulda Sickels»
+# di data/luoghi/luoghi.toml (50,542 N 9,645 E, [M]) e la famiglia «aeroporto_elicotteri_usa» di tools/mondo/militare.json, già posata nel
+# mondo per ogni volo: piazzali, elicotteri fermi, hangar leggeri, carburante, un Vulcan e una squadra Stinger fermi (disposizione STIMA di
+# tipo, non la pianta vera). Gli elicotteri fermi sono corpi del mondo (categoria velivolo, classe «aereo» di data/danni/corpi.toml).
+
+nome = "Cavalleria a terra"
+ordine = 22
+data = "17 ottobre 1986"
+ora_partenza = [6, 18, 0]           # il decollo dalla Sosna: sul bersaglio verso le 6:30, col Sole a 3° sotto l'orizzonte (sorge alle 6:51)
+scenario = "slice_fulda"
+# Il set minimo del dossier 04 §6.4, come chiede il dossier 08 §4.9 per tutte le sue missioni di prova e come «Porta aperta»: il TPS-43E della
+# Wasserkuppe, il centro di Lauda e la batteria I-HAWK di Reiterswiesen; le armi NATO dello scenario (corto raggio, Patriot, Nike, caccia) ci
+# sono sempre. Gli altri siti si accendono dalle opzioni: con la batteria I-HAWK di Wildflecken, a 22 km da Sickels, il pilota di prova colpisce
+# gli elicotteri ma è abbattuto nella salita che tiene il laser sul punto (misura del nodo 104, nella consegna)
+altri_siti = false
+sommario = "Gli elicotteri dell'11° ACR sui piazzali di Sickels, all'alba."
+difficolta = "MEDIA"
+carta = "CARTA DI LAVORO · FULDA"
+
+guerra = false   # lo leggono solo i nastri di prima della 0.85 (regola conflitto_085 spenta), che questo foglio non ha. Decide [conflitto]
+[meteo]
+vento_m_s = 2.0
+
+# Il gradino di conflitto (nodo 85; docs/10 §3.8, decisione U4): un attacco è lecito solo a guerra iniziata. Di serie la guerra limitata: le
+# regole sui danni collaterali della visione §10.5 vi pesano di più (un sito protetto colpito allarga la guerra, voto 1; un bersaglio militare
+# non assegnato costa un punto). In guerra convenzionale è il colpo della prima ora contro chi fermerebbe le colonne
+[conflitto]
+ammessi = ["guerra_limitata", "guerra_convenzionale"]
+di_serie = "guerra_limitata"
+[conflitto.guerra_limitata]
+# La zona delle operazioni dei fogli di guerra limitata (nodo 86; data/scenari/zona_operazioni.toml): PROPOSTA DI GIOCO, finzione dichiarata.
+# Sickels e Fulda sono dentro
+zona = [[51.80, 8.60], [51.80, 10.90], [50.00, 10.90], [49.45, 10.40], [49.45, 9.45], [50.40, 8.60]]
+zona_testo = "il settore di Fulda, dal Sauerland al Tauber."
+situazione = [
+  "1. Guerra limitata. A Sickels,",
+  "   presso Fulda, gli elicotteri",
+  "   dell'11° ACR partono all'alba.",
+]
+[conflitto.guerra_convenzionale]
+situazione = [
+  "1. Guerra aperta. A Sickels,",
+  "   presso Fulda, gli elicotteri",
+  "   dell'11° ACR, contro i carri.",
+]
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
+lat = 50.9
+lon = 10.4
+sul_terreno_m = 300.0
+prua = 255.0
+
+# Entrata bassa per la Werra a Philippsthal, poi a ovest della valle della Fulda, lontano da Hünfeld e da Rasdorf (le difese dell'11° ACR
+# dello scenario). Corsa d'attacco da nord verso sud-sud-est: i piazzali stanno a ovest di Fulda, e a sud del bersaglio per chilometri ci
+# sono solo campi, così una bomba lunga non cade sulle case; le prime case a nord sono a un chilometro. Uscita a ovest, lontano dalla città
+# e da Wildflecken, risalita a nord per il Vogelsberg orientale e rientro oltre il confine a nord di Philippsthal
+[[rotta]]
+nome = "1"
+lat = 50.86
+lon = 9.97
+tempo_s = 129
+
+[[rotta]]
+nome = "2"
+lat = 50.74
+lon = 9.58
+tempo_s = 258
+
+[[rotta]]
+nome = "PI"
+lat = 50.63
+lon = 9.62
+tempo_s = 311
+
+# B: fra il secondo e il terzo AH-1S della fila nord dei piazzali (corpi 285122 e 285123 di data/mondo/mondo.bin)
+[[rotta]]
+nome = "B"
+lat = 50.54446
+lon = 9.64079
+tempo_s = 352
+
+[[rotta]]
+nome = "3"
+lat = 50.52
+lon = 9.47
+tempo_s = 404
+
+[[rotta]]
+nome = "4"
+lat = 50.72
+lon = 9.46
+tempo_s = 498
+
+[[rotta]]
+nome = "U"
+lat = 50.88
+lon = 10.05
+tempo_s = 689
+
+# L'obiettivo: gli elicotteri a terra entro 700 m dal centro della base (le due file dei piazzali, 19 velivoli nel mondo), fuori uso in questo
+# volo: 4 per la riuscita, almeno uno per l'esito parziale. Una KAB-500L sulla fila ne mette fuori uso 2 o 3 (misura del nodo 104): servono le
+# due bombe. Il punto misura lo scarto. La finestra: 1500 s più il tempo dalla Sosna al punto concordato (nell'ordine le 6:46), il decollo degli elicotteri alle prime luci (PROPOSTA DI GIOCO:
+# l'ora vera non si sa)
+[obiettivi]
+primari = []
+secondari = []
+nome_primari = "Elicotteri"
+finestra_s = 1500
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[obiettivi.velivoli]
+lat = 50.542
+lon = 9.645
+raggio_m = 700.0
+quanti = 4
+
+[obiettivi.punto]
+lat = 50.54446
+lon = 9.64079
+raggio_m = 60.0
+
+# Le difese sul posto, solo in questo volo (regola sickels_104): «Stinger e Vulcan» del dossier 08 §4.8 (STIMA), dalla batteria di difesa aerea
+# dell'11° ACR («9 Vulcan, 12 Stinger», [B], dossier 30 §2.2). Un Vulcan e una squadra Stinger, nelle due postazioni scavate della base (la
+# famiglia del mondo): quanti e dove è PROPOSTA DI GIOCO. I sistemi e i loro numeri sono quelli di data/scenari/nato_fulda.toml
+[[reparto]]
+nome = "Vulcan di Sickels (11° ACR)"
+sistema = "vulcan"
+posto = "Sickels"
+lat = 50.54446
+lon = 9.6367
+prua = 0.0
+pezzi = 1
+
+[[reparto]]
+nome = "Stinger di Sickels (11° ACR)"
+sistema = "stinger"
+posto = "Sickels"
+lat = 50.54428
+lon = 9.65201
+prua = 0.0
+pezzi = 1
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 164/S   17.10.86"
+foto = "Foto 3  16.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Guerra limitata. A Sickels,",
+  "   presso Fulda, gli elicotteri",
+  "   dell'11° ACR partono all'alba.",
+  "2. Compito: 4 elicotteri a terra",
+  "   fuori uso entro le {finestra}.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "4. Dentro per la Werra, attacco",
+  "   da nord, fuori a ovest. Sul",
+  "   posto Vulcan e Stinger.",
+  "5. Fulda è a 2 km: solo i",
+  "   piazzali. Senza il punto non",
+  "   si sgancia. Codice: {codice}.",
+  "6. Meteo: la previsione.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

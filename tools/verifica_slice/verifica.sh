@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Eseguire dopo aver compilato il motore. Gli attesi fotografano il menu del 12/12/2026.
+# Eseguire dopo aver compilato il motore. Gli attesi fotografano il menu del 12/12/2026, con «Cavalleria a terra» (ordine 22, guerra limitata e convenzionale) dal 14/12/2026.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 radice=$PWD

@@ -68,8 +68,13 @@ void VoloProva::crea_nato() {
         const bool con_sch = !sch.spostati.empty() || sch.tutte_pronte;
         nato_ = std::make_unique<ArmiNato>(dati_, terreno_, difesa_->seme(), livello_nato(), regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr, sensori ? &firme_ir_ : nullptr,
                                            sensori ? &dati_irst_ : nullptr, "nato_fulda.toml", con_sch ? &sch : nullptr);
+        // 0.104 (regola sickels_104): le difese che il foglio mette sul bersaglio, solo in questo volo, dopo quelle dello scenario. Senza
+        // reparti nel foglio niente cambia. Un sistema che lo scenario non ha: niente armi NATO, come per uno scenario sbagliato
+        if (regole_.sickels_104)
+            for (const DatiReparto& r : reparti_foglio_) nato_->aggiungi_reparto(r, livello_nato());
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();
+        nato_.reset();
         return;
     }
     applica_qualita();   // 0.92: la qualità della NATO allo schema e ai pezzi (di linea a regola spenta)

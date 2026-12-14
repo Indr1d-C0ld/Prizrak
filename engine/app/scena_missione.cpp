@@ -1228,6 +1228,8 @@ void ScenaMissione::nuova() {
     // le regole del volo valgono da qui: cambiate in pausa, aspettano il decollo dopo
     volo_->imposta_regole(opzioni_.regole);
     volo_->imposta_carico(carico_);   // prima della partenza, che rimonta l'aereo con questo (regola carico_075)
+    // 0.104 (regola sickels_104, la guarda il volo): le difese che il foglio mette sul bersaglio. In addestramento niente
+    volo_->imposta_reparti_foglio(dm_.esercizio.attivo() ? std::vector<DatiReparto>{} : dm_.reparti);
     volo_->imposta_altri_siti(dm_.altri_siti || opzioni_.regole.altri_siti);
     volo_->azzera_interfaccia(opzioni_.regole.carico_075 ? interfaccia_ : InterfacciaDecollo{});
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);

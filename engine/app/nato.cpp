@@ -412,31 +412,39 @@ ArmiNato::ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_
     for (auto& [id, c] : cannoni_)
         if (!c.nuvola) tipo_proietto_[id] = proietti_.tipo(armi_.at(c.proietto).get());
     // i pezzi: in riga attraverso la prua del reparto
-    for (std::size_t r = 0; r < dati_.reparti.size(); ++r) {
-        const DatiReparto& rep = dati_.reparti[r];
-        const DatiSistema& s = *dati_.sistema(rep.sistema);
-        // in pace il corto raggio è in caserma, e dei SAM è pronta una batteria per battaglione (30 §8.2)
-        // 0.97: dopo che ci hanno scoperti, in pace, anche le batterie non pronte si mettono in posizione (schieramento->tutte_pronte)
-        const bool pronta = rep.pronta_in_pace || (schieramento && schieramento->tutte_pronte);
-        const bool in_caserma = (livello == LivelloNato::pace && (s.categoria != CategoriaNato::sam || !pronta)) || (rep.solo_guerra && livello != LivelloNato::guerra);
-        // 0.97: il reparto si è spostato (la dispersione in crisi): tutto il reparto, col suo radar d'allarme
-        double rx = rep.x, ry = rep.y;
-        if (schieramento)
-            if (const auto it = schieramento->spostati.find(rep.nome); it != schieramento->spostati.end()) rx += it->second[0], ry += it->second[1];
-        for (int i = 0; i < rep.pezzi; ++i) {
-            const double lato = (i - 0.5 * (rep.pezzi - 1)) * rep.intervallo_m;
-            nuovo_pezzo(s, rx + std::cos(rep.prua * G) * lato, ry - std::sin(rep.prua * G) * lato, rep.prua, rep.nome + (rep.pezzi > 1 ? " " + std::to_string(i + 1) : std::string()),
-                        static_cast<int>(r), in_caserma ? StatoPezzo::in_caserma : StatoPezzo::in_posizione);
-            pezzi_.back().nazione = rep.nazione;
-            if (!rep.iff.empty()) pezzi_.back().iff = rep.iff;
-        }
-        if (rep.faar && !dati_.radar_faar.empty()) {
-            faar_.push_back(std::make_unique<Radar>(DatiRadar::carica(radar_file(dati_.radar_faar)), 8900 + static_cast<int>(r), rx, ry, terreno.quota(rx, ry)));
-            faar_reparto_.push_back(static_cast<int>(r));
-            faar_t_traccia_.push_back(-1.0);
-            if (livello == LivelloNato::pace) faar_.back()->accendi(false);
-        }
+    for (std::size_t r = 0; r < dati_.reparti.size(); ++r) metti_reparto(r, livello, schieramento);
+}
+
+void ArmiNato::metti_reparto(std::size_t r, LivelloNato livello, const SchieramentoNato* schieramento) {
+    const DatiReparto& rep = dati_.reparti[r];
+    const DatiSistema& s = *dati_.sistema(rep.sistema);
+    // in pace il corto raggio è in caserma, e dei SAM è pronta una batteria per battaglione (30 §8.2)
+    // 0.97: dopo che ci hanno scoperti, in pace, anche le batterie non pronte si mettono in posizione (schieramento->tutte_pronte)
+    const bool pronta = rep.pronta_in_pace || (schieramento && schieramento->tutte_pronte);
+    const bool in_caserma = (livello == LivelloNato::pace && (s.categoria != CategoriaNato::sam || !pronta)) || (rep.solo_guerra && livello != LivelloNato::guerra);
+    // 0.97: il reparto si è spostato (la dispersione in crisi): tutto il reparto, col suo radar d'allarme
+    double rx = rep.x, ry = rep.y;
+    if (schieramento)
+        if (const auto it = schieramento->spostati.find(rep.nome); it != schieramento->spostati.end()) rx += it->second[0], ry += it->second[1];
+    for (int i = 0; i < rep.pezzi; ++i) {
+        const double lato = (i - 0.5 * (rep.pezzi - 1)) * rep.intervallo_m;
+        nuovo_pezzo(s, rx + std::cos(rep.prua * G) * lato, ry - std::sin(rep.prua * G) * lato, rep.prua, rep.nome + (rep.pezzi > 1 ? " " + std::to_string(i + 1) : std::string()),
+                    static_cast<int>(r), in_caserma ? StatoPezzo::in_caserma : StatoPezzo::in_posizione);
+        pezzi_.back().nazione = rep.nazione;
+        if (!rep.iff.empty()) pezzi_.back().iff = rep.iff;
     }
+    if (rep.faar && !dati_.radar_faar.empty()) {
+        faar_.push_back(std::make_unique<Radar>(DatiRadar::carica(radar_file(dati_.radar_faar)), 8900 + static_cast<int>(r), rx, ry, terreno_.quota(rx, ry)));
+        faar_reparto_.push_back(static_cast<int>(r));
+        faar_t_traccia_.push_back(-1.0);
+        if (livello == LivelloNato::pace) faar_.back()->accendi(false);
+    }
+}
+
+void ArmiNato::aggiungi_reparto(const DatiReparto& rep, LivelloNato livello) {
+    if (!dati_.sistema(rep.sistema)) throw std::runtime_error("nato: il reparto «" + rep.nome + "» ha un sistema che non c'è: «" + rep.sistema + "»");
+    dati_.reparti.push_back(rep);
+    metti_reparto(dati_.reparti.size() - 1, livello, nullptr);
 }
 
 int ArmiNato::aggiungi_pezzo(const std::string& sistema, double x, double y, const std::string& nome, double prua) {

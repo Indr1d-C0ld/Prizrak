@@ -404,7 +404,7 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
             if (m.ordini()[static_cast<std::size_t>(i)].file.rfind(DATI + "/missioni", 0) == 0) r.push_back(i);
         return r;
     };
-    REQUIRE(del_gioco().size() == 13u);   // dalla 0.96 T11 e T13; dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
+    REQUIRE(del_gioco().size() == 14u);   // dalla 0.104 «Cavalleria a terra»; dalla 0.96 T11 e T13; dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
     const auto offerti_del_gioco = [&] {
         int n = 0;
         for (const int i : del_gioco()) n += m.ordine_offerto(i);
@@ -422,7 +422,7 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
     m.passo(niente, DT);
     m.passo(destra, DT);
     CHECK(m.situazione() == G::guerra_limitata);
-    CHECK(offerti_del_gioco() == 5);   // dalla 0.93 anche «Zona stretta», solo in guerra limitata
+    CHECK(offerti_del_gioco() == 6);   // dalla 0.93 anche «Zona stretta», solo in guerra limitata; dalla 0.104 «Cavalleria a terra»
     CHECK(m.ordine_offerto(m.ordine_scelto()));   // la riga scelta è andata su un ordine offerto
     m.passo(niente, DT);
     // un clic a destra della riga, poi a sinistra
@@ -430,7 +430,7 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
     clic.clic = {ClicSchermo::Tipo::sinistro, ScenaMissione::RIGA_SITUAZIONE.x + ScenaMissione::RIGA_SITUAZIONE.w - 10, ScenaMissione::RIGA_SITUAZIONE.y + 5};
     m.passo(clic, DT);
     CHECK(m.situazione() == G::guerra_convenzionale);
-    CHECK(offerti_del_gioco() == 6);
+    CHECK(offerti_del_gioco() == 7);   // dalla 0.104 anche «Cavalleria a terra»
     m.passo(clic, DT);
     CHECK(m.situazione() == G::guerra_convenzionale);   // oltre non si va
     clic.clic.x = ScenaMissione::RIGA_SITUAZIONE.x + 10;

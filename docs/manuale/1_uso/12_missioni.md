@@ -39,6 +39,7 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 | 19 | Zona stretta (*dalla 0.93.0*) | 20:20, **in piena eclissi** | 2 mezzi del 3° squadrone dell'11° ACR, come «Colonna di Hersfeld», ma dentro una zona delle operazioni stretta attorno a Bad Hersfeld (§12.2.5); solo guerra limitata | tutto acceso |
 | 20 | Non essere la spiegazione (*dalla 0.96.0*) | 21:40, di notte, sereno | **niente da colpire**: in cerchio sopra la valle dell'Ilm; un trasporto dei nostri cade da solo nel settore, e voi non dovete diventarne la spiegazione (§12.2.6); guerra fredda e crisi | le altre batterie spente |
 | 21 | Scorta che non c'è (*dalla 0.96.0*) | 22:20, di notte, sereno | **niente da colpire**: seguire con l'IRST, da lontano, l'aereo d'una persona importante, mai dentro la sua cella (§12.2.7); guerra fredda e crisi | le altre batterie spente |
+| 22 | Cavalleria a terra (*dalla 0.104.0*) | 06:18, all'alba: sul bersaglio verso le 6:30, il Sole sorge alle 6:51 | 4 elicotteri fermi sui piazzali di Sickels, presso Fulda; a 2 km dalla città, con le regole sui danni collaterali (§12.2.8); guerra limitata e guerra convenzionale | solo la difesa della missione, e Vulcan e Stinger sul posto |
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
@@ -1401,6 +1402,31 @@ Un periodo teso. Un An-26 del comando, **IVOLGA 22**, porta una persona importan
 - **Da 11 km dietro, a 100 m sul suolo**, dopo avergli girato al largo di 25 km finché non era passato: seguito 309 s, mai dentro la cella, mai presi per la minaccia. **Riuscita, voto 5.**
 - **Da 300 m dietro, alla sua quota**: dentro la cella (BROCKEN P-18), presi per la minaccia (ZGS FUERSTENWALDE), visti dall'equipaggio. **Fallita.**
 - A 2400 m, o a 300 m sul suolo, l'est tiene il Prizrak e lo prende per la minaccia. Di notte l'IRST perde l'An-26 oltre una quindicina di chilometri.
+
+## 12.2.8 «Cavalleria a terra»
+
+*Ordine di combattimento № 22, dalla 0.104.0 (regola `sickels_104`). Guerra limitata (di serie) e guerra convenzionale. 17 ottobre 1986, decollo alle 06:18, sul bersaglio verso le 6:30: il Sole è ancora 3° sotto l'orizzonte e sorge alle 6:51. Due KAB-500L e il laser. Il tempo è quello del teatro: quella mattina sereno, con la nebbia nelle valli. Rotta, ore, soglie e l'ora del decollo degli elicotteri sono **PROPOSTA DI GIOCO**; il bersaglio è vero (volume 3, capitolo 7). Il foglio è `data/missioni/cavalleria_a_terra.toml`.*
+
+**Il bersaglio.** Sickels Army Airfield, il campo degli elicotteri dell'11° reggimento di cavalleria corazzata, alla periferia ovest di Fulda. Sui piazzali, in due file ai lati della pista, ci sono una ventina di elicotteri fermi: Cobra anticarro, Kiowa da osservazione, UH-60 e UH-1 da trasporto, qualche Chinook. All'alba partono contro le colonne. Il compito: **quattro elicotteri fuori uso** entro le 6:46 (1500 s, più il tempo dalla Sosna al punto concordato). Contano solo gli elicotteri a terra entro 700 m dal centro della base, messi fuori uso da voi in questa sortita; quelli distrutti da una sortita di prima non contano.
+
+| Punto | Dove | Che cosa |
+|---|---|---|
+| partenza | dalla Sosna; si entra in rotta a 50,90 N 10,40 E | |
+| 1 | 50,86 N 9,97 E | il confine sulla Werra, a Philippsthal |
+| 2 | 50,74 N 9,58 E | a ovest della valle della Fulda, lontano da Hünfeld |
+| PI | 50,63 N 9,62 E | da qui la corsa d'attacco, verso sud-sud-est |
+| B | 50,5445 N 9,6408 E | la fila nord dei piazzali, fra i Cobra |
+| 3 | 50,52 N 9,47 E | l'uscita a ovest, via dalla città |
+| 4 | 50,72 N 9,46 E | su per il Vogelsberg orientale |
+| U | 50,88 N 10,05 E, oltre il confine | poi a casa |
+
+**Fulda è a due chilometri.** L'ordine lo dice: «Fulda è a 2 km: solo i piazzali. Senza il punto non si sgancia.» La corsa da nord ha una ragione: a sud dei piazzali per chilometri ci sono solo campi, e una bomba lunga cade lì; le prime case a nord sono a un chilometro. Il giudizio è quello di sempre (§12.1.7): ogni edificio civile colpito pesa sul voto, un sito protetto in guerra limitata **allarga la guerra** (voto 1), e in guerra limitata ogni altro bersaglio militare colpito che non è la base costa un punto. Dalla 0.104.0 gli elicotteri, gli aerei e i mezzi militari fermi nel mondo contano come **militari**: fino alla 0.102 un elicottero colpito a terra valeva un edificio civile.
+
+**Le difese.** Sul posto un **Vulcan** e una squadra **Stinger**, nelle due postazioni scavate della base, in posizione dall'alba. Di notte il Vulcan non spara, e lo Stinger vede solo con la luce o la fiamma: all'alba comincia a vedere. Lungo la via le difese dell'11° ACR a Hünfeld e a Rasdorf, il radar della Wasserkuppe e, più lontano, i Patriot e i Nike dietro Francoforte. La missione vola con la **sola difesa della missione** (come «Porta aperta»): la batteria I-HAWK di Wildflecken, a 22 km da Sickels, c'è solo se dalle opzioni accendete gli altri siti.
+
+**Come si vola.** Bassi fino al PI. La KAB-500L vuole il laser sul punto fino all'impatto, e la torretta guarda solo 35° di lato: dopo lo sgancio si sale verso il bersaglio, e lì si è visti da lontano. Con una bomba sola sulla fila si mettono fuori uso due o tre elicotteri: per i quattro servono tutte e due le bombe, cioè due passaggi o due punti sulla stessa fila.
+
+**Che cosa aspettarsi.** Da un **volo di prova** del pilota di prova (una bomba sola, sulla fila dei Cobra), numeri **del modello**: sgancio alle 06:27:24 da 270 m, impatto sul punto alle 06:27:41, **tre elicotteri fuori uso**, nessun edificio civile, nessun lancio contro di lui; rientro alla Sosna. **Parziale, voto 3**, 1522 s di volo. Con gli altri siti accesi la batteria di Wildflecken lo prende nella salita dopo lo sgancio: colpito più volte, cade prima del confine (missione fallita). Sono i numeri d'un pilota che non si difende.
 
 ## 12.3 Il briefing
 

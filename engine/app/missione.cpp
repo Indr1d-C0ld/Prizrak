@@ -163,7 +163,33 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno, 
             terreno.metri(d.punto_lat, d.punto_lon, d.punto_x, d.punto_y);
             d.punto_raggio_m = (*q)["raggio_m"].value_or(30.0);
         }
+        // 0.104: i velivoli a terra attorno a un centro
+        if (const auto* q = (*o)["velivoli"].as_table()) {
+            d.velivoli = (*q)["quanti"].value_or(0);
+            d.velivoli_lat = (*q)["lat"].value_or(0.0), d.velivoli_lon = (*q)["lon"].value_or(0.0);
+            d.velivoli_raggio_m = (*q)["raggio_m"].value_or(0.0);
+            if (d.velivoli <= 0 || d.velivoli_raggio_m <= 0.0) errore(p, "[obiettivi.velivoli]: servono «quanti» e «raggio_m» più grandi di zero");
+            terreno.metri(d.velivoli_lat, d.velivoli_lon, d.velivoli_x, d.velivoli_y);
+        }
     }
+    // 0.104: le difese sul bersaglio, solo in questo volo. Il sistema deve stare in nato_fulda.toml: lo controlla il volo che le mette
+    if (const auto* r = t["reparto"].as_array())
+        for (const auto& n : *r)
+            if (const auto* x = n.as_table()) {
+                DatiReparto rep;
+                rep.nome = (*x)["nome"].value_or(std::string{});
+                rep.sistema = (*x)["sistema"].value_or(std::string{});
+                rep.posto = (*x)["posto"].value_or(std::string{});
+                const double la = (*x)["lat"].value_or(0.0), lo = (*x)["lon"].value_or(0.0);
+                terreno.metri(la, lo, rep.x, rep.y);
+                rep.prua = (*x)["prua"].value_or(0.0);
+                rep.pezzi = (*x)["pezzi"].value_or(1);
+                rep.intervallo_m = (*x)["intervallo_m"].value_or(150.0);
+                rep.faar = (*x)["faar"].value_or(false);
+                if (rep.nome.empty() || rep.sistema.empty() || rep.pezzi < 1) errore(p, "[[reparto]]: servono «nome», «sistema» e almeno un pezzo");
+                d.reparti.push_back(std::move(rep));
+                d.reparti_geo.push_back({la, lo});
+            }
     d.codice_rapida = t["codice_rapida"].value_or(std::string{});
     if (const auto* u = t["uscita_fino_alla_0_69"].as_array(); u && u->size() == 2) d.uscita_vecchia[0] = (*u)[0].value_or(0.0), d.uscita_vecchia[1] = (*u)[1].value_or(0.0);
     d.sommario = t["sommario"].value_or(std::string{});
@@ -325,7 +351,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno, 
         if (d.esercizio.attivo()) errore(p, "[compiti] ed [esercizio] nello stesso foglio");
         if (d.nome_primari == "HPI") d.nome_primari = "Tratti";
     }
-    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && !d.esercizio.attivo() && !d.compiti.attivo()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo» o «punto»");
+    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && d.velivoli <= 0 && !d.esercizio.attivo() && !d.compiti.attivo()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo», «velivoli» o «punto»");
     if (const auto* b = t["briefing"].as_table()) {
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
@@ -992,6 +1018,10 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
                 if (m.distrutto && v.colonne()->colonne()[static_cast<std::size_t>(m.colonna)].nome == d_.colonna && !v.stato().perso(StatoTeatro::Genere::mezzo, std::to_string(k))) ++pd;
             }
             pd = std::min(pd, pt);
+        } else if (d_.velivoli > 0 && v.regole().sickels_104) {
+            // 0.104: i velivoli a terra attorno al centro, messi fuori uso da questo volo
+            pt = d_.velivoli;
+            pd = std::min(v.velivoli_fuori_uso(d_.velivoli_x, d_.velivoli_y, d_.velivoli_raggio_m), pt);
         } else if (!d_.luogo.empty()) {
             pt = d_.strutture;
             pd = std::min(v.strutture_fuori_uso(d_.luogo), pt);
@@ -1401,6 +1431,7 @@ std::string DatiMissione::in_toml() const {
     if (!luogo.empty()) t += "luogo = " + tra_virgolette(luogo) + "\nstrutture = " + std::to_string(strutture) + "\n";
     t += "primari = " + elenco(primari) + "\nsecondari = " + elenco(secondari) + "\nnome_primari = " + tra_virgolette(nome_primari) + "\n";
     if (punto_raggio_m > 0.0) t += "punto = { lat = " + numero(punto_lat) + ", lon = " + numero(punto_lon) + ", raggio_m = " + numero(punto_raggio_m) + " }\n";
+    if (velivoli > 0) t += "velivoli = { lat = " + numero(velivoli_lat) + ", lon = " + numero(velivoli_lon) + ", raggio_m = " + numero(velivoli_raggio_m) + ", quanti = " + std::to_string(velivoli) + " }\n";   // 0.104
     t += "finestra_s = " + std::to_string(static_cast<long>(std::lround(finestra_s))) + "\nraggio_punto_m = " + numero(raggio_punto_m) + "\nraggio_uscita_m = " + numero(raggio_uscita_m) + "\n";
     if (esercizio.attivo()) {
         const DatiEsercizio& x = esercizio;
@@ -1468,6 +1499,14 @@ std::string DatiMissione::in_toml() const {
                 t += "  { cosa = " + tra_virgolette(MisuraEsercizio::nome_file(m.cosa)) + ", valore = " + numero(m.valore) + ", soglie = [" + numero(m.soglie[0]) + ", " + numero(m.soglie[1]) + ", " + numero(m.soglie[2]) + "], dopo_s = " + numero(m.dopo_s) + " },\n";
             t += "]\n";
         }
+    }
+    // 0.104: le difese sul bersaglio dichiarate dal foglio
+    for (std::size_t k = 0; k < reparti.size(); ++k) {
+        const DatiReparto& r = reparti[k];
+        t += "\n[[reparto]]\nnome = " + tra_virgolette(r.nome) + "\nsistema = " + tra_virgolette(r.sistema) + "\n";
+        if (!r.posto.empty()) t += "posto = " + tra_virgolette(r.posto) + "\n";
+        t += "lat = " + numero(reparti_geo[k][0]) + "\nlon = " + numero(reparti_geo[k][1]) + "\nprua = " + numero(r.prua) + "\npezzi = " + std::to_string(r.pezzi) +
+             "\nintervallo_m = " + numero(r.intervallo_m) + "\n" + (r.faar ? "faar = true\n" : "");
     }
     t += "\n[briefing]\ntimbro = " + tra_virgolette(timbro) + "\nesemplare = " + tra_virgolette(esemplare) + "\nprotocollo = " + tra_virgolette(protocollo) + "\nfoto = " + tra_virgolette(foto) + "\nrighe = [\n";
     for (const auto& r : righe_modello) t += "  " + tra_virgolette(r) + ",\n";

@@ -246,6 +246,27 @@ Gli **AH-1S** dell'11° reggimento di cavalleria corazzata, da Sickels presso Fu
 giorno; con loro gli OH-58 da ricognizione, gli UH-1 da trasporto e i PAH-1 tedeschi anticarro. — ***nel gioco***
 come traffico; il cannone dell'AH-1S è *in arrivo*, nodo 82.
 
+### Sickels e l'11° reggimento nel 1986
+
+L'**11° reggimento di cavalleria corazzata** (*11th Armored Cavalry Regiment*, «Blackhorse») stava a Fulda dal 1972
+alla fine della guerra fredda ([A]: *Stars and Stripes* su Point Alpha). Aveva il comando e il 1° squadrone ai Downs
+Barracks di Fulda, il 3° squadrone ai McPheeters Barracks di Bad Hersfeld e il 2° ai Daley Barracks di Bad Kissingen
+([M]). Il suo compito era coprire il varco: vedere per primo, ritardare, guadagnare tempo per il V Corpo. Gli
+elicotteri del reggimento, il 4° squadrone «Thunderhorse», stavano al campo di **Sickels** (*Sickels Army Airfield*,
+o *Fulda Army Airfield*), alla periferia ovest della città: una settantina di macchine fra AH-1 Cobra anticarro,
+OH-58 da osservazione e UH-1H da trasporto ([M], la composizione esatta non si è trovata). Ogni giorno qualcuno
+volava lungo il confine. La difesa aerea del reggimento era una batteria con Vulcan e Stinger ([B]: «9 Vulcan, 12
+Stinger»).
+
+— ***nel gioco***, dalla 0.104.0 («Cavalleria a terra», volume 1, §12.2.8). **Ricostruito con fonte**: il campo nel
+catalogo dei luoghi (50,542 N 9,645 E, [M]; la posizione esatta del campo è una lacuna dichiarata dei dossier), la
+pista di 1260 m, il reparto e il ruolo, i tipi di elicottero. **Stimato**: la disposizione della base (due piazzali,
+tre hangar leggeri, il carburante, le baracche, una famiglia di tipo comune a tutti i campi d'elicotteri americani
+del teatro, non la pianta vera); i diciannove elicotteri sui piazzali, una parte dei veri, coi tipi plausibili; un
+Vulcan e una squadra Stinger nelle postazioni scavate, una frazione della batteria (STIMA dal dossier 08). **Proposta
+di gioco**: l'ora del decollo all'alba e la soglia di quattro elicotteri. I piloti e gli uomini della base non hanno
+nome, e il gioco non conta i morti.
+
 ### I missili a medio e lungo raggio
 
 - **I-HAWK.** Nel settore le batterie sono **americane e belghe**, non tedesche: i siti di Reiterswiesen, presso Bad

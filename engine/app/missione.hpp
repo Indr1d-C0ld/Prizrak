@@ -15,6 +15,7 @@
 #include "conflitto.hpp"
 #include "esercizio.hpp"
 #include "giudizio.hpp"
+#include "nato.hpp"
 #include "prove.hpp"
 
 namespace prizrak {
@@ -156,6 +157,14 @@ struct DatiMissione {
     double punto_lat = 0, punto_lon = 0;
     std::string luogo;                 // una voce del catalogo: `strutture` fuori uso. Il punto resta per misurare lo scarto
     int strutture = 0;
+    // 0.104 (regola sickels_104): [obiettivi.velivoli], i velivoli a terra (corpi del mondo di categoria velivolo) entro il raggio dal centro:
+    // `velivoli` fuori uso in questo volo. Il punto, se c'è, resta per misurare lo scarto. A regola spenta vale il punto, come prima
+    int velivoli = 0;
+    double velivoli_lat = 0, velivoli_lon = 0, velivoli_x = 0, velivoli_y = 0, velivoli_raggio_m = 0;
+    // 0.104 (regola sickels_104): [[reparto]], le difese che stanno sul bersaglio solo in questo volo, coi sistemi di nato_fulda.toml. La posizione
+    // in x e y; lat e lon per riscriverle (l'editor)
+    std::vector<DatiReparto> reparti;
+    std::vector<std::array<double, 2>> reparti_geo;
     std::string nome_primari = "HPI";  // come si chiamano nel debriefing
     std::string sommario, carta = "CARTA DI LAVORO · RHÖN", difficolta;   // la scheda fra gli ordini
     double finestra_s = 600.0, raggio_punto_m = 2000.0, raggio_uscita_m = 3000.0;

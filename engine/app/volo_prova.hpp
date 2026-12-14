@@ -195,6 +195,12 @@ public:
     const std::vector<Istanza>& istanze_luoghi() const { return luoghi_vivi_; }   // le strutture di questo volo: si rompono, e accesi i siti i loro modelli sono quelli della difesa
     void prova_colpo_strutture(double x, double y, double z) { colpo_strutture(x, y, z, "scoppio"); }   // per le prove
     int strutture_fuori_uso(const std::string& luogo) const;   // di quel luogo del catalogo; i pezzi leggeri non contano
+    // 0.104 (regola sickels_104): i velivoli a terra (corpi del mondo di categoria «velivolo») entro `raggio` da (x, y) messi fuori uso, gravi o
+    // crollati, in questo volo; quelli già fuori uso da una sortita di prima non sono merito di questo volo
+    int velivoli_fuori_uso(double x, double y, double raggio) const;
+    // 0.104 (regola sickels_104, la guarda il volo): le difese che il foglio mette sul bersaglio, solo in questo volo. Valgono dal decollo dopo
+    void imposta_reparti_foglio(std::vector<DatiReparto> r) { reparti_foglio_ = std::move(r); }
+    const std::vector<DatiReparto>& reparti_foglio() const { return reparti_foglio_; }
     const Colonne* colonne() const { return colonne_.get(); }
     // Lo stato del teatro (nodo 27): quel che le sortite di prima hanno lasciato fuori uso e le ore passate. Vale subito e a ogni ripartenza
     void imposta_stato(StatoTeatro s) { stato_ = std::move(s); crea_difesa(); }
@@ -2017,6 +2023,7 @@ private:
     std::unordered_set<int> incontri_visti_, scie_sentite_;
     std::string collisione_con_;
     Popolamento::Danni danni_mondo_;           // in questo volo; le parti investite si sommano colpo dopo colpo
+    std::vector<DatiReparto> reparti_foglio_;  // 0.104: le difese che il foglio mette sul bersaglio (regola sickels_104)
     std::map<std::uint64_t, double> parti_mondo_;
     std::vector<const Ostacolo*> abbattuti_;   // quel che non si urta più
     DanniCorpi danni_corpi_;

@@ -1583,10 +1583,14 @@ void VoloProva::colpo_strutture(double x, double y, double z, const std::string&
 }
 
 namespace {
-// Di chi è un corpo del mondo, dal file del modello: le voci militari del censimento hanno i loro numeri; i modelli generali sono quelli dei siti
-bool corpo_militare(const std::string& file) {
+// Di chi è un corpo del mondo, dal file del modello: le voci militari del censimento hanno i loro numeri; i modelli generali sono quelli dei siti.
+// Il censimento (tools/modelli/unita/voci.json): 1–310 NATO, 311–438 URSS e Patto, 439–648 civili, 649–655 neutrali; 2000–2999 le strutture
+// militari aggiunte. Fino alla 0.102 contavano come militari solo le strutture (276–310, 432–438) e le 2000–2999: aerei, elicotteri e mezzi
+// fermi nelle basi valevano edifici civili. Dalla 0.104 (regola sickels_104, `mezzi`) tutte le voci militari
+bool corpo_militare(const std::string& file, bool mezzi) {
     if (file.rfind("unita/u", 0) != 0) return true;
     const int id = std::atoi(file.c_str() + 7);
+    if (mezzi && id >= 1 && id <= 438) return true;
     return (id >= 276 && id <= 310) || (id >= 432 && id <= 438) || (id >= 2000 && id < 3000);
 }
 // I siti protetti (dossier 15 §17.12): sanità, culto, scuole, beni culturali. Dighe e centrali nucleari non si rompono con una bomba, o hanno le loro regole
@@ -1755,7 +1759,7 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg, const Sco
             else secondari_.push_back({static_cast<double>(passi_) / 60.0 + 2.0 + 8.0 * uniforme_danni(id, 33u), c.x, c.y, c.z, cott->kg, cott->ritmo_s, cott->scoppi});
         }
         if (prima < 2) {
-            const bool civile = !corpo_militare(*c.file), protetto = corpo_protetto(c.modello->nome);
+            const bool civile = !corpo_militare(*c.file, regole_.sickels_104), protetto = corpo_protetto(c.modello->nome);
             civili += civile;
             protetti += protetto;
         }
@@ -1784,7 +1788,7 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg, const Sco
         i.relitto = true;
         relitti_traffico_.push_back(i);
         ++gravi;
-        if (!corpo_militare(*q.file)) ++civili;
+        if (!corpo_militare(*q.file, regole_.sickels_104)) ++civili;
         if (relitti_traffico_.size() % 3 == 1) accendi_fuoco(q.x, q.y, q.z, riparazioni_.relitto_s);
     }
     conteggio_mondo_.crollati += crollati, conteggio_mondo_.gravi += gravi, conteggio_mondo_.civili += civili, conteggio_mondo_.protetti += protetti;
@@ -1829,6 +1833,22 @@ int VoloProva::strutture_fuori_uso(const std::string& luogo) const {
             !stato_.perso(StatoTeatro::Genere::struttura, std::to_string(luoghi_origine_[k])))
             ++n;
     }
+    return n;
+}
+
+int VoloProva::velivoli_fuori_uso(double x, double y, double raggio) const {
+    if (!mondo_) return 0;
+    int n = 0;
+    Popolamento::CorpoVicino c;
+    for (const auto& [blocco, corpi] : danni_mondo_)
+        for (const auto& [indice, stato] : corpi) {
+            if (stato < 2) continue;
+            const std::uint64_t id = static_cast<std::uint64_t>(blocco) << 32 | indice;
+            // già fuori uso da una sortita di prima: non è merito di questo volo
+            if (const auto it = stato_.corpi.find(id); it != stato_.corpi.end() && it->second >= 2) continue;
+            if (!mondo_->corpo(blocco, indice, c) || !c.modello || c.modello->categoria != "velivolo") continue;
+            if (std::hypot(c.x - x, c.y - y) <= raggio) ++n;
+        }
     return n;
 }
 
