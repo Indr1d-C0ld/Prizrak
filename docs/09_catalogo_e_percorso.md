@@ -125,7 +125,7 @@ Questioni da sciogliere dentro i nodi:
 | C10 | Schema pace / allerta / guerra del dossier 30 §8.2; regole d'ingaggio e probabilità di fuoco del dossier 32 §6 e §8.5 | 30, 32 | parte NATO accettata per il nodo 82 (10/11/2026); parte del Patto accettata per il nodo 84 (11/11/2026); l'utente può cambiarle |
 | C11 | Limite strutturale di 1,5 t per baia | 03 | DA VERIFICARE se il nodo 75 l'ha fissato |
 | C12 | L'ordine delle tappe dopo il nodo 84 (§5) | questo documento | alla fine del programma armi |
-| C13 | Perimetro e dichiarazione della 1.0.0, comprese H1/G10 e risoluzione del terreno | V §11 e §16, [ricognizione](13_ricognizione_1_0_0.md) | APERTA, decisione dell’utente |
+| C13 | Perimetro e dichiarazione della 1.0.0, comprese H1/G10 e risoluzione del terreno | V §11 e §16, [ricognizione](13_ricognizione_1_0_0.md) | **Perimetro DECISO dall'utente il 14/12/2026:** «Porta aperta», «Nodo di Kirchheim», «Cavalleria a terra»; «Occhio della Rhön» alla tappa 3 (G10); «Fumo su Eichhof» fuori; terreno a 90 m. La dichiarazione della 1.0.0 resta all'utente, alla fine della tappa 2 |
 | C14 | Rifornimento in volo, dopo il dossier 34: (a) cisterna: Su-24M con UPAZ come principale (coerente col 1986, con riserva) e Il-78 solo come evento raro dichiarato, oppure fuori (nel 1986 era in conversione a Uzin, operativo dal 1987, mai documentato sulla RDT); (b) quota: il minimo provato è 2000 m, il «basso profilo» diventa silenzio radio e luci minime a 4000–5000 m; (c) HUD: nessuna simbologia documentata, solo la spia «СЦЕПКА»; una marca di guida sarebbe un aiuto inventato e disattivabile; (d) il rosso delle luci del pod è una scelta di gioco | dossier 34 §8 | **DECISO il 02/12/2026** (`docs/11` §1.2, R1–R4 come raccomandate: solo Su-24M con UPAZ; 4000–4500 m, mai sotto 2000; solo la spia «СЦЕПКА»; rosso = «non agganciare / stacca», dichiarato); con R5–R12 |
 
 ### 4.D Difetti e limiti noti del motore
@@ -286,7 +286,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | G7 | Confronto, criteri, dichiarazione; identificazione positiva per livello di tensione | DA FARE |
 | G8 | Rientro: rapporto rapido, sviluppo, tavolo luminoso | DA FARE |
 | G9 | Valore dell'informazione e suo ingresso nella campagna | DA FARE |
-| G10 | Dieci tipi di missione di ricognizione, inclusa «Occhio della Rhön» | DA FARE. «Occhio spento» è offerta solo nei gradini 2 e 3. Chiarire con C13 il confine tra H1 e tappa 3. |
+| G10 | Dieci tipi di missione di ricognizione, inclusa «Occhio della Rhön» | DA FARE nella tappa 3 (C13, 14/12/2026: «Occhio della Rhön» non è nella 1.0.0). «Occhio spento» è offerta solo nei gradini 2 e 3. |
 | G11 | Simmetria: ricognitori NATO, satelliti sulla base, maskirovka, SOXMIS | DA FARE |
 | G12 | Raccolta ELINT come obiettivo; libreria degli emettitori con errori e lacune | IN PARTE (localizzatore del 77) |
 
@@ -294,7 +294,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| H1 | Rosa proposta per la vertical slice | V §16, 08 §4.9, docs/13 | IN PARTE. Presente «Porta aperta». Mancano «Nodo di Kirchheim», «Cavalleria a terra» e «Occhio della Rhön» (G10). «Fumo su Eichhof» è facoltativa. |
+| H1 | Rosa della vertical slice (C13, decisa il 14/12/2026) | V §16, 08 §4.9, docs/13 | IN PARTE. Presente «Porta aperta». DA FARE: «Nodo di Kirchheim» (nodo 103) e «Cavalleria a terra» (nodo 104). «Occhio della Rhön» alla tappa 3 (G10); «Fumo su Eichhof» fuori. |
 | H2 | Le 13 schede usano i valori predefiniti senza sezione `[carico]`. Es01, es02 ed es05 impostano 3 m/s per la turbolenza a regime fisso senza vento medio. | data/missioni, scena_carico.cpp, docs/13 | IN PARTE. Verificare che i valori predefiniti siano voluti per ciascuna missione. Per notte e meteo vedi §4.R. |
 | H3 | Voto che misuri esposizione, emissioni e precisione; pianificatore consapevole della firma | V §10.2–10.3 | DA FARE |
 | H4 | Carriera: gradi, classi, decorazioni, statistiche, pilota dopo un abbattimento | V §10.6 | DA FARE; ricerca sulle ore per classe |
