@@ -1,0 +1,107 @@
+# Prizrak
+
+**Un simulatore di volo della Guerra fredda, dal lato sovietico. Fulda, autunno 1986.**
+
+*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs.*
+
+![Il briefing di «Cavalleria a terra»](docs/immagini/briefing_cavalleria_a_terra.png)
+
+---
+
+## Che cos'è
+
+Prizrak (in russo «fantasma») è un I-6S, un aereo d'attacco a bassa osservabilità **inventato**, come lo era l'F-19 dei videogiochi degli anni '80. Tutto il resto cerca di essere vero: il terreno, le basi, i radar, le batterie, gli aerei di linea e le regole d'ingaggio della Germania del 1986, ricostruiti da fonti aperte e dichiarati uno per uno.
+
+Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato provato. L'escalation è il fallimento: in pace nessuno spara senza un ordine, ogni emissione lascia una traccia, e ogni traccia finisce in un fascicolo che le parti leggono nei giorni dopo.
+
+| | |
+|---|---|
+| ![La torretta sul bersaglio all'alba](docs/immagini/cabina_torretta_alba.png) | ![Il debriefing](docs/immagini/debriefing.png) |
+| La cabina all'alba sui piazzali di Sickels: HUD, MFD, torretta, SPO-15 | Il debriefing: rotta prevista e volata, punti in cui si è stati scoperti, voto |
+| ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
+| Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
+
+## La versione 1.0.0
+
+La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md) (§16): un'esperienza completa su Fulda, dalla scelta della missione al debriefing e al replay.
+
+- **Due missioni di riferimento.**
+  - **«Porta aperta»:** prima ora della guerra convenzionale. Si accecano i radar di una batteria I-HAWK con le KAB-500L a guida laser.
+  - **«Cavalleria a terra»:** un colpo all'alba sugli elicotteri di Sickels, vicino a Fulda, con le regole sui danni collaterali.
+- **Altre dodici missioni e diciotto esercizi d'addestramento**, compreso il rifornimento in volo di giorno e di notte.
+- **Quattro gradini di conflitto:** guerra fredda, crisi, guerra limitata dentro una zona, guerra convenzionale. Per ciascuno cambiano le regole delle difese, il cielo civile, i voli militari e il voto.
+- **Un mondo vivo:**
+  - un calendario aereo civile e militare con piani di volo, guasti, ritardi e radio;
+  - i quadri radar e i controllori civili;
+  - lo schema di difesa NATO (centri, I-HAWK, Patriot, Nike, Gepard, caccia d'allarme), con l'identità delle tracce che arriva alle batterie dalla rete;
+  - la catena di comando delle difese del Patto;
+  - il disturbo elettronico, le ondate e il fuoco amico al rientro;
+  - armi che possono sbagliare bersaglio, e le conseguenze se sbagliano.
+- **La qualità dell'avversario:** dall'addestramento ai reparti scelti, con margini presi solo da fonti.
+- **Briefing su carta, debriefing a pagine, fascicolo dei giorni dopo, replay fedele** con salti avanti e indietro e ripresa del volo da qualunque punto.
+- **Editor delle missioni e partita veloce.**
+- **Gli MFD sul tablet Android** (in collaudo): i due display della cabina su un tablet in rete locale, comandati al tocco.
+
+![Gli MFD sul tablet](docs/immagini/mfd_tablet.png)
+
+## Il motore
+
+- **C++20 e SDL3**, resa in software su una tela a 256 colori, 640 × 480.
+- **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
+- **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` alla 1.0.0) e una settantina di nastri di riferimento devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1075 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
+
+## Compilare e giocare
+
+Il progetto si compila su Linux senza installare niente nel sistema. Le dipendenze stanno in `tools/deps/`, fuori da git:
+- CMake e Ninja;
+- SDL3 3.2.10 dai pacchetti Debian estratti;
+- doctest e toml++, già inclusi in `engine/terzi/`.
+
+I passi esatti sono in [`engine/README.md`](engine/README.md#compilazione-senza-sudo).
+
+```bash
+engine/costruisci.sh          # compila e lancia le prove
+engine/build/prizrak          # il gioco
+engine/build/prizrak --versione
+```
+
+Col tablet Android:
+
+```bash
+./tablet.sh
+```
+
+La guida dell'app è in [`android/PrizrakTablet/README.md`](android/PrizrakTablet/README.md).
+
+## Il manuale
+
+[`docs/manuale/`](docs/manuale/README.md) ha tre volumi, in italiano:
+1. **Uso:** cabina, armi, nemico, missioni, editor, replay, e l'appendice A con tutti i tasti.
+2. **Riferimento:** il motore, le formule, i numeri, ciascuno con la sua natura (dato con fonte, STIMA o PROPOSTA DI GIOCO).
+3. **Storia:** che cosa era vero nel 1986 e che cosa è ricostruito o inventato.
+
+La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): trentanove dossier su teatro, difese, armi, traffico, rifornimento e identificazione, con le fonti e la loro confidenza.
+
+## Come è stato costruito
+
+Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
+- ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`;
+- le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
+
+Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.
+
+## Licenze
+
+- **Codice e documenti:** [GPL-3.0](LICENSE).
+- **Terze parti incluse:** doctest e toml++ (MIT), nelle loro cartelle in `engine/terzi/`.
+- **Suoni:** originali da Freesound in CC0, più alcuni sintetici del gioco. Autori e pagine sono in [`data/suoni/CREDITI.md`](data/suoni/CREDITI.md).
+- **Voci della radio:** modelli Piper in CC0 e CC-BY 4.0. Gli autori sono in [`data/voci/CREDITI.md`](data/voci/CREDITI.md).
+- **Musica:** scritta e sintetizzata per il gioco ([`data/musica/CREDITI.md`](data/musica/CREDITI.md)).
+- **Terreno:** Copernicus DEM GLO-90, © DLR e Airbus, fornito nell'ambito del programma Copernicus; uso libero con attribuzione.
+- **Altri dati geografici:** le fonti sono citate nei dati e nei dossier.
+
+Prizrak è un gioco. L'aereo, i personaggi e le missioni sono inventati; i sistemi d'arma e le difese sono descritti al livello di un simulatore di gioco, da fonti aperte, senza dati riservati né procedure operative.
