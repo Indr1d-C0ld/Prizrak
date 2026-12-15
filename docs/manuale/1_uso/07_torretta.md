@@ -53,7 +53,7 @@ Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° 
 3. **Guardare, correggere, agganciare.** Sull'immagine trovate il bersaglio, ci portate il reticolo e agganciate. Asservita non è agganciata: niente obiettivo e niente consenso.
 4. **Identificare.** Solo l'inseguimento di **punto** dà un nome (§7.3.2): sulla pagina e sull'HUD compaiono il nome, oppure **NON IDENTIFICATO** se è troppo lontano per quel campo, o **SENZA NOME** se l'oggetto non è nella lista. In area la scritta è **SOLO TERRENO**. Una volta identificato resta, finché non lasciate il punto.
 
-La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è la visibilità del momento, al più 45 km. Il nome però viene dal punto, che il contrasto ferma prima: 13 km al massimo, con l'aria più limpida. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Conta anche la luce (*nodo 35*): con poca luce la TV riconosce meno, e di notte servono il BL o il termico (più avanti, «Che cosa riconosci, secondo il canale»).
+La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è la visibilità del momento, al più 45 km. Il nome però viene dal punto, che il contrasto ferma prima: 13 km al massimo, con l'aria più limpida. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e alla TV non si vede la differenza fra un sito vero e uno finto: le esche ci sono dalla 0.97, e le tradisce solo il termico, perché sono fredde (capitolo 10, §10.18). Conta anche la luce (*nodo 35*): con poca luce la TV riconosce meno, e di notte servono il BL o il termico (più avanti, «Che cosa riconosci, secondo il canale»).
 
 **La foto.** *Nodo 23.* **FOT**, sulla lista, mostra la foto d'archivio dello scelto, dall'alto e di sbieco, sul sito vero: è ciò con cui confrontare l'immagine per trovarlo. C'è solo dei siti di cui si conosce il posto; degli altri scrive NESSUNA FOTO.
 
@@ -116,7 +116,7 @@ Conseguenze pratiche:
 La colonna del joystick è la proposta del concept: di serie un joystick qualunque non ha pulsanti assegnati, e si
 assegnano dalle opzioni (capitolo 2, §2.10). I tasti di serie sono nell'appendice A.
 
-*Nel gioco oggi (nodo 5):* `T` torretta, tastierino e mouse per la linea di mira, `Z` e `+`/`−` del tastierino per il
+*Nel gioco (dal nodo 5):* `T` torretta, tastierino e mouse per la linea di mira, `Z` e `+`/`−` del tastierino per il
 campo, `A` per riportarla a riposo (appena uscita guarda avanti e 20° in basso rispetto alla fusoliera, finché non la si comanda: poi resta dove la
 mettete. È una scelta di gioco, non un dato dell'apparato. Da 200 m quel punto è a 550 m, poco più di 2 s di volo: per cercare lontano va
 alzata, poco più di 1 s al massimo del servo. Con le baie aperte è coperta. In circuitazione non tiene il punto: capitolo 3 §3.4.1); il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
@@ -198,7 +198,7 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
   dall'impatto.
 - **REG**: il nastro, con i segni automatici. Al rientro è il filmato del debriefing.
 
-**Che cosa c'è oggi nel gioco** (nodo 7, 3/11/2026; i tasti sono nel capitolo 2, §2.3.1):
+**Che cosa c'è nel gioco** (dal nodo 7, 3/11/2026, con le aggiunte segnate per versione; i tasti sono nel capitolo 2, §2.3.1):
 - **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
   balistica, che la guida può correggere di poco). Dal nodo 23 l'inseguimento d'area e di punto, col contrasto (§7.3.2);
   dai nodi 34 e 35 i canali BL e IR (più avanti). Dalla 0.77, dopo AGG. ARMA, l'immagine del cercatore dell'arma (§7.9).
@@ -208,7 +208,8 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
   alla portata balistica. La barra non guarda lo scarto di lato né la torretta: quelli li dice l'HUD, e quando non coincidono vale l'HUD. Sotto, quota (OK dentro i limiti dell'arma), velocità, chi accende il laser, caduta o impatto.
   **BAIA** apre e chiude le baie. Dalla 0.76 la pagina sceglie anche la stazione, la serie e la spoletta (capitolo 9, §9.10);
   dalla 0.77 la KAB-1500L ha la stessa pagina della KAB-500L, e con una guidata TV o una Kh-58 sulla stazione le righe sono
-  quelle del cercatore o del radar agganciato, col tasto **AGG** per le TV (§7.9; capitolo 9, §9.13).
+  quelle del cercatore o del radar agganciato, col tasto **AGG** per le TV (§7.9; capitolo 9, §9.13). Dalla 0.79 ci sono anche i modi
+  del cannone (capitolo 9, §9.15), dalla 0.81 le righe dei missili aria-aria (capitolo 9, §9.17.7).
 - **LASER**: **PRONTO**, **ACCESO** o **RAFFR**; la barra del **ciclo**, piena da freddo, che si svuota designando; **SERVE
   / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che
   restano, brillante se non bastano. **AUTO** accende il laser da solo a T−12 s e lo spegne quando le bombe sono cadute;
@@ -276,7 +277,7 @@ L'assistenza «immagine pulita», segnata nel debriefing, non c'è ancora.
 *Dalla 0.76 (nodo 76, regola `aggancio_076`; `docs/08_progetto_puntamento_e_cannone.md` §3 e §5.1).* Un solo gesto per tutti i
 sensori: marca sul bersaglio, AGGANCIO, distanza dalla sorgente migliore, **ПР** quando si può. Oggi i sensori sono la torretta e la
 lista e, dalla 0.77, il localizzatore per i radar che emettono (modo ПРГ, capitolo 9, §9.13.4); dalla 0.78 l'IRST e il casco per
-gli aerei, con lo stesso gesto (capitolo 9, §9.14). Il radar lo userà col nodo 80.
+gli aerei, con lo stesso gesto (capitolo 9, §9.14); dalla 0.80 il radar aria-aria (capitolo 9, §9.16.4).
 
 **La traccia.** Ogni sensore dà una traccia con una sorgente, un errore e un'età, in uno di cinque stati. Per la torretta, che non
 cambia di una virgola:
@@ -313,7 +314,7 @@ destro, ma non toglie la pagina TV se la torretta è agganciata.
 3. senza rombo sotto il cursore, AGGANCIO resta quello della torretta (due tocchi la liberano); a torretta dentro designa il punto del
    terreno sotto il cursore, con un errore di 10 m più l'1% della distanza (STIMA);
 4. un bersaglio d'aria va all'IRST, dalla 0.78: in ATT-VOZ il cursore sta sulle tracce dell'IRST e AGGANCIO le aggancia (capitolo 9,
-   §9.14.3); al radar col nodo 80;
+   §9.14.3); dalla 0.80 anche al radar aria-aria (capitolo 9, §9.16.4);
 5. in **ПРГ**, col cursore su un rombo del localizzatore, AGGANCIO aggancia quel radar; senza rombo sotto il cursore lascia
    l'aggancio (capitolo 9, §9.13.4).
 

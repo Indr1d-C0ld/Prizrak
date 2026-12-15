@@ -240,12 +240,13 @@ Il rilievo e le nubi coprono. Sotto un bengala siete più visibili che al buio (
 Chaparral, Stinger, Redeye; capitolo 10, §10.11). È una classe in più della tabella degli altri aerei (`firma_ir.toml`), tutta
 STIMA: in coda il 70% di un caccia a secco, di fianco la metà (la prolunga dorsale copre gli ugelli di lato), di fronte poco
 meno; **col postbruciatore come tutti**, perché il pennacchio domina. In pratica: uno Stinger vi aggancia di coda a 4 km, di
-fronte a 1,4, di fronte col postbruciatore a 5. Non c'è ancora nessun IRST che vi cerchi, né un indicatore in cabina.
+fronte a 1,4, di fronte col postbruciatore a 5. Non c'è ancora nessun IRST che vi cerchi; in cabina c'è, dalla 0.83, l'avvisatore di lancio
+(capitolo 10, §10.12).
 Dalla 0.78 c'è quella **degli altri aerei**, per classe, aspetto, regime e velocità, perché la guarda il vostro IRST (capitolo 9,
 §9.14; volume 2, C4). Il modello
 termico che c'è (`termico.hpp`, dossier 07 §6) calcola le temperature del suolo e dei materiali a terra per il canale IR
-della vostra torretta (capitolo 7). Del calore del Prizrak, oggi, conta solo la fiamma del postbruciatore di notte, ed è
-una cosa per gli occhi (§5.9).
+della vostra torretta (capitolo 7). Del calore del Prizrak, per gli occhi, conta solo la fiamma del postbruciatore di notte
+(§5.9); per i cercatori dei missili conta la firma qui sopra.
 
 ## 5.11 Le prove che restano
 
@@ -282,15 +283,17 @@ Prizrak non esiste: chi vi ha visto ha un problema (capitolo 12, §12.1.5).
 
 ## 5.12 Che cosa non c'è ancora
 
-- **Un IRST nemico** che cerchi la firma infrarossa del Prizrak (i cercatori dei missili NATO ci sono dalla 0.82: §5.10), e un
-  avvisatore di lancio in cabina.
+- **Un IRST nemico** che cerchi la firma infrarossa del Prizrak (i cercatori dei missili NATO ci sono dalla 0.82: §5.10;
+  l'avvisatore di lancio in cabina dalla 0.83: capitolo 10, §10.12).
 - **L'indicatore di firma completo**: la rosa sotto l'SPO-15 non conta carrello, flap, aerofreno e sportello. La pagina RCS
   sì.
 - **La firma asimmetrica**: una baia laterale aperta da un lato solo, i danni al rivestimento zona per zona.
 - **Gli emettitori a tratti**: un apparato a tratti emette come uno sano quando risponde, e tace quando non risponde.
-- **Chi ascolta fuori dalla slice**: le tre stazioni sono quelle; l'E-3 e i caccia NATO non ascoltano. Dalla *versione
+- **Chi ascolta fuori dalla slice**: le tre stazioni sono quelle; l'E-3 e i caccia NATO non ascoltano. Dalla 0.82 l'avvisatore
+  d'un caccia NATO registra solo il vostro radar di bordo, quando lo aggancia o lo illumina: è un'emissione (capitolo 10, §10.11). Dalla *versione
   0.72.6* l'indizio di una stazione dice che cosa ha sentito: il radar meteo, il Relyef, il radioaltimetro, il Doppler o
   l'RSBN.
 - **Il laser rilevato** da chi lo riceve. Il disturbo c'è dalla 0.83, e si sente: capitolo 10, §10.12.
 - **Gli effetti del ghiaccio** sul rivestimento: non si conoscono, e la firma non cambia (capitolo 12, §12.1.4).
-- **Le prove dagli occhi delle batterie**: una batteria che vi vede va in allerta, ma non lascia un indizio.
+- **Le prove dagli occhi delle batterie**: una batteria che vi vede va in allerta, ma non lascia un indizio. Dalla 0.82 lo lascia
+  invece l'arma della NATO che vi tiene e non spara: lo riferisce alla rete (capitolo 10, §10.11).

@@ -254,10 +254,10 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
 - I missili aria-aria si lanciano dalla 0.81 (§9.17). Il cannone spara dalla 0.79 (§9.15).
-  Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14), ma non c'è niente da lanciargli; il radar è del nodo 80. L'effetto di chaff e bengala sui missili c'è dalla 0.83 (capitolo 10, §10.12).
-- Per le guidate (§9.13): nessuno reagisce al missile oltre a mettere la batteria in allerta, e i radar non si spengono contro
-  la Kh-58 (nodo 82); l'eco del missile e l'avvistamento della sua fiamma non entrano nelle prove né nel debriefing; non esiste il
-  lancio su coordinate, senza cercatore agganciato. La Kh-29L resta fuori dal carico (§9.13.5).
+  Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14); il radar aria-aria c'è dalla 0.80 (§9.16). L'effetto di chaff e bengala sui missili c'è dalla 0.83 (capitolo 10, §10.12).
+- Per le guidate (§9.13): dalla 0.82 i radar si spengono contro la Kh-58, e l'eco del missile e l'avvistamento della sua fiamma
+  entrano nelle prove e nel debriefing (§9.13.6); la Kh-58 sente solo i radar della difesa, non quelli dei reparti della NATO
+  (capitolo 10, §10.11); non esiste il lancio su coordinate, senza cercatore agganciato. La Kh-29L resta fuori dal carico (§9.13.5).
 - La voce di bordo parlata: le frasi ci sono, in coda e sull'HUD, ma i suoni no (§9.11).
 - Il rimbalzo delle bombe sganciate basse; che cosa fa al bersaglio una bomba scoppiata dentro un edificio o sotto terra
   (nodo 74): oggi lo scoppio vale come in superficie, nel punto dove avviene.
@@ -624,8 +624,9 @@ l'1% di quanto ha volato al buio (STIMA), e non riprende più. La spoletta è di
 dura 200 s [A].
 
 Misurato nelle prove: sul CWAR acceso a 4 m; spento per 10 s e ripreso, a 4 m; spento per sempre, a 182 m. Da 200 m fa 40 km in
-107 s; da 5000 m, 70 km in 173 s. **Oggi nessun radar si spegne per difendersi**: lo deciderà l'IA del nodo 82. Tace solo chi è
-spento o fuori uso.
+107 s; da 5000 m, 70 km in 173 s. Queste misure sono di prima della 0.82, coi radar che non si
+spegnevano. **Dalla 0.82 i radar si difendono**: chi vede il lancio lo dice, e dopo 4 s i radar entro 40 km tacciono per
+un minuto e mezzo (STIMA; capitolo 10, §10.11).
 
 ### 9.13.5 La Kh-29L: fuori dal carico
 
@@ -647,8 +648,8 @@ che la getta si rivede uguale.
 - **Il missile è un'eco.** Per i radar ogni missile è un'eco nuova di 0,1 m² (STIMA [B]). Nella prova il
   CWAR apre la traccia sulla Kh-58 quando è salita di 357 m sopra la quota di lancio.
 
-Per ora finisce lì: nessuno reagisce al missile oltre l'allerta, e l'eco e l'avvistamento non entrano nelle prove né nel debriefing
-(§9.8).
+*Dalla 0.82* non finisce lì: l'eco e l'avvistamento entrano fra le prove (una traccia registrata, grado 3) e nel debriefing, e
+contro la Kh-58 i radar tacciono (§9.13.4; capitolo 10, §10.11).
 
 ### 9.13.7 I messaggi del registro
 
@@ -1007,7 +1008,8 @@ CANNONATE: …».
 
 - L'anticipo calcolato sul moto del bersaglio: la croce conosce solo il vostro. (La distanza dal radar, «Р», c'è dalla 0.80: §9.16.5.)
 - Il suono vero della raffica: per ora un campione provvisorio. La voce parlata (§9.11).
-- I caccia della reazione colpiti si contano ma non cadono (il loro danno è del nodo 82); un volo del calendario sì.
+- (I caccia della reazione colpiti, e gli E-3 in orbita, dalla 0.82 cadono o rientrano danneggiati, capitolo 10, §10.11; un volo
+  del calendario cade.)
 - L'usura della canna non passa da una sortita all'altra: a ogni decollo la canna è nuova e l'acqua piena.
 - Il colpo nemico nella cassetta delle munizioni.
 
@@ -1165,8 +1167,8 @@ accanto a ИЗЛ), una seconda **fuori uso**. Può guastarsi da solo mentre emet
   sui lobi laterali, cioè di lato al settore, a una ventina di chilometri; di dietro quasi mai. Dopo qualche secondo l'ha identificato.
 - Un radar da caccia in banda X, di tipo sovietico, sopra la Germania Ovest è **una prova per conto suo**, più pesante del Relyef, e più
   ancora se ha agganciato.
-- **Chi è agganciato** resta scritto: i caccia della NATO non hanno ancora un avvisatore nel gioco (nodo 82), ma quando l'avranno lo
-  sapranno.
+- **Chi è agganciato** lo sa: dalla 0.82 i caccia della NATO hanno l'avvisatore radar, lo dicono al controllore e virano; il loro
+  avvisatore registra il vostro radar, ed è una prova (capitolo 10, §10.11).
 - **I nostri vi sentono.** L'avvisatore di un MiG o di un Su sovietico o tedesco orientale sente il vostro radar come sentirebbe quello
   di un nemico. A est qualcuno saprà che c'era un radar che nessuno aveva in volo.
 - Il debriefing scrive: «Il radar è stato ascoltato per … s da …», quanti aerei avete agganciato e per quanto, quanti avvisatori dei
@@ -1197,9 +1199,10 @@ Con la regola spenta (i nastri di prima della 0.80) PUL e IFF PERICOLO dicono «
 ### 9.16.9 Che cosa non c'è ancora
 
 - I missili aria-aria, le zone di lancio (ЗРП) e l'illuminazione per l'R-27R ci sono dalla 0.81: §9.17.
-- Gli avvisatori dei caccia NATO e la loro reazione a un aggancio: nodo 82. Disturbo e contromisure: dalla 0.83, capitolo 10, §10.12.
+- Gli avvisatori dei caccia NATO e la loro reazione a un aggancio ci sono dalla 0.82 (capitolo 10, §10.11). Disturbo e contromisure:
+  dalla 0.83, capitolo 10, §10.12.
 - Echi falsi, e due aerei vicini che fanno un'eco sola: il radar di bordo non li ha.
-- L'HUD in ATT-VOZ è affollato: il riordino è una correzione a parte.
+- L'HUD in ATT-VOZ era affollato: dalla 0.80.1 è a zone fisse, col centro libero (capitolo 3, §3.5).
 - L'IRST non è ancora un apparato che si guasta.
 
 ### 9.16.10 I numeri e la loro natura
@@ -1424,9 +1427,8 @@ Due cose cambiano insieme ai missili (regola `aria_aria_081`):
 ### 9.17.13 Che cosa non c'è ancora
 
 - Le **contromisure**: dalla 0.83 i bengala dei caccia portano via R-73 e R-60M, e l'IRST può restare sul bengala (capitolo 10, §10.12). Dalla 0.83 un missile a motore spento sotto Mach 1 non guida più, e la zona di lancio ne tiene conto.
-- I **caccia NATO** non sparano, non manovrano contro il missile e non sanno di essere agganciati o illuminati: il bersaglio vola il suo
-  piano (nodo 82). I caccia della reazione e gli E-3 in orbita, colpiti, restano «danneggiati» e non cadono: non hanno ancora un loro
-  danno. I voli del calendario sì.
+- I **caccia NATO** dalla 0.82 sanno di essere agganciati o illuminati, rompono se vedono il missile e, attaccati, rispondono;
+  colpiti, cadono o rientrano danneggiati, e così gli E-3 in orbita (capitolo 10, §10.11). I voli del calendario cadono.
 - Le **porte laterali e il trapezio** non sono nel modello dell'aereo: dalla vista esterna si vedono la fiamma e la scia.
 - Il **rumore** del lancio non lo sente nessuno a terra; la fiamma si vede solo di notte.
 - Il motore dell'R-27R che non si accende dopo l'espulsione.

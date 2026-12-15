@@ -263,5 +263,6 @@ postbruciatore il motore rende meno e la scia è un po' meno probabile (dossier 
 - I caccia nemici guardano con la visibilità del regime, senza le nubi fra loro e voi.
 - La Luna e il tettuccio visti dagli altri; le ombre del terreno oltre la griglia; luci di città su quote e strade reali.
 - I bengala nostri, che sono carico.
-- La taratura della notte dipende dallo schermo: va giudicata su uno schermo vero. Nessuna missione col tempo vero e nessuna
-  missione notturna è stata volata per intero dal pilota di prova.
+- La taratura della notte dipende dallo schermo: va giudicata su uno schermo vero. Col tempo del teatro il pilota di prova ha
+  volato per intero solo due missioni: «Zona stretta», di notte in eclissi (dalla 0.93.0), e «Cavalleria a terra», all'alba
+  (dalla 0.104.0; capitolo 12, §12.2.5 e §12.2.8). Sono numeri del modello, non una taratura a occhio.

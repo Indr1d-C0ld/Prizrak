@@ -1,6 +1,6 @@
 # Capitolo 1 — Introduzione
 
-*Stato: nel gioco alla versione 0.72.0 (8/11/2026). Riferimenti: la visione del progetto (`docs/00_VISIONE.md` §1–3), il
+*Stato: nel gioco alla versione 0.104.0 (15/12/2026). Riferimenti: la visione del progetto (`docs/00_VISIONE.md` §1–3), il
 dossier 01 (la stealth sovietica e il Prizrak), il dossier 26 (la base).*
 
 ## 1.1 Che cos'è Prizrak

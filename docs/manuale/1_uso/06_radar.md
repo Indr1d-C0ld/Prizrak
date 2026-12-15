@@ -9,8 +9,8 @@
   `data/danni/prizrak.toml`.*
 
 *Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda, che dal nodo 5 lancia i suoi MIM-23B,
-e dal nodo 72 l'E-3 col suo radar (§6.4.1). Dalla 0.83 il disturbatore, il chaff e i bengala ci sono e fanno effetto: capitolo 10, §10.12. Il solo radar di
-bordo è quello meteo (*nodo 39*; capitolo 2, §2.7), che emette.*
+e dal nodo 72 l'E-3 col suo radar (§6.4.1). Dalla 0.83 il disturbatore, il chaff e i bengala ci sono e fanno effetto: capitolo 10, §10.12. I radar di
+bordo sono quello meteo (*nodo 39*; capitolo 2, §2.7) e, dalla 0.80, quello aria-aria (capitolo 9, §9.16): emettono tutti e due.*
 
 ## 6.1 Come vi vede un radar
 
@@ -206,7 +206,7 @@ clic mette o sposta un punto di rotta (capitolo 12, §12.3.1), alla scala e nel 
 Sulla carta trovate:
 - lo stesso foglio del briefing (capitolo 12, §12.2): boschi, acqua, abitati, curve, sfumo, autostrade e ferrovie, coi colori più vicini che questa schermata ha;
 - le tue annotazioni a matita;
-- le **città**, gli **aeroporti**, le **centrali**, le **basi e i reparti**, i **radar e i posti d'ascolto** e i **SAM**, coi segni descritti al capitolo 12, §12.2, in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. Dal nodo 21 ci sono anche le forze della RDT. I radar e i SAM segnati **in gran parte non vedono e non sparano ancora**: vive sono la batteria di Reiterswiesen e il radar della Wasserkuppe, e, se la missione li accende (§6.3), le batterie di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf e il radar di Mehlingen. Vi vedono anche i radar dei centri civili e militari, di qua e di là dal confine, i quattro SAM dell'est e l'E-3 (§6.4.1; capitolo 12, §12.1.5). I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni sono da verificare, da una parte e dall'altra, e il catalogo lo dice voce per voce;
+- le **città**, gli **aeroporti**, le **centrali**, le **basi e i reparti**, i **radar e i posti d'ascolto** e i **SAM**, coi segni descritti al capitolo 12, §12.2, in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. Dal nodo 21 ci sono anche le forze della RDT. I radar e i SAM segnati **non vedono e non sparano tutti**: vive sono la batteria di Reiterswiesen e il radar della Wasserkuppe, e, se la missione li accende (§6.3), le batterie di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf e il radar di Mehlingen; dalla 0.82 anche i reparti delle armi NATO (capitolo 10, §10.11), dalla 0.84 le difese del Patto (capitolo 10, §10.13). Vi vedono anche i radar dei centri civili e militari, di qua e di là dal confine, e l'E-3 (§6.4.1; capitolo 12, §12.1.5). I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni sono da verificare, da una parte e dall'altra, e il catalogo lo dice voce per voce;
 - i radar, col nome; il quadratino diventa rosso quando quel radar ha la vostra traccia;
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;

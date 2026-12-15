@@ -5,8 +5,10 @@ prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` 
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
 **La tastiera italiana.** I tasti valgono per posizione, come su una tastiera americana, con qualunque disposizione e col num lock
-acceso o spento. Sono quasi tutti al loro posto; fa eccezione la manetta: `=` è il tasto `ì` e `-` è il tasto `'`, i due a sinistra di
-Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
+acceso o spento. Le lettere, i numeri e i tasti funzione sono al loro posto; la punteggiatura no, e le tabelle dicono il tasto
+italiano accanto a quello americano. La manetta: `=` è il tasto `ì` e `-` è il tasto `'`, i due a sinistra di Backspace. Il `+`
+italiano è `]` (la vista a destra) e il `-` italiano è `/` (l'interrogazione IFF): attenzione, **emette**. Il `+` e il `-` del
+tastierino sono il campo della torretta. La mascherina, con le scritte italiane, li mostra tutti (capitolo 2, §2.13).
 
 ## In volo
 
@@ -63,9 +65,9 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; dalla 0.79 spara finché è tenuto, secondo il modo (§9.15). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
 | — (joystick e gamepad), tenuto | `grilletto_arma` | dalla 0.79 il grilletto unico della cloche: col ВПУ inserito è il grilletto del cannone, se no il pulsante di lancio e sgancio, una volta per pressione. Di serie sul grilletto del TCA e sul clic della levetta destra del gamepad; sulla tastiera non ha un tasto (ci sono `Alt` sinistro e `Spazio`), ma gli si può dare (§9.15.2) |
-| ``` ` ``` | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (dalla 0.81 il cercatore dell'R-73 o dell'R-60M scelto guarda sull'asse; senza, non ha un cercatore), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
-| `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta. Dalla 0.80.1 anche col mouse, sulla levetta **СЕТ** dell'unità dell'HUD (capitolo 2, §2.3): nessun tasto nuovo |
-| `/` | `iff` | l'interrogazione IFF Parol', con l'IFF acceso: risponde solo chi ha il Parol', chi non risponde resta ignoto. **Emette** per un secondo a ogni pressione (capitolo 9, §9.14.6). Nei nastri di prima della 0.78: non collegata |
+| ``` ` ``` (italiana: `\`, a sinistra dell'1) | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (dalla 0.81 il cercatore dell'R-73 o dell'R-60M scelto guarda sull'asse; senza, non ha un cercatore), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
+| `\\` (italiana: `ù`) | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta. Dalla 0.80.1 anche col mouse, sulla levetta **СЕТ** dell'unità dell'HUD (capitolo 2, §2.3): nessun tasto nuovo |
+| `/` (italiana: `-`) | `iff` | l'interrogazione IFF Parol', con l'IFF acceso: risponde solo chi ha il Parol', chi non risponde resta ignoto. **Emette** per un secondo a ogni pressione (capitolo 9, §9.14.6). Nei nastri di prima della 0.78: non collegata |
 
 ### Viste
 
@@ -107,8 +109,8 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `F` | `visiera` | la visiera del casco, su o giù: scurisce tutto, e il Sole dà meno fastidio (§3.11) |
 | `Backspace` | `freni` | tenuto, i freni alle ruote. Oltre un quarto di pedaliera il freno di quel lato scarica l'altro |
 | `Home` | `paracadute` | il paracadute freno: apre sotto i 320 km/h, una volta; ripremuto lo sgancia (§3.13) |
-| `;` | `guida_atterraggio` | la guida d'atterraggio sull'HUD: la Sosna, le tre piste più vicine, spenta. Su un'altra pista chiede via radio (§3.13) |
-| `'` | `scarico` | apre e chiude lo scarico del carburante: 600 kg al minuto, si ferma a 800 kg (§3.14) |
+| `;` (italiana: `ò`) | `guida_atterraggio` | la guida d'atterraggio sull'HUD: la Sosna, le tre piste più vicine, spenta. Su un'altra pista chiede via radio (§3.13) |
+| `'` (italiana: `à`) | `scarico` | apre e chiude lo scarico del carburante: 600 kg al minuto, si ferma a 800 kg (§3.14) |
 | `Right Ctrl` | `eiezione` | l'eiezione: **due volte in 2 secondi** (§3.14) |
 | `Bloc Maiusc` (`CapsLock`) | `contromisure` | dalla 0.83: lancia il programma delle contromisure, chaff e bengala insieme, come il pulsante LANCIO del pannello CONTROMISURE (`F8`). Quante salve lo dice PROGR., quante cartucce SALVA. Negato a terra (capitolo 10, §10.12) |
 | `Alt+B` | `getto` | il getto d'emergenza dei carichi: **due volte in 2 secondi**; le armi delle baie cadono non armate, il serbatoio di baia resta. Negato con le ruote a terra (anche coi due clic sul pulsante GETTO, pannello `F7`; capitolo 9, §9.2.1) |

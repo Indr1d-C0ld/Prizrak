@@ -3,11 +3,14 @@
 *Stato: concept (3/11/2026), quasi tutto ancora da fare. Riferimento: `docs/05_concept_ricognizione.md`; fonti nel
 dossier 18.*
 
-*Che cosa c'è oggi nel gioco (versione 0.72.0):*
+*Che cosa c'è nel gioco alla versione 0.104.0:*
 - *la torretta coi canali TV, BL e IR, la lista dei bersagli, il nome dato dall'inseguimento di punto, la foto
   d'archivio (FOT) e i punti segnati (SEG, `N`): capitolo 7;*
 - *il nastro della pagina REG, che registra solo i segni, e il replay (capitolo 15);*
-- *la pagina PROVE del debriefing: che cosa resta in mano agli altri (capitolo 12, §12.5).*
+- *la pagina PROVE del debriefing: che cosa resta in mano agli altri (capitolo 12, §12.5);*
+- *dalla 0.89 la presenza con la torretta su un punto, e dalla 0.96 il compito «segui e riferisci» con l'IRST (capitolo 12,
+  §12.1.8): non sono fotografie;*
+- *dalla 0.96 la pagina FASCICOLO del debriefing, coi giorni dopo il volo (capitolo 12, §12.1.13).*
 
 *Non ci sono ancora: il fotoregistratore (`K` e `*` del tastierino non fanno niente), il contenitore «Rakurs» e la
 pagina RIC, l'ELINT, il fascicolo in volo, la dichiarazione d'identificazione, l'autopilota d'attacco, il rapporto

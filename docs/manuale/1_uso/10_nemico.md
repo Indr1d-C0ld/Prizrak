@@ -3,7 +3,7 @@
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
 NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
-(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18); dalla 0.98.0 l'avversario in guerra: in guerra limitata i colpi mirati della NATO dentro la zona, col teatro in guerra aperta il cielo di guerra coi pacchetti della NATO, le ondate del Patto, le scorte in comune delle difese amiche, il fuoco amico al rientro e l'incursione sulla Sosna (§10.19); dalla 0.102.0 l'identità che scende dal centro alla batteria I-HAWK: amico, sconosciuto, ostile, il ritardo del collegamento, il modo autonomo, gli stati delle armi con l'identità (§10.21). Riferimenti:*
+(§10.13); dalla 0.92.0 la qualità dell'avversario, che sposta i tempi delle due difese dentro le loro forbici (§10.14); dalla 0.93.0 la zona delle operazioni per le armi, il cielo civile per gradino e le Alarmrotten della Luftwaffe a terra in pace (§10.15); dalla 0.94.0 i segni del civile e i voli anonimi: i nomi inventati delle compagnie, un piano che all'est spiega un'eco sola, il lampo del radar meteo sulla Beryoza, il rapporto dell'equipaggio che è una prova solo se coincide con un vostro segno (§10.16); dalla 0.95.0 ogni arma può sbagliare: le tre porte da cui un aereo di linea può essere colpito, il nesso con voi, che cosa costa e che cosa cambia nel mondo, il fuori corridoio, l'ombra d'un aereo di linea (§10.17); dalla 0.97.0 l'avversario in pace e in crisi: in crisi le pattuglie, i rinforzi e la ricognizione più fitta nel calendario, meno addestramento NATO, i reparti che lasciano i siti di pace e cambiano posto di notte, le esche, e nei giorni dopo che vi hanno scoperti le reazioni (§10.18); dalla 0.98.0 l'avversario in guerra: in guerra limitata i colpi mirati della NATO dentro la zona, col teatro in guerra aperta il cielo di guerra coi pacchetti della NATO, le ondate del Patto, le scorte in comune delle difese amiche, il fuoco amico al rientro e l'incursione sulla Sosna (§10.19); dalla 0.101.0 l'operazione aerea di fronte: il disturbo, le difese NATO contro le ondate, il fuoco amico fuori dal corridoio (§10.20); dalla 0.102.0 l'identità che scende dal centro alla batteria I-HAWK: amico, sconosciuto, ostile, il ritardo del collegamento, il modo autonomo, gli stati delle armi con l'identità (§10.21); con le correzioni 0.102.1 e 0.102.2 lo schermo dei radar, la portata del secondario e i caccia d'allarme che non perdono più la traccia (§10.2). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`, `avversario` (dalla 0.97.0), `volo_guerra.cpp` (dalla 0.98.0);*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`, `data/scenari/avversario_097.toml` (dalla 0.97.0), `data/scenari/avversario_098.toml` (dalla 0.98.0).*
@@ -348,9 +348,9 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 - Le colonne dalla 0.82 rispondono con le armi di reparto solo se attaccate (§10.11); Stinger e Gepard ci sono, ma fermi nelle loro posizioni. *Dalla 0.97.0*, in crisi, il corto raggio dello scenario NATO cambia posto di notte, fra un volo e l'altro, mai durante il volo (§10.18).
 - Il TPS-43E e il centro non si spostano, nemmeno in crisi (§10.18); i siti dei SAM dell'est non si colpiscono.
 - **Le difese amiche** dalla 0.84 hanno le armi vere e la catena del §10.13. Di loro manca ancora quel che dice il fondo di quel
-  paragrafo: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, i MiG-29, il disturbo amico, il
-  livello che cambia durante il volo. *Dalla 0.98.0* le scorte sono in comune fra le difese che guardano voi e quelle che
-  guardano l'intruso; i caccia del Patto, che in guerra hanno l'ordine e le armi vere dalla 0.84.1, ci sono anche col teatro in guerra aperta; i disturbatori volano ma non disturbano (§10.19).
+  paragrafo: i Mi-24 di confine armati, i MiG-29, il livello che cambia durante il volo; il disturbo amico c'è dalla 0.101.0 (§10.20). I caccia del Patto
+  contro un intruso NATO ci sono dalla 0.84.1: lo identificano, fanno i segnali e, in guerra, con l'ordine sparano. *Dalla 0.98.0* le scorte sono in comune fra le difese che guardano voi e quelle che
+  guardano l'intruso; i caccia del Patto, che in guerra hanno l'ordine e le armi vere dalla 0.84.1, ci sono anche col teatro in guerra aperta; alla 0.98 i disturbatori volavano senza disturbare (§10.19); dalla 0.101.0 disturbano (§10.20).
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
 - *Dalla 0.94.0* (§10.16): il piano va alla prima eco che arriva al confronto, non alla più vicina. Fino alla 0.98 la voce in cuffia non diceva i nomi nuovi delle compagnie; ora li dice.
 - *Dalla 0.95.0* (§10.17): i caccia della NATO non sparano a una pratica creduta; i voli militari non sono fra le eco che un'arma prende per errore. Le armi a canna hanno la porta 1 *dalla 0.100.0* (la linea di tiro); le armi individuali (la «nuvola» della MG3) no.
@@ -359,7 +359,7 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
 
 *Dalla 0.82.0 (nodo 82, regola `nato_082`). Riferimenti: dossier 30 (armi e ingaggio NATO, 1986); `engine/app/nato.*`,
-`data/scenari/nato_fulda.toml`, `data/armi/`. Volume 2, capitolo E4, §E4.3.18–§E4.3.21; volume 3, capitolo 5. Lo schema qui sotto
+`data/scenari/nato_fulda.toml`, `data/armi/`. Volume 2, capitolo E4, §E4.9; volume 3, capitolo 5. Lo schema qui sotto
 è una **PROPOSTA DI GIOCO** costruita sui manuali pubblici dell'epoca: nessuna fonte lega i livelli d'allerta agli stati delle
 armi. Non c'è nessun tasto nuovo: la mascherina e la scheda dei comandi sono quelle di prima.*
 
@@ -438,7 +438,7 @@ avverte nessuno.
 finita. Nel registro degli eventi ci sono anche quelli che vi tenevano e non hanno sparato.
 
 **Che cosa non c'è ancora.** Le contromisure ci sono dalla 0.83 (§10.12), le difese e le armi del Patto con la traiettoria
-vera dalla 0.84 (§10.13). Mancano le regole e le conseguenze per un civile colpito per errore; i pezzi del corto raggio non si
+vera dalla 0.84 (§10.13), le regole e le conseguenze per un civile colpito per errore dalla 0.95 (§10.17). I pezzi del corto raggio non si
 spostano durante il volo e non hanno ancora il danno a componenti; la Kh-58 non sente i radar dei reparti nuovi.
 
 ## 10.12 Le contromisure: quando servono, come si usano, e perché costano
@@ -714,11 +714,11 @@ funzionato. **Che cosa è mancato:** …», e poi una riga per ogni reparto che 
 ha sparato su un aereo che non conosceva lascia una prova, dalla parte del Patto; i rottami d'un aereo abbattuto in casa ne
 lasciano una più grave.
 
-**Che cosa non c'è ancora.** I Mi-24 di confine con le armi vere: restano gli elicotteri di prima, che identificano. I caccia
-del Patto contro un intruso NATO: lo identificano e basta, sparano i SAM. Un sito d'allarme di MiG-29. Gli R-24 e gli R-3S. Il
-disturbo amico acceso. Il livello che cambia durante il volo. I modelli dei pezzi nuovi: il Kub e gli spalleggiabili non si
+**Che cosa non c'è ancora.** I Mi-24 di confine con le armi vere: restano gli elicotteri di prima, che identificano. (I caccia
+del Patto contro un intruso NATO ci sono dalla 0.84.1: lo identificano, fanno i segnali e, in guerra, con l'ordine sparano.) Un sito d'allarme di MiG-29. Gli R-24 e gli R-3S. (Il
+disturbo amico c'è dalla 0.101.0, col teatro in guerra aperta: §10.20.) Il livello che cambia durante il volo. I modelli dei pezzi nuovi: il Kub e gli spalleggiabili non si
 vedono, Buk e S-75 usano il modello del lanciatore Krug. Le scorte in comune fra le difese che guardano voi e quelle che
-guardano l'intruso (*dalla 0.98.0* ci sono, §10.19). Le regole e le conseguenze per un civile colpito.
+guardano l'intruso (*dalla 0.98.0* ci sono, §10.19). Le regole e le conseguenze per un civile colpito (*dalla 0.95.0* ci sono, §10.17).
 
 ## 10.14 Quanto bene lavorano: la qualità dell'avversario
 
@@ -801,7 +801,7 @@ Che cosa vuol dire per voi. Passare vicino a un aereo di linea, senza altri segn
 
 Seguire un aereo di linea resta possibile, e nessuno lo consiglia: la scia, la posizione da tenere, l'eco nuova quando vi separate e gli occhi dell'equipaggio sono tutti veri.
 
-**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); l'orario dei voli come pagina del fascicolo (nodo 96).
+**Che cosa non c'è.** L'eco data al piano più vicino invece che al primo che arriva al confronto (cambierebbe l'impronta del pilota di prova); l'orario dei voli come pagina del fascicolo (il fascicolo c'è dalla 0.96.0, ma senza l'orario: capitolo 12, §12.5).
 
 ## 10.17 Ogni arma può sbagliare
 

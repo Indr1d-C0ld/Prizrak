@@ -1,7 +1,8 @@
 # Appendice B — Sigle sul cockpit
 
 *Stato: scritta alla versione 0.72.5 e aggiornata alla 0.77.0 per le sigle delle armi (stazioni, ПР, ПРГ, cercatori,
-codici del laser, localizzatore) e alla 0.78.0 per quelle dei sensori d'aria (IRST, ВОЗД., ВС, ОПТ, ШЛЕМ, Фи0, la lista aria), dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
+codici del laser, localizzatore) e alla 0.78.0 per quelle dei sensori d'aria (IRST, ВОЗД., ВС, ОПТ, ШЛЕМ, Фи0, la lista aria); le sigle nuove o cambiate dopo, fino
+alla 0.92.0, sono nelle tabelle e nei paragrafi in fondo. Vengono dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
 tasti e pagine degli MFD (`engine/app/volo_mfd.cpp`), HUD (`volo_hud.cpp`), SPO-15 e indicatore di firma
 (`volo_prova.cpp`), radar meteo (`volo_radar_meteo.cpp`). Che cosa fa ogni tasto, pagina per pagina, è nell'appendice A;
 qui c'è che cosa vuol dire una scritta, e dove cercarla nel manuale. Le parole intere (CARBURANTE, LUCI, RADIO) non ci
@@ -267,7 +268,7 @@ dieci dell'angolo, e una è nuova.
 | **TRATTO n DI m: …** | Dalla 0.87.0, sulla striscia in alto di una missione coi compiti senza bombe: il tratto in corso fra quelli che contano, e che cosa fare. Sotto, le misure di adesso col valore da tenere | striscia sotto l'HUD | 12 (§12.1.8) |
 | **TRANSITO: …** | Sulla stessa striscia: un tratto che porta al seguente e non conta (una virata, l'arrivo a un punto) | striscia sotto l'HUD | 12 (§12.1.8) |
 | **COMPITI CHIUSI: n TRATTI VALIDI SU m. RIENTRARE** | Sulla stessa striscia, a tratti finiti | striscia sotto l'HUD | 12 (§12.1.8) |
-| **SUL PUNTO n S (m S)**, **TORRETTA SUL PUNTO …** | Sulla stessa striscia, in un tratto di presenza: i secondi accumulati e quelli chiesti. Nessun ordine del gioco lo usa ancora | striscia sotto l'HUD | 12 (§12.1.8) |
+| **SUL PUNTO n S (m S)**, **TORRETTA SUL PUNTO …** | Sulla stessa striscia, in un tratto di presenza: i secondi accumulati e quelli chiesti. Dalla 0.89.0 lo usano «Bersaglio di controllo» e «Ospite a Nohra» | striscia sotto l'HUD | 12 (§12.1.8) |
 | **TRATTO n: VISTO / A x KM** *radar* | Dalla 0.87.0, la stazione dopo un tratto di misura: il radar del tratto vi ha visti per la prima volta a quella distanza. Nel registro: «POLIGONO: TRATTO 1, VISTO A 42 KM DA SNR-75» | HUD, registro | 12 (§12.1.8) |
 | **TRATTO n: PERSO / A x KM** *radar* | Vi vedeva dall'inizio del tratto e vi ha persi a quella distanza. Nel registro: «… IN VISTA FINO A 59 KM DA SNR-75» | HUD, registro | 12 (§12.1.8) |
 | **TRATTO n: VISTO / SEMPRE,** *radar* | Vi ha visti dall'inizio alla fine del tratto. Nel registro: «… SEMPRE IN VISTA DA SNR-75» | HUD, registro | 12 (§12.1.8) |
