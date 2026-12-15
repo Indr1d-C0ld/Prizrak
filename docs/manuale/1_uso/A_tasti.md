@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.78.0 (10/11/2026); dalla 0.76.0 nessun tasto nuovo sulla tastiera: alla 0.78 sono collegati `` ` `` e `/`, e cambia che cosa fanno AGGANCIO e il brandeggio in ATT-VOZ; sull'MFD sinistro c'è la pagina ВОЗД. (RCS, di nuovo MET, di nuovo ВОЗД.). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.104.0 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); le versioni dopo non aggiungono tasti (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -124,10 +124,10 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | clic su `F8`, pannello LUCI, **FARO SONDA** | | *dalla 0.90*: il faro della sonda, acceso o spento; solo col mouse (capitolo 16, §16.4) |
 | clic su `F8`, pannello POMPE E SEQUENZA, leva **SONDA** | | *dalla 0.90*: la sonda fuori (su) o dentro (giù), come `Alt+S` |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
-| `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
+| `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento. Con niente di ingrandito: in volo apre la pausa, come `P`; nelle opzioni, nella partita veloce, nell'editor, nell'addestramento e nella schermata del carico torna indietro; sulla scheda degli ordini, nel briefing e nel debriefing esce dal programma |
 | tasti che scrivono, `Invio`, frecce su e giù, `Backspace`, `Esc` | | sul foglio TESTO DELL'ORDINE dell'editor: scrivono, fanno una riga nuova, salgono e scendono, cancellano (su una riga vuota la tolgono), chiudono. Lì gli altri tasti non fanno niente e non si cambiano (capitolo 14, §14.2) |
 
-Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc`, e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12): dalla 0.79 il suo grilletto è il grilletto unico, `grilletto_arma` (capitolo 9, §9.15.2).
+Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc` e `Alt+M`, che sono fissi (la pagina dice «È FISSO»), e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12): dalla 0.79 il suo grilletto è il grilletto unico, `grilletto_arma` (capitolo 9, §9.15.2).
 
 ## Il mouse
 
@@ -152,7 +152,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Destro tenuto sulla carta `F3` o sulla carta del briefing | la sposta; non esce dalla zona dei dati. Sulla `F3` lascia SEGUI |
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
 | Clic o tasti `1`…`8`, sulla scheda degli ordini | sceglie la missione (un tasto per riga: con gli otto ordini della 0.87.0 arrivano a `8`; `9` e `0` restano partita veloce ed editor). *Dalla 0.89.1* la scheda è a pagine di otto righe, e `1`…`8` sono le righe della pagina che si vede (alla 0.89.0 il nono e il decimo ordine si sceglievano solo col clic); `Invio` va al briefing (dalla 0.85.0 solo se la missione è offerta a quella situazione) |
-| `PageDown` e `PageUp`, o clic a destra o a sinistra della riga PAGINA, sulla scheda degli ordini | *dalla 0.89.1*: la pagina dopo o quella prima, quando gli ordini sono più di otto (i dieci del gioco, undici dalla 0.93.0, e dopo quelli dell'editor). La riga scelta va sul primo ordine offerto di quella pagina (capitolo 12, §12.1.1) |
+| `PageDown` e `PageUp`, o clic a destra o a sinistra della riga PAGINA, sulla scheda degli ordini | *dalla 0.89.1*: la pagina dopo o quella prima, quando gli ordini sono più di otto (i dieci del gioco, undici dalla 0.93.0, tredici dalla 0.96.0, quattordici dalla 0.104.0, e dopo quelli dell'editor). La riga scelta va sul primo ordine offerto di quella pagina (capitolo 12, §12.1.1) |
 | `PageDown` e `PageUp`, o clic a destra o a sinistra della riga «LE ALTRE RIGHE», sul SOMMARIO del debriefing | *dalla 0.89.1*: le altre righe del giudizio, quando non ci stanno in un foglio (capitolo 12, §12.5). *Dalla 0.91.1*, in un esercizio con molte fasi, anche le fasi che non ci stanno, con l'esito e il voto. Le frecce su e giù restano l'evento |
 | Frecce su e giù (`dir_y`), sulla scheda degli ordini | *dalla 0.92.0*: scelgono quale delle due righe in testa cambiano le frecce a sinistra e a destra, SITUAZIONE o AVVERSARIO; le frecce rosse `<` `>` stanno sulla riga scelta (capitolo 12, §12.1.1 e §12.1.11). Come nella schermata del carico: su e giù la riga, a sinistra e a destra il valore |
 | Frecce a sinistra e a destra (`cloche` a sinistra e a destra), o clic a sinistra o a destra della riga SITUAZIONE o della riga AVVERSARIO, sulla scheda degli ordini | *dalla 0.85.0*: cambia la situazione, cioè il gradino di conflitto (capitolo 12, §12.1.6). *Dalla 0.92.0* le frecce cambiano la riga scelta con su e giù: la situazione, o la qualità dell'avversario (in addestramento, di linea, esperto, scelto, in fila, senza giro: §12.1.11); il clic sceglie la riga che tocca e la cambia. Nessun tasto nuovo: sono gli stessi comandi che scorrono le righe del carico |
@@ -217,8 +217,9 @@ In basso, secondo la pagina.
 |---|---|---|---|---|---|
 | **CART** | MIN: portate dei radar | SPO: i tasti in basso spostano la carta; spostata, CEN la riporta sull'aereo | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto; senza punto scelto SPO, sposta la carta, o CEN, la riporta sul tragitto | DIR: diretti al punto scelto |
-| **ВОЗД.** (dalla 0.78) | FIL: il filtro della lista aria (tutti, caccia, grandi, elicotteri, sconosciuti) | SET: la finestra dell'IRST (larga, media, stretta) | SEL: la traccia dopo | AGG: aggancia la traccia scelta con l'IRST; con un aggancio, lo lascia | FIN: i tasti spostano la finestra |
-| **ВОЗД., spostando la finestra** | AZ-: 10° a sinistra | AZ+: a destra | EL+: 5° in su | EL-: in giù | FIN: fine |
+| **ВОЗД.** (dalla 0.78) | FIL: il filtro della lista aria (tutti, caccia, grandi, elicotteri, sconosciuti) | SET: la finestra dell'IRST (larga, media, stretta) | SEL: la traccia dopo | AGG: aggancia la traccia scelta con l'IRST (dalla 0.80 anche col radar); con un aggancio, lo lascia | MEN: il menu dopo, la finestra di ricerca (dalla 0.80; nei nastri di prima FIN: i tasti spostano la finestra) |
+| **ВОЗД., la finestra di ricerca** | AZ-: 10° a sinistra | AZ+: a destra | EL+: 5° in su | EL-: in giù | MEN: il menu del radar (nei nastri di prima della 0.80 FIN: fine) |
+| **ВОЗД., il menu del radar** (dalla 0.80) | MOD: il modo, ОБЗ o СНП | SEC: il settore | BAR: le barre | PAS: il passaggio fra IRST e radar | MEN: torna alla lista (capitolo 9, §9.16.2) |
 | **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
 | **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio | | | MENU |
@@ -262,6 +263,9 @@ Il gamepad (anche i mini pad a una mano): levetta sinistra cloche, levetta destr
 
 Il joystick ha cloche sugli assi 0 e 1 e mira sul cappello; manetta, pedaliera e mini-stick si assegnano nel file, leggendo gli indici
 nella diagnostica del banco (`F11`).
+
+Il TCA Sidestick Airbus ha il suo profilo, pulsante per pulsante, nel capitolo 2, §2.12. Ha un'azione che sulla tastiera non ha un tasto di
+serie: `autopilota_fuori`, il pulsante rosso sulla testa, che scollega il SAU come sull'Airbus. Dalle opzioni la si può dare anche a un tasto.
 
 ## Cambiare un tasto
 
@@ -328,3 +332,5 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *0.102.1 (correzione 0.102.1, «La chiamata del controllore civile, poi la portata del PAR e l'IFF della batteria», regole `controllore_01021` e `portata_01012`): nessun tasto nuovo, nessun bit sul nastro. Lo schermo dei radar, la portata del secondario e il controllore civile che riconosce un volo noto non aggiungono, non cambiano e non spostano nessun tasto, pulsante o spia (capitolo 10, §10.2). Mascherina e scheda comandi invariate.*
 
 *0.102.2 (correzione 0.102.2, «I caccia d'allarme NATO che arrivano tardi», regola `allarme_01022`): nessun tasto nuovo, nessun bit sul nastro. Cambia solo chi guida i caccia d'allarme da terra (volume 2, E4, §E4.14.7). Mascherina e scheda comandi invariate.*
+
+*0.104.0 (nodo 104, «Cavalleria a terra», regola `sickels_104`): nessun tasto nuovo, nessun bit sul nastro. La missione si vola coi comandi di sempre: `L` per il laser, `Spazio` per le due KAB-500L, la torretta. Sulla scheda degli ordini «Cavalleria a terra» è il № 22, sulla seconda pagina dopo «Scorta che non c'è» (tasto `6`; capitolo 12, §12.1.1 e §12.2.8). Mascherina e scheda comandi invariate.*

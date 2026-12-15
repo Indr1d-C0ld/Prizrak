@@ -2,7 +2,8 @@
 
 *Stato: nel gioco il nastro dei comandi, il file, la vista divina con fasci, bolle di scoperta e lobi della firma, la linea
 temporale, velocità e salti, il cockpit e la vista esterna nel replay, la ripresa del volo da un istante (nodo 8 del motore,
-versione 0.8.1, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita.
+versione 0.8.1, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Dalla 0.96.0 la striscia della radio
+(§15.4); dalla revisione del 12/12/2026 la scheda della missione letta in memoria dal nastro (§15.1). Riletto contro la 0.104.0.
 Riferimenti: visione §5.4 e §10.4, concept 02 §4.5, dossier 06.*
 
 Il replay è il modo per capire perché vi hanno visti, o perché non vi hanno visti. Non è un filmato: è **lo stesso volo

@@ -2,10 +2,10 @@
 
 *Stato: nel gioco la partita veloce col suo codice (nodo 64 del motore, versione 0.69.0), l'editor dell'ordine con
 bersaglio, forze, meteo e testo, e lo scambio di missioni e nastri (versione 0.70.0). Fino alla 0.72.4 queste pagine
-stavano nel capitolo 12, §12.5.1–12.5.3. Dalla 0.92.0 la riga AVVERSARIO nella partita veloce e nell'editor, la lettera della qualità nel codice, `avversario` e `qualita_patto` in `[conflitto]` (nodo 92); dalla 0.93.0 la zona delle operazioni della guerra limitata nell'editor, coi vertici rossi da spostare, la zona di serie e la riga della VERIFICA (nodo 93); dalla 0.101.1 la riga PATTO, la qualità del Patto, nella partita veloce e nell'editor, con la sua lettera nel codice (correzione 0.101.1, D86). Riferimenti: visione §10.8; il codice in `engine/app/missione_rapida.cpp`,
+stavano nel capitolo 12, §12.5.1–12.5.3. Dalla 0.92.0 la riga AVVERSARIO nella partita veloce e nell'editor, la lettera della qualità nel codice, `avversario` e `qualita_patto` in `[conflitto]` (nodo 92); dalla 0.93.0 la zona delle operazioni della guerra limitata nell'editor, coi vertici rossi da spostare, la zona di serie e la riga della VERIFICA (nodo 93); dalla 0.101.1 la riga PATTO, la qualità del Patto, nella partita veloce e nell'editor, con la sua lettera nel codice (correzione 0.101.1, D86); dalla 0.104.0 `[obiettivi.velivoli]` e `[[reparto]]` nel file, che l'editor conserva (§14.3, nodo 104). Riferimenti: visione §10.8; il codice in `engine/app/missione_rapida.cpp`,
 `engine/app/scena_editor.cpp` e `engine/app/missione.cpp`.*
 
-Le sei missioni del gioco sono un inizio. Le altre si fanno in tre modi: la **partita veloce** ne genera una da pochi
+Le missioni del gioco (sei alla 0.72, quattordici alla 0.104.0) sono un inizio. Le altre si fanno in tre modi: la **partita veloce** ne genera una da pochi
 parametri e da un numero; l'**editor** cambia una missione che c'è e ne salva una nuova; e un file di testo si può
 scrivere anche a mano. Tutte e tre si scambiano con un altro giocatore, e i loro nastri si rivedono uguali.
 
@@ -68,7 +68,7 @@ Le missioni salvate compaiono fra gli ordini dopo quelle del gioco. Fino alla 0.
 
 ## 14.3 Il file di una missione
 
-Una missione è un file TOML, lo stesso per le sei del gioco (`data/missioni`), per la partita veloce, per l'editor e
+Una missione è un file TOML, lo stesso per le quattordici del gioco (`data/missioni`), per la partita veloce, per l'editor e
 per gli esercizi (`data/addestramento`, capitolo 13, §13.6). L'editor lo scrive da solo (`[carico]` compreso dalla 0.88.1, ma senza una pagina per cambiarlo: §14.6); a mano si può fare tutto
 quello che l'editor non fa, partendo da `data/missioni/porta_aperta.toml`, che lo spiega riga per riga. Il gioco lo
 legge con `engine/app/missione.cpp` e, se qualcosa non va, dice il file e la riga. Posizioni in gradi (lat, lon),
@@ -92,6 +92,7 @@ quote in metri sul terreno, tempi in secondi dalla partenza.
 | `[briefing]` | `timbro`, `esemplare`, `protocollo`, `foto`, e `righe`: il testo dell'ordine, al più 32 caratteri per riga, coi segnaposto `{ordine}`, `{data}`, `{ora}`, `{finestra}`, `{codice}` |
 | `[esercizio]` | Solo per gli esercizi: capitolo 13, §13.6 |
 | `[compiti]` | *Dalla 0.87.0.* I compiti senza bombe (capitolo 12, §12.1.8): `stazione` (chi parla per radio dopo ogni tratto di misura; senza, nessuno), `corridoio_km` (quanto è largo per parte il piano della sortita attorno alla rotta; senza, i 15 km di sempre), `fallisce` (un elenco fra `sconfinamento`, `caccia`, `foto`), e un blocco `[[compiti.tratto]]` per tratto: come una fase d'esercizio (capitolo 13, §13.6), con in più `genere` (`misura`, `presenza`, `transito`), `radar`, `configurazione`, `entro_s`, e una sola `tolleranza` per misura al posto delle tre soglie. Tutte le chiavi sono nel volume 2, §E5.3.12. Un foglio coi compiti non ha bisogno di `primari`; `[compiti]` ed `[esercizio]` insieme sono un errore. **L'editor conserva la sezione quando salva, ma non la mostra e non la cambia**: si scrive a mano, partendo da `data/missioni/poligono_in_casa.toml` |
+| `[[reparto]]` | *Dalla 0.104.0* (regola `sickels_104`). Un reparto NATO che c'è solo in questo volo, oltre a quelli dello scenario: `nome`, `sistema` (uno dei sistemi di `data/scenari/nato_fulda.toml`, per esempio `vulcan` o `stinger`), `posto`, `lat`, `lon`, `prua`, `pezzi` (almeno uno), e facoltativi `intervallo_m` e `faar`. Un blocco per reparto. Lo usa «Cavalleria a terra» (capitolo 12, §12.2.8). Un reparto senza nome, senza sistema o senza pezzi fa rifiutare il file |
 | `[rifornimento]` | *Dalla 0.90.0.* Il rifornimento in volo (capitolo 16, §16.6): `incontro_dopo_s` (l'incontro con la cisterna, tanti secondi dopo la partenza; di serie 1500), `kg` (quanto cede col travaso; di serie 3000; 0 è «a secco», dalla 0.90.1), e facoltative `quota_m` (fra 2000 e 7500) e `velocita_kmh` (indicata, fra 400 e 600). Fuori da quei limiti il foglio è rifiutato. **L'editor la conserva e la riscrive com'è stata letta, ma non la mostra e non la cambia**: si scrive a mano. Dalla 0.90.1 la usa l'esercizio 16 (`incontro_dopo_s = 720`, `kg = 0`). *Dal nodo 91* tre chiavi in più: `guasti` (i guasti della cisterna e l'incontro spostato, dal seme; di serie no), `luci` (`"normali"` o `"minime"`) e `radio` (la cisterna parla; di serie no); le usano gli esercizi 17 e 18 (capitolo 16, §16.6 e §16.17–§16.22). Anche queste tre, e `carburante_kg` di `[partenza]`, l'editor le riscrive com'erano (solo se non sono quelle di serie) |
 
 **Gli obiettivi.** Uno di questi modi, e il gioco rifiuta il file se non ce n'è nessuno (salvo che abbia `[compiti]`, dalla 0.87.0: allora l'obiettivo sono i tratti):
@@ -103,6 +104,7 @@ quote in metri sul terreno, tempi in secondi dalla partenza.
 | `colonna`, `mezzi` | Una colonna in marcia, col suo nome, e quanti mezzi fermare |
 | `luogo`, `strutture` | Una voce del catalogo dei luoghi e quante sue strutture fuori uso |
 | `[obiettivi.punto]` | `lat`, `lon`, `raggio_m`: una bomba entro il raggio. Con `luogo` serve solo a misurare lo scarto |
+| `[obiettivi.velivoli]` | *Dalla 0.104.0.* `lat`, `lon`, `raggio_m`, `quanti`: quanti aerei o elicotteri fermi del mondo, entro il raggio dal centro, mettere fuori uso in questo volo (capitolo 12, §12.2.8). Vale prima di `luogo` e del punto; il punto, se c'è, misura lo scarto |
 | `nome_primari` | Come si chiamano nel debriefing: «Antenne», «Mezzi» |
 | `finestra_s` | Il tempo dalla partenza entro cui i primari vanno distrutti |
 | `raggio_punto_m`, `raggio_uscita_m` | A che distanza un punto di rotta è passato (2 km nelle missioni del gioco) e a che distanza dall'ultimo la missione finisce col rientro |
@@ -149,6 +151,7 @@ Dalla visione (§10.8), non ancora nel gioco:
 - **I pacchetti**: un solo file con missione, foto, anteprima e controllo d'integrità. Oggi la missione è un file di
   testo da sola, e si controlla soltanto che il gioco la sappia leggere.
 - **La verifica delle date** di armi e sistemi, e degli altri teatri.
-- **Una libreria di missioni pronte** oltre alle sei del gioco e ai quindici esercizi.
+- **Una libreria di missioni pronte** oltre alle quattordici del gioco e ai diciotto esercizi.
+- **Gli elicotteri a terra e i reparti del foglio nell'editor** (*0.104.0*): `[obiettivi.velivoli]` e `[[reparto]]` si scrivono a mano; l'editor li conserva e li riscrive, ma non ha righe per cambiarli (§14.3).
 - **La zona delle operazioni a mano libera** (*0.93.0*): l'editor ne sposta i vertici, ma non ne aggiunge e non ne toglie; `zona_testo`, la riga del foglio 2, si cambia solo nel file (spostando i vertici resta quella che era). La partita veloce non genera la zona.
 - **Il rifornimento nell'editor** (*0.90.0*): la sezione `[rifornimento]` si scrive a mano; l'editor la conserva ma non ha una riga per cambiarla (§14.3).

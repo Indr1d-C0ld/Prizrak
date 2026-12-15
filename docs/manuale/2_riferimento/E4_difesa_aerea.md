@@ -24,7 +24,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 
 ## E4.2 Stato
 
-*Nel gioco, versione 0.73.1, all'8/11/2026.* I pezzi sono entrati in quest'ordine:
+*Nel gioco, versione 0.73.1, all'8/11/2026; le versioni dopo, fino alla 0.104.0, nel paragrafo «Dopo la 0.73.1» qui sotto e nei §E4.9–§E4.19.* I pezzi sono entrati in quest'ordine:
 
 | Nodo | Versione | Che cosa |
 |---|---|---|
@@ -41,25 +41,19 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
 §E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
-d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.99.0 anche tre valori del Patto con una forbice con fonte (il fuoco a vista, il risponditore guasto delle ondate, la guida da terra), al §E4.12.2bis; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14; dalla 0.95.0 ogni arma può sbagliare, e un aereo civile può essere colpito per una delle tre porte, al §E4.15.
+d'intercettazione, al §E4.11; dalla 0.92.0 la qualità dell'avversario sposta i tempi delle due difese dentro le loro forbici, al §E4.12; dalla 0.99.0 anche tre valori del Patto con una forbice con fonte (il fuoco a vista, il risponditore guasto delle ondate, la guida da terra), al §E4.12.2bis; dalla 0.93.0 in guerra limitata lo stato delle armi delle due parti dipende dal luogo (la zona delle operazioni), e le Alarmrotten della Luftwaffe in pace restano a terra, al §E4.13; dalla 0.94.0 i centri dell'est spiegano un'eco senza risposta anche con la quota, e un piano spiega un'eco sola, e le compagnie civili si mostrano con nomi inventati, al §E4.14; dalla 0.95.0 ogni arma può sbagliare, e un aereo civile può essere colpito per una delle tre porte, al §E4.15. Poi: dalla 0.97.0 la dispersione dei reparti in crisi e le reazioni dopo la scoperta, al §E4.16; dalla 0.98.0 le difese in guerra, al §E4.17; dalla 0.98.2 la quota del modo C a est, al §E4.14.4; dalla 0.100.0 la porta 1 delle armi a canna, al §E4.15.7; dalla 0.101.0 le difese NATO contro le ondate, al §E4.18; dalla 0.101.1 Cottbus e il modo C a ovest, al §E4.14.5; dalla 0.102.0 l'identità dalla rete NATO alla batteria, al §E4.19; dalla 0.102.1 la portata dei radar e il controllore civile, al §E4.14.6; dalla 0.102.2 i caccia d'allarme che arrivavano tardi, al §E4.14.7; alla 0.104.0 il Prizrak preso per un amico col risponditore guasto, dichiarato al §E4.19, e i reparti NATO d'un foglio («Cavalleria a terra», capitolo E5, §E5.3.25).
 
-**Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
+**Le armi di chi vi intercetta erano astratte, alla 0.73.1.** Nessun caccia aveva allora un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
 raffica è una probabilità, senza proietti né balistica (§E4.3.7). I SAM dell'est hanno un **missile astratto**: un tempo
 di volo e una probabilità (§E4.3.8). Solo il MIM-23B delle batterie I-HAWK vola davvero, con la balistica e la guida di
 D1.
 
-*In arrivo.* Il **nodo 82** del programma armi (versione 0.82.0; l'ordine dei nodi è in `docs/08_progetto_puntamento_e_cannone.md` §8)
-**sostituirà il missile astratto dei caccia e porterà armi e dottrine vere** (il piano armi, §3, attribuisce il missile
-astratto con `p_colpo` = 0,4 ai caccia NATO, ma nel codice quei campi sono dei SAM dell'est, `caccia.hpp:40`, e i caccia
-NATO oggi non sparano affatto): caccia NATO con AIM-9 e AIM-7 veri e
-cannone, difese a corto raggio, dottrine, regole d'ingaggio per livello di tensione, collegamenti di comando. Dipende
-dai nodi 73 (balistica comune) e 74 (effetti e danno) e dal dossier di ricerca A2 sulle armi e la dottrina NATO del 1986.
-Dopo di lui il nodo 83 porterà le contromisure e il nodo 84 le armi vere dell'altra parte: SAM e caccia sovietici e
-della RDT, IFF e rischio di fuoco amico. Fino ad allora vale quel che è scritto qui.
+*Fatto dopo la 0.73.1.* Il **nodo 82** del programma armi (versione 0.82.0; l'ordine dei nodi è in `docs/08_progetto_puntamento_e_cannone.md` §8) ha sostituito le armi astratte della NATO con armi e dottrine vere: caccia NATO con AIM-9 e AIM-7 veri e cannone, difese a corto raggio, Nike e Patriot, lo schema d'ingaggio per livello di tensione (§E4.9). Il nodo 83 ha portato le contromisure (D4), il nodo 84 le armi vere dell'altra parte: SAM e caccia sovietici e della RDT, IFF e rischio di fuoco amico (§E4.10). Il colpo astratto del §E4.3.7 e il missile astratto del §E4.3.8 valgono solo per i nastri di prima, a regole spente.
 
-*Concept* (`docs/06_progetto_mondo_vivo.md` §3.3): controllori con settori e stanchezza; un illuminatore che si aggancia
-all'aereo sbagliato; un aereo civile colpito per errore da un'arma a ricerca; caccia in pattuglia (CAP).
+*Concept* (`docs/06_progetto_mondo_vivo.md` §3.3): controllori con settori e stanchezza. Il resto di quella lista c'è: l'illuminatore che prende
+l'eco sbagliata dalla 0.82.0 (§E4.9), l'aereo civile colpito per errore dalla 0.95.0 (§E4.15), le pattuglie dei caccia in crisi dalla
+0.97.0 e in guerra dalla 0.98.0 (§E4.16, §E4.17; le pattuglie della crisi non intercettano).
 
 ## E4.3 Il modello
 
@@ -2841,4 +2835,4 @@ In nessuno dei cinque un aereo della NATO sta senza risposta davanti a un PAR o 
 
 Sul banco (una batteria, un aereo senza risposta che le va incontro da 30 km, WEAPONS FREE): amico per il centro e collegata, nessun lancio e la batteria resta a riposo; col collegamento tagliato, aggancio, lancio e scoppio sull'aereo; sconosciuto e collegata, lo stesso; in TIGHT e in HOLD, agganciato e nessun lancio; fuori dalla zona o in un corridoio di prova, agganciato e nessun lancio. Il ritardo misurato su una traccia: 25,9 s.
 
-**Che cosa non fa.** I corridoi (mancano i dati). Il collegamento che porta l'identità alla traccia sbagliata. Il battaglione come gradino a parte, con un suo ritardo. Il quadro del centro che perde le tracce dei radar d'una batteria in autonomo (continua a riceverle). La qualità dell'avversario (§E4.12) non sposta il ritardo del collegamento né le interruzioni. Gli aerei del Patto nella catena dell'I-HAWK (contro le ondate lavora il motore del §E4.18). Le difese del nodo 82 (Nike, Patriot, corto raggio) decidono come prima, sul solo Prizrak. La portata strumentale del PAR e l'IFF della batteria (la correzione rimandata della 0.101.2, §E4.14.5) vengono dopo.
+**Che cosa non fa.** I corridoi (mancano i dati). Il collegamento che porta l'identità alla traccia sbagliata. Il battaglione come gradino a parte, con un suo ritardo. Il quadro del centro che perde le tracce dei radar d'una batteria in autonomo (continua a riceverle). La qualità dell'avversario (§E4.12) non sposta il ritardo del collegamento né le interruzioni. Gli aerei del Patto nella catena dell'I-HAWK (contro le ondate lavora il motore del §E4.18). Le difese del nodo 82 (Nike, Patriot, corto raggio) decidono come prima, sul solo Prizrak. La portata strumentale del PAR e l'IFF della batteria, rimandati qui, ci sono dalla correzione 0.102.1 (§E4.14.6).

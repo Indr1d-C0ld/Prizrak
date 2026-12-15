@@ -4,7 +4,7 @@
 3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
 la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9); le scritte dei pannelli rimesse in ordine alla
 0.83.1 (§2.9.1); la leva SONDA e il pulsante FARO SONDA del rifornimento in volo dalla 0.90.0 (§2.5, §2.7, §2.9; capitolo 16); la spia «СЦЕПКА» e il
-totalizzatore del travaso dalla 0.90.1 (§2.4), e la voce CONTATTO COL CESTELLO fra le regole (§2.10). Le figure sono le tavole della guida di stile.*
+totalizzatore del travaso dalla 0.90.1 (§2.4), e la voce CONTATTO COL CESTELLO fra le regole (§2.10); gli MFD sul tablet Android dalla revisione del 12/12/2026, facoltativi e in collaudo (§2.3.2, `docs/12_mfd_tablet_android.md`). Riletto contro la 0.104.0. Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -146,6 +146,8 @@ Dalla 0.81, con un missile aria-aria sulla stazione (**L** per R-73 e R-60M, **B
 | **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 
 ### 2.3.2 Portare i due MFD sul tablet Android
+
+*Revisione del 12/12/2026 (I14), **in collaudo**: provata sul tablet con NAV e il ritorno dal PC; restano da misurare la latenza in volo, la tenuta in un volo lungo e la ripresa dopo una caduta del Wi-Fi. È facoltativa: senza `./tablet.sh` il gioco non apre nessun collegamento. Il tablet non aggiunge comandi né bit sul nastro, e non tocca l'impronta (volume 2, §A1.3.10).*
 
 Avviate il gioco dal terminale con `./tablet.sh` nella cartella del progetto. Sul tablet aprite **Prizrak MFD** sulla stessa rete Wi-Fi. Se il PC non compare, scegliete **Rete** e scrivete il suo indirizzo. Confrontate i sedici caratteri dell'impronta sul tablet e sul terminale. Solo se coincidono, spuntate la casella e inserite il PIN di sei cifre, compreso l'eventuale zero iniziale. Il PIN cambia a ogni avvio del gioco. Dopo l'installazione potete disattivare il debug wireless.
 
@@ -411,7 +413,7 @@ Non si regolano bombe, guida e sgancio, né i limiti della torretta e le prestaz
 
 **Torretta.** Verso e sensibilità del mouse a sfera, mouse a leva, velocità massima, tasto lento, zona morta, curva, tocco e rampa del tasto. A destra la **prova del comando**: una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro, e sotto c'è la curva dell'asse. I limiti della torretta restano quelli veri.
 
-**Tasti e pulsanti.** Tutte le azioni del gioco, con accanto il tasto e il pulsante del joystick. Un clic nella colonna TASTO, poi si preme il tasto; un clic nella colonna PULSANTE, poi si preme il pulsante. Rotella o frecce per scorrere; `Invio` assegna il tasto alla riga scelta. Durante l'attesa `Esc` annulla e `Backspace` toglie quelli che ha. Un tasto o un pulsante fa una cosa sola: se era già preso, l'azione di prima lo perde, e la pagina lo dice. `Esc` è fisso: senza non si torna indietro. Un'azione può avere più tasti.
+**Tasti e pulsanti.** Tutte le azioni del gioco, con accanto il tasto e il pulsante del joystick. Un clic nella colonna TASTO, poi si preme il tasto; un clic nella colonna PULSANTE, poi si preme il pulsante. Rotella o frecce per scorrere; `Invio` assegna il tasto alla riga scelta. Durante l'attesa `Esc` annulla e `Backspace` toglie quelli che ha. Un tasto o un pulsante fa una cosa sola: se era già preso, l'azione di prima lo perde, e la pagina lo dice. `Esc` è fisso: senza non si torna indietro. Anche `Alt+M`, la musica, è fisso. Un'azione può avere più tasti.
 
 **Joystick.** Si vede il primo collegato, col profilo che gli tocca. A destra i suoi assi e pulsanti, in diretta. Per ogni comando di volo e della mira: a destra della voce si assegna, muovendo l'asse fino in fondo; a sinistra si inverte. Zona morta e curva di cloche e pedaliera. Il cappello muove la mira, o niente. Un joystick col profilo generico, al primo cambiamento, ne prende uno suo: gli altri non cambiano. La leva della manetta comanda solo quando si muove: finché è ferma restano buoni i tasti e il mouse, e all'inizio del volo le manette non saltano.
 

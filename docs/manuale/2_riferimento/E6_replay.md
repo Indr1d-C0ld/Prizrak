@@ -25,11 +25,14 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Stato del teatro sul nastro | *nel gioco* | nodo 27 (0.27.0) |
 | Debriefing a sei pagine, telemetria a 1 Hz, tacche e figurine anche nel replay | *nel gioco* | nodo 54 (0.54.0) |
 | Il file della missione sul nastro (`PRZRPLY7`) | *nel gioco* | 0.70.0 |
+| Il carico e l'interfaccia al decollo sul nastro (`PRZRPLY8`); il gradino di conflitto (`PRZRPLY9`, il formato di oggi) | *nel gioco* | 0.75.0; 0.85.0 |
+| La striscia della radio sotto la barra del replay (D80) | *nel gioco* | 0.96.0 |
+| La scheda della missione letta in memoria dal nastro, conservata alla ripresa (D78); il registro del fascicolo (§E6.3.8) | *nel gioco* | revisione del 12/12/2026, sulla 0.102.1 |
 | Camera libera, camere sui mezzi, segnalibri | *concept* | visione §10.4 |
 | Statistiche cumulative personali e globali, «come in 688» | *concept* | visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
-Stato all'8/11/2026, versione 0.73.1.
+Stato all'8/11/2026, versione 0.73.1; le righe dopo la 0.73.1 aggiunte alla rilettura della 0.104.0 (15/12/2026). Le regole di ogni versione, coi nastri di prima, sono nel §E6.3.1 e nel capitolo A1, §A1.3.8. Dalla 0.96.0 il debriefing ha otto pagine.
 
 ## E6.3 Il modello
 
@@ -417,7 +420,7 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 - **Statistiche cumulative** (personali e globali, visione §10.3), camera libera, camere sui mezzi e segnalibri non
   ci sono. La telemetria è a 1 Hz: picchi di carico più brevi di un secondo possono mancare dal massimo del sommario.
 - **«Percorsi»** misura in orizzontale fra campioni a 1 s: in virata stretta sottostima di poco.
-- **Il messaggio del nastro ricevuto** rimanda a un «menu dei replay» che non esiste (`scena_editor.cpp:371`).
+- **Il messaggio del nastro ricevuto** rimanda a un «menu dei replay» che non esiste (`scena_editor.cpp:418`).
 
 ## E6.7 Casi di prova
 

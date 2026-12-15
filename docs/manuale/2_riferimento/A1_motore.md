@@ -209,7 +209,7 @@ L'impronta è un numero di 64 bit che riassume lo stato della simulazione. Due v
 probabilità altissima, lo stesso volo bit per bit.
 
 **Come si calcola.**
-- `Aereo::impronta` (`volo.cpp:780`) parte da una costante e, per ognuno di 16 numeri (x, y, z, u, v, w, q₀…q₃, p, q, r,
+- `Aereo::impronta` (`volo.cpp:792`) parte da una costante e, per ognuno di 16 numeri (x, y, z, u, v, w, q₀…q₃, p, q, r,
   carburante, giri, equilibratore), fa h ← (h xor bit del double) · 1.099.511.628.211. È lo schema FNV-1a, applicato
   ai **bit** dei numeri, non ai loro valori stampati: basta una differenza nell'ultimo bit per cambiarla. Con la
   turbolenza accesa entra anche la raffica w.
