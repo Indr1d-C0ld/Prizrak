@@ -1,6 +1,6 @@
 # Studio di concept: la ricognizione
 
-Stato al 3/11/2026. Come il Prizrak fa ricognizione: i sensori (torretta «Sova» e contenitore nella baia), come si
+Stato al 3/11/2026; dati dei sensori, dell'ELINT, del fascicolo e dei tempi corretti col dossier 40 il 15/12/2026. Come il Prizrak fa ricognizione: i sensori (torretta «Sova» e contenitore nella baia), come si
 riprende, come si resta non visti, il fascicolo del bersaglio con il materiale di riferimento, il confronto in volo,
 il tavolo luminoso al rientro e il valore dell'informazione. Requisito 17 della visione. Base dei dati: dossier 18
 (ricognizione), 19 (mondo), 02 §1 (sensori), 06 (scoperta radar), 07 (luce, foschia, termico), 14 (neutrali), 17
@@ -31,7 +31,8 @@ La torretta (concept 02) fa già immagini. Per la ricognizione si aggiungono due
 
 - **Scatto**: tasto `K` («кадр», fotogramma). Ogni scatto lascia anche un segno sul nastro.
 - **Serie**: `Maiusc+K` scatta un fotogramma al secondo finché non lo si ferma.
-- **Pellicola dell'FKP**: 300 fotogrammi per sortita (STIMA). Il contatore è sulla pagina RIC.
+- **Pellicola dell'FKP**: sul modello del ФКП-ЕУ del MiG-29, 35 mm, 20 m, circa **700 fotogrammi** (dossier 40 §2.1, [A]; 700 CALCOLO). Il contatore è sulla pagina RIC.
+- **Raffica**: 8–10 fotogrammi al secondo quando si spara o si sgancia, che continua 2 s dopo (ФКП-ЕУ, [A]). Sul fotogramma dell'FKP non c'è annotazione a margine: i dati sono quelli dello schermo in quel momento (dossier 40 §2.4).
 - Il **termico** è il sensore più prezioso della ricognizione notturna: mostra quali hangar sono caldi, quali mezzi
   hanno il motore acceso e quali sagome sono esche fredde. Ma la bombola vale 25 minuti in tutta la missione (02 §2.1).
 
@@ -49,15 +50,15 @@ portelli.
 
 | Parte | Modello reale | Dati proposti (STIMA) |
 |---|---|---|
-| **Panoramica** a prisma rotante | AP-402M, PA-1 | 90,5 mm; 150–1200 m; compensazione del moto in avanti; ±60° utili (striscia larga 3,5 × quota); 2 cassette da 400 fotogrammi |
-| **Obliqua a lunga focale**, verso destra o sinistra con uno specchio | A-100, AFA-42/100 | 1000 mm; 3000–15 000 m; posa minima 1/500 s; vuole volo calmo e ali livellate; 250 fotogrammi |
-| **IR a righe**, registrato su pellicola | Zima | ±60°; 1,5 mrad; 150–1500 m; 15 min di pellicola; niente raffreddamento a bombola (rivelatore più semplice e meno sensibile del Sova) |
-| **ELINT passivo** | SRS-13/14 Tangazh | ascolta 2–18 GHz su tutti i lati; misura frequenza, impulsi, rotazione; localizza per triangolazione lungo la rotta; registra su nastro 60 min |
+| **Panoramica** a prisma rotante | AP-402M, PA-1 | 90,5 mm f/3,5, fotogramma 68 × 286 mm; 150–2000 m (il KKR si ferma a 1200); compensazione del moto in avanti; 160° registrati (10 × quota), qualità piena entro ±60° (3,5 × quota); **una carica da circa 800 fotogrammi** (240 m di pellicola, AP-402M) che copre un percorso di 500 × quota (dossier 40 §2.2, [M]) |
+| **Obliqua a lunga focale**, verso destra o sinistra con uno specchio | A-100, AFA-42/100 | 1000 mm (FINZIONE plausibile sul modello dell'AFA-42/100, Телемар-7М f/7; la focale dell'A-100 è contesa, dossier 40 §2.3); resa in volo 15–25 linee/mm; 3000–15 000 m; posa minima 1/500 s; Sole sopra 10–15°; vuole volo calmo e ali livellate; 250 fotogrammi (non verificabile) |
+| **IR a righe**, registrato su pellicola | Zima | ±60° (3,4 × quota); 1,5 mrad; **200–1000 m** (dossier 40 §3.1, [B]); 15 min di pellicola (non verificabile); niente raffreddamento a bombola (rivelatore più semplice e meno sensibile del Sova) |
+| **ELINT passivo** | SRS-13/14 Tangazh | misura frequenza portante, ripetizione e **lato** (destra o sinistra, settori di 25–30°); registra su **pellicola per 5–10 h**; la banda 2–18 GHz non è verificata; la localizzazione si fa a terra, circa 8 h d'analisi per ora registrata (dossier 40 §3.2, [M]) |
 | **Finestrelle** | — | 3 otturatori (panoramica e IR sotto, obliqua di lato); aperte alzano la RCS inferiore di 2–3 volte (le porte della baia: 30–100 volte) |
 | **Massa** | KKR-1: 800 kg pieno | 750 kg |
 
-Quanto dura una cassetta (CALCOLO, 10 % di sovrapposizione): a 200 m e 950 km/h la panoramica scatta 1,7 fotogrammi
-al secondo, quindi 400 fotogrammi durano circa **4 minuti**; a 400 m circa 8. Si accende solo sopra gli obiettivi.
+Quanto dura la carica (dossier 40 §2.5, CALCOLO): un percorso di 500 × quota, quindi a 200 m e 950 km/h circa
+**800 fotogrammi in 6–7 minuti** (100 km); a 400 m il doppio. Si accende solo sopra gli obiettivi.
 
 **Collegamento dati** (tipo Trassa o ShRK-1): non montato. Trasmettere è un'emissione e la guerra fredda la vieta.
 Si può valutare per la guerra, più avanti (§12).
@@ -85,12 +86,12 @@ della torretta e l'ELINT: è la condizione della prima missione di prova (§10).
 
 Ogni fotogramma si calcola, non si sceglie. Le formule sono quelle del dossier 18 §10:
 
-- **Risoluzione al suolo** (pellicola): GRD = D / (f · R). Resa in volo: 20–30 linee/mm.
+- **Risoluzione al suolo** (pellicola): GRD = D / (f · R). Resa in volo: 20–30 linee/mm per la panoramica, 15–25 per la 1000 mm (dossier 40 §2.2, §4.4).
 - **Righe** (TV, IR): riga = IFOV · D; proiettata sul terreno, IFOV · D / sin(depressione).
 - **Mosso**: (V/H) · t · f, ridotto dalla compensazione nella panoramica; più il mosso da vibrazioni (ω · t · f).
   Per la lunga focale: virata, turbolenza e manovre lo rendono inutile. Il limite sono **0,5°/s di rateo** (STIMA).
 - **Contrasto**: Koschmieder con la visibilità del meteo, cammino obliquo nello strato di foschia (dossier 07).
-- **Luce**: altezza del Sole e della Luna dall'astronomia reale; soglia della foto di giorno: Sole sopra 5°.
+- **Luce**: altezza del Sole e della Luna dall'astronomia reale; soglia della foto di giorno: Sole sopra 5° per la panoramica, sopra 10–15° per l'obliqua f/7 (dossier 40 §2.5).
 - **Nubi**: dal meteo dinamico; una nube nel fotogramma copre ciò che c'è sotto.
 
 Il risultato si riassume in un **grado di leggibilità** da 0 a 9, che segue la scala NIIRS (dossier 18 §8.2; la
@@ -139,8 +140,7 @@ fascicolo sono contorni che si riempiono man mano. Le strisce mostrano dove si �
 la qualità vera si scopre al tavolo luminoso.
 
 Per l'ELINT la carta mostra un'**ellisse di errore** per ogni radar ascoltato: larga dopo il primo ascolto, stretta
-quando la rotta ha dato abbastanza base di triangolazione (STIMA: 3–5° di errore d'angolo, quindi 2–3 km a 40 km da un
-solo punto; meno di 1 km con 30 km di base).
+quando la rotta ha dato abbastanza base di triangolazione (STIMA superata dal dossier 40 §3.2: nel 1986 una passata dà un'ellisse di **10–30 km**, che si stringe a qualche km solo con più passate o con la rotta che cambia lato; in volo la pagina RIC mostra solo «radar X, a destra», l'ellisse esce dall'analisi al rientro).
 
 ### 4.3 La pagina FASC (MFD sinistro o destro)
 
@@ -183,7 +183,8 @@ con le foto incollate, come il briefing:
 5. per ogni informazione, **fonte, data e qualità** (es. «satellite, 9 giorni, 1 m»; «SOXMIS, 3 giorni, foto da
    terra»; «agente, 2 giorni, schizzo»);
 6. **criteri d'identificazione**: due o tre elementi che devono esserci (es. «tre piazzole in triangolo a nord della
-   strada; doppia recinzione; generatore a est»).
+   strada; doppia recinzione; generatore a est»);
+7. **rapporti degli equipaggi precedenti** (anche del giocatore), **luce all'ora d'arrivo** e **oggetti finti noti** che imitano il bersaglio (dossier 40 §6.1, [M]). Nomi d'epoca del fascicolo di reggimento non trovati: la forma resta una ricostruzione.
 
 ### 5.2 Da dove viene e com'è fatto
 
@@ -297,7 +298,7 @@ Una ricognizione **riuscita e non vista** vale di più perché il nemico non si 
 2. **Sviluppo** della pellicola: salto di tempo di 30–60 min (STIMA). L'orologio della campagna avanza davvero.
 3. **Tavolo luminoso**: le strisce di pellicola, una per sensore, con i fotogrammi in fila; il nastro della torretta e i
    fotogrammi dell'FKP; il nastro ELINT con le ellissi.
-4. **Rapporto completo**: i fotogrammi marcati diventano il prodotto per il comando.
+4. **Rapporto completo**: i fotogrammi marcati diventano il prodotto per il comando (velina, foto-schema e schema di ricognizione, dossier 40 §5.2); arriva al comando superiore in 1–3 h, i prodotti montati il giorno dopo (dossier 40 §5.1, [A], dati degli anni '60–'70).
 
 ### 7.2 Come si lavora sul tavolo
 
