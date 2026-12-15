@@ -4,7 +4,7 @@ Motore di simulazione di volo in tempo reale (C++20 + SDL3 + CMake), con fisica 
 
 Il progetto ricostruisce, a scopo di simulazione, intrattenimento e studio storico, il comportamento di un velivolo ipotetico e di sistemi di difesa aerea del periodo della Guerra Fredda (teatro del Fulda Gap, 1986), basandosi esclusivamente su dati storici pubblici, formule di dominio pubblico e modelli semplificati. Non contiene dati classificati, né modelli utilizzabili per progettazione reale di sistemi d’arma. Tutti i modelli balistici, di sensori e di effetti sono implementazioni software.
 
-Ultima versione numerata al 15/12/2026 **0.104.1** (la 0.103 non c'è: il nodo 103 è stato fermato). Le aggiunte successive in collaudo sono nel [catalogo](../docs/09_catalogo_e_percorso.md). Per conoscere la versione di un eseguibile usare `--versione`.
+Versione **1.0.0** dal 15/12/2026, la vertical slice dichiarata dall'utente (visione §16): missioni di riferimento «Porta aperta» e «Cavalleria a terra»; il motore è quello della 0.104.1 (la 0.103 non c'è: il nodo 103 è stato fermato). Le aggiunte successive in collaudo sono nel [catalogo](../docs/09_catalogo_e_percorso.md). Per conoscere la versione di un eseguibile usare `--versione`.
 
 Funzionalità implementate:
 - modello di volo a 6 DoF con fly-by-wire e autopilota
