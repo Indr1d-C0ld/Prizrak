@@ -999,6 +999,102 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Consegna** nella radice del worktree: `nodo_89_consegna.md` (come quella del nodo 88: in breve, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, visto e non toccato, prove vecchie toccate, file, riga per il LEGGIMI), `nodo_89_istantanee/` (scheda coi due ordini; briefing di P12 e P18; il debriefing di P12 nei tre esiti; l'HUD con l'ordine «attendere»; la carta o il quadro con l'aereo smarrito e gli elicotteri; il debriefing di P18; il debriefing di «Lauda» con l'uscita bassa), `v0.89.0_pilota.prz`. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 106 — Il contenitore «Rakurs», la pagina RIC e l'ascolto ELINT (1.2.0, tappa 3)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.1.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.1.0_pilota.prz` e `v1.1.0_porta_aperta_fkp.prz`), poi:
+>
+> **Compito:** il secondo nodo della tappa 3 (`docs/09` §5, voci **G3**, **G5** e **G12** in parte; il resto di G4, la pellicola delle fotocamere). Il Prizrak porta nella baia principale il **contenitore da ricognizione «Rakurs»** (FINZIONE dichiarata sul modello del BKR-1 del Su-24MR e dei KKR del Su-17M4R) con panoramica, obliqua a lunga focale, IR a righe ed ELINT; il pilota lo comanda dalla **pagina RIC** dell'MFD destro e vede sulla carta **dove** ha ripreso. Versione **1.2.0**. Regola **`rakurs_106`** in `RegoleVolo`, spenta in `scena_replay.cpp` per i nastri prima della 1.2.0 (confronto sul primo numero, come `fkp_105`: `a < 1 || (a == 1 && b < 2)`). Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: fai un collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps` e toglilo prima della consegna.
+>
+> **Decisioni dell'utente da rispettare** (`docs/09` C5 e C8, 15/12/2026):
+> - il nome resta «Rakurs», dichiarato finzione;
+> - **i tasti:** i comandi del contenitore stanno sui **tasti della pagina RIC**; `K` e `*` del tastierino restano lo scatto del ФКП; tasti diretti nuovi **solo fra quelli liberi** (`J`, `O`, `F`, `I` oggi fanno altro: luce di cabina, opzioni, visiera, aiuti; **non si tolgono**), scelti qui e scritti nell'appendice A. La tabella di `docs/05` §4.4 è superata su questo punto;
+> - **in volo niente giudizio sul valore delle riprese** (C8): le strisce dicono dove si è ripreso e con quale qualità di ripresa (mosso, luce, foschia, quota fuori campo), non che cosa si è visto; la lettura degli oggetti resta al debriefing;
+> - il **collegamento dati** (solo in guerra) e il **tavolo luminoso** non sono in questo nodo.
+>
+> **Da leggere:** `docs/05_concept_ricognizione.md` §2.2, §2.3, §3, §4.1, §4.2, §6.1, §6.2, §13; **dove i numeri di §13 non tornano con §2.2 vale §2.2** (corretto col dossier 40: una carica da 800 fotogrammi, quote 150–2000 m, IR 200–1000 m, ELINT su pellicola per ore); `docs/ricerca/40_interpretazione_fotocamere_fascicolo.md` §2.2–§2.5, §3, §4.3, **§9.2 proposte R6–R13**; il dossier 18 (§3.2–3.3, §3.8, §10); il dossier 03 §8.2 (baie); il dossier 07 (luce, foschia); il dossier 02 §1 (Sova, per confronto con lo Zima); la consegna del nodo 105 in `prova_a_mano/consegne/nodo_105/nodo_105_consegna.md` e il suo codice (`engine/app/fkp.*`, `volo_fkp.cpp`, la pagina FOTO in `scena_debriefing.cpp`, `data/sensori/fkp.toml`); il localizzatore del nodo 77 e la cartuccia del teatro della 0.104.1 (l'SPO-15); `engine/app/carico.*` (baie, carichi, masse); il modello della RCS e delle porte della baia; la carta dell'MFD sinistro; il manuale, volume 1 capitoli 7 e 8, e l'appendice A.
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) come si carica oggi una baia principale (carico, masse, baricentro, resistenza, porte e RCS) e **come il giocatore sceglie il carico** (briefing, editor, generatore rapido, riga di comando): il Rakurs deve entrarci senza cambiare i carichi di oggi;
+>    - (b) **come si conservano i fotogrammi del contenitore**: le cariche sono grandi (800 della panoramica, 250 dell'obliqua, minuti d'IR). Misura memoria e tempo, e scegli fra punti e parametri per rifarli al debriefing. I numeri devono restare uguali nel volo e nel replay;
+>    - (c) che cosa serve alla fisica del nodo 105 per la pellicola (linee/mm, GRD = D / (f · R), compensazione del moto, posa, rateo) e per l'IR a righe;
+>    - (d) dove sta nel nastro ciò che il pilota comanda (sensore, lato dell'obliqua, finestrelle, AUTO): bit liberi o eventi, **senza cambiare il formato**; se serve cambiarlo, fermati con le misure;
+>    - (e) come l'ELINT si appoggia a ciò che il motore sa già degli emettitori (localizzatore del 77, cartuccia del teatro);
+>    - (f) che cosa può fare **AUTO** con le missioni di oggi, che non hanno obiettivi di ricognizione: probabilmente i bersagli e i punti del piano di volo. Dillo.
+>
+>    Se un punto non si fa senza rompere l'impronta, i nastri o il formato, fermati e riferisci con le misure.
+> 1. **Il contenitore** (`data/sensori/rakurs.toml`, ogni numero con la sua natura e la fonte):
+>    - **Dove e quanto pesa:** nella baia **B1 o B2** al posto delle armi, 750 kg. L'altra baia come oggi; i due R-73 delle baie laterali restano.
+>    - **Le finestrelle:** tre, con otturatore, apertura 1 s. **Aperte alzano la RCS inferiore di circa 2,5 volte** (le porte della baia restano 30–100): entra nel modello della firma che i radar NATO usano già. La baia resta chiusa.
+>    - **I sensori:**
+>      - **panoramica**, sul modello dell'AP-402M (R6, R7): 90,5 mm f/3,5, 160° registrati, qualità piena entro ±60°, una carica da ~800 fotogrammi, 150–2000 m, compensazione del moto in avanti, Sole sopra 5°;
+>      - **obliqua 1000 mm**, a destra o a sinistra (R8, FINZIONE su base [M]): 15–25 linee/mm, 3000–15 000 m, rateo massimo 0,5°/s, Sole sopra 10–15°, 250 fotogrammi;
+>      - **IR a righe**, sul modello dello Zima (R9): ±60°, 1,5 mrad, 200–1000 m, funziona di notte, contrasto termico scarso al crossover, niente raffreddamento a bombola;
+>      - **ELINT**, sul modello dell'SRS-13 Tangazh (R10, R11): registra frequenza, ripetizione, ora e **lato** di ogni radar acceso che arriva fino a lui; nessun limite pratico di durata.
+>    - **Quando un sensore non riprende:** se la quota è fuori dal campo, la luce manca o il mosso supera la soglia, la ripresa avviene ma vale poco, e la fisica lo dice. Il motore non lo nasconde e non lo corregge.
+>    - **Annotazione a margine** dei fotogrammi del contenitore (R12): ora, numero, posizione, quota, un segno ogni cinque. Diverso dal ФКП, che non ne ha (R4).
+>    - **Collegamento con la fisica:** ogni fotogramma passa dalla fisica dell'immagine del nodo 105 (dettaglio, mosso, contrasto, grado 0–9, letture per oggetto), estesa alla pellicola e all'IR a righe. Verticale senza compensazione sotto 500 m: mossa (R13).
+> 2. **La pagina RIC** (MFD destro, `docs/05` §4.1). Compare quando il Rakurs è caricato. Mostra:
+>    - lo stato di ogni sensore (PRONTO, IN RIPRESA, FINITO, GUASTO se il motore ha già i guasti), i fotogrammi rimasti, i minuti d'IR;
+>    - le finestrelle APERTE o CHIUSE, con l'avviso della firma;
+>    - la barra **V/H** con la zona buona e quella del mosso, e il rateo di virata per l'obliqua;
+>    - la luce: altezza del Sole e della Luna, «LUCE» in negativo sotto la soglia;
+>    - il prossimo punto da riprendere, se il piano ne ha;
+>    - per l'ELINT, solo l'elenco «radar X, a destra/sinistra» (R11), **senza posizione**.
+>
+>    I tasti della pagina comandano sensori, lato dell'obliqua, finestrelle e AUTO. AUTO accende e spegne i sensori scelti sopra i punti del piano e apre e chiude le finestrelle: è la pratica reale, non un'assistenza. Il ФКП resta com'è. Il tablet MFD deve mostrare la pagina come le altre.
+> 3. **Le strisce sulla carta** (`docs/05` §4.2), sulla carta dell'MFD sinistro, dietro l'aereo mentre un sensore lavora:
+>    - piene dove la ripresa è buona, tratteggiate dove mosso, luce, foschia o quota la rovinano;
+>    - la larghezza è quella vera del campo a terra;
+>    - **niente ellissi ELINT in volo.**
+> 4. **Il debriefing:**
+>    - i fotogrammi del contenitore nella pagina FOTO, o in una pagina accanto: scegli e dillo. Per sensore, con la fisica e le letture per oggetto confrontate con la verità;
+>    - le strisce sulla carta del debriefing;
+>    - per l'ELINT, l'elenco dei radar ascoltati e, **dall'analisi a terra**, un'ellisse di 10–30 km con una sola passata, più stretta con più passate o con la rotta che cambia lato (R11, PROPOSTA DI GIOCO sui numeri). Le esche radar e i radar dismessi ingannano anche l'ELINT, se il motore li ha.
+>    - Niente tavolo luminoso, lenti né marcature: arrivano col nodo del rientro.
+> 5. **Il carico:** il Rakurs si sceglie dove il giocatore sceglie oggi il carico (briefing, editor, generatore rapido) e da riga di comando per le prove. Il carico di serie delle missioni di oggi non cambia.
+> 6. **Prove:**
+>    - massa e baricentro col Rakurs;
+>    - la firma con le finestrelle aperte e chiuse;
+>    - ogni sensore dentro e fuori dal suo campo di quote, di giorno, al crepuscolo e di notte;
+>    - la carica che finisce;
+>    - il mosso dell'obliqua in virata;
+>    - l'IR a righe di notte e al crossover;
+>    - l'ELINT che sente un radar acceso, non uno spento, e il lato giusto; l'ellisse che si stringe con due passate;
+>    - le strisce piene e tratteggiate;
+>    - AUTO;
+>    - i fotogrammi uguali nel volo e nel replay;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata;
+>    - i nastri di riferimento fedeli, rigiocati **in serie**;
+>    - `tools/verifica_slice/verifica.sh engine/build` con l'elenco atteso (spiega le righe che cambiano).
+> 7. **Versione e documenti:**
+>    - versione **1.2.0** in `engine/CMakeLists.txt`;
+>    - **manuale** nei tre volumi:
+>      - volume 1: capitolo 8 la ricognizione col Rakurs, la pagina RIC, le strisce; capitolo 2 se cambia la cabina;
+>      - volume 2: sensori, formule e natura dei numeri;
+>      - volume 3: BKR-1, KKR, AP-402M, AFA-42/100, Zima, Tangazh, e che cosa del Rakurs è inventato;
+>    - **appendice A, mascherina e scheda dei comandi**;
+>    - **README del motore**;
+>    - **README della radice**: la novità della 1.2.0, i numeri aggiornati e **almeno un'immagine nuova** in `docs/immagini/` (la pagina RIC o le strisce sulla carta, e un fotogramma della panoramica), con link solo verso file in git.
+>
+> **Non fare:**
+> - il fascicolo, la pagina FASC, i criteri, la dichiarazione d'identificazione, il tavolo luminoso, il collegamento dati, il valore dell'informazione;
+> - missioni nuove («Occhio della Rhön» è di un nodo dopo);
+> - cambi d'esito nelle missioni di oggi; cambi al ФКП, salvo ciò che serve per condividere la fisica;
+> - apparati inventati oltre il Rakurs stesso, che è la finzione dichiarata e ha modelli veri per ogni parte;
+> - modifiche a `docs/07` §7 e a `docs/09`;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`. Se il contenitore richiede un modello 3D, fermati e dillo.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_106_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, prove vecchie toccate, file, righe per il LEGGIMI;
+> - `nodo_106_istantanee/`: la pagina RIC, le strisce sulla carta, un fotogramma della panoramica, uno dell'IR a righe di notte, la pagina del debriefing con l'ELINT;
+> - `v1.2.0_pilota.prz`;
+> - un nastro col Rakurs: almeno una passata con panoramica o IR ed ELINT, finestrelle aperte e chiuse.
+>
+> I nastri vanno **registrati dopo l'ultimo ritocco ai dati**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Nodo 105 — Il fotoregistratore della torretta e la fisica dell'immagine (1.1.0, tappa 3)
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.0.0; nastro del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.0.0_pilota.prz`), poi:
@@ -1858,3 +1954,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 15/12/2026 | **Ricerca Q7 chiusa: dossier 40** (`docs/ricerca/40_interpretazione_fotocamere_fascicolo.md`, unito in main 486207d; filtro mai intervenuto). FKP sul modello del ФКП-ЕУ del MiG-29 (circa 700 fotogrammi, raffica 8–10/s, [A]); panoramica AP-402M (una carica da circa 800 fotogrammi, 500 × quota); 1000 mm sul modello dell'AFA-42/100 (15–25 linee/mm in volo); Zima 200–1000 m; ELINT Tangazh su pellicola, solo il lato, ellisse di 10–30 km al rientro; tempi veri dal negativo bagnato (12–15 min) al comando (1–3 h); metodo e strumenti dei manuali Voenizdat; fascicolo come ricostruzione (nomi d'epoca non trovati). **`docs/05` corretto nei dati** (§2.1, §2.2, §3, §4.2, §5.1, §7.1); le proposte di gioco R1–R33 si scelgono nelle istruzioni dei nodi | D | docs/09 Q7; docs/05 |
 | 15/12/2026 | **Istruzioni del nodo 105 scritte** (§6): il fotoregistratore della torretta (ФКП, sul modello del ФКП-ЕУ) e la fisica dell'immagine (G1, G4, G2 se piccolo), pagina FOTO nel debriefing; versione **1.1.0**, regola `fkp_105` col confronto di versione sul primo numero; il calcolo di ciò che si legge non si mostra in volo (C8); README della radice con un'immagine nuova | D | docs/09 G1, G2, G4 |
 | 15/12/2026 | **Nodo 105 unito: Prizrak 1.1.0** (351e6e0, tag `v1.1.0`). Il ФКП della torretta (700 fotogrammi, posa 1/20 s; K, * del tastierino e X del gamepad, tenuti nel bit 62 del nastro; automatico a 1,75 s asservita e 1 s agganciata, acceso al decollo e spegnibile dalla pagina REG; raffica a 9/s allo sparo per 2 s), la fisica dell'immagine (dettaglio, mosso, contrasto, grado 0–9; rilevato/riconosciuto/identificato con la tabella sovietica del 1957, rete × 1,5, esche fredde al termico; non mostrata in volo, C8) e la pagina FOTO, settima del debriefing. Corretto dietro la regola un difetto vecchio: al secondo decollo dello stesso volo la difesa si posava sul terreno coi crateri del volo di prima (ora `azzera_danni()` prima di `crea_difesa`). Verifica da build pulita dell'orchestratore: 1082 prove su 1082, impronta `6A78DFAAD2A08B30` invariata (28 776 passi, PARZIALE 3, 479,6 s), nastro del pilota identico, 77 nastri su 77 fedeli, 42 avvii uguali agli attesi, `prizrak --versione` 1.1.0. Filtro mai intervenuto. Scelte da guardare (consegna in `prova_a_mano/consegne/nodo_105/`): soglie NATO larghe per velivoli e posti comando (il BCC «identificato» dove l'HPI è solo «rilevato»: si corregge nel solo `fkp.toml`), obiettivo ФКП dell'HUD ancora quello della 0.80.1, replay senza pagina FOTO. Non provati: volo a mano, gamepad, tablet, missione notturna intera | D | docs/09 G1, G2, G4 |
+| 15/12/2026 | **L'utente avvia il nodo dopo; istruzioni del nodo 106 scritte** (§6): il contenitore «Rakurs» nella baia principale (panoramica sul modello dell'AP-402M, obliqua 1000 mm, IR a righe sul modello dello Zima, ELINT sul modello del Tangazh; finestrelle che alzano la firma), la pagina RIC con i tasti del contenitore (C5), le strisce di copertura sulla carta, l'ELINT che in volo dice solo il lato e al debriefing dà l'ellisse dell'analisi a terra; versione **1.2.0**, regola `rakurs_106`. Le soglie del posto comando del nodo 105 restano come sono per ora | U/D | docs/09 G3, G5, G12 |
