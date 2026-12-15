@@ -279,10 +279,10 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Stato |
 |---|---|---|
-| G1 | Fotoregistratore FKP della torretta: scatto, contatore, 300 fotogrammi | DA FARE |
-| G2 | Nastro della torretta rivisto in volo; registratore che conserva il filmato | IN PARTE |
+| G1 | Fotoregistratore FKP della torretta: scatto, contatore, 700 fotogrammi (ФКП-ЕУ, dossier 40), raffica, automatico | FATTO nel nodo 105 (1.1.0, 15/12/2026), regola `fkp_105` |
+| G2 | Nastro della torretta rivisto in volo; registratore che conserva il filmato | IN PARTE: nel nodo 105 ogni scatto lascia un segno sul nastro REG; il riesame in volo resta da fare |
 | G3 | Contenitore di baia (nome provvisorio «Rakurs»): panoramica, obliqua, IR a righe, ELINT; firma delle finestrelle | DA FARE |
-| G4 | Fisica dell'immagine: risoluzione al suolo, mosso, foschia, grado di leggibilità, resa della pellicola | DA FARE |
+| G4 | Fisica dell'immagine: risoluzione al suolo, mosso, foschia, grado di leggibilità, resa della pellicola | FATTO nel nodo 105 (1.1.0): dettaglio, mosso, contrasto, grado 0–9, rilevato/riconosciuto/identificato; pagina FOTO del debriefing. Resta la pellicola delle fotocamere del contenitore (nodo del Rakurs) |
 | G5 | Pagina RIC, strisce di copertura sulla carta, ellissi ELINT | DA FARE |
 | G6 | Fascicolo del bersaglio, sfogliabile nel briefing e in volo (pagina FASC), con gli errori dal seme | DA FARE |
 | G7 | Confronto, criteri, dichiarazione; identificazione positiva per livello di tensione | DA FARE |
