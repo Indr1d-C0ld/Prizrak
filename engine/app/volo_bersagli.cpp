@@ -407,6 +407,11 @@ double VoloProva::contrasto_termico(double x, double y, double dist, int mezzo) 
         for (const Istanza& i : difesa_->istanze())
             if (std::hypot(i.x - x, i.y - y) < 3.0) t = termico_.temperatura(MT::lamiera, cielo_ora_) + caldo_del_sito(i);
     }
+    return contrasto_termico_t(x, y, dist, t);
+}
+
+// 1.1.0: il conto di contrasto_termico con la temperatura dell'oggetto già data (le esche fredde e i mezzi fermi del mondo, per il ФКП). Gli stessi conti
+double VoloProva::contrasto_termico_t(double x, double y, double dist, double t) const {
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     const double dt = std::abs(t - temperatura_suolo(static_cast<int>(terreno_.suolo_cella(c, r))));

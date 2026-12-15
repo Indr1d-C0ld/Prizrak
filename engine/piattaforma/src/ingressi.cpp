@@ -432,6 +432,7 @@ ComandiBanco Ingressi::comandi_passo() {
     c.getto = fronte(Azione::getto);
     c.contromisure = fronte(Azione::contromisure);
     c.sonda = fronte(Azione::sonda);
+    c.scatto = attiva(Azione::scatto);   // 1.1.0: tenuto, come il grilletto: uno scatto alla pressione, uno al secondo finché si tiene
     c.grilletto = attiva(Azione::grilletto);
     c.primo_scatto = attiva(Azione::primo_scatto);
     c.grilletto_arma = attiva(Azione::grilletto_arma);

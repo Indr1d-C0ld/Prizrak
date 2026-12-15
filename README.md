@@ -2,7 +2,7 @@
 
 **Un simulatore di volo della Guerra fredda, dal lato sovietico. Fulda, autunno 1986.**
 
-*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs.*
+*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read.*
 
 ![Il briefing di «Cavalleria a terra»](docs/immagini/briefing_cavalleria_a_terra.png)
 
@@ -20,6 +20,15 @@ Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato p
 | La cabina all'alba sui piazzali di Sickels: HUD, MFD, torretta, SPO-15 | Il debriefing: rotta prevista e volata, punti in cui si è stati scoperti, voto |
 | ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
 | Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
+
+## La versione 1.1.0: il fotoregistratore
+
+La 1.1.0 è il primo passo della ricognizione (tappa 3). Il Prizrak porta a casa un'immagine:
+- **il ФКП**, il fotoregistratore dei caccia sovietici del tempo (quello del MiG-29, 1983), che sul Prizrak fotografa lo schermo della torretta: 700 fotogrammi, `K` per uno scatto e tenuto uno al secondo, l'automatico quando la torretta è asservita o agganciata, la raffica a 9 al secondo quando parte un'arma;
+- **la fisica dell'immagine**: per ogni fotogramma il dettaglio sul terreno, il mosso nella posa di 1/20 s, la foschia, la luce, il calore al termico, e un grado di leggibilità da 0 a 9;
+- **la pagina FOTO del debriefing**: i fotogrammi in fila e, per gli oggetti dentro, che cosa se ne poteva leggere (rilevato, riconosciuto, identificato) accanto a che cos'erano davvero, esche comprese. In volo nessuno vi dice che cosa vale una foto.
+
+![La pagina FOTO del debriefing](docs/immagini/debriefing_foto.png)
 
 ## La versione 1.0.0
 
@@ -49,8 +58,8 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 640 × 480.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` alla 1.0.0) e una settantina di nastri di riferimento devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1075 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.1.0) e una settantina di nastri di riferimento (77 alla 1.1.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1082 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
@@ -83,13 +92,13 @@ La guida dell'app è in [`android/PrizrakTablet/README.md`](android/PrizrakTable
 2. **Riferimento:** il motore, le formule, i numeri, ciascuno con la sua natura (dato con fonte, STIMA o PROPOSTA DI GIOCO).
 3. **Storia:** che cosa era vero nel 1986 e che cosa è ricostruito o inventato.
 
-La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): trentanove dossier su teatro, difese, armi, traffico, rifornimento e identificazione, con le fonti e la loro confidenza.
+La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): quaranta dossier su teatro, difese, armi, traffico, rifornimento, identificazione e ricognizione, con le fonti e la loro confidenza.
 
 ## Come è stato costruito
 
 Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
 - ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
-- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`;
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105);
 - le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
 
 Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.

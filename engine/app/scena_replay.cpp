@@ -195,6 +195,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 0.104.1: la sigla dell'SPO-15 dalla cartuccia, niente dalla Beryoza spenta, i radar dell'I-HAWK senza il loro generatore: i nastri di prima
         // hanno MED o SCO, la riga AGG e la spia anche a Beryoza spenta, i radar accesi col generatore fuori uso (regola d93_01041, D93)
         if (letti >= 2 && a == 0 && (b < 104 || (b == 104 && k < 1))) live_->opzioni_gioco().regole.d93_01041 = false;
+        // 1.1.0: il fotoregistratore della torretta e la fisica dell'immagine (regola fkp_105). Dopo la 1.0.0 il confronto guarda anche il primo
+        // numero: un nastro 1.0.0 è di prima, come ogni 0.x. I confronti qui sopra (a == 0) restano giusti: un nastro 1.x non spegne niente di loro
+        if (letti >= 2 && (a < 1 || (a == 1 && b < 1))) live_->opzioni_gioco().regole.fkp_105 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

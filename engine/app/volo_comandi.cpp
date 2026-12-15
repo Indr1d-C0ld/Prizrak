@@ -778,6 +778,8 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "o2") return "OSSIGENO: " + std::to_string(std::lround(s.o2_bar)) + " BAR RESTANO";
     if (id == "flusso") return o2_passa() ? "FLUSSO DELL'OSSIGENO: REGOLARE" : "FLUSSO DELL'OSSIGENO: NIENTE";
     if (id == "nastro") return s.nastro + ": DALL'INIZIO DEL VOLO. IL REPLAY VIENE DA QUI";
+    if (id == "hud_fkp" && regole_.fkp_105)   // 1.1.0: e la pellicola del ФКП
+        return std::string(s.hud_registra ? "SPIA ACCESA, PRENDE IMMAGINI" : "SPIA SPENTA, NON REGISTRA") + " · ФКП " + std::to_string(fkp_.rimasti) + " FOTOGRAMMI" + (fkp_.automatico ? ", AUTOMATICO" : "");
     if (id == "hud_fkp") return s.hud_registra ? "SPIA ACCESA, PRENDE IMMAGINI" : "SPIA SPENTA, NON REGISTRA";   // 0.80.1
     if (id == "firma") return "FIRMA: QUANTO SEI GRANDE PER IL RADAR PIÙ VICINO, DA DOVE TI GUARDA LUI. SALE CON BAIE, TORRETTA, SPORTELLO E DANNI";
     if (id == "spo15" && !beryoza_funziona()) return "SPO-15: SPENTA O GUASTA, NON DICE NIENTE";   // 0.104.1 (regola d93_01041)

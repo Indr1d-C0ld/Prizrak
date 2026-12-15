@@ -2,7 +2,8 @@
 
 *Stato: concept (30/10/2026); nel gioco il brandeggio, il laser, le pagine dell'MFD di §7.5 (nodi 5 e 7), la lista dei
 bersagli (nodo 20), l'inseguimento d'area e di punto (nodo 23), i canali BL e IR (nodi 34 e 35), la catena d'aggancio (nodo 76,
-§7.8) e, dalla 0.77, AGG. ARMA, la pagina TV del cercatore e i codici del laser (nodo 77, §7.9).
+§7.8), dalla 0.77, AGG. ARMA, la pagina TV del cercatore e i codici del laser (nodo 77, §7.9) e, dalla 1.1.0, il fotoregistratore
+ФКП, che fotografa lo schermo della torretta (nodo 105, capitolo 8, §8.2.1).
 Riferimento: `docs/02_concept_torretta_ottica.md`; figure in `tavole/concept/`.*
 
 ## 7.1 Cosa avete (e cosa no)
@@ -172,7 +173,7 @@ Un tastierino USB a sinistra della tastiera vi dà tutta la torretta con una man
 | `0` tenuto | lento |
 | `.` | asservire: a riposo, avanti e 20° in basso |
 | `/` | canale TV, BL, IR |
-| `*` | scatto del fotoregistratore (capitolo 8): non fa ancora niente |
+| `*` | scatto del fotoregistratore ФКП, come `K`: uno alla pressione, tenuto uno al secondo (*dalla 1.1.0*; capitolo 8, §8.2.1) |
 
 Funziona con num lock acceso o spento. Tutto si può rimappare nel file `data/comandi/comandi.toml`, commentato. Lì si
 assegnano anche:
@@ -196,7 +197,8 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
 - **LASER**: il codice di ogni bomba (con il codice sbagliato la bomba è cieca), energia, temperatura, il ciclo
   termico, il tempo di designazione che serve e quello che resta. AUTO accende il laser da solo a 12 secondi
   dall'impatto.
-- **REG**: il nastro, con i segni automatici. Al rientro è il filmato del debriefing.
+- **REG**: il nastro, con i segni automatici. Al rientro è il filmato del debriefing. Dalla 1.1.0 anche il contatore del
+  fotoregistratore ФКП e il suo automatico.
 
 **Che cosa c'è nel gioco** (dal nodo 7, 3/11/2026, con le aggiunte segnate per versione; i tasti sono nel capitolo 2, §2.3.1):
 - **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
@@ -223,6 +225,11 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
   registratore si spegne con la leva **REG.** sul pannello REGISTRATORE (`F9`): giù, il nastro si ferma, i segni non si
   scrivono e il debriefing resta senza l'immagine della torretta; finché è giù il tasto REG della pagina non lo riaccende
   (capitolo 2, §2.9).
+  *Dalla 1.1.0* (regola `fkp_105`) la pagina tiene anche il **fotoregistratore ФКП** (capitolo 8, §8.2.1): sopra la barra del
+  nastro una tacca corta per ogni fotogramma scattato mentre il nastro girava; in fondo la riga **ФКП 642/700 AUT**, i
+  fotogrammi rimasti su 700 e il modo (**AUT** con l'automatico, **MANO** senza, **FINITA** a pellicola finita); il tasto **ФКП**
+  (il quarto in alto) accende e spegne l'automatico, acceso al decollo. Gli ultimi segni elencati diventano cinque. Le foto si
+  vedono solo dopo, nella pagina FOTO del debriefing: in volo la pagina dice quanti fotogrammi restano, non che cosa valgono.
 
 Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno schermo ogni pixel della pagina diventa
 4×4, con i tasti ai bordi.

@@ -17,7 +17,7 @@ namespace {
 
 constexpr int Y_TEMPO = 438, H_TEMPO = 28, X_TEMPO = 62, W_TEMPO = 516;
 constexpr int FIG_W = 304, FIG_H = 168;
-constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE", "FASCICOLO", "VERBALE"};
+constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE", "FOTO", "FASCICOLO", "VERBALE"};
 
 // 0.96 (D81): a capo sulla larghezza vera del carattere, a parole intere, invece di tagliare la riga byte per byte (che usciva dal foglio, e
 // poteva spezzare una lettera accentata). Le continuazioni rientrano di `rientro` pixel: chi disegna le mette più a destra
@@ -84,7 +84,7 @@ constexpr double ERFURT_LAT = 50.978, ERFURT_LON = 11.029;
 }  // namespace
 
 void ScenaMissione::debriefing_prepara() {
-    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = 0;
+    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = foto_d_ = 0;
     eventi_d_.clear();
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
@@ -101,6 +101,8 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     if (pagina_d_ == PAGINA_VERBALE && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) verbale_riga_d_ = std::max(verbale_riga_d_ + (c.volo.dir_y > 0 ? -3 : 3), 0);
     // 0.96: sul fascicolo, su e giù scorrono le righe
     if (pagina_d_ == PAGINA_FASCICOLO && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) fascicolo_riga_d_ = std::max(fascicolo_riga_d_ + (c.volo.dir_y > 0 ? -4 : 4), 0);
+    // 1.1.0: sulle foto, su e giù il fotogramma, PagSu e PagGiù dieci alla volta
+    else if (pagina_d_ == PAGINA_FOTO && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) foto_d_ = std::max(foto_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0);
     else if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
     dir_x_d_ = c.volo.dir_x, dir_y_d_ = c.volo.dir_y;
     // 0.89.1: sul sommario, PagSu e PagGiù (bersaglio_prima e bersaglio_dopo, che qui non facevano niente) voltano le righe a penna sotto il voto,
@@ -114,7 +116,13 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
             return;
         }
     }
+    if (pagina_d_ == PAGINA_FOTO && c.bersaglio != 0) foto_d_ = std::max(foto_d_ + 10 * c.bersaglio, 0);
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
+    // 1.1.0: un clic su un fotogramma della striscia lo sceglie
+    if (pagina_d_ == PAGINA_FOTO && c.clic.y >= 40 && c.clic.y < 120 && c.clic.x >= 20 && c.clic.x < 620) {
+        foto_d_ = std::max(foto_d_ + (c.clic.x - 20) / 120 - 2, 0);
+        return;
+    }
     // le linguette
     if (c.clic.y < 18) {
         const int k = c.clic.x / (640 / PAGINE_DEBRIEFING);
@@ -256,6 +264,7 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
         case 3: pagina_telemetria(t); break;
         case 4: pagina_radar(t); break;
         case 5: pagina_prove(t); break;
+        case PAGINA_FOTO: pagina_foto(t); break;
         case PAGINA_FASCICOLO: pagina_fascicolo(t); break;
         case PAGINA_VERBALE: pagina_verbale(t); break;
         default: pagina_sommario(t); break;
@@ -1071,6 +1080,136 @@ void ScenaMissione::pagina_verbale(Tela& t) {
         y += 3;
     }
     if (verbale_riga_d_ > 0 || i < n) b7_.disegna(t, 12, 424, "SU E GIÙ: LE ALTRE RIGHE (" + std::to_string(verbale_riga_d_ + 1) + "-" + std::to_string(i) + " DI " + std::to_string(n) + ")", tinta::S_GRIGIO);
+}
+
+// 1.1.0 (regola fkp_105): la pagina FOTO. I fotogrammi del ФКП in fila su una striscia di pellicola, il fotogramma scelto con i suoi numeri e,
+// per gli oggetti dentro, che cosa se ne poteva leggere accanto alla verità. È il primo assaggio del tavolo luminoso, che arriva più avanti:
+// niente lenti né marcature, la stampa è a grandezza vera (un punto dello schermo, un punto della stampa). In volo il pilota non lo sa (C8)
+void ScenaMissione::pagina_foto(Tela& t) {
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    const auto& foto = volo_->fotogrammi_fkp();
+    const DatiFkp& dati = volo_->dati_fkp();
+    const int n = static_cast<int>(foto.size());
+    static constexpr const char* CANALI[3] = {"TV", "BL", "IR"};
+    static constexpr const char* CAMPI[3] = {"×1", "×3,5", "×16"};
+    const auto km = [](double m) { return numero(m / 1000.0, m < 10000.0 ? 1 : 0); };
+    const auto metri = [](double m) { return !std::isfinite(m) ? std::string("—") : m >= 10.0 ? numero(m, 0) : numero(m, m >= 1.0 ? 1 : 2); };
+    // la stampa: 16 grigi sulla rampa delle foto. `passo` 2: un punto su quattro, per le miniature
+    const auto stampa = [&](const FotogrammaFkp& f, int x, int y, int passo) {
+        if (f.grigi.empty()) {
+            t.rettangolo_pieno(x, y, f.w / passo, f.h / passo, tinta::FOTO);
+            return;
+        }
+        for (int yy = 0; yy < f.h / passo; ++yy) {
+            std::uint8_t* riga = t.riga(y + yy) + x;
+            for (int xx = 0; xx < f.w / passo; ++xx) {
+                int somma = 0;
+                for (int a = 0; a < passo; ++a)
+                    for (int b = 0; b < passo; ++b) somma += f.grigi[static_cast<std::size_t>(yy * passo + a) * static_cast<std::size_t>(f.w) + static_cast<std::size_t>(xx * passo + b)];
+                riga[xx] = static_cast<std::uint8_t>(tinta::FOTO + std::min(somma / (passo * passo), 15));
+            }
+        }
+    };
+    if (!volo_->regole().fkp_105) {
+        scrivi(t, 12, 26, "LE FOTO: in questo volo il fotoregistratore della torretta non c'era (nastro di prima della 1.1.0).", 10);
+        return;
+    }
+    {
+        int raffiche = 0, mano = 0, automatici = 0;
+        for (const auto& f : foto) (f.modo == ModoFkp::raffica ? raffiche : f.modo == ModoFkp::automatico ? automatici : mano) += 1;
+        b7_.disegna(t, 12, 26, "LE FOTO: " + std::to_string(n) + " SU " + std::to_string(dati.fotogrammi) + " (" + std::to_string(mano) + " A MANO, " +
+                                   std::to_string(raffiche) + " IN RAFFICA, " + std::to_string(automatici) + " AUTOMATICHE)", tinta::S_NERO);
+    }
+    if (n == 0) {
+        scrivi(t, 12, 44, "Nessun fotogramma: K o il * del tastierino scattano, l'automatico vuole la torretta asservita o agganciata.", 11);
+        return;
+    }
+    foto_d_ = std::clamp(foto_d_, 0, n - 1);
+    // la striscia: cinque fotogrammi, quello scelto in mezzo, con le perforazioni e i punti del modo sul bordo (R4: due la raffica, uno gli altri)
+    t.rettangolo_pieno(12, 36, 616, 94, blocco::NERI + 1);
+    for (int x = 16; x < 624; x += 12) {
+        t.rettangolo_pieno(x, 38, 6, 4, tinta::FOGLIO + 12);
+        t.rettangolo_pieno(x, 124, 6, 4, tinta::FOGLIO + 12);
+    }
+    for (int k = 0; k < 5; ++k) {
+        const int i = foto_d_ - 2 + k;
+        if (i < 0 || i >= n) continue;
+        const FotogrammaFkp& f = foto[static_cast<std::size_t>(i)];
+        const int x = 20 + k * 120, y = 46;
+        stampa(f, x, y, 2);
+        if (i == foto_d_) t.cornice(x - 2, y - 2, f.w / 2 + 4, f.h / 2 + 4, tinta::MATITA_ROSSA + 1);
+        const int punti = f.modo == ModoFkp::raffica ? 2 : 1;
+        for (int p = 0; p < punti; ++p) t.rettangolo_pieno(x + 104, y + 4 + p * 5, 2, 2, tinta::FOGLIO + 14);
+        b7_.disegna(t, x, 132, std::to_string(f.numero) + "  " + dm_.orologio(f.t) + "  " + CANALI[std::clamp(f.canale, 0, 2)] +
+                                   (f.canale == 2 ? std::string() : std::string(" ") + CAMPI[std::clamp(f.campo, 0, 2)]), i == foto_d_ ? tinta::S_NERO : tinta::S_GRIGIO);
+        b7_.disegna(t, x, 141, (f.cielo ? std::string("CIELO") : "D " + km(f.distanza_m) + " KM") + "  GRADO " + std::to_string(f.grado), i == foto_d_ ? tinta::S_NERO : tinta::S_GRIGIO);
+    }
+    t.linea_orizzontale(12, 626, 152, tinta::FOGLIO + 8);
+    // il fotogramma scelto, a grandezza vera, e i suoi numeri
+    const FotogrammaFkp& f = foto[static_cast<std::size_t>(foto_d_)];
+    t.rettangolo_pieno(10, 156, f.w + 4, f.h + 4, blocco::NERI + 1);
+    stampa(f, 12, 158, 1);
+    int y = 158;
+    const auto riga = [&](const std::string& s, std::uint8_t c = tinta::S_NERO) {
+        b7_.disegna(t, 222, y, s, c);
+        y += 11;
+    };
+    riga("FOTOGRAMMA " + std::to_string(f.numero) + " · " + dm_.orologio(f.t) + " · " + nome_modo(f.modo) + (f.nastro_s >= 0.0 ? " · SEGNO SUL NASTRO A " + numero(f.nastro_s, 0) + " S" : " · NASTRO FERMO"));
+    riga(std::string("CANALE ") + (f.canale == 2 ? "TERMICO" : f.canale == 1 ? "BASSA LUMINOSITÀ" : "TV") + " · CAMPO " + numero(f.campo_gradi, f.campo_gradi < 2.0 ? 2 : 1) + "°" +
+         (f.canale == 2 ? std::string() : std::string(" (") + CAMPI[std::clamp(f.campo, 0, 2)] + ")"));
+    if (!f.torretta_fuori) {
+        riga("LA TORRETTA ERA DENTRO: SULLO SCHERMO NON C'ERA IL MONDO", tinta::MATITA_ROSSA + 1);
+    } else if (f.cielo) {
+        riga("LA LINEA DI MIRA NON TOCCAVA IL TERRENO", tinta::MATITA_ROSSA + 1);
+    } else {
+        riga("DISTANZA " + km(f.distanza_m) + " KM · DEPRESSIONE " + numero(f.depressione_gradi, 1) + "° · LUCE " + (f.lux >= 10.0 ? numero(f.lux, 0) : numero(f.lux, 3)) + " LUX");
+        riga("UNA COPPIA DI RIGHE: " + metri(f.grd_perp_m) + " M LUNGO LA VISTA, " + metri(f.grd_suolo_m) + " M SUL TERRENO");
+        riga("MOSSO NELLA POSA DI 1/" + numero(1.0 / dati.posa_s, 0) + " S: " + metri(f.mosso_m) + " M · CONTRASTO " + numero(f.contrasto, 2));
+        riga("DETTAGLIO CHE RESTA: " + metri(f.grd_m) + " M", tinta::S_NERO);
+        y += 3;
+        b10_.disegna(t, 222, y, "GRADO DI LEGGIBILITÀ " + std::to_string(f.grado) + " SU 9", f.grado >= 5 ? tinta::MATITA_BLU + 1 : f.grado >= 3 ? tinta::S_NERO : tinta::MATITA_ROSSA + 1);
+        y += 16;
+        b7_.disegna(t, 222, y, "SCALA TIPO NIIRS, STRUMENTO DEL GIOCO: 9 SOTTO 0,10 M, 5 FINO A 1,2 M, 1 OLTRE 9 M", tinta::S_GRIGIO);
+        y += 11;
+    }
+    // gli oggetti dentro: che cosa se ne poteva leggere, e che cos'erano
+    y = 316;
+    t.linea_orizzontale(12, 626, y - 4, tinta::FOGLIO + 8);
+    b7_.disegna(t, 12, y, "DENTRO IL FOTOGRAMMA (" + std::to_string(f.oggetti_tutti) + ")", tinta::S_GRIGIO);
+    b7_.disegna(t, 190, y, "SI POTEVA LEGGERE", tinta::S_GRIGIO);
+    b7_.disegna(t, 380, y, "D KM  DETT. M", tinta::S_GRIGIO);
+    b7_.disegna(t, 470, y, "LA VERITÀ", tinta::S_GRIGIO);
+    y += 11;
+    if (f.oggetti.empty()) b7_.disegna(t, 12, y, f.torretta_fuori ? "NIENTE DI NOTO DENTRO IL RIQUADRO" : "—", tinta::S_NERO);
+    int scritti = 0;
+    for (const OggettoFkp& o : f.oggetti) {
+        if (y > 412) break;
+        ++scritti;
+        const ClasseFkp& cl = [&]() -> const ClasseFkp& {
+            for (const ClasseFkp& c : dati.classi)
+                if (c.nome == o.classe) return c;
+            return dati.classi.back();
+        }();
+        std::string letto;
+        switch (o.lettura) {
+            case LetturaFkp::identificato: letto = "IDENTIFICATO: " + maiuscolo_it(o.nome); break;
+            case LetturaFkp::riconosciuto: letto = "RICONOSCIUTO: " + cl.titolo; break;
+            case LetturaFkp::rilevato: letto = "RILEVATO: UN OGGETTO"; break;
+            default: letto = "NIENTE"; break;
+        }
+        std::string vero = o.esca ? "UN'ESCA" : o.relitto ? "UN RELITTO" : cl.titolo;
+        if (o.mimetizzato) vero += ", MIMETIZZATO";
+        std::string nome = maiuscolo_it(o.nome);
+        while (b7_.misura(nome) > 170 && nome.size() > 4) nome.pop_back();
+        while (b7_.misura(letto) > 185 && letto.size() > 4) letto.pop_back();
+        b7_.disegna(t, 12, y, nome, tinta::S_NERO);
+        b7_.disegna(t, 190, y, letto, o.lettura == LetturaFkp::niente ? tinta::S_GRIGIO : o.esca && o.lettura >= LetturaFkp::riconosciuto ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+        b7_.disegna(t, 380, y, km(o.distanza_m) + "  " + metri(o.grd_m), tinta::S_GRIGIO);
+        b7_.disegna(t, 470, y, vero, o.esca ? tinta::MATITA_ROSSA + 1 : tinta::S_GRIGIO);
+        y += 10;
+    }
+    if (scritti < f.oggetti_tutti) b7_.disegna(t, 12, 424, "E ALTRI " + std::to_string(f.oggetti_tutti - scritti), tinta::S_GRIGIO);
+    b7_.disegna(t, 626, 424, "SU E GIÙ: IL FOTOGRAMMA · PAGSU E PAGGIÙ: DIECI", tinta::S_GRIGIO, Allinea::destra);
 }
 
 }  // namespace prizrak

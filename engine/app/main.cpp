@@ -30,6 +30,7 @@
 //   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
 //   prizrak --debriefing-pagina <n> ...        con --istantanea-debriefing: quella pagina, da 0
 //   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
+//   prizrak --debriefing-foto <n> ...          e sulla pagina FOTO quel fotogramma, da 1 (1.1.0)
 //   prizrak --pag-giu <n> ...                  con --istantanea-ordini: PagGiù n volte sulla scheda; con --istantanea-debriefing: sul sommario (0.89.1)
 //   prizrak --configura <km/h> ...             con --istantanea-volo: a quella velocità, col carrello giù, i flap a fondo e l'aerofreno
 //   prizrak --rompi <0–5> ...                  con --istantanea-volo: quella zona ceduta: ali interne, ali esterne, derive
@@ -170,7 +171,7 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Senza finestra, volo: virata a destra con una tirata, torretta spostata e poi lasciata (si stabilizza sul terreno)
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
-int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
+int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1, foto_debriefing_scelta = -1;   // per le istantanee (la foto dalla 1.1.0: 1 il primo fotogramma)
 int pag_giu_scelte = 0;   // --pag-giu: quante volte PagGiù sulla scheda degli ordini o sul sommario del debriefing (0.89.1)
 std::string missione_scelta = "porta_aperta";
 std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiave di app/conflitto.hpp); vuoto: quello di serie
@@ -399,6 +400,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         }
         m.pagina_debriefing(pagina_debriefing_scelta);
         if (evento_debriefing_scelto >= 0) m.evento_debriefing(evento_debriefing_scelto);
+        if (foto_debriefing_scelta >= 1) m.foto_debriefing(foto_debriefing_scelta - 1);
     }
     salva(m, file, "ISTANTANEA DELLA MISSIONE");
     if (!salva_nastro.empty()) {
@@ -590,6 +592,7 @@ int main(int argc, char** argv) {
             else if (a == "--radio" && i + 1 < argc) radio_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-pagina" && i + 1 < argc) pagina_debriefing_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
+            else if (a == "--debriefing-foto" && i + 1 < argc) foto_debriefing_scelta = std::stoi(argv[++i]);
             else if (a == "--pag-giu" && i + 1 < argc) pag_giu_scelte = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];

@@ -1,0 +1,102 @@
+# Il fotoregistratore della torretta (ФКП) del Prizrak e la fisica dell'immagine (nodo 105, 1.1.0, regola fkp_105).
+# Fonti: dossier 40 §2.1 (il ФКП-ЕУ del MiG-29), §4.3 (la tabella sovietica delle scale), §9.1 R1–R4, R18; dossier 18 §8.2 (NIIRS)
+# e §10 (risoluzione, mosso, foschia); dossier 02 §1.6 (Johnson). Codice: engine/app/fkp.hpp, engine/app/volo_fkp.cpp.
+# Confidenza tra parentesi quadre; CALCOLO = conto del compilatore su dati veri; STIMA e PROPOSTA DI GIOCO = scelte del gioco.
+#
+# Il ФКП fotografa lo schermo della torretta (la pagina TV dell'MFD destro) con i dati che mostra in quel momento: niente annotazione a
+# margine (R4). La pellicola risolve più dello schermo: il limite del dettaglio sono le righe del canale (400 la TV e la BL, 64 il termico).
+
+[pellicola]
+fotogrammi = 700        # 20 m di pellicola da 35 mm, fotogramma 25 × 25 mm, passo di 6 perforazioni: CALCOLO su dati [A] (dossier 40 §2.1, R1)
+posa_s = 0.05           # 1/20 s [A] (ФКП-ЕУ). Conta per il mosso
+
+[scatto]
+serie_s = 1.0           # tenendo K o il * del tastierino, un fotogramma al secondo [A] (modo a 1/s del ФКП-ЕУ, R2)
+raffica_hz = 9.0        # quando si spara o si sgancia: 8–10/s, 9 al grilletto [A]
+raffica_dopo_s = 2.0    # e continua 2 s dopo [A]
+automatico_s = 1.75     # in automatico, con la torretta fuori e in uso: uno ogni 1,75 s [A] (col radar in emissione sul MiG-29)
+automatico_aggancio_s = 1.0   # dopo l'aggancio (AREA o PUNTO), uno al secondo [A]
+automatico = true       # acceso al decollo; si spegne e si riaccende col tasto ФКП della pagina REG (PROPOSTA DI GIOCO, R3)
+
+[immagine]
+contrasto_rif = 0.3     # sotto questo contrasto apparente il dettaglio leggibile si allarga come √(0,3 / C) (PROPOSTA DI GIOCO)
+contrasto_min = 0.02    # sotto, non si legge niente: la soglia di Koschmieder, 3,912 = ln 50 [A] (dossier 18 §10.3)
+johnson_rileva = 1.0    # cicli sulla dimensione critica per rilevare [A] (dossier 02 §1.6)
+mimetizzato = 1.5       # mimetizzato = dettaglio 1,5 volte più fine [A] (dossier 40 §4.3; uso PROPOSTA DI GIOCO, R18)
+rete_m = 15.0           # un oggetto entro 15 m da una rete mimetica del mondo è mimetizzato (STIMA)
+reti = ["rete mimetica"]   # i modelli che mimetizzano, per pezzo del nome
+# Le soglie dei gradi da 1 a 9 della scala NIIRS visibile, m al suolo [A] (dossier 18 §8.2): grado 2 fino a 9 m, … grado 9 sotto 0,10 m.
+# Il grado è uno strumento del gioco (R18): la scala è occidentale e del 1994; qui si usa con la coppia di righe come misura
+niirs_m = [9.0, 4.5, 2.5, 1.2, 0.75, 0.40, 0.20, 0.10]
+oggetti_max = 24        # gli oggetti scritti per fotogramma, dal centro verso il bordo; gli altri si contano (PROPOSTA DI GIOCO)
+raggio_max_m = 3000.0   # dove si cercano i corpi del mondo attorno al centro del fotogramma (STIMA, per il costo)
+
+# Le classi: vince la prima che combacia col nome del modello (pezzi in minuscolo) o con la sua categoria; l'ultima vale per il resto.
+# riconosce_m: la scala a cui la classe «si decifra senza particolari difficoltà» (tabella del 1957, d'estate), il capo grosso, in m al suolo
+# per coppia di linee: CALCOLO su dati [A] (dossier 40 §4.3). identifica_m: il capo fine diviso per 6,4/4 (i cicli di Johnson per
+# identificare e per riconoscere): CALCOLO, PROPOSTA DI GIOCO. Dove la tabella sovietica non ha la voce (velivoli, posti comando), la
+# tabella NATO del dossier 18 §8.2, riconoscere e identificare [B].
+[[classe]]
+nome = "posto_comando"
+titolo = "POSTO COMANDO"
+categorie = ["posto_comando"]
+nomi = ["bcc", "bunker", "posto comando", "centro di controllo"]
+riconosce_m = 1.5       # [B] dossier 18 §8.2
+identifica_m = 1.0      # [B]
+
+[[classe]]
+nome = "opere"
+titolo = "TRINCEE E TERRAPIENI"
+nomi = ["terrapieno", "trincea"]
+riconosce_m = 0.83      # «trincee e fossi», 1:8000–1:10 000 [A], CALCOLO
+identifica_m = 0.42     # 0,67 / 1,6 CALCOLO
+
+[[classe]]
+nome = "radar"
+titolo = "STAZIONE RADAR"
+categorie = ["radar"]
+nomi = ["an/mpq", "an/tps", "radar", "radome"]
+riconosce_m = 0.58      # «stazioni radar», 1:5000–1:7000 [A], CALCOLO
+identifica_m = 0.26     # 0,42 / 1,6 CALCOLO
+
+[[classe]]
+nome = "rampe"
+titolo = "RAMPA DI MISSILI"
+categorie = ["lanciatore"]
+nomi = ["lanciatore", "rampa"]
+riconosce_m = 0.50      # «rampe di missili guidati e i missili», 1:4000–1:6000 [A], CALCOLO
+identifica_m = 0.21     # 0,33 / 1,6 CALCOLO
+
+[[classe]]
+nome = "velivoli"
+titolo = "VELIVOLO"
+categorie = ["velivolo"]
+riconosce_m = 1.5       # «aerei» [B] dossier 18 §8.2
+identifica_m = 1.0      # [B]
+
+[[classe]]
+nome = "mezzi_marcia"   # i mezzi delle colonne in movimento (dal codice, non dal nome)
+titolo = "MEZZI IN MARCIA"
+riconosce_m = 0.67      # «carri, automezzi, mezzi del genio in marcia», 1:6000–1:8000 [A], CALCOLO
+identifica_m = 0.31     # 0,50 / 1,6 CALCOLO
+
+[[classe]]
+nome = "mezzi_fermi"
+titolo = "MEZZI FERMI"
+categorie = ["veicolo", "mezzo", "generatore"]
+nomi = ["camion", "autocarro", "carro", "cingolato", "elettrogeno"]
+riconosce_m = 0.50      # «carri e automezzi in buca; carri sul campo di battaglia», 1:4000–1:6000 [A], CALCOLO
+identifica_m = 0.21     # 0,33 / 1,6 CALCOLO
+
+[[classe]]
+nome = "strutture"
+titolo = "IMPIANTO"
+categorie = ["struttura"]
+riconosce_m = 0.83      # «aeroporti campali e permanenti; industrie», 1:6000–1:10 000 [A], CALCOLO
+identifica_m = 0.31     # 0,50 / 1,6 CALCOLO
+
+[[classe]]
+nome = "oggetto"
+titolo = "OGGETTO"
+riconosce_m = 0.50      # come i mezzi fermi (PROPOSTA DI GIOCO)
+identifica_m = 0.21

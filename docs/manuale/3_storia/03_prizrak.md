@@ -163,7 +163,7 @@ Un aereo poco visibile al radar pone una domanda che il calcolo non chiude: **da
 | I luoghi: la batteria S-75 di Seebergen della NVA e la stazione radar dell'Inselsberg, dai dati che il gioco ha già (dossier 32 e i file del teatro, con le loro confidenze: l'Inselsberg è [B]); il radar AN/TPS-43E della Wasserkuppe (capitolo 5) | Il volo, le rotte, le quote, i tempi, le tolleranze, i nomi delle due missioni, la stazione che risponde «POLIGONO»: **PROPOSTA DI GIOCO** |
 | | Le distanze a cui i radar «vedono»: sono quelle del modello del gioco, non misure di un radar vero su un aereo vero |
 
-Due cose il gioco **non** fa, perché vorrebbero pezzi inventati. Non porta apparati nuovi: né un fotoregistratore né un contenitore di sensori; l'aereo vola questi compiti con ciò che ha. E non usa l'eco finta né bersagli calibrati: il dossier li scarta, perché sarebbero apparati da inventare e perché un inganno attivo sul confine tedesco, in pace, sarebbe un atto grave.
+Due cose il gioco **non** fa, perché vorrebbero pezzi inventati. Non porta apparati nuovi per questi compiti: né un contenitore di sensori né, fino alla 1.1.0, un fotoregistratore; l'aereo li vola con ciò che ha. Il fotoregistratore della 1.1.0 non è un pezzo inventato: è quello dei caccia sovietici del tempo (più avanti, «Il fotoregistratore»), e le due missioni non lo usano. E non usa l'eco finta né bersagli calibrati: il dossier li scarta, perché sarebbero apparati da inventare e perché un inganno attivo sul confine tedesco, in pace, sarebbe un atto grave.
 
 ## La base
 
@@ -318,12 +318,45 @@ del cestello rimasto sulla sonda; e sono PROPOSTA DI GIOCO i tempi del comando, 
 |---|---|---|
 | L'addestramento basso NATO nel Nordhessen negli orari feriali [M], con la pausa estiva di mezzogiorno dal 1986 [A]; la ricognizione lungo il confine, 236 voli l'anno [M]; le pattuglie dell'11° ACR; le CAP di F-15 «non routine in pace» [M]; i C-130 del MAC [B]; REFORGER; la batteria I-HAWK che in tensione si spostava anche ogni notte [M]; il Nike a siti fissi [M]; le esche gonfiabili per radar e mezzi [B]; il satellite a pellicola (concept della ricognizione, §5.2) | I confini della LFA 3; la ricognizione a 0,35 al giorno; quando è cominciata la crisi (2–6 giorni prima); le gambe, le quote e il numero delle pattuglie e dei rinforzi; metà dell'addestramento a terra; l'ora e la probabilità degli spostamenti; le distanze; le esche per l'I-HAWK e quanto spesso; l'età dell'informazione; la durata della reazione | La crisi dell'ottobre 1986. Le pattuglie del Patto in crisi come le vola il gioco. Lo spostamento del Patriot e del corto raggio di notte. La batteria che si sposta tutta insieme, il TPS-43E fisso. La riga «DIFESE» e la data sulla carta. La soglia della scoperta e le reazioni per gradino. I nominativi SABER e quelli di tre cifre del Patto |
 
+## Il fotoregistratore: che cosa è vero, e che cosa è del Prizrak
+
+*Dalla 1.1.0 (volume 1, capitolo 8, §8.2.1; volume 2, capitolo C6, §C6.3.13). Fonte: dossier 40 (§2.1, §4.3, R1–R4, R18), sul
+manuale d'uso in combattimento del MiG-29 e sul manuale d'interpretazione di Voenizdat del 1957.*
+
+**Il ФКП-ЕУ è vero, ed è del 1983.** I caccia sovietici portavano un fotoregistratore (фотоконтрольный прибор, ФКП: «apparato di
+controllo fotografico»), erede della mitragliatrice fotografica della guerra. Quello del MiG-29, il ФКП-ЕУ, fotografa nello
+stesso fotogramma l'esterno e i dati del collimatore, su pellicola da 35 mm: 20 m, fotogrammi quadrati di 25 mm, posa di 1/20
+di secondo, portata utile 3 km [A]. Lavora da solo: un fotogramma ogni 1,75 s col radar in emissione, uno al secondo a bersaglio
+agganciato, da otto a dieci al secondo al grilletto e per 2 s dopo; nei modi ottici solo col pulsante [A]. Sul bordo della
+pellicola un punto o due dicono il modo; posizione e ora a margine **non** ci sono: i dati sono quelli che il collimatore
+mostrava [A]. Quanti fotogrammi faccia una carica il dossier non lo trova scritto: con un passo di sei perforazioni sono circa
+700 (CALCOLO).
+
+**Che cosa è del Prizrak.** Il Prizrak non ha un collimatore che guardi il bersaglio come quello d'un caccia: il suo occhio è la
+torretta. Il suo ФКП fotografa perciò lo **schermo della torretta**, coi simboli che vi stanno sopra; il resto (la pellicola, la
+posa, le cadenze, i punti sul bordo, niente a margine) è quello del ФКП-ЕУ. Che l'automatico scatti con la torretta asservita
+come col radar in emissione, e agganciata come col bersaglio agganciato, è una PROPOSTA DI GIOCO; che si possa spegnere dalla
+pagina REG anche.
+
+**Che cosa vale una foto.** I sovietici non davano gradi alle foto: il manuale del 1957 dà, per ogni classe d'oggetto, la
+**scala** a cui «si decifra senza particolari difficoltà» [A]. Il gioco ne ricava il dettaglio sul terreno che serve per
+riconoscere la classe (CALCOLO), e per identificare il tipo lo divide per 1,6, il rapporto fra i cicli di Johnson (STIMA).
+La scala da 0 a 9 della pagina FOTO è la NIIRS americana degli anni Settanta ridotta al dettaglio sul terreno: uno strumento
+del gioco per mettere in fila i fotogrammi, non un documento sovietico.
+
+| Vero | STIMA o CALCOLO | Del gioco (PROPOSTA DI GIOCO) |
+|---|---|---|
+| Il ФКП-ЕУ del MiG-29: 35 mm, 20 m, 1/20 s, 1,75 s e 1 s automatici, 8–10/s al grilletto e 2 s dopo, i punti sulla perforazione, nessuna annotazione [A]; la tabella delle scale del 1957 [A] | I 700 fotogrammi; le soglie di riconoscimento dalle scale; il passo all'identificazione; la scala 0–9; il mosso, il contrasto e la rete mimetica come li conta il gioco | Che fotografi lo schermo della torretta; la corrispondenza fra i modi del radar e quelli della torretta; l'automatico acceso al decollo e spegnibile; la pagina FOTO del debriefing |
+
 ## Gli strumenti sulla scrivania
 
 Il tablet è una periferica moderna del giocatore. Riproduce i pannelli disegnati per la cabina immaginaria del 1986, comprese le cornici e le legende. La barra di collegamento appartiene all'app Android e rimane fuori dalla rappresentazione storica.
 
 ## Che cosa non c'è ancora
 
+- Il fotoregistratore (1.1.0): il passo della pellicola del ФКП-ЕУ, e quindi il numero dei fotogrammi, non è scritto nelle fonti
+  trovate; non si sa se in un reparto si scegliesse una carica diversa. Il nodo 105 non ha fatto ricerche nuove: tutto viene dal
+  dossier 40.
 - L'avversario in pace e in crisi (0.97.0): i confini del 1986 delle aree d'addestramento basso non si sono trovati; per le pattuglie del Patto lungo il confine e per un'esca della batteria I-HAWK nel 1986 non c'è una fonte; i ricognitori e gli aerei d'ascolto del Patto più vicini al confine mancano perché i loro tipi non ci sono. Non si è cercato altro per il nodo 97.
 - Il fascicolo e il sospetto (0.96.0): i casi del 1982 sono [M], da una fonte sola; per la frequenza d'un trasporto perso nel teatro e d'un volo dell'est verso ovest non si è trovato niente, e i numeri restano STIMA. Non si è cercato altro per il nodo 96.
 - La parte sovietica della misura della firma: se nelle memorie dei collaudatori o nella storia degli istituti ci sia qualcosa su prove in volo contro i radar

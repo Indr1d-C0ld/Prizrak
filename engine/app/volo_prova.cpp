@@ -100,6 +100,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       conf_(DatiConfigurazione::carica(d + "/aerei/prizrak/configurazione.toml")),
       brandeggio_(r) {
     resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, teatro(d).resa);
+    precalcolo_resa_ = teatro(d).resa;   // 1.1.0: per la resa del ФКП
     // il giorno della tavola 5: Sole a 205° e 30°, foschia a 45 km
     const double az = 205.0 * G, el = 30.0 * G;
     il_.sole = {std::sin(az) * std::cos(el), std::cos(az) * std::cos(el), std::sin(el)};
@@ -118,6 +119,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     nomi_voli_ = NomiVoli::carica(d + "/traffico_aereo/nomi_inventati.toml");
     segni_civili_ = DatiSegniCivili::carica(d + "/traffico_aereo/segni_civili.toml");
     errore_ = DatiErrore::carica(d + "/scenari/errore_095.toml");   // 0.95
+    dati_fkp_ = DatiFkp::carica(d + "/sensori/fkp.toml");            // 1.1.0: il ФКП e la fisica dell'immagine
     if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
         const toml::table l = toml::parse_file(f);
@@ -424,6 +426,10 @@ void VoloProva::crea_difesa() {
         applica_stato();
         return;
     }
+    // 1.1.0 (regola fkp_105): la difesa e le colonne si posano sul terreno di questo volo, con i soli crateri delle sortite di prima. Al secondo
+    // decollo dello stesso volo (il replay dopo l'analisi, una ripartenza) il terreno aveva ancora le buche del volo appena finito, e l'HPI
+    // stava 1,2 m più in basso: niente di quel che decide il volo, ma un'altra immagine (i fotogrammi del ФКП non tornavano uguali)
+    if (regole_.fkp_105) azzera_danni();
     try {
         std::map<std::string, std::array<double, 2>> spostati;
         for (const auto& q : stato_.spostati) spostati[q.posto] = {q.dx, q.dy};
@@ -2082,6 +2088,7 @@ void VoloProva::riparti() {
     passati_.assign(rotta_.size(), -1.0);
     ingr_ = {};
     crea_difesa();
+    fkp_riparti();   // 1.1.0: la pellicola nuova
 }
 
 void VoloProva::annota(const std::string& riga) {
@@ -2970,6 +2977,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (passi_ % 30 == 0)
         for (const auto& r : relitti_) effetti_.colonna(r[0], r[1], r[2]);
     effetti_.passo(dt);
+    // 1.1.0 (regola fkp_105): il ФКП, a passo finito, con la posa e la torretta di questo passo. Non tocca il volo
+    if (regole_.fkp_105) fkp_passo(c);
 }
 
 void VoloProva::metti_avanti() {

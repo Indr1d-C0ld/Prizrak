@@ -84,6 +84,7 @@
 #include "autenticazione.hpp"
 #include "prove.hpp"
 #include "traffico_aereo.hpp"
+#include "fkp.hpp"
 
 namespace prizrak {
 
@@ -232,6 +233,7 @@ public:
         bool operator==(const Avversario097&) const = default;
     };
     const Avversario097& avversario() const { return avv_; }
+    void esche_per_prova(std::vector<Avversario097::Esca> e) { avv_.esche = std::move(e); prepara_esche(); }   // 1.1.0, solo per le prove del ФКП: le esche, senza il resto
     // Da chiamare quando gradino, giorno, ora e stato del teatro sono quelli del volo (ScenaMissione::nuova): se ciò che vale cambia, la difesa si rifà
     void aggiorna_avversario();
     // Le batterie I-HAWK fuori dal sito che il comando sa (per le prove e il debriefing): posto, dove sta, dove la crede
@@ -1027,6 +1029,7 @@ public:
     double contrasto_termico(double x, double y, double dist, int mezzo) const;
     // il termico (concept 02 §2.1): si accende e si aspetta; la bombola non torna
     void cambia_termico() { ir_acceso_ = !ir_acceso_; }
+    void termico_pronto_per_prova() { ir_acceso_ = true, ir_freddo_s_ = pl_.ir_raffreddamento; }   // 1.1.0, solo per le prove del ФКП: già freddo
     bool ir_acceso() const { return ir_acceso_; }
     bool ir_pronto() const { return ir_freddo_s_ >= pl_.ir_raffreddamento && !ir_guasto_; }
     bool ir_guasto() const { return ir_guasto_; }
@@ -1322,6 +1325,17 @@ public:
     bool nastro_acceso() const { return nastro_acceso_; }
     double nastro() const { return nastro_s_; }
     const std::vector<SegnoNastro>& segni() const { return segni_; }
+    // --- il fotoregistratore della torretta (1.1.0, regola fkp_105; volo_fkp.cpp, fkp.hpp) ---
+    // Il ФКП fotografa lo schermo della torretta: K o il * del tastierino (uno alla pressione, uno al secondo tenendo), la raffica quando si
+    // spara o si sgancia, l'automatico con la torretta fuori e in uso. Ogni scatto un segno sul nastro del registratore (il fotogramma ne tiene
+    // il punto). Fuori dall'impronta: il volo non lo legge
+    const std::vector<FotogrammaFkp>& fotogrammi_fkp() const { return fkp_.fotogrammi; }
+    int pellicola_fkp() const { return fkp_.rimasti; }          // i fotogrammi che restano
+    bool fkp_automatico() const { return fkp_.automatico; }
+    const DatiFkp& dati_fkp() const { return dati_fkp_; }
+    // Il fotogramma che si scatterebbe adesso, senza toccare la pellicola né il nastro: per le prove e le istantanee. Solo disegno e conti
+    FotogrammaFkp fotogramma_fkp(ModoFkp modo, bool con_immagine = true);
+    void pellicola_per_prova(int n) { fkp_.rimasti = n; }   // solo per le prove: la pellicola quasi finita
     const std::vector<double>& punti_passati() const { return passati_; }   // quando, per punto di rotta; negativo: non ancora
 
     // --- ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
@@ -2998,6 +3012,24 @@ private:
     double nastro_s_ = 0.0;
     std::vector<SegnoNastro> segni_;
     std::vector<double> passati_;
+    // il ФКП (1.1.0): pellicola, tasto, raffica e automatico, coi fotogrammi scattati. Fuori dall'impronta
+    struct StatoFkp {
+        int rimasti = 0;
+        bool automatico = true, tasto = false, finita_detta = false;
+        double serie_s = 0.0, raffica_fino_s = -1.0, raffica_s = 0.0, auto_s = 0.0;   // secondi dalla partenza: il prossimo fotogramma
+        int armi_viste = 0, colpi_visti = 0;
+        std::vector<FotogrammaFkp> fotogrammi;
+    } fkp_;
+    DatiFkp dati_fkp_;
+    // la resa del ФКП, sua e non quella dello schermo: la resa tiene memorie di disegno (le ombre del rilievo, le nubi) che dipendono da che
+    // cosa si è disegnato prima. Questa disegna solo i fotogrammi, e si rifà a ogni partenza: nel volo e nel replay ha la stessa storia
+    std::unique_ptr<ResaTerreno> resa_fkp_;
+    std::shared_ptr<const ResaTerreno::Precalcolo> precalcolo_resa_;   // del teatro, per rifarla in fretta
+    void fkp_riparti();
+    void fkp_passo(const ComandiBanco& c);
+    void fkp_scatta(ModoFkp modo);
+    std::vector<std::uint8_t> fkp_immagine(int w, int h);
+    double contrasto_termico_t(double x, double y, double dist, double t_oggetto) const;   // 1.1.0: come contrasto_termico, con la temperatura dell'oggetto data
     struct Ingrandimento {
         std::string zona;
         int livello = 1;

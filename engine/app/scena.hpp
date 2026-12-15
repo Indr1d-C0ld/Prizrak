@@ -73,6 +73,7 @@ struct ComandiBanco {
     bool contromisure = false;                            // nodo 83: lancia il programma delle contromisure, al fronte (bit 60 del nastro)
     bool getto = false;                                   // nodo 75: il getto d'emergenza dei carichi, due volte in 2 s
     bool sonda = false;                                   // nodo 90: la leva della sonda, fuori o dentro, al fronte (bit 61 del nastro)
+    bool scatto = false;                                  // 1.1.0: K o il * del tastierino tenuti, lo scatto del ФКП (bit 62 del nastro; regola fkp_105)
     // nodo 76 (docs/08 §5.5 e §7): il grilletto del cannone e il primo scatto, tenuti; il brandeggio che va al cursore dell'HUD (lo decide il
     // volo dalla vista e dal dispositivo, e il nastro lo tiene); il modo di combattimento vicino, la griglia e l'interrogazione IFF, al fronte
     bool grilletto = false, primo_scatto = false, cursore_hud = false;

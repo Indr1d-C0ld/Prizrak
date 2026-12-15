@@ -84,7 +84,7 @@ comandi dell'HUD. Si usano **col mouse**, come gli altri comandi dei pannelli (�
 | **ЯРК** (яркость) | manopola a quattro posizioni | la **luminosità** della simbologia: clic a destra più chiaro, a sinistra più scuro. Parte al massimo. Di notte abbassatela |
 | **СЕТ** (сетка) | levetta | la **griglia** al posto della mira calcolata (capitolo 9, §9.10): è lo stesso comando del tasto della griglia, e la levetta lo segue anche quando si usa il tasto |
 | **Д/Н** (день/ночь) | levetta | il **filtro**: giù giorno, su notte. Di notte la simbologia è un gradino più scura e senza il bordo scuro attorno ai tratti, che al buio non serve |
-| **ФКП** (фотоконтрольный прибор) | obiettivo e spia | il **fotoregistratore** dell'HUD: la spia rossa è accesa finché il registratore prende immagini (leva REG. su, `F9`, e nastro non finito). Il clic lo legge, non lo cambia |
+| **ФКП** (фотоконтрольный прибор) | obiettivo e spia | il **fotoregistratore** dell'HUD: la spia rossa è accesa finché il registratore prende immagini (leva REG. su, `F9`, e nastro non finito). Il clic lo legge, non lo cambia; *dalla 1.1.0* dice anche i fotogrammi rimasti del ФКП e se l'automatico è acceso (lo scatto è `K`, capitolo 8, §8.2.1) |
 
 Luminosità e filtro cambiano **solo quel che si vede**: non entrano nel volo né nel nastro, come la visiera e la luce di cabina. La
 griglia sì, come sempre: sul nastro è il clic. Non c'è un tasto nuovo. Che cosa portasse davvero il frontale dell'ILS-31 non l'ho

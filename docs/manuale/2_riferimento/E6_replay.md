@@ -32,7 +32,7 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Statistiche cumulative personali e globali, «come in 688» | *concept* | visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
-Stato all'8/11/2026, versione 0.73.1; le righe dopo la 0.73.1 aggiunte alla rilettura della 0.104.0 (15/12/2026). Le regole di ogni versione, coi nastri di prima, sono nel §E6.3.1 e nel capitolo A1, §A1.3.8. Dalla 0.96.0 il debriefing ha otto pagine.
+Stato all'8/11/2026, versione 0.73.1; le righe dopo la 0.73.1 aggiunte alla rilettura della 0.104.0 (15/12/2026). Le regole di ogni versione, coi nastri di prima, sono nel §E6.3.1 e nel capitolo A1, §A1.3.8. Dalla 0.96.0 il debriefing ha otto pagine, dalla 1.1.0 nove (la FOTO, fra PROVE e FASCICOLO).
 
 ## E6.3 Il modello
 
@@ -125,7 +125,8 @@ varint della lunghezza + byte UTF-8.
 | 40–52 | carrello, flap giù, flap su, aerofreno, carrello d'emergenza, autenticazione, blocco, freni, freno fermo, paracadute, guida all'atterraggio, scarico, eiezione |
 | 53–58 | dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF (capitolo A1, §A1.3.7) |
 | 59, 60 | il getto (0.75); il lancio delle contromisure (0.83) |
-| 61 | dalla 0.90: la leva della sonda (`B_SONDA`). Liberi 62–63 |
+| 61 | dalla 0.90: la leva della sonda (`B_SONDA`) |
+| 62 | dalla 1.1.0: lo scatto del ФКП tenuto (`B_SCATTO`; `K`, `*` del tastierino, X del gamepad). Libero 63. Un motore di prima della 1.1.0 rifiuta un nastro che lo usa |
 
 **Il controllo all'apertura** (`da_byte`): la lettura si ferma alla prima incoerenza e lancia un errore con la causa
 («il file è tagliato», «un passo con bit sconosciuti», «i passi dei comandi non tornano», «ci sono byte in più in fondo

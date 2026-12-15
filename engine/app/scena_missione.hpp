@@ -52,8 +52,11 @@ public:
     const VistaCarta& vista_editor() const { return vista_editor_; }
     const DatiMissione& missione_editor() const { return ed_; }
     ParametriRapida& rapida() { return rapida_; }
-    static constexpr int PAGINE_DEBRIEFING = 8;   // 0.84.1: la settima era il verbale dell'intercettazione; 0.96: dopo le prove il fascicolo, e il verbale in fondo
-    static constexpr int PAGINA_FASCICOLO = 6, PAGINA_VERBALE = 7;
+    // 0.84.1: la settima era il verbale dell'intercettazione; 0.96: dopo le prove il fascicolo, e il verbale in fondo; 1.1.0: dopo le prove le foto del ФКП
+    static constexpr int PAGINE_DEBRIEFING = 9;
+    static constexpr int PAGINA_FOTO = 6, PAGINA_FASCICOLO = 7, PAGINA_VERBALE = 8;
+    int foto_debriefing() const { return foto_d_; }   // 1.1.0: il fotogramma scelto sulla pagina FOTO
+    void foto_debriefing(int f) { foto_d_ = f; }
     int pagina_debriefing() const { return pagina_d_; }
     void pagina_debriefing(int p) { pagina_d_ = p; }
     int evento_debriefing() const { return evento_d_; }
@@ -300,6 +303,8 @@ private:
     void pagina_verbale(Tela& t);   // 0.84.1 (S10): il verbale dell'intercettazione, riga per riga, coi perché
     void pagina_fascicolo(Tela& t);   // 0.96 (T12): i giorni dopo per versioni, ogni riga con la sua fonte
     int fascicolo_riga_d_ = 0;
+    void pagina_foto(Tela& t);        // 1.1.0 (regola fkp_105): i fotogrammi del ФКП in fila, e che cosa se ne poteva leggere, accanto alla verità
+    int foto_d_ = 0;
 public:
     // 0.96: il fascicolo di questo volo, com'è sulla pagina (le prove lo leggono). Vuoto a regola spenta o prima della fine del volo
     std::vector<RigaFascicolo> fascicolo() const;

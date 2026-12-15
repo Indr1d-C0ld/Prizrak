@@ -53,7 +53,7 @@ tastierino sono il campo della torretta. La mascherina, con le scritte italiane,
 | `Insert` | `bersaglio_vai` | asserve la torretta allo scelto |
 | `N` | `segna_punto` | segna dove guarda la torretta: sulle carte e nella lista |
 | `Keypad /` | `canale` | il canale in ciclo: TV, BL, IR. Il termico va acceso prima, dalla pagina LASER |
-| `Keypad *`, `K` | `scatto` | non fa ancora niente |
+| `Keypad *`, `K` | `scatto` | *dalla 1.1.0* lo scatto del fotoregistratore ФКП: un fotogramma alla pressione, tenuto uno al secondo (capitolo 8, §8.2.1). Il tasto tenuto va nel nastro del replay. Fino alla 1.0.0 non faceva niente |
 
 ### Armi
 
@@ -261,7 +261,7 @@ Il gamepad (anche i mini pad a una mano): levetta sinistra cloche, levetta destr
 | B | `laser` | laser |
 | pressione della levetta sinistra | `baie` | baie |
 | pressione della levetta destra | `grilletto_arma` | il grilletto unico (dalla 0.79): il cannone, tenuto, se il ВПУ è inserito; se no lancio o sgancio |
-| A, X | `aggancio`, `scatto` | A: aggancia e sgancia la torretta; X non fa ancora niente |
+| A, X | `aggancio`, `scatto` | A: aggancia e sgancia la torretta; X, *dalla 1.1.0*, scatta il ФКП (tenuto, uno al secondo) |
 
 Il joystick ha cloche sugli assi 0 e 1 e mira sul cappello; manetta, pedaliera e mini-stick si assegnano nel file, leggendo gli indici
 nella diagnostica del banco (`F11`).
@@ -338,3 +338,5 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *0.104.0 (nodo 104, «Cavalleria a terra», regola `sickels_104`): nessun tasto nuovo, nessun bit sul nastro. La missione si vola coi comandi di sempre: `L` per il laser, `Spazio` per le due KAB-500L, la torretta. Sulla scheda degli ordini «Cavalleria a terra» è il № 22, sulla seconda pagina dopo «Scorta che non c'è» (tasto `6`; capitolo 12, §12.1.1 e §12.2.8). Mascherina e scheda comandi invariate.*
 
 *0.104.1 (correzione 0.104.1, «I piccoli difetti della rilettura», D93, regola `d93_01041`): nessun tasto nuovo, nessun bit sul nastro. Cambiano la sigla del tipo sull'SPO-15 (dalla cartuccia: CAC per un caccia, MED per tutta l'HAWK) e ciò che si accende con la Beryoza spenta all'interruttore della pagina AVI: niente più AGG sull'HUD né spia PERICOLO per l'aggancio (volume 1, §6.5). Mascherina e scheda comandi invariate.*
+
+*1.1.0 (nodo 105, «Il fotoregistratore della torretta e la fisica dell'immagine», regola `fkp_105`): nessun tasto nuovo, un uso nuovo e un bit sul nastro. `K`, `*` del tastierino e X del gamepad, che non facevano niente, scattano il ФКП: uno alla pressione, tenuti uno al secondo (capitolo 8, §8.2.1); l'azione `scatto` è ora un comando tenuto, e il tasto tenuto va nel nastro (bit 62). Sulla pagina REG il quarto tasto in alto, **ФКП**, accende e spegne l'automatico. Nel debriefing, sulla pagina FOTO, su e giù scelgono il fotogramma e `PageUp` e `PageDown` saltano di dieci. La mascherina e la scheda dei comandi delle opzioni: la voce SCATTO ha la descrizione nuova («SCATTO DEL FOTOREGISTRATORE FKP: TENUTO, UNO AL SECONDO»), il resto è quello della 1.0.0.*

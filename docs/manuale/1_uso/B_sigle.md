@@ -180,7 +180,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ЯРК** | (яркость) La manopola della luminosità dell'HUD, sull'unità di proiezione (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
 | **СЕТ** | (сетка) La levetta della griglia sull'unità dell'HUD (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3; 9, §9.10 |
 | **Д/Н** | (день/ночь) Il filtro dell'HUD, giorno o notte (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
-| **ФКП** | (фотоконтрольный прибор) Il fotoregistratore dell'HUD: obiettivo e spia (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
+| **ФКП** | (фотоконтрольный прибор) Il fotoregistratore: obiettivo e spia sull'HUD (dalla 0.80.1); dalla 1.1.0 fotografa lo schermo della torretta, 700 fotogrammi, `K` e `*`, il tasto ФКП della pagina REG, la pagina FOTO del debriefing | cockpit `F1`, `F2`; pagina REG | 2, §2.3; 8, §8.2.1 |
 | **PUL SPE**, **PUL GOT**, **PUL IZL** | Il pulsante del radar: spento, caldo e zitto, in emissione. Fino alla 0.83.0 PUL SP | pannello RADAR | 9, §9.16.1 |
 | **ГОТ**, **ИЗЛ** | (готов, излучение) Il radar pronto e zitto; il radar che emette. «ИЗЛ 1/3» con la potenza ridotta, «!» se è a tratti | HUD, MFD ВОЗД. | 9, §9.16.1 |
 | **ОБЗ**, **СНП**, **РНП**, **АТК** | I modi del radar: scoperta, inseguimento durante la scansione (dieci tracce), inseguimento continuo di un bersaglio, attacco | HUD, MFD ВОЗД. | 9, §9.16.2 |

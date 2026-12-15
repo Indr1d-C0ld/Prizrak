@@ -301,6 +301,11 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 0 && !registratore_acceso()) annota("REG: LA LEVA REG. È GIÙ, IL REGISTRATORE È SPENTO");
             else if (tasto == 0 && nastro_s_ < NASTRO_MAX_S) nastro_acceso_ = !nastro_acceso_;
             if (tasto == 1) segna("SEGNO");
+            // 1.1.0 (regola fkp_105): l'automatico del ФКП, acceso o spento
+            if (tasto == 3 && regole_.fkp_105) {
+                fkp_.automatico = !fkp_.automatico;
+                annota(fkp_.automatico ? "ФКП AUTOMATICO: SCATTA CON LA TORRETTA ASSERVITA O AGGANCIATA" : "ФКП AUTOMATICO SPENTO: SCATTA SOLO COL TASTO E ALLO SPARO");
+            }
             break;
         default: break;
     }
@@ -563,6 +568,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 if (tasto == 0) cosa = "FA PARTIRE O FERMA IL NASTRO DA 20 MINUTI";
                 else if (tasto == 1) cosa = "METTE UN SEGNO SUL NASTRO";
                 else if (tasto == 2) futuro("IL RIAVVOLGIMENTO");
+                else if (tasto == 3 && regole_.fkp_105) cosa = "ACCENDE O SPEGNE L'AUTOMATICO DEL ФКП: OGNI 1,75 S ASSERVITA, OGNI SECONDO AGGANCIATA";
                 break;
             default:   // TV
                 if (tasto == 0) cosa = canale_ == Canale::bl ? "PASSA AL TERMICO, CHE VA ACCESO PRIMA DALLA PAGINA LASER" : canale_ == Canale::ir ? "TORNA ALLA TV, CHE DI NOTTE È CIECA" : "PASSA ALLA BASSA LUMINOSITÀ, PER LA NOTTE: DI GIORNO SI ACCECA";
@@ -807,6 +813,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[0] = {"REG", nastro_acceso_ ? 2 : 1, ""};
             e[1] = {"SEGN", nastro_acceso_ ? 1 : 0, "SEGNA"};
             e[2] = {"RIAV", 0, "RIAVVOLGI"};
+            if (regole_.fkp_105) e[3] = {"ФКП", fkp_.automatico ? 2 : 1, "AUTOMATICO"};   // 1.1.0
             break;
         default:   // TV
             e[0] = {canale_ == Canale::ir ? "IR" : canale_ == Canale::bl ? "BL" : "TV", 2, "CANALE"};
@@ -945,8 +952,18 @@ void VoloProva::pagina_reg() {
         const int x = 4 + static_cast<int>(s.nastro / NASTRO_MAX_S * 119.0);
         t.linea_verticale(x, 23, 27, static_cast<std::uint8_t>(C + 7));
     }
+    // 1.1.0 (regola fkp_105): gli scatti del ФКП sono segni sul nastro anche loro, sopra la striscia; la riga in fondo, la pellicola e il modo
+    const bool fkp = regole_.fkp_105;
+    if (fkp)
+        for (const auto& f : fkp_.fotogrammi)
+            if (f.nastro_s >= 0.0) t.linea_verticale(4 + static_cast<int>(f.nastro_s / NASTRO_MAX_S * 119.0), 11, 13, static_cast<std::uint8_t>(C + 6));
+    if (fkp) {
+        const std::string modo = fkp_.rimasti <= 0 ? "FINITA" : fkp_.automatico ? "AUT" : "MANO";
+        scrivi(4, 81, "ФКП " + std::to_string(fkp_.rimasti) + "/" + std::to_string(dati_fkp_.fotogrammi) + " " + modo, fkp_.rimasti <= 0 ? 7 : 6);
+    }
     // gli ultimi segni, coi più recenti in fondo
-    const std::size_t da = segni_.size() > 6 ? segni_.size() - 6 : 0;
+    const std::size_t quanti = fkp ? 5 : 6;
+    const std::size_t da = segni_.size() > quanti ? segni_.size() - quanti : 0;
     for (std::size_t i = da; i < segni_.size(); ++i)
         scrivi(4, 31 + static_cast<int>(i - da) * 10, orologio(segni_[i].t) + " " + segni_[i].testo, 6);
     if (segni_.empty()) scrivi(4, 31, nastro_acceso_ ? "NESSUN SEGNO" : "FERMO", 4);

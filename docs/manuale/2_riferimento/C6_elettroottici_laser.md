@@ -15,7 +15,7 @@ si riconosce, l'immagine e il laser.
 
 ## C6.2 Stato
 
-*Scritto all'8/11/2026, versione 0.72.6; riletto alla 0.104.0 (15/12/2026).*
+*Scritto all'8/11/2026, versione 0.72.6; riletto alla 0.104.0 (15/12/2026); il fotoregistratore ФКП e la fisica dell'immagine alla 1.1.0 (§C6.3.13).*
 
 | Parte | Stato | Da quando |
 |---|---|---|
@@ -34,7 +34,8 @@ si riconosce, l'immagine e il laser.
 | Codici del laser K1–K5, C− e C+ sulla pagina LASER (§C6.3.11) | *nel gioco* | nodo 77 (0.77.0) |
 | Telemetro laser, macchia con la sua grandezza, portata di designazione | *concept* | — |
 | Riscaldamento di TV e BL, vibrazioni sopra 4 g, otturatore contro il Sole, fumo che copre | *concept* | — |
-| Fotoregistratore FKP, contenitore «Rakurs» | *concept* (volume 1, capitolo 8); dalla 0.80.1 sull'unità dell'HUD c'è l'obiettivo del ФКП con la spia, che dice solo se il registratore prende immagini (PROPOSTA DI GIOCO) | — |
+| Fotoregistratore ФКП: tre modi e la raffica, 700 fotogrammi, il segno sul nastro; la fisica dell'immagine (dettaglio, mosso, contrasto, grado 0–9, lettura degli oggetti); la pagina FOTO del debriefing (§C6.3.13) | *nel gioco* (regola `fkp_105`); dalla 0.80.1 sull'unità dell'HUD c'era già l'obiettivo del ФКП con la spia (PROPOSTA DI GIOCO) | nodo 105 (1.1.0) |
+| Contenitore «Rakurs», tavolo luminoso, dichiarazione d'identificazione | *concept* (volume 1, capitolo 8) | — |
 | Guasti parziali, finestra incrinata, torretta bloccata fuori | *concept* | — |
 
 ## C6.3 Il modello
@@ -272,8 +273,8 @@ non la legge.
 **Il registratore** (`volo_prova.cpp:4523–4532`; `:6030–4871`): mentre una bomba è in volo, e per un secondo dopo
 l'impatto, l'ultima immagine della torretta si conserva per il debriefing. Se la torretta non è sullo schermo la si
 disegna a parte, 200 × 150 punti (dalla 0.72.2). Con la leva **REG.** giù non si registra niente (0.72.4). Il nastro
-della pagina REG dura 20 min e registra solo i segni. Il **fotoregistratore FKP** (`K`, `*` del tastierino), le foto a
-piena qualità e il contenitore «Rakurs» non ci sono: volume 1, capitolo 8.
+della pagina REG dura 20 min e registra solo i segni. Il **fotoregistratore ФКП** (`K`, `*` del tastierino) c'è dalla 1.1.0
+(§C6.3.13); il contenitore «Rakurs» no: volume 1, capitolo 8.
 
 ### C6.3.11 Il laser
 
@@ -319,6 +320,85 @@ La configurazione `torretta_fuori` di `data/aerei/prizrak/firma.toml` (righe 186
 +1,14 dB (× 1,3) davanti, entro 30° dal muso e ±10° d'elevazione; +1,76 dB (× 1,5) di lato e dietro; +6,99 dB (× 5)
 da sotto, fra −10° e −90°. Vale da quando si preme `T` per uscire fino alla fine del rientro. Il modello della firma è nel
 capitolo C3.
+
+### C6.3.13 Il fotoregistratore ФКП e la fisica dell'immagine (1.1.0)
+
+*Regola `fkp_105` (accesa; spenta nei nastri di prima della 1.1.0: il confronto guarda anche il primo numero della
+versione). Codice: `engine/app/fkp.hpp`, `fkp.cpp` (dati e formule), `volo_fkp.cpp` (lo stato del volo); dati:
+`data/sensori/fkp.toml`; fonti: dossier 40 §2.1, §4.3, R1–R4, R18; dossier 18 §8.2 e §10; concept 05 §2.1 e §3.*
+
+**Lo scatto.** Uno al più per passo, a passo finito (dopo il resto del passo), in quest'ordine:
+
+| Modo | Quando | Cadenza | Natura |
+|---|---|---|---|
+| Raffica | un'arma parte: `bombe_lanciate_` (bombe e missili) o i colpi del cannone cambiano | 9 al secondo, fino a 2 s dopo l'ultima partenza | ФКП-ЕУ al grilletto, 8–10/s e 2 s dopo il rilascio [A] dossier 40 §2.1; 9 è il mezzo |
+| Singolo | `K` o `*` premuti (il fronte del bit 62 del nastro) | uno | [A], come il pulsante |
+| Serie | `K` o `*` tenuti | uno al secondo dopo il primo | [A] 1/s nei modi ottici |
+| Automatico | torretta fuori, intera, asservita (`asservito_`) o agganciata (`punto_`: AREA, PUNTO, MEMORIA, DERIVA); acceso al decollo, tasto ФКП della pagina REG | 1,75 s asservita, 1 s agganciata | [A] radar in emissione 1,75 s, agganciato 1 s; la corrispondenza fra modi del radar e della torretta è PROPOSTA DI GIOCO |
+
+Senza corrente sulla barra (`avionica_.bus()`) non scatta. A pellicola finita non scatta e lo annota nel registro di bordo
+(«ФКП: PELLICOLA FINITA»), una volta alla fine e a ogni pressione a vuoto. Ogni fotogramma tiene il punto del nastro
+REG, se gira (`nastro_s`, −1 se fermo). Il tasto è tenuto nel nastro del replay: bit 62 (`B_SCATTO`, formato PRZRPLY9
+invariato; un motore di prima della 1.1.0 rifiuta un nastro che lo usa).
+
+**L'immagine** è quella che `disegna_torretta` farebbe in un riquadro di 200 × 150 (il riquadro del registratore), dalla
+posa e dalla torretta del passo, con una resa sua (`resa_fkp_`, rifatta a ogni partenza: la resa tiene memorie di disegno),
+ridotta a 16 grigi dalla luminanza della palette di quel passo. Lo stato di solo disegno che `disegna_torretta` tocca si
+rimette com'era. È uguale nel volo e nel replay con le stesse opzioni di grafica. 700 fotogrammi da 30 000 byte: 21 MB al più,
+in memoria, non nel nastro.
+
+**I numeri del fotogramma** vengono dallo stato del volo, non dai punti dell'immagine. Il centro è dove la linea di mira
+tocca il terreno (`punto_a_terra`): distanza `D`, depressione `δ`, luce in lux.
+
+```
+coppia di righe, lungo la vista:   g⊥ = 2 · (θv / N) · D             θv campo verticale in rad, N righe del canale
+sul terreno:                        gs = g⊥ / sin(max(δ, 0,5°))
+mosso nella posa:                   m  = |(u − u′) − (l − l′)| / Δt · τ · D
+dettaglio che resta:                g  = √(G² + m²) · max(1, √(0,3 / C))    infinito se C < 0,02
+del fotogramma:                     G  = √(g⊥ · gs)                         degli oggetti: G = g⊥
+```
+
+`u` e `u′` sono la direzione dall'aereo al punto adesso e al passo prima, `l` e `l′` la linea di mira; `Δt` = 1/60 s, `τ`
+la posa. `θv` è 0,75 × il campo per TV e BL (4:3), i 2° del termico per l'IR; `N` le righe del canale (400 la TV, 64 il
+termico). Niente fattore di Kell, come il dossier 18. La media geometrica del dettaglio lungo la vista e sul terreno è
+quella della GIQE. Il contrasto `C`: in TV e BL quello di `contrasto_a` al centro (fondo, luce del canale, Koschmieder,
+nube); al termico la resa del rivelatore per `exp(−β·D)`, 0 dietro una nube.
+
+**Il grado di leggibilità**, 0–9, su una scala tipo NIIRS: il primo gradino che `g` raggiunge.
+
+| Grado | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `g` fino a (m) | 0,10 | 0,20 | 0,40 | 0,75 | 1,2 | 2,5 | 4,5 | 9 | oltre | niente |
+
+Le soglie sono la NIIRS visibile civile ridotta al GRD (STIMA del gioco, dossier 18 §10): uno strumento per ordinare i
+fotogrammi, non un dato sovietico.
+
+**Gli oggetti.** Dentro il riquadro: le difese, le esche, le colonne, la NATO, le armi del Patto, i luoghi (non le piste) e,
+attorno al centro (al più 3 km), i corpi del mondo militari, i velivoli e le reti mimetiche. Si proiettano con la camera
+del disegno; il terreno fra l'aereo e l'oggetto lo copre (a passi di 25 m). Per ciascuno:
+- la **dimensione critica** `d`: la più piccola fra lunghezza, larghezza e altezza del modello (STIMA, come il «carro 2,3 m» del dossier 18 §10.5);
+- `g` con `G = g⊥` alla sua distanza, il suo mosso e il suo contrasto (al termico: i mezzi delle colonne e le difese col loro
+  calore; le esche e la lamiera fredde, +10 K i relitti; le strutture cemento +3 K);
+- **rilevato** se `d / g ≥ 1` (Johnson, una coppia di righe); **riconosciuto** se `g` è sotto la soglia grossa della classe;
+  **identificato** se è sotto la fine. Sotto una rete mimetica (entro 15 m) `g` vale una volta e mezzo.
+
+| Classe | Riconosce (m) | Identifica (m) | Fonte |
+|---|---|---|---|
+| Posto comando | 1,5 | 1,0 | [B] dossier 18 §8.2 |
+| Opere (trincee, terrapieni) | 0,83 | 0,42 | tabella del 1957, 1:8000–1:10 000 [A], CALCOLO |
+| Radar | 0,58 | 0,26 | «stazioni radar» 1:5000–1:7000 [A], CALCOLO |
+| Rampe | 0,50 | 0,21 | «rampe di missili guidati» 1:4000–1:6000 [A], CALCOLO |
+| Velivoli | 1,5 | 1,0 | [B] dossier 18 §8.2 |
+| Mezzi in marcia | 0,67 | 0,31 | «in marcia» 1:6000–1:8000 [A], CALCOLO |
+| Mezzi fermi | 0,50 | 0,21 | «in buca» 1:4000–1:6000 [A], CALCOLO |
+| Strutture | 0,83 | 0,31 | «aeroporti; industrie» 1:6000–1:10 000 [A], CALCOLO |
+| Oggetto (il resto) | 0,50 | 0,21 | PROPOSTA DI GIOCO |
+
+Il CALCOLO della tabella del 1957 (dossier 40 §4.3): la scala a cui la classe «si decifra senza difficoltà» per la
+risoluzione della pellicola dà il capo grosso; il capo fine diviso per 1,6 (6,4 cicli contro 4) dà l'identificazione.
+
+**In volo il gioco non dice che cosa vale una foto** (decisione C8): la pagina REG conta i fotogrammi, il debriefing li
+giudica. Niente di questo entra nell'impronta: la regola non cambia il volo, cambia ciò che resta.
 
 ## C6.4 Parametri
 
@@ -382,6 +462,26 @@ Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/vo
 | Soglia di trasmissione, andata e ritorno | 0,02 | — | `volo_prova.cpp:804` | dossier 07 §7.1 | STIMA [B] |
 | Codice | K1–K5, K2 alla partenza (fino alla 0.76 K2, uno solo) | — | pagina LASER | — | — |
 | Portata della linea di mira | 40 | km | `punto_a_terra` | — | limite di calcolo |
+
+### C6.4.4 Fotoregistratore ФКП (1.1.0)
+
+Da `data/sensori/fkp.toml`.
+
+| Grandezza | Valore | Unità | Dove | Fonte | Conf. |
+|---|---|---|---|---|---|
+| Fotogrammi | 700 | — | `[pellicola] fotogrammi` | 20 m da 35 mm, passo di 6 perforazioni (dossier 40 §2.1) | CALCOLO su [A] |
+| Posa | 1/20 | s | `posa_s` | ФКП-ЕУ | [A] |
+| Raffica | 9 | /s | `raffica_hz` | 8–10/s | [A] |
+| Raffica dopo l'ultima partenza | 2 | s | `raffica_dopo_s` | ФКП-ЕУ | [A] |
+| Serie | 1 | s | `serie_s` | modi ottici | [A] |
+| Automatico, asservita / agganciata | 1,75 / 1 | s | `automatico_s`, `automatico_aggancio_s` | radar in emissione / agganciato | [A]; la corrispondenza PROPOSTA DI GIOCO |
+| Automatico al decollo | acceso | — | `automatico` | — | PROPOSTA DI GIOCO |
+| Contrasto di riferimento / minimo | 0,3 / 0,02 | — | `[immagine]` | come la soglia della torretta | STIMA |
+| Rilevato | 1 coppia di righe | — | `johnson_rileva` | Johnson | [M] |
+| Mimetizzato | × 1,5 | — | `mimetizzato`, `rete_m` 15 m | — | STIMA |
+| Soglie del grado | 9 · 4,5 · 2,5 · 1,2 · 0,75 · 0,40 · 0,20 · 0,10 | m | `niirs_m` | NIIRS ridotta al GRD | STIMA |
+| Oggetti per fotogramma | 24 | — | `oggetti_max` | — | limite di calcolo |
+| Raggio dei corpi del mondo | 3000 | m | `raggio_max_m` | portata utile del ФКП-ЕУ, 3 km [A] | limite di calcolo |
 
 ## C6.5 Cosa si sente in gioco
 
@@ -492,6 +592,20 @@ spento; in RAFFR dopo altri 59 s, libero dopo 61,5 s. E `prove_mfd.cpp`, «mfd: 
 arriva guidata; il nastro segna gli eventi»: con più di 12,5 s all'impatto il laser aspetta; si accende fra 11 e 12 s
 prima; la bomba cade entro 15 m dall'HPI; dopo, il laser si spegne da solo.
 
+**Fotoregistratore ФКП** (`engine/test/prove_fkp_105.cpp`, 1.1.0): i dati e le formule (2 coppie di righe a 1000 m nel
+campo ×3,5: `g⊥ = 0,31 m`; il grado cala col dettaglio; il carro di 2,3 m rilevato, riconosciuto, identificato,
+mimetizzato); `K` uno e tenuto uno al secondo, l'automatico agganciato uno al secondo, il segno sul nastro e il nastro
+fermo, la pellicola che finisce e lo dice; la raffica allo sgancio (19 fotogrammi in 2 s); il grado che cala con la
+distanza (4 → 2 → 1 a 1,2, 4,4 e 9,6 km), col mosso (la torretta a riposo, bassa: 3,7 m di mosso, grado 3 invece di 4), con la
+foschia (4 km di visibilità: contrasto 0,34 → 0,008, grado 2 → 0) e di notte in TV (grado 0), e che al termico di notte tiene
+(grado 4); l'esca fredda al termico (contrasto 0,10 contro 0,79 dell'HPI vero); «Porta aperta» con `K` (impronta
+6A78DFAAD2A08B30, 28 776 passi, PARZIALE 3), i fotogrammi uguali nel replay e i nastri di prima senza ФКП; il bit 62.
+
+**Esempio svolto a mano** (ФКП): TV ×3,5 (4,7° × 0,75 = 3,525° = 0,0615 rad), 400 righe, D = 2000 m, δ = 30°, torretta
+stabilizzata (m = 0), C = 0,45. `g⊥ = 2 · 0,0615 / 400 · 2000 = 0,615 m`; `gs = 0,615 / 0,5 = 1,23 m`; `G = √(0,615 · 1,23) =
+0,87 m`; `C > 0,3`, quindi `g = 0,87 m`: grado 5 (fino a 1,2 m). Un HPI (3,3 m) a 2000 m ha `g = 0,615 m`: rilevato (3,3 / 0,615
+= 5,4), non riconosciuto (0,615 > 0,58); col campo ×16, `g = 0,13 m`, identificato.
+
 **Registratore** (`prove_missione.cpp`, «registratore: con la bomba in volo prende l'immagine della torretta anche se
 sullo schermo non c'è (0.72.2)»): dalla vista esterna, l'immagine registrata ha larghezza e tempo.
 
@@ -508,7 +622,8 @@ sullo schermo non c'è (0.72.2)»): dalla vista esterna, l'immagine registrata h
 - Concept 02, `docs/02_concept_torretta_ottica.md`: §2 (il sistema), §2.1 (il termico), §3 (stati), §4.5 (brandeggio),
   §6 (fisica e limiti), §8 (schema dei dati).
 - Dossier 07 §5.4 (moltiplicatori della notte), §6.1 (contrasto termico), §7.1 (soglia del laser), §7.5 (appannamento);
-  dossier 06 §5.2 (attenuazione IR); dossier 18 (GRD).
+  dossier 06 §5.2 (attenuazione IR); dossier 18 (GRD, §8.2, §10).
+- Dossier 40 §2.1 (il ФКП-ЕУ del MiG-29), §4.3 (la tabella di decifrabilità del 1957), R1–R4, R18 (1.1.0).
 - Dati: `data/scenari/luce.toml` (`[canali]`, `[termico]`), `data/aerei/prizrak/firma.toml` (`torretta_fuori`),
   `data/comandi/comandi.toml` (tasti e `inverti_mouse`).
 - Codice: `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`; `engine/nucleo/src/torretta.cpp`,
