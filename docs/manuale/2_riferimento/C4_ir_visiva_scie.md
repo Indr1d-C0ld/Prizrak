@@ -1,6 +1,6 @@
 # C4 — Firma IR, scoperta visiva, scie
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026. Nel volume 1 la stessa materia, vista da chi gioca, è
+*Volume 2, riferimento tecnico. Scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026). Nel volume 1 la stessa materia, vista da chi gioca, è
 al capitolo 5 (§5.8 la scia, §5.9 visti a occhio, §5.10 il termico), al capitolo 10 (§10.3 i caccia, §10.4 gli occhi delle
 batterie e delle colonne, §10.8 il cielo pieno) e al capitolo 11 (§11.8 la luce di notte, §11.11 le luci, §11.12 le scie).*
 
@@ -26,12 +26,13 @@ altri aerei**, per l'IRST del Prizrak (§C4.3.9).
 | Il rollio d'ala visto dal caccia | *nel gioco* | nodo 57, 0.57.0 | `Autenticazione::rollio` in `autenticazione.cpp` |
 | Luci di navigazione viste dagli equipaggi in volo | *nel gioco* | correzione 0.72.6 | `cielo_incontri`, regola `correzioni_072` |
 | Persistenza della scia (scia breve e scia che resta per ore) | *concept* | — | dossier 07 §4.4 |
-| Firma IR del Prizrak (ugelli, pennacchio, pelle scaldata) | *concept* | — | dossier 06 §5.1, visione §6 |
+| Firma IR del Prizrak, come una classe della tabella degli aerei (`prizrak`), per i cercatori della NATO (e dalla 0.84 del Patto) | *nel gioco* | nodo 82, 0.82.0 | `data/sensori/firma_ir.toml`; `ArmiNato::vista_cercatore` in `nato_armi.cpp` |
+| Firma IR del Prizrak col modello del dossier (superfici, pennacchio, trasmittanza) | *concept* | — | dossier 06 §5.1, visione §6 |
 | Firma IR degli aerei del mondo, per classe, aspetto, regime e velocità | *nel gioco* | nodo 78, 0.78.0 | `FirmeIR` in `engine/app/irst.cpp`; `data/sensori/firma_ir.toml` |
 | IRST sul modello dell'OLS-27: scoperta per contrasto, nubi, Sole, falsi bersagli, telemetro laser, memoria | *nel gioco* | nodo 78, 0.78.0 | `Irst` in `irst.cpp`; `VoloProva::passo_sensori` in `volo_sensori.cpp`; regola `sensori_078` |
 | Anello del casco, modi ВС, ОПТ, ШЛЕМ, Фи0, lista aria | *nel gioco* | nodo 78, 0.78.0 | `AnelloCasco`, `volo_sensori.cpp` |
-| Cercatori IR nemici (AIM-9, Stinger, Chaparral, Redeye) | *in arrivo* col programma armi, nodi 82 (armi NATO) e 83 (contromisure) | — | `docs/07_progetto_armi_e_balistica.md` §4; capitoli D3 e D4 |
-| Il suono come scoperta (chi sente passare l'aereo basso) | *concept* | — | visione §6 («Acustica»); oggi il suono è solo per voi |
+| Cercatori IR nemici (AIM-9, Stinger, Chaparral, Redeye) | *nel gioco*; i bengala dal nodo 83, 0.83.0 | nodo 82, 0.82.0, regola `nato_082` | `vede_ir`; `nato_armi.cpp`; capitoli D3, D4 ed E4 |
+| Il suono come scoperta (chi sente passare l'aereo basso) | *concept* | — | visione §6 («Acustica»); il suono è solo per voi, salvo la raffica del cannone dalla 0.79.0 (§C4.3.8) |
 
 ## C4.3 Il modello
 
@@ -39,7 +40,7 @@ altri aerei**, per l'IRST del Prizrak (§C4.3.9).
 
 La luce non è di questo capitolo (Sole e Luna sono in A2, il cielo coperto in E2), ma la scoperta a occhio ne dipende. Il
 volo calcola ogni 10 s di simulazione l'illuminamento al suolo `E`, in lux (`VoloProva::aggiorna_cielo`,
-`engine/app/volo_prova.cpp:472` e `:494`):
+`engine/app/volo_prova.cpp:585` e `:607`):
 
     E = E_sole(h_s) · k + E_luna(h_l, fase) · e · k + 0,0002 · (1 − 0,5 · c)
     k = 1 − 0,75 · c^3,4
@@ -52,13 +53,13 @@ volo calcola ogni 10 s di simulazione l'illuminamento al suolo `E`, in lux (`Vol
 
 Due soglie decidono che cosa è **notte**, e non sono le stesse per tutti (§C4.6):
 
-- per gli occhi a terra (batterie e colonne): `notte = h_s < −6°` (`volo_prova.cpp:508`), cioè dopo il crepuscolo civile;
-- per i caccia e per gli equipaggi in volo: `h_s ≤ 0°` (`volo_prova.cpp:2707` e `:2898`).
+- per gli occhi a terra (batterie e colonne): `notte = h_s < −6°` (`volo_prova.cpp:621`), cioè dopo il crepuscolo civile;
+- per i caccia e per gli equipaggi in volo: `h_s ≤ 0°` (`volo_prova.cpp:3710` e `:3963`).
 
 ### C4.3.2 Gli occhi delle batterie: il modello di Andrews
 
-Ogni batteria I-HAWK della missione guarda il cielo **una volta al secondo** (`passo_notte`, `volo_prova.cpp:683–693`;
-`DifesaAerea::osserva`, `difesa.cpp:435`). Il modello è quello del Lincoln Laboratory per la prevenzione delle collisioni
+Ogni batteria I-HAWK della missione guarda il cielo **una volta al secondo** (`passo_notte`, `volo_prova.cpp:805–693`;
+`DifesaAerea::osserva`, `difesa.cpp:808`). Il modello è quello del Lincoln Laboratory per la prevenzione delle collisioni
 (dossier 07 §5.2), con la soglia di contrasto che sale quando cala la luce (§5.3):
 
     λ = β_eff · A / r² · exp(−2,996 · r / R)          [1/s]
@@ -67,12 +68,12 @@ Ogni batteria I-HAWK della missione guarda il cielo **una volta al secondo** (`p
 
 - `λ`: tasso di avvistamento, cioè la probabilità per secondo quando è piccola.
 - `β`: efficacia della ricerca, in 1/(sr·s). **50 000** per una batteria qualunque, **140 000** se la batteria è in
-  allerta (`difesa.hpp:229`, `difesa.cpp:457`). L'allerta viene dagli ascoltatori, da una chiamata di un controllore o da un
+  allerta (`difesa.hpp:416`, `difesa.cpp:831`). L'allerta viene dagli ascoltatori, da una chiamata di un controllore o da un
   avvistamento precedente (capitolo E4).
-- `C_s(E)`: la soglia di contrasto dell'occhio con l'illuminamento `E` (`difesa.cpp:439`). Di giorno 0,02; con la Luna
+- `C_s(E)`: la soglia di contrasto dell'occhio con l'illuminamento `E` (`difesa.cpp:812`). Di giorno 0,02; con la Luna
   piena alta 0,10; con le stelle 0,28; col coperto senza Luna 0,45.
 - `E`: l'illuminamento del §C4.3.1 **più la luce dei bengala illuminanti** sopra di voi: ogni bengala aggiunge
-  `I_b / d²`, con `I_b` = 1 000 000 cd e `d` la distanza dal Prizrak in metri (`volo_prova.cpp:685–689`).
+  `I_b / d²`, con `I_b` = 1 000 000 cd e `d` la distanza dal Prizrak in metri (`volo_prova.cpp:807–811`).
 - `r`: distanza in metri fra gli occhi (2 m sopra il primo elemento intatto della batteria) e il Prizrak; nel conto
   `r² ≥ 100`.
 - `R`: la visibilità del meteo in metri (`StatoMeteo::visibilita_m`, capitolo E2), almeno 100 m. La costante 2,996 è
@@ -82,40 +83,40 @@ Ogni batteria I-HAWK della missione guarda il cielo **una volta al secondo** (`p
       A = A_f · cos ε + A_p · sin ε + A_scia + [notte] · (A_luci + [postbruciatore] · A_pb)
 
   - `ε` è l'angolo sopra l'orizzonte di chi guarda; `A_f` = 12 m² l'aereo di fronte o di lato, `A_p` = 70 m² l'aereo
-    visto da sotto (`difesa.cpp:452–453`);
+    visto da sotto (`difesa.cpp:825–826`);
   - `A_scia` = 300 000 m² se fate la scia e `E ≥ 0,01 lux`, altrimenti 0 (§C4.3.6);
   - `A_luci` = 2000 m² × (1 con NAVIG. forti, 0,25 con NAVIG. deboli, 0 spente) + 200 m² con FORMAZ. accese
-    (`volo_tempo.cpp:139`);
-  - `A_pb` = 2000 m² col postbruciatore comandato (`difesa.cpp:456`).
+    (`volo_tempo.cpp:161`);
+  - `A_pb` = 2000 m² col postbruciatore comandato (`difesa.cpp:830`).
 
   Luci e fiamma contano solo di notte (`h_s < −6°`). Non hanno un modello di luminanza: sono un'area grande, che passa
   anch'essa per la soglia di contrasto `C_s(E)`.
 
 **Il campo.** Si guarda solo se `r < 60 km`, il terreno non copre la linea (`Radar::linea_di_vista`, capitolo C2) e
-nessuna nube sta in mezzo (`VoloProva::nube_fra`, capitolo E2) (`difesa.cpp:450`). Non c'è un settore: la batteria guarda
+nessuna nube sta in mezzo (`VoloProva::nube_fra`, capitolo E2) (`difesa.cpp:823`). Non c'è un settore: la batteria guarda
 tutto il cielo.
 
 **Il dado.** Invece di estrarre a ogni secondo, ogni batteria accumula `S = Σ λ · Δt` e confronta `S` con una soglia
 `S* = −ln u`, dove `u` (0–1] viene dal seme della missione, dal numero della batteria e da quante volte vi ha già visto
-(`difesa.cpp:458–460`, funzione `scarto`). È lo stesso che dire
+(`difesa.cpp:832–834`, funzione `scarto`). È lo stesso che dire
 
     P(vista entro t) = 1 − exp(−∫ λ dt)
 
 ma con un risultato **deterministico**: lo stesso volo dà lo stesso avvistamento, e il nastro lo rifà uguale. Quando
 `S > S*` la batteria vi ha visto: si azzera `S`, si estrae una soglia nuova.
 
-**Che cosa succede** (`difesa.cpp:461–472`):
+**Che cosa succede** (`difesa.cpp:835–848`):
 - la batteria resta «vi vede» per **30 s** (`vista_tiene_s_`), e intanto passa il punto al centro come i due ascoltatori
   insieme (`DifesaAerea::aggiorna_centro`);
 - se non era già in allerta, l'allerta parte dopo **20 s** e dura **180 s** (`[allerta_esm]` in
   `data/scenari/slice_fulda.toml`); con l'allerta il β sale a 140 000, quindi vi rivede più facilmente;
-- il debriefing scrive l'evento «visto a occhio da» con il nome della batteria (`missione.cpp:259`). Non resta una prova
+- il debriefing scrive l'evento «visto a occhio da» con il nome della batteria (`missione.cpp:917`). Non resta una prova
   (volume 1, capitolo 5, §5.11).
 
 ### C4.3.3 Gli occhi delle colonne
 
 Le colonne NATO in marcia guardano con lo stesso modello, dalla testa di ogni colonna non distrutta, una volta al secondo,
-mezzo secondo dopo le batterie (`volo_prova.cpp:694–706`; `DifesaAerea::osserva_colonne`, `difesa.cpp:477`). Le differenze:
+mezzo secondo dopo le batterie (`volo_prova.cpp:827–706`; `DifesaAerea::osserva_colonne`, `difesa.cpp:894`). Le differenze:
 
 | | Batteria | Colonna |
 |---|---|---|
@@ -127,7 +128,7 @@ mezzo secondo dopo le batterie (`volo_prova.cpp:694–706`; `DifesaAerea::osserv
 
 ### C4.3.4 Gli occhi dei caccia d'allarme
 
-I caccia non usano Andrews: hanno **soglie fisse** (`caccia.cpp:22`, `:450–466`), STIME del dossier 23 §3.3 e §6.8. Mentre
+I caccia non usano Andrews: hanno **soglie fisse** (`caccia.cpp:26`, `:703–736`), STIME del dossier 23 §3.3 e §6.8. Mentre
 il caccia è guidato sulla traccia (fase di vettore), vi vede se tutte queste condizioni valgono insieme:
 
     d < min(D_luce, R)       |azimut relativo| < 80°       linea di vista libera dal terreno
@@ -137,7 +138,11 @@ il caccia è guidato sulla traccia (fase di vettore), vi vede se tutte queste co
 - `R` è la visibilità del meteo; le nubi fra voi e lui **non** contano (§C4.6).
 - Nessuna probabilità: se le condizioni valgono, il capo pattuglia dice «TALLY ONE» (NATO) o «BERSAGLIO IN VISTA» (Patto)
   e passa alla scorta.
-- In scorta vi perde se state oltre **1,5 · min(D_luce, R)** per più di **20 s** (`caccia.cpp:484–495`), e torna a
+- Di notte, con la regola `segnali_0841` (dalla 0.84.1, E4, §E4.11), il caccia che vi ha solo al radar si mette in coda e
+  accende un **faro**: nel fascio (±30°) vi vede anche a luci spente, fino a 900 m. Dalla 0.84.2 (`segnali_0842`) il fascio
+  arriva a min(900 m, 0,15 · R) e dovete restarci 3 s prima che l'occhio vi trovi. Il gregario, di notte, vi vede se il suo
+  capo in scorta vi ha entro 3 km (`caccia.hpp:133`, `:143`; STIMA).
+- In scorta vi perde se state oltre **1,5 · min(D_luce, R)** per più di **20 s** (`caccia.cpp:760–771`), e torna a
   farsi guidare dal quadro.
 
 Fino alla 0.84.0 il caccia vedeva anche il **rollio d'ala** con cui ci si faceva riconoscere dai nostri: tre
@@ -149,7 +154,7 @@ carrello entro 4000 m e solo di giorno; la cabina del Prizrak ha un lato cieco e
 ### C4.3.5 Chi vola sul calendario
 
 Gli aerei del calendario, civili e militari sul loro piano, entro 60 km da voi, vi possono vedere quando vi avvicinate
-(`VoloProva::cielo_incontri`, `volo_prova.cpp:2895–2917`; dossier 23 §6.8, §6.10). Anche qui niente Andrews:
+(`VoloProva::cielo_incontri`, `volo_prova.cpp:3925–4020`; dossier 23 §6.8, §6.10). Anche qui niente Andrews:
 
 1. **Portata.** 1500 m se c'è luce (`h_s > 0°`) o avete accese le luci di formazione o di navigazione; altrimenti 300 m.
    Distanza in tre dimensioni.
@@ -169,7 +174,7 @@ Gli aerei del calendario, civili e militari sul loro piano, entro 60 km da voi, 
    siete (capitolo E4).
 
 **Regola di compatibilità.** Le luci di navigazione contano dalla 0.72.6: con la regola `correzioni_072` spenta (i nastri
-registrati prima della 0.72.6; non si scrive sul nastro) contano solo le luci di formazione, come prima (`regole.hpp:23`).
+registrati prima della 0.72.6; non si scrive sul nastro) contano solo le luci di formazione, come prima (`regole.hpp:27`).
 
 > **Un'altra «scia».** In `cielo_incontri` c'è anche la turbolenza di scia, i due vortici dietro un aereo di linea che vi
 > scuotono se ci entrate (dossier 23 §6.11; prova `prove_fasi_volo.cpp`, «scia: dietro e sotto un aereo di linea si balla,
@@ -178,7 +183,7 @@ registrati prima della 0.72.6; non si scrive sul nastro) contano solo le luci di
 ### C4.3.6 La scia di condensazione
 
 **Quando si forma.** Una volta al secondo il volo applica il criterio di Schmidt-Appleman nella forma di Schumann (dossier
-07 §4.1; `scia_si_forma`, `meteo.cpp:261`; chiamata in `volo_tempo.cpp:67–71`). Lo scarico porta acqua e calore; mescolandosi
+07 §4.1; `scia_si_forma`, `meteo.cpp:267`; chiamata in `volo_tempo.cpp:89–93`). Lo scarico porta acqua e calore; mescolandosi
 con l'aria, temperatura e pressione del vapore seguono una retta di pendenza
 
     G = EI · c_p · p / (ε · Q · (1 − η))          [Pa/K]
@@ -200,40 +205,45 @@ e la soglia con l'umidità `U` (relativa sull'acqua, 0–1) è la temperatura `T
 con `e_L` la pressione di vapore saturo sull'acqua di Sonntag (1994). Il codice la trova con 30 passi di bisezione fra
 `T_LM − 40` e `T_LM`. **La scia si forma se `T < T_LM` e `T ≤ T_LC(U)`.**
 
-**Con che aria.** La temperatura `T` alla quota viene da `temperatura_aria` (`meteo.cpp:247`): la media di gennaio e quella
+**Con che aria.** La temperatura `T` alla quota viene da `temperatura_aria` (`meteo.cpp:253`): la media di gennaio e quella
 di luglio dei radiosondaggi di Meiningen (dossier 07 §2.6), mescolate col giorno dell'anno da un coseno con il massimo il
 15 luglio (giorno 196); fra i livelli si interpola in linea retta, e sopra gli 11,8 km la temperatura resta quella di 11,8.
 L'umidità `U` è quella del regime meteo (`umidita_quota` in `data/scenari/meteo.toml`, STIMA [B]). Il meteo in sé è nel
 capitolo E2.
 
 **Chi la vede.** Se fate la scia e la luce al suolo è almeno **0,01 lux**, la difesa aggiunge **300 000 m²** (5 km × 60 m,
-dossier 07 §4.5) all'area `A` delle batterie e delle colonne (`volo_tempo.cpp:17–18`, `:70`). La scia «sta» sull'aereo: la
+dossier 07 §4.5) all'area `A` delle batterie e delle colonne (`volo_tempo.cpp:17–18`, `:92`). La scia «sta» sull'aereo: la
 distanza è quella dal Prizrak. Appena uscite dallo strato, l'area torna zero. I caccia e gli equipaggi in volo non la usano.
 
 **Che cosa resta.** Il gioco disegna la scia ogni quarto di secondo come una particella che dura 20–30 s, da 3 a 18 m di
-raggio (`volo_tempo.cpp:126`; `Effetti::scia`, `engine/grafica/src/effetti.cpp:51`): circa 5–7 km dietro di voi. Il volo
+raggio (`volo_tempo.cpp:148`; `Effetti::scia`, `engine/grafica/src/effetti.cpp:51`): circa 5–7 km dietro di voi. Il volo
 conta i secondi di scia (`scia_s_`); oltre i 60 s il debriefing scrive «Scia per N s: ti hanno visto da lontano.»
-(`missione.cpp:522`).
+(`missione.cpp:1248`).
 
-**Regola.** OPZIONI, MONDO, «SCIE DI CONDENSAZIONE» (`RegoleVolo::scie`, `opzioni.cpp:326`): spenta, la scia non si forma
-mai, e il debriefing segna il volo come non standard («NIENTE SCIE», `regole.cpp:98`).
+**Regola.** OPZIONI, MONDO, «SCIE DI CONDENSAZIONE» (`RegoleVolo::scie`, `opzioni.cpp:329`): spenta, la scia non si forma
+mai, e il debriefing segna il volo come non standard («NIENTE SCIE», `regole.cpp:99`).
 
 ### C4.3.7 La firma infrarossa: concept
 
-**Quella del Prizrak nel gioco oggi non c'è** (quella degli altri aerei sì, dalla 0.78: §C4.3.9). Nessuno vi cerca all'infrarosso: né un IRST (sensore infrarosso di ricerca e inseguimento) né
-un cercatore di missile. L'unico calore del Prizrak che conta è la **fiamma del postbruciatore di notte**, ed è un termine
-del modello visivo (`A_pb`, §C4.3.2). L'IRST del Prizrak, sul pannello `F9`, è collegato dalla 0.78 e guarda gli altri.
+**Quella del Prizrak c'è dalla 0.82.0** (regola `nato_082`), ma non col modello del dossier: è una classe in più della
+tabella degli aerei della 0.78 (§C4.3.9), `prizrak` in `data/sensori/firma_ir.toml`, tutta STIMA. In W/sr, a regime
+ridotto, militare e col postbruciatore: coda 220, 700, 8000; fianco 45, 140, 3500; fronte 5, 10, 700; la pelle 20, 60 e
+25 a Mach 0,9. La usano i cercatori infrarossi che vi sparano: della NATO (gli AIM-9 dei caccia, Chaparral, Stinger,
+Redeye) e, dalla 0.84.0, del Patto quando vi prende per un nemico (Strela, Igla, R-13M), con la stessa legge di contrasto
+dell'IRST (`ArmiNato::vista_cercatore`; capitoli D3, D4 ed E4). Nessun IRST vi cerca. Per chi
+vi guarda a occhio il calore che conta resta la **fiamma del postbruciatore di notte**, un termine del modello visivo
+(`A_pb`, §C4.3.2). L'IRST del Prizrak, sul pannello `F9`, è collegato dalla 0.78 e guarda gli altri.
 
 **Che cos'è termico nel gioco**, e non è la firma del Prizrak:
 - `ModelloTermico` (`engine/app/termico.hpp`): il bilancio termico del suolo e dei materiali a terra (erba, suolo,
   asfalto, cemento, acqua, corazza, lamiera) per il canale IR della vostra torretta. È del capitolo C6 (il sensore) e del
   capitolo E2 (il bilancio).
 - La **temperatura di recupero** della pelle, `T_w = T + 0,85 · V² / (2 · 1004)`, in °C con `V` in m/s
-  (`volo_tempo.cpp:100`): la stessa fisica del riscaldamento aerodinamico, usata però solo per il ghiaccio e per il
+  (`volo_tempo.cpp:122`): la stessa fisica del riscaldamento aerodinamico, usata però solo per il ghiaccio e per il
   vetro appannato (capitolo E2).
 
-**Il modello del dossier 06 §5**, che arriverà con chi lo usa. Lo riassumiamo perché è il riferimento per i nodi del
-programma armi; i numeri sono del dossier, non del gioco.
+**Il modello del dossier 06 §5**, che il gioco non ha. Lo riassumiamo perché è il riferimento da cui vengono le classi
+della tabella; i numeri sono del dossier, non del gioco.
 
 - **Intensità radiante** in una banda, W/sr: la somma delle superfici calde più il pennacchio,
 
@@ -261,9 +271,11 @@ I cercatori IR dei missili, le loro bande e le contromisure sono dei capitoli D3
 
 ### C4.3.8 Il suono
 
-`VoloProva::mondo_che_si_sente` (`volo_comandi.cpp:206`) calcola, una volta al secondo, quanto sono vicini a voi jet,
+`VoloProva::mondo_che_si_sente` (`volo_comandi.cpp:219`) calcola, una volta al secondo, quanto sono vicini a voi jet,
 elicotteri, colonne e sirene: serve **solo all'audio** di cabina. Nessuno, nel gioco, vi scopre perché vi sente passare.
-La visione (§6) prevede che il passaggio basso si senta dagli osservatori a terra: *concept*.
+La visione (§6) prevede che il passaggio basso si senta dagli osservatori a terra: *concept*. Si sente solo il cannone:
+dalla 0.79.0 una raffica è udita da batterie e colonne NATO entro `rumore_m` = 4000 m (STIMA; `DifesaAerea::senti_raffica`,
+`volo_cannone.cpp:240`), e diventa una prova (capitolo D1, §D1.3.9).
 
 ### C4.3.9 La firma infrarossa degli altri aerei, l'IRST e il casco (0.78)
 
@@ -348,37 +360,37 @@ Tabelle scritte a mano dal codice della versione 0.72.6 (`engine/app/difesa.hpp`
 
 | Grandezza | Valore | Unità | Dove | Fonte | Conf. |
 |---|---|---|---|---|---|
-| β, batteria | 50 000 | 1/(sr·s) | `difesa.hpp:229` `vista_beta_` | 07 §5.2 (proposta per il pilota in pattuglia) | [B] STIMA |
+| β, batteria | 50 000 | 1/(sr·s) | `difesa.hpp:416` `vista_beta_` | 07 §5.2 (proposta per il pilota in pattuglia) | [B] STIMA |
 | β, batteria in allerta | 140 000 | 1/(sr·s) | `vista_beta_allerta_` | 07 §5.2, piloti allertati `[AND89]` | [A] adattato |
-| β, colonna | 50 000 / 3 | 1/(sr·s) | `difesa.cpp:491` | — | STIMA [B] |
-| Soglia di contrasto di giorno | 0,02 | — | `difesa.cpp:439` | 07 §5.3 `[688-COD]` | [B] |
-| Esponente della soglia | −0,215 | — | `difesa.cpp:439` | 07 §5.3, CALCOLO | [B] |
-| Luce sopra cui la soglia non cambia | 400 | lux | `difesa.cpp:439` | 07 §5.3 | [B] |
-| Costante della visibilità | 2,996 | — | `difesa.cpp:458` | 07 §5.1 (MOR al 5%) | [A] |
+| β, colonna | 50 000 / 3 | 1/(sr·s) | `difesa.cpp:909` | — | STIMA [B] |
+| Soglia di contrasto di giorno | 0,02 | — | `difesa.cpp:812` | 07 §5.3 `[688-COD]` | [B] |
+| Esponente della soglia | −0,215 | — | `difesa.cpp:812` | 07 §5.3, CALCOLO | [B] |
+| Luce sopra cui la soglia non cambia | 400 | lux | `difesa.cpp:812` | 07 §5.3 | [B] |
+| Costante della visibilità | 2,996 | — | `difesa.cpp:832` | 07 §5.1 (MOR al 5%) | [A] |
 | Area di fronte o di lato | 12 | m² | `vista_frontale_m2_` | 07 §5.2 (caccia di fronte 10 m²) | STIMA [B] |
 | Area dalla verticale | 70 | m² | `vista_pianta_m2_` | 07 §4.5 (pianta 60 m²) | STIMA [B] |
 | Area del postbruciatore, di notte | 2000 | m² | `vista_postbruciatore_m2_` | 07 §5.3, solo qualitativo | STIMA [B] |
-| Area delle luci NAVIG. forti / deboli | 2000 / 500 | m² | `volo_tempo.cpp:139` | 07 §5.3, solo qualitativo | STIMA [B] |
-| Area delle luci FORMAZ. | 200 | m² | `volo_tempo.cpp:139` | — | STIMA [B] |
+| Area delle luci NAVIG. forti / deboli | 2000 / 500 | m² | `volo_tempo.cpp:161` | 07 §5.3, solo qualitativo | STIMA [B] |
+| Area delle luci FORMAZ. | 200 | m² | `volo_tempo.cpp:161` | — | STIMA [B] |
 | Area della scia | 300 000 | m² | `volo_tempo.cpp:17` | 07 §4.5 (5 km × 60 m) | [B] |
 | Luce minima per vedere la scia | 0,01 | lux | `volo_tempo.cpp:18` | 07 §4.5 | STIMA [B] |
 | Bengala illuminante | 1 000 000 | cd | `data/scenari/luce.toml` `[bengala]` | 07 §5.3 (M485) | [M] |
-| Notte per gli occhi a terra | Sole < −6 | ° | `volo_prova.cpp:508` | — | scelta di progetto |
-| Portata della batteria | 60 | km | `difesa.cpp:450` | — | STIMA |
-| Portata della colonna | 30 | km | `difesa.cpp:486` | — | STIMA |
-| Altezza degli occhi | 2 | m | `difesa.cpp:449` | — | STIMA |
-| Ritmo del controllo | 1 | Hz | `volo_prova.cpp:683`, `:694` | — | scelta di progetto |
+| Notte per gli occhi a terra | Sole < −6 | ° | `volo_prova.cpp:621` | — | scelta di progetto |
+| Portata della batteria | 60 | km | `difesa.cpp:823` | — | STIMA |
+| Portata della colonna | 30 | km | `difesa.cpp:903` | — | STIMA |
+| Altezza degli occhi | 2 | m | `difesa.cpp:822` | — | STIMA |
+| Ritmo del controllo | 1 | Hz | `volo_prova.cpp:805`, `:827` | — | scelta di progetto |
 | Durata di «vi vede» | 30 | s | `vista_tiene_s_` | — | STIMA |
-| Ritardo dell'allerta | 20 (colonne +60) | s | `slice_fulda.toml` `[allerta_esm]`; `difesa.cpp:499–500` | — | STIMA |
+| Ritardo dell'allerta | 20 (colonne +60) | s | `slice_fulda.toml` `[allerta_esm]`; `difesa.cpp:918–919` | — | STIMA |
 | Durata dell'allerta | 180 | s | `slice_fulda.toml` `[allerta_esm]` | — | STIMA |
-| Caccia: vista di giorno | 5000 | m | `caccia.cpp:22` | 23 §3.3, §6.8 | STIMA |
-| Caccia: di notte, luci accese / spente | 8000 / 400 | m | `caccia.cpp:22` | 23 §6.8 | STIMA |
-| Caccia: campo | ±80 | ° | `caccia.cpp:455` | — | STIMA |
-| Caccia: la perde oltre / dopo | 1,5 × portata / 20 | — / s | `caccia.cpp:487–489` | — | STIMA |
-| Equipaggi: portata con luce o luci / al buio | 1500 / 300 | m | `volo_prova.cpp:2869` | 23 §6.8 | STIMA |
-| Equipaggi: P di giorno o NAVIG. forti / FORMAZ. o NAVIG. deboli / buio | 0,7 / 0,5 / 0,1 | — | `volo_prova.cpp:2902` | 23 §6.8 | STIMA |
-| Equipaggi: tempo per capire | 5–12 | s | `volo_prova.cpp:2905` | FAA AC 90-48 (23 §6.8) | [A] |
-| Equipaggi: virata per evitare | 20 | s | `volo_prova.cpp:2907` | — | STIMA |
+| Caccia: vista di giorno | 5000 | m | `caccia.cpp:26` | 23 §3.3, §6.8 | STIMA |
+| Caccia: di notte, luci accese / spente | 8000 / 400 | m | `caccia.cpp:26` | 23 §6.8 | STIMA |
+| Caccia: campo | ±80 | ° | `caccia.cpp:722` | — | STIMA |
+| Caccia: la perde oltre / dopo | 1,5 × portata / 20 | — / s | `caccia.cpp:763–765` | — | STIMA |
+| Equipaggi: portata con luce o luci / al buio | 1500 / 300 | m | `volo_prova.cpp:3930` | 23 §6.8 | STIMA |
+| Equipaggi: P di giorno o NAVIG. forti / FORMAZ. o NAVIG. deboli / buio | 0,7 / 0,5 / 0,1 | — | `volo_prova.cpp:3967` | 23 §6.8 | STIMA |
+| Equipaggi: tempo per capire | 5–12 | s | `volo_prova.cpp:3974` | FAA AC 90-48 (23 §6.8) | [A] |
+| Equipaggi: virata per evitare | 20 | s | `volo_prova.cpp:3976` | — | STIMA |
 | Controllore: chiama i militari | 0,5, dopo 120–600 s | —, s | `controllore.cpp:20–22` | 23 §1.8 | STIMA |
 | Rollio d'ala visto entro | 3000 | m | `autenticazione.cpp:49` | dossier 26 | STIMA |
 
@@ -386,20 +398,20 @@ Tabelle scritte a mano dal codice della versione 0.72.6 (`engine/app/difesa.hpp`
 
 | Grandezza | Valore | Unità | Dove | Fonte | Conf. |
 |---|---|---|---|---|---|
-| Acqua per kg di cherosene, EI | 1,25 | kg/kg | `meteo.cpp:263` | 07 §4.1 `[SCH96]` | [A] |
-| Calore specifico dell'aria, c_p | 1004 | J/(kg·K) | `meteo.cpp:263` | 07 §4.1 | [A] |
-| Potere calorifico, Q | 43,2 | MJ/kg | `meteo.cpp:263` | 07 §4.1 | [A] |
-| Rapporto delle masse molari, ε | 0,622 | — | `meteo.cpp:263` | 07 §4.1 | [A] |
-| Coefficienti di Schumann | −46,46; 9,43; 0,72; 0,053 | — | `meteo.cpp:265` | 07 §4.1 `[SCH96]` | [A] |
-| Pressione di vapore saturo | Sonntag 1994 | Pa | `meteo.cpp:268–271` | 07 §4.1 `[SON94]` | [A] |
-| Rendimento η, a secco | 0,25 | — | `volo_tempo.cpp:69` | 07 §4.2, proposta | [B] |
-| Rendimento η, postbruciatore | 0,10 | — | `volo_tempo.cpp:69` | 07 §4.2, proposta | [B] |
-| Ritmo del controllo | 1 | Hz | `volo_tempo.cpp:56` | — | scelta di progetto |
+| Acqua per kg di cherosene, EI | 1,25 | kg/kg | `meteo.cpp:269` | 07 §4.1 `[SCH96]` | [A] |
+| Calore specifico dell'aria, c_p | 1004 | J/(kg·K) | `meteo.cpp:269` | 07 §4.1 | [A] |
+| Potere calorifico, Q | 43,2 | MJ/kg | `meteo.cpp:269` | 07 §4.1 | [A] |
+| Rapporto delle masse molari, ε | 0,622 | — | `meteo.cpp:269` | 07 §4.1 | [A] |
+| Coefficienti di Schumann | −46,46; 9,43; 0,72; 0,053 | — | `meteo.cpp:271` | 07 §4.1 `[SCH96]` | [A] |
+| Pressione di vapore saturo | Sonntag 1994 | Pa | `meteo.cpp:274–277` | 07 §4.1 `[SON94]` | [A] |
+| Rendimento η, a secco | 0,25 | — | `volo_tempo.cpp:91` | 07 §4.2, proposta | [B] |
+| Rendimento η, postbruciatore | 0,10 | — | `volo_tempo.cpp:91` | 07 §4.2, proposta | [B] |
+| Ritmo del controllo | 1 | Hz | `volo_tempo.cpp:77` | — | scelta di progetto |
 | Particella disegnata: durata | 20–30 | s | `effetti.cpp:57` | 16 §7.2 | STIMA |
-| Particella disegnata: ogni | 0,25 | s | `volo_tempo.cpp:126` | — | scelta di progetto |
-| Scia nel debriefing oltre | 60 | s | `missione.cpp:522` | — | scelta di progetto |
+| Particella disegnata: ogni | 0,25 | s | `volo_tempo.cpp:148` | — | scelta di progetto |
+| Scia nel debriefing oltre | 60 | s | `missione.cpp:1248` | — | scelta di progetto |
 
-La temperatura alla quota, da `meteo.cpp:249–251` (versione 0.72.6, scritta a mano), in °C; fra gennaio e luglio pesa
+La temperatura alla quota, da `meteo.cpp:255–257` (versione 0.72.6, scritta a mano), in °C; fra gennaio e luglio pesa
 `0,5 + 0,5 · cos(2π · (giorno − 196) / 365)`:
 
 | Quota (km) | 0 | 1,5 | 3,0 | 5,5 | 9,0 | 10,4 | 11,8 |
@@ -414,7 +426,7 @@ L'umidità in quota dei regimi, da `data/scenari/meteo.toml` (versione 0.72.6, s
 |---|---|---|---|---|---|---|---|
 | U a 8–12 km | 0,3 | 0,2 | 0,4 | 0,7 | 0,6 | 0,8 | 0,4 |
 
-### C4.4.3 La firma IR (dossier, non nel gioco)
+### C4.4.3 La firma IR del dossier (i numeri del gioco sono al §C4.3.7 e al §C4.4.4)
 
 | Grandezza | Valore | Unità | Fonte | Conf. |
 |---|---|---|---|---|
@@ -514,7 +526,7 @@ scansa e lo dice; un controllore su due chiama i militari. Di notte, a luci spen
 **Discordanze fra codice e dossier** (vale il codice):
 
 - **β delle batterie.** Il dossier 07 §5.2 propone β = 50 000 per un *pilota da caccia in pattuglia* senza indicazioni; il
-  codice lo usa per i serventi a terra (`difesa.hpp:229`).
+  codice lo usa per i serventi a terra (`difesa.hpp:416`).
 - **Il contrasto proprio.** Il dossier 07 §5.2–§5.3 moltiplica β per `|C| / 0,5` e dice che lo sfondo conta più della luce
   (sagoma sul cielo del crepuscolo, neve sotto la Luna, bosco scuro). Il codice non ha né il colore del Prizrak né lo
   sfondo: il contrasto è sempre quello medio.
@@ -533,7 +545,7 @@ scansa e lo dice; un controllore su due chiama i militari. Di notte, a luci spen
   §4.6 dà a Meiningen una base mediana dello strato di 8800 m in aprile e 10 100 m in ottobre (U 0,4, η 0,27); il codice dà
   circa 9600 e 9550 m (U 0,4, η 0,25). Il meteo in quota è del capitolo E2.
 - **Luci e fiamma.** Il commento nel codice e il dossier 07 §5.3 dicono che le luci e la fiamma «non chiedono contrasto»;
-  la formula però le fa passare dalla stessa soglia `C_s(E)`, che di notte le riduce fino a 22 volte (`difesa.cpp:455–457`).
+  la formula però le fa passare dalla stessa soglia `C_s(E)`, che di notte le riduce fino a 22 volte (`difesa.cpp:828–831`).
   Il dossier dice che la fiamma si vede «a decine di km»: col codice, di notte, a 10 km si vede col 75% in un minuto, a 20 km
   col 16%.
 - **Gli equipaggi in volo.** Il dossier 23 §6.8 dà le probabilità di Andrews per distanza e luce (di giorno, non allertati:
@@ -541,9 +553,9 @@ scansa e lo dice; un controllore su due chiama i militari. Di notte, a luci spen
   (STIMA). Per la notte il dossier non ha dati [B].
 - **I caccia** hanno soglie fisse e niente probabilità; il dossier 07 §5.2 avrebbe per un pilota allertato, di fronte, con
   30 km di visibilità, una distanza al 50% di 3,1 km di giorno e 1,0 km con la Luna piena.
-- **La firma IR.** Il dossier 06 §5 (firma, trasmittanza, portata), il 07 §7.3 (meteo sui sensori IR) e il 02 §2.4 (IRST)
-  non hanno ancora codice. La visione §7.1 prevede l'IRST sul modello dell'OLS-27 e un avvisatore di lancio IR: nessuno
-  dei due c'è.
+- **La firma IR.** Il modello del dossier 06 §5 (superfici, pennacchio, trasmittanza) non ha codice: le firme del gioco
+  sono tabelle per classe (§C4.3.9), e quella del Prizrak è una classe in più dalla 0.82.0 (§C4.3.7). L'IRST sul modello
+  dell'OLS-27 c'è dalla 0.78.0 (§C4.3.9); l'avvisatore di lancio dalla 0.83.0 (capitolo D4, §D4.3.5).
 
 **Altri limiti:**
 
@@ -558,7 +570,7 @@ scansa e lo dice; un controllore su due chiama i militari. Di notte, a luci spen
   al suolo (dossier 07 §4.5), è coperta solo in parte dalla soglia di 0,01 lux.
 - **Niente abbagliamento** per chi guarda verso il Sole (dossier 07 §5.3), niente visori notturni per il nemico (§5.4),
   niente adattamento al buio di chi guarda. Il vostro adattamento al buio (volume 1, capitolo 11, §11.8) è solo disegno.
-- **Il suono** non scopre nessuno.
+- **Il suono** non scopre nessuno, salvo la raffica del cannone (§C4.3.8).
 
 ## C4.7 Casi di prova
 

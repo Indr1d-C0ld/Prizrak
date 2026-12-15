@@ -1,6 +1,6 @@
 # B3 — Comandi di volo e autopilota
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026. Fonti: dossier 09 §3; codice in
+*Volume 2, riferimento tecnico. Scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026). Fonti: dossier 09 §3; codice in
 `engine/nucleo/src/volo.cpp` (`Aereo::leggi_di_controllo`), `engine/app/volo_rotta.cpp`, `engine/app/volo_prova.cpp`,
 `engine/piattaforma/src/ingressi.cpp`; leggi e guadagni in `data/aerei/prizrak/comandi_volo.toml`. Nel volume 1:
 capitolo 3, §3.2–3.4; capitolo 2, §2.10 e §2.12.*
@@ -40,7 +40,7 @@ all'orizzonte, quota, rotta, cerchio, ippodromo, rientro alla base e inseguiment
 
 ## B3.3 Il modello
 
-Le leggi girano a ogni sotto-passo di 1/120 s, prima dell'integrazione (`Aereo::passo`, `volo.cpp:686`).
+Le leggi girano a ogni sotto-passo di 1/120 s, prima dell'integrazione (`Aereo::passo`, `volo.cpp:688`).
 Simboli comuni: V la velocità rispetto all'aria (m/s, non meno di 50 nelle leggi), g0 = 9,80665 m/s², θ il beccheggio,
 φ il rollio, α l'incidenza, β la derapata, p, q, r le velocità angolari in assi corpo (rad/s), n_z il fattore di carico
 misurato, q̄ = ½ρV² la pressione dinamica (Pa).
@@ -50,24 +50,24 @@ misurato, q̄ = ½ρV² la pressione dinamica (Pa).
 Gli ingressi arrivano in `ComandiVolo` (`volo.hpp:78`): cloche x e y da −1 a 1 (y positivo = tirare), pedaliera da −1
 a 1, manetta da 0 (minimo) a 1 (massimale), postbruciatore sì o no.
 
-- **Tasti** (`VoloProva::passo`, `volo_prova.cpp:2136–2145`). Frecce, `,` e `.` muovono cloche e pedaliera a
+- **Tasti** (`VoloProva::passo`, `volo_prova.cpp:2693–2702`). Frecce, `,` e `.` muovono cloche e pedaliera a
   **3 unità al secondo** finché si tengono, e tornano al centro a 5 unità al secondo. Fondo corsa in 0,33 s.
-- **Assi del joystick** (`ingressi.cpp:342–346`): zona morta z e curva e, poi la somma con i tasti, limitata a ±1:
+- **Assi del joystick** (`ingressi.cpp:354–358`): zona morta z e curva e, poi la somma con i tasti, limitata a ±1:
 
       u = segno(v) · min((|v| − z)/(1 − z), 1)^e     per |v| > z;   u = 0 altrimenti
 
   Di serie z = 0,02 ed e = 1 (una retta). Il preset del TCA Sidestick Airbus ha 0,02 e 1,5 sulla cloche, 0,06 e 1,5
-  sulla pedaliera (`comandi.cpp:99`). Dalle opzioni, scheda JOYSTICK: zona da 0 a 0,12, curva da 1 a 3.
+  sulla pedaliera (`comandi.cpp:100`). Dalle opzioni, scheda JOYSTICK: zona da 0 a 0,12, curva da 1 a 3.
 - **Gamepad**: zona morta fissa di 0,02, lineare.
 - **Manetta**: coi tasti `=` e `-` corre a 0,5 al secondo (tutta la corsa in 2 s). Un asse prende il comando solo quando
-  si muove di più di 0,004 (`ingressi.cpp:361–371`). `Tab` inverte il postbruciatore.
+  si muove di più di 0,004 (`ingressi.cpp:373–383`). `Tab` inverte il postbruciatore.
 - **Il corpo del pilota** (volume 1, §3.12): con l'ipossia le mani ritardano, primo ordine con τ = 0,05 + 1,5·ipossia
   s; svenuto, la cloche torna al centro.
-- **Senza corrente**: finita la batteria la cloche e la pedaliera valgono zero (`volo_prova.cpp:2178`).
+- **Senza corrente**: finita la batteria la cloche e la pedaliera valgono zero (`volo_prova.cpp:2735`).
 
 ### B3.3.2 Beccheggio: si comanda il fattore di carico
 
-Il comando del pilota (`volo.cpp:532`):
+Il comando del pilota (`volo.cpp:534`):
 
     n_cmd = 1 + y·(n_max − 1)      per y ≥ 0
     n_cmd = 1 − y·(n_min − 1)      per y < 0
@@ -75,16 +75,16 @@ Il comando del pilota (`volo.cpp:532`):
 
 Cloche al centro: 1 g, la traiettoria resta quella che è. Tutta tirata 7 g, tutta spinta −2,5 g.
 n_massa è il limite della struttura (capitolo E1): n_max · 21 650 kg / m quando la massa supera i 21 650 kg
-(`volo_comandi.cpp:333`), cioè 5,8 g a 26,1 t.
+(`volo_comandi.cpp:367`), cioè 5,8 g a 26,1 t.
 
-Il **guadagno con la pressione dinamica** (`volo.cpp:574`) vale per tutti e tre gli assi:
+Il **guadagno con la pressione dinamica** (`volo.cpp:576`) vale per tutti e tre gli assi:
 
     k_s = clamp(q̄_rif / max(q̄, q̄_min), 0,2, 6)       q̄_rif = 30 000 Pa, q̄_min = 4000 Pa
 
 Fa quel che sui Su-24 e Su-27 facevano gli automatismi del rapporto di trasmissione: poca superficie quando l'aria è
 densa e veloce, molta quando è lenta.
 
-L'**anello esterno** sul fattore di carico, con integrale, dà la velocità di beccheggio voluta (`volo.cpp:575–577`):
+L'**anello esterno** sul fattore di carico, con integrale, dà la velocità di beccheggio voluta (`volo.cpp:577–579`):
 
     e = n_cmd − n_z
     q_cmd = (g0/V) · (n_cmd − cosθ·cosφ + K_p·e + I)
@@ -92,11 +92,11 @@ L'**anello esterno** sul fattore di carico, con integrale, dà la velocità di b
 Il primo termine è la velocità di beccheggio di una traiettoria che si curva a n_cmd; K_p·e e l'integrale I correggono
 quel che resta.
 
-L'**anello interno** sulla velocità di beccheggio dà l'equilibratore (`volo.cpp:585`):
+L'**anello interno** sulla velocità di beccheggio dà l'equilibratore (`volo.cpp:587`):
 
     δe_cmd = K_q · k_s · (q − q_cmd)       in gradi, con q − q_cmd in °/s; δe positivo = muso giù
 
-**L'integrale condizionato con anti-windup** (`volo.cpp:586–590`):
+**L'integrale condizionato con anti-windup** (`volo.cpp:588–592`):
 
     I ← clamp(I + K_i · e · Δt, −1,5, +1,5)
 
@@ -107,7 +107,7 @@ spegne dai tasti (`Aereo::sau`), non quando lo scollega la cloche.
 ### B3.3.3 I limitatori
 
 **Il limitatore di α** (sul modello dell'OPR del Su-27, ОПР, «limitatore dei regimi limite») non tocca l'equilibratore:
-mette un tetto alla velocità di beccheggio (`volo.cpp:578–582`):
+mette un tetto alla velocità di beccheggio (`volo.cpp:580–584`):
 
     q_lim = (g0/V) · (n_z − cosθ·cosφ) + K_α · (α_max − α)
     q_cmd ← min(q_cmd, q_lim)
@@ -118,7 +118,7 @@ non lascia più niente. A α = 4° il margine è 30°/s, a 23° è 1,5°/s.
 **Il limite di g** è il clamp di n_cmd del §B3.3.2. Non è un tetto rigido: n_z può superarlo di poco nei transitori
 (la prova arriva fino a 7,6 g).
 
-**Le segnalazioni** (`volo.cpp:583–584`, `volo_hud.cpp:669–670`):
+**Le segnalazioni** (`volo.cpp:585–586`, `volo_hud.cpp:921–922`):
 
 | Avviso sull'HUD | Quando | Anche |
 |---|---|---|
@@ -133,7 +133,7 @@ un'altra cosa e sta nelle righe di stato (capitolo E1).
     p_cmd = x · p_max                         p_max = 200°/s
     δa_cmd = K_r · k_s · (p_cmd − p)          in gradi, con p in °/s; limitato a ±25°
 
-Lasciata la cloche, p_cmd = 0: l'aereo smette di rollare e resta inclinato (`volo.cpp:533`, `:591`).
+Lasciata la cloche, p_cmd = 0: l'aereo smette di rollare e resta inclinato (`volo.cpp:535`, `:593`).
 
 ### B3.3.5 Imbardata: smorzatore e coordinazione
 
@@ -141,12 +141,12 @@ Lasciata la cloche, p_cmd = 0: l'aereo smette di rollare e resta inclinato (`vol
     δr_cmd = K_β · k_s · β + K_rr · k_s · (r_coord − r) + pedaliera · 30°       (β e r in gradi e °/s)
 
 Il primo termine annulla la derapata, il secondo dà la velocità d'imbardata di una virata coordinata e smorza il
-resto (`volo.cpp:592–593`). I pedali si sommano in diretta, per le correzioni fini. Lo stesso smorzatore tiene la prua
+resto (`volo.cpp:594–595`). I pedali si sommano in diretta, per le correzioni fini. Lo stesso smorzatore tiene la prua
 con un motore spento (capitolo B2).
 
 ### B3.3.6 Gli attuatori e l'idraulica
 
-Ogni superficie insegue il suo comando con un primo ordine a velocità limitata (`volo.cpp:595–604`):
+Ogni superficie insegue il suo comando con un primo ordine a velocità limitata (`volo.cpp:597–606`):
 
     passo = (δ_cmd − δ) · (1 − e^(−Δt/τ_a)),   limitato a ±v_a·Δt
 
@@ -157,7 +157,7 @@ Ogni superficie insegue il suo comando con un primo ordine a velocità limitata 
 
 ### B3.3.7 Sulle ruote
 
-Con almeno una ruota o lo scafo a terra il comando di volo non cerca un carico (`volo.cpp:511–525`): il SAU si
+Con almeno una ruota o lo scafo a terra il comando di volo non cerca un carico (`volo.cpp:513–527`): il SAU si
 spegne, l'integrale si azzera, e la cloche muove le superfici quasi in diretta.
 
     δe_cmd = clamp(8 · (q − 5°/s · y), −25°, +15°)      (q in °/s)
@@ -175,18 +175,18 @@ gli alettoni bastano. Movimenti, limiti e firma sono nel volume 1, §3.8.
 
 ### B3.3.9 Il SAU: regole comuni
 
-Il SAU non muove le superfici: sostituisce la cloche, dando n_cmd e p_cmd al fly-by-wire (`volo.cpp:536–571`). I
+Il SAU non muove le superfici: sostituisce la cloche, dando n_cmd e p_cmd al fly-by-wire (`volo.cpp:538–573`). I
 limitatori restano sopra.
 
     p_cmd = clamp(K_φ · (φ_cmd − φ), ±100°/s)                 K_φ = 2 s⁻¹
     base = 1 / max(cosφ, 0,3)  per |φ| < 75°;   base = 0,5  oltre
     n_cmd ← clamp(n_cmd, 0, 4 g)
 
-- **Scollegamento**: la cloche oltre 0,12 su uno dei due assi spegne qualunque modo (`volo.cpp:508`). Coi tasti ci vuole
+- **Scollegamento**: la cloche oltre 0,12 su uno dei due assi spegne qualunque modo (`volo.cpp:510`). Coi tasti ci vuole
   meno di mezzo decimo di secondo. La pedaliera non scollega.
 - **Inserire un modo** fissa la quota impostata a quella di adesso e azzera l'integrale (`Aereo::sau`). Passando fra
   ROTTA, CIR e QUOTA la quota impostata resta.
-- **Lo spengono** (`VoloProva::effetti_avionica`, `volo_prova.cpp:404–417`): il SAU guasto, anche solo a tratti; pitot o
+- **Lo spengono** (`VoloProva::effetti_avionica`, `volo_prova.cpp:515–528`): il SAU guasto, anche solo a tratti; pitot o
   presa statica fuori uso; in ROTTA e CIR il calcolatore muto o la navigazione persa. L'ippodromo si perde col SAU o col
   calcolatore muti; il volo sul suolo col SAU, il Relyef o il radioaltimetro muti.
 - **La manetta** il SAU non la tocca, tranne in SUO (§B3.3.12).
@@ -208,7 +208,7 @@ limitato a ±1 g: i cambi di quota sono salite morbide. A regime la salita si fe
 
 ### B3.3.11 Rotta, cerchio, ippodromo, rientro
 
-**ROTTA** (tasto ROT, **SAU ROTTA**; `volo.cpp:558–563`). Dritti al punto, alla quota impostata:
+**ROTTA** (tasto ROT, **SAU ROTTA**; `volo.cpp:560–565`). Dritti al punto, alla quota impostata:
 
     errore = rilevamento del punto − rotta sul terreno (vento compreso)
     φ_cmd = clamp(K_ψ · errore, ±40°)       K_ψ = 1,2
@@ -224,7 +224,7 @@ punto a ogni passo; finiti i punti, QUOTA («ROTTA FINITA: SAU IN QUOTA»).
   (`verso_rientro`) finché la prua è entro 15° dal centro del teatro, poi va verso il centro, e riprende il punto quando
   dal limite ha 3 km più del raggio di virata. Se capita due volte per lo stesso punto, lo abbandona e passa in QUOTA.
 
-**CIR** (**SAU CERCHIO** e il raggio; `volo.cpp:539–557`). Il punto è quello che la torretta guarda, o il punto scelto
+**CIR** (**SAU CERCHIO** e il raggio; `volo.cpp:541–559`). Il punto è quello che la torretta guarda, o il punto scelto
 sulla pagina PIAN, o il prossimo. Il raggio parte dalla distanza di adesso, fra 1 e 20 km; il verso è quello in cui si
 sta già virando.
 
@@ -258,7 +258,7 @@ virata (la curvatura è g0·tanφ/V²), a passi di 100 m fino a L = clamp(V·t_a
 H(d) è il terreno, o la cima di una torre o ciminiera se è più alta; h_imp l'altezza impostata. Vale la salita più
 ripida che serve per passare ogni punto del profilo: l'aereo non scende finché non ha passato il rilievo.
 
-**La legge** (`volo.cpp:568`): al posto della quota,
+**La legge** (`volo.cpp:570`): al posto della quota,
 
     n_cmd = clamp(base + K_s · (γ_cmd − γ) · V/g0 / max(cosφ, 0,3), n_min_reg, n_max_reg)      K_s = 1 s⁻¹
 
@@ -319,20 +319,20 @@ STIMA [B] del dossier 09 §3.2–3.3, tarato sulle prove del motore.
 
 | Grandezza | Valore | Dove | Conf. |
 |---|---|---|---|
-| k_s fra | 0,2 e 6 | `volo.cpp:574` | STIMA |
-| Integrale: limite; solo con \|e\| sotto | ±1,5 g; 0,5 g | `volo.cpp:589–590` | STIMA |
-| Soglie degli avvisi | α_max − 0,5°; n_max − 0,2, n_min + 0,2 | `volo.cpp:583–584` | STIMA |
-| SAU: n; p; coseno minimo; rovesciato | 0…4 g; ±100°/s; 0,3; oltre 75° → 0,5 g | `volo.cpp:564–570` | STIMA |
-| Cerchio: margine sul più stretto; piega | 0,9 · 55°; 1,5 | `volo.cpp:547–551` | STIMA |
-| Sulle ruote: guadagno; rateo a fondo corsa | 8; 5°/s | `volo.cpp:521` | dossier 25 §C3 (3°/s); STIMA |
-| Tasti: salita; ritorno | 3; 5 unità/s | `volo_prova.cpp:2138` | STIMA |
-| Manetta coi tasti | 0,5 /s | `volo_prova.cpp:2156` | STIMA |
-| Assi: zona morta; curva (di serie) | 0,02; 1 | `comandi_dati.hpp:73` | STIMA |
+| k_s fra | 0,2 e 6 | `volo.cpp:576` | STIMA |
+| Integrale: limite; solo con \|e\| sotto | ±1,5 g; 0,5 g | `volo.cpp:591–592` | STIMA |
+| Soglie degli avvisi | α_max − 0,5°; n_max − 0,2, n_min + 0,2 | `volo.cpp:585–586` | STIMA |
+| SAU: n; p; coseno minimo; rovesciato | 0…4 g; ±100°/s; 0,3; oltre 75° → 0,5 g | `volo.cpp:566–572` | STIMA |
+| Cerchio: margine sul più stretto; piega | 0,9 · 55°; 1,5 | `volo.cpp:549–553` | STIMA |
+| Sulle ruote: guadagno; rateo a fondo corsa | 8; 5°/s | `volo.cpp:523` | dossier 25 §C3 (3°/s); STIMA |
+| Tasti: salita; ritorno | 3; 5 unità/s | `volo_prova.cpp:2695` | STIMA |
+| Manetta coi tasti | 0,5 /s | `volo_prova.cpp:2713` | STIMA |
+| Assi: zona morta; curva (di serie) | 0,02; 1 | `comandi_dati.hpp:77` | STIMA |
 | Raggio del cerchio: minimo, massimo, passo | 1; 20; 0,5 km | `volo_rotta.cpp:15` | PROPOSTA DI GIOCO |
-| Ippodromo: raggio minimo; gambe; passo; punto avanti; margine dal limite | 2 km; 4–40 km (20); 1 km; 4 km; 1,5 km | `volo_rotta.cpp:17–19`, `volo_prova.hpp:467` | PROPOSTA DI GIOCO |
+| Ippodromo: raggio minimo; gambe; passo; punto avanti; margine dal limite | 2 km; 4–40 km (20); 1 km; 4 km; 1,5 km | `volo_rotta.cpp:17–19`, `volo_prova.hpp:1203` | PROPOSTA DI GIOCO |
 | RIT: cerchio sulla base | 3 km | `RIT_ARRIVO_M` | PROPOSTA DI GIOCO |
-| Rientro dal limite: entrata; margine; prua; spazio | 1,5 km; 500 m; 15°; 3 km | `volo_prova.hpp:451` | STIMA |
-| SUO: minimo automatico; a direttore; massimo | 200; 100; 1500 m | `volo_prova.hpp:475` | dossier 09 §3.3 [B]; STIMA il massimo |
+| Rientro dal limite: entrata; margine; prua; spazio | 1,5 km; 500 m; 15°; 3 km | `volo_prova.hpp:1187` | STIMA |
+| SUO: minimo automatico; a direttore; massimo | 200; 100; 1500 m | `volo_prova.hpp:1211` | dossier 09 §3.3 [B]; STIMA il massimo |
 | SUO: col vento (≥ 15, ≥ 23 m/s) | +100, +200 m | `volo_rotta.cpp:632` | STIMA |
 | SUO: profilo; passo | 2–6 km; 100 m | `volo_rotta.cpp:25` | STIMA |
 | SUO: salita massima; cabrata | 20°; 3,5 g | `volo_rotta.cpp:26` | STIMA |
@@ -375,9 +375,9 @@ STIMA [B] del dossier 09 §3.2–3.3, tarato sulle prove del motore.
 
 **Discordanze col dossier 09** (vale il codice):
 - **Rollio e imbardata.** Il dossier §3.2 li vuole meccanici con servocomandi, smorzatori e aumento di stabilità, come
-  il Su-27. Il codice ha un rollio a comando di velocità del tipo fly-by-wire (`volo.cpp:533`, `:591`).
+  il Su-27. Il codice ha un rollio a comando di velocità del tipo fly-by-wire (`volo.cpp:535`, `:593`).
 - **Forma della legge di beccheggio.** Il dossier: δe = Kc(H, q̄)·Prefiltro(cloche) − Kq(q̄)·q − Knz(q̄)·Filtro(n − 1),
-  col prefiltro di 0,1–0,2 s. Il codice: comando di n con integrale e anello interno su q (`volo.cpp:575–590`); niente
+  col prefiltro di 0,1–0,2 s. Il codice: comando di n con integrale e anello interno su q (`volo.cpp:577–592`); niente
   prefiltro, guadagno solo in q̄.
 - **Modi del fly-by-wire.** Il dossier ha «decollo-atterraggio», «volo» e «collegamento rigido», l'emergenza in cui
   l'aereo instabile diverge lentamente. Il codice ha solo il volo e il comando diretto sulle ruote; il collegamento
@@ -393,7 +393,7 @@ STIMA [B] del dossier 09 §3.2–3.3, tarato sulle prove del motore.
   momento di cerniera, e mancano i guasti dei canali, del calcolatore del guadagno, del sensore di α e dello smorzatore
   d'imbardata.
 - **SUO.** Il dossier: si scollega solo col pulsante o con la cabrata; il codice lo scollega con la cloche, scelta di
-  sicurezza dell'utente (`volo.cpp:507–509`). Il dossier: +3 g in salita, −0,5 g in discesa, profilo di 5–10 km; il
+  sicurezza dell'utente (`volo.cpp:509–511`). Il dossier: +3 g in salita, −0,5 g in discesa, profilo di 5–10 km; il
   codice: i regimi della tabella del §B3.3.12, profilo di 2–6 km.
 - **SAU coi sensori simulati.** Il dossier §3.3 vuole che l'autopilota legga i sensori con i loro errori, per tutti gli
   aerei. Il codice usa la quota e la velocità verticale vere; solo la posizione in ROTTA passa dall'inerziale.

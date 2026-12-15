@@ -13,7 +13,7 @@ difesa. Dalla 0.83 c'è anche il disturbatore di bordo, un ripetitore d'inganno:
 
 ## C5.2 Stato
 
-*All'8/11/2026, versione 0.72.7.*
+*Scritto all'8/11/2026, versione 0.72.7; riletto alla 0.104.0 (15/12/2026).*
 
 | Parte | Stato | Da quando |
 |---|---|---|
@@ -31,15 +31,19 @@ difesa. Dalla 0.83 c'è anche il disturbatore di bordo, un ripetitore d'inganno:
 | Avvisatore di lancio (spia PUSK) | *nel gioco*: infrarosso, classe Mak-UL; capitolo D4, §D4.3.5 | nodo 83 (0.83.0) |
 | Localizzatore antiradar (selettore LOCALIZZ.) | *nel gioco*: ricevitore passivo che designa la Kh-58, descritto nel capitolo D1, §D1.3.8 | nodo 77 (0.77.0) |
 | Chaff e bengala | *nel gioco*: capitolo D4 | nodo 83 (0.83.0) |
+| Beryoza: sente anche i radar dei reparti NATO e, dalla 0.84, quelli dei reparti del Patto (in `radar_mobili_`) | *nel gioco* | nodi 82 e 84 (0.82.0, 0.84.0) |
+| Avvisatore radar dei caccia NATO, agganciati dal radar di bordo o illuminati per l'R-27R | *nel gioco*: si manovra, ed è una prova (grado 4) | nodo 82 (0.82.0), regola `nato_082` |
+| Disturbo di rumore dei Mi-8PPA sui radar di scoperta (§C5.3.11) | *nel gioco* | nodo 101 (0.101.0), regola `fronte_101` |
 | Beryoza: il lampo del radar meteo degli aerei di linea, senza lettera, col tono un'ottava sotto; la metà davanti cieca a quei lampi quando il radar di bordo o il radar meteo emette (§C5.3.10) | *nel gioco*, solo disegno e suono | nodo 94 (0.94.0), regola `civili_094` |
 
 ## C5.3 Il modello
 
 ### C5.3.1 La Beryoza: quali radar entrano nell'elenco
 
-`DifesaAerea::passo`, in fondo (`engine/app/difesa.cpp:710–754`), rifà da capo a ogni passo di 1/60 s l'elenco dei
+`DifesaAerea::passo`, in fondo (`engine/app/difesa.cpp:1267–1312`), rifà da capo a ogni passo di 1/60 s l'elenco dei
 **contatti**. Guarda tutti i radar della difesa: quelli dei siti (`radar_`), quelli che si muovono, cioè caccia in fase
-di vettore e SAM del Patto (`radar_mobili_`, dal nodo 53), e l'E-3 (`radar_aerei_`, dal nodo 72). Un radar entra
+di vettore e SAM del Patto (`radar_mobili_`, dal nodo 53; dalla 0.82 anche i radar accesi dei reparti NATO, dalla 0.84 quelli
+dei reparti del Patto: `VoloProva::nato_radar_mobili`), e l'E-3 (`radar_aerei_`, dal nodo 72). Un radar entra
 nell'elenco se passa cinque prove, in quest'ordine:
 
 1. **È acceso** e la sua frequenza sta nella banda: `f_min ≤ f ≤ f_max`, cioè 4,4–10 GHz, estremi compresi.
@@ -87,23 +91,23 @@ Un radar che non vi guarda si sente solo da vicino: a −30 dB di lobi laterali,
 ### C5.3.2 Direzione e precisione
 
 Il rilevamento vero, rispetto alla prua e positivo a destra, è `vero = atan2(Δx, Δy) − prua`, riportato a ±180°.
-L'apparato lo sbaglia di un errore uniforme (`difesa.cpp:746–748`):
+L'apparato lo sbaglia di un errore uniforme (`difesa.cpp:1303–1305`):
 
 ```
 rilevamento = vero + p · u        u uniforme in [−1, 1)
 p = 10° se |vero| ≤ 50°;  20° se |vero| ≤ 110°;  45° oltre
 ```
 
-`u` viene da `scarto(seme, radar + 1, ⌊2t⌋)` (`difesa.cpp:33`): deterministico, uguale per tutto un mezzo secondo,
+`u` viene da `scarto(seme, radar + 1, ⌊2t⌋)` (`difesa.cpp:38`): deterministico, uguale per tutto un mezzo secondo,
 nuovo al mezzo secondo dopo. Così la spia non trema a ogni passo, e un nastro rigiocato dà gli stessi errori.
 
-Sul pannello (`VoloProva::disegna_spo15`, `engine/app/volo_prova.cpp:3440`) ci sono dieci spie di settore, a ±10°,
+Sul pannello (`VoloProva::disegna_spo15`, `engine/app/volo_prova.cpp:4534`) ci sono dieci spie di settore, a ±10°,
 ±30°, ±50°, ±90° e ±150°. Ogni contatto accende **la spia più vicina** al suo rilevamento (con l'errore). Non c'è
 interpolazione fra due spie e non c'è una spia di elevazione.
 
 ### C5.3.3 Minaccia principale, spie, scala, lettere
 
-**Minaccia principale** (`disegna_spo15` e `VoloProva::strumenti`, `volo_prova.cpp:3943`): fra i contatti vince chi vi
+**Minaccia principale** (`disegna_spo15` e `VoloProva::strumenti`, `volo_prova.cpp:5076`): fra i contatti vince chi vi
 **aggancia**; a parità, chi ha il **livello** più alto. La sua spia di settore ha l'alone.
 
 **Scala di potenza.** Dieci spie, le prime sette gialle e le ultime tre rosse:
@@ -116,11 +120,11 @@ Un contatto appena sopra la soglia ne accende una; 27 dB o più le accendono tut
 
 **Tipo.** Il pannello ha sei sigle: CAC, LUN, MED, COR, SCO, ALT. Il codice ne accende due sole: **MED** se la minaccia
 principale è un radar d'inseguimento (l'HPI, i radar di tiro del Kub e del Krug), **SCO** per tutti gli altri, compresi i
-radar dei caccia, che sono a settore (`volo_prova.cpp:3492` e `:3950`). Il tipo viene dal contatto stesso
-(`Contatto::genere`, `difesa.cpp:752`), che lo prende dai dati del radar anche per quelli che si muovono e non stanno in
+radar dei caccia, che sono a settore (`volo_prova.cpp:4595` e `:5083`). Il tipo viene dal contatto stesso
+(`Contatto::genere`, `difesa.cpp:1309`), che lo prende dai dati del radar anche per quelli che si muovono e non stanno in
 `radar()`. Fino alla 0.72.6 si leggeva da `radar()`, e un caccia come minaccia principale leggeva `radar()[−1]`, fuori
 dal vettore; la 0.72.7 l'ha corretto. È solo disegno e suono: non cambia il volo.
-Internamente il contatto ha la lettera `X` se il radar è a onda continua, altrimenti nessuna (`difesa.cpp:751`); la usa
+Internamente il contatto ha la lettera `X` se il radar è a onda continua, altrimenti nessuna (`difesa.cpp:1308`); la usa
 solo la prova automatica.
 
 **AGG**, rossa e lampeggiante (8 passi accesa, 8 spenta): la minaccia principale vi sta illuminando per guidare
@@ -133,17 +137,17 @@ solo la prova automatica.
    illuminarvi sparisce al passo dopo.
 3. La scena legge l'elenco quando disegna: spie, alone, scala, MED o SCO, AGG, CW; e la striscia in basso nelle viste
    alta, sensore e carta (`StrumentiVolo::spo_*`).
-4. L'HUD scrive `AGG` col rilevamento del contatto agganciato più forte (`volo_hud.cpp:651`), e la spia di pericolo si
-   accende (`VoloProva::in_pericolo`, `volo_prova.cpp:4534`).
+4. L'HUD scrive `AGG` col rilevamento del contatto agganciato più forte (`volo_hud.cpp:877`), e la spia di pericolo si
+   accende (`VoloProva::in_pericolo`, `volo_prova.cpp:5702`).
 5. Fuori dalla simulazione, i suoni (§C5.3.5).
 
 Se la Beryoza è spenta o guasta (`Avionica::spo15`, pagina AVI) il pannello è nero e la cuffia tace. Il conto dei
-contatti va, una volta al secondo, nella telemetria del volo come `minacce` (`CampioneVolo`, `missione.cpp:226`),
+contatti va, una volta al secondo, nella telemetria del volo come `minacce` (`CampioneVolo`, `missione.cpp:756`),
 per l'analisi del debriefing; non entra nella simulazione.
 
 ### C5.3.5 In cuffia
 
-`VoloProva::suoni` (`engine/app/volo_comandi.cpp:274–290`), dalla 0.72.4:
+`VoloProva::suoni` (`engine/app/volo_comandi.cpp:287–311`), dalla 0.72.4:
 - un radar che **entra** nell'elenco, e prima non c'era, dà `spo_scoperta`: due note, 900 e 1200 Hz;
 - **agganciati**, `spo_aggancio` ogni 30 passi, cioè ogni mezzo secondo: un trillo 1500/1800 Hz;
 - il volume è la manopola `spo_vol` del pannello GUERRA EL.: 0, metà, pieno. Parte a metà.
@@ -153,9 +157,9 @@ Un radar rotante sparisce e torna a ogni giro, e quindi dà le due note a ogni g
 
 ### C5.3.6 Le emissioni del Prizrak
 
-`VoloProva::emette` (`volo_prova.cpp:4359`) dice se il Prizrak sta trasmettendo qualcosa. Serve alla misura `emissioni`
-degli esercizi (`esercizio.cpp:168`). A ogni passo `VoloProva` passa alla difesa che cosa è acceso
-(`volo_prova.cpp:2254–2257`, `volo_radar_meteo.cpp:39`):
+`VoloProva::emette` (`volo_prova.cpp:5526`) dice se il Prizrak sta trasmettendo qualcosa. Serve alla misura `emissioni`
+degli esercizi (`esercizio.cpp:214`). A ogni passo `VoloProva` passa alla difesa che cosa è acceso
+(`volo_prova.cpp:2863–2866`, `volo_radar_meteo.cpp:39`):
 
 | Apparato | Emette quando | Chiamata |
 |---|---|---|
@@ -165,7 +169,7 @@ degli esercizi (`esercizio.cpp:168`). A ogni passo `VoloProva` passa alla difesa
 | RSBN | finché funziona ed è la fonte del FIX | `DifesaAerea::rsbn` |
 | Radar meteo «Groza-P» | in ogni modo tranne GOTOV, se funziona | `DifesaAerea::radar_meteo(acceso, az, ridotta)` |
 
-**Il diagramma d'antenna** di tutti tranne il radar meteo è un cono (`DatiRelyef::guadagno`, `difesa.cpp:86`). L'asse
+**Il diagramma d'antenna** di tutti tranne il radar meteo è un cono (`DatiRelyef::guadagno`, `difesa.cpp:91`). L'asse
 sta nel piano di simmetria, abbassato di `asse_giu` sotto l'avanti dell'aereo. Detto `θ` l'angolo fra l'asse e la
 direzione dell'ascoltatore, negli assi dell'aereo:
 
@@ -220,7 +224,8 @@ gioco). Il radar entra anche nel conto comune (`sentito_s`, allerta, punto dei d
 **Gli avvisatori degli aerei.** Una volta al secondo, per ogni aereo dei nostri (di una base del Patto, di un tipo della lista
 `beryoza_tipi`), la stessa formula con la soglia dell'SPO-15 (`data/sensori/spo15.toml`): se sente, conta (`avvisatori_amici`), ed è
 un indizio a est (`est_elint:avvisatore`, grado 2). Chi è agganciato dal radar resta in `agganciati_dal_radar` coi suoi secondi: è il
-dato che leggeranno gli avvisatori dei caccia NATO del nodo 82; oggi non produce indizi.
+dato che leggono gli avvisatori dei caccia NATO dalla 0.82.0: chi ne è agganciato, o illuminato per l'R-27R, manovra dopo 2 s
+(`rwr_reazione_s`), e la registrazione del suo avvisatore è una prova a ovest (`rwr:caccia:<nominativo>`, grado 4; `volo_nato.cpp:158–169`).
 
 **Il PERICOLO dell'IFF** (0.80): col Parol' acceso e la leva su, il risponditore dà agli interrogatori sovietici il codice del giorno
 qualunque sia quello impostato, e la traccia è un «proprio». Ogni secondo così è contato, ed è un indizio a est (`est_iff:pericolo`,
@@ -228,7 +233,7 @@ grado 3).
 
 ### C5.3.7 Chi ascolta: identificazione, allerta, punto
 
-`DifesaAerea::ascolta` (`difesa.cpp:368`) gira **una volta al secondo**, al cambio del secondo intero. Per ogni
+`DifesaAerea::ascolta` (`difesa.cpp:712`) gira **una volta al secondo**, al cambio del secondo intero. Per ogni
 `Ascoltatore` dello scenario (`[[ascolto]]` in `data/scenari/slice_fulda.toml`) calcola la stessa formula a una via:
 
 ```
@@ -242,12 +247,12 @@ prove lo scrivono).
 
 | Passo | Regola | Codice |
 |---|---|---|
-| Sentito | `sentito_s += 1` per ogni secondo in cui sente; il conto **non si azzera** quando smette | `difesa.cpp:405–409` |
-| Identificato | al primo `sentito_s ≥ identifica_s` (5 s; 8 per l'RC-135) | `difesa.cpp:410` |
-| Allerta | ogni secondo in cui una stazione che ha identificato vi sente: se non c'è già un'allerta, ne apre una che comincia a `t + 20 s`; in ogni caso la fa durare fino a `t + 20 + 180 s` | `difesa.cpp:411–414` |
-| In allerta | le batterie valutano in `min(15, 5)` s e lanciano `min(6, 3)` s dopo l'aggancio | `difesa.cpp:595–596` |
-| Punto | due ascoltatori o più vi sentono **nello stesso secondo** (non serve che abbiano identificato): `punto_esm` | `difesa.cpp:417` |
-| Uso del punto | vale solo dentro la finestra d'allerta. Col centro di controllo, il centro sa (`t_prima` anticipato del suo ritardo) e dà l'ordine senza i suoi 30 s; senza centro, va alla batteria della missione, che punta l'HPI senza scoperta | `difesa.cpp:535–559`, `:580` |
+| Sentito | `sentito_s += 1` per ogni secondo in cui sente; il conto **non si azzera** quando smette | `difesa.cpp:778–782` |
+| Identificato | al primo `sentito_s ≥ identifica_s` (5 s; 8 per l'RC-135) | `difesa.cpp:783` |
+| Allerta | ogni secondo in cui una stazione che ha identificato vi sente: se non c'è già un'allerta, ne apre una che comincia a `t + 20 s`; in ogni caso la fa durare fino a `t + 20 + 180 s` | `difesa.cpp:784–787` |
+| In allerta | le batterie valutano in `min(15, 5)` s e lanciano `min(6, 3)` s dopo l'aggancio | `difesa.cpp:1080–1081` |
+| Punto | due ascoltatori o più vi sentono **nello stesso secondo** (non serve che abbiano identificato): `punto_esm` | `difesa.cpp:790` |
+| Uso del punto | vale solo dentro la finestra d'allerta. Col centro di controllo, il centro sa (`t_prima` anticipato del suo ritardo) e dà l'ordine senza i suoi 30 s; senza centro, va alla batteria della missione, che punta l'HPI senza scoperta | `difesa.cpp:1003–1028`, `:1065` |
 
 Agganciarvi resta affare del radar: il punto dice all'HPI dove guardare, non lo fa illuminare al posto suo. Il pilota
 non sa niente di tutto questo: lo legge nel debriefing, nella cronologia, nelle osservazioni e nella pagina PROVE, dove
@@ -403,19 +408,19 @@ mano.
 | Grandezza | Valore | Unità | Dove | Fonte | Conf. |
 |---|---|---|---|---|---|
 | Banda | 4,4–10,0, estremi compresi | GHz | `spo15.toml` `banda_ghz`; `DatiBeryoza` | dossier 02 §4.1 `[CYC-SPO15]` | [M] |
-| Copertura in elevazione | −30…+30, allargata di \|rollio\| | ° | `el_min_deg`, `el_max_deg`; `difesa.cpp:724` | dossier 02 §4.1 | [A] (±30°); STIMA l'allargamento |
+| Copertura in elevazione | −30…+30, allargata di \|rollio\| | ° | `el_min_deg`, `el_max_deg`; `difesa.cpp:1281` | dossier 02 §4.1 | [A] (±30°); STIMA l'allargamento |
 | Soglia, impulsi | −45 | dBm | `sensibilita_dbm` | dossier 06 §6.1 (classe dei RWR a cristallo video) | STIMA [B] |
 | Soglia, onda continua | −60 | dBm | `sensibilita_cw_dbm` | ragionamento in `spo15.toml` | STIMA [B] |
 | Guadagno d'antenna | 0 | dBi | `guadagno_dbi` | esempio del dossier 06 §6.1 | STIMA [B] |
 | Perdite | 3 | dB | `perdite_db` | idem | STIMA [B] |
 | Dinamica | 30 | dB | `dinamica_db` | dossier 02 §4.1 | [A] |
 | Passo della scala sul pannello | 3 (10 spie) | dB | `disegna_spo15` | il dossier dice 2 dB | discordanza, §C5.6 |
-| Precisione d'azimut | ±10 fino a 50°, ±20 fino a 110°, ±45 oltre | ° | `difesa.cpp:747` | dossier 02 §4.1; confine 110° nel codice | [M]; confine STIMA |
-| Ricambio dell'errore | 0,5 | s | `difesa.cpp:748` | — | STIMA |
+| Precisione d'azimut | ±10 fino a 50°, ±20 fino a 110°, ±45 oltre | ° | `difesa.cpp:1304` | dossier 02 §4.1; confine 110° nel codice | [M]; confine STIMA |
+| Ricambio dell'errore | 0,5 | s | `difesa.cpp:1305` | — | STIMA |
 | Spie di settore | ±10, ±30, ±50, ±90, ±150 | ° | `disegna_spo15` | dossier 02 §4.1 | [M] |
 | Tenuta del lampo d'un radar rotante | 0,15 | s | `LAMPO_S` | dossier 02 §4.1 («almeno 125 ms») | [M] |
 | Lampeggio di AGG | 8 passi accesa, 8 spenta | passi di 1/60 s | `disegna_spo15` | — | STIMA |
-| Toni | 900 e 1200 Hz; trillo 1500/1800 Hz ogni 0,5 s | Hz, s | `prepara.py`, `volo_comandi.cpp:284` | PROPOSTA DI GIOCO | — |
+| Toni | 900 e 1200 Hz; trillo 1500/1800 Hz ogni 0,5 s | Hz, s | `prepara.py`, `volo_comandi.cpp:297` | PROPOSTA DI GIOCO | — |
 
 Nel file ci sono anche, **non letti dal codice**: `sottobande_ghz`, `separazione_impulsi_db`, `spie_az_deg`,
 `errore_el_deg`, `tracce`, `cieca_avanti_con_radar_di_bordo`, `prf_instabile_senza_lettera`, `priorita_*`,
@@ -516,27 +521,28 @@ L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `c
   distinti solo a 6 dB, la soglia sulla zona di tiro: sono nei dati (`spo15.toml`) ma il codice non li legge. Il tipo
   sul pannello è MED o SCO e nient'altro.
 - **Non c'è la «pronta in 20 s»**: accesa, funziona subito.
-- **Non c'è la cecità della metà anteriore** quando il radar di bordo emette (dossier 02 §4.1). Il radar meteo, a
-  9,37 GHz, sta nella banda della Beryoza ma non la acceca.
-- La Beryoza **non sente il radar meteo** dei caccia, né radar civili, né ciò che non è nella difesa (`radar_`,
-  `radar_mobili_`, `radar_aerei_`).
+- **Non c'è la cecità della metà anteriore** quando il radar di bordo emette (dossier 02 §4.1), salvo per i lampi dei
+  radar meteo degli aerei di linea (dalla 0.94, §C5.3.10). Il radar meteo del Prizrak, a 9,37 GHz, sta nella banda della
+  Beryoza ma non la acceca per gli altri radar.
+- La Beryoza **non sente il radar meteo** dei caccia, né i radar civili a terra, né ciò che non è nella difesa (`radar_`,
+  `radar_mobili_`, `radar_aerei_`). Dalla 0.94 sente, solo come lampo, il radar meteo degli aerei di linea (§C5.3.10).
 - **Con la Beryoza spenta o guasta** il pannello è nero, ma la riga `AGG` dell'HUD e la spia di pericolo si accendono
-  ancora: leggono l'elenco dei contatti senza guardare se l'apparato funziona (`volo_hud.cpp:651`, `strumenti`,
+  ancora: leggono l'elenco dei contatti senza guardare se l'apparato funziona (`volo_hud.cpp:877`, `strumenti`,
   `in_pericolo`). Da decidere se è voluto.
 - **Gli ascoltatori** sentono senza tempo di scansione in frequenza, senza libreria e senza errori di posizione. Il
   conto dei secondi sentiti non si azzera mai: 5 secondi sparsi in un'ora bastano. I secondi si contano per stazione,
   non per apparato; `cosa` dice solo il primo apparato sentito nel secondo dell'identificazione.
 - **Una sola stazione sente tutto**: non c'è distinzione di banda fra gli ascoltatori. Le posizioni sono STIME: gli ESM
   NATO a terra sono una lacuna del dossier 06 §8.1.
-- **Il disturbo** non c'è (§C5.3.8); il localizzatore c'è dalla 0.77 e non emette (capitolo D1, §D1.3.8). Il laser non lo sente
-  nessuno.
+- **Il disturbo** c'è dalla 0.83 (§C5.3.8; capitolo D4); il localizzatore c'è dalla 0.77 e non emette (capitolo D1, §D1.3.8). Il
+  laser non lo sente nessuno.
 
 **Discordanze fra codice e dossier** (vale il codice).
 
 | Che cosa | Codice | Dossier |
 |---|---|---|
-| Confine fra «oltre» (±20°) e «dietro» (±45°) | 110° (`difesa.cpp:747`) | `spo15.toml` dice 90°, STIMA; dossier 02 §4.1 non lo dà |
-| Passo della scala di potenza | 3 dB, 10 spie (`volo_prova.cpp:3504`) | 2 dB su 30 dB (dossier 02 §4.1 [A]); `passo_potenza_db = 2` è letto ma non usato |
+| Confine fra «oltre» (±20°) e «dietro» (±45°) | 110° (`difesa.cpp:1304`) | `spo15.toml` dice 90°, STIMA; dossier 02 §4.1 non lo dà |
+| Passo della scala di potenza | 3 dB, 10 spie (`volo_prova.cpp:4606`) | 2 dB su 30 dB (dossier 02 §4.1 [A]); `passo_potenza_db = 2` è letto ma non usato |
 | Lettere del tipo | sigle CAC, LUN, MED, COR, SCO, ALT; accese solo MED (inseguimento) e SCO (il resto) | sei lettere П З Х Н F С; l'HAWK, CWAR e HPI, è Х (dossier 02 §4.1 [M]) |
 | Colori | spie di settore rosse, alone sulla principale | lampo verde a ogni rilevazione, gialle per la principale, rossa l'aggancio (dossier 02 §4.1 [M]) |
 | Toni | 900/1200 Hz e trillo 1500/1800 Hz ogni 0,5 s, «i toni veri non si sono trovati» | 400 Hz in ricerca, 800 Hz in inseguimento, 800 Hz intermittente ogni 0,25 s (dossier 02 §4.1 [M]; anche in `spo15.toml`) |

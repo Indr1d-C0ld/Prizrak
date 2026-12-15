@@ -1,6 +1,6 @@
 # D4 — Contromisure
 
-*Versione 0.83.0, 11/11/2026. Regola `contromisure_083` (A1, §A1.3.8). Codice: `engine/app/contromisure.*`,
+*Versione 0.83.0, 11/11/2026; riletto alla 0.104.0 (15/12/2026). Regola `contromisure_083` (A1, §A1.3.8). Codice: `engine/app/contromisure.*`,
 `volo_contromisure.cpp`; dati: `data/sensori/contromisure.toml`. Per chi gioca: volume 1, capitolo 10, §10.12.*
 
 ## D4.1 Cosa simula
@@ -23,7 +23,8 @@ soglia. Nessuna tecnica di disturbo è descritta oltre il nome e l'effetto, ness
 *Nel gioco* dalla 0.83.0, dietro la regola `contromisure_083` (spenta per i nastri < 0.83: lì chaff e bengala scalano le
 cartucce e basta, come alla 0.82.1). *Non nel gioco:* un disturbatore infrarosso (non c'era su aerei tattici sovietici: 31
 §6.5); il contenitore di disturbo delle radio civili (catalogo E11); le contromisure delle difese e degli aerei del Patto
-(nodo 84); il disturbo di rumore da aerei di scorta.
+(nodo 84); il disturbo di rumore da aerei di scorta
+(dalla 0.101.0 c'è quello dei Mi-8PPA in orbita sui radar di scoperta: capitolo C5, §C5.3.11).
 
 ## D4.3 Il modello
 
@@ -165,6 +166,7 @@ Da `data/sensori/contromisure.toml`.
 | Vantaggio per classe | 1 / 2,5 / 2,5 | 31 §6.3 | STIMA |
 | Rifiuto della classe III (AIM-9M) | 0,8 | 06 §6.7 | STIMA [B] |
 | Classi: Redeye I; AIM-9L, Chaparral, Stinger, R-73, R-60M II; AIM-9M III | | 31 §6.3 | [M] |
+| Classi del Patto (dalla 0.84): Strela-2M e R-13M I; Strela-3, Igla-1, Strela-10M2 II | | 32 §3.4–§3.5 | [M] i cercatori, STIMA le classi salvo lo Strela-2M |
 | PPR-26: eco | 500 m² a 3 GHz, 50 m² a 10 GHz | 31 §6.4 | STIMA [B] |
 | RR-170: eco | il triplo | 31 §6.4 | STIMA [B] |
 | Fioritura, τ, caduta | 0,3 s; 0,3 s; 0,3 m/s | 06 §6.6, 31 §6.4 | [M], [B], [A] |
@@ -216,7 +218,9 @@ si vedono a trenta chilometri. Il chaff serve contro i radar vecchi.
 - La nube non ha un volume: è un punto con un'eco che cala nel tempo.
 - L'avvisatore non ha falsi allarmi dal Sole e dagli incendi. Non c'è un guasto suo fra quelli dell'avionica.
 - I caccia NATO lanciano contromisure solo col missile visto, non all'aggancio. Gli aerei del calendario non ne hanno.
-- Con le difese del Patto (nodo 84) niente di tutto questo è ancora collegato.
+- Alla 0.83 le difese del Patto non c'erano. Dalla 0.84.0 le loro armi, quando sparano al Prizrak, ricevono i nostri bengala
+  e il disturbatore come quelle della NATO (`volo_patto.cpp:141`, `volo_nato.cpp:140–144`), e `contromisure.toml` dà la classe
+  dei loro cercatori: Strela-2M e R-13M classe I; Strela-3, Igla-1 e Strela-10M2 classe II (STIMA).
 - La velocità minima di guida e il soffio con la durata non valgono per il MIM-23B.
 
 ## D4.7 Casi di prova

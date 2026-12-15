@@ -1,6 +1,6 @@
 # G — Grafica e audio d'epoca
 
-*Stato: nel gioco alla versione 0.73.1 (8/11/2026). Riferimenti: dossier 10 (grafica e interfaccia d'epoca, §1, §2, §4,
+*Stato: scritto alla versione 0.73.1 (8/11/2026), riletto alla 0.104.0 (15/12/2026). Riferimenti: dossier 10 (grafica e interfaccia d'epoca, §1, §2, §4,
 §6, §7), `docs/01_tavole_di_prova.md` (le undici tavole della guida di stile, la 10 della fluidità),
 `docs/03_telaio_cockpit.md`. Codice: `engine/grafica/` (tela, palette, caratteri, camera, resa del terreno, modelli,
 popolamento, effetti, cockpit, immagine, squadra), `engine/piattaforma/` (finestra e audio SDL3, miscelatore),
@@ -31,7 +31,7 @@ dei voli e i nastri non dipendono da loro.
 
 ## G.2 Stato
 
-*Nel gioco* all'8/11/2026, versione 0.73.1. Le parti sono entrate per nodi:
+*Nel gioco* all'8/11/2026, versione 0.73.1; riletto alla 0.104.0 (15/12/2026). Le parti sono entrate per nodi:
 
 | Parte | Versione | Note |
 |---|---|---|
@@ -49,6 +49,8 @@ dei voli e i nastri non dipendono da loro.
 | Disegno più svelto (squadra di thread, istanze a blocchi) | 0.72.3 | immagine identica al pixel |
 | Alone dell'HUD rifatto al cambio di palette; nubi portate dal vento anche verso nord | 0.73.1 | correzione |
 | Vetro combinatore dell'HUD disegnato: telaio fuori dal campo, tinta a retino dentro (§G.3, sotto l'ordine di disegno) | 0.78.1 | correzione; forma PROPOSTA DI GIOCO |
+| Voce di bordo: cicalino e frase scritta sull'HUD | 0.76.0 | nodo 76; nessun file di voce |
+| HUD a zone fisse uguali in tutti i modi; comandi sull'unità dell'HUD (luminosità, griglia, filtro giorno/notte, ФКП) | 0.80.1 | correzione; volume 1, §2.3 |
 
 *In arrivo* o *concept*: vedi §G.6 (texture leggere, voce d'allarme, opzione «Sound Blaster 1989», color cycling del
 fuoco).
@@ -146,9 +148,9 @@ del terreno è infine `nebbia[k][luce[l][base]]`.
 
 ### G.3.4 Il passaggio fra le palette
 
-**Giorno, crepuscolo, notte.** Ogni 10 s di simulazione (600 passi, `passo_notte`, `volo_prova.cpp:690`; il Sole fa un
+**Giorno, crepuscolo, notte.** Ogni 10 s di simulazione (600 passi, `passo_notte`, `volo_prova.cpp:798`; il Sole fa un
 quarto di grado al minuto) il volo sceglie palette e foschia dall'elevazione del Sole e_s (`aggiorna_cielo`,
-`volo_prova.cpp:513-547`):
+`volo_prova.cpp:621-655`):
 
 | e_s | Palette | Foschia | Luce del terreno |
 |---|---|---|---|
@@ -166,7 +168,7 @@ cambia con la scena perché usa gli stessi indici e la palette notturna li ridef
 fluorescenti verde-giallo, fosforo e spie attenuati (dossier 10 §4.5). Il disegno non cambia (`cockpit.hpp:11-12`).
 
 **La palette del viso.** Sopra quella del cielo, `VoloProva` costruisce una palette per gli occhi del pilota
-(`volo_prova.cpp:4759-4783`), ancora a livello di DAC:
+(`volo_prova.cpp:5885-5909`), ancora a livello di DAC:
 
     T  = 0,28 + 0,22 · clamp((e_s + 6)/12, 0, 1)            tinta della visiera abbassata
     rf = 1 + (1,15 T − 1) v,  gf = 1 + (T − 1) v,  bf = 1 + (0,8 T − 1) v
@@ -180,12 +182,12 @@ fluorescenti verde-giallo, fosforo e spie attenuati (dossier 10 §4.5). Il diseg
 dove R, G, B è il colore della palette del cielo, v la visiera abbassata (0–1), gr, ip, ro grigio, ipossia e rosso dal
 modello del corpo (volume 1 §3.12), «occhio» l'adattamento al buio che un lampo toglie, «abbaglio» il Sole vicino allo
 sguardo (fino a 0,45 entro 35°). Il campo che si stringe (grigio, buio) è invece a retino, dal bordo verso l'HUD (`vista_stretta`,
-`volo_prova.cpp:4832-4852`).
+`volo_prova.cpp:5958-5978`).
 
 **La lampada rossa e la carta.** Gli otto indici riservati 248–255 diventano una rampa rossa
-R = 3 + 4i², G = ⌊i²/3⌋, B = ⌊i²/4⌋ per i = 0…7 (`volo_prova.cpp:185`). Di notte la carta F3 si ridisegna su quella
+R = 3 + 4i², G = ⌊i²/3⌋, B = ⌊i²/4⌋ per i = 0…7 (`volo_prova.cpp:193`). Di notte la carta F3 si ridisegna su quella
 rampa con un retino: luminanza del giorno pesata sul rosso (0,7R + 0,15G + 0,15B), per la forza della manopola
-(0,3 – 0,5 – 0,75 – 1,0), meno 45% verso i bordi (`carta_al_buio`, `volo_prova.cpp:3194-3214`).
+(0,3 – 0,5 – 0,75 – 1,0), meno 45% verso i bordi (`carta_al_buio`, `volo_prova.cpp:4239-4259`).
 
 **Le schermate di carta** (briefing, debriefing, editor) usano `palette_carta.pal`, che ridefinisce il blocco della
 scena: lì non c'è il mondo 3D (dossier 10 §7.1).
@@ -202,7 +204,7 @@ little endian):
 
 «riga» è lo scarto dalla sommità delle maiuscole (negativo per gli accenti sopra le maiuscole); «monospazio» 0 vuol dire
 proporzionale. L'avanzamento è il monospazio, oppure larghezza del glifo + spaziatura; lo spazio vale «spazio»; un glifo
-mancante si disegna come «?» (`caratteri.cpp:66`). Il testo è UTF-8. L'opzione «ombra» disegna prima il glifo
+mancante si disegna come «?» (`caratteri.cpp:79`). Il testo è UTF-8. L'opzione «ombra» disegna prima il glifo
 spostato di 1 px in basso a destra in un altro colore: l'incisione delle targhette.
 
 *Tabella scritta a mano dalle intestazioni di `data/stile/caratteri/*.fnt` (0.72.6).*
@@ -234,11 +236,11 @@ beccheggio θ e rollio φ:
     punto p: q = ((p−o)·destra, (p−o)·su, (p−o)·avanti);  x_s = cx + f q_x/q_z,  y_s = cy − f q_y/q_z
 
 con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. Il campo della vista larga 640 è 64°
-(`cockpit.hpp:140`): f = 320/tan 32° ≈ **512 px** (CALCOLO), circa 8,9 px per grado al centro. Le viste più strette
-hanno un campo proporzionale alla larghezza (64° · w/640, `volo_prova.cpp:2467`), quindi una focale appena più lunga:
+(`cockpit.hpp:149`): f = 320/tan 32° ≈ **512 px** (CALCOLO), circa 8,9 px per grado al centro. Le viste più strette
+hanno un campo proporzionale alla larghezza (64° · w/640, `volo_prova.cpp:3232`), quindi una focale appena più lunga:
 558 px per una vista larga 320. Gli esempi di questo capitolo usano f = 512.
 
-**Ordine di disegno di un fotogramma del volo** (`volo_prova.cpp:3104-3123`, `cockpit.hpp:6-12`):
+**Ordine di disegno di un fotogramma del volo** (`volo_prova.cpp:4143-4168`, `cockpit.hpp:6-12`):
 
 1. `ResaTerreno::disegna`: per ogni fascia, cielo, terreno, piano oltre il bordo, pioggia, torri, nubi; poi astri;
 2. strade, crateri e bruciature, conche (a scansione, senza scrivere la profondità);
@@ -320,7 +322,7 @@ livello·(1 − d²/r²) entro il suo raggio r.
 cella (a passi di 2 oltre la 64ª, al massimo 600), partendo da 2 m sopra il suolo; se il terreno supera il raggio il
 vertice è in ombra. Il risultato resta finché il versore della sorgente non si sposta di più di 0,0045 (circa un quarto di
 grado, `resa_terreno.cpp:962`). Si accendono solo con la sorgente fra 0° e 35°, forza > 0,1 e l'opzione accesa
-(`volo_prova.cpp:555`).
+(`volo_prova.cpp:663`).
 
 **Colore del suolo per pixel** (`colore_suolo`, `resa_terreno.cpp:44-67`). Non ci sono texture bitmap: la classe del suolo
 si legge per pixel dalle coordinate del mondo interpolate, con uno scarto pseudocasuale di mezza cella a macchie di
@@ -349,7 +351,7 @@ anche col rollio, e la fascia
 
 quindi le 16 voci del cielo coprono da 0° a 30° di elevazione, 2° ciascuna, e sopra i 30° è tutto zenit. Al tramonto un
 velo rosso del blocco del fuoco (gradini 7–9) si stende dalla parte del Sole fino a 9° di elevazione, con forza
-`rosso = 0,6 · clamp(1 − |e_s + 0,5|/5,5) · (1 − copertura²)` (`volo_prova.cpp:504`).
+`rosso = 0,6 · clamp(1 − |e_s + 0,5|/5,5) · (1 − copertura²)` (`volo_prova.cpp:612`).
 
 **Oltre il bordo dei dati** (`disegna_oltre`): dove il terreno non ha scritto e la foschia non è piena, un piano di campi
 alla quota media del bordo, con la stessa luce e la stessa foschia: l'orizzonte non finisce nel vuoto.
@@ -409,7 +411,7 @@ ingombro) (`popolamento.cpp:64-118, 337-347`). Con D_m il dettaglio del mondo (o
 | px ≥ 0,6 | puntino: una macchiolina larga e alta come l'ingombro, nello z-buffer | 24 000 |
 | < 0,6 | niente | — |
 
-*Tabella scritta a mano da `engine/grafica/src/popolamento.cpp:21-32, 731-771` (0.72.6).* Chi è alto 40 m o più ha
+*Tabella scritta a mano da `engine/grafica/src/popolamento.cpp:21-32, 721-772` (0.72.6).* Chi è alto 40 m o più ha
 300 posti di riserva oltre i tetti: serve a navigare (dossier 15 §16.1). Le ombre si disegnano col livello basso per i
 60 modelli più vicini entro 700 m. **Esempio** (CALCOLO, f = 512, D_m = 1): una casa di raggio 7 m è piena entro 128 m,
 media entro 398 m, bassa entro 1,43 km, un puntino fino a 5,97 km. Le strade si disegnano entro 16 km (autostrade, 28 m),
@@ -430,7 +432,7 @@ sul seme 1986), quindi sono deterministiche (`effetti.cpp:9-15`):
 | fiamma dell'ugello | 1 a passo | 1/60 | 2 | rimessa a ogni passo |
 | colonna di un relitto | 1 a sbuffo | 30–40 | 3 → 30 | sale 4–6 m/s, densità 0,9 |
 
-*Tabella scritta a mano da `engine/grafica/src/effetti.cpp:17-87` (0.72.6).* Il fumo prende il vento,
+*Tabella scritta a mano da `engine/grafica/src/effetti.cpp:17-90` (0.72.6).* Il fumo prende il vento,
 v ← v + (v_vento − v) · 0,5 · dt, con un vento di serie di (3; 1,5) m/s che la scena sostituisce col suo.
 
 **Disegno** (`disegna_particelle`, `resa_terreno.cpp:1545-1607`): dischi a retino, dal più lontano al più vicino, dietro
@@ -447,7 +449,7 @@ Il fuoco è luce e non passa dalla colormap; di notte fumo e scie si scuriscono 
 
 **Lampi.** Uno scoppio di notte o al crepuscolo non cambia la palette: aggiunge una **luce dinamica** sui vertici e sulle
 facce entro il suo raggio per la sua durata (per esempio 2500 m, 20 livelli, 0,4 s per una bomba,
-`volo_prova.cpp:816-822, 1928`), e toglie adattamento all'occhio (palette del viso, §G.3.4).
+`volo_prova.cpp:935-941, 2322`), e toglie adattamento all'occhio (palette del viso, §G.3.4).
 
 ### G.3.11 Le nubi e la pioggia (solo la resa)
 
@@ -474,13 +476,13 @@ terreno e modelli. Il colore di base è la neve al gradino 6, non il bianco pien
 **Il disegno.** `Cockpit` (`grafica/cockpit.*`) è il porto in C++ di `tools/stile/tavola3_cockpit.py`, `pannelli.py` e
 `concept_torretta.py`: stesse coordinate, stesso arrotondamento al pari di Python (`cockpit.cpp:38-40`), stessi pixel.
 Le zone vengono da `data/cockpit/prizrak.toml` (telaio, `docs/03_telaio_cockpit.md`): spostando una zona nel file si
-sposta il pannello. Le primitive sono quelle d'epoca (`cockpit.cpp:63-170`): smusso con la luce dall'alto a sinistra
+sposta il pannello. Le primitive sono quelle d'epoca (`cockpit.cpp:63-186`): smusso con la luce dall'alto a sinistra
 (bordo chiaro sopra e a sinistra, scuro sotto e a destra), viti a testa piatta di 3 × 3 px, cerchi col punto medio,
 riempimenti a scansione con la regola pari-dispari ai centri dei pixel, tratteggi. Ogni colore è un indice dei blocchi
 del cockpit; il cockpit non scrive mai nelle zone dinamiche (prova in §G.7). Costa circa **0,2 ms** a fotogramma
 (misura della 0.72.3).
 
-**Il vetro** (`disegna_vetro`). La calotta è quella del modello (`[calotta]`, `cockpit.hpp:147-150`), proiettata con la
+**Il vetro** (`disegna_vetro`). La calotta è quella del modello (`[calotta]`, `cockpit.hpp:156-159`), proiettata con la
 camera della vista. I pannelli di vetro tingono il mondo a retino, senza coprirlo: un pixel passa al livello di luce
 indicato se B è sotto la soglia, e il cielo, che la colormap non tocca, sale di qualche gradino verso lo zenit:
 
@@ -490,15 +492,15 @@ indicato se B è sotto la soglia, e il cielo, che la colormap non tocca, sale di
 | di fianco | 20 | 2 | 8 |
 | dietro | 18 | 3 | 12 |
 
-*Tabella scritta a mano da `engine/grafica/src/cockpit.cpp:505-509` (0.72.6).* Di notte il mondo dietro il vetro si
+*Tabella scritta a mano da `engine/grafica/src/cockpit.cpp:660-664` (0.72.6).* Di notte il mondo dietro il vetro si
 ridisegna con la luce moltiplicata per la trasmissione del film del tettuccio (0,75, `luce.toml [canopy]`, STIMA [B])
-e per il costo della lampada e dell'ultravioletto (`volo_prova.cpp:3124-3139`); sul vetro davanti si riflettono gli MFD
+e per il costo della lampada e dell'ultravioletto (`volo_prova.cpp:4169-4184`); sul vetro davanti si riflettono gli MFD
 accesi, a retino 2/16 sui pixel con luminanza < 0,18.
 
 **L'HUD** (`volo_hud.cpp`) si disegna su uno strato a parte e poi si posa sul mondo: i tratti sono `HUD + 6` e
 `HUD + 7` del fosforo verde nel carattere `fosforo_5x7` e a linee, e attorno a ogni tratto il mondo si scurisce verso un
 verde cupo (10, 50, 20), del 45% sui quattro vicini e del 18% in diagonale, con una tabella indice → indice calcolata sulla
-palette (`volo_hud.cpp:683-724`). Dalla 0.73.1 la tabella si rifà ogni volta che la palette cambia (`alone_palette_`,
+palette (`volo_hud.cpp:970-1018`). Dalla 0.73.1 la tabella si rifà ogni volta che la palette cambia (`alone_palette_`,
 `Palette::operator==`): fra giorno, crepuscolo e notte e in ogni mescolanza del crepuscolo; prima restava quella del primo
 fotogramma. È solo disegno, fuori dalla regola `correzioni_0731`. Di notte è più tenue perché la palette notturna ridefinisce il blocco
 (per esempio `HUD + 6`: (161, 236, 100) di giorno, (87, 149, 53) di notte).
@@ -562,7 +564,7 @@ morte; `nucleo/orologio.hpp:16-37`). Il disegno usa
     α = accumulato / passo      (0 ≤ α < 1)
     posa = posa_prec + (posa − posa_prec) · α,   angoli per la via più corta: a + rem(b − a, 360°) · α
 
-per posizione, prua, beccheggio, rollio e brandeggio della torretta (`volo_prova.cpp:4915-4923`). Lo stato logico non si
+per posizione, prua, beccheggio, rollio e brandeggio della torretta (`volo_prova.cpp:6078-6086`). Lo stato logico non si
 interpola: il replay resta deterministico. La **tavola 10** della guida di stile (`tools/stile/tavola10_fluidita.py`)
 mostra perché: con la simulazione a 1/30 s e lo schermo a 50 Hz, senza interpolazione alcuni stati restano a video
 40 ms e altri 20, e il moto scatta; con l'interpolazione il moto è regolare, al prezzo di un passo di ritardo. Il gioco
@@ -595,7 +597,7 @@ convertono al caricamento alla frequenza del flusso (`SDL_ConvertAudioSamples`, 
   risale di (1 − r) · 10⁻⁴ a campione (costante di tempo 10 000 campioni, 0,23 s).
 
 I volumi delle opzioni (0–10) si moltiplicano: effetti = generale · effetti / 100, musica = generale · musica / 100,
-Morse = generale · Morse / 100, radio = generale / 10 (`main.cpp:723-727`).
+Morse = generale · Morse / 100, radio = generale / 10 (`main.cpp:886-890`).
 
 **Gli anelli** del volo (`Miscelatore::stato`, `miscelatore.cpp:22-39`), con g = 1 se c'è un volo e le grandezze
 0–1 date dalla scena (giri, postbruciatore, vento, respiro e il mondo intorno):
@@ -614,7 +616,7 @@ Morse = generale · Morse / 100, radio = generale / 10 (`main.cpp:723-727`).
 *Tabella scritta a mano da `engine/piattaforma/src/miscelatore.cpp:25-38` (0.72.6); «a orecchio» nel codice, quindi
 STIMA.*
 
-**Suoni nel mondo** (`VoloProva::suono_a`, `volo_comandi.cpp:194-209`). Un evento a distanza D:
+**Suoni nel mondo** (`VoloProva::suono_a`, `volo_comandi.cpp:202-217`). Un evento a distanza D:
 
     g   = guadagno · min(1, D_vicino / D)          (si scarta sotto 0,01)
     g   = g · 0,5 in cabina
@@ -653,7 +655,7 @@ sintetizzati da `tools/musica/rendi.py` in **due versioni dello stesso spartito*
 | sconfitta | re minore | 58 | no | 21,6 | debriefing fallito |
 
 *Tabella scritta a mano da `tools/musica/brani.py`, `rendi.py:263` (scale), `data/musica/*/*.wav` (durate) e
-`engine/app/scena_missione.cpp:361-379` (0.72.6).*
+`engine/app/scena_missione.cpp:475-379` (0.72.6).*
 
 | Scheda | Sintesi | Effetti | Uscita |
 |---|---|---|---|
@@ -727,7 +729,7 @@ riscontrato. Il tono è una sinusoide di ampiezza 0,15 all'altezza scelta (di se
 
 `Riproduttore` (`app/regia.*`) gira un elenco di inquadrature da `data/regia/*.toml` (intro: 8 inquadrature, 64,3 s, col
 brano «intro»; video promozionale: 42). Ogni inquadratura costruisce la sua scena (un volo, la missione col pilota di
-prova, un nastro, le opzioni, un cartello), quindi ciò che si vede è il motore stesso. Sopra la scena (`regia.cpp:264-310`):
+prova, un nastro, le opzioni, un cartello), quindi ciò che si vede è il motore stesso. Sopra la scena (`regia.cpp:269-315`):
 
 - **bande da cinema** nere di 56 px sopra e sotto, se la regia lo chiede;
 - **dissolvenza a retino**: nei primi e negli ultimi 0,6 s di ogni inquadratura i pixel con B < (1 − luce) · 16 diventano
@@ -754,19 +756,19 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Colore della foschia: giorno, crepuscolo, notte | (188,198,210), (150,108,104), (20,24,38) | RGB | `palette.py:116` | STIMA |
 | Cielo, zenit → orizzonte, giorno | (52,92,156) → (196,208,222) | RGB | `palette.py:110` | STIMA |
 | Retino | Bayer 4 × 4 ancorato allo schermo | — | `resa_terreno.cpp:20`; dossier 10 §2.3 [A] | [A] |
-| Passaggio notte–crepuscolo; crepuscolo–giorno | −9° … −5°; 5° … 7° di Sole | ° | `volo_prova.cpp:546-547` | STIMA |
-| Campo della vista larga 640 | 64 | ° | `cockpit.hpp:140` | STIMA |
+| Passaggio notte–crepuscolo; crepuscolo–giorno | −9° … −5°; 5° … 7° di Sole | ° | `volo_prova.cpp:654-655` | STIMA |
+| Campo della vista larga 640 | 64 | ° | `cockpit.hpp:149` | STIMA |
 | Focale | 512 | px | CALCOLO | — |
 | Piano vicino: terreno, modelli | 1; 0,5 | m | `resa_terreno.cpp:19, 1218` | STIMA |
 | Blocco del terreno; passo massimo | 32 celle; 16 celle | — | `resa_terreno.cpp:17-18` | STIMA |
 | Pixel per cella (dettaglio terreno) | 10 (opzioni 5, 7, 10, 14, 20) | px | `resa_terreno.hpp:146`; `opzioni.cpp:258` | STIMA |
 | Gonna | lato · s · 0,6 + 10 | m | `resa_terreno.cpp:1078` | STIMA |
 | Distanza massima del terreno | min(1,05 V; 90 km) | m | `resa_terreno.cpp:1009` | STIMA |
-| Luce di giorno: ambiente, diffusa | 9; 19 | livelli | `volo_prova.cpp:102-103`; tavola 5 | STIMA |
-| Visibilità di giorno (cielo sereno) | 45 | km | `volo_prova.cpp:104`; tavola 5 | STIMA |
+| Luce di giorno: ambiente, diffusa | 9; 19 | livelli | `volo_prova.cpp:106-107`; tavola 5 | STIMA |
+| Visibilità di giorno (cielo sereno) | 45 | km | `volo_prova.cpp:108`; tavola 5 | STIMA |
 | Visibilità di notte: buio, chiaro | 6; 16 | km | `luce.toml [livelli]` | STIMA |
 | Luce sotto uno strato; sotto un cirro | ×0,3; ×0,8 | — | `resa_terreno.cpp:1026` | STIMA |
-| Ombre del rilievo: elevazione della sorgente | 0°–35°, ricalcolo ogni ≈ 0,26° | ° | `volo_prova.cpp:554`; `resa_terreno.cpp:962` | STIMA |
+| Ombre del rilievo: elevazione della sorgente | 0°–35°, ricalcolo ogni ≈ 0,26° | ° | `volo_prova.cpp:662`; `resa_terreno.cpp:962` | STIMA |
 | Lampo speculare dei modelli | n·h > 0,985; +5 (giorno), +1 (notte) | livelli | `resa_terreno.cpp:1202` | STIMA |
 | Relitto | luce × 0,35; altezza 45% | — | `resa_terreno.cpp:1204`; `modello.hpp:54` | STIMA |
 | Facce per modello | ≈ 600 al massimo | — | `data/modelli/FORMATO.md`; dossier 14 | STIMA |
@@ -775,7 +777,7 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Trasmissione del tettuccio | 0,75 | — | `luce.toml [canopy]` | STIMA [B] |
 | Soglia dei colori «diversi» (bordi lisci) | 18 | somma RGB | `immagine.cpp:22` | STIMA |
 | Ingrandimento dell'immagine | 2–4 | × | `finestra.cpp:83` | STIMA |
-| Passo della simulazione | 1/60 esatto, contato in 16 667 µs interi | s | `orologio.hpp:14`, `:34` | scelta di progetto |
+| Passo della simulazione | 1/60 esatto, contato in 16 667 µs interi | s | `orologio.hpp:16`, `:36` | scelta di progetto |
 | Tempo reale massimo per fotogramma; passi massimi | 0,25 s; 600 | — | `orologio.hpp:16, 22` | STIMA |
 | Effetti: frequenza, canali | 44 100; 2 | Hz; — | `miscelatore.hpp:28` | qualità SB16 (dossier 10 §6.1 [A]) |
 | Radio e Morse: frequenza, canali | 22 050; 1 | Hz; — | `sintesi_radio.hpp:28` | STIMA |
@@ -783,13 +785,13 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Polo dell'ovattato | 0,07 (≈ 509 Hz) | — | `miscelatore.cpp:113` | STIMA; CALCOLO |
 | Limitatore: soglia, rilascio | 0,95; 10⁻⁴/campione | — | `miscelatore.cpp:125` | STIMA |
 | Dissolvenza della musica | 2,5 | s | `miscelatore.cpp:73` | STIMA |
-| Velocità del suono per il ritardo | 340 | m/s | `volo_comandi.cpp:208` | [A] |
+| Velocità del suono per il ritardo | 340 | m/s | `volo_comandi.cpp:216` | [A] |
 | Banda della radio | 300–3000 (filtri a ≈300 e ≈2800) | Hz | `sintesi_radio.hpp:60-62`; dossier 10 §6.3 | [B] proposta |
 | Fischio di battimento | 1100 | Hz | `sintesi_radio.hpp:71` | STIMA |
 | Voci: frequenza dei file; altezza | 11 025 Hz; 0,94–1,06 | — | `voci_radio.hpp:17, 105` | STIMA |
 | Morse: punto, pausa, tono | 0,17 s; 3 s; 1020 Hz | — | `morse.hpp:11`; `opzioni.hpp:29` | STIMA (tono [M], ARK) |
 | Musica: frequenza, bit | 32 kHz; 16 (15 per l'MT-32) | — | `rendi.py:16, 253` | MT-32: 15 bit [M] |
-| Regia: dissolvenza, macchina, bande | 0,6 s; 22 car/s; 56 px | — | `regia.cpp:267-290` | STIMA |
+| Regia: dissolvenza, macchina, bande | 0,6 s; 22 car/s; 56 px | — | `regia.cpp:272-295` | STIMA |
 
 **Prestazioni misurate** (una macchina: Xeon E5-2696 v2, 24 thread, spesso carica; README del motore e volume 1):
 
@@ -841,7 +843,8 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 - I suoni sono preparati e misurati ma non tarati a orecchio in volo (volume 1 §3.15); i guadagni degli anelli sono
   «a orecchio» nel codice.
 - Musica e voci non sono state giudicate da chi ascolta: gli strumenti controllano scala, battute, picchi e giunte.
-- Non ci sono: voce d'allarme del pilota (la «Rita» del dossier 02), color cycling del fuoco, lampo come cambio di
+- Non ci sono: voce d'allarme del pilota (la «Rita» del dossier 02: dalla 0.76 la voce di bordo è un tocco di cicalino e la
+  frase scritta sull'HUD, perché i file `voce_<frase>.wav` non ci sono, `volo_comandi.cpp:314`), color cycling del fuoco, lampo come cambio di
   palette, danni al cockpit come rimappatura, opzione «Sound Blaster 1989» a 8 bit, effetto Doppler sui suoni.
 
 **Differenze fra dossier e codice** (vale il codice).
@@ -850,34 +853,34 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
   sei vernici da 8, adottata il 30/10/2026 (`palette.py:59`, `palette.hpp:18-25`).
 - Dossier 10 §2.2: tabelle di nebbia ricalcolate al minuto verso un colore che segue ora e meteo. Codice: tre tabelle
   fisse (giorno, crepuscolo, notte) con un colore fisso per variante (`palette.py:116`), scelte dall'elevazione del Sole
-  (`volo_prova.cpp:428-433`).
+  (`volo_prova.cpp:534-539`).
 - Dossier 10 §2.8: le 16 voci del cielo ridefinite ogni minuto. Codice: tre palette fisse, mescolate linearmente in due
-  finestre di elevazione (`volo_prova.cpp:546-547`), ricalcolate ogni 10 s.
+  finestre di elevazione (`volo_prova.cpp:654-655`), ricalcolate ogni 10 s.
 - Dossier 10 §2.5: Gouraud per fusoliere e cupole vicine. Codice: una tinta per faccia per ogni modello
   (`resa_terreno.cpp:1196-1208`).
 - Dossier 10 §2.7: piastrelle di 33 × 33 vertici da DEM a 30 m, 4–5 livelli scelti per errore sullo schermo, luce cotta
   ogni pochi minuti, oltre i 40–60 km una sagoma dei monti. Codice: blocchi di 32 celle da 90 m, passo per distanza
   (pixel per cella), luce a ogni fotogramma, oltre la griglia un piano di campi (`resa_terreno.cpp:1003-1097, 821-857`).
 - Dossier 10 §2.9: lampo di un'esplosione come palette spinta al bianco, fuoco col color cycling. Codice: lampo come luce
-  dinamica sui vertici, solo di notte e al crepuscolo (`volo_prova.cpp:816-822`); il fuoco scorre la rampa con l'età
+  dinamica sui vertici, solo di notte e al crepuscolo (`volo_prova.cpp:935-941`); il fuoco scorre la rampa con l'età
   della particella (`resa_terreno.cpp:1568`).
 - Dossier 10 §2.10: orientamenti come quaternioni con slerp. Codice: prua, beccheggio e rollio interpolati come angoli,
-  per la via più corta (`volo_prova.cpp:4917-4920`). Vicino alla verticale l'interpolazione degli angoli può deviare.
+  per la via più corta (`volo_prova.cpp:6080-6083`). Vicino alla verticale l'interpolazione degli angoli può deviare.
 - Dossier 10 §4.3: fosforo dell'HUD con alone di 1 px. Codice: alone che scurisce il mondo verso un verde cupo, non che
-  lo schiarisce (`volo_hud.cpp:694`), «un solo stile» su cielo e terreno per leggibilità.
+  lo schiarisce (`volo_hud.cpp:981`), «un solo stile» su cielo e terreno per leggibilità.
 - Dossier 10 §7.2: fosforo 5 × 7 e 7 × 9; macchina da scrivere 8 × 14. Codice: solo `fosforo_5x7`; `macchina` alta 10 px
   con passo di riga 16 e avanzamento 8 (intestazione di `macchina.fnt`).
 - Dossier 10 §6.3: musica FM con la libreria ymfm, solo nei menu, in volo niente musica. Codice: musica pre-renderizzata
   in WAV da una sintesi nostra in Python, in due schede (MT-32 e Sound Blaster), e in volo i brani furtivo e azione
-  (`rendi.py`, `scena_missione.cpp:370-375`).
+  (`rendi.py`, `scena_missione.cpp:484-489`).
 - Dossier 10 §6.3: effetti sintetizzati, poveri di strati. Codice: 30 originali Freesound CC0 e 7 sintetici
   (`data/suoni/CREDITI.md`); scelta del 7/11/2026.
 - Dossier 10 §6.3: voci in italiano (Rita, controllo da terra). Codice: voci in inglese, tedesco e russo secondo il canale;
   l'italiano resta sulla striscia (`voci_radio.hpp:17`).
-- Dossier 10 §2.11 (300–800 triangoli per un aereo) e `FORMATO.md` (circa 600 facce): `data/modelli/prizrak.toml` ha 802
-  facce; `tools/modelli/README.md` gliene attribuisce ancora 362.
+- Dossier 10 §2.11 (300–800 triangoli per un aereo) e `FORMATO.md` (circa 600 facce): `data/modelli/prizrak.toml` ha 836
+  facce dalla 0.90.0 (802 dalla 0.58.0 alla 0.89; in più la sonda); `tools/modelli/README.md` gliene attribuisce ancora 362.
 - `engine/README.md` (nodo 63): musica di 61 MB. I file di oggi sono 80 MB, 40 per scheda.
-- `engine/README.md` (nodo 64 bis): dissolvenze nel primo e nell'ultimo mezzo secondo. Codice: 0,6 s (`regia.cpp:273`).
+- `engine/README.md` (nodo 64 bis): dissolvenze nel primo e nell'ultimo mezzo secondo. Codice: 0,6 s (`regia.cpp:278`).
 - Tavola 10: simulazione a 1/30 s e schermo a 50 Hz. Nel gioco il passo è 1/60 s; la tavola mostra il principio.
 - Tavola 3: 8 px per grado. Nel motore, con f = 512, circa 8,9 px per grado al centro della vista.
 - `palette_notte.pal` esiste in `data/stile/` ma il motore non la carica: di notte usa `palette_notte_cockpit.pal`, che ha

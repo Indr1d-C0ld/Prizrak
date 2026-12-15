@@ -10,7 +10,7 @@ capitolo 4.
 
 ## C7.2 Stato
 
-*Nel gioco, versione 0.72.6 (8/11/2026).*
+*Nel gioco, scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026).*
 
 | Parte | Nodo e versione | Dove nel codice |
 |---|---|---|
@@ -44,11 +44,11 @@ giudica la missione usa quella vera:
 
 | Usa la posizione creduta | Usa la posizione vera |
 |---|---|
-| pagina CART e carta `F3`, la freccia dell'aereo (`volo_mfd.cpp:986`, `volo_prova.cpp:3766`) | il registro dei passaggi della missione e del debriefing (`Missione::passo`, `missione.cpp:238`) |
+| pagina CART e carta `F3`, la freccia dell'aereo (`volo_mfd.cpp:1078`, `volo_prova.cpp:4880`) | il registro dei passaggi della missione e del debriefing (`Missione::passo`, `missione.cpp:768`) |
 | pagina NAV: RIL e distanza del punto | pagina PIAN; la riga «PR» del pannello NAVIGAZIONE (`volo_comandi.cpp`) |
-| HUD: cappelletto sul nastro, triangolo sul terreno, «PR B 12,4» (`volo_hud.cpp:510`) | cerchio (CIR) e ippodromo (IPP) del SAU |
+| HUD: cappelletto sul nastro, triangolo sul terreno, «PR B 12,4» (`volo_hud.cpp:688`) | cerchio (CIR) e ippodromo (IPP) del SAU |
 | SAU in ROTTA, anche in RIT (`volo_rotta.cpp:770`, `:843`) | l'asservimento della torretta alla lista |
-| il passaggio di un punto per il calcolatore (`volo_prova.cpp:2247`) | la guida d'atterraggio (§C7.3.13) |
+| il passaggio di un punto per il calcolatore (`volo_prova.cpp:2856`) | la guida d'atterraggio (§C7.3.13) |
 
 In segni: il SAU va verso `P − e`, cioè dove deve stare davvero l'aereo perché l'inerziale lo creda in `P`.
 
@@ -71,7 +71,7 @@ Con che cosa il calcolatore sa dove siete (`avionica.hpp:69–70`):
 | NAV A STIMA | inerziale muto; Doppler che funziona e bussola non fuori uso |
 | NAV PERSA | inerziale muto e niente stima: niente FIX, e il SAU lascia ROTTA e CIRCUITO (`VoloProva::effetti_avionica`) |
 
-La riga la scrive `VoloProva::riempi_comandi` (`volo_comandi.cpp:107`) in quest'ordine: prima PERSA, poi A STIMA, poi NON
+La riga la scrive `VoloProva::riempi_comandi` (`volo_comandi.cpp:111`) in quest'ordine: prima PERSA, poi A STIMA, poi NON
 ALLINEATA.
 
 ### C7.3.3 La deriva
@@ -99,7 +99,7 @@ con D la velocità di deriva in m/s e α un angolo dal nord in senso orario, a p
 Un Doppler a tratti tace il 30% del tempo: con l'inerziale sano dà in media 0,15 m/s.
 
 **Il seme** (correzione 0.72.6). Fino alla 0.72.5 il seme dell'avionica era 1986 in ogni volo, e la deriva andava
-sempre dalla stessa parte. Ora `VoloProva::riparti` (`volo_prova.cpp:1614`) lo calcola prima di `Avionica::azzera`:
+sempre dalla stessa parte. Ora `VoloProva::riparti` (`volo_prova.cpp:1898`) lo calcola prima di `Avionica::azzera`:
 
     z ← seme della difesa ⊕ 0xA71C0726
     per v in (round(lat·10⁵), round(lon·10⁵), round(ora di partenza in s), numero della sortita, numero della macchina):
@@ -108,7 +108,7 @@ sempre dalla stessa parte. Ora `VoloProva::riparti` (`volo_prova.cpp:1614`) lo c
 
 Lat e lon sono quelle della partenza. Lo stesso seme decide anche la direzione in cui se ne vanno la bussola e il
 giroscopio del KPP a tratti, e i blocchi in cui gli apparati a tratti tacciono. La regola `correzioni_072` di
-`RegoleVolo` (`engine/app/regole.hpp:23`) è spenta per i nastri scritti prima della 0.72.6 (`scena_replay.cpp:92`), che
+`RegoleVolo` (`engine/app/regole.hpp:27`) è spenta per i nastri scritti prima della 0.72.6 (`scena_replay.cpp:98`), che
 così tornano col seme 1986; non si scrive sul nastro.
 
 **L'allineamento.** La piattaforma perde l'allineamento se resta **5 s senza corrente** sui bus (`allineamento_s`;
@@ -132,7 +132,7 @@ STIMA): §C7.3.11.
 |---|---|---|---|---|
 | **Bussola** (`bussola_letta`) | la prua vera | si allontana di 0,5°/s, fino a 30°, da una parte decisa dal seme | resta ferma | serve alla stima; a tratti basta, fuori uso no. Il suo errore non entra nella deriva |
 | **Giroscopio del KPP** (`kpp_rollio`) | il vero | 0,3°/s fino a 30° in rollio, un terzo in beccheggio | resta fermo | nessuno: l'HUD non ne risente |
-| **Radioaltimetro** (`quota_radar_m`, `volo_prova.cpp:3887`) | `z − quota del suolo` sotto l'aereo | tace a sprazzi: l'ago a zero il 30% del tempo | l'ago sta a zero | serve al Relyef (capitolo B3); **emette** (`data/sensori/radioaltimetro.toml`, 4,3 GHz, 2 W, STIMA) |
+| **Radioaltimetro** (`quota_radar_m`, `volo_prova.cpp:5010`) | `z − quota del suolo` sotto l'aereo | tace a sprazzi: l'ago a zero il 30% del tempo | l'ago sta a zero | serve al Relyef (capitolo B3); **emette** (`data/sensori/radioaltimetro.toml`, 4,3 GHz, 2 W, STIMA) |
 
 Il **Relyef** (Рельеф) segue il terreno e non naviga: non dà posizioni e non fa FIX. Senza radioaltimetro non si accende
 e, se acceso, si spegne (`effetti_avionica`).
@@ -223,14 +223,14 @@ FIX accettato conta in `fix_fatti_` e chiude una fase d'esercizio che lo chiede.
 
 ### C7.3.11 Le emissioni
 
-`VoloProva::emette` (`volo_prova.cpp:4359`) dice se il Prizrak emette in questo momento:
+`VoloProva::emette` (`volo_prova.cpp:5526`) dice se il Prizrak emette in questo momento:
 
     emette = radioaltimetro che funziona  O  Doppler che funziona  O  Relyef acceso
              O  radar meteo non in GOTOV  O  (RSBN che funziona  E  fonte del FIX = RSBN  E  regola correzioni_072)
 
 L'ARK, la bussola e l'inerziale non emettono. La misura `emissioni` degli esercizi conta i secondi in cui `emette` è
 vero. **Gli ascoltatori della NATO**, invece, ricevono ogni apparato a parte (`DifesaAerea::doppler`, `radioaltimetro`,
-`rsbn`, `relyef`; `volo_prova.cpp:2254–2257`): l'RSBN scelto come fonte lo sentivano già dal nodo 31, e la correzione
+`rsbn`, `relyef`; `volo_prova.cpp:2863–2866`): l'RSBN scelto come fonte lo sentivano già dal nodo 31, e la correzione
 0.72.6 lo ha aggiunto solo al conto degli esercizi. Chi sente che cosa è al capitolo C5.
 
 ### C7.3.12 I punti e il calcolatore di rotta
@@ -244,7 +244,7 @@ passato, per il calcolatore, quando
 con R_punto il raggio della missione (`raggio_punto_m`: 2000 m di serie). La missione registra a parte il passaggio
 vero, |P − S| < R_punto, per il debriefing.
 
-**La meta** (`punto_guida`, `volo_comandi.cpp:132`). Il selettore NAV / ATT / RIT del pannello NAVIGAZIONE
+**La meta** (`punto_guida`, `volo_comandi.cpp:141`). Il selettore NAV / ATT / RIT del pannello NAVIGAZIONE
 (`pannello("nav_modo")`, correzione 0.72.4):
 
 | Modo | Meta | Note |
@@ -291,11 +291,11 @@ quota z_p, prua ψ, lunghezza L. Con u = (sin ψ, cos ψ) e la soglia Σ = centr
 | Aggancio del PRMG (ПРМГ) | solo piste del Patto; in finale, 300 m < lungo ≤ 35 km, \|lato\| ≤ 1,5 km, quota ≤ 1130 m, prua entro ±60° |
 | Sgancio | lungo < −200 m, prua oltre ±90°, o \|course\| > 12° |
 | Barre sull'HUD | fondo scala ±2,5° in direzione, ±0,7° in sentiero |
-| Marca sull'HUD («ESTERNO», «INTERNO») | 48 punti sotto il centro delle barre (`VoloProva::MARCA_GUIDA_DY`); dalla 0.78.1 si scrive per ultima e scende di 10 punti alla volta, fino a quattro volte, finché non urta una scritta, una scala o il quadrato del cursore: prima stava un punto sotto l'ultima riga d'avviso e le due si coprivano. Solo disegno |
+| Marca sull'HUD («ESTERNO», «INTERNO») | dalla 0.80.1 una riga di stato dell'HUD, con le altre righe di stato (`volo_hud.cpp:746`). Alla 0.78.1 stava 48 punti sotto il centro delle barre e scendeva di 10 punti alla volta se urtava una scritta; prima ancora stava un punto sotto l'ultima riga d'avviso e le due si coprivano. Solo disegno |
 | Korobochka (Коробочка) | quattro punti: 5 km oltre la testata (virata 1), poi 7 km a sinistra (2), 12 km prima della soglia a 7 km a sinistra (3), 12 km sull'asse (4), finale; si passa al successivo entro 2 km |
 | Passato oltre la pista in volo | si torna alla virata 1 e si sgancia |
 
-La guida usa la **posizione vera** (`guida_passo`, `volo_prova.cpp:4457`; HUD, `volo_hud.cpp:535`): non sente l'errore
+La guida usa la **posizione vera** (`guida_passo`, `volo_prova.cpp:5625`; HUD, `volo_hud.cpp:713`): non sente l'errore
 di navigazione, e la distanza scritta sull'HUD, «PRMG 12,4», è quella vera. Le velocità di finale, soglia e contatto
 per massa e il resto dell'atterraggio sono al capitolo B1 e al volume 1, capitolo 3, §3.13.
 
@@ -334,7 +334,7 @@ Da `data/danni/prizrak.toml` (sezione `[avionica]`), `data/sensori/fari.toml`, `
 | Fari che mentono: scarto | 20–40 | ° | `falso_min_gradi`, `falso_max_gradi` | nessuna fonte | STIMA [B] |
 | Doppler | 13,3 GHz, 2 W, 25 dBi | — | `doppler.toml` | DISS-7, dossier 02 §6.1 (solo l'esistenza) | STIMA |
 | Radioaltimetro | 4,3 GHz, 2 W, 8 dBi | — | `radioaltimetro.toml` | RV-21, dossier 02 §6.1 (solo l'esistenza) | STIMA |
-| Sintonia di partenza | ARK 614 kHz, RSBN 17 | — | `volo_prova.hpp:1375` | Merseburg LOM, Zerbst | — |
+| Sintonia di partenza | ARK 614 kHz, RSBN 17 | — | `volo_prova.hpp:2942` | Merseburg LOM, Zerbst | — |
 | Punti di rotta | 24 al massimo | — | `MAX_PUNTI` | — | — |
 | Raggio del punto | 2000 di serie | m | missione `raggio_punto_m` | — | PROPOSTA DI GIOCO |
 | RIT: distanza e raggio sulla base | 3000 | m | `RIT_ARRIVO_M` | — | PROPOSTA DI GIOCO |
@@ -396,7 +396,7 @@ Da `data/danni/prizrak.toml` (sezione `[avionica]`), `data/sensori/fari.toml`, `
   - Il dossier 25 §E7 vuole un errore fisso del faro, la curvatura col terreno e la linea di vista; e dice che la
     distanza richiede l'interrogazione RSBN, che emette. Il codice non ha niente di tutto questo: la distanza della guida
     è gratuita e vera.
-  - Il commento di `guida_atterraggio.hpp:3` e quello di `volo_hud.cpp:533` dicono che la distanza della guida «è quella
+  - Il commento di `guida_atterraggio.hpp:3` e quello di `volo_hud.cpp:711` dicono che la distanza della guida «è quella
     dell'inerziale»; il codice passa la posizione vera (`posa_`, `aereo_.stato()`). Vale il codice.
   - Il README del motore, nodo 31, dà all'ARK «300 km»; i dati danno la portata faro per faro, da 50 a 400 km.
 

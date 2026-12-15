@@ -19,8 +19,10 @@ dalla baia, la zona di lancio che l'HUD mostra, e che cosa succede all'aereo col
 ## D3.2 Stato
 
 *Nel gioco* dalla 0.81.0. Con la regola `aria_aria_081` spenta (nastri di prima della 0.81) i tre missili sono nel carico ma dicono
-«NON ANCORA COLLEGATA», come alla 0.80. Mancano, e sono dichiarati: le contromisure (nodo 83), le armi e la reazione dei caccia NATO
-(nodo 82), il danno ai caccia della reazione e agli E-3 in orbita, le porte laterali e il trapezio nel modello tridimensionale dell'aereo.
+«NON ANCORA COLLEGATA», come alla 0.80. Arrivati dopo: le armi e la reazione dei caccia NATO e l'esito sui caccia della reazione e
+sugli E-3 in orbita, che cadono o rientrano danneggiati (0.82.0, regola `nato_082`; §«Aggiunta della 0.82.0»); le contromisure,
+anche dei caccia NATO contro i nostri missili (0.83.0, capitolo D4). Riletto alla 0.104.0 (15/12/2026). Mancano ancora, e sono
+dichiarate: le porte laterali e il trapezio nel modello tridimensionale dell'aereo.
 
 ## D3.3 Il modello
 
@@ -76,7 +78,8 @@ L'R-27R vero vola prima a inerzia con correzioni radio e poi a guida semiattiva 
 condizione sola: il missile ha il riferimento finché il **radar di bordo è in РНП su quell'aereo ed emette**. Se il radar si spegne, va in
 memoria (bersaglio nella tacca Doppler, coperto dal terreno, fuori dai limiti dell'antenna) o passa a un altro bersaglio, il missile resta
 senza illuminazione; se torna entro `memoria_s` (2 s) riprende, oltre va dritto. Non si lancia senza РНП, né col bersaglio oltre ±50°
-dall'asse. Chi è illuminato è annotato (`illuminati_dal_radar`): è il dato che userà il nodo 82.
+dall'asse. Chi è illuminato è annotato (`illuminati_dal_radar`): dalla 0.82.0 lo legge l'avvisatore del caccia NATO illuminato (capitolo C5,
+§C5.3.6; E4).
 
 **La porta 1** (*dalla 0.95.0*, regola `errore_095`; capitolo E4, §E4.15.1; volume 1, §9.17.8 e §10.17). A ogni passo, finché il missile non ha già cambiato bersaglio e non l'ha perso, `VoloProva::porta_uno_nostra` (chiamata in `riferimento_aria`) guarda se un volo civile del calendario in aria sta, insieme al bersaglio, nella **cella** del radar di bordo che illumina (R-27R: stesso intervallo di distanza entro 300 m, di traverso entro distanza × 3°, al più 1500 m; STIMA) o nel **campo** del cercatore infrarosso (R-73, R-60M: 2,5° interi intorno all'asse del missile, entro 8 km; STIMA). Se c'è, il cercatore lo prende con probabilità 0,5 (PROPOSTA DI GIOCO), estratta una volta per missile e civile dal seme della sortita. Cambia solo chi il cercatore segue: la navigazione proporzionale, i limiti e la spoletta restano quelli del missile, e la spoletta lavora sull'aereo nuovo. Il registro scrive «R-73 N. 1: IL CERCATORE HA PRESO UN ALTRO AEREO». Senza civili nella cella o nel campo non si estrae niente, e il volo è quello di prima bit per bit. Un civile colpito da un'arma nostra vale voto 1 e carriera chiusa (capitolo E5, §E5.3.20).
 
@@ -183,10 +186,13 @@ cercatore (4 e 2 km), non la cinematica.
 - La zona assume che il cercatore tenga per tutto il volo e che il bersaglio continui come adesso (o viri via a 6 g): un bersaglio che
   fa altro può farla sbagliare. La velocità del bersaglio con l'IRST è una differenza di posizioni, rumorosa.
 - Di fronte e in basso le portate cinematiche sono generose (vedi la tabella).
-- L'esito è una probabilità sulla distanza dello scoppio, non un calcolo sui componenti dell'aereo; i caccia della reazione e gli E-3 in
-  orbita non hanno ancora un loro danno e non cadono (nodo 82): il colpo resta scritto come «danneggiato».
+- L'esito è una probabilità sulla distanza dello scoppio, non un calcolo sui componenti dell'aereo. Fino alla 0.81 i caccia della
+  reazione e gli E-3 in orbita non cadevano e il colpo restava scritto come «danneggiato»; dalla 0.82.0 (regola `nato_082`, D49)
+  cadono o rientrano danneggiati (`VoloProva::nato_aereo_colpito`).
 - Il fattore di firma della porta laterale vale per i due lati insieme: il formato della firma è simmetrico.
-- Nessuna contromisura, nessuna manovra evasiva del bersaglio, nessun avvisatore sui caccia NATO.
+- Fino alla 0.81 nessuna contromisura, nessuna manovra evasiva, nessun avvisatore sui caccia NATO. Dalla 0.82.0 il caccia NATO ha
+  l'avvisatore radar, vede il missile che gli arriva (o glielo dice l'avvisatore, se è un semiattivo che lo illumina) e rompe al
+  traverso (`caccia.cpp:408–447`); dalla 0.83.0 lancia bengala e chaff (D4, §D4.3.8).
 - Il motore che non si accende dopo l'espulsione è previsto nei dati e spento.
 - Porte laterali e trapezio non sono nel modello tridimensionale dell'aereo: da fuori si vedono solo la fiamma e la scia.
 
@@ -232,4 +238,4 @@ semiattivo finché il radar del caccia che ha lanciato ha la traccia, con la mem
 Non hanno una zona di lancio misurata col volo di previsione, come ha il Prizrak: chi lancia guarda la minima e la massima del
 file, e la massima cala con la quota (un fattore da 0,4 al suolo a 1 a 9000 m, STIMA). Le chiavi nuove del formato (`aspetto`,
 `fumo`, `inganno`, `memoria_s` per i semiattivi, `v_lancio_m_s`) sono in `data/armi/FORMATO.md`. `inganno` è solo un dato per
-il nodo 83: le contromisure non ci sono ancora, da nessuna delle due parti.
+il nodo 83: alla 0.82 le contromisure non c'erano ancora, da nessuna delle due parti. Dalla 0.83.0 ci sono (capitolo D4).

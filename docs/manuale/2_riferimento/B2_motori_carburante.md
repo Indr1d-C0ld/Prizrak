@@ -1,6 +1,6 @@
 # B2 — Motori, carburante, baricentro
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0; il riempimento dei serbatoi per il rifornimento in volo (§B2.3.10) alla 0.90.0, e il travaso dal cestello che lo chiama alla 0.90.1. Fonti: dossier 09 §4–5,
+*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0; il riempimento dei serbatoi per il rifornimento in volo (§B2.3.10) alla 0.90.0, e il travaso dal cestello che lo chiama alla 0.90.1; riletto alla 0.104.0 (15/12/2026). Fonti: dossier 09 §4–5,
 29 §13, 21 §10.2; codice in `engine/nucleo/src/volo.cpp`, `engine/app/sistemi.cpp`, `engine/app/volo_comandi.cpp`, `engine/app/carico.cpp`,
 `engine/app/volo_prova.cpp`; dati in `data/aerei/prizrak/aereo.toml`, `baie.toml` e `data/danni/prizrak.toml`. Nel volume 1: capitolo 3, §3.6 e §3.9; capitolo 2, §2.4.*
 
@@ -29,10 +29,10 @@ I colpi che danneggiano motori e serbatoi, cioè quanti, dove e con che probabil
 solo come funziona un motore o un serbatoio già danneggiato.
 
 **Regole per i nastri vecchi** (`RegoleVolo` in `engine/app/regole.hpp`):
-- `motori_stadi`: spenta per i nastri di prima della 0.58.1 (`engine/app/scena_replay.cpp:87`). Spenta, un colpo al
+- `motori_stadi`: spenta per i nastri di prima della 0.58.1 (`engine/app/scena_replay.cpp:93`). Spenta, un colpo al
   motore lo limita all'80% dei giri, il secondo lo grippa; niente olio, pompaggi, ariete, fuoco ai serbatoi. Si può
   spegnere anche dalle opzioni («MOTORI E SERBATOI A STADI»), e il debriefing lo scrive.
-- `comandi_cabina`: spenta per i nastri di prima della 0.72.4 (`scena_replay.cpp:91`). Spenta, la leva SEQ. si muove
+- `comandi_cabina`: spenta per i nastri di prima della 0.72.4 (`scena_replay.cpp:97`). Spenta, la leva SEQ. si muove
   ma non fa niente («SEQUENZA: NON COLLEGATO»).
 - `spinta` e `consumo` (opzioni, scheda VOLO): moltiplicano spinta e consumo veri, da 0,1 a 3 e da 0 a 5. Di serie 1.
 
@@ -40,7 +40,7 @@ solo come funziona un motore o un serbatoio già danneggiato.
 
 ### B2.3.1 La spinta
 
-Per ogni motore, in `Aereo::aggiorna_motore` (`volo.cpp:608`):
+Per ogni motore, in `Aereo::aggiorna_motore` (`volo.cpp:610`):
 
     F_secco = F0_secco · L_s(h, M)                    spinta al massimale, kgf
     F_pieno = F0_pb · L_p(h, M)                       spinta a postbruciatore pieno, kgf
@@ -55,7 +55,7 @@ Per ogni motore, in `Aereo::aggiorna_motore` (`volo.cpp:608`):
 - n: i **giri** del motore, da 0 (minimo) a 1 (massimale). Non sono i giri veri dell'albero: sono la frazione fra
   minimo e massimale, ed è questo che segnano il contagiri del pannello e la percentuale dell'HUD.
 - b: la frazione di postbruciatore, da 0 a 1 (§B2.3.2).
-- k_ghiaccio = max(1 − 0,012·mm di ghiaccio, 0,85) (`volo_tempo.cpp:112`, capitolo E2); k_regola, la regola
+- k_ghiaccio = max(1 − 0,012·mm di ghiaccio, 0,85) (`volo_tempo.cpp:134`, capitolo E2); k_regola, la regola
   `spinta`.
 - Senza carburante la spinta è zero e i giri scendono al minimo.
 
@@ -69,7 +69,7 @@ M 2,0, con spinta × (1 − 1,2·(1 − recupero)). Per questo al suolo fermo la
 ### B2.3.2 I giri e il postbruciatore
 
 Il comando dei giri è la manetta (0 minimo, 1 massimale); col postbruciatore inserito è 1, qualunque sia la manetta.
-I giri lo inseguono con un primo ordine (`volo.cpp:626`):
+I giri lo inseguono con un primo ordine (`volo.cpp:628`):
 
     n ← n + (n_cmd − n) · (1 − e^(−Δt/τ))
     τ = (T_mm / 3) · (1 + max(h, 0) / 11 000 m)      in accelerazione
@@ -79,14 +79,14 @@ I giri lo inseguono con un primo ordine (`volo.cpp:626`):
   8,0 s a 11 km. Si torna giù una volta e mezza più in fretta.
 - Il comando non supera `n2_max`, che è 1 da sano e 0,8 con un motore danneggiato (capitolo E1).
 
-**Il postbruciatore** (`volo.cpp:635–641`): si accende solo se il motore è acceso, c'è carburante e i giri superano
+**Il postbruciatore** (`volo.cpp:637–643`): si accende solo se il motore è acceso, c'è carburante e i giri superano
 0,97. Da lì aspetta il ritardo t_r = 1,2 s, poi b sale linearmente fino a 1 in t_s = 1,0 s. Spento, b torna a 0 in
 0,5 s. Con un motore danneggiato a 0,8 il postbruciatore non arriva mai.
 
 ### B2.3.3 Il consumo
 
 La forma di Mattingly per i turbofan misti a basso rapporto di diluizione, riscalata sull'AL-31F (dossier 09 §4.2), in
-`volo.cpp:653–657`:
+`volo.cpp:655–659`:
 
     θ = (T / 288,15) · (1 + 0,2·M²)
     TSFC_secco = c_s · (0,9 + 0,30·M)/0,9 · √θ · f(x)
@@ -100,26 +100,26 @@ La forma di Mattingly per i turbofan misti a basso rapporto di diluizione, risca
 - f vale 1 al massimale e 0,893 al 70%, cioè 0,67/0,75: il minimo di crociera dell'AL-31F.
 - F_kgf è la spinta del motore in quel momento, postbruciatore compreso.
 
-Il carburante dell'aereo cala della portata dei due motori per il passo, per la regola `consumo` (`volo.cpp:662`). Un
+Il carburante dell'aereo cala della portata dei due motori per il passo, per la regola `consumo` (`volo.cpp:664`). Un
 motore spento non consuma.
 
 ### B2.3.4 Due motori
 
 Da sani i due motori hanno lo stesso comando e sono identici: il volo è quello di un motore moltiplicato per due. Ognuno
-però ha il suo stato (`Aereo::Motore`, `volo.hpp:265`).
+però ha il suo stato (`Aereo::Motore`, `volo.hpp:285`).
 
 - **Spinta diversa, imbardata.** Il momento d'imbardata dei motori è Σ ±1,1 m · F_i, il sinistro a +1,1 m
-  (`volo.cpp:660`). Lo compensa lo smorzatore d'imbardata del comando di volo (capitolo B3).
+  (`volo.cpp:662`). Lo compensa lo smorzatore d'imbardata del comando di volo (capitolo B3).
 - **Spento.** I giri cadono verso l'autorotazione, 0,15 + 0,10·min(q/40 kPa, 1), con τ = 3 s. La spinta diventa una
   resistenza: F = −q · 0,4 m² (q, la pressione dinamica ½ρV², in Pa).
 - **Grippato.** I giri vanno a 0 e la resistenza raddoppia: F = −q · 0,8 m². Non si riaccende più.
-- **Riaccensione** (`SistemiAereo::interruttore_motore`, `sistemi.cpp:395`): si chiede col tasto MOT1 o MOT2, o AVVIO
+- **Riaccensione** (`SistemiAereo::interruttore_motore`, `sistemi.cpp:459`): si chiede col tasto MOT1 o MOT2, o AVVIO
   con la pompa d'accensione. Si può solo sopra 97 m/s (350 km/h), sotto 10 000 m, senza fuoco, con carburante. Dopo
   15 s riesce con probabilità 0,8, estratta dal contatore deterministico dei sistemi.
 
 ### B2.3.5 Olio, pompaggio, ingestione
 
-Il modello di funzionamento di un motore danneggiato, in `SistemiAereo::passo` (`sistemi.cpp:330–367`). Vale solo con
+Il modello di funzionamento di un motore danneggiato, in `SistemiAereo::passo` (`sistemi.cpp:390–427`). Vale solo con
 la regola `motori_stadi` accesa.
 
 **L'olio.** Il livello o va da 1 a 0. Un colpo all'olio lo fa calare di 1/180 s⁻¹ per un fattore fra 0,5 e 2: vuoto
@@ -140,12 +140,12 @@ compressore colpito o che ha ingoiato qualcosa:
     H_p ← H_p + (1/25 s⁻¹) · n · (1 + max(α, 0)/10°) · Δt
     pompaggio quando H_p ≥ −ln u_k     (u_k nuovo a ogni pompaggio)
 
-Il pompaggio dura 1,5 s: la spinta del motore va al 20% (`Aereo::motore_pompaggio`, `volo.cpp:648–651`) e il sedile
+Il pompaggio dura 1,5 s: la spinta del motore va al 20% (`Aereo::motore_pompaggio`, `volo.cpp:650–653`) e il sedile
 vibra di 0,12 g. Dal terzo in poi, a ognuno il 40% di probabilità che il motore si spenga. A giri pieni e α = 5° ce
 n'è uno ogni 17 s circa, in media.
 
 **L'ingestione** (`SistemiAereo::ingerisci`). Un pezzo dell'aereo che si stacca finisce in una presa una volta su
-quattro (`volo_comandi.cpp:353–358`); il carburante di T1 o T2 squarciato dall'ariete idraulico, nel 25% dei casi. Il
+quattro (`volo_comandi.cpp:390–395`); il carburante di T1 o T2 squarciato dall'ariete idraulico, nel 25% dei casi. Il
 motore si comporta come col compressore colpito.
 
 ### B2.3.6 I serbatoi
@@ -153,7 +153,7 @@ motore si comporta come col compressore colpito.
 Cinque serbatoi, in `SistemiAereo` (`sistemi.cpp:16`): T0 800 kg, T1 2300, T2 2400, T3 2000, ali 1800. A ogni
 partenza si riempiono tutti nella stessa proporzione, carburante/9300 (`SistemiAereo::azzera`). Il carburante che
 conta per i motori resta un numero solo, in `Aereo`; i serbatoi lo seguono a ogni passo (`SistemiAereo::passo`,
-`sistemi.cpp:279–299`):
+`sistemi.cpp:333–358`):
 
     bruciato = Σ (serbatoi aperti) − carburante dell'aereo
 
@@ -163,11 +163,11 @@ conta per i motori resta un numero solo, in `Aereo`; i serbatoi lo seguono a ogn
 - **Se il bruciato viene negativo** (il carburante dell'aereo è salito): fino alla 0.89.1 la stessa formula gonfiava i serbatoi;
   dalla 0.90.0, a regola `rifornimento_090` accesa, si riempiono come nel §B2.3.10.
 
-La leva SEQ. sui motori (`F7`) e il selettore SEQ. sulle pompe (`F8`) sono lo stesso comando (`volo_comandi.cpp:520`).
+La leva SEQ. sui motori (`F7`) e il selettore SEQ. sulle pompe (`F8`) sono lo stesso comando (`volo_comandi.cpp:570`).
 
 **Pompe e isolamento.** Le pompe P1–P4 sono di T0–T3; le ali non ne hanno una. Una pompa spenta chiude il serbatoio:
 il suo carburante esce dal conto dei motori ma resta a bordo come **zavorra**, che pesa e non si brucia
-(`Aereo::chiudi_carburante`, `volo.hpp:227`). Riaccesa, il carburante torna, a meno che quel serbatoio perda. ISOL, sulla
+(`Aereo::chiudi_carburante`, `volo.hpp:246`). Riaccesa, il carburante torna, a meno che quel serbatoio perda. ISOL, sulla
 pagina STAT, chiude allo stesso modo tutti i serbatoi che perdono.
 
 **Le perdite.** Un serbatoio forato perde a portata costante finché ha carburante o finché lo si isola; la perdita va
@@ -205,7 +205,7 @@ kg; col pieno di 9300 kg, 26 091 kg.
 
 Il baricentro di riferimento è fisso a 12,28 m dal muso (`baricentro_x_m` in `configurazione.toml`, dentro il 28,4–33,4%
 di c̄ del dossier 09 §5.3). Finché il carburante si prende in proporzione, non si muove. Si sposta quando i serbatoi non
-sono più nelle proporzioni del pieno (`SistemiAereo::dx_baricentro`, `sistemi.cpp:148`):
+sono più nelle proporzioni del pieno (`SistemiAereo::dx_baricentro`, `sistemi.cpp:202`):
 
     dx = [Σ s_i·b_i − (Σ s_i) · Σ (C_i/9300)·b_i] / 21 650 kg       in m, positivo in avanti
 
@@ -234,7 +234,7 @@ Il baricentro spostato a destra lascia la portanza a sinistra di sé: l'aereo ro
 compensa. Una KAB-500L sganciata dalla B1 (y = −0,85 m) dà dy ≈ +2,1 cm a 21 650 kg, 4,4 kN·m di rollio (dossier 29 §13.6);
 un serbatoio di baia pieno da solo circa 5 cm verso la sua baia. La spia BARIC guarda ancora solo il dx del carburante.
 
-**La spia BARIC.** È verde e accesa quando |dx| < 0,15 m (`volo_comandi.cpp:20`, `:106`). Oltre si spegne. La soglia è
+**La spia BARIC.** È verde e accesa quando |dx| < 0,15 m (`volo_comandi.cpp:20`, `:110`). Oltre si spegne. La soglia è
 STIMA. Il clic sulla spia dice dx in cm e la sequenza.
 
 ### B2.3.9 Il carico di missione e il serbatoio di baia
@@ -326,18 +326,18 @@ dichiarato. La resistenza della sonda fuori sta nel `ContributoAero` del passo (
 | Spinta col postbruciatore al banco | 12 500 | kgf | `spinta_postbruciatore_kgf` | dossier 09 §4.1 | [A] come AL-31F |
 | Spinta al minimo | 0,045 | del massimale | `minimo_frazione` | IdleThrust dell'F100 di JSBSim, §4.2 | [A] file, [B] uso |
 | Minimo → massimale, al suolo | 4,0 | s | `tempo_minimo_massimale_s` | AL-31F 3–5 s, §4.1 | [M] base, [B] modello |
-| Crescita della costante con la quota | ×(1 + h/11 km) | — | `volo.cpp:626` | tarata su 8 s a 11 km | STIMA |
-| Decelerazione più rapida | 1,5 | volte | `volo.cpp:632` | §4.2 | [B] |
+| Crescita della costante con la quota | ×(1 + h/11 km) | — | `volo.cpp:628` | tarata su 8 s a 11 km | STIMA |
+| Decelerazione più rapida | 1,5 | volte | `volo.cpp:634` | §4.2 | [B] |
 | Ritardo del postbruciatore | 1,2 | s | `postbruciatore_ritardo_s` | §4.2: 1–1,5 s | [B] |
 | Salita del postbruciatore | 1,0 | s | `postbruciatore_salita_s` | §4.2 | [B] |
-| Giri per accenderlo | 0,97 | — | `volo.cpp:635` | — | STIMA |
-| Spegnimento del postbruciatore | 0,5 | s | `volo.cpp:640` | §4.2 | [B] |
+| Giri per accenderlo | 0,97 | — | `volo.cpp:637` | — | STIMA |
+| Spegnimento del postbruciatore | 0,5 | s | `volo.cpp:642` | §4.2 | [B] |
 | Consumo al massimale | 0,75 | kg/(kgf·h) | `consumo_secco` | AL-31F `[AW-SU27]` | [M] |
 | Consumo col postbruciatore pieno | 1,92 | kg/(kgf·h) | `consumo_postbruciatore` | AL-31F `[AW-SU27]` | [M] |
-| Forma del consumo | Mattingly | — | `volo.cpp:653` | `[MATT]` riscalata | [M] forma, [B] scala |
-| Braccio laterale di ogni motore | 1,1 | m | `Y_MOTORE`, `volo.cpp:611` | — | STIMA |
-| Autorotazione | 0,15–0,25 | giri | `volo.cpp:629` | §4.2 | [B] |
-| Area di resistenza, spento / grippato | 0,4 / 0,8 | m² | `volo.cpp:612` | §4.2 (spento) | STIMA |
+| Forma del consumo | Mattingly | — | `volo.cpp:655` | `[MATT]` riscalata | [M] forma, [B] scala |
+| Braccio laterale di ogni motore | 1,1 | m | `Y_MOTORE`, `volo.cpp:613` | — | STIMA |
+| Autorotazione | 0,15–0,25 | giri | `volo.cpp:631` | §4.2 | [B] |
+| Area di resistenza, spento / grippato | 0,4 / 0,8 | m² | `volo.cpp:614` | §4.2 (spento) | STIMA |
 | Riaccensione: tempo, probabilità | 15; 0,8 | s; — | `riaccensione_s`, `p_riaccensione` in `data/danni/prizrak.toml` | §4.2: 10–30 s | [B], lacuna |
 | Riaccensione: velocità minima, quota massima | 97; 10 000 | m/s; m | `riaccensione_v_min`, `riaccensione_quota_max` | §4.2: 350 km/h, 10 km | [B], lacuna |
 
@@ -399,12 +399,12 @@ segnaposto del file, tenuto perché dà la tangenza della §7.1.
 | Grandezza | Valore | Unità | Dove | Fonte | Conf. |
 |---|---|---|---|---|---|
 | Capacità dei serbatoi | tabella sopra | kg | `CAPACITA`, `sistemi.cpp:16` | dossier 09 §5.3 | [B] |
-| Bracci dei serbatoi | tabella sopra | m | `dx_baricentro`, `sistemi.cpp:151` | dal dossier 09 §5.3 | STIMA |
-| Ordine in MAN | T0, T1, T2, T3, ali | — | `sistemi.cpp:286` | — | PROPOSTA DI GIOCO |
+| Bracci dei serbatoi | tabella sopra | m | `dx_baricentro`, `sistemi.cpp:205` | dal dossier 09 §5.3 | STIMA |
+| Ordine in MAN | T0, T1, T2, T3, ali | — | `sistemi.cpp:345` | — | PROPOSTA DI GIOCO |
 | Spia BARIC. | 0,15 | m | `BARICENTRO_LIMITE_M` | — | STIMA |
 | Baricentro di riferimento | 12,28 | m dal muso | `configurazione.toml` | dossier 09 §5.3 | [B] |
 | Scarico; fine scarico | 10; 800 | kg/s; kg | `scarico_passo` | dossier 24 §P5 | [B] |
-| Pieno alla partenza dalla Sosna | 7000 | kg | `CARBURANTE_DECOLLO`, `scena_missione.cpp:25` | — | STIMA |
+| Pieno alla partenza dalla Sosna | 7000 | kg | `CARBURANTE_DECOLLO`, `scena_missione.cpp:26` | — | STIMA |
 
 **Masse e inerzie**, da `aereo.toml` `[masse]`, versione 0.72.6, scritta a mano.
 
@@ -451,7 +451,7 @@ segnaposto del file, tenuto perché dà la tangenza della §7.1.
   come nella tabella IdleThrust dell'F100.
 - Solo atmosfera ISA: niente giorno caldo, la quota di densità è la quota.
 - Senza carburante il motore resta «acceso» con spinta zero: non va in autorotazione e non fa la sua resistenza.
-- La temperatura dei gas sul pannello è una STIMA dai giri (300 + 380·n² + 120·b, `volo_prova.cpp:3908`), non esce dal
+- La temperatura dei gas sul pannello è una STIMA dai giri (300 + 380·n² + 120·b, `volo_prova.cpp:5034`), non esce dal
   modello del motore.
 - Il consumo dei due motori si somma e si toglie da un numero solo; i serbatoi lo seguono un passo dopo.
 - Le inerzie seguono la massa totale, non dove sta la massa: un serbatoio vuoto davanti o dietro non le cambia.
@@ -470,19 +470,19 @@ manetta sovietica con lo scatto fra massimale e postbruciatore.
 **Discordanze col dossier 09** (vale il codice):
 - **Sequenza AUT.** Il dossier §5.3 propone una sequenza bilanciata (T0 con T3, poi T1 con le ali, T2 per ultimo) col
   baricentro che va dal 28,4 al 33,4% di c̄, cioè 25 cm indietro sul volo intero. Il codice prende in proporzione da
-  tutti, e il baricentro non si muove (`sistemi.cpp:291–293`).
+  tutti, e il baricentro non si muove (`sistemi.cpp:350–352`).
 - **Ordine in MAN.** Il «consumo dal davanti» del dossier è T0, T1, T2, ali, T3; il codice fa T3 prima delle ali
-  (`sistemi.cpp:286`).
+  (`sistemi.cpp:345`).
 - **Bracci dei serbatoi.** Dalle posizioni della §5.3 e dal baricentro a 12,28 m verrebbero +6,08, +3,28, +0,28, −3,32 e
-  −1,72 m; il codice ha +4,0, +1,5, −0,5, −4,0 e −1,0 (`sistemi.cpp:151`). Col pieno e T0, T1 vuoti il codice dà
+  −1,72 m; il codice ha +4,0, +1,5, −0,5, −4,0 e −1,0 (`sistemi.cpp:205`). Col pieno e T0, T1 vuoti il codice dà
   −37 cm, i bracci del dossier −52.
-- **Tempo dei giri a 5 km.** Il dossier vuole 5 s; la legge lineare in quota del codice dà 5,8 s (`volo.cpp:626`).
+- **Tempo dei giri a 5 km.** Il dossier vuole 5 s; la legge lineare in quota del codice dà 5,8 s (`volo.cpp:628`).
 - **A g negativi.** Il dossier propone 10–15 s di autonomia del serbatoio-accumulatore e poi lo spegnimento per mancanza
   di carburante. Il codice non spegne il motore: a g negativi manca l'olio, e dopo 10 s comincia il grippaggio
-  (`sistemi.cpp:338–340`). Senza `motori_stadi`, niente.
+  (`sistemi.cpp:398–400`). Senza `motori_stadi`, niente.
 - **Riaccensione.** Il dossier dà 10–30 s; il codice 15 s fissi.
 - **Inerzie.** Il dossier §5.4 le vuole come somma di cellula, serbatoi e carichi, calcolata a ogni passo; il codice
-  interpola tre punti per la massa totale (`volo.cpp:735`).
+  interpola tre punti per la massa totale (`volo.cpp:784`).
 - **Consumo col postbruciatore al suolo.** Il dossier calcola 800 kg al minuto senza la perdita della presa; col 0,94
   della presa il codice dà 752. Il volume 1 (§3.6) riporta «circa 800».
 

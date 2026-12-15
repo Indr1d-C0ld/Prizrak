@@ -13,7 +13,7 @@ segnale e aggiunge un'eco sua, soprattutto alle onde corte.
 
 ## C2.2 Stato
 
-*Nel gioco*, versione 0.72.6 (8/11/2026).
+*Nel gioco*, scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026).
 
 | Che cosa | Stato | Nodo, versione |
 |---|---|---|
@@ -34,7 +34,7 @@ Regole di compatibilità: `correzioni_072` (0.72.6) rimette l'APG-63, che guarda
 
 ## C2.3 Il modello
 
-Codice in `engine/nucleo/src/radar.cpp`. La visibilità e il notch si decidono in `Radar::stima` (`radar.cpp:358–386`),
+Codice in `engine/nucleo/src/radar.cpp`. La visibilità e il notch si decidono in `Radar::stima` (`radar.cpp:387–418`),
 la stessa funzione del passaggio vero e della bolla (C1, §C1.3.8–C1.3.9).
 
 ### C2.3.1 La Terra di raggio 4/3 e l'orizzonte
@@ -64,7 +64,7 @@ sito conta più dell'antenna: la Wasserkuppe è a 950 m.
 
 ### C2.3.2 Il terreno lungo la linea di vista
 
-`Radar::linea_di_vista` (`radar.cpp:331–356`), la marcia del raggio del dossier 06 §2.2 ([A]):
+`Radar::linea_di_vista` (`radar.cpp:360–385`), la marcia del raggio del dossier 06 §2.2 ([A]):
 1. si divide la distanza al suolo `D` in `n = max(2, D / (0,75 · lato))` tratti: con la griglia di 90 m, un campione
    ogni **67,5 m** (2960 campioni a 200 km);
 2. a ogni campione, alla distanza `d1` dal radar e `d2 = D − d1` dal bersaglio, si confrontano la quota della retta
@@ -79,7 +79,7 @@ sito conta più dell'antenna: la Wasserkuppe è a 950 m.
 
 Il rigonfiamento `d1·d2/(2ka)` vale 147 m a metà di 100 km e 2,5 km a metà di 410 km: è lui a fare l'orizzonte.
 
-L'antenna sta a `z_suolo + h_antenna` (`radar.cpp:271`), dove `z_suolo` è la quota dell'elemento del sito posato sul
+L'antenna sta a `z_suolo + h_antenna` (`radar.cpp:288`), dove `z_suolo` è la quota dell'elemento del sito posato sul
 terreno. I radar in volo (E-3, caccia) hanno la quota dell'aereo (`Radar::posiziona`). Il bersaglio è un punto: la sua
 quota è quella del baricentro.
 
@@ -87,7 +87,7 @@ La visibilità è **sì o no**: non c'è diffrazione oltre la cresta (§C2.6).
 
 ### C2.3.3 I limiti di elevazione del fascio
 
-Nello stesso passaggio (`radar.cpp:365–366`) il bersaglio deve stare dentro la copertura in elevazione del radar:
+Nello stesso passaggio (`radar.cpp:394–395`) il bersaglio deve stare dentro la copertura in elevazione del radar:
 
     el = asin(Δz / R)          el_min ≤ el ≤ el_max
 
@@ -121,28 +121,28 @@ voi, non vi vede mai; a 3000 m sopra, la linea dei 2° passa a 86 km, ben oltre 
 **Correzione 0.72.6.** Fino alla 0.72.5 gli F-4 di Neuburg, Wittmund e Wildenrath avevano l'APG-63 dell'F-15, Doppler, con
 `el_min` −30°. Dalla 0.72.6 gli F-4F della Luftwaffe hanno l'APQ-120 semplificato, a impulsi e senza vista in basso; i
 Phantom FGR.2 della RAF l'AWG-12, Doppler, che guarda in basso ma ha la metà della portata dell'APG-63
-(`data/radar/apq120.toml`, `awg12.toml`; `ReazioneAerea::carica`, `caccia.cpp:40–60`). Per i nastri di prima vale la chiave
+(`data/radar/apq120.toml`, `awg12.toml`; `ReazioneAerea::carica`, `caccia.cpp:44–64`). Per i nastri di prima vale la chiave
 `radar_fino_alla_0_72_5` di `data/traffico_aereo/militari.toml`.
 
 ### C2.3.5 Il notch Doppler e la velocità cieca
 
 Un radar che toglie il suolo con il Doppler, o con un MTI (indicatore di bersagli mobili), toglie anche chi ha la stessa
 velocità radiale del suolo, cioè quasi zero (dossier 06 §3.2 e §3.4, [A] la fisica, [B] le soglie). Il gioco usa per tutti
-la stessa regola a soglia (`radar.cpp:374–376`):
+la stessa regola a soglia (`radar.cpp:403–405`):
 
     v_r = (v_x·Δx + v_y·Δy + v_z·Δz) / R
     nel notch  se  elaborazione ≠ "nessuna"  e  |v_r| < v_min
 
 - `v_r`: velocità radiale del bersaglio, in m/s, lungo la linea radar–bersaglio;
 - `(v_x, v_y, v_z)`: velocità del bersaglio **rispetto al suolo**. Per il Prizrak è la velocità rispetto all'aria più il
-  vento orizzontale (`VoloProva::bersaglio`, `volo_prova.cpp:2312–2316`): è il Doppler del suolo che il filtro toglie;
+  vento orizzontale (`VoloProva::bersaglio`, `volo_prova.cpp:2988–2992`): è il Doppler del suolo che il filtro toglie;
 - `(Δx, Δy, Δz)`, `R`: dal radar al bersaglio;
 - `v_min`: `v_min_ms` del file, la semiampiezza del notch o la velocità minima rilevabile dell'MTI;
 - la velocità del radar **non entra**: per l'E-3 e per i caccia vale la velocità del bersaglio rispetto al suolo, come
   chiede il dossier 06 §3.4 («calcolare `v_r` del bersaglio rispetto al terreno»).
 
 Nel notch la SNR resta 0 e la Pd è 0, qualunque sia la firma; resta solo il secondario, per chi risponde (C1, §C1.3.7). Le
-quattro elaborazioni (`Elaborazione`, `radar.hpp:19`):
+quattro elaborazioni (`Elaborazione`, `radar.hpp:20`):
 
 | `elaborazione` | Che cosa è | Radar | Nel gioco |
 |---|---|---|---|
@@ -174,7 +174,7 @@ cambia la propria velocità radiale. Con il radar quasi alla stessa quota l'effe
 ### C2.3.6 La pioggia
 
 La pioggia è la sola perdita variabile del bilancio e il solo clutter del gioco. Il campo di pioggia (`CampoPioggia`,
-`radar.hpp:76–84`) ha un'intensità per tutto il teatro, quella del regime meteo, più i **nuclei** delle celle temporalesche,
+`radar.hpp:90–98`) ha un'intensità per tutto il teatro, quella del regime meteo, più i **nuclei** delle celle temporalesche,
 cerchi con la loro intensità (`VoloProva::prepara_tempo`, `volo_tempo.cpp:21–35`): il raggio cresce con la vita della
 cella, e i mm/h vengono dalla riflettività con la relazione di Marshall-Palmer, `Z = 200 · R^1,6`. Da dove vengono regimi
 e celle è nell'E2.
@@ -235,9 +235,9 @@ freddo); i nuclei dei temporali molto di più.
 | Grandezza | Valore | Unità | Dove | Fonte | Conf. |
 |---|---|---|---|---|---|
 | Raggio terrestre efficace | 4/3 · 6 371 000 | m | `RAGGIO_EFFICACE`, `radar.cpp:19` | dossier 06 §2.1, ITU-R P.453 | [A] |
-| Passo della linea di vista | 0,75 · lato della griglia (67,5 m) | m | `radar.cpp:333` | dossier 06 §2.2 (100–200 m) | scelta |
-| Passo sui crateri | diametro / 16, entro 1,5 diametri | m | `radar.cpp:344–348` | — | scelta |
-| Regola del notch | soglia su \|v_r\| rispetto al suolo | m/s | `radar.cpp:374–376` | dossier 06 §3.4, dossier 04 §6.2 | [A] fisica, [B] soglie |
+| Passo della linea di vista | 0,75 · lato della griglia (67,5 m) | m | `radar.cpp:362` | dossier 06 §2.2 (100–200 m) | scelta |
+| Passo sui crateri | diametro / 16, entro 1,5 diametri | m | `radar.cpp:373–377` | — | scelta |
+| Regola del notch | soglia su \|v_r\| rispetto al suolo | m/s | `radar.cpp:403–405` | dossier 06 §3.4, dossier 04 §6.2 | [A] fisica, [B] soglie |
 | Coefficienti P.838-3 | k, α a 6 frequenze | — | `radar.cpp:67` | dossier 06 §2.5 | [A] |
 | Clutter della pioggia | η = 7·10⁻¹²·f⁴·R^1,6 | m²/m³ | `radar.cpp:104` | dossier 06 §3.1 | [M] |
 | Cella per la pioggia | fascio circolare, 150 m, fascio minimo 0,3° | — | `radar.cpp:105–106` | — | STIMA [B] |
@@ -269,6 +269,9 @@ elevazione quasi mai.
 | P-37 | mti | 20 m/s | ±4,6° | −1° … 30° | STIMA |
 | GRS 3100 | mti | 15 m/s | ±3,4° | −1° … 40° | STIMA |
 | AVIA-B | mti | 15 m/s | ±3,4° | −1° … 40° | STIMA |
+
+I radar entrati dopo la 0.72.6 (il radar di bordo, i reparti NATO della 0.82.0, le difese amiche della 0.84.0: C1,
+§C1.4.2) hanno elaborazione, `v_min_ms` ed elevazione nei loro file; la tabella non li riporta.
 
 L'APY-2 a 9150 m, con `el_min` −25°, vede un bersaglio a 100 m sul suolo solo oltre 19 km al suolo: sotto la fusoliera
 dell'E-3 no (CALCOLO a mano).

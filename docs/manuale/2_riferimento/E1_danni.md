@@ -1,6 +1,6 @@
 # E1 — Danni: testate, schegge, componenti, fuoco
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.74.0, 8/11/2026. Fonti: dossier 16 (§2.2–2.12, §3, §5.9, §6.1, §7.6, §9.5), 27 §3–4,
+*Volume 2, riferimento tecnico. Scritto alla 0.74.0 (8/11/2026), riletto alla 0.104.0 (15/12/2026). Fonti: dossier 16 (§2.2–2.12, §3, §5.9, §6.1, §7.6, §9.5), 27 §3–4,
 29 §5.6, 31 (§2, §4, §5). Codice: `engine/nucleo/src/testate.cpp` (le leggi), `engine/app/danno_componenti.cpp` (sagome, componenti,
 secondarie, fuoco), `engine/app/danni_mondo.cpp` (`DanniCorpi::valuta`, `diametro_cratere_profondo`), `engine/app/volo_effetti.cpp`
 (l'arma che arriva nel volo), `engine/app/difesa.cpp` e `colonne.cpp` (siti e colonne). Dati: `data/danni/sagome.toml`, `data/danni/fuoco.toml`,
@@ -247,8 +247,9 @@ il motore esploso resta spento e il pilota rientra su un motore: PARZIALE, voto 
   fuori uso un mezzo 3 volte su 10 se fora la sua corazza (20 mm a 700 m/s, con la velocità alla 1,43; corazza 3 mm per camion e
   cisterne, 12 per i cingolati leggeri, 100 per i carri); un **aereo** preso da un OFZ armato cade una volta su tre se è piccolo, una su
   otto se è grande, la metà con un perforante o un colpo non armato. Limite noto: per il motore un mezzo «fuori uso» è un relitto,
-  quindi anche un carro può esserlo dopo colpi da 30 mm alle sue parti esterne (ottiche, cingoli); i caccia della reazione colpiti si
-  contano e non cadono (nodo 82).
+  quindi anche un carro può esserlo dopo colpi da 30 mm alle sue parti esterne (ottiche, cingoli; dalla 0.82.0 il carro resta
+  immobilizzato, sotto). Alla 0.79 i caccia della reazione colpiti si contavano e non cadevano; dalla 0.82.0 (regola `nato_082`, D49)
+  il colpo che basterebbe li fa cadere e il primo che non basta li manda a casa danneggiati (`volo_cannone.cpp:471`).
 - **Sul Prizrak (0.79.0).** L'autoaccensione del colpo in camera dà un colpo alla radice dell'ala sinistra, blocca lo sportello e 3
   volte su 10 colpisce il motore sinistro; una scheggia su quattro di quelle che prendono la radice dell'ala sinistra guasta lo
   sportello (STIMA).

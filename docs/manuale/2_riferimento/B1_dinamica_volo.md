@@ -11,7 +11,7 @@ L'uso in cabina sta nel volume 1, capitolo 3. Qui ci sono le formule, i numeri e
 
 ## B1.2 Stato
 
-*Nel gioco*, versione 0.72.6 (8/11/2026). È entrato a pezzi:
+*Nel gioco*, scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026). È entrato a pezzi:
 
 | Parte | Nodo, versione |
 |---|---|
@@ -27,6 +27,7 @@ L'uso in cabina sta nel volume 1, capitolo 3. Qui ci sono le formule, i numeri e
 | Pancia e scafo | nodo 61, 0.61.0 |
 | Ammaraggio | nodo 66, 0.66.0 |
 | Gamba di 2,33 m | 0.70.0 |
+| Massa e baricentro del carico di missione (regola `carico_075`) | 0.75.0 |
 
 Quello che il dossier 09 prevede e il codice non fa è elencato in §B1.6. Le leggi del fly-by-wire e dell'autopilota
 sono del capitolo B3; motori, carburante e baricentro del B2; il passo fisso e l'integratore dell'A1.
@@ -54,7 +55,7 @@ angoli di Eulero (prua, beccheggio, rollio, sequenza 3-2-1) si ricavano dal quat
 
 ### B1.3.2 Le equazioni del moto
 
-`Aereo::derivate` (`volo.cpp:406`). Massa m e inerzie sono quelle del sotto-passo. X, Y, Z sono le forze in assi corpo
+`Aereo::derivate` (`volo.cpp:407`). Massa m e inerzie sono quelle del sotto-passo. X, Y, Z sono le forze in assi corpo
 (aria, spinta, suolo); L, M, N i momenti di rollio, beccheggio, imbardata.
 
 Traslazione (Newton negli assi corpo, con la gravità portata in assi corpo dal quaternione):
@@ -81,12 +82,12 @@ Posizione: la velocità corpo portata nel NED, **più il vento** (§B1.3.5):
 
 **Inerzie.** Ixx, Iyy, Izz, Ixz sono tabelle per massa totale, interpolate in linea e bloccate agli estremi
 (`Tabella1D`, `volo.cpp:85`). La massa è vuoto + pilota + carico + carburante + carburante chiuso nei serbatoi + `dm`
-dei pezzi persi (`volo.cpp:734`). Massa e inerzie si aggiornano dopo ogni sotto-passo, non dentro i quattro stadi
+dei pezzi persi (`volo.cpp:783`). Massa e inerzie si aggiornano dopo ogni sotto-passo, non dentro i quattro stadi
 dell'integratore. Il conto delle masse è del capitolo B2.
 
 ### B1.3.3 Integrazione e quaternione
 
-`Aereo::passo` (`volo.cpp:686`) divide il passo del gioco in sotto-passi da 1/120 s: due per ogni passo di 1/60 s.
+`Aereo::passo` (`volo.cpp:688`) divide il passo del gioco in sotto-passi da 1/120 s: due per ogni passo di 1/60 s.
 Per ogni sotto-passo, in quest'ordine:
 
 1. avanza la turbolenza;
@@ -94,7 +95,7 @@ Per ogni sotto-passo, in quest'ordine:
 3. motori e consumo (capitolo B2);
 4. RK4 (Runge-Kutta del quarto ordine) sul corpo rigido, con superfici e spinta ferme nel sotto-passo;
 5. ruote e scafo: chi tocca, e quanto carica ogni gamba;
-6. **il quaternione si rinormalizza**: q ← q/|q| (`volo.cpp:732`). RK4 non ne conserva la norma;
+6. **il quaternione si rinormalizza**: q ← q/|q| (`volo.cpp:734`). RK4 non ne conserva la norma;
 7. massa, inerzie e uscite (α, β, Mach, fattore di carico).
 
 Il perché di RK4 e del passo, e il determinismo bit per bit, sono del capitolo A1.
@@ -113,16 +114,16 @@ giorno caldo o freddo non c'è: il volo vede sempre la ISA (§B1.6).
 ### B1.3.5 L'aria attorno all'aereo
 
 **Il vento medio** non fa forza. Lo stato u, v, w è già rispetto all'aria: il vento si aggiunge solo alla posizione
-(`Aereo::vento`, `volo.hpp:172`) e alla velocità delle ruote sul suolo. Il valore lo dà il meteo ogni secondo, alla
-quota sul suolo dell'aereo (`volo_tempo.cpp:60`; il meteo è del capitolo E2). Un cambio di vento sposta la velocità sul
+(`Aereo::vento`, `volo.hpp:181`) e alla velocità delle ruote sul suolo. Il valore lo dà il meteo ogni secondo, alla
+quota sul suolo dell'aereo (`volo_tempo.cpp:81`; il meteo è del capitolo E2). Un cambio di vento sposta la velocità sul
 suolo, non quella all'aria.
 
-**La raffica** e **la scia** di un altro aereo, invece, entrano nelle forze. `Aereo::in_aria` (`volo.hpp:247`) toglie
+**La raffica** e **la scia** di un altro aereo, invece, entrano nelle forze. `Aereo::in_aria` (`volo.hpp:266`) toglie
 dalla velocità corpo la raffica (uₜ, vₜ, wₜ) e l'aria mossa dalla scia, e su quello si calcola l'aerodinamica:
 
     u_aria = u − uₜ − u_scia,  v_aria = v − vₜ − v_scia,  w_aria = w − wₜ − w_scia
 
-La raffica è il modello di Dryden della MIL-F-8785C, la norma militare americana sulle qualità di volo (`Turbolenza`, `volo.cpp:791–834`), dal vento a 6 m (W20)
+La raffica è il modello di Dryden della MIL-F-8785C, la norma militare americana sulle qualità di volo (`Turbolenza`, `volo.cpp:803–846`), dal vento a 6 m (W20)
 moltiplicato per la regola `turbolenza`. Sotto i 300 m (1000 ft), con h in piedi:
 
     σw = 0,1·W20    Lw = h    σu = σv = σw/(0,177 + 0,000823·h)^0,4    Lu = Lv = h/(0,177 + 0,000823·h)^1,2
@@ -133,7 +134,7 @@ una volta per sotto-passo, col generatore deterministico. Non ci sono raffiche d
 risposta dell'aereo.
 
 La scia (nodo 51) dà anche un'accelerazione di rollio, dalla differenza Δw di vento verticale fra le due semiali
-(`Aereo::scia`, `volo.cpp:678`; STIMA a strisce, CLα 3,5 /rad):
+(`Aereo::scia`, `volo.cpp:680`; STIMA a strisce, CLα 3,5 /rad):
 
     ṗ_scia = −½·ρ·V·(S/2)·3,5·Δw·(b/4) / Ixx
 
@@ -145,7 +146,7 @@ La scia (nodo 51) dà anche un'accelerazione di rollio, dalla differenza Δw di 
 
 α è l'incidenza, β la derapata, q̄ la pressione dinamica, c̄ la corda media aerodinamica, b l'apertura. p̂, q̂, r̂ sono
 le velocità angolari adimensionali. La **velocità indicata** del cockpit è V·√(ρ/1,225): è la velocità equivalente,
-senza la correzione di comprimibilità (`volo.cpp:758`).
+senza la correzione di comprimibilità (`volo.cpp:759`).
 
 ### B1.3.6 Portanza
 
@@ -182,8 +183,9 @@ Fra M 0,95 e 1,05 K va in linea dal subsonico al valore di Raymer a M 1,05 (la f
 la resistenza d'onda, una tabella per Mach. **CD_alto** è la resistenza dopo lo stallo, come una lastra.
 
 ΔCD_extra raccoglie le resistenze aggiunte una volta e tenute (`Aereo::aggiungi_resistenza`): i fori delle schegge
-(+0,0008 a colpo, `sistemi.hpp:30`; capitolo E1), la baia bloccata aperta (+0,01, `volo_prova.cpp:1795`), il
-tettuccio via all'eiezione (+0,02), il ghiaccio (+0,0025 per mm fino a 0,03, `volo_tempo.cpp:16`; capitolo E2).
+(+0,0008 a colpo, `sistemi.hpp:30`; capitolo E1), la baia bloccata aperta (+0,01, `volo_prova.cpp:2160`), il
+tettuccio via all'eiezione (+0,02), lo sportello del cannone per quanto è aperto (dalla 0.79.0: ΔCdA dei dati del cannone
+sulla superficie alare, `volo_cannone.cpp:163`; capitolo D1), il ghiaccio (+0,0025 per mm fino a 0,03, `volo_tempo.cpp:16`; capitolo E2).
 ΔCD_regola è la regola `resistenza` (§B1.3.15).
 
 ### B1.3.8 Beccheggio
@@ -198,7 +200,7 @@ tettuccio via all'eiezione (+0,02), il ghiaccio (+0,0025 per mm fino a 0,03, `vo
 - Da M 0,9 a 1,1 il fuoco arretra: **Cmα = −0,15**, stabile, +4,7% a M 1,2 e +5,5% a M 1,6.
 - **k_coda** è l'efficacia dell'equilibratore: cala con l'aerofreno aperto e con la coda ceduta.
 - **Δx_cg** è lo spostamento del baricentro in avanti, in metri: dal carburante che non è dove deve
-  (`sistemi.cpp:148`, capitolo B2) e dai pezzi persi. Il baricentro in avanti dà muso giù.
+  (`sistemi.cpp:202`, capitolo B2) e dai pezzi persi. Il baricentro in avanti dà muso giù.
 
 ### B1.3.9 Laterale e direzionale
 
@@ -216,7 +218,7 @@ di serie: li cambia la struttura (§B1.3.10).
 
 ### B1.3.10 Dai coefficienti alle forze
 
-`volo.cpp:293–300`. S è la superficie alare, T la spinta, ca = cosα, sa = sinα:
+`volo.cpp:294–301`. S è la superficie alare, T la spinta, ca = cosα, sa = sinα:
 
     X = q̄·S·(−CD·ca + CL·sa) + T + q̄·fx_q
     Y = q̄·S·CY + q̄·fy_q
@@ -226,12 +228,12 @@ di serie: li cambia la struttura (§B1.3.10).
     N = q̄·S·b·Cn + N_motori + q̄·n_q
 
 La spinta T è lungo l'asse x, per il baricentro. N_motori è l'imbardata dei due motori diversi, ±1,1 m × spinta di
-ciascuno (`volo.cpp:660`, capitolo B2). Il fattore di carico che si sente sul sedile è nz = −Z/(m·g₀), ruote comprese
-(`calcola_uscite`, `volo.cpp:665`).
+ciascuno (`volo.cpp:662`, capitolo B2). Il fattore di carico che si sente sul sedile è nz = −Z/(m·g₀), ruote comprese
+(`calcola_uscite`, `volo.cpp:667`).
 
 **`ContributoAero`** (`configurazione.hpp:13`) porta dentro tutto ciò che si aggiunge all'aereo pulito. Lo riempiono
 la configurazione (flap, aerofreno, gambe: `Configurazione::forze`, `configurazione.cpp:331`), la struttura
-(`Struttura::aggiungi_a`, `struttura.cpp:243`) e il volo (`VoloProva::struttura_passo`, `volo_comandi.cpp:317`):
+(`Struttura::aggiungi_a`, `struttura.cpp:243`) e il volo (`VoloProva::struttura_passo`, `volo_comandi.cpp:351`):
 paracadute, baricentro, effetto suolo. Ogni passo si ricompone da zero.
 
 | Campo | Entra in | Chi lo scrive |
@@ -254,7 +256,7 @@ si comandano flap, aerofreno e carrello, del volume 1, capitolo 3, §3.8.
 
 ### B1.3.11 Effetto suolo
 
-`volo_comandi.cpp:338–342`, solo con la regola `ruote`. h è quanto le ruote stanno sopra la loro posizione da fermi:
+`volo_comandi.cpp:373–377`, solo con la regola `ruote`. h è quanto le ruote stanno sopra la loro posizione da fermi:
 h = z − z_suolo − (gamba − 0,25 m). Se h < b:
 
     k_suolo = 1 + 0,12·(1 − max(h, 0)/b)²
@@ -265,9 +267,9 @@ flap. Non tocca la resistenza indotta né il beccheggio (§B1.6).
 
 ### B1.3.12 Le ruote: molla, smorzatore, attrito
 
-`Aereo::ruote` (`volo.cpp:331`), dentro le derivate, quindi dentro RK4. Il contatto si accende entro 12 m dal suolo
-(`VoloProva::ruote_passo`, `volo_prova.cpp:4209`). `ContattoSuolo` (`volo.hpp:124`) ha tre gambe e sette punti di
-scafo; `contatto_ruote` (`volo.cpp:305`) lo riempie dai dati del carrello e dai comandi. Per ogni gamba giù e bloccata:
+`Aereo::ruote` (`volo.cpp:332`), dentro le derivate, quindi dentro RK4. Il contatto si accende entro 12 m dal suolo
+(`VoloProva::ruote_passo`, `volo_prova.cpp:5374`). `ContattoSuolo` (`volo.hpp:124`) ha tre gambe e sette punti di
+scafo; `contatto_ruote` (`volo.cpp:306`) lo riempie dai dati del carrello e dai comandi. Per ogni gamba giù e bloccata:
 
 1. Dove sta la ruota: il punto (x, y, z) dal baricentro, girato col quaternione. **p** è quanto è dentro il suolo; se
    p ≤ 0 la gamba non fa niente.
@@ -286,9 +288,9 @@ scafo; `contatto_ruote` (`volo.cpp:305`) lo riempie dai dati del carrello e dai 
 5. Forze e momenti tornano in assi corpo e si sommano: L += y·Fz − z·Fy, M += z·Fx − x·Fz, N += x·Fy − y·Fx.
 
 **I freni**: F_freno = 120 kN × comando per ruota principale; oltre un quarto di pedaliera il freno di quel lato
-scarica quello dell'altro (`volo.cpp:324`). **Lo sterzo** del ruotino: ±31° fino a 50 km/h, poi giù fino a ±8° a
+scarica quello dell'altro (`volo.cpp:325`). **Lo sterzo** del ruotino: ±31° fino a 50 km/h, poi giù fino a ±8° a
 80 km/h, ±8° fino a 250, zero da 280 km/h; senza idraulica niente sterzo. **Il fondo**: pista e strada col cemento,
-il resto con l'erba (`volo_prova.cpp:4228`). Il riscaldamento dei freni e lo scoppio delle gomme, le gambe che cedono,
+il resto con l'erba (`volo_prova.cpp:5393`). Il riscaldamento dei freni e lo scoppio delle gomme, le gambe che cedono,
 la torre: uso a terra, volume 1, capitolo 3, §3.10 e §3.13.
 
 Sulle ruote il fly-by-wire non cerca un carico: la cloche chiede un rateo di beccheggio (capitolo B3).
@@ -297,7 +299,7 @@ Sulle ruote il fly-by-wire non cerca un carico: la cloche chiede un rateo di bec
 
 Senza ruote tocca **lo scafo**: sette punti fissi sotto la pancia e la coda, ognuno una molla da 1,5·10⁶ N/m e uno
 smorzatore da 3·10⁵ N·s/m (`volo.hpp:131`, STIMA). L'attrito va contro la velocità sul suolo, senza direzione della
-ruota (`volo.cpp:366–385`):
+ruota (`volo.cpp:367–386`):
 
     F = μ_scafo·N·min(v/0,5 m/s, 1)
 
@@ -308,46 +310,46 @@ ruota (`volo.cpp:366–385`):
 | Altro suolo | 0,55 | dossier 24 §A3.3 |
 | Acqua, con la regola `ammaraggio` | 1,8 | tarato sui 100–200 m del dossier 24 §P2 (STIMA) |
 
-Lo scafo è spento con la regola senza schianti (`scafo_attivo = schianto`, `volo_prova.cpp:4235`).
+Lo scafo è spento con la regola senza schianti (`scafo_attivo = schianto`, `volo_prova.cpp:5400`).
 
 **L'acqua** è un suolo come gli altri, con l'attrito più alto: è lui a fermare l'aereo. Al primo contatto
-`VoloProva::acqua_primo_contatto` (`volo_prova.cpp:4543`) classifica l'urto. Lo spezzano il carrello fuori, una discesa
+`VoloProva::acqua_primo_contatto` (`volo_prova.cpp:5711`) classifica l'urto. Lo spezzano il carrello fuori, una discesa
 oltre 5 m/s, un rollio oltre 10° o il muso sotto 2°; è duro sotto 5° o oltre 3 m/s di discesa. I motori si spengono.
-Poi `VoloProva::acqua_passo` (`volo_prova.cpp:4574`) conta soltanto il tempo a galla, da 15 a 60 s dal seme (STIMA):
+Poi `VoloProva::acqua_passo` (`volo_prova.cpp:5742`) conta soltanto il tempo a galla, da 15 a 60 s dal seme (STIMA):
 non c'è galleggiamento fisico. Le conseguenze sono del volume 1, capitolo 3, §3.14.
 
 ### B1.3.14 L'equilibrio di partenza
 
-`Aereo::inizia` (`volo.cpp:436`) mette l'aereo in volo livellato alla quota, prua e velocità date:
+`Aereo::inizia` (`volo.cpp:438`) mette l'aereo in volo livellato alla quota, prua e velocità date:
 
 1. CL voluto = m·g₀/(q̄·S); α per bisezione su CL(α)·f_M fra −5° e 22°, cinquanta passi;
 2. beccheggio = α, ali livellate;
 3. δe = −(Cm0 + Cmα_sub·α)/Cmδe;
 4. manetta di equilibrio: spinta = resistenza, con la spinta a secco del capitolo B2.
 
-Azzera `ContributoAero` e il contatto col suolo. `inizia_a_terra` (`volo.cpp:393`) mette l'aereo fermo sulle ruote, al
+Azzera `ContributoAero` e il contatto col suolo. `inizia_a_terra` (`volo.cpp:394`) mette l'aereo fermo sulle ruote, al
 minimo, col baricentro a gamba − 0,25 m sul suolo.
 
 ### B1.3.15 Le regole del volo
 
-`RegoleVolo` (`engine/app/regole.hpp:11`) cambia la fisica dalle opzioni. Vale dal decollo (`VoloProva::imposta_regole`,
-`volo_comandi.cpp:110`), e il debriefing dice che il volo non è standard. Quelle che toccano la dinamica:
+`RegoleVolo` (`engine/app/regole.hpp:15`) cambia la fisica dalle opzioni. Vale dal decollo (`VoloProva::imposta_regole`,
+`volo_comandi.cpp:114`), e il debriefing dice che il volo non è standard. Quelle che toccano la dinamica:
 
 | Regola | Di serie | Campo | Che cosa fa | Nastri vecchi |
 |---|---|---|---|---|
-| `spinta` | 1 | 0,1–3 | moltiplica la spinta di ogni motore (`volo.cpp:647`) | sul nastro |
-| `resistenza` | 1 | 0,1–3 | aggiunge ΔCD = CD0·(r − 1): moltiplica solo CD0 (`volo.hpp:175`) | sul nastro |
+| `spinta` | 1 | 0,1–3 | moltiplica la spinta di ogni motore (`volo.cpp:649`) | sul nastro |
+| `resistenza` | 1 | 0,1–3 | aggiunge ΔCD = CD0·(r − 1): moltiplica solo CD0 (`volo.hpp:184`) | sul nastro |
 | `consumo` | 1 | 0–5 | moltiplica il consumo (capitolo B2) | sul nastro |
 | `nz_max` | 7 g | 2–15 | sostituisce il limite di g del fly-by-wire (capitolo B3) | sul nastro |
 | `alfa_max` | 24° | 5–60 | sostituisce il limite di α (capitolo B3) | sul nastro |
-| `schianto` | sì | — | spento: niente scafo, e l'aereo resta 1 m sopra il suolo (`Aereo::appoggia`, `volo_prova.cpp:2190`) | sul nastro |
+| `schianto` | sì | — | spento: niente scafo, e l'aereo resta 1 m sopra il suolo (`Aereo::appoggia`, `volo_prova.cpp:2747`) | sul nastro |
 | `ruote` | sì | — | spento: niente ruote né effetto suolo; schianto sotto 1 m invece di 0,2 m di baricentro | spento per i nastri prima della 0.59, non si scrive |
 | `ammaraggio` | sì | — | spento: niente μ 1,8; l'acqua oltre 60 km/h è uno schianto | spento prima della 0.66, non si scrive |
-| `carrello_lungo` | sì | — | gamba di 2,33 m; spento, 2,0 m (`VoloProva::gamba_m`, `volo_prova.cpp:4337`): cambiano contatto, altezza da fermi ed effetto suolo | spento prima della 0.70, non si scrive |
+| `carrello_lungo` | sì | — | gamba di 2,33 m; spento, 2,0 m (`VoloProva::gamba_m`, `volo_prova.cpp:5504`): cambiano contatto, altezza da fermi ed effetto suolo | spento prima della 0.70, non si scrive |
 | `vento` | sì | — | spento: vento medio a zero | sul nastro |
 | `turbolenza` | 1 | 0–5 | moltiplica W20 della turbolenza | sul nastro |
 
-I nastri vecchi li riconosce `ScenaReplay` dalla versione nell'intestazione (`scena_replay.cpp:86–94`). Per i nastri
+I nastri vecchi li riconosce `ScenaReplay` dalla versione nell'intestazione (`scena_replay.cpp:92–196`). Per i nastri
 prima della 0.58 la struttura è indistruttibile: i fattori di §B1.3.10 restano a 1 (capitolo E1).
 
 ## B1.4 Parametri
@@ -417,13 +419,13 @@ sono quelle che `aereo.toml` riporta dal dossier 09.
 | μ rotolamento: cemento; erba | 0,03; 0,08 | — | `mu_rotolamento…` | Raymer, dossier 09 §6.2 | [M] |
 | μ freni: cemento; erba | 0,4; 0,3 | — | `mu_freni…` | Raymer, dossier 09 §6.2 | [M] |
 | μ laterale: cemento; erba | 0,7; 0,45 | — | `mu_laterale…` | — | STIMA |
-| μ da fermi | 0,9 | — | `volo.cpp:353` | codice | STIMA |
-| Rigidezza dell'attrito: lon; lon coi freni; lat | 10⁵; 10⁶; 6·10⁴ | N/(m/s) | `volo.cpp:355` | codice | STIMA |
+| μ da fermi | 0,9 | — | `volo.cpp:354` | codice | STIMA |
+| Rigidezza dell'attrito: lon; lon coi freni; lat | 10⁵; 10⁶; 6·10⁴ | N/(m/s) | `volo.cpp:356` | codice | STIMA |
 | Freno per ruota | 120 000 | N | `freno_n` | — | STIMA |
 | Sterzo | ±31° fino a 50 km/h; ±8° fino a 250 | °, km/h | `sterzo_deg`, `sterzo_kmh` | MiG-29, dossier 09 §6.1 | [M] |
-| Effetto suolo al contatto | +12% | — | `volo_comandi.cpp:341` | dossier 09 §1.7 | [B]; la legge STIMA |
+| Effetto suolo al contatto | +12% | — | `volo_comandi.cpp:376` | dossier 09 §1.7 | [B]; la legge STIMA |
 | Scafo: k; c | 1,5·10⁶; 3·10⁵ | N/m; N·s/m | `volo.hpp:131` | — | STIMA |
-| Paracadute | D/q 35 | m² | `volo_comandi.cpp:344` | dossier 25 §B9 | [B] |
+| Paracadute | D/q 35 | m² | `volo_comandi.cpp:379` | dossier 25 §B9 | [B] |
 
 **Costanti del codice**: g₀ = 9,80665 m/s²; R = 287,053 J/(kg·K); γ = 1,4; sotto-passo 1/120 s (`volo.cpp:16–18`).
 
@@ -493,11 +495,13 @@ Lo script usa il punto decimale. Ps è l'energia specifica (la velocità di sali
 
 **Semplificazioni del modello**
 
-- **Forze dagli assi vento agli assi corpo senza β** (`volo.cpp:295–297`): con la derapata la resistenza non ha la
+- **Forze dagli assi vento agli assi corpo senza β** (`volo.cpp:296–298`): con la derapata la resistenza non ha la
   componente laterale.
 - **Spinta per il baricentro**: nessun momento di beccheggio dalla linea di spinta (capitolo B2).
-- **Massa e inerzie aggiornate a fine sotto-passo**; le inerzie sono tabelle per massa, non somme per serbatoio e
-  carico. **Il carico è fisso**: lo sgancio non alleggerisce l'aereo (capitolo B2).
+- **Massa e inerzie aggiornate a fine sotto-passo**; le inerzie sono tabelle per massa, non somme per serbatoio; il
+  carico di missione aggiunge solo la sua differenza dal carico di riferimento. **Il carico pesa dalla 0.75.0** (regola
+  `carico_075`): lo sgancio e il getto alleggeriscono l'aereo e spostano il baricentro (§B2.3.9); senza la regola, nei
+  nastri di prima, il carico è fisso.
 - **CL a un solo ingresso** (α) per il fattore di Mach: la parte vorticosa ha la stessa legge di Mach di quella
   lineare. CLδe è lineare, senza dipendenza da α. Clβ e Cnβ dipendono solo da α (non da β né da Mach); le altre
   derivate laterali sono costanti. Oltre 40° e sotto 0° le tabelle laterali restano al valore dell'estremo.
@@ -520,18 +524,18 @@ Lo script usa il punto decimale. Ps è l'energia specifica (la velocità di sali
 | Che cosa | Codice | Dossier |
 |---|---|---|
 | Passo e sotto-passi: 1/60 s con due sotto-passi da 1/120 (capitolo A1) | `volo.cpp:18`, `686` | §1.3: 1/30 s con quattro |
-| Niente termine giroscopico dei motori (hE) | `volo.cpp:418–420` | §1.2 |
+| Niente termine giroscopico dei motori (hE) | `volo.cpp:420–422` | §1.2 |
 | Trasporto del baricentro solo su Cm, con CL e in metri; niente su Cn | `volo.cpp:289` | §1.2: Cm con CZ, e Cn |
 | Piano locale piatto invece di ECEF, coordinate dal centro della Terra (capitolo A2) | `volo.hpp:110` | §1.4 |
 | Solo ISA: niente ΔT del giorno, niente QNH (pressione al suolo), niente quota di pressione | `volo.cpp:261` | §1.5 |
-| Turbolenza: niente raffiche di rotazione; σ sopra i 600 m quella dei 300 m; sempre assi corpo | `volo.cpp:802–834` | §1.6: Hp, Hq, Hr; tabella in quota; assi del vento in basso |
-| Effetto suolo: 1 + 0,12·(1 − h/b)² sull'altezza delle ruote, solo sulla portanza | `volo_comandi.cpp:338–342` | §1.7: tabella F-16 (1,229 a h/b 0) sull'altezza dell'ala, −45% di indotta (Wieselsberger), momento picchiante |
+| Turbolenza: niente raffiche di rotazione; σ sopra i 600 m quella dei 300 m; sempre assi corpo | `volo.cpp:814–846` | §1.6: Hp, Hq, Hr; tabella in quota; assi del vento in basso |
+| Effetto suolo: 1 + 0,12·(1 − h/b)² sull'altezza delle ruote, solo sulla portanza | `volo_comandi.cpp:373–377` | §1.7: tabella F-16 (1,229 a h/b 0) sull'altezza dell'ala, −45% di indotta (Wieselsberger), momento picchiante |
 | Cmα̇ letto e mai usato; niente CLα̇ | `volo.cpp:154`, `289` | §2.1 |
 | CY senza CYδa, CYp, CYr; derivate di smorzamento senza α | `volo.cpp:286`, `290–291` | §2.1 |
 | Polhamus come tabella contenuta (0,99 a 20°) | `aereo.toml` `[aero.portanza]` | §2.3: la formula pura, 1,20 a 20° |
-| Baie aperte e torretta fuori: nessun effetto aerodinamico; solo la baia bloccata +0,01 per sempre | `volo_prova.cpp:1795` | §2.5: ΔCD 0,010–0,015 per baia, ΔCm, buffet; §8.2 |
+| Baie aperte e torretta fuori: nessun effetto aerodinamico; solo la baia bloccata +0,01 per sempre | `volo_prova.cpp:2160` | §2.5: ΔCD 0,010–0,015 per baia, ΔCm, buffet; §8.2 |
 | Virata sostenuta a 1000 m: 16,2 °/s a M 0,72, al limite di 7 g | `prestazioni.py` | §2.4: 18,6 °/s con K 0,126; §7.1: 16–19 a M 0,55–0,7 |
-| Ruote nell'RK4 a 1/120 s | `volo.cpp:408` | §1.3: otto sotto-passi da 1/240 s, Eulero semi-implicito |
+| Ruote nell'RK4 a 1/120 s | `volo.cpp:409` | §1.3: otto sotto-passi da 1/240 s, Eulero semi-implicito |
 | Le righe `[[prestazioni]]` le legge solo lo script Python: nessuna prova C++ le confronta col modello a 6 gradi di libertà. Mancano accelerazione e virata istantanea | `tools/volo/prestazioni.py` | §9.4, §7.1 |
 | Mancano le prove di caduta libera, rotazione libera, casi NESC (i casi di confronto della NASA), trim F-16 | `engine/test/` | §9.4 |
 

@@ -1,7 +1,7 @@
 # D1 — Balistica: tutto ciò che cade o si spara
 
 *Volume 2, riferimento tecnico. Scritto alla 0.73.0 (8/11/2026), aggiornato alla 0.76.0 per l'indice e alla **0.77.0** (10/11/2026)
-per le guidate aria-superficie (§D1.3.7, §D1.3.8). Fonti: dossier 29 §2–§13, 31 §7.3, 16 §2.9, 17 §1 e
+per le guidate aria-superficie (§D1.3.7, §D1.3.8); riletto alla 0.104.0 (15/12/2026). Fonti: dossier 29 §2–§13, 31 §7.3, 16 §2.9, 17 §1 e
 §8.5, 07 §7.4; per le guidate 29 §5, 33 §2 e §6, 03 §8.3, 02 §7, 06 §4; codice in `engine/nucleo/src/armi.cpp`, `engine/app/volo_prova.cpp` (`passo_armi`), `engine/app/volo_tempo.cpp`
 (`prepara_ambiente_armi`), `engine/app/difesa.cpp`, `engine/app/guidate.{hpp,cpp}`, `engine/app/volo_guidate.cpp`,
 `engine/app/localizzatore.{hpp,cpp}`; dati in `data/armi/*.toml` e `data/sensori/localizzatore.toml`, formato in `data/armi/FORMATO.md`; controllo in
@@ -26,7 +26,8 @@ il localizzatore che designa la Kh-58, come soglie e tempi dei dossier.
 | Indice e consenso col vento misurato; ПР delle bombe libere e frenate | *nel gioco* | nodo 76, 0.76.0 |
 | Guide `tv` e `antiradar` con comportamento: cercatori di Kh-29T e KAB-500Kr, Kh-58 col localizzatore e la memoria; codici del laser; KAB-1500L; resistenza tarata di Kh-29 e Kh-58 | *nel gioco* | nodo 77, 0.77.0 (9/11/2026) |
 | Guida `ir`; illuminatore sul caccia | *nel gioco* dalla 0.81: guida sul riferimento che dà il volo, come `tv` e `antiradar` (capitolo D3) | nodo 81 |
-| Guide `banderuola`, `comando_vista`, `comando_sar`; operatore; `[[stadi]]` | *in arrivo*: si leggono e si controllano, ma non guidano (nodo 82) | — |
+| Guide `comando_vista` e `comando_sar` con l'operatore o il radar che punta; `v_lancio_m_s` di chi stacca il booster | *nel gioco* dalla 0.82: navigazione proporzionale sul riferimento di chi punta; perso quello, il missile va dritto (armi NATO e, dalla 0.84, del Patto; capitolo E4) | nodo 82, 0.82.0 |
+| Guida `banderuola`; `[[stadi]]` come stadi che si staccano | si leggono e si controllano, ma non guidano | — |
 | Kh-29L | *fuori dal carico* dalla 0.77 (chiave `fuori_dal_carico`, §D1.3.7): dati, modello e guida restano, la schermata del carico non la offre | nodo 77 |
 | Cassette e sottomunizioni, R-27T, R-24, KAB-1500TK; Kh-25ML, MR e MP, Kh-27PS, Kh-23 e ogni arma a comando (la rotaia APU-68 vorrebbe un trapezio inventato) | fuori dal lotto (registro del 07 §7; le ultime tolte dall'utente l'8/11) | — |
 
@@ -76,7 +77,7 @@ centimetri e costa 0,38 ms per una caduta di 26 s, contro gli 0,81 dell'Eulero d
   velocità, limitata a `g_max`; la portanza costa resistenza indotta con la finezza massima. Guida per `sar`, `laser` e
   `comando`, se il punto da inseguire è dentro il cono del cercatore; dalla 0.77 anche per `tv` e `antiradar`
   (`guida_cercatore`), con la stessa legge e col punto da inseguire che dà chi lancia (§D1.3.7). Le guide degli aria-aria sono
-  del capitolo D3, quando arriverà.
+  del capitolo D3 (dalla 0.81).
 
 ### D1.3.3 L'aria e il vento
 
@@ -240,8 +241,8 @@ Kh-58 del gioco non li fa: la batteria di 200 s finisce prima.
   (`DatiArma::cd_076`). Fino alla 0.76 Kh-29 e Kh-58 si potevano solo gettare inerti, e una copia inerte cade con la resistenza
   dell'arma: a regola `guidate_077` spenta il getto usa quella tabella, e i nastri 0.75–0.76 tornano uguali.
 - `fuori_dal_carico = "perché"`: l'arma resta nei dati ma `armi_per_baia` non la offre, e la schermata del carico non la propone.
-  `verifica` accetta ancora un carico che la porta, così i nastri di prima si rivedono e le prove la montano a mano. Oggi la ha
-  solo `kh29l.toml`.
+  `verifica` accetta ancora un carico che la porta, così i nastri di prima si rivedono e le prove la montano a mano. Alla 0.104.0 la
+  hanno `kh29l.toml` e, dalla 0.81.0, `r13m.toml` (il cercatore vuole il freon del lanciatore APU-13MT).
 
 **Perché la Kh-29L è fuori dal carico** (decisione dell'utente del 9/11/2026). Il suo cercatore aggancia la macchia prima del
 lancio, dalla baia aperta, entro 30° dall'asse [A] e, dalla baia, da 23,4° in giù. Ma a baie aperte la torretta è mascherata in
@@ -290,7 +291,9 @@ AGGANCIATO, BANDA …»), anche se prima ce n'era un altro. Senza un rombo sotto
 («ПРГ: AGGANCIO LASCIATO»), se no il registro scrive «ПРГ: NESSUN RADAR SOTTO IL CURSORE» e non cambia niente.
 
 **Il gancio per l'IA**: `DifesaAerea::accendi_radar(indice, si)`; un radar fuori uso resta spento. Chi decide di spegnere un radar
-contro una Kh-58 è il nodo 82: oggi nessuno lo fa.
+contro una Kh-58 è il nodo 82: dalla 0.82.0 (regola `nato_082`), visto un lancio antiradar, i radar della difesa e dei
+reparti entro 40 km tacciono dopo 4 s, per 90 s, poi si riaccendono (`data/scenari/nato_fulda.toml`, STIMA; `volo_nato.cpp:279`;
+capitolo E4).
 
 ### D1.3.9 Il cannone GSh-301 e i suoi proietti
 
@@ -463,7 +466,7 @@ Dai file `kh29t.toml`, `kab500kr.toml`, `kab1500l.toml`, `kh58.toml`.
   della 0.72, senza vento.
 - I Cd degli aria-aria restano la forma comune del dossier 29 §2; alla 0.81 è stato tarato il motore dell'R-27R e misurate velocità e
   portate dei tre missili contro le tabelle (capitolo D3, §D3.4). Quelli di Kh-29 e Kh-58 sono tarati sulle portate, e restano sotto le velocità dichiarate (§D1.3.7).
-- Le guide `banderuola`, `comando_vista` e `comando_sar` non guidano. La `ir` guida dalla 0.81, sul bersaglio che il cercatore tiene (capitolo D3).
+- La guida `banderuola` non guida. `comando_vista` e `comando_sar` guidano dalla 0.82, solo per le armi dei reparti (capitolo E4). La `ir` guida dalla 0.81, sul bersaglio che il cercatore tiene (capitolo D3).
 - I cercatori sono soglie, non immagini: il contrasto viene dal suolo, dalla distanza e dalla luce, il fumo da quanto campo copre.
 - La finestra della KAB-1500L è misurata una volta sola e non rimisurata; quella della KAB-500Kr non è misurata: per lei vale il
   ПР del §D1.3.7.

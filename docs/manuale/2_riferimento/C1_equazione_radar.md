@@ -13,7 +13,7 @@ caccia d'allarme ai radar civili, e per tutti i bersagli, voi compresi.
 
 ## C1.2 Stato
 
-*Nel gioco*, versione 0.72.6 (8/11/2026). È entrato a pezzi:
+*Nel gioco*, scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026). È entrato a pezzi:
 
 | Che cosa | Nodo, versione |
 |---|---|
@@ -25,14 +25,18 @@ caccia d'allarme ai radar civili, e per tutti i bersagli, voi compresi.
 | Radar dei caccia d'allarme e dei SAM dell'est | nodi 53 e 54 |
 | Il radar che vola: l'APY-2 dell'E-3 | nodo 72, 0.72.0 |
 | APQ-120 e AWG-12 sugli F-4 al posto dell'APG-63 | correzione 0.72.6 |
+| Quota del modo C solo a chi interroga quel risponditore: a est (regola `modo_c_0982`), poi anche a ovest (`radar_01011`) | 0.98.2; 0.101.1 |
+| Portata dell'interrogatore e portata strumentale, lo schermo (regola `portata_01012`) | 0.102.1 |
+| Il disturbo di rumore dei Mi-8PPA nella SNR dei radar di scoperta: SNR/(1 + J/N) (`Radar::disturbo_verso`; C5, §C5.3.11) | nodo 101, 0.101.0, regola `fronte_101` |
 
 Le regole di compatibilità per i nastri vecchi (`RegoleVolo`, `engine/app/regole.hpp`) che toccano questo capitolo:
 - `awacs` (0.72): spenta per i nastri < 0.72, l'E-3 non c'è;
 - `correzioni_072` (0.72.6): spenta per i nastri < 0.72.6, gli F-4 tornano all'APG-63 (chiave `radar_fino_alla_0_72_5`
-  in `data/traffico_aereo/militari.toml`, `ReazioneAerea::carica` in `engine/app/caccia.cpp:40–60`);
+  in `data/traffico_aereo/militari.toml`, `ReazioneAerea::carica` in `engine/app/caccia.cpp:44–64`);
 - `firma` (dal nodo 47): moltiplica la σ del Prizrak; è una regola delle opzioni, non di compatibilità (C3).
 
-Non ci sono: il disturbo (C5), il modello di Swerling 3 vicino ai picchi della firma, le perdite variabili diverse dalla
+Il disturbo d'inganno del Prizrak (dalla 0.83.0) non passa da questa equazione: è una macchina a stati sul radar che
+aggancia (C5, §C5.3.8; D4). Non ci sono: il modello di Swerling 3 vicino ai picchi della firma, le perdite variabili diverse dalla
 pioggia (§C1.6).
 
 ## C1.3 Il modello
@@ -53,7 +57,7 @@ gioco, come propone il dossier 06 §1.9, raccoglie tutto in una costante e la **
 - `SNR`: rapporto segnale/rumore di un passaggio del fascio, già integrato sugli impulsi, adimensionale;
 - `σ`: la firma radar (RCS) del bersaglio verso quel radar, in m² (C3);
 - `R`: distanza obliqua fra antenna e bersaglio, in m, calcolata nel piano locale del teatro (`Radar::stima`,
-  `radar.cpp:362–363`, mai sotto 1 m);
+  `radar.cpp:391–392`, mai sotto 1 m);
 - `K_r`: costante del radar, in m² (`DatiRadar::k_r`, `radar.cpp:115–118`), calcolata una volta alla costruzione;
 - `R_rif`, `σ_rif`, `Pd_rif`, `Pfa`: dal file del radar (`r_rif_km`, `sigma_rif_m2`, `pd_rif`, `pfa`);
 - `SNR_req`: la SNR che dà la `Pd_rif` (§C1.3.2).
@@ -98,7 +102,7 @@ e `FirmaRadar::carica` non le leggono: le formule di Swerling 0 e 3 sono solo in
 
 ### C1.3.3 Il passaggio del fascio
 
-`Radar::passo` (`radar.cpp:592–618`) avanza l'antenna a ogni passo della simulazione (60 al secondo) e chiama `valuta`
+`Radar::passo` (`radar.cpp:641–675`) avanza l'antenna a ogni passo della simulazione (60 al secondo) e chiama `valuta`
 per ogni bersaglio su cui il fascio è appena passato. Il fascio è una linea: un bersaglio è valutato **una volta per
 giro**, quando l'azimut dell'antenna supera il suo rilevamento; la larghezza `fascio_az` serve alla cella e all'errore
 della battuta (§C1.3.6), non al numero di valutazioni.
@@ -109,14 +113,14 @@ della battuta (§C1.3.6), non al numero di valutazioni.
 | `settore` | come il rotante: `giri_min` sono le passate al minuto | solo se il bersaglio sta entro ±settore/2 dalla prua del radar (il naso del caccia) | APG-63, APQ-120, AWG-12, RP-21, Sapfir-23 |
 | `inseguimento` | 4 giri al secondo, fissi | solo il bersaglio puntato con `insegui`, 4 volte al secondo | HPI, 1S91, 1S32 |
 
-L'antenna parte da una fase diversa per ogni radar, `id · 47°` (`radar.cpp:273`), così due radar dello stesso sito non
+L'antenna parte da una fase diversa per ogni radar, `id · 47°` (`radar.cpp:290`), così due radar dello stesso sito non
 passano insieme. Un radar spento (`accendi(false)`, distrutto o fuori servizio) non valuta e non ha tracce
-(`Radar::traccia`, `radar.cpp:316–320`). Per gli illuminatori, `giri_min` e `settore_deg` del file descrivono la ricerca
+(`Radar::traccia`, `radar.cpp:345–349`). Per gli illuminatori, `giri_min` e `settore_deg` del file descrivono la ricerca
 d'acquisizione, che il motore non simula: chi punta l'HPI e quando è affare della catena dell'E4.
 
 ### C1.3.4 L'estrazione a contatore
 
-`Radar::valuta` (`radar.cpp:512–532`) fa, nell'ordine:
+`Radar::valuta` (`radar.cpp:547–581`) fa, nell'ordine:
 1. conta il passaggio: `n_scansione` è il numero di volte che quel radar ha valutato quel bersaglio;
 2. calcola il passaggio con `stima` (§C1.3.8): visibilità, σ, notch, SNR, Pd;
 3. estrae: **scoperto se u < Pd**, con
@@ -135,11 +139,11 @@ falsi), per non riusare gli stessi numeri.
 
 Il `seme` è quello dello scenario per la difesa e per l'E-3 (`seme = 1986` in `data/scenari/slice_fulda.toml`,
 `DifesaAerea::seme`); per il radar di un caccia è il seme della reazione aerea combinato con l'id del caccia
-(`caccia.cpp:406`). Come si sceglie il seme di una missione è nell'E5.
+(`caccia.cpp:624`). Come si sceglie il seme di una missione è nell'E5.
 
 ### C1.3.5 La traccia: M su N
 
-`Radar::aggiorna_esiti` (`radar.cpp:534–540`) tiene gli esiti degli ultimi N passaggi:
+`Radar::aggiorna_esiti` (`radar.cpp:583–589`) tiene gli esiti degli ultimi N passaggi:
 - la traccia **si apre** quando almeno M degli ultimi N sono scoperte;
 - **si chiude** quando nessuno degli ultimi N lo è, cioè dopo N passaggi mancati di fila.
 
@@ -160,12 +164,14 @@ lampeggia ma non diventa traccia.
 
 ### C1.3.6 La battuta
 
-Una scoperta lascia una **battuta**: dove il radar crede che siate (`Radar::battuta`, `radar.cpp:542–557`). L'errore è
+Una scoperta lascia una **battuta**: dove il radar crede che siate (`Radar::battuta`, `radar.cpp:591–606`). L'errore è
 uniforme entro un quarto di cella:
 - in azimut ±¼ · `fascio_az`; in distanza ±¼ · `risoluzione_m`;
 - l'incertezza dichiarata è il più grande dei due, in metri: a 200 km un fascio di 1,1° sbaglia di più di 900 m;
-- la quota la conosce solo chi la riceve dal modo C del transponder o un radar 3D (`fascio_el` > 0, oggi il TPS-43E), con
-  ±¼ · `fascio_el` · R d'errore;
+- la quota la conosce solo chi la riceve dal modo C del transponder o un radar 3D (`fascio_el` > 0: il TPS-43E, e dalla
+  0.84.0 il 9S18M1 e il PRV-13), con ±¼ · `fascio_el` · R d'errore. Dalla 0.98.2 (regola `modo_c_0982`) un radar con
+  l'interrogatore sovietico riceve il modo C solo da chi gli risponde; dalla 0.101.1 (regola `radar_01011`) vale lo stesso
+  per gli interrogatori occidentali;
 - la velocità viene dalle battute successive, con un filtro che pesa la nuova metà.
 
 Chi la legge (quadro, centro, caccia) non sa chi siete: vede la battuta. È materia dell'E4.
@@ -174,33 +180,37 @@ Chi la legge (quadro, centro, caccia) non sa chi siete: vede la battuta. È mate
 
 Tre regole del nodo 49 e 50 che stanno nel radar e che il quadro dell'E4 usa:
 - **Il secondario.** Chi ha il transponder acceso e risponde a quell'interrogatore, entro `ssr_km` e con la vista
-  libera, ha **Pd ≥ 0,98** (STIMA) anche nel notch e oltre la portata del primario (`radar.cpp:382–384`; dossier 23 §6.7).
+  libera, ha **Pd ≥ 0,98** (STIMA) anche nel notch e oltre la portata del primario (`radar.cpp:412–414`; dossier 23 §6.7).
   Gli interrogatori `sovietico` (P-18, P-19, P-37, RP-21, Sapfir-23, 1S91, 1S32) ascoltano il Parol', gli altri l'SSR
   civile e l'IFF NATO. Il Prizrak risponde solo ai sovietici, e solo col Parol' acceso (`VoloProva::bersaglio`,
-  `volo_prova.cpp:2329`).
+  `volo_prova.cpp:3008`). Dalla 0.102.1 (regola `portata_01012`) la risposta arriva solo entro la portata
+  dell'interrogatore (`ssr_portata_km`, se no `ssr_km`); PAR e CWAR dell'I-HAWK usano l'interrogatore comune della
+  batteria, 370 km (`Radar::iff_da`). Con la stessa regola un radar con `portata_strumentale_km` non mostra niente oltre
+  quella distanza, né eco né risposta: il PAR 100 km, il TPS-43E 450, il Patriot 170, il TTR del Nike 183
+  (`Radar::oltre_lo_schermo`).
 - **La cella.** Se un'eco più forte sta nella stessa cella (stesso fascio, entro `risoluzione_m`, entro `fascio_el` per i
   3D; per i Doppler e a onda continua anche entro 10 m/s di velocità radiale, senza guardare la distanza), la vostra non
-  esce, salvo il 7,5% di «ghost» (STIMA, dossier 23 §6.14; `Radar::chi_copre`, `radar.cpp:493–510`). Vale solo per chi non
+  esce, salvo il 7,5% di «ghost» (STIMA, dossier 23 §6.14; `Radar::chi_copre`, `radar.cpp:528–545`). Vale solo per chi non
   risponde.
 - **Gli echi falsi.** Con il traffico davanti, un radar rotante genera da solo `falsi_per_ora` echi l'ora (4 di serie, 2
   per l'APY-2, 0 per caccia e SAM; STIMA): nascono fra 15 km e il 70% di `r_rif_km`, fra 500 e 6500 m, vanno a 15–50 m/s,
-  durano 30–180 s ed escono al 70% per giro (`Radar::passo_falsi`, `radar.cpp:559–590`; dossier 23 §6.7).
+  durano 30–180 s ed escono al 70% per giro (`Radar::passo_falsi`, `radar.cpp:608–639`; dossier 23 §6.7).
 
 ### C1.3.8 `stima` e `valuta`
 
-`Radar::stima` (`radar.cpp:358–386`) è la fisica di un passaggio **senza estrazione e senza toccare lo stato**: visibilità
+`Radar::stima` (`radar.cpp:387–418`) è la fisica di un passaggio **senza estrazione e senza toccare lo stato**: visibilità
 (C2), aspetto e σ (C3), notch (C2), SNR, pioggia (C2), Pd, secondario. `valuta` è `stima` più l'estrazione e la memoria.
 Così chi deve solo sapere usa la stessa fisica del passaggio vero:
 - la **carta F3** e la pagina **CART** disegnano per ogni radar acceso il cerchio a Pd 0,5 nell'aspetto di adesso:
-  `R_50 = (K_r · σ / SNR_req(0,5))^¼` con la σ di `stima`, **senza terreno e senza notch** (`volo_mfd.cpp:1087–1100`,
-  `volo_prova.cpp:3734`, `3838`; volume 1, §6.7);
+  `R_50 = (K_r · σ / SNR_req(0,5))^¼` con la σ di `stima`, **senza terreno e senza notch** (`volo_mfd.cpp:1179–1192`,
+  `volo_prova.cpp:4848`, `3838`; volume 1, §6.7);
 - la **pagina RCS** e l'indicatore di firma (C3);
 - il pannello della **vista divina** scrive per ogni radar SPENTO, NASCOSTO (non visibile), NOTCH o la Pd, e la
-  probabilità cumulata `1 − Π(1 − Pd_i)` sui passaggi della storia (`vista_divina.cpp:405–420`).
+  probabilità cumulata `1 − Π(1 − Pd_i)` sui passaggi della storia (`vista_divina.cpp:424–439`).
 
 ### C1.3.9 La bolla di scoperta
 
-`Radar::bolla` e `Radar::raggio_bolla` (`radar.cpp:388–491`) rispondono alla domanda del replay: *se il Prizrak fosse
+`Radar::bolla` e `Radar::raggio_bolla` (`radar.cpp:420–526`) rispondono alla domanda del replay: *se il Prizrak fosse
 lì, alla stessa quota assoluta, con gli stessi assi, la stessa velocità e le stesse configurazioni, il radar lo vedrebbe
 con Pd ≥ 0,5?* La vista divina ne chiede **72 raggi**, uno ogni 5° (`vista_divina.cpp:132`), e li rifà 16 a fotogramma.
 Per ogni raggio:
@@ -224,13 +234,14 @@ Il motore non conosce i radar per nome: chi li usa dice quale file caricare.
 
 | Chi | Dove si dice | Radar | Codice |
 |---|---|---|---|
-| Elementi dei siti della difesa NATO, per ruolo `par`, `cwar`, `hpi`, `tps43e` | `[radar_per_ruolo]` in `data/scenari/slice_fulda.toml` | `an_mpq50_par`, `an_mpq55_cwar`, `an_mpq57_hpi`, `an_tps43e` | `DifesaAerea`, `difesa.cpp:190–195`; passo a `difesa.cpp:657–660` |
+| Elementi dei siti della difesa NATO, per ruolo `par`, `cwar`, `hpi`, `tps43e` | `[radar_per_ruolo]` in `data/scenari/slice_fulda.toml` | `an_mpq50_par`, `an_mpq55_cwar`, `an_mpq57_hpi`, `an_tps43e` | `DifesaAerea`, `difesa.cpp:230–235`; passo a `difesa.cpp:1176–1179` |
 | E-3 in orbita | `data/sensori/awacs.toml` | `apy2` | `volo_awacs.cpp:100–105`: `posiziona` a ogni passo, acceso solo in orbita |
-| Caccia d'allarme | `[[allarme]]` in `data/traffico_aereo/militari.toml` | `apg63` (F-15), `apq120` (F-4F), `awg12` (Phantom FGR.2), `sapfir23` (MiG-23), `rp21` (MiG-21) | `ReazioneAerea::passo`, `caccia.cpp:400–406`: sul naso, acceso entro 150 km dalla traccia |
+| Caccia d'allarme | `[[allarme]]` in `data/traffico_aereo/militari.toml` | `apg63` (F-15), `apq120` (F-4F), `awg12` (Phantom FGR.2), `sapfir23` (MiG-23), `rp21` (MiG-21) | `ReazioneAerea::passo`, `caccia.cpp:618–624`: sul naso, acceso entro 150 km dalla traccia |
 | SAM dell'est | `[[sam]]` in `militari.toml` | `1s91` (Kub), `1s32` (Krug) | `ReazioneAerea::passo_sam` |
 | Centri civili e dell'est | `[[radar]]` in `data/traffico_aereo/rete.toml` | `grs_3100`, `avia_b`, `p37`, `p18`, `p19` | `QuadroRadar` (E4) |
 
-Che cosa ciascuno fa della traccia (catene d'ingaggio, centro di Lauda, quadri, scramble) è nell'E4.
+Dalla 0.82.0 i reparti NATO e dalla 0.84.0 le difese amiche hanno i loro radar (§C1.4.2). Che cosa ciascuno fa della
+traccia (catene d'ingaggio, centro di Lauda, quadri, scramble) è nell'E4.
 
 ### C1.3.11 Il radar di bordo del Prizrak
 
@@ -307,12 +318,12 @@ vero in `prove_radar_d42.cpp`, che non abbassa più il centro.
 | Legge di scoperta | SW1, forma chiusa | — | `pd_sw1`, `radar.cpp:113` | dossier 06 §1.4, §1.5 | [A] formula, [B] la scelta di SW1 ovunque |
 | Calibrazione | Pd_rif 0,5, Pfa 10⁻⁶ per tutti | — | `data/radar/*.toml` | dossier 06 §9.2 (interpretazione delle portate pubblicate) | [B] |
 | Logica di traccia | 2 su 3 per tutti | — | `m_di_n` | dossier 06 §1.6, dossier 04 §6.1 | [M] |
-| Valutazioni dell'inseguitore | 4 al secondo | 1/s | `radar.cpp:596–598` | — | STIMA |
-| Pd del secondario | 0,98 | — | `PD_SSR`, `radar.cpp:383` | dossier 23 §6.7 | STIMA |
-| Due echi nella stessa cella | 7,5% per giro | — | `PD_DUE_ECHI`, `radar.cpp:521` | dossier 23 §6.14 (5–10%) | STIMA |
-| Cella Doppler | 10 | m/s | `CELLA_DOPPLER_MS`, `radar.cpp:495` | — | STIMA |
-| Echi falsi | 15–50 m/s, 30–180 s, 70% per giro | — | `radar.cpp:562` | dossier 23 §6.7 | STIMA |
-| Errore della battuta | ¼ di fascio, ¼ di cella | — | `radar.cpp:545` | — | STIMA |
+| Valutazioni dell'inseguitore | 4 al secondo | 1/s | `radar.cpp:645–647` | — | STIMA |
+| Pd del secondario | 0,98 | — | `PD_SSR`, `radar.cpp:413` | dossier 23 §6.7 | STIMA |
+| Due echi nella stessa cella | 7,5% per giro | — | `PD_DUE_ECHI`, `radar.cpp:566` | dossier 23 §6.14 (5–10%) | STIMA |
+| Cella Doppler | 10 | m/s | `CELLA_DOPPLER_MS`, `radar.cpp:530` | — | STIMA |
+| Echi falsi | 15–50 m/s, 30–180 s, 70% per giro | — | `radar.cpp:611` | dossier 23 §6.7 | STIMA |
+| Errore della battuta | ¼ di fascio, ¼ di cella | — | `radar.cpp:594` | — | STIMA |
 | Raggi della bolla | 72, Pd 0,5 | — | `vista_divina.cpp:132` | — | scelta di disegno |
 
 ### C1.4.2 La tabella dei radar: calibrazione e scansione
@@ -343,6 +354,13 @@ confidenza è quella dei commenti dei file: quasi tutto è STIMA, perché le por
 Tutti: Pd_rif 0,5, Pfa 10⁻⁶, M su N 2 su 3. Elaborazione, velocità minima e limiti di elevazione sono nella tabella del
 C2 (§C2.4). Le chiavi `potenza_picco_kw`, `guadagno_dbi` e `lobi_laterali_db` servono a chi ascolta (C5), non alla
 scoperta.
+
+Dopo la 0.72.6 la cartella ha altri venti file, con lo stesso formato e la stessa calibrazione (Pd_rif 0,5, Pfa 10⁻⁶,
+2 su 3), che la tabella non riporta: il radar di bordo del Prizrak, `prizrak_radar` (0.80.0, §C1.3.11); i radar dei
+reparti NATO (0.82.0: `an_mpq49_faar`, `an_mpq53` e `an_mpq53_guida` del Patriot, `gepard_mpdr12` e `gepard_tiro`,
+`roland_ricerca` e `roland_tiro`, `nike_hipar` e `nike_ttr`); quelli delle difese amiche (0.84.0: `9s18m1`, `9s35`,
+`9s86`, `land_roll_ricerca` e `land_roll_tiro`, `rpk2_ricerca` e `rpk2`, `snr75`, `p40`, `prv13`). Chi li usa è
+nell'E4; i numeri sono nei file.
 
 ### C1.4.3 Che cosa vede ciascuno del Prizrak
 

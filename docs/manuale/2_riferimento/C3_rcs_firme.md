@@ -14,7 +14,8 @@ aerei del gioco hanno una firma fissa per tipo.
 
 ## C3.2 Stato
 
-*Nel gioco*, versione 0.72.7 (8/11/2026); la sonda del rifornimento in volo alla 0.90.0 (2/12/2026; volume 1, capitolo 16).
+*Nel gioco*, versione 0.72.7 (8/11/2026); la sonda del rifornimento in volo alla 0.90.0 (2/12/2026; volume 1, capitolo 16); riletto
+alla 0.104.0 (15/12/2026).
 
 | Che cosa | Nodo, versione |
 |---|---|
@@ -30,14 +31,15 @@ aerei del gioco hanno una firma fissa per tipo.
 | Sonda del rifornimento fuori o sportello aperto (`sonda_fuori`), con un fattore per banda | nodo 90, 0.90.0, regola `rifornimento_090` |
 | Il cestello strappato rimasto sulla sonda (`cestello_sonda`), in più di `sonda_fuori`, con un fattore per banda | nodo 91, 0.91.0, regola `rifornimento_091` |
 
-Regole: `RegoleVolo::firma` (`engine/app/regole.hpp:34`) moltiplica la σ del Prizrak, da 0,01 a 100; si cambia da
+Regole: `RegoleVolo::firma` (`engine/app/regole.hpp:91`) moltiplica la σ del Prizrak, da 0,01 a 100; si cambia da
 OPZIONI, Volo e Mondo (volume 1, capitolo 2, §2.10), va sul nastro e il debriefing scrive «FIRMA X…». `firma.toml` è lo
 stesso per tutti i nastri dal nodo 56. Una regola di compatibilità: `correzioni_0727` (`regole.hpp:28`, fuori dal
 nastro), spenta per i nastri < 0.72.7, rimette il calcolo dei bordi di prima (`FirmaRadar::prima_riga`,
-`volo_comandi.cpp:113`; capitolo A1, §A1.3.8).
+`volo_comandi.cpp:121`; capitolo A1, §A1.3.8).
 
-Non ci sono (*in arrivo* o lacune del formato, §C3.6): la firma asimmetrica (una baia laterale da un lato solo), i piloni
-e il carico esterno, il rivestimento danneggiato zona per zona, la firma infrarossa (C4). La sonda c'è dalla 0.90.0 (§C3.4.3).
+Non ci sono (lacune del formato, §C3.6): la firma asimmetrica (una baia laterale da un lato solo), i piloni e il carico
+esterno, il rivestimento danneggiato zona per zona. La sonda c'è dalla 0.90.0 (§C3.4.3). La firma infrarossa è nel C4: quella
+del Prizrak c'è dalla 0.82.0, come una classe della tabella degli aerei (§C4.3.7).
 
 ## C3.3 Il modello
 
@@ -81,12 +83,12 @@ Come lo script costruisce il file (`genera_firma.py`, funzioni `valore_db`, `rig
 | `[[configurazioni]]` | `nome`, settore `az_deg` e `el_deg`, `db` per banda | 21 righe, 8 nomi |
 | `swerling` | il modello di fluttuazione | 1, **non letto** dal motore (C1, §C1.3.2) |
 
-Il formato è in `data/radar/FORMATO.md`; lo legge `FirmaRadar::carica` (`radar.cpp:166–207`), che controlla le dimensioni
+Il formato è in `data/radar/FORMATO.md`; lo legge `FirmaRadar::carica` (`radar.cpp:168–207`), che controlla le dimensioni
 e si ferma con un errore se non tornano.
 
 ### C3.3.3 Come si calcola σ
 
-`FirmaRadar::sigma` e `FirmaRadar::sigma_banda` (`engine/nucleo/src/radar.cpp:224–266`), la stessa sequenza di
+`FirmaRadar::sigma` e `FirmaRadar::sigma_banda` (`engine/nucleo/src/radar.cpp:236–283`), la stessa sequenza di
 `tools/radar/modello.py`, `Firma.sigma`:
 
 1. **Simmetria.** `az ← |az| mod 360`, e se supera 180° si prende 360° − az: destra e sinistra sono uguali. `el` si
@@ -105,7 +107,7 @@ e si ferma con un errore se non tornano.
    `az_k` = 48°, 90°, 132°; `w_k` = 1,7° (gaussiana a −3 dB a ±2°, la «larghezza ±2°» della tabella); `w_el` = 15° per i
    bordi d'attacco e d'uscita, 10° per i fianchi (STIMA [B]).
 4. **Configurazioni**: per ogni configurazione attiva vale la **prima** sua riga che contiene (az, el), estremi
-   compresi: `σ ×= 10^(db/10)` (`radar.cpp:249–255`). Più configurazioni si moltiplicano. Fino alla 0.72.6 valevano
+   compresi: `σ ×= 10^(db/10)` (`radar.cpp:262–272`). Più configurazioni si moltiplicano. Fino alla 0.72.6 valevano
    tutte le righe che contenevano la direzione: sul bordo fra due righe se ne applicavano due (§C3.6).
 5. **Frequenza**: si calcola σ nelle due bande vicine `f_k`, `f_k+1` e si interpola in dB e in log f:
 
@@ -118,14 +120,14 @@ e si ferma con un errore se non tornano.
 
 ### C3.3.4 L'aspetto visto da un radar
 
-In `Radar::stima` (`radar.cpp:367–373`), per ogni passaggio:
+In `Radar::stima` (`radar.cpp:396–402`), per ogni passaggio:
 
     u = (radar − bersaglio) / R                       direzione dal bersaglio al radar, nel mondo
     b_x = u · avanti     b_y = u · destra     b_z = u · giù
     az = atan2(b_y, b_x)        el = asin(−b_z)
     σ_vista = firma.sigma(f_radar, az, el, configurazioni) · moltiplica_sigma
 
-`avanti`, `destra`, `giù` sono gli assi del corpo dell'aereo nel mondo (`VoloProva::bersaglio`, `volo_prova.cpp:2318–2320`,
+`avanti`, `destra`, `giù` sono gli assi del corpo dell'aereo nel mondo (`VoloProva::bersaglio`, `volo_prova.cpp:2994–2996`,
 da `Aereo::verso_mondo`): contengono prua, beccheggio **e rollio**. La direzione verso il radar è proiettata su di essi:
 l'aspetto è quello vero, nel riferimento dell'aereo. La velocità non c'entra: il notch guarda la rotta sul terreno (C2), la
 firma il muso.
@@ -148,21 +150,21 @@ vede un po' da sotto; fino a 10° le righe sono uguali, a 15° la σ frontale cr
 
 ### C3.3.5 Le configurazioni nel volo
 
-`VoloProva::bersaglio` (`volo_prova.cpp:2321–2327`) e `VoloProva::firma_configurazione` (`volo_comandi.cpp:433–443`)
+`VoloProva::bersaglio` (`volo_prova.cpp:2997–3005`) e `VoloProva::firma_configurazione` (`volo_comandi.cpp:470–484`)
 accendono i bit delle configurazioni a ogni passo:
 
 | Configurazione (`nome`) | Accesa quando | Codice |
 |---|---|---|
-| `torretta_fuori` | torretta fuori **o in movimento** (4 s) | `volo_prova.cpp:2321–2322` |
-| `sportello_cannone` | sportello aperto anche di poco | `volo_prova.cpp:2323` |
-| `baie_aperte` | baie aperte **o in movimento** (2,5 s) | `volo_prova.cpp:2325–2326` |
-| `carrello` | carrello non tutto su (`carrello_fuori`) | `volo_comandi.cpp:435` |
-| `aerofreno_1`, `_2`, `_3` | aerofreno oltre 5°, 20°, 35°; strappato: il primo gradino | `volo_comandi.cpp:436–440` |
-| `flap` | almeno un flap oltre 5° | `volo_comandi.cpp:441` |
+| `torretta_fuori` | torretta fuori **o in movimento** (4 s) | `volo_prova.cpp:2997–2998` |
+| `sportello_cannone` | sportello aperto anche di poco | `volo_prova.cpp:2999` |
+| `baie_aperte` | baie aperte **o in movimento** (2,5 s) | `volo_prova.cpp:3001–3002` |
+| `carrello` | carrello non tutto su (`carrello_fuori`) | `volo_comandi.cpp:472` |
+| `aerofreno_1`, `_2`, `_3` | aerofreno oltre 5°, 20°, 35°; strappato: il primo gradino | `volo_comandi.cpp:473–477` |
+| `flap` | almeno un flap oltre 5° | `volo_comandi.cpp:478` |
 | `sonda_fuori` | *dalla 0.90.0*, a regola `rifornimento_090` accesa: lo sportello della sonda aperto anche di poco, **anche con la sonda ancora dentro** (`Sonda::aperta`), come la torretta col moto; resta accesa con lo sportello deformato | `VoloProva::firma_configurazione` (`volo_comandi.cpp`) e `VoloProva::bersaglio` (`volo_prova.cpp`) |
 | `cestello_sonda` | *dal nodo 91*, a regola `rifornimento_091` accesa: il cestello strappato è rimasto sulla sonda (`Sonda::cestello_sopra`), fino a terra; si somma a `sonda_fuori`, che resta accesa perché la sonda non rientra | `VoloProva::firma_configurazione` (`volo_comandi.cpp`) |
 
-Il fattore finale è `moltiplica_sigma = Sistemi::moltiplica_sigma() · RegoleVolo::firma` (`volo_prova.cpp:2327`): il
+Il fattore finale è `moltiplica_sigma = Sistemi::moltiplica_sigma() · RegoleVolo::firma` (`volo_prova.cpp:3005`): il
 primo è il rivestimento danneggiato, ×2 a colpo fino a ×30 (`data/danni/prizrak.toml`, `moltiplica_sigma` e
 `sigma_massima`), e dopo il rappezzo la sua radice per due settimane (`sigma_residua`); il secondo è la regola delle
 opzioni. Valgono in tutte le direzioni e in tutte le bande. Il danno è nell'E1, il rappezzo nell'E5.
@@ -170,8 +172,8 @@ opzioni. Valgono in tutte le direzioni e in tutte le bande. Il danno è nell'E1,
 ### C3.3.6 Le firme degli altri
 
 `data/aerei/` ha solo il Prizrak, e `data/modelli/` ha le forme 3D, non le firme. Ogni altro aereo ha una σ **fissa**,
-uguale in tutte le direzioni e in tutte le bande: `FirmaRadar::costante(sigma_m2)` (`radar.cpp:209–216`) per ogni tipo
-del calendario (`volo_prova.cpp:2542`), assegnata al bersaglio con `BersaglioRadar::firma` (`volo_prova.cpp:2569`, `2591`).
+uguale in tutte le direzioni e in tutte le bande: `FirmaRadar::costante(sigma_m2)` (`radar.cpp:211–218`) per ogni tipo
+del calendario (`volo_prova.cpp:3401`), assegnata al bersaglio con `BersaglioRadar::firma` (`volo_prova.cpp:3432`, `2591`).
 Servono ai radar per il quadro e per la cella (C1, §C1.3.7), e ai caccia del Patto e della NATO come bersagli.
 
 ## C3.4 Parametri
@@ -306,21 +308,21 @@ F-117A 0,001–0,003; il Prizrak, proposta, 0,02–0,05.
   configurazione che contenevano (az, el), mentre `tools/radar/README.md`, il commento di `firma.toml` e `modello.py`
   applicano solo la prima. Sui bordi condivisi non era lo stesso: a az = 30° esatti, fra −10° e +10°, le baie aperte
   valevano ×10 · ×55 = ×550, e a az = 120° esatti fra −10° e +10° l'aerofreno contava due righe. Si vedeva sulla rosa
-  della pagina RCS e dell'indicatore, che campiona proprio az = 30°, 60°, …, a el −5° (`volo_prova.cpp:3530`,
-  `volo_mfd.cpp:1460`): con le baie aperte i settori a ±30° mostravano 17 m² in rosso invece di 0,32 in giallo. Dalla
+  della pagina RCS e dell'indicatore, che campiona proprio az = 30°, 60°, …, a el −5° (`volo_prova.cpp:4634`,
+  `volo_mfd.cpp:1568`): con le baie aperte i settori a ±30° mostravano 17 m² in rosso invece di 0,32 in giallo. Dalla
   0.72.7 vale la prima riga, come negli strumenti: ×10 a 30°, la riga da 40° a 120° per l'aerofreno a 120°. Nessuna
   direzione resta scoperta, nemmeno a 180° e a ±90°. I nastri di prima lo rifanno come allora (`correzioni_0727`).
 - **I salti ai bordi dei settori.** Le configurazioni cambiano di colpo ai bordi (a 30°, a ±10° d'elevazione): il commento
   di `firma.toml` dice che il motore «può raccordarlo di qualche grado», ma non lo fa.
 - **Le altre firme sono sfere.** Nessun aspetto, nessuna banda: un 747 vale 90 m² di fronte e di lato, in VHF e in banda X.
 - **Le viste di cabina approssimano l'aspetto.** L'indicatore e la pagina RCS calcolano la σ verso i radar con l'azimut
-  dalla prua e l'elevazione meno il beccheggio, **senza il rollio** (`volo_prova.cpp:3555–3557`, `volo_mfd.cpp:1486–1488`);
+  dalla prua e l'elevazione meno il beccheggio, **senza il rollio** (`volo_prova.cpp:4659–4661`, `volo_mfd.cpp:1598–1600`);
   la simulazione usa gli assi veri. In virata il numero mostrato non è quello che vede il radar.
 - **La regola FIRMA non è uguale dappertutto.** La simulazione, l'indicatore e i cerchi della carta F3 moltiplicano per
-  `RegoleVolo::firma`; la pagina RCS no (`volo_mfd.cpp:1460`, `1488`). Con la regola di serie (×1) non cambia niente.
+  `RegoleVolo::firma`; la pagina RCS no (`volo_mfd.cpp:1568`, `1488`). Con la regola di serie (×1) non cambia niente.
 - **I cerchi della carta F3 e della pagina CART** usano la σ con gli assi veri ma **senza configurazioni**
-  (`disegna_carta`, `volo_prova.cpp:3733`; `disegna_mfd_carta`, `volo_prova.cpp:3837`): baie, torretta e carrello non li
-  allargano. Il cerchio della pagina PIAN invece passa per `Radar::stima` e le conta (`volo_mfd.cpp:1094`).
+  (`disegna_carta`, `volo_prova.cpp:4847`; `disegna_mfd_carta`, `volo_prova.cpp:4959`): baie, torretta e carrello non li
+  allargano. Il cerchio della pagina PIAN invece passa per `Radar::stima` e le conta (`volo_mfd.cpp:1186`).
 
 ## C3.7 Casi di prova
 

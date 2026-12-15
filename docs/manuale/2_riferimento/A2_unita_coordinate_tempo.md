@@ -10,7 +10,7 @@ sono quelle vere.
 
 ## A2.2 Stato
 
-*Nel gioco, versione 0.72.6 (8/11/2026).*
+*Nel gioco, scritto alla 0.72.6 (8/11/2026), riletto alla 0.104.0 (15/12/2026).*
 
 | Parte | Nodo e versione | Dove nel codice |
 |---|---|---|
@@ -174,7 +174,7 @@ tavola 5, e il cielo non si calcola.
 Germanie: l'ora legale era finita il 28 settembre. Il gioco non ha un'ora di Mosca né un'ora legale; dove serve il
 tempo universale (Sole, Luna, eclissi), lo ricava come **UT = MEZ − 1 h** (`engine/app/sole.hpp`). I voli militari
 sovietici del calendario passano agli orari d'inverno dal 1° novembre, giorno 305 (`CalendarioAereo::genera_militari`,
-`traffico_aereo.cpp:1310`: «l'ora legale del 1986, più o meno», STIMA).
+`traffico_aereo.cpp:1996`: «l'ora legale del 1986, più o meno», STIMA).
 
 **Il calendario.** Il giorno è il **numero del giorno dell'anno 1986**, da 1 (1° gennaio) in su: il **290 è il 17
 ottobre**, il primo giorno della campagna. L'orologio del teatro (`StatoTeatro::orologio_h`) conta le ore dalla
@@ -244,7 +244,7 @@ Sull'HUD e nel registro la fase si legge per fasce (`VoloProva::testo_cielo`): i
 con i la fase in gradi, h l'altezza della Luna, k = 0,25 magnitudini per massa d'aria; zero con la Luna sotto
 l'orizzonte.
 
-**Il totale** sul piano orizzontale, in `VoloProva::aggiorna_cielo` (`volo_prova.cpp:494`):
+**Il totale** sul piano orizzontale, in `VoloProva::aggiorna_cielo` (`volo_prova.cpp:607`):
 
     E = E☉(e) · p + E☾ · f_ecl · p + 0,0002 · (1 − 0,5·c)
     p = 1 − 0,75 · c^3,4                       la luce che passa il coperto (Kasten e Czeplak)
@@ -263,7 +263,7 @@ diventa un livello dello schermo (la legge di Ward, `[taratura]` di `luce.toml`)
 | Luna in cielo | Luna sopra 0° e Sole sotto 6° |
 | Ombre del rilievo | dalla sorgente fra 0° e 35°, abbastanza forte |
 
-**Il cielo va avanti col volo**: si ricalcola ogni 600 passi, 10 s (`passo_notte`, `volo_prova.cpp:676`), nel passo
+**Il cielo va avanti col volo**: si ricalcola ogni 600 passi, 10 s (`passo_notte`, `volo_prova.cpp:798`), nel passo
 della simulazione e non nel disegno, perché la luce entra nella torretta e nella scoperta visiva, e il nastro deve
 rifarla uguale. In 10 s il Sole si sposta di 0,04°.
 
@@ -296,7 +296,7 @@ Da `engine/app/sole.hpp`, `data/scenari/luce.toml`, `engine/nucleo/src/terreno.c
 | Datum delle quote | geoide EGM2008 | — | `tools/terreno/README.md` | Copernicus GLO-90 | [A] |
 | Margine attorno ai dati | 64 | celle | `Terreno::MARGINE_CELLE` | scelta di gioco | STIMA |
 | Passo | 1/60 | s | `Orologio` | visione §15 (capitolo A1) | — |
-| Ricalcolo del cielo | 600 | passi (10 s) | `volo_prova.cpp:676` | scelta di gioco | — |
+| Ricalcolo del cielo | 600 | passi (10 s) | `volo_prova.cpp:798` | scelta di gioco | — |
 | Fuso orario | UTC+1, senza ora legale | h | `sole.hpp` | ora legale 1986 finita il 28/9, conoscenza consolidata | [M] |
 | Primo giorno | 290 = 17/10/1986 | giorno | `missione.hpp`, `StatoTeatro` | scelta del progetto: la sera dell'eclissi | — |
 | Ore fra le sortite | 4 | h | `riparazioni.toml` `[tempo]` | — | STIMA |

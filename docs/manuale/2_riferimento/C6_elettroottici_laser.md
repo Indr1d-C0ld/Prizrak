@@ -15,7 +15,7 @@ si riconosce, l'immagine e il laser.
 
 ## C6.2 Stato
 
-*All'8/11/2026, versione 0.72.6.*
+*Scritto all'8/11/2026, versione 0.72.6; riletto alla 0.104.0 (15/12/2026).*
 
 | Parte | Stato | Da quando |
 |---|---|---|
@@ -31,16 +31,17 @@ si riconosce, l'immagine e il laser.
 | Foschia sul laser | *nel gioco* | nodo 39 (0.39.0) |
 | Finestra appannata | *nel gioco* | nodo 40 (0.40.0) |
 | Immagine della torretta per il debriefing anche fuori schermo | *nel gioco* | 0.72.2; leva REG. dalla 0.72.4 |
-| Telemetro laser, cambio dei codici, macchia con la sua grandezza, portata di designazione | *concept* | — |
+| Codici del laser K1–K5, C− e C+ sulla pagina LASER (§C6.3.11) | *nel gioco* | nodo 77 (0.77.0) |
+| Telemetro laser, macchia con la sua grandezza, portata di designazione | *concept* | — |
 | Riscaldamento di TV e BL, vibrazioni sopra 4 g, otturatore contro il Sole, fumo che copre | *concept* | — |
-| Fotoregistratore FKP, contenitore «Rakurs» | *concept* (volume 1, capitolo 8) | — |
+| Fotoregistratore FKP, contenitore «Rakurs» | *concept* (volume 1, capitolo 8); dalla 0.80.1 sull'unità dell'HUD c'è l'obiettivo del ФКП con la spia, che dice solo se il registratore prende immagini (PROPOSTA DI GIOCO) | — |
 | Guasti parziali, finestra incrinata, torretta bloccata fuori | *concept* | — |
 
 ## C6.3 Il modello
 
 ### C6.3.1 Dove guarda
 
-La linea di mira ha due angoli negli assi dell'aereo (`verso_torretta`, `engine/app/volo_prova.hpp:83`): l'**elevazione**
+La linea di mira ha due angoli negli assi dell'aereo (`verso_torretta`, `engine/app/volo_prova.hpp:104`): l'**elevazione**
 `el`, rotazione attorno all'asse trasversale, da 0° (avanti) a −90° (sotto) a −160° (dietro); l'**azimut** `az`, la
 deviazione di lato **dentro quel piano**, ±35°. Il versore, con x avanti, y a destra, z in basso:
 
@@ -49,19 +50,19 @@ d = ( cos(az)·cos(el),  sin(az),  −cos(az)·sin(el) )
 ```
 
 Così la torretta vede ±35° di lato anche proprio sotto l'aereo. L'inversa (`stabilizza_torretta`,
-`volo_prova.cpp:2087–2088`) è `az = asin(d_y)`, `el = −atan2(d_z, d_x)`, continua da avanti a dietro.
+`volo_prova.cpp:2641–2642`) è `az = asin(d_y)`, `el = −atan2(d_z, d_x)`, continua da avanti a dietro.
 
 L'occhio sta **2 m sotto** il punto di riferimento dell'aereo (`s.z − 2`). La linea di mira tocca terra dove
-`punto_a_terra` (`volo_prova.cpp:2018`) la trova: passi di 25 m fino a 40 km, poi 20 bisezioni. Oltre 40 km, o verso il
+`punto_a_terra` (`volo_prova.cpp:2572`) la trova: passi di 25 m fino a 40 km, poi 20 bisezioni. Oltre 40 km, o verso il
 cielo, non tocca niente.
 
-**Le baie la coprono** (`VoloProva::mascherata`, `volo_prova.cpp:1767`): con le baie aperte o in moto sono coperti gli
+**Le baie la coprono** (`VoloProva::mascherata`, `volo_prova.cpp:2132`): con le baie aperte o in moto sono coperti gli
 angoli `|az| ≤ 20°` con `−35° ≤ el ≤ 0°`. La pagina scrive MASCHERATA.
 
 ### C6.3.2 Uscita e rientro
 
-`T` inverte `torretta_fuori_` e fa partire un conto di **4 s** (`volo_prova.cpp:2211–2216`).
-Mentre il conto corre `T` non fa niente. La torretta è utilizzabile (`torretta_fuori()`, `volo_prova.hpp:174`) solo
+`T` inverte `torretta_fuori_` e fa partire un conto di **4 s** (`volo_prova.cpp:2796–2801`).
+Mentre il conto corre `T` non fa niente. La torretta è utilizzabile (`torretta_fuori()`, `volo_prova.hpp:328`) solo
 fuori e ferma: immagine, aggancio e laser aspettano la fine dell'uscita, e la pagina scrive IN USCITA o IN RIENTRO.
 Per la firma, invece, conta come fuori **per tutti i 4 s**, sia in uscita sia in rientro (§C6.3.12). Appena uscita
 la torretta va **a riposo** (`metti_avanti`): az 0°, el −20°, finché non la si comanda. È una scelta di gioco
@@ -69,7 +70,7 @@ la torretta va **a riposo** (`metti_avanti`): az 0°, el −20°, finché non la
 
 ### C6.3.3 Il brandeggio: dalle sorgenti al comando
 
-`Brandeggio::aggiorna` (`engine/nucleo/src/brandeggio.cpp:71`) trasforma ogni sorgente nello **stesso comando**: una
+`Brandeggio::aggiorna` (`engine/nucleo/src/brandeggio.cpp:13`) trasforma ogni sorgente nello **stesso comando**: una
 velocità in **campi al secondo** e un passo in **campi**, sui due assi (concept 02 §4.5). Un campo è la larghezza del
 campo di vista di adesso.
 
@@ -80,7 +81,7 @@ campo di vista di adesso.
 | **Mouse a sfera** | 400 conteggi = 1 campo, nel verso del mouse (`inverti_mouse` lo rovescia) |
 | **Lento** (Maiuscolo, `0` del tastierino) | tutto × 0,25 |
 
-Le sorgenti si sommano. Poi `Brandeggio::quantizza` (`brandeggio.cpp:122`) arrotonda: velocità a 1/4096 di campo/s,
+Le sorgenti si sommano. Poi `Brandeggio::quantizza` (`brandeggio.cpp:64`) arrotonda: velocità a 1/4096 di campo/s,
 passi a 1/65536 di campo. È **questo** comando che va sul nastro del replay, non i movimenti dei dispositivi: un volo
 fatto col mouse si rivede uguale con qualunque comando.
 
@@ -118,7 +119,7 @@ accelerare e frenare; CALCOLO).
 
 ### C6.3.5 Libera, a riposo, asservita, agganciata
 
-La logica sta in `VoloProva::passo` (`volo_prova.cpp:2210–2241`) e in `stabilizza_torretta` (`:2072`).
+La logica sta in `VoloProva::passo` (`volo_prova.cpp:2795–2850`) e in `stabilizza_torretta` (`:2626`).
 
 | Stato (pagina TV) | Che cosa tiene | Come ci si arriva |
 |---|---|---|
@@ -137,23 +138,23 @@ anticipo = clamp( (nuovo obiettivo − obiettivo di prima) / dt , ±15 °/s )
 L'anticipo entra nel `v_des` del servo al passo dopo: è ciò che fanno i giroscopi della piattaforma, e la linea di mira
 non resta indietro mentre l'aereo vola. Al primo passo dopo un aggancio o dopo un comando si usa `punta`, senza anticipo.
 **Il punto fuori dal brandeggio**: la torretta si ferma al limite in azimut e lascia l'elevazione dov'è
-(`volo_prova.cpp:2092`). Seguirla, col punto di lato, le farebbe percorrere tutta la corsa senza inquadrare niente.
+(`volo_prova.cpp:2646`). Seguirla, col punto di lato, le farebbe percorrere tutta la corsa senza inquadrare niente.
 
-**Agganciata, il comando non la sgancia**: corregge il punto, con il comando × 0,25 (`volo_prova.cpp:2232–2238`),
-e `corregge_punto` (`volo_bersagli.cpp:514`) sposta il punto dove cade la nuova linea di mira.
+**Agganciata, il comando non la sgancia**: corregge il punto, con il comando × 0,25 (`volo_prova.cpp:2841–2847`),
+e `corregge_punto` (`volo_bersagli.cpp:519`) sposta il punto dove cade la nuova linea di mira.
 
 ### C6.3.6 Canali, campi, ingrandimento
 
-| Canale | Campo orizzontale (`campo_vista`, `volo_prova.cpp:629`) | Ingrandimento scritto | Righe |
+| Canale | Campo orizzontale (`campo_vista`, `volo_prova.cpp:751`) | Ingrandimento scritto | Righe |
 |---|---|---|---|
 | **TV** | 16°, 4,7°, 1,0° (`CAMPO_TV_DEG`, `torretta.hpp:23`) | ×1, ×3,5, ×16 | 400 |
 | **BL** | 7,3° coi campi largo e medio della TV; 3,65° (zoom elettronico ×2) col campo stretto | — | 400 |
 | **IR** | 3° × 2°, uno solo | — | 64 (96 × 64 punti) |
 
 `/` del tastierino gira TV → BL → IR. Il campo verticale lo dà la forma del riquadro: la telecamera ha il campo
-orizzontale, e l'immagine è raddrizzata, senza rollio (`disegna_torretta`, `volo_prova.cpp:3261`).
+orizzontale, e l'immagine è raddrizzata, senza rollio (`disegna_torretta`, `volo_prova.cpp:4350`).
 
-**Quanto il canale lascia del contrasto** con la luce di adesso, `fattore_canale_a(lux)` (`volo_prova.cpp:601`), da 0 a 1:
+**Quanto il canale lascia del contrasto** con la luce di adesso, `fattore_canale_a(lux)` (`volo_prova.cpp:723`), da 0 a 1:
 
 ```
 TV:   1 sopra 50 lux;  0 sotto 1 lux;  in mezzo  ln(E / 1) / ln(50 / 1)
@@ -189,7 +190,7 @@ Una nube fra l'aereo e il punto azzera tutto. Per il termico il contrasto è un 
 
 ### C6.3.8 Area, punto, memoria
 
-L'aggancio ha due gradini, come sulla Kaira (`comando_aggancio`, `volo_prova.cpp:2036`; `volo_bersagli.cpp:471–590`).
+L'aggancio ha due gradini, come sulla Kaira (`comando_aggancio`, `volo_prova.cpp:2590`; `volo_bersagli.cpp:476–595`).
 
 **Area**: il punto a terra dove cade la linea di mira. Tiene il terreno per correlazione. Se il terreno è uniforme va
 alla deriva:
@@ -215,7 +216,7 @@ prove, e se ne manca una resta in area e il registro dice quale.
 sull'oggetto, non dove l'avevate messa. Si perde, tornando in area, se il contrasto scende sotto **0,14** (controllo
 una volta al secondo) o se la correzione esce dalla finestra.
 
-**Memoria** (`aggiorna_inseguimento`, `volo_bersagli.cpp:532`): se la vista si perde (baie, limite del brandeggio,
+**Memoria** (`aggiorna_inseguimento`, `volo_bersagli.cpp:537`): se la vista si perde (baie, limite del brandeggio,
 nube) il punto resta per **8 s**; poi la torretta torna ASSERV sul punto, da riagganciare.
 
 Il nome viene dal punto: `aggiorna_identificazione` (`volo_bersagli.cpp:332`), due volte al secondo, dà il nome della
@@ -261,14 +262,14 @@ punti di 400 righe (l'MFD ne ha poco più di cento), ma la simulazione non legge
 
 ### C6.3.10 L'immagine
 
-`disegna_torretta` (`volo_prova.cpp:3261`) disegna il mondo con una camera all'occhio della torretta, campo orizzontale
+`disegna_torretta` (`volo_prova.cpp:4350`) disegna il mondo con una camera all'occhio della torretta, campo orizzontale
 del canale, e lo porta a **8 livelli d'ambra** col retino di Bayer 4×4, come un vidicon. Col BL guadagno automatico,
 scintille che crescono col buio (`0,06 + 0,25·(1 − f_c)`), abbagliamento sopra 100 lux; i lampi lo accecano per 0,5 s
 e lasciano un segno per 15 s, un bengala nel campo un disco con un segno per 6 s (STIME). Con poca luce la TV alza il
 guadagno fino a tre volte (`1 / (0,33 + 0,67·f_c)`). Il termico ha la sua resa. Sono soltanto immagine: la simulazione
 non la legge.
 
-**Il registratore** (`volo_prova.cpp:3429–3438`; `:4862–4871`): mentre una bomba è in volo, e per un secondo dopo
+**Il registratore** (`volo_prova.cpp:4523–4532`; `:6030–4871`): mentre una bomba è in volo, e per un secondo dopo
 l'impatto, l'ultima immagine della torretta si conserva per il debriefing. Se la torretta non è sullo schermo la si
 disegna a parte, 200 × 150 punti (dalla 0.72.2). Con la leva **REG.** giù non si registra niente (0.72.4). Il nastro
 della pagina REG dura 20 min e registra solo i segni. Il **fotoregistratore FKP** (`K`, `*` del tastierino), le foto a
@@ -276,7 +277,7 @@ piena qualità e il contenitore «Rakurs» non ci sono: volume 1, capitolo 8.
 
 ### C6.3.11 Il laser
 
-**Il ciclo termico** (`volo_prova.cpp:1838–1850`; costanti in `volo_prova.hpp:243`):
+**Il ciclo termico** (`volo_prova.cpp:2205–2217`; costanti in `volo_prova.hpp:397`):
 
 ```
 acceso:  calore ← calore + dt;  a 40 s si spegne e va in RAFFR
@@ -292,12 +293,12 @@ i secondi che servono (all'impatto, o la caduta prima dello sgancio) contro quel
 se la torretta rientra o si guasta. **AUTO** lo accende a T−12 s dall'impatto della bomba più vicina a terra e lo spegne
 quando le bombe sono cadute; spegnere a mano disinserisce AUTO.
 
-**La macchia** (`volo_prova.cpp:1851–1852`): a ogni passo, se il laser è acceso, è il punto dove la linea di mira
+**La macchia** (`volo_prova.cpp:2218–2219`): a ogni passo, se il laser è acceso, è il punto dove la linea di mira
 **vera** (non l'obiettivo) tocca terra, `punto_guardato()`. Non c'è macchia se:
 - le baie coprono la linea di mira (MASCHERATA);
 - una nube sta fra l'aereo e il punto agganciato (`nube_mira_`, controllo ogni 6 passi);
-- la foschia mangia il segnale (`foschia_laser_`, `volo_prova.cpp:682`). Andata e ritorno a 1,06 µm, con la legge di
-  Kim (`estinzione_laser_km`, `engine/app/meteo.cpp:281`):
+- la foschia mangia il segnale (`foschia_laser_`, `volo_prova.cpp:804`). Andata e ritorno a 1,06 µm, con la legge di
+  Kim (`estinzione_laser_km`, `engine/app/meteo.cpp:287`):
 
 ```
 β(V) = 3,912 / V · (1,06 / 0,55)^(−q)          km⁻¹, V visibilità in km
@@ -334,7 +335,7 @@ Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/vo
 | Velocità massima | 15 | °/s | `vel_max` | concept 02 §2 | [B] |
 | Accelerazione massima | 60 | °/s² | `acc_max` | concept 02 §4.5 | STIMA |
 | Prontezza | 0,08 | s | `tau` | — | STIMA |
-| Uscita e rientro | 4 | s | `volo_prova.cpp:2213` | concept 02 §2 | [B] |
+| Uscita e rientro | 4 | s | `volo_prova.cpp:2798` | concept 02 §2 | [B] |
 | Occhio sotto il riferimento | 2 | m | `s.z − 2` | — | STIMA |
 | Maschera delle baie | \|az\| ≤ 20, el 0 … −35 | ° | `mascherata` | concept 02 §2 | [B] |
 | Fondo scala | 1 | campo/s | `RegolazioniBrandeggio::fondo_scala` | concept 02 §4.5 | STIMA |
@@ -344,7 +345,7 @@ Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/vo
 | Mouse a sfera | 400 | conteggi/campo | `conteggi_per_campo` | concept 02 §4.5 | STIMA |
 | Mouse a leva | 80 | pixel a fondo scala | `pixel_fondo_scala` | concept 02 §4.5 | STIMA |
 | Lento | × 0,25 | — | `lento` | concept 02 §4.5 | STIMA |
-| Correzione agganciata | × 0,25 | — | `volo_prova.cpp:2236` | concept 02 §4.5 | STIMA |
+| Correzione agganciata | × 0,25 | — | `volo_prova.cpp:2845` | concept 02 §4.5 | STIMA |
 | Quantizzazione | 1/4096 campo/s; 1/65536 campo | — | `Brandeggio::quantizza` | — | scelta di progetto |
 
 ### C6.4.2 Canali, contrasto, inseguimento
@@ -378,8 +379,8 @@ Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/vo
 | Raffreddamento | 60 | s | `LASER_RAFFREDDA_S` | concept 02 §2 | [B] |
 | AUTO | T−12 | s | `LASER_AUTO_S` | concept 02 §4.3 | STIMA |
 | Lunghezza d'onda per l'estinzione | 1,06 | µm | `estinzione_laser_km` | dossier 02 §1.2 (neodimio) | [M] |
-| Soglia di trasmissione, andata e ritorno | 0,02 | — | `volo_prova.cpp:682` | dossier 07 §7.1 | STIMA [B] |
-| Codice | K2, uno solo | — | pagina LASER | — | — |
+| Soglia di trasmissione, andata e ritorno | 0,02 | — | `volo_prova.cpp:804` | dossier 07 §7.1 | STIMA [B] |
+| Codice | K1–K5, K2 alla partenza (fino alla 0.76 K2, uno solo) | — | pagina LASER | — | — |
 | Portata della linea di mira | 40 | km | `punto_a_terra` | — | limite di calcolo |
 
 ## C6.5 Cosa si sente in gioco
@@ -413,10 +414,10 @@ Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/vo
 - Il contrasto si calcola da suolo, distanza e luce, non dall'immagine. Il fumo si vede ma non copre niente, né la
   torretta né il laser.
 - La **macchia è un punto**: niente divergenza (concept 02 §6: circa 1 m a 5 km [B]), niente energia al cercatore,
-  niente codici diversi. Il punto non «salta» in memoria.
+  niente codici diversi da quelli della pagina LASER (dalla 0.77, §C6.3.11). Il punto non «salta» in memoria.
 - **Nube e foschia sul laser si controllano solo con un punto a terra** (asservita o agganciata): a torretta LIBERA
   `nube_mira_` e `foschia_laser_` restano falsi e la macchia c'è comunque dove la linea di mira tocca terra
-  (`volo_prova.cpp:680–682`). Senza aggancio non c'è consenso allo sgancio, quindi pesa poco; segnalato nelle note.
+  (`volo_prova.cpp:802–804`). Senza aggancio non c'è consenso allo sgancio, quindi pesa poco; segnalato nelle note.
 - Il brandeggio lavora anche a torretta rientrata (`Torretta::aggiorna` gira sempre), ma all'uscita la torretta torna
   a riposo, quindi non si vede.
 - Il registratore conserva solo l'ultima immagine utile per il debriefing; nessuna foto, nessun nastro video da
@@ -431,7 +432,7 @@ Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/vo
 | Soglia di luce della TV | cieca a 1 lux, piena da 50 (`luce.toml`) | `lux_minimi = 10` (concept 02 §8) |
 | Portata di designazione del laser | nessuna, salvo foschia e i 40 km del calcolo | 8 km (dossier 02 §1.2 e §7 [M]; concept 02 §8) |
 | Telemetro | non c'è; la distanza scritta è geometrica | ±7 m a 8 km, «un impulso aggiorna distanza e posizione» (dossier 02 §1.2 [M]; concept 02 §3) |
-| Codici del laser | uno, K2 | cinque cadenze (dossier 02 §1.2 [M]) |
+| Codici del laser | cinque, K1–K5, dalla 0.77 (fino alla 0.76 uno, K2) | cinque cadenze (dossier 02 §1.2 [M]) |
 | Campo stretto della TV | 1,0° (×16) | Kaira: 4°40′ × 3°20′, circa ×3,5 (dossier 02 §1.2 [M]); l'1° è la proposta per il Prizrak (§7, FINZIONE) |
 | Velocità fine | nessuna velocità fine: la precisione viene dal campo (1°/s, 0,25°/s col lento) | «fine 0,5°/s» (concept 02 §2) |
 | Ricevitore laser | assente | 0 … −40° d'elevazione sulla Kaira (dossier 02 §1.2 [M]) |

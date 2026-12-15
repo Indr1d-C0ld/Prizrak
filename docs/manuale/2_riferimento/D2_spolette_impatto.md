@@ -1,6 +1,6 @@
 # D2 — Spolette, impatto e penetrazione
 
-*Volume 2, riferimento tecnico. Scritto alla 0.73.0 (8/11/2026), riletto alla 0.77.0 (10/11/2026): cambiano solo gli esempi
+*Volume 2, riferimento tecnico. Scritto alla 0.73.0 (8/11/2026), riletto alla 0.77.0 (10/11/2026) e alla 0.104.0 (15/12/2026): alla 0.77.0 cambiano solo gli esempi
 della spoletta di prossimità e un limite superato. Fonti: dossier 16 §2.9, 29 §2, §6.3, §7 e §8, 31 §7.4;
 codice in `engine/nucleo/src/armi.cpp` (`sottopasso`, `contatto`, `young_percorso`, `s_young_suolo`), `engine/grafica/src/popolamento.cpp`
 (`urto_corpo`), `engine/app/volo_prova.cpp` (`OstacoliMondo::primo`). Il volo è nel capitolo D1; che cosa fa lo scoppio al bersaglio
