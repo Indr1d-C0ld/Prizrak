@@ -295,7 +295,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| H1 | Rosa della vertical slice (C13, decisa il 14/12/2026) | V §16, 08 §4.9, docs/13 | IN PARTE. Presente «Porta aperta». «Nodo di Kirchheim» (nodo 103) FERMATO DAL FILTRO DI SICUREZZA il 14/12/2026, a metà; il 15/12/2026 l'utente decide di riprovarlo una volta, con le istruzioni scritte (versione 0.105.0). «Cavalleria a terra» FATTA nel nodo 104 (0.104.0), senza altri siti (D92). «Occhio della Rhön» alla tappa 3 (G10); «Fumo su Eichhof» fuori. |
+| H1 | Rosa della vertical slice (C13, decisa il 14/12/2026) | V §16, 08 §4.9, docs/13 | IN PARTE. Presente «Porta aperta». «Nodo di Kirchheim» (nodo 103) FERMATO DAL FILTRO DI SICUREZZA il 14/12/2026, a metà; riprovato il 15/12/2026 e FERMATO DI NUOVO: CHIUSO. «Cavalleria a terra» FATTA nel nodo 104 (0.104.0), senza altri siti (D92). «Occhio della Rhön» alla tappa 3 (G10); «Fumo su Eichhof» fuori. |
 | H2 | Le 13 schede usano i valori predefiniti senza sezione `[carico]`. Es01, es02 ed es05 impostano 3 m/s per la turbolenza a regime fisso senza vento medio. | data/missioni, scena_carico.cpp, docs/13 | IN PARTE. Verificare che i valori predefiniti siano voluti per ciascuna missione. Per notte e meteo vedi §4.R. |
 | H3 | Voto che misuri esposizione, emissioni e precisione; pianificatore consapevole della firma | V §10.2–10.3 | DA FARE |
 | H4 | Carriera: gradi, classi, decorazioni, statistiche, pilota dopo un abbattimento | V §10.6 | DA FARE; ricerca sulle ore per classe |
@@ -434,6 +434,7 @@ Storico dei blocchi. Le voci escluse restano ferme. Vedi anche D89.
 | 9/11/2026 | Nodo 77 a metà taratura delle prove dei cercatori TV | ripreso dall'utente la sera dal ramo parcheggiato; completato senza altri blocchi |
 | 6/12/2026 | Nodo 102 | completato l’11/12/2026 con la 0.102.0, vedi D89 e registro |
 | 14/12/2026 | Nodo 103 «Nodo di Kirchheim», durante il danno del ponte e il pilota di prova che lo attacca | nodo a metà, non unito; archivio in `prova_a_mano/consegne/nodo_103_fermo/`; riferito all'utente |
+| 15/12/2026 | Nodo 103 «Nodo di Kirchheim», secondo avvio, mentre scriveva il foglio della missione | chiuso; archivio nella stessa cartella |
 
 ## 5. Percorso
 
