@@ -120,11 +120,11 @@ avrebbe distrutto circa 60 aerei nei ricoveri e chiuso 3–4 piste, riaperte in 
 sapevano navigare bene senza aiuti da terra: meno del 15% degli aerei tattici. E il tempo dell'Europa centrale pesava:
 in gennaio le nubi stavano sotto i 300 m per più di metà del tempo.
 
-**Nel gioco.** Il Prizrak è pensato come la punta di questa operazione, non come un lupo solitario (visione §4.1). Oggi
-le ondate amiche non volano ancora: in «Porta aperta» la prima ondata del reggimento è un orario nel briefing, una
-finestra di dieci minuti (volume 1, capitolo 12, §12.2). Le altre incursioni, il disturbo amico e la guida da terra
-sono *concept*. *Dalla 0.98.0*, col teatro già in guerra aperta, le due ondate volano, coi disturbatori e la scorta; nella
-sortita che apre la guerra, «Porta aperta», ancora no (sotto, «L'operazione aerea nel 1986, e che cosa ne vola nel gioco»).
+**Nel gioco.** Il Prizrak è pensato come la punta di questa operazione, non come un lupo solitario (visione §4.1). Nella
+sortita che apre la guerra, «Porta aperta», le ondate amiche non volano: la prima ondata del reggimento è un orario nel
+briefing, una finestra di dieci minuti (volume 1, capitolo 12, §12.2). *Dalla 0.98.0*, col teatro già in guerra aperta,
+le due ondate volano, coi disturbatori e la scorta; *dalla 0.101.0* i Mi-8PPA disturbano i radar di scoperta (sotto,
+«L'operazione aerea nel 1986, e che cosa ne vola nel gioco», e la seconda parte). La guida da terra resta *concept*.
 
 ## L'operazione aerea nel 1986, e che cosa ne vola nel gioco
 
@@ -179,8 +179,9 @@ pista per 4 ore con probabilità 0,23, cioè 3,5 piste su 15.
 | L'operazione aerea come serie di colpi massicci sotto un piano solo `[VOR]`; due assalti a circa 8 ore il primo giorno (CIA 1979) [A]; i corridoi contro la fascia HAWK, prima la soppressione e poi chi passa [A]; gli scaglioni [A]; la pulizia dello spazio aereo e la scorta [M]; il disturbo dedicato e i Mi-8 da guerra elettronica [M]; i tipi che navigavano da soli [A]; le piste chiuse e riaperte in 4 ore, riparate in 16 [A]; i profili, i pacchetti, il contraerodromo, l'interdizione e la FOFA della NATO [M]; l'A-10 contro le colonne [A] | Le ore delle ondate e dei pacchetti; quante formazioni; le rotte e i bersagli; un corridoio solo invece di tre, con molte meno sortite; le quote; il raggio e la quota dell'incursione; il risponditore guasto una volta su venti | La guerra del 1986, che non c'è stata. Le due ondate che volano ogni giorno di guerra aperta. Il fuoco amico al rientro come catena (guasto, rientro dritto, risponditore muto). La stima della CIA rovesciata sulla Sosna. Le scorte in comune delle difese del Patto come regola. I nominativi |
 
 **Che cosa non c'è.** Le armi aria-superficie della NATO, e con loro le bombe, i crateri, gli aeroporti danneggiati: i
-pacchetti passano e non sganciano. Il disturbo (i Mi-8PPA sono voli), gli A-50, i diversivi. Le difese della NATO contro
-le ondate. Il terzo colpo del secondo giorno: nel gioco le due ondate volano ogni giorno di guerra aperta, alle stesse ore.
+pacchetti passano e non sganciano. Gli A-50, i diversivi. Il terzo colpo del secondo giorno: nel gioco le due ondate volano
+ogni giorno di guerra aperta, alle stesse ore. Alla 0.98.0 mancavano anche il disturbo (i Mi-8PPA erano solo voli) e le
+difese della NATO contro le ondate: ci sono dalla 0.101.0 (qui sotto).
 
 ## L'operazione aerea di fronte, seconda parte: che cosa è ricostruito (0.101)
 

@@ -10,10 +10,10 @@ tempi) stanno nel volume 2; qui si racconta chi c'era, con che cosa e da quando.
 
 Il capitolo racconta gli aerei, i radar, i missili e le armi dei due lati che stavano nel teatro di Fulda fra il 1983 e
 il 1989, e dice che fine fanno nel gioco. Ogni voce ha uno stato:
-- ***nel gioco***: il motore alla versione 0.81.0 la ha. A volte solo in parte: un caccia che vola ma non spara, un
-  missile «a esito» che decide il colpo con una probabilità invece di volare. Lo si dice voce per voce;
-- ***in arrivo***: è nel programma delle armi, nodi 82–84 (versioni 0.82–0.84), coi dati già raccolti: 82 armi e IA NATO,
-  83 contromisure, 84 difese e armi amiche (fatti: 79 cannone, 80 radar aria-aria, 81 missili aria-aria);
+- ***nel gioco***: il motore alla versione 0.104.0 la ha, dalla versione detta voce per voce. A volte solo in parte: un
+  caccia che vola ma non spara, un aereo che passa ma non sgancia. Lo si dice voce per voce;
+- ***in arrivo***: era il programma delle armi, nodi 73–84, chiuso alla 0.84.0. Quel che il programma non ha fatto ora
+  è detto voce per voce: non c'è, e non è previsto per la 1.0.0;
 - ***fuori***: il gioco non la avrà, per una decisione o perché non c'era. Un'arma ***fuori dal carico*** resta nei dati del
   gioco, ma il Prizrak non la porta.
 
@@ -38,7 +38,7 @@ dossier 29 e dalle decisioni dell'8/11/2026:
 
 La regola che ne viene: un'arma che funzionerebbe solo con un pezzo inventato, e resterebbe scomoda, si toglie.
 
-Oggi, nella 0.78.0, il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
+Il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
 Prizrak **usa**: la KAB-500L, le bombe libere e frenate (dalla 0.76), la KAB-500Kr, la KAB-1500L, la Kh-29T e la Kh-58 (dalla
 0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. Dalla 0.80 ha il **radar aria-aria** (sul modello dell'N010, anacronismo dichiarato): parte spento, e ogni sua emissione è ascoltata. Dalla 0.81 **lancia i missili aria-aria** (R-27R, R-73, R-60M); ha lo sportello del cannone e i colpi, e dalla 0.79 **il cannone spara**.
 Come si usano è nel volume 1, capitolo 9.
@@ -149,7 +149,7 @@ Il Prizrak è inventato, ma i suoi apparati sono modellati su apparati veri (dos
 | Canale termico | Khod | ordinato nel 1984, mostrato nel 1993: anacronismo dichiarato | ***nel gioco*** |
 | IFF | Parol' | 1977 | ***nel gioco*** (§7.3) |
 | Localizzatore antiradar | Fantasmagoriya del Su-24M, in contenitore | col Su-24M | ***nel gioco*** dalla 0.77; interno, FINZIONE dichiarata |
-| Radar aria-aria | N010 «Žuk» del MiG-29M | in volo su un MiG-29 di prova dal 12/1/1987: **anacronismo dichiarato**, come il canale termico | ***nel gioco*** dalla 0.80: 80 km su un caccia che viene incontro, la metà in coda, ±90°, dieci tracce; nessun modo contro terra, nessun missile ancora. Dove per l'N010 non si è trovato il dato (coda, sguardo in basso, aggancio, barre) vale quello dell'N019 del MiG-29 |
+| Radar aria-aria | N010 «Žuk» del MiG-29M | in volo su un MiG-29 di prova dal 12/1/1987: **anacronismo dichiarato**, come il canale termico | ***nel gioco*** dalla 0.80: 80 km su un caccia che viene incontro, la metà in coda, ±90°, dieci tracce; nessun modo contro terra; dalla 0.81 illumina l'R-27R. Dove per l'N010 non si è trovato il dato (coda, sguardo in basso, aggancio, barre) vale quello dell'N019 del MiG-29 |
 | Disturbatore | «Gardeniya» (L-101/102 sul Su-24M) | ordinato nel 1983, dopo il Libano | ***nel gioco*** dalla 0.83: un ripetitore d'inganno, solo contro i radar di tiro in banda X; potenza e banda sono STIMA |
 | Avvisatore di lancio | «Mak-UL» (L-082) del Su-24M | col Su-24M | ***nel gioco*** dalla 0.83: infrarosso, sul dorso, guarda indietro; portata e campo STIMA (non pubblicati) |
 | Lanciatori di cartucce | BVP-30-26M del MiG-29, con PPI-26 e PPR-26 | dal 1984 | ***nel gioco*** dalla 0.83: 2 × 30 da 26 mm, a filo del dorso |
@@ -222,13 +222,13 @@ mai i tedeschi.
 
 | Reparto, base | Aereo | Armi nel 1986 | Stato |
 |---|---|---|---|
-| 36th TFW, Bitburg; 32nd TFS, Soesterberg | **F-15C** | AIM-7F/M, AIM-9L/M, cannone M61 | ***nel gioco***: allarme, identifica e scorta, **non spara**; armi *in arrivo*, nodo 82 |
+| 36th TFW, Bitburg; 32nd TFS, Soesterberg | **F-15C** | AIM-7F/M, AIM-9L/M, cannone M61 | ***nel gioco***: allarme, identifica e scorta; dalla 0.82 con le armi vere, che usa solo se lo schema lo permette: in pace mai, se non per difendersi (volume 1, §10.11) |
 | 19 e 92 Sqn RAF, Wildenrath | **Phantom FGR.2**, la «Battle Flight» | Sky Flash, AIM-9L, cannone in contenitore | ***nel gioco*** come sopra |
-| JG 74 Neuburg, JG 71 Wittmund | **F-4F** | solo AIM-9L di produzione europea, mai l'AIM-7 | ***nel gioco***, ma oggi decolla anche in pace: si corregge col nodo 82 |
-| 86th TFW Ramstein, 50th TFW Hahn | **F-16C** e F-16A | AIM-9; niente AIM-7 in Europa nel 1986 | ***nel gioco*** come traffico; armi *in arrivo* |
+| JG 74 Neuburg, JG 71 Wittmund | **F-4F** | solo AIM-9L di produzione europea, mai l'AIM-7 | ***nel gioco***, con le armi vere dalla 0.82; dalla 0.93 in pace non decolla per una traccia sopra la RFT, come nel 1986 (capitolo 5) |
+| 86th TFW Ramstein, 50th TFW Hahn | **F-16C** e F-16A | AIM-9; niente AIM-7 in Europa nel 1986 | ***nel gioco*** come traffico, e dalla 0.98 in guerra coi pacchetti che non sganciano; il carico è nei dati dalla 0.82, ma nessun F-16 è fra i caccia d'allarme: non spara |
 | JaBoG della Luftwaffe, RAF Brüggen e Laarbruch | **Tornado** IDS e GR.1 | AIM-9L di autodifesa, cannoni BK-27 | ***nel gioco*** come traffico |
 | 81st TFW, basi avanzate | **A-10A** | cannone GAU-8 da 30 mm | ***nel gioco*** come traffico |
-| 52nd TFW, Spangdahlem | F-4E e **F-4G** «Wild Weasel» | contro i radar | *fuori* (oltre il bordo ovest) |
+| 52nd TFW, Spangdahlem | F-4E e **F-4G** «Wild Weasel» | contro i radar | ***nel gioco*** solo come traffico, col modello del Phantom comune; dalla 0.98, in guerra, la soppressione sul Buk di Meiningen, che passa senza sganciare. La base è oltre il bordo ovest |
 | JaBoG 41, 43, 49 | Alpha Jet | cannone in contenitore | *fuori* |
 
 **I missili dei caccia** (dossier 30 §3). L'**AIM-9L** Sidewinder (1977) fu il primo infrarosso americano che vedeva un
@@ -244,7 +244,8 @@ il conto è nel volume 2, §E4.9.3).
 
 Gli **AH-1S** dell'11° reggimento di cavalleria corazzata, da Sickels presso Fulda, pattugliavano il confine ogni
 giorno; con loro gli OH-58 da ricognizione, gli UH-1 da trasporto e i PAH-1 tedeschi anticarro. — ***nel gioco***
-come traffico; il cannone dell'AH-1S è *in arrivo*, nodo 82.
+come traffico; dalla 0.104 gli AH-1S stanno anche a terra, sui piazzali di Sickels (qui sotto). Il cannone dell'AH-1S
+non c'è: il nodo 82 non l'ha fatto, e non è previsto per la 1.0.0.
 
 ### Sickels e l'11° reggimento nel 1986
 
@@ -277,31 +278,38 @@ nome, e il gioco non conta i morti.
 - **Nike Hercules.** Il FlaRakBtl 23 della Luftwaffe, coi siti di Lich, Schöneck, Kemel e Obersayn, dal 1962 e in parte
   fino al 1989; gli americani avevano chiuso l'ultimo battaglione nel febbraio 1985. Un missile grande, guidato a
   comando da terra, che sale fino a **30,5 km** (non 45, come diceva il dossier 04; dossier 30 §1.2 n. 2) e quasi
-  cieco in basso. — *in arrivo*, nodo 82.
+  cieco in basso. — ***nel gioco*** dalla 0.82: le batterie di Lich, pronta anche in pace, e di Schöneck; Kemel e
+  Obersayn no.
 - **Patriot.** Il primo battaglione americano in Europa arriva nel gennaio 1985 a Giessen; nel 1986 ci sono quello e
   quello di Hanau, a 80–100 km a sud-ovest di Fulda; a Giebelstadt dal luglio 1987; i Nike tedeschi diventano Patriot
-  dal 1987 (dossier 30 §2.3). — Sulla carta del gioco i siti ci sono, ma non vedono e non sparano: *in arrivo*, nodo 82.
+  dal 1987 (dossier 30 §2.3). — ***nel gioco*** dalla 0.82: le batterie di Giessen e di Hanau vedono e sparano; in
+  pace è pronta solo quella di Giessen.
 
 ### La difesa a corto raggio
 
 | Sistema | Chi, dove | Dal | Stato |
 |---|---|---|---|
-| **Roland 2** su Marder | reggimento del III Korps a Marburg | Bundeswehr dal 1978 | *in arrivo*, nodo 82 |
-| Roland su autocarro, per le basi americane | Luftwaffe, FlaRakGrp 42 | **dal 1987**: nel 1986 non ancora | *in arrivo*, solo dal 1987 |
-| **Gepard**, due cannoni da 35 mm | FlaRgt 2 a Kassel, FlaRgt 5 a Lorch | FlaRgt 5 dal 27/12/1979 | *in arrivo*, nodo 82 |
-| **Chaparral** e **M163 Vulcan** | 3-61 ADA (3ª corazzata, Büdingen), 1-59 ADA (8ª fanteria, Magonza); forse una batteria dell'11° ACR [B] | Chaparral C dal 1978 | *in arrivo*, nodo 82 |
-| **Stinger** | squadre dei battaglioni americani | 1981 | *in arrivo*, nodo 82 |
-| **Redeye**, «Fliegerfaust 1» | Bundeswehr | 1973–92: i tedeschi nel 1986 hanno il Redeye, non lo Stinger (dossier 30 §1.2 n. 4) | *in arrivo*, nodo 82 |
-| Rh 202 da 20 mm | Bundeswehr e basi della Luftwaffe | anni '70 | *in arrivo*, nodo 82 |
+| **Roland 2** su Marder | reggimento del III Korps a Marburg | Bundeswehr dal 1978 | ***nel gioco*** dalla 0.82: una sezione davanti ad Alsfeld |
+| Roland su autocarro, per le basi americane | Luftwaffe, FlaRakGrp 42 | **dal 1987**: nel 1986 non ancora | *fuori*: nel 1986 non c'era, e il gioco ha un anno solo |
+| **Gepard**, due cannoni da 35 mm | FlaRgt 2 a Kassel, FlaRgt 5 a Lorch | FlaRgt 5 dal 27/12/1979 | ***nel gioco*** dalla 0.82: un plotone del FlaRgt 2, a Homberg (Efze); il FlaRgt 5 no |
+| **Chaparral** e **M163 Vulcan** | 3-61 ADA (3ª corazzata, Büdingen), 1-59 ADA (8ª fanteria, Magonza); forse una batteria dell'11° ACR [B] | Chaparral C dal 1978 | ***nel gioco*** dalla 0.82: Chaparral e Vulcan del 3-61 ADA verso Schlüchtern, Vulcan dell'11° ACR verso Hünfeld; l'1-59 no |
+| **Stinger** | squadre dei battaglioni americani | 1981 | ***nel gioco*** dalla 0.82: squadre dell'11° ACR e del 3-61 ADA |
+| **Redeye**, «Fliegerfaust 1» | Bundeswehr | 1973–92: i tedeschi nel 1986 hanno il Redeye, non lo Stinger (dossier 30 §1.2 n. 4) | ***nel gioco*** dalla 0.82: due squadre a Homberg (Efze) |
+| Rh 202 da 20 mm | Bundeswehr e basi della Luftwaffe | anni '70 | ***nel gioco*** dalla 0.82: due pezzi dell'esercito a Homberg (Efze) |
 | **Rapier** | RAF Regiment, sulle basi della RAF Germany | 1974 in Germania | *fuori*: non è nel settore, e la ricerca sul suo motore si è fermata davanti a un filtro di sicurezza (registro dell'8/11/2026) |
+
+Nel gioco il corto raggio sta in posizione dall'allerta in su; in pace è in caserma e non c'è (capitolo 5). In
+«Cavalleria a terra», che si vola solo a guerra iniziata, un Vulcan e una squadra Stinger stanno anche a Sickels, solo
+in quel volo (qui sopra).
 
 Il Sergeant York, il cannone contraereo americano cancellato nel 1985, non c'è mai stato.
 
 ### A terra
 
 Le colonne dell'11° reggimento di cavalleria corazzata, della 3ª corazzata e dell'8ª fanteria: carri **M1**, cingolati
-**M2 Bradley** e **M113**, autocarri **M35**. — ***nel gioco***: marciano, guardano e danno l'allarme; non sparano. Le
-loro armi di reparto, dalle mitragliatrici M2 al cannone del Bradley, sono *in arrivo* col nodo 82.
+**M2 Bradley** e **M113**, autocarri **M35**. — ***nel gioco***: marciano, guardano e danno l'allarme. Dalla 0.82
+rispondono con le armi di reparto (la mitragliatrice M2, il cannone da 25 mm del Bradley, le armi individuali), ma
+solo se la colonna è attaccata.
 
 ## 7.3 L'URSS e la RDT in Turingia
 
@@ -326,8 +334,8 @@ comando centrale di **Wünsdorf**; le norme della NVA non prevedevano armi contr
 | Reparto, base | Aereo | Armi | Stato |
 |---|---|---|---|
 | 73° IAP della Guardia, Köthen | **MiG-23MLD** | R-24R/T, R-60M, cannone GŠ-23L | ***nel gioco***: coppia di turno; dalla 0.84, dopo razzi e raffica e con l'ordine, gli R-60M e il cannone veri. L'R-24 non c'è |
-| 85° IAP della Guardia, Merseburg; 35° Zerbst; 31° e 833° | MiG-23M e ML | R-23 o R-24, R-60 | *fuori* per ora: nessun sito d'allarme del gioco |
-| 33° IAP, Wittstock | **MiG-29** | R-27R, R-60M o R-73, GŠ-30-1 | il carico è nei dati dalla 0.84, ma nessun sito d'allarme del gioco lo ha: *in arrivo*. Il primo reggimento in RDT, dal gennaio 1986 |
+| 85° IAP della Guardia, Merseburg; 35° Zerbst; 31° e 833° | MiG-23M e ML | R-23 o R-24, R-60 | ***nel gioco*** solo come traffico: Merseburg e Zerbst si addestrano dalla 0.53; quelli di Merseburg volano in pattuglia in crisi dalla 0.97 e di scorta in guerra dalla 0.98. Nessun sito d'allarme li ha, e non sparano. Il 31° e l'833° no |
+| 33° IAP, Wittstock | **MiG-29** | R-27R, R-60M o R-73, GŠ-30-1 | il carico è nei dati dalla 0.84, ma nessun sito d'allarme del gioco lo ha: non c'è, e non è previsto per la 1.0.0. Il primo reggimento in RDT, dal gennaio 1986 |
 | JG-1 Holzdorf, JG-3 Preschen, JG-7, JG-8 (NVA) | **MiG-21MF e bis** | R-3S, R-13M, R-60, GŠ-23L | ***nel gioco*** (Holzdorf, di turno); dalla 0.84 con gli R-13M e il cannone veri (l'R-3S non c'è); JG-3 passa al MiG-29 nel 1988 |
 | 787° IAP, Finow | MiG-25PD | R-40, R-60 | *fuori*: lontano, contro l'SR-71 |
 | — | Su-27 | — | *fuori*: nessuno nel GSVG nella finestra |
@@ -336,7 +344,7 @@ comando centrale di **Wünsdorf**; le norme della NVA non prevedevano armi contr
 
 I **Su-24** dei reggimenti da bombardamento, i **MiG-27** e i **Su-17** dei caccia-bombardieri, gli elicotteri **Mi-24**
 di Nohra e della NVA, i **Mi-8** e gli **An-26** da trasporto volano nel cielo del gioco come traffico militare, coi loro
-addestramenti (capitolo 4). — ***nel gioco***, coi Mi-24 di Nohra anche di turno: identificano, e le loro armi vere non ci sono ancora (alla 0.84 no). Restano *fuori* per ora l'A-50, i Su-25 e i disturbatori Yak-28PP e Mi-8 da guerra elettronica.
+addestramenti (capitolo 4). — ***nel gioco***, coi Mi-24 di Nohra anche di turno: identificano, e le loro armi vere non ci sono (alla 0.104 no). Dalla 0.90 un Su-24M di Brand con l'UPAZ fa da cisterna (capitolo 3). I Mi-8 da guerra elettronica (Mi-8PPA) volano dalla 0.98, col teatro in guerra aperta, e dalla 0.101 disturbano i radar di scoperta (capitolo 4). Restano *fuori* l'A-50 e lo Yak-28PP, per i quali mancano dati con fonte, e i Su-25.
 
 ### I missili e i cannoni contraerei
 
@@ -388,8 +396,10 @@ della sortita decidono a vista (volume 1, §10.13).
 
 - Le armi e la reazione della NATO ci sono dalla 0.82 (capitolo 5), le contromisure dalla 0.83 (qui sopra, §7.1). Le difese
   e gli aerei del Patto non lanciano contromisure loro.
-- Della difesa amica, dopo la 0.84: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, un sito
-  d'allarme di MiG-29, gli R-24 e gli R-3S, il disturbo amico.
-- Non ci saranno: Kh-23, Kh-25, Kh-27PS e le armi a comando, la KAB-1500TK, le cassette, l'R-27T e l'R-24 nelle baie, il
-  rifornimento in volo. La Kh-29L resta fuori dal carico.
+- Della difesa amica: i Mi-24 di confine armati, un sito d'allarme di MiG-29, gli R-24 e gli R-3S. Non sono previsti per
+  la 1.0.0. I caccia del Patto contro un intruso della NATO ci sono dalla 0.84.1 (sparano solo con l'ordine, cioè in
+  guerra); il disturbo amico dalla 0.101, col teatro in guerra aperta (capitolo 4).
+- Non ci saranno: Kh-23, Kh-25, Kh-27PS e le armi a comando, la KAB-1500TK, le cassette, l'R-27T e l'R-24 nelle baie. La
+  Kh-29L resta fuori dal carico. Il rifornimento in volo, escluso l'8/11/2026, è stato riaperto il 10/11/2026 e c'è dalla
+  0.90 (capitolo 3; volume 1, capitolo 16).
 - Gli anni diversi dal 1986: il gioco ha un anno solo, e la difesa cambia molto nella finestra (capitolo 5).

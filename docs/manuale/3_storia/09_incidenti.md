@@ -66,8 +66,8 @@ sovietica presso Ludwigslust mentre fotografa un capannone per carri armati, e n
 (dossier 18 §5, [A]/[M]). Nel 1988 il ministro della Difesa sovietico se ne scusa col collega americano.
 
 **Che cosa ne prende il gioco.** I segreti si proteggono anche a terra: la base del Prizrak sta in un poligono chiuso,
-e di giorno la pista è vuota (capitolo 3). Il materiale di riferimento del briefing può venire dalla SOXMIS (volume 1,
-capitolo 8). Nessuna missione ha come scopo un osservatore o un'auto di missione.
+e di giorno la pista è vuota (capitolo 3). Nel concept della ricognizione il materiale di riferimento del briefing
+può venire anche dalla SOXMIS (`docs/05`; volume 1, capitolo 8): nel gioco non c'è ancora. Nessuna missione ha come scopo un osservatore o un'auto di missione.
 
 ### Il missile del lago Inari (28 dicembre 1984)
 
@@ -133,7 +133,7 @@ e l'URSS si scusa (dossier 05 §6.2, [A]).
 
 **Che cosa ne prende il gioco.** L'intercettazione in pace è un incontro ravvicinato con regole non scritte: si guarda,
 si scorta, e l'incidente è sempre possibile. I caccia del gioco vengono a vedere e scortano;
-quelli della NATO non sparano (volume 1, capitolo 10, §10.3). Dalla 0.84.1 l'accostamento e i segnali sono quelli della
+quelli della NATO, in pace, non sparano se non per difendersi (volume 1, capitolo 10, §10.3 e §10.11). Dalla 0.84.1 l'accostamento e i segnali sono quelli della
 sezione «I segnali d'intercettazione», più sotto.
 
 ## 1988
@@ -285,8 +285,8 @@ la carta non ne dà, e le distanze, i tempi e le soglie del gioco sono stime nos
 
 ## Che cosa non c'è ancora
 
-- Le missioni di guerra fredda di sola ricognizione e fotografia, che questi episodi ispirano: *in arrivo* (volume 1,
-  capitolo 10, §10.10).
+- Le missioni di guerra fredda di sola ricognizione e fotografia, che questi episodi ispirano: non ci sono, e non sono
+  previste per la 1.0.0; vengono con la ricognizione, dopo (volume 1, capitolo 8, e capitolo 10, §10.10).
 - Un elenco degli incidenti del fianco nord e del fianco sud, per quando ci saranno quei teatri (capitolo 6).
 
 ## Riscontri dell'8/11/2026

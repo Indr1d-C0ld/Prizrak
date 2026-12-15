@@ -79,8 +79,8 @@ dell'epoca, che sensazione davano (visione §1). Ne restano, ripensati (visione 
 - **la carriera** con gradi, decorazioni e un albo dei piloti (capitolo 8; nel gioco ancora *concept*);
 - **il pilota solo**, di notte, dentro una difesa aerea che si sveglia: il Prizrak è monoposto come l'F-19, per scelta
   (capitolo 3);
-- **l'indicatore di firma** nel cockpit, erede di quello dell'F-19, ma che dice la firma radar per settore e per banda
-  (volume 1, capitolo 6);
+- **l'indicatore di firma** nel cockpit, erede di quello dell'F-19, ma che dice la firma radar per settore, in banda X, e
+  quella che vede il radar più vicino (volume 1, capitolo 6, §6.5);
 - **l'estetica** del PC di fine anni '80 e primi '90, portata al massimo dell'SVGA del 1995 e non oltre: 640 × 480 a 256
   colori, dove gli originali stavano a 320 × 200 (visione §13);
 - **tre dei quattro teatri** di F-19, visti dall'altra parte: il nord, il Golfo, l'Europa centrale (capitolo 6).

@@ -228,8 +228,9 @@ non danno sono STIMA, voce per voce, nel catalogo.
 Dalla 0.82 ci sono anche due batterie Nike (Lich e Schöneck) e due Patriot (Giessen e Hanau) che vedono e sparano, le armi
 vere dei caccia, e il corto raggio in posizione dall'allerta in su: una sezione Roland, un plotone Gepard, Chaparral,
 Vulcan, squadre Stinger e Redeye, un cannone da 20 mm, e le armi di reparto sulle colonne. Sono una parte dei reparti veri,
-nelle sedi vere; le posizioni di guerra sono PROPOSTA DI GIOCO. Mancano ancora i caccia in pattuglia, il Rapier (fuori
-settore), le batterie Nike di Kemel e di Obersayn e i belgi del Waldeck come reparti a corto raggio.
+nelle sedi vere; le posizioni di guerra sono PROPOSTA DI GIOCO. I caccia in pattuglia, F-15 di Bitburg, volano dalla
+0.97 in crisi e dalla 0.98 in guerra, ma non intercettano (volume 1, §10.10). Mancano ancora il Rapier (fuori settore),
+le batterie Nike di Kemel e di Obersayn e i belgi del Waldeck come reparti a corto raggio.
 
 ## Dall'altra parte: la difesa aerea del Patto davanti a Fulda nel 1986
 
@@ -438,7 +439,8 @@ pace, in crisi e in guerra; il blocco del lancio esteso a tutti gli interrogator
 Wünsdorf sappia della sortita e la RDT no; le probabilità con cui un'arma a vista decide di sparare; quali battaglioni sono
 in servizio; le posizioni del corto raggio. Sono **STIMA** tutti i tempi della catena.
 
-Mancano ancora: i Mi-24 di confine con le armi vere (ci sono come elicotteri che identificano); i caccia del Patto che
-sparano a un intruso della NATO; un sito d'allarme coi MiG-29; i missili R-24 e R-3S; il disturbo amico; i reggimenti di
-Zeithain e di Weißenfels, i reparti S-75 di mobilitazione e le brigate di fronte, che sono fuori dal settore o dallo
-scenario.
+Mancano ancora: i Mi-24 di confine con le armi vere (ci sono come elicotteri che identificano); un sito d'allarme coi
+MiG-29; i missili R-24 e R-3S; i reggimenti di Zeithain e di Weißenfels, i reparti S-75 di mobilitazione e le brigate di
+fronte, che sono fuori dal settore o dallo scenario. Sono venuti dopo: dalla 0.84.1 i caccia del Patto contro un intruso
+della NATO, che sparano solo con l'ordine, cioè in guerra (capitolo 9); dalla 0.101 il disturbo amico dei Mi-8PPA, col
+teatro in guerra aperta (capitolo 4).
