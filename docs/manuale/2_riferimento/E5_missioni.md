@@ -2261,15 +2261,15 @@ Misurato il 17 ottobre col seme di serie: 226 voli di guerra (223 alla 0.98), se
 - **Nessun controllo d'integrità né versione** nei file di missione e nei codici: un file che il gioco legge entra
   anche se è stato scritto per altri dati; un codice valido con una cifra sbagliata è un'altra missione.
 - **`std::hash` nel codice di missione.** Il seme della carta del giorno usa `std::hash<std::string>` sul nome
-  (`scena_missione.cpp:806`), che la norma C++ lascia libero a ogni libreria standard: con un'altra libreria (per
+  (`scena_missione.cpp:1265` alla 0.104.0), che la norma C++ lascia libero a ogni libreria standard: con un'altra libreria (per
   esempio fuori da Linux) cambierebbero codice di missione, gruppi e griglia, e con loro l'autenticazione. Contraddice
   l'intento di `casuale.hpp` («stessa sequenza su ogni piattaforma e compilatore»). Non verificato su altre piattaforme.
 - **`scenario` e `sito`** si leggono ma non decidono niente: la difesa è sempre `slice_fulda` e il sito della missione è
-  quello principale dello scenario. **`data`** decide il giorno solo per gli esercizi (dalla 0.73.1); per le missioni il
+  quello principale dello scenario, o quello che dice `posto` (che decide, dal nodo 26). **`data`** decide il giorno solo per gli esercizi (dalla 0.73.1); per le missioni il
   giorno è il 17 ottobre più le ore della campagna.
 - **`data/addestramento`** non entra nell'impronta dei dati: un esercizio cambiato non fa scrivere ALTRI DATI.
-- **La partita veloce non offre Reiterswiesen**: le batterie sono le 4 dei `[[siti_teatro]]`, non le cinque del
-  teatro che dice il volume 1, capitolo 14, §14.1 (discordanza da correggere nel volume 1).
+- **La partita veloce non offre Reiterswiesen**: le batterie sono le 4 dei `[[siti_teatro]]`, non tutte e cinque quelle del
+  teatro. Il volume 1, capitolo 14, §14.1 lo dice dalla rilettura della 0.104.0.
 - **Il seme sotto zero**: col tasto «meno» da 0 il seme diventa 2 118 184 959 (il conto passa per 2³² − 1), non
   36⁶ − 1. Innocuo.
 - **La scheda degli ordini ordinava per `ordine` e troncava a 10** (fino alla 0.89.0): una missione dell'editor con un
@@ -2278,7 +2278,7 @@ Misurato il 17 ottobre col seme di serie: 226 voli di guerra (223 alla 0.98), se
   e nessun limite (§E5.3.15).
 - **Righe dell'ordine**: l'editor ne accetta di 34 caratteri, i file del gioco e la prova degli esercizi ne vogliono
   al più 32 (`porta_aperta.toml`, commento a `[briefing]`; `prove_addestramento.cpp`); il volume 1 dice 34 al §14.2 e
-  32 al §14.3.
+  32 al §14.3, e dalla rilettura della 0.104.0 lo spiega lì.
 - **Il codice partita e i pacchetti** della visione §10.8 non ci sono (§E5.3.9). Non ci sono neppure la verifica
   delle date di armi e sistemi, i trigger in Lua, l'editor a strati.
 - **Lo stato del teatro in testo** ha 6 decimali: lo stato vivo in memoria dopo una sortita è in doppia precisione,
@@ -2291,6 +2291,11 @@ Misurato il 17 ottobre col seme di serie: 226 voli di guerra (223 alla 0.98), se
   vento; la prova che fissa 1,15 kg/s accetta il ±30 %.
 - **Il messaggio del nastro ricevuto** dice «SI RIVEDE DAL MENU DEI REPLAY»: un menù dei replay non esiste; un nastro
   si apre con `--replay` (capitolo E6).
+- **«Cavalleria a terra» (0.104.0)** (§E5.3.25). Contano i corpi del mondo di categoria velivolo entro il raggio: le sagome
+  fra i piazzali sono di tipo, non la pianta vera della base. Un `[[reparto]]` con un sistema che `nato_fulda.toml` non ha lascia
+  il volo senza armi NATO, come uno scenario sbagliato: il foglio si legge lo stesso. L'editor conserva `[obiettivi.velivoli]` e
+  `[[reparto]]` ma non ha righe per cambiarli. Il pilota di prova non tiene il laser dopo lo sgancio senza salire: con gli altri
+  siti accesi è sempre abbattuto (misure del §E5.3.25).
 
 ## E5.7 Casi di prova
 
