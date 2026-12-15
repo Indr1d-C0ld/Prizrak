@@ -5,7 +5,10 @@
 // pulsante lancia, e il trapezio rientra. L'R-27R vuole il radar in РНП, che illumina dal lancio all'impatto: se l'illuminazione manca, va dritto.
 // Le zone di lancio (Dр макс, Dр2 макс, Dр мин) si misurano nel passo facendo volare il missile del gioco contro il designato, un limite ogni
 // terzo di secondo; ПР e ОТВ sono stato. L'aereo colpito cade, resta danneggiato o è mancato; rottami e missile restano a terra e sono prove.
-// Niente contromisure (nodo 83) e niente reazione dei caccia NATO (nodo 82): il bersaglio vola il suo piano. Chi è illuminato lo «sa», come dato.
+// Chi è agganciato o illuminato lo «sa», come dato. Dal nodo 82 (regola nato_082) un caccia NATO della reazione lo sente col suo avvisatore e
+// manovra, vede arrivare il missile e ha il diritto di rispondere (VoloProva::nato_prepara_caccia); dal nodo 83 lancia bengala e chaff contro il
+// missile (volo_contromisure.cpp), e i bengala possono sedurre il cercatore infrarosso (Contromisure::cercatore, qui sotto). Un aereo del
+// calendario vola il suo piano.
 // Al livello di gioco del piano 07 §2. Il disegno non tocca lo stato; le estrazioni vengono dal seme della sortita con un contatore.
 
 #include <algorithm>

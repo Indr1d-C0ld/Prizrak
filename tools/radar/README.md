@@ -29,7 +29,9 @@ python3 -I tools/radar/genera_firma.py
     K_r = SNR_req(pd_rif, pfa, swerling_rif) · (r_rif_km·1000)⁴ / sigma_rif_m2        [m²]
     SNR = K_r · σ / R⁴                                                                 (R in m, σ in m²)
 
-Un solo S/N per scansione, già integrato. Non ci sono perdite variabili: niente pioggia né multipath per ora.
+Un solo S/N per scansione, già integrato. Qui non ci sono perdite variabili: niente pioggia né multipath. Il motore ha la
+pioggia dal nodo 39 (attenuazione a due vie ed eco della pioggia, `CampoPioggia` e `snr_nella_pioggia` in
+`engine/nucleo/src/radar.cpp`); queste prove sono in aria secca, e lì le due cose coincidono. Il multipath non c'è neanche nel motore.
 
 ### Pd per scansione (§1.4, forme chiuse)
 
@@ -105,9 +107,10 @@ Come è costruita la tabella: è scritto nei commenti di `firma.toml` e in `gene
 - **Pd a 3000 m al traverso**: è calcolata senza MTI, come fa il dossier. Con l'MTI il PAR non vede il traverso esatto
   (|v_r| = 0). La verifica lo mostra anche per il TPS-43E.
 - **HPI**: 99 km su 3 m². Di fronte vede il Prizrak a 31,7 km; il dossier 04 §1.5 dice ~33 km, ma usa 0,035 m² e 100 km.
-- **Motore in corso** (`engine/nucleo/src/radar.cpp`, letto il 3/11): in azimut interpola linearmente, non con
-  Catmull-Rom. Sulla griglia e dentro i settori costanti le due danno lo stesso valore, quindi tutte le prove coincidono.
-  Nei raccordi (30–60°, 120–150°) la differenza è sotto 0,3 dB. Il dossier 06 §4.4 chiede Catmull-Rom.
+- **Il motore interpola con Catmull-Rom** in azimut, come questo script e come chiede il dossier 06 §4.4
+  (`FirmaRadar::sigma_banda`, `engine/nucleo/src/radar.cpp`; riletto alla 0.104.1). Quando questo README fu scritto
+  (3/11) il motore interpolava ancora linearmente: sulla griglia e nei settori costanti dava lo stesso valore, nei
+  raccordi meno di 0,3 dB di differenza.
 - **Chiave nuova `guadagno_dbi`** nei radar. Non è in FORMATO.md e serve solo alla portata d'intercettazione della
   Beryoza. I valori sono STIME [B] ricavate dai fasci.
 - **Chiave nuova `sensibilita_cw_dbm`** nella Beryoza: −60 dBm contro −45 dBm per gli impulsi, STIMA [B]. È spiegata in
@@ -118,4 +121,7 @@ Come è costruita la tabella: è scritto nei commenti di `firma.toml` e in `gene
 - **Multipath** (§2.3): il motore non lo modella. Le righe «terreno» e «mare» del caso di prova 1 sono escluse; restano
   solo lo spazio libero e l'orizzonte 4/3.
 - **Terreno**: mascheramento del DEM (§2.2), clutter (§3.1), pioggia (§2.5), disturbo (§6).
-- **Caso 2** (E-3) e **caso 3** (Patriot): non sono radar della slice.
+- **Caso 2** (E-3) e **caso 3** (Patriot): i loro radar sono nel gioco (l'E-3 dal nodo 72, `data/radar/apy2.toml`; il
+  Patriot dal nodo 82, `an_mpq53.toml` e `an_mpq53_guida.toml`), ma `verifica.py` non li prova: c'è solo la firma a 3,1 GHz.
+- **La cartuccia della Beryoza** (`[[cartuccia]]` di `spo15.toml`, dalla 0.104.1: la sigla del pannello per ogni radar) non
+  ha prove qui: la prova è nel motore (`engine/test/prove_d93_01041.cpp`).

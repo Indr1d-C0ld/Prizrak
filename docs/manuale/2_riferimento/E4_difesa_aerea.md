@@ -647,7 +647,9 @@ dalla tabella `data/danni/prizrak.toml` secondo la distanza di scoppio (E1).
 
 **Il danno al sito** (`colpo`): un HPI fuori uso spegne l'illuminatore, lascia il missile senza guida e manda la
 batteria in Valutazione per l'altra sezione; un lanciatore fuori uso perde i suoi missili; senza BCC non si valuta più.
-Ogni elemento distrutto mette **tutta** la difesa in allerta (§E4.3.13).
+Ogni elemento distrutto mette **tutta** la difesa in allerta (§E4.3.13). *Dalla 0.104.1* (regola `d93_01041`) un generatore
+fuori uso lascia senza corrente i radar che alimenta: quello dei radar di scoperta spegne PAR e CWAR, quello di una sezione
+il suo HPI, che smette d'illuminare come un HPI distrutto (§E4.14.8).
 
 *Tabella scritta a mano da `data/scenari/slice_fulda.toml` (0.72.6), `[catena_ihawk]` e `[centro]`.*
 
@@ -2546,6 +2548,39 @@ Con le due regole accese «Cintura nord» in guerra convenzionale ha gli eventi 
 - Quando la scorta è stretta, l'eco del Prizrak sta sotto l'etichetta del gregario (meno di 1,5 km) e il quadro la fa rinascere ogni venti secondi circa, sempre in esame. Se il capo lo perde di vista (nel copione dove il Prizrak non segue, a 1131 s) non ritrova la pratica, che muore 300 s dopo: a 1542 s parte Bitburg.
 - La pratica che muore manda i caccia a casa senza un fatto nel registro né una frase alla radio.
 - Due pratiche aperte per parte (`PRATICHE_MAX`, STIMA): un'eco falsa ne tiene occupata una per cinque minuti.
+
+### E4.14.8 Il generatore della I-HAWK (correzione 0.104.1, regola `d93_01041`)
+
+*Correzione 0.104.1 (`docs/09` D93, decisione dell'utente del 15/12/2026). Una regola (A1), accesa di serie, spenta per i nastri di prima della 0.104.1, non scritta sul nastro; la stessa regola copre la sigla dell'SPO-15 e la Beryoza spenta (C5, §C5.3.3 e §C5.3.4). Codice: `app/difesa.{hpp,cpp}` (`ElementoSito::alimentato_da`, `senza_corrente`, `DifesaAerea::senza_corrente`), `app/volo_prova.cpp`. Prova: `prove_d93_01041.cpp` (E5, §E5.7).*
+
+**Il difetto.** `data/danni/sito_ihawk.toml` dice del generatore: «fermo il generatore, si spengono i radar che alimenta (lo decide il motore)». Il motore non lo faceva: un generatore fuori uso era solo un relitto che fuma, e i radar restavano accesi.
+
+**Le fonti.** Che una batteria I-HAWK abbia generatori e che siano un punto debole lo dicono il dossier 15 §6.1 (BCC e generatori dietro i radar, [B]) e la tabella dei bersagli del dossier 15 (T7: «generatori»); il dossier 16 §3.2 e §9.4 dà il gasolio che brucia. **Chi alimenta chi non è in nessuna fonte**: lo dice solo la pianta della batteria (`data/siti/batteria_ihawk.toml`, scritta da `tools/modelli/siti.py`, tutte le posizioni STIMA), che ha quattro generatori coi nomi dei gruppi: «del BCC», «dei radar di scoperta», «della sezione A», «della sezione B». Il motore legge quei nomi (STIMA):
+
+| Generatore | Alimenta |
+|---|---|
+| dei radar di scoperta | PAR e CWAR della sua batteria |
+| della sezione A, della sezione B | l'HPI della stessa sezione |
+| del BCC | nessun radar: resta come prima (il BCC senza corrente non è toccato, vedi sotto) |
+
+Vale per la batteria della missione e per quelle degli altri siti (che usano la stessa pianta, coi nomi preceduti dal posto). Il TPS-43E e il centro di Lauda hanno i loro generatori, ma il compito chiedeva i radar della I-HAWK: non sono legati a niente.
+
+**Che cosa fa la regola.** All'inizio di ogni passo della difesa, ogni elemento il cui generatore è fuori uso (da una bomba di questo volo o da una sortita di prima) resta **senza corrente**: il suo radar si spegne; se è l'HPI che la batteria sta usando, l'illuminatore lascia il bersaglio e la batteria torna in Valutazione per l'altra sezione, come per un HPI distrutto (§E4.3.10). Un radar senza corrente non si riaccende col gancio dei siti (`accendi_radar`, quello del nodo 77), non è un HPI libero per la catena e non conta per la distanza della batteria dal centro. L'elemento **non è distrutto**: resta un pezzo da colpire e da contare. Un generatore solo danneggiato non spegne niente. Nessun numero nuovo.
+
+**Che cosa si misura** (`PRIZRAK_MISURA_01041`, pilota di prova, regola accesa e spenta; tutte le altre regole accese):
+
+| Volo | Impronta, accesa e spenta | Passi | Esito | Generatori fuori uso |
+|---|---|---|---|---|
+| «Porta aperta» | `6A78DFAAD2A08B30` | 28 776 | PARZIALE 3, 479,6 s | 1 |
+| Nodo 74, coi danni veri | `0C5C18E0B5863D81` | 16 888 | FALLITA 1 | 1 |
+| «Cintura nord», guerra limitata | `F633E95439ABFE91` | 161 129 | PARZIALE 3 | 1 |
+| «Cintura nord», guerra convenzionale | `7C58DB4EDBB39C9D` | 161 129 | PARZIALE 3 | 1 |
+| «Lauda» | `36978ED14A363820` | 43 586 | FALLITA 1 | 0 |
+| «Cavalleria a terra» | `49E573C819C80E4B` | 91 314 | PARZIALE 3 | 0 |
+
+Nei quattro voli col generatore fuori uso il radar che quello alimenta è già fuori uso per la stessa bomba (in «Porta aperta» e nel nodo 74 la KAB rompe l'HPI della sezione A e il suo generatore), o comunque non conta più: la regola non cambia niente, bit per bit. Sul motore delle difese, con la batteria vera di Reiterswiesen: col generatore della sezione A fuori uso prima che il Prizrak arrivi, a regola accesa lo illumina solo l'HPI della B; a regola spenta l'HPI della A.
+
+**Visto e non toccato.** Il BCC senza il suo generatore continua a valutare (non è un radar: il compito chiedeva i radar). I lanciatori non hanno generatore. I due generatori del TPS-43E e quello di Lauda non spengono niente.
 
 ## E4.15 Le tre porte, il nesso, le conseguenze (nodo 95, regola `errore_095`)
 

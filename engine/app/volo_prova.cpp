@@ -2901,6 +2901,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     }
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
+    if (difesa_) difesa_->d93_01041(regole_.d93_01041);   // 0.104.1: il generatore fermo spegne i radar che alimenta
     if (difesa_) difesa_->effetti_074(regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr);
     // 0.77: senza il cielo del calendario (guerra aperta, traffico spento) un missile del Prizrak in volo è lo stesso un'eco per i radar della difesa
     const bool con_missili = !nel_cielo && ((regole_.guidate_077 && std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.d->tipo == TipoArma::missile; })) ||
@@ -4592,7 +4593,7 @@ void VoloProva::disegna_spo15(Tela& t, const Rettangolo& r) {
     std::string tipo;
     bool cw = false;
     if (principale && !principale_meteo) {   // dal contatto: un radar che si muove non è in radar() (0.72.7: prima si leggeva radar()[−1])
-        tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
+        tipo = sigla_spo15(*principale);
         cw = principale->tipo == 'X';
     }
     static constexpr const char* TIPI[6] = {"CAC", "LUN", "MED", "COR", "SCO", "ALT"};
@@ -5071,7 +5072,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.mfd_attivo = mfd_attivo_;
     static const char* ZOOM[CAMPI_TV] = {"×1", "×3,5", "×16"};
     s.campo_torretta = ZOOM[torretta_.campo()];
-    if (difesa_) {
+    if (difesa_ && beryoza_funziona()) {   // 0.104.1 (regola d93_01041): spenta o guasta, niente striscia e niente aggancio per la spia
         const Contatto* principale = nullptr;
         for (const auto& c : difesa_->beryoza())
             if (!principale || (c.aggancio && !principale->aggancio) ||
@@ -5081,7 +5082,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
             s.spo_contatto = true;
             s.spo_aggancio = principale->aggancio;
             s.spo_rilevamento_deg = principale->rilevamento;
-            s.spo_tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
+            s.spo_tipo = sigla_spo15(*principale);
         } else if (const auto lampi = lampi_radar_meteo(); !lampi.empty()) {
             // 0.94 (regola civili_094; E10): il lampo del radar meteo di un aereo di linea, senza lettera: l'SPO-15 non lo ha in libreria
             const LampoMeteo* piu = &lampi.front();
@@ -5700,9 +5701,20 @@ void VoloProva::pancia_primo_contatto() {
     }
 }
 
+// 0.104.1 (regola d93_01041, D93): la Beryoza spenta o guasta non dice niente a nessuno. Fino alla 0.104.0 la riga AGG dell'HUD, la spia PERICOLO,
+// la striscia delle viste e la musica leggevano l'elenco dei contatti anche ad apparato spento
+bool VoloProva::beryoza_funziona() const { return !regole_.d93_01041 || avionica_.funziona(Avionica::spo15); }
+
+// La sigla del tipo sul pannello: dalla cartuccia del teatro (regola d93_01041), vuota se il radar non c'è; fino alla 0.104.0 MED per un radar
+// d'inseguimento e SCO per tutti gli altri, caccia compresi
+std::string VoloProva::sigla_spo15(const Contatto& c) const {
+    if (!regole_.d93_01041) return c.genere == TipoRadar::inseguimento ? "MED" : "SCO";
+    return c.sigla >= 0 && c.sigla < static_cast<int>(std::size(DatiBeryoza::SIGLE)) ? DatiBeryoza::SIGLE[c.sigla] : "";
+}
+
 bool VoloProva::in_pericolo() const {
     if (abbattuto_ || sistemi_.grave(aereo_) || avionica_.grave()) return true;
-    if (difesa_)
+    if (difesa_ && beryoza_funziona())
         for (const auto& c : difesa_->beryoza())
             if (c.aggancio) return true;
     return false;

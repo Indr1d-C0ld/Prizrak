@@ -71,7 +71,20 @@ DatiBeryoza DatiBeryoza::carica(const std::string& p) {
     d.passo_db = t["passo_potenza_db"].value_or(d.passo_db);
     d.el_min_deg = t["el_min_deg"].value_or(d.el_min_deg);
     d.el_max_deg = t["el_max_deg"].value_or(d.el_max_deg);
+    if (const auto* c = t["cartuccia"].as_array())
+        for (const auto& v : *c)
+            if (const auto* x = v.as_table()) {
+                const std::string radar = (*x)["radar"].value_or(std::string{}), sigla = (*x)["sigla"].value_or(std::string{});
+                for (int k = 0; k < static_cast<int>(std::size(SIGLE)); ++k)
+                    if (sigla == SIGLE[k] && !radar.empty()) d.cartuccia.emplace_back(radar, k);
+            }
     return d;
+}
+
+int DatiBeryoza::sigla(const std::string& radar) const {
+    for (const auto& [nome, k] : cartuccia)
+        if (nome == radar) return k;
+    return -1;
 }
 
 DatiRelyef DatiRelyef::carica(const std::string& p) {
@@ -250,6 +263,22 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
                 migliore = d;
                 e.sezione = static_cast<int>(k);
             }
+        }
+    }
+    // 0.104.1 (regola d93_01041, D93): chi alimenta chi. La pianta della I-HAWK ha un generatore per gruppo, col nome del gruppo (data/siti/
+    // batteria_ihawk.toml, posizioni e nomi STIMA dal dossier 15 §6.1); data/danni/sito_ihawk.toml: «fermo il generatore, si spengono i radar che
+    // alimenta». Quello «dei radar di scoperta» alimenta PAR e CWAR della sua batteria, quello «della sezione X» l'«HPI della sezione X». Gli altri
+    // (del BCC, del centro, del TPS-43E) non alimentano un radar della batteria: restano senza legami
+    for (std::size_t g = 0; g < elementi_.size(); ++g) {
+        const ElementoSito& gen = elementi_[g];
+        if (gen.ruolo != "generatore" || gen.batteria < 0) continue;
+        const std::string nome = gen.posto.empty() ? gen.nome : gen.nome.substr(std::min(gen.posto.size() + 2, gen.nome.size()));
+        for (auto& e : elementi_) {
+            if (e.batteria != gen.batteria || e.posto != gen.posto || e.radar < 0) continue;
+            const std::string suo = e.posto.empty() ? e.nome : e.nome.substr(std::min(e.posto.size() + 2, e.nome.size()));
+            const bool scoperta = nome == "generatore dei radar di scoperta" && (e.ruolo == "par" || e.ruolo == "cwar");
+            const bool sezione = nome.rfind("generatore della sezione ", 0) == 0 && e.ruolo == "hpi" && suo == "HPI " + nome.substr(std::string("generatore ").size());
+            if (scoperta || sezione) e.alimentato_da = static_cast<int>(g);
         }
     }
     // 0.102.1 (regola portata_01012, IFF di batteria): il CWAR della I-HAWK riceve le risposte dell'IFF della sua batteria, che nel motore sta
@@ -586,6 +615,18 @@ void DifesaAerea::metti_fuori_uso(ElementoSito& e) {
     }
 }
 
+void DifesaAerea::senza_corrente(ElementoSito& e) {
+    e.senza_corrente = true;
+    if (e.radar < 0) return;
+    radar_[static_cast<std::size_t>(e.radar)]->accendi(false);
+    if (e.batteria >= 0)
+        if (Batteria& b = batterie_[static_cast<std::size_t>(e.batteria)]; e.radar == b.hpi) {
+            radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
+            b.hpi = -1;
+            cambia(b, StatoBatteria::valutazione);   // come un HPI distrutto: l'ICC riassegna a un'altra sezione, se c'è
+        }
+}
+
 void DifesaAerea::segna_distrutto(const std::string& nome) {
     for (auto& e : elementi_)
         if (e.nome == nome && !e.distrutto) metti_fuori_uso(e);
@@ -792,7 +833,7 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
 
 double DifesaAerea::distanza_batteria(int indice, const BersaglioRadar& p) const {
     for (const auto& e : elementi_)
-        if (e.batteria == indice && e.ruolo == "hpi" && !e.distrutto && e.radar >= 0) {
+        if (e.batteria == indice && e.ruolo == "hpi" && !e.distrutto && !e.senza_corrente && e.radar >= 0) {   // 0.104.1: senza corrente non tira
             const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
             return std::hypot(r.x() - p.x, r.y() - p.y);
         }
@@ -887,7 +928,7 @@ void DifesaAerea::osserva_missile(double t, double dt, double x, double y, doubl
 void DifesaAerea::accendi_radar(int indice, bool si) {
     if (indice < 0 || indice >= static_cast<int>(radar_.size())) return;
     for (const auto& e : elementi_)
-        if (e.radar == indice && e.distrutto) return;   // fuori uso resta spento
+        if (e.radar == indice && (e.distrutto || e.senza_corrente)) return;   // fuori uso resta spento; senza corrente anche (0.104.1)
     radar_[static_cast<std::size_t>(indice)]->accendi(si);
 }
 
@@ -1047,7 +1088,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
             scoperto = true;
             if (scelta == 0) scelta = r.senza_risposta_vicina();
         }
-        if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
+        if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto && !e.senza_corrente) hpi_libero = e.radar;   // 0.104.1: senza corrente non è libero
     }
     // l'illuminatore ha agganciato solo se guarda proprio lui: su un eco falso non si aggancia niente
     // 0.82 (B10): se all'acquisizione ha preso l'eco d'un altro aereo vicino, per la batteria è «agganciato» lo stesso: non sa di avere sbagliato
@@ -1171,6 +1212,10 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
                         double rollio_prizrak, const std::vector<BersaglioRadar>* tutti) {
     t_ = t;
     cielo_ = tutti;
+    // 0.104.1 (regola d93_01041, D93): un generatore fuori uso (da una bomba di questa sortita o di una di prima) lascia senza corrente ciò che alimenta
+    if (d93_01041_)
+        for (auto& e : elementi_)
+            if (e.alimentato_da >= 0 && !e.senza_corrente && elementi_[static_cast<std::size_t>(e.alimentato_da)].distrutto) senza_corrente(e);
     if (!ascolto_.empty()) ascolta(t, p);
     if (tutti) {
         for (auto& r : radar_) r->passo(t, dt, *tutti, firma, terreno_, seme_);
@@ -1307,6 +1352,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         c.aggancio = r.emette_su(p.id);
         c.tipo = d.elaborazione == Elaborazione::cw ? 'X' : 0;
         c.genere = d.tipo;
+        c.sigla = static_cast<std::int8_t>(beryoza_.sigla(d.nome));   // 0.104.1: solo per il disegno (regola d93_01041)
         contatti_.push_back(c);
     }
 }

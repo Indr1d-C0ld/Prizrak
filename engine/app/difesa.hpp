@@ -39,6 +39,10 @@ struct DatiBeryoza {
     double el_min_deg = -30.0;
     double dinamica_db = 30.0, passo_db = 2.0;
     double el_max_deg = 30.0;
+    // 0.104.1 (regola d93_01041, D93): la cartuccia del teatro, il nome del radar (DatiRadar::nome) e la sigla del pannello, indice in SIGLE
+    static constexpr const char* SIGLE[6] = {"CAC", "LUN", "MED", "COR", "SCO", "ALT"};
+    std::vector<std::pair<std::string, int>> cartuccia;
+    int sigla(const std::string& radar) const;   // −1: non sta nella cartuccia, nessuna sigla
     static DatiBeryoza carica(const std::string& percorso);
 };
 
@@ -77,6 +81,7 @@ struct Contatto {
     double livello_db = 0.0;    // sopra la soglia
     bool aggancio = false;      // illuminatore in inseguimento su di noi
     char tipo = 0;              // lettera della libreria (П З Х Н F С) o 0
+    std::int8_t sigla = -1;     // 0.104.1 (regola d93_01041): la sigla dalla cartuccia, indice in DatiBeryoza::SIGLE, o −1. Solo per il disegno
 };
 
 // Ciò che è successo in un passo, per gli effetti e per la scena
@@ -104,6 +109,10 @@ struct ElementoSito {
     bool distrutto = false, danneggiato = false;
     std::vector<StatoComponente> componenti;   // dal nodo 74: lo stato di ogni componente della sua sagoma
     bool munizioni = false;    // dal nodo 74: colpite (un missile che brucia sulla rampa)
+    // 0.104.1 (regola d93_01041, D93): il generatore che lo alimenta (indice in elementi(), o −1), dai nomi della pianta (STIMA); fermo il
+    // generatore, l'elemento resta senza corrente: il suo radar si spegne e non si riaccende, e un HPI senza corrente non ingaggia
+    int alimentato_da = -1;
+    bool senza_corrente = false;
 };
 
 // Un MIM-23B in volo, con l'HPI che lo guida
@@ -271,6 +280,7 @@ public:
     void balistica(std::optional<Ambito> a) { ambito_ = a; }      // dalla 0.73 i missili volano col motore comune; senza, come alla 0.72
     // dalla 0.73.1 un radar fuori uso non riporta più al centro né alla catena le tracce che aveva quando si è rotto; spento, come fino alla 0.73.0
     void correzioni_0731(bool si) { correzioni_0731_ = si; }
+    void d93_01041(bool si) { d93_01041_ = si; }   // 0.104.1: un generatore fuori uso spegne i radar che alimenta
     // dal nodo 74 le sagome a componenti: gli elementi colpiti e il Prizrak preso dalle schegge del MIM-23B. nullptr: le tabelle per distanza, come alla 0.73
     void effetti_074(const Sagome* s) { sagome_ = s; }
     // i colpi del Prizrak per ogni scoppio che l'ha preso (evento «danneggiato» con l'indice qui in `elemento`)
@@ -348,6 +358,7 @@ private:
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
     void metti_fuori_uso(ElementoSito& e);
+    void senza_corrente(ElementoSito& e);   // 0.104.1: il suo generatore è fermo
     std::vector<std::array<double, 2>> centri_catalogo_;
     void aggiorna_centro(double t, const BersaglioRadar& p);
     BersaglioRadar dove_mira(int id, const BersaglioRadar& p) const;   // la traccia di quell'id: un eco falso è dove lo dicono i radar. Altrimenti il Prizrak, senza l'errore della battuta
@@ -416,7 +427,7 @@ private:
     double vista_beta_ = 50000.0, vista_beta_allerta_ = 140000.0, vista_frontale_m2_ = 12.0, vista_pianta_m2_ = 70.0, vista_postbruciatore_m2_ = 2000.0, vista_tiene_s_ = 30.0;
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;
     void dopo_colpo(const LatoColpo& lato, bool nato_colpita);
-    bool armi_ferme_ = false, correzioni_0731_ = true;
+    bool armi_ferme_ = false, correzioni_0731_ = true, d93_01041_ = true;
     const Sagome* sagome_ = nullptr;
     std::vector<StatoComponente> stati_prizrak_;
     std::vector<EsitoComponenti> colpi_prizrak_;

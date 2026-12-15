@@ -136,6 +136,9 @@ n_ir = 4
 cannone = "m61a1"
 colpi = 640
 
+# NON USATO (0.104.1, docs/09 D93): un carico si legge solo per i caccia della reazione, cioè dei siti d'allarme ([[allarme]] di
+# data/traffico_aereo/militari.toml: F-15, F-4, MiG), e nessun sito d'allarme ha F-16. Gli F-16 del calendario (addestramento, ricognizione
+# armata, pacchetti) non portano armi verso il Prizrak. Resta per un sito d'allarme con F-16, se un giorno ci sarà; non cambia niente
 [[carico]]
 tipo = "F16"                     # 2–4 AIM-9L/M, niente AIM-7 in Europa nel 1986 [B]
 ir = "aim9l"

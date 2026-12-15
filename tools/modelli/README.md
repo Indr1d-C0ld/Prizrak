@@ -2,7 +2,8 @@
 
 Gli oggetti del nodo 4 del motore, «il nemico che vede». Ci sono la batteria I-HAWK PIP II e il radar di scoperta
 AN/TPS-43E della USAF, cioè il set minimo del dossier 04 §6.4, più le piante dei loro siti. Per la vista esterna del
-nodo 6 ci sono anche il Prizrak e le due armi che si vedono volare, la KAB-500L e il MIM-23B. Il formato è quello di
+nodo 6 ci sono anche il Prizrak e le due armi che si vedono volare, la KAB-500L e il MIM-23B; poi le armi del catalogo
+(`armi_modelli.py`) e le unità del censimento (`unita/`, più sotto). Il formato è quello di
 `data/modelli/FORMATO.md`, che il motore legge così com'è (`engine/grafica/src/modello.cpp`).
 
 ```bash
@@ -44,7 +45,7 @@ python3 -I tools/modelli/verifica.py .
 | `m35_camion` | 170 | 6,70 × 2,40 × 2,85 | — |
 | `an_tps43e` | 282 | 14,57 × 6,31 × 7,66 | `antenna`, 6 giri/min |
 | `terrapieno_lanciatore` | 22 | 14,70 × 17,00 × 1,60 | — |
-| `prizrak` | 362 | 21,65 × 14,00 × 3,95 | 4 porte delle baie, `torretta`, 2 elevoni, 2 timoni; comandate |
+| `prizrak` | 836 | 21,65 × 14,00 × 3,95 | 35 parti, elencate più sotto; comandate |
 | `kab500l` | 84 | 3,05 × 0,54 × 0,54 | — |
 | `mim23b` | 51 | 5,04 × 0,88 × 0,88 | — |
 | 46 modelli di `armi_modelli.py`, compreso `serbatoio_baia` | 38–131 | da 0,96 × 0,27 a 4,80 × 0,84 | — |
@@ -103,15 +104,25 @@ alle coordinate di `prizrak_modello.py` il modello è spostato di +0,075 m in x 
 Per mettere l'aereo nel punto del baricentro, l'origine va a (+1,40; 0; −0,98) m da lì, negli assi dell'aereo. Porte
 aperte e torretta fuori scendono fino a z = −0,545 e −0,38.
 
-**Parti**, tutte comandate (`giri_min = 0`) e disgiunte. Sono nell'ordine del file, cioè l'ordine di `Istanza::angoli`;
-angolo 0 = chiuso o rientrato, perni e assi nel file:
+**Parti**, tutte comandate (`giri_min = 0`) e disgiunte: **35**, nell'ordine del file, cioè l'ordine di `Istanza::angoli`
+(rilette sul file generato alla 0.104.1: questo README ne dava 9 e 362 facce; poi sono venuti lo sportello del cannone (0.36.1),
+il carrello, i flap e l'aerofreno (nodo 56), l'ala e le derive a pezzi (nodo 58), 802 facce dalla 0.58.0, la sonda (0.90.0), 836 facce).
+Angolo 0 = chiuso o rientrato; perni e assi nel file. Le parti «nascoste» (`nascosta = true`) ad angolo zero non si
+disegnano: l'angolo lo mette chi conosce lo stato.
 
-| # | Parte | Asse | Angolo positivo |
-|---|---|---|---|
-| 0–3 | `porta_baia_sx_esterna`, `…_sx_interna`, `…_dx_interna`, `…_dx_esterna` | ±x, sul bordo lungo della porta | apre verso il basso; 90° = verticale |
-| 4 | `torretta` | −y, sul bordo anteriore | 90° = fuori, finestra verso dietro e in basso; a 0 sta tutta dentro la fusoliera |
-| 5–6 | `elevone_sx`, `elevone_dx` | lungo la cerniera, verso −y per tutti e due | bordo d'uscita in basso, come l'equilibratore positivo di `comandi_volo.toml` (muso giù) |
-| 7–8 | `timone_sx`, `timone_dx` | lungo la cerniera, dalla punta al piede | bordo d'uscita a destra (+y), muso a destra |
+| Parti, in ordine | Che cosa sono | Angolo |
+|---|---|---|
+| `ala_int_dx`, `ala_est_dx`, `ala_int_sx`, `ala_est_sx` | i pezzi dell'ala che si rompono (nodo 58), nascosti | diverso da 0 finché il pezzo c'è |
+| `deriva_dx`, `deriva_sx` | le derive, che si rompono, nascoste | come l'ala |
+| `porta_baia_sx_esterna`, `…_sx_interna`, `…_dx_interna`, `…_dx_esterna` | porte delle baie principali, asse ±x sul bordo lungo | apre verso il basso; 90° = verticale |
+| `torretta` | asse −y, sul bordo anteriore | 90° = fuori, finestra verso dietro e in basso; a 0 sta tutta dentro la fusoliera |
+| `sportello_cannone` | sulla spalla, incernierato in alto (STIMA [B]) | 90° = aperto |
+| `flap_int_sx`, `flap_est_sx`, `elevone_sx`, `flap_int_dx`, `flap_est_dx`, `elevone_dx` | flap e elevoni, lungo la cerniera | bordo d'uscita in basso, come l'equilibratore positivo di `comandi_volo.toml` (muso giù) |
+| `timone_sx`, `timone_dx` | lungo la cerniera, dalla punta al piede | bordo d'uscita a destra (+y), muso a destra |
+| `gamba_anteriore`, `gamba_sinistra`, `gamba_destra` | il carrello (nodo 56, STIMA [B] su Su-27 e MiG-29), asse −y | 90° = fuori |
+| `vano_ant`, `portello_ant_sx`, `portello_ant_dx`, `vano_sx`, `portello_sx`, `vano_dx`, `portello_dx` | vani scuri (fermi: l'angolo dice che si vedono) e portelli del carrello | portelli: aperti verso fuori |
+| `aerofreno`, `aerofreno_vano` | sul dorso, cerniera a 10,5 m dal muso | il bordo d'uscita sale |
+| `sonda_vano`, `sportello_sonda`, `sonda` | la sonda del rifornimento in volo (nodo 90), sul muso a sinistra | lo sportello si alza di 95°; la sonda esce lungo la nicchia |
 
 Gli elevoni sono il 20% posteriore della corda tra y = 2,6 e 6,2 m; i timoni il 30% posteriore delle derive. Per il
 rollio ci vuole un elevone in su e l'altro in giù: `elevone_sx = eq + al`, `elevone_dx = eq − al`. Il segno degli
@@ -142,7 +153,7 @@ posizioni sono STIMA:
 |---|---|
 | PAR e CWAR | sul rilievo centrale, 40 m l'uno dall'altro, 15 m dietro il centro |
 | BCC (con l'ICC) | 55 m dietro il centro |
-| 2 generatori | dietro il BCC |
+| 4 generatori | quello del BCC e quello dei radar di scoperta dietro il BCC; uno per sezione, 23 m dietro il suo HPI. Dalla 0.104.1 il motore ne legge i nomi: fermo il generatore, si spengono i radar che alimenta (regola `d93_01041`) |
 | 2 HPI | 20 m avanti e 60 m ai lati |
 | 6 lanciatori | 3 per sezione, in arco a 75 m dal proprio HPI (a −60°, −15° e +30° verso l'esterno), ognuno nel suo terrapieno aperto dietro |
 | 4 M35 | 105 m dietro il centro |
@@ -186,8 +197,8 @@ Sono raffigurazioni parametriche: 124 voci del censimento e 338 aggiunte hanno m
 
 ## Lacune e stime principali
 
-- **Prizrak.** Mancano il carrello, le baie laterali per gli R-73, la sonda e i bordi
-  dentellati delle porte. Le baie stanno nella carenatura invece che nel ventre e non hanno profondità.
+- **Prizrak.** Mancano le baie laterali per gli R-73 (la porta laterale del trapezio c'è solo nella firma, regola
+  `aria_aria_081`) e i bordi dentellati delle porte. Il carrello c'è dal nodo 56, la sonda dalla 0.90.0. Le baie stanno nella carenatura invece che nel ventre e non hanno profondità.
   - Le tavole mettono le baie a x da −2,4 a 2,6, cioè 10,65 m dal muso, e la torretta dietro le baie. Il dossier 09
     §5.3 le mette a 12,6 m e la torretta a 3,0 m dal muso, cioè sotto il muso come nel dossier 01 §7.8. Qui
     valgono le tavole.

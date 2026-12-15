@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.104.0 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); le versioni dopo non aggiungono tasti (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.104.1 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); le versioni dopo non aggiungono tasti (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -336,3 +336,5 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *0.102.2 (correzione 0.102.2, «I caccia d'allarme NATO che arrivano tardi», regola `allarme_01022`): nessun tasto nuovo, nessun bit sul nastro. Cambia solo chi guida i caccia d'allarme da terra (volume 2, E4, §E4.14.7). Mascherina e scheda comandi invariate.*
 
 *0.104.0 (nodo 104, «Cavalleria a terra», regola `sickels_104`): nessun tasto nuovo, nessun bit sul nastro. La missione si vola coi comandi di sempre: `L` per il laser, `Spazio` per le due KAB-500L, la torretta. Sulla scheda degli ordini «Cavalleria a terra» è il № 22, sulla seconda pagina dopo «Scorta che non c'è» (tasto `6`; capitolo 12, §12.1.1 e §12.2.8). Mascherina e scheda comandi invariate.*
+
+*0.104.1 (correzione 0.104.1, «I piccoli difetti della rilettura», D93, regola `d93_01041`): nessun tasto nuovo, nessun bit sul nastro. Cambiano la sigla del tipo sull'SPO-15 (dalla cartuccia: CAC per un caccia, MED per tutta l'HAWK) e ciò che si accende con la Beryoza spenta all'interruttore della pagina AVI: niente più AGG sull'HUD né spia PERICOLO per l'aggancio (volume 1, §6.5). Mascherina e scheda comandi invariate.*

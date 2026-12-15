@@ -26,7 +26,9 @@ difesa. Dalla 0.83 c'è anche il disturbatore di bordo, un ripetitore d'inganno:
 | Ascolto di radioaltimetro, Doppler, RSBN | *nel gioco* | nodi 30 e 31 (0.30.0, 0.31.0) |
 | Ascolto del radar meteo, col fascio che spazza | *nel gioco* | nodo 39 (0.39.0); POT.RID dalla 0.72.4 |
 | Che cosa ha sentito la stazione (`Ascoltatore::cosa`) | *nel gioco* | 0.72.6 |
-| MED o SCO anche per i radar che si muovono: caccia, SAM, E-3 (`Contatto::genere`) | *nel gioco* | 0.72.7 |
+| MED o SCO anche per i radar che si muovono: caccia, SAM, E-3 (`Contatto::genere`) | *nel gioco* fino alla 0.104.0; i nastri di prima | 0.72.7 |
+| La sigla del tipo dalla cartuccia del teatro (`[[cartuccia]]` di `spo15.toml`): CAC per i caccia, LUN, MED, COR; nessuna per un radar che non c'è | *nel gioco*, solo disegno | 0.104.1, regola `d93_01041` |
+| Beryoza spenta o guasta: niente riga AGG, spia PERICOLO per l'aggancio, striscia, lettura, musica | *nel gioco*, solo disegno e suono | 0.104.1, regola `d93_01041` |
 | Disturbo (selettore DISTURBO) | *nel gioco*: ripetitore d'inganno della classe Gardeniya; capitolo D4, §D4.3.4, e qui §C5.3.8 | nodo 83 (0.83.0) |
 | Avvisatore di lancio (spia PUSK) | *nel gioco*: infrarosso, classe Mak-UL; capitolo D4, §D4.3.5 | nodo 83 (0.83.0) |
 | Localizzatore antiradar (selettore LOCALIZZ.) | *nel gioco*: ricevitore passivo che designa la Kh-58, descritto nel capitolo D1, §D1.3.8 | nodo 77 (0.77.0) |
@@ -118,12 +120,29 @@ spie accese = ⌊livello / 3 dB⌋ + 1        (al più 10)
 
 Un contatto appena sopra la soglia ne accende una; 27 dB o più le accendono tutte.
 
-**Tipo.** Il pannello ha sei sigle: CAC, LUN, MED, COR, SCO, ALT. Il codice ne accende due sole: **MED** se la minaccia
-principale è un radar d'inseguimento (l'HPI, i radar di tiro del Kub e del Krug), **SCO** per tutti gli altri, compresi i
-radar dei caccia, che sono a settore (`volo_prova.cpp:4595` e `:5083`). Il tipo viene dal contatto stesso
-(`Contatto::genere`, `difesa.cpp:1309`), che lo prende dai dati del radar anche per quelli che si muovono e non stanno in
-`radar()`. Fino alla 0.72.6 si leggeva da `radar()`, e un caccia come minaccia principale leggeva `radar()[−1]`, fuori
-dal vettore; la 0.72.7 l'ha corretto. È solo disegno e suono: non cambia il volo.
+**Tipo.** Il pannello ha sei sigle: CAC, LUN, MED, COR, SCO, ALT, nell'ordine delle sei lettere П З Х Н F С; le sigle sono
+la lettura della seconda interpretazione del dossier 02 §4.1 (П caccia, З lunga portata, Х media, Н corta, F scoperta, С
+AWACS) [B]. *Dalla 0.104.1* (regola `d93_01041`, D93) la sigla della minaccia principale viene dalla **cartuccia** del
+teatro, `[[cartuccia]]` in fondo a `spo15.toml`: per ogni radar (`radar`, il `nome` del suo file) la sigla della sua classe.
+Quale sistema sia ogni radar viene dalla libreria della prima interpretazione [M] `[ED-M29A]`: l'HAWK è Х, CWAR e HPI; il
+Nike è Н; i radar di caccia F o С; poi ogni sistema prende la sigla della sua classe:
+
+| Sigla | Radar della cartuccia | Fonte della classe |
+|---|---|---|
+| CAC | APG-63 (F-15C), AWG-12 (Phantom FGR.2), APQ-120 (F-4E/F), RP-21 (MiG-21), SAPFIR-23 (MiG-23) | [M] (F, С); STIMA che la cartuccia abbia i due del Patto |
+| LUN | TTR del Nike Hercules; AN/MPQ-53, ricerca e guida (Patriot) | [M] per il Nike (Н); [B] per il Patriot (un forum russo) |
+| MED | AN/MPQ-57 HPI e AN/MPQ-55 CWAR (HAWK); 1S91 (Kub), 1S32 (Krug), 9S35 (Buk), SNR-75 (S-75) | [M] per l'HAWK (Х); STIMA per i sistemi del Patto |
+| COR | Land Roll, la ricerca dell'Osa | STIMA |
+
+`DatiBeryoza::cartuccia` la legge; `DifesaAerea::passo` mette nel contatto l'indice della sigla (`Contatto::sigla`, −1 se il
+radar non c'è: nessuna sigla, la direzione sì, come dice il dossier 02 §4.1 [M]); `VoloProva::sigla_spo15` la dà al pannello,
+alla striscia e alla lettura. I quindici radar della cartuccia sono tutti quelli dei dati che stanno nella banda, tolto il
+radar del Prizrak; SCO e ALT non li accende nessuno. Fino alla 0.104.0, e a regola spenta per i nastri di prima, il codice
+ne accendeva due sole: **MED** se la minaccia principale era un radar d'inseguimento (l'HPI, i radar di tiro del Kub e del
+Krug), **SCO** per tutti gli altri, compresi i radar dei caccia, che sono a settore, e il CWAR. Il tipo viene dal contatto
+stesso, che lo prende dai dati del radar anche per quelli che si muovono e non stanno in `radar()`. Fino alla 0.72.6 si
+leggeva da `radar()`, e un caccia come minaccia principale leggeva `radar()[−1]`, fuori dal vettore; la 0.72.7 l'ha
+corretto. È solo disegno e suono: non cambia il volo.
 Internamente il contatto ha la lettera `X` se il radar è a onda continua, altrimenti nessuna (`difesa.cpp:1308`); la usa
 solo la prova automatica.
 
@@ -141,7 +160,12 @@ solo la prova automatica.
    accende (`VoloProva::in_pericolo`, `volo_prova.cpp:5702`).
 5. Fuori dalla simulazione, i suoni (§C5.3.5).
 
-Se la Beryoza è spenta o guasta (`Avionica::spo15`, pagina AVI) il pannello è nero e la cuffia tace. Il conto dei
+Se la Beryoza è spenta o guasta (`Avionica::spo15`, pagina AVI) il pannello è nero e la cuffia tace. *Dalla 0.104.1*
+(regola `d93_01041`, D93) non dice niente neanche altrove: `VoloProva::beryoza_funziona` spegne la riga `AGG` dell'HUD,
+l'aggancio nella spia PERICOLO (`StrumentiVolo::spo_aggancio`), il riquadro della striscia (`spo_contatto`, `spo_tipo`), la
+lettura dello strumento («SPO-15: SPENTA O GUASTA, NON DICE NIENTE») e la musica d'«azione» (`in_pericolo`). La spia
+PERICOLO resta per le altre vie: un guasto grave dell'aereo o dell'avionica, l'avvisatore di lancio ПУСК (un altro
+apparato, capitolo D4). Fino alla 0.104.0 queste cose leggevano l'elenco dei contatti anche ad apparato spento. Il conto dei
 contatti va, una volta al secondo, nella telemetria del volo come `minacce` (`CampioneVolo`, `missione.cpp:756`),
 per l'analisi del debriefing; non entra nella simulazione.
 
@@ -425,7 +449,7 @@ mano.
 Nel file ci sono anche, **non letti dal codice**: `sottobande_ghz`, `separazione_impulsi_db`, `spie_az_deg`,
 `errore_el_deg`, `tracce`, `cieca_avanti_con_radar_di_bordo`, `prf_instabile_senza_lettera`, `priorita_*`,
 `quote_riferimento_km`, `[tempi]`, `[[precisione]]`, `[[libreria]]`, `[[radar_slice]]` (quest'ultimo lo controlla
-`tools/radar/verifica.py`).
+`tools/radar/verifica.py`). La `[[cartuccia]]`, dalla 0.104.1, il codice la legge (§C5.3.3).
 
 ### C5.4.2 I radar che la Beryoza sente
 
@@ -488,6 +512,7 @@ Portate CALCOLO, in spazio libero e con la vista libera (le stesse del volume 1,
 | Regola (`RegoleVolo`) | Che cosa tocca qui | Spenta per i nastri |
 |---|---|---|
 | `comandi_cabina` | la leva POT.RID vale per chi ascolta; la manopola del volume SPO-15 dice il suo valore | < 0.72.4 |
+| `d93_01041` | la sigla dalla cartuccia; la Beryoza spenta non accende niente (solo disegno e suono) | < 0.104.1 |
 | `correzioni_072` | l'RSBN conta in `VoloProva::emette`, quindi nella misura `emissioni` degli esercizi | < 0.72.6 |
 
 L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `correzioni_072`. Il testo
@@ -496,9 +521,9 @@ L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `c
 ## C5.5 Cosa si sente in gioco
 
 - **La Beryoza è sorda alla scoperta.** Il PAR dell'HAWK, il TPS-43E e l'E-3 non accendono niente: che vi abbiano visti lo
-  capite da come reagisce la difesa. La prima cosa che si accende, di solito, è il **CWAR**, una spia a ogni giro (SCO,
-  CW), e solo entro una trentina di km dal fascio.
-- **MED e AGG insieme** vogliono dire un HPI che vi illumina: il missile può partire 6 s dopo (3 in allerta). Finché AGG
+  capite da come reagisce la difesa. La prima cosa che si accende, di solito, è il **CWAR**, una spia a ogni giro (MED
+  dalla 0.104.1, SCO prima; CW), e solo entro una trentina di km dal fascio.
+- **MED e AGG insieme** vogliono dire un HPI che vi illumina (MED da solo, dalla 0.104.1, può essere il CWAR): il missile può partire 6 s dopo (3 in allerta). Finché AGG
   lampeggia, il missile in volo è guidato (capitolo E4, volume 1 §6.3.1).
 - **La scala dice la distanza, non la minaccia.** Un HPI a 40 km accende una spia, a 20 km quattro, a 10 km sei, a 5 km
   otto (CALCOLO). Più spie vogliono dire più vicino o più dritti nel fascio.
@@ -519,16 +544,17 @@ L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `c
 - **Nessuna memoria e nessuna identificazione vera.** La libreria a sei lettere, la riga di priorità, la memoria di 8–12
   s in ricerca e 2–4 s in inseguimento, i tempi d'identificazione, la PRF instabile, i due radar nello stesso settore
   distinti solo a 6 dB, la soglia sulla zona di tiro: sono nei dati (`spo15.toml`) ma il codice non li legge. Il tipo
-  sul pannello è MED o SCO e nient'altro.
+  sul pannello viene dalla cartuccia (dalla 0.104.1): un radar o lo riconosce o no, senza tempo d'identificazione e senza
+  sbagliare.
 - **Non c'è la «pronta in 20 s»**: accesa, funziona subito.
 - **Non c'è la cecità della metà anteriore** quando il radar di bordo emette (dossier 02 §4.1), salvo per i lampi dei
   radar meteo degli aerei di linea (dalla 0.94, §C5.3.10). Il radar meteo del Prizrak, a 9,37 GHz, sta nella banda della
   Beryoza ma non la acceca per gli altri radar.
 - La Beryoza **non sente il radar meteo** dei caccia, né i radar civili a terra, né ciò che non è nella difesa (`radar_`,
   `radar_mobili_`, `radar_aerei_`). Dalla 0.94 sente, solo come lampo, il radar meteo degli aerei di linea (§C5.3.10).
-- **Con la Beryoza spenta o guasta** il pannello è nero, ma la riga `AGG` dell'HUD e la spia di pericolo si accendono
-  ancora: leggono l'elenco dei contatti senza guardare se l'apparato funziona (`volo_hud.cpp:877`, `strumenti`,
-  `in_pericolo`). Da decidere se è voluto.
+- **Con la Beryoza spenta o guasta**, fino alla 0.104.0, il pannello era nero ma la riga `AGG` dell'HUD e la spia di
+  pericolo si accendevano ancora. Corretto nella 0.104.1 (D93, §C5.3.4). Il conto dei contatti nella telemetria del
+  debriefing (`minacce`) resta quello vero, anche ad apparato spento: è l'analisi del volo, non uno strumento.
 - **Gli ascoltatori** sentono senza tempo di scansione in frequenza, senza libreria e senza errori di posizione. Il
   conto dei secondi sentiti non si azzera mai: 5 secondi sparsi in un'ora bastano. I secondi si contano per stazione,
   non per apparato; `cosa` dice solo il primo apparato sentito nel secondo dell'identificazione.
@@ -543,7 +569,7 @@ L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `c
 |---|---|---|
 | Confine fra «oltre» (±20°) e «dietro» (±45°) | 110° (`difesa.cpp:1304`) | `spo15.toml` dice 90°, STIMA; dossier 02 §4.1 non lo dà |
 | Passo della scala di potenza | 3 dB, 10 spie (`volo_prova.cpp:4606`) | 2 dB su 30 dB (dossier 02 §4.1 [A]); `passo_potenza_db = 2` è letto ma non usato |
-| Lettere del tipo | sigle CAC, LUN, MED, COR, SCO, ALT; accese solo MED (inseguimento) e SCO (il resto) | sei lettere П З Х Н F С; l'HAWK, CWAR e HPI, è Х (dossier 02 §4.1 [M]) |
+| Lettere del tipo | sigle CAC, LUN, MED, COR, SCO, ALT, lette come la seconda interpretazione [B]; dalla 0.104.1 la cartuccia: l'HAWK (CWAR e HPI) MED, i caccia CAC | sei lettere П З Х Н F С; l'HAWK, CWAR e HPI, è Х; i radar di caccia F o С (dossier 02 §4.1 [M]): nella prima interpretazione la spia d'un caccia sarebbe la quinta, la nostra SCO |
 | Colori | spie di settore rosse, alone sulla principale | lampo verde a ogni rilevazione, gialle per la principale, rossa l'aggancio (dossier 02 §4.1 [M]) |
 | Toni | 900/1200 Hz e trillo 1500/1800 Hz ogni 0,5 s, «i toni veri non si sono trovati» | 400 Hz in ricerca, 800 Hz in inseguimento, 800 Hz intermittente ogni 0,25 s (dossier 02 §4.1 [M]; anche in `spo15.toml`) |
 | Spie d'elevazione «В»/«Н» | assenti | presenti, poco sensibili (dossier 02 §4.1 [M]) |
@@ -562,7 +588,12 @@ entro 56 km, ma solo da quando illumina. Dai lobi laterali il CWAR si sente solo
 **La Beryoza sente i caccia.** `prove_militari.cpp`, «militari: in volo. Un Prizrak visibile fa decollare i caccia veri,
 si sente la guida e la Beryoza li sente, anche come minaccia principale»: con la firma per mille, i caccia salgono, almeno
 un contatto ha `radar == -1` e il tipo dei radar a settore; quando un caccia è la minaccia principale, gli strumenti
-scrivono SCO e sul pannello la spia SCO è accesa e la MED spenta (0.72.7).
+scrivono CAC e sul pannello la spia CAC è accesa, SCO e MED spente (dalla 0.104.1; fino alla 0.104.0 SCO, 0.72.7).
+
+**La cartuccia, la sigla e la Beryoza spenta** (0.104.1). `prove_d93_01041.cpp`: la cartuccia si legge, ogni radar dei dati
+nella banda ha la sua sigla (15), un radar che non c'è nessuna; la sigla sul pannello a regola accesa e spenta; il Prizrak
+verso la batteria della missione con la firma × 1000, l'HPI aggancia a 17 s: AGG, spia, striscia e lettura accese; spenta
+la Beryoza all'interruttore, l'HPI lo tiene ancora e niente si accende (a regola spenta tutto come prima).
 
 **Il tipo del caccia.** `prove_grafica.cpp`, «difesa: la Beryoza sente il radar di un caccia, e ne sa il tipo anche se non
 è dei siti (0.72.7)»: i contatti dei siti hanno il tipo del loro radar; quello dell'APQ-120 è a settore, senza la lettera

@@ -415,7 +415,8 @@ void ScenaMissione::file_ricevuto(const std::string& file) {
             std::filesystem::create_directories(cartella);
             const std::string f = cartella + "/" + std::filesystem::path(file).filename().string();
             if (!std::filesystem::exists(f)) std::filesystem::copy_file(file, f);
-            ed_messaggio_ = "NASTRO RICEVUTO: " + f + ". SI RIVEDE DAL MENU DEI REPLAY";
+            // 0.104.1 (D93): un menu dei replay non c'è; un nastro si apre col programma, --replay e il file (manuale, capitolo 15 e E6). Solo testo
+            ed_messaggio_ = "NASTRO RICEVUTO: " + f + ". SI RIVEDE AVVIANDO IL GIOCO CON --replay " + f;
         } else {
             ed_messaggio_ = "SI RICEVONO SOLO MISSIONI (.TOML) E NASTRI (.PRZ)";
         }

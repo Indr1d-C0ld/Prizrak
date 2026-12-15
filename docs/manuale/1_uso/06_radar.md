@@ -160,8 +160,21 @@ pannello completo F7); nelle viste alta, sensore e carta ne resta il riassunto n
   - La minaccia principale ha l'**alone**.
   - La precisione è di ±10° davanti, ±20° di lato e ±45° dietro.
 - **Tipo dell'emettitore**, con sigle nostre al posto delle lettere cirilliche: CAC (caccia), LUN, MED, COR (missili a
-  lunga, media e corta portata), SCO (scoperta), ALT. L'HPI dell'HAWK accende **MED**, il CWAR **SCO**. Il radar di un
-  caccia accende **SCO** anche quando vi sta inseguendo; quelli di tiro del Kub e del Krug accendono **MED** (0.72.7).
+  lunga, media e corta portata), SCO (scoperta), ALT. *Dalla 0.104.1* la sigla viene dalla **cartuccia** del teatro, che
+  dice di ogni radar a che sistema appartiene:
+
+  | Sigla | Radar |
+  |---|---|
+  | **CAC** | il radar di un caccia: F-15, F-4 e Phantom inglesi, MiG-21 e MiG-23 |
+  | **LUN** | il Nike Hercules e il Patriot |
+  | **MED** | l'HAWK, sia il CWAR sia l'HPI; i radar del Kub, del Krug, del Buk e dell'S-75 |
+  | **COR** | l'Osa |
+
+  CWAR e HPI accendono la stessa sigla perché l'apparato li riconosce tutti e due come HAWK: a dire chi vi illumina per
+  il missile sono **AGG** e la spia che lampeggia. Un radar che la cartuccia non ha non accende nessuna sigla: la
+  direzione si vede lo stesso. SCO e ALT restano spente: i radar di scoperta che l'SPO-15 potrebbe chiamare così stanno
+  tutti fuori dalla sua banda. Fino alla 0.104.0 il pannello accendeva MED per ogni radar d'inseguimento e SCO per tutti
+  gli altri, caccia e CWAR compresi; i nastri di prima si rivedono così.
 - **Scala di potenza:** 10 spie a passi di 3 dB, le ultime tre rosse. Più spie accese vogliono dire più vicino, o più
   dritti nel suo fascio.
 - **AGG: aggancio.** Un illuminatore vi sta inseguendo: lampeggia.
@@ -177,6 +190,12 @@ pannello completo F7); nelle viste alta, sensore e carta ne resta il riassunto n
   striscia delle viste alta, sensore e carta compare il settore senza sigla; un radar vero ha la precedenza. In cuffia un
   tono basso e più piano: le note della scoperta un'ottava sotto (PROPOSTA DI GIOCO). Se il vostro radar di bordo o il
   vostro radar meteo emette, la metà davanti è cieca, e i lampi da lì non arrivano. Solo disegno e suono: non tocca il volo.
+
+**Spenta o guasta** (l'interruttore della pagina AVI, o un colpo), la Beryoza non dice niente: il pannello è nero, la
+cuffia tace, e *dalla 0.104.1* non si accendono più nemmeno la riga **AGG** dell'HUD, la spia **PERICOLO** per un aggancio e
+il riquadro dell'SPO-15 nella striscia delle viste alta, sensore e carta; neanche la musica passa all'«azione» per un
+aggancio. Restano gli altri avvisatori: la spia PERICOLO si accende ancora per un guasto grave e per l'avvisatore di lancio
+(ПУСК), che è un altro apparato. Fino alla 0.104.0 queste cose leggevano l'elenco dei radar anche ad apparato spento.
 
 Sotto l'SPO-15 c'è l'**indicatore di firma**: una rosa con la vostra firma in banda X per settore di 30° (verde sotto
 0,1 m², gialla fino a 2, rossa oltre), con le baie e la torretta di adesso; le tacche bianche sul bordo sono i radar

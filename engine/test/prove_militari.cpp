@@ -367,14 +367,16 @@ TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si
             if (p && p->radar == -1) {
                 caccia_principale = true;
                 CHECK(p->genere == TipoRadar::settore);   // APQ-120, AWG-12, APG-63, RP-21, Sapfir-23: radar di caccia, a settore
-                CHECK(v->strumenti().spo_tipo == "SCO");
+                // 0.104.1 (regola d93_01041, D93): il radar d'un caccia accende CAC, dalla cartuccia; fino alla 0.104.0 accendeva SCO
+                CHECK(v->strumenti().spo_tipo == "CAC");
                 Tela t;
                 v->disegna(t, 1.0, {});
                 bool zona = false;
                 for (const auto& z : v->cockpit().zone_dinamiche(v->vista()))
                     if (z.id == "spo15") {
                         zona = true;
-                        CHECK(t.at(z.r.x + 101, z.r.y + 6 + 2 * 14 + 1) == blocco::SPIE + 1 * 4 + 2);   // la spia SCO accesa (gialla)
+                        CHECK(t.at(z.r.x + 101, z.r.y + 6 + 0 * 14 + 1) == blocco::SPIE + 1 * 4 + 2);   // la spia CAC accesa (gialla)
+                        CHECK(t.at(z.r.x + 101, z.r.y + 6 + 2 * 14 + 1) == blocco::SPIE + 1 * 4 + 0);   // la SCO spenta
                         CHECK(t.at(z.r.x + 101, z.r.y + 6 + 1 * 14 + 1) == blocco::SPIE + 1 * 4 + 0);   // la MED spenta
                     }
                 CHECK(zona);

@@ -131,3 +131,70 @@ file = "data/radar/an_mpq57_hpi.toml"
 vede = true
 lettera = "Х"
 motivo = "X ~10 GHz, onda continua puntata: illuminazione continua, spia rossa di aggancio"
+
+# La cartuccia del teatro sul pannello del gioco (0.104.1, regola d93_01041; docs/09 D93). Il pannello ha sei spie con le sigle nostre, in
+# quest'ordine: CAC, LUN, MED, COR, SCO, ALT; sono le sei lettere П З Х Н F С lette con la seconda interpretazione del dossier 02 §4.1
+# (П caccia, З lunga portata, Х media, Н corta, F scoperta a terra, С AWACS) [B]. Quale sistema sia ogni radar viene invece dalla libreria
+# della prima interpretazione [M] `[ED-M29A]`: HAWK (CWAR e HPI) è Х, il Nike è Н (SAM strategico), i radar dei caccia F o С, la contraerea З;
+# qui ogni radar prende la sigla nostra della sua classe. `radar` è il `nome` del file in data/radar/. Un radar che la Beryoza sente e che
+# non sta qui non accende nessuna sigla (dossier 02 §4.1: «senza tipo riconosciuto nessuna lettera si accende, ma la direzione si vede») [M].
+# Fuori dalla banda (non servono): PAR, TPS-43E, E-3, i radar di scoperta del Patto, i radar di tiro in banda Ku (Roland, Gepard, Osa, Shilka).
+[[cartuccia]]
+radar = "APG-63"                 # F-15C: radar di caccia di 4ª generazione, F [M]
+sigla = "CAC"
+
+[[cartuccia]]
+radar = "AWG-12"                 # Phantom FGR.2: radar di caccia, F o С [M]
+sigla = "CAC"
+
+[[cartuccia]]
+radar = "APQ-120"                # F-4E/F: radar di caccia a impulsi, С [M] (il dossier dà l'F-4 anche sotto П)
+sigla = "CAC"
+
+[[cartuccia]]
+radar = "RP-21"                  # MiG-21 del Patto: radar di caccia a impulsi, С [M] come classe; STIMA che la cartuccia lo abbia
+sigla = "CAC"
+
+[[cartuccia]]
+radar = "SAPFIR-23"              # MiG-23 del Patto: radar di caccia, С [M] come classe; STIMA che la cartuccia lo abbia
+sigla = "CAC"
+
+[[cartuccia]]
+radar = "AN/MPQ-57 HPI"          # HAWK: Х [M]; missile a media portata
+sigla = "MED"
+
+[[cartuccia]]
+radar = "AN/MPQ-55 CWAR"         # HAWK: Х [M], come l'HPI (vedi [[radar_slice]] sopra); fino alla 0.104.0 accendeva SCO
+sigla = "MED"
+
+[[cartuccia]]
+radar = "TTR (Nike Hercules)"    # Nike Hercules: Н, SAM strategico [M]; missile a lunga portata
+sigla = "LUN"
+
+[[cartuccia]]
+radar = "AN/MPQ-53 (ricerca)"    # Patriot: Н col Nike secondo un forum russo [B]; missile a lunga portata
+sigla = "LUN"
+
+[[cartuccia]]
+radar = "AN/MPQ-53 (guida)"      # Patriot, lo stesso radar in guida
+sigla = "LUN"
+
+[[cartuccia]]
+radar = "1S91"                   # Kub (SA-6), media portata; nessuna lettera nelle fonti: STIMA che la cartuccia lo abbia
+sigla = "MED"
+
+[[cartuccia]]
+radar = "1S32"                   # Krug (SA-4), media portata; STIMA come sopra
+sigla = "MED"
+
+[[cartuccia]]
+radar = "9S35"                   # Buk (SA-11), media portata; STIMA come sopra
+sigla = "MED"
+
+[[cartuccia]]
+radar = "SNR-75"                 # S-75 (SA-2), media portata; STIMA come sopra
+sigla = "MED"
+
+[[cartuccia]]
+radar = "Land Roll (ricerca)"    # Osa (SA-8), corta portata: il radar sta sul lanciatore; STIMA come sopra
+sigla = "COR"

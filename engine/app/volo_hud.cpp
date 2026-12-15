@@ -872,7 +872,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (sistemi_.torretta_guasta()) stato("TV GUASTA");
     if (raffredda_) stato("LASER RAFFR " + numero(calore_s_ * LASER_RAFFREDDA_S / LASER_MAX_S, 0));
     else if (laser_) stato("LASER " + numero(LASER_MAX_S - calore_s_, 0));
-    if (difesa_) {
+    if (difesa_ && beryoza_funziona()) {   // 0.104.1 (regola d93_01041): la riga viene dalla Beryoza; spenta, niente
         const Contatto* aggancio = nullptr;
         for (const auto& c : difesa_->beryoza())
             if (c.aggancio && (!aggancio || c.livello_db > aggancio->livello_db)) aggancio = &c;

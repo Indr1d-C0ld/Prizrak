@@ -345,6 +345,8 @@ public:
     enum class Fermo { no, sosna, pista_amica, pista_nemica, fuori };
     // Nodo 61: la pancia, lo scarico, l'eiezione
     bool in_pericolo() const;                                  // agganciato o grave: la stessa spia PERICOLO
+    bool beryoza_funziona() const;                             // 0.104.1 (regola d93_01041): accesa e sana; a regola spenta sempre
+    std::string sigla_spo15(const Contatto& c) const;          // 0.104.1: la sigla del tipo sul pannello dell'SPO-15
     int acqua_classe() const { return acqua_classe_; }         // −1 non è toccata; 0 buono, 1 duro; il resto è uno schianto (dossier 24 §P2)
     bool galleggia() const { return galleggia_s_ > 0.0; }
     bool affondato() const { return affondato_; }

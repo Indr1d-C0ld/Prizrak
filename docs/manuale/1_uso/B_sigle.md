@@ -58,7 +58,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **BUS** | La sbarra elettrica: chi la alimenta | MFD AVI | 3 |
 | **C+**, **C-** | Cambiano il codice del laser, da K1 a K5 (dalla 0.77) | MFD LASER | 7, 9 |
 | **CERC** | Il cercatore dell'arma TV: `CERC ...` mentre aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede; sulla pagina ARMA `CERC SPENTO`, `CERCA`, `AGGANCIA`, `AGGANCIATO` | HUD, MFD ARMA | 9 |
-| **CAC**, **LUN**, **MED**, **COR**, **SCO** | Sullo SPO-15 il tipo dell'emettitore: caccia, missili a lunga, media e corta portata, scoperta | SPO | 6 |
+| **CAC**, **LUN**, **MED**, **COR**, **SCO** | Sullo SPO-15 il tipo dell'emettitore: caccia, missili a lunga, media e corta portata, scoperta; dalla 0.104.1 dalla cartuccia del teatro | SPO | 6 |
 | **CALC** | Il calcolatore di navigazione | MFD AVI | 3, 4 |
 | **CAM** | Il campo da cambiare sulla pagina radio | MFD NAV | 4 |
 | **CAR**, **CARR.**, **CARR. EM.** | Carrello, carrello d'emergenza | MFD CONF, pann. | 3 |

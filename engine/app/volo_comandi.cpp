@@ -780,6 +780,7 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "nastro") return s.nastro + ": DALL'INIZIO DEL VOLO. IL REPLAY VIENE DA QUI";
     if (id == "hud_fkp") return s.hud_registra ? "SPIA ACCESA, PRENDE IMMAGINI" : "SPIA SPENTA, NON REGISTRA";   // 0.80.1
     if (id == "firma") return "FIRMA: QUANTO SEI GRANDE PER IL RADAR PIÙ VICINO, DA DOVE TI GUARDA LUI. SALE CON BAIE, TORRETTA, SPORTELLO E DANNI";
+    if (id == "spo15" && !beryoza_funziona()) return "SPO-15: SPENTA O GUASTA, NON DICE NIENTE";   // 0.104.1 (regola d93_01041)
     if (id == "spo15") return s.spo_contatto ? "SPO-15: " + (s.spo_tipo.empty() ? std::string("RADAR") : s.spo_tipo) + " A " + numeri(s.spo_rilevamento_deg) + "°" + (s.spo_aggancio ? ", TI HA AGGANCIATO" : "") : "SPO-15: NESSUN RADAR TI ILLUMINA";
     if (id == "striscia") return "VELOCITÀ " + numeri(s.velocita_kmh) + " KM/H, QUOTA " + numeri(s.quota_m) + " M, CARBURANTE " + numeri(s.carburante_kg) + " KG";
     return {};
