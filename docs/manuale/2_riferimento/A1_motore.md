@@ -576,8 +576,8 @@ Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.h
   salvo la raffica w, le posizioni dei voli fuori dai radar non ci sono. Una differenza lì si scopre solo quando arriva
   a una parte contata. L'unione a xor delle parti non è una prova crittografica.
 - **L'impronta dei dati non conta tutto quel che decide il volo.** Mancano `cockpit` (i clic del nastro sono coordinate
-  dello schermo: con un cockpit diverso cadono altrove), `mondo` (ostacoli e traffico), `traffico_aereo`,
-  `addestramento`. Cambiandoli il replay non scrive ALTRI DATI. Le impronte di controllo trovano comunque la
+  dello schermo: con un cockpit diverso cadono altrove) e `addestramento`; `mondo`, `carta` e `traffico_aereo` ci sono
+  dalla correzione 0.73.1 (`impronta_dati`, `replay.cpp`). Cambiando quelle che mancano il replay non scrive ALTRI DATI. Le impronte di controllo trovano comunque la
   divergenza.
 - **La ripresa da un nastro vecchio (da verificare).** Il nastro nuovo che nasce con `R` porta la versione di oggi.
   Le regole di compatibilità non si scrivono, e `guerra_forzata`, il terreno di allora e l'uscita vecchia non passano.

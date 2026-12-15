@@ -415,8 +415,8 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 - **L'ultimo spezzone** del volo, sotto i 10 s, è controllato solo dall'impronta finale; un nastro non finito (impronta
   finale 0) non ha nemmeno quella.
 - **Nessuna compressione**; un nastro col pilota di prova pesa circa 0,8 kB al secondo.
-- **Tempo d'analisi**: il volume 1, capitolo 15, §15.1 dice «poco meno di 2 secondi» per 7 minuti; l'8/11/2026 se ne
-  misurano 8–10 senza finestra (macchina con carico ≈ 3 su 24 thread).
+- **Tempo d'analisi**: per 7 minuti di volo, poco meno di 2 secondi alla prima misura; l'8/11/2026 se ne misurano 8–10
+  senza finestra (macchina con carico ≈ 3 su 24 thread). Il volume 1, §15.1, dà la forbice; non è stato rimisurato alla 0.104.0.
 - **Statistiche cumulative** (personali e globali, visione §10.3), camera libera, camere sui mezzi e segnalibri non
   ci sono. La telemetria è a 1 Hz: picchi di carico più brevi di un secondo possono mancare dal massimo del sommario.
 - **«Percorsi»** misura in orizzontale fra campioni a 1 s: in virata stretta sottostima di poco.

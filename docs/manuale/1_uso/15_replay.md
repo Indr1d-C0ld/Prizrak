@@ -25,7 +25,7 @@ engine/build/prizrak --replay replay/porta_aperta_20261104_153012.prz
 Il nastro si salva quando la missione finisce: se chiudete il programma col volo in corso, quel volo non viene salvato.
 
 All'apertura compare per un momento **ANALISI DEL NASTRO**: il gioco rifà tutto il volo a tutta velocità, senza disegnarlo, per
-costruire la linea temporale e controllare che il volo torni. Un volo di 7 minuti richiede poco meno di 2 secondi.
+costruire la linea temporale e controllare che il volo torni. Un volo di 7 minuti richiede qualche secondo: poco meno di 2 su una macchina scarica, fino a 10 su una carica (volume 2, §E6.6).
 
 ## 15.2 La vista divina (`F4`)
 
