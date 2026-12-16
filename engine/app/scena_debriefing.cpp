@@ -84,7 +84,7 @@ constexpr double ERFURT_LAT = 50.978, ERFURT_LON = 11.029;
 }  // namespace
 
 void ScenaMissione::debriefing_prepara() {
-    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = foto_d_ = rullo_d_ = 0;
+    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = foto_d_ = rullo_d_ = valore_riga_ = 0;
     eventi_d_.clear();
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
@@ -102,6 +102,7 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     // 0.96: sul fascicolo, su e giù scorrono le righe
     if (pagina_d_ == PAGINA_FASCICOLO && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) fascicolo_riga_d_ = std::max(fascicolo_riga_d_ + (c.volo.dir_y > 0 ? -4 : 4), 0);
     // 1.1.0: sulle foto, su e giù il fotogramma, PagSu e PagGiù dieci alla volta
+    else if (pagina_d_ == PAGINA_FOTO && rullo_d_ == RULLO_VALORE && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) valore_riga_ = std::max(valore_riga_ + (c.volo.dir_y > 0 ? -3 : 3), 0);   // 1.4.0
     else if (pagina_d_ == PAGINA_FOTO && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) foto_d_ = std::max(foto_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0);
     else if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
     dir_x_d_ = c.volo.dir_x, dir_y_d_ = c.volo.dir_y;
@@ -119,10 +120,17 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     if (pagina_d_ == PAGINA_FOTO && c.bersaglio != 0) foto_d_ = std::max(foto_d_ + 10 * c.bersaglio, 0);
     // 1.2.0: il tasto del canale (il / del tastierino) gira il rullo: il ФКП, poi i tre del «Rakurs», poi l'ELINT
     if (pagina_d_ == PAGINA_FOTO && c.canale && volo_->regole().rakurs_106) rullo_d_ = (rullo_d_ + 1) % rulli_foto(), foto_d_ = 0;   // 1.3.0: e il rullo ID
+    // 1.4.0 (regola tavolo_108): sul rullo VAL il tasto 0, o il bottone, riporta al tavolo luminoso
+    if (pagina_d_ == PAGINA_FOTO && rullo_d_ == RULLO_VALORE && volo_->regole().tavolo_108 && materiale_del_volo() &&
+        (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= 500 && c.clic.x < 626 && c.clic.y >= 38 && c.clic.y < 50))) {
+        apri_rientro(Rientro::tavolo);
+        return;
+    }
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
     // 1.2.0: un clic su una linguetta del rullo
-    if (pagina_d_ == PAGINA_FOTO && volo_->regole().rakurs_106 && c.clic.y >= 23 && c.clic.y < 35 && c.clic.x >= 626 - 48 * rulli_foto() && c.clic.x < 626) {
-        const int k = (c.clic.x - (626 - 48 * rulli_foto())) / 48;
+    const int ll = larghezza_linguetta_rullo();   // 1.4.0: con sette rulli più strette
+    if (pagina_d_ == PAGINA_FOTO && volo_->regole().rakurs_106 && c.clic.y >= 23 && c.clic.y < 35 && c.clic.x >= 626 - ll * rulli_foto() && c.clic.x < 626) {
+        const int k = (c.clic.x - (626 - ll * rulli_foto())) / ll;
         if (k != rullo_d_) rullo_d_ = std::clamp(k, 0, rulli_foto() - 1), foto_d_ = 0;
         return;
     }
@@ -1151,6 +1159,10 @@ void ScenaMissione::pagina_foto(Tela& t) {
             foto_identificazione(t);
             return;
         }
+        if (rullo_d_ == RULLO_VALORE) {   // 1.4.0
+            foto_valore(t);
+            return;
+        }
     }
     {
         int raffiche = 0, mano = 0, automatici = 0;
@@ -1253,14 +1265,14 @@ void ScenaMissione::pagina_foto(Tela& t) {
 // --- 1.2.0 (regola rakurs_106): i rulli del «Rakurs» e l'ELINT sulla pagina FOTO ---
 
 void ScenaMissione::linguette_rullo(Tela& t) {
-    static constexpr const char* NOMI[RULLI_FOTO] = {"ФКП", "PAN", "OBL", "IR", "ELINT", "ID"};
-    const int n = rulli_foto();
+    static constexpr const char* NOMI[RULLI_FOTO] = {"ФКП", "PAN", "OBL", "IR", "ELINT", "ID", "VAL"};
+    const int n = rulli_foto(), ll = larghezza_linguetta_rullo();
     for (int k = 0; k < n; ++k) {
-        const int x = 626 - 48 * n + 48 * k;
+        const int x = 626 - ll * n + ll * k;
         const bool scelto = k == rullo_d_;
-        t.rettangolo_pieno(x + 1, 23, 46, 12, scelto ? tinta::FOGLIO + 15 : tinta::FOGLIO + 10);
-        t.cornice(x + 1, 23, 46, 12, scelto ? tinta::S_NERO : tinta::S_GRIGIO);
-        b7_.disegna(t, x + 24, 25, NOMI[k], scelto ? tinta::S_NERO : tinta::S_GRIGIO, Allinea::centro);
+        t.rettangolo_pieno(x + 1, 23, ll - 2, 12, scelto ? tinta::FOGLIO + 15 : tinta::FOGLIO + 10);
+        t.cornice(x + 1, 23, ll - 2, 12, scelto ? tinta::S_NERO : tinta::S_GRIGIO);
+        b7_.disegna(t, x + ll / 2, 25, NOMI[k], scelto ? tinta::S_NERO : tinta::S_GRIGIO, Allinea::centro);
     }
 }
 

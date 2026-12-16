@@ -422,6 +422,8 @@ FotogrammaRakurs VoloProva::fotogramma_rakurs(SensoreRakurs s, bool con_immagine
     const double campo = obl ? p.campo_deg : 2.0 * (ir ? d.ir.utile_deg : p.utile_deg);
     const Camera cam = obl ? Camera({o[0], o[1], o[2]}, std::atan2(d1[0], d1[1]) / G, std::asin(std::clamp(d1[2], -1.0, 1.0)) / G, 0.0, {0, 0, w, hh}, campo)
                            : Camera({o[0], o[1], o[2]}, posa_.prua, std::max(posa_.becc - 90.0, -89.5), 0.0, {0, 0, w, hh}, campo);
+    f.camera = obl ? CameraScatto{o[0], o[1], o[2], std::atan2(d1[0], d1[1]) / G, std::asin(std::clamp(d1[2], -1.0, 1.0)) / G, campo, true}
+                   : CameraScatto{o[0], o[1], o[2], posa_.prua, std::max(posa_.becc - 90.0, -89.5), campo, true};   // 1.4.0: per il tavolo
     if (con_immagine) {
         f.w = w, f.h = hh;
         f.grigi = rakurs_immagine(cam, ir, w, hh, termico_.temperatura(MT::cemento, cielo_ora_));
@@ -439,6 +441,7 @@ FotogrammaRakurs VoloProva::fotogramma_rakurs(SensoreRakurs s, bool con_immagine
         if (static_cast<int>(f.oggetti.size()) >= df.oggetti_max) continue;
         OggettoFkp ob;
         ob.nome = q.nome, ob.x = q.x, ob.y = q.y, ob.z = q.z, ob.esca = q.esca, ob.relitto = q.relitto;
+        ob.u = q.sx, ob.v = q.sy, ob.px_m = q.px_m, ob.chi = q.chi, ob.modello = q.modello ? q.modello->nome : std::string{};   // 1.4.0
         const ClasseFkp& cl = df.classe(q.modello ? q.modello->nome : q.nome, q.modello ? q.modello->categoria : std::string{}, q.marcia);
         ob.classe = cl.nome;
         double dim = 0.0;

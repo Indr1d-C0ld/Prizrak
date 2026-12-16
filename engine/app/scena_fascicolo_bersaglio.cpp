@@ -79,7 +79,8 @@ std::string carta_sf(std::string s) {
 
 int ScenaMissione::rulli_foto() const {
     if (!volo_->regole().rakurs_106) return 1;
-    return volo_->regole().fascicolo_107 ? RULLI_FOTO : RULLI_FOTO - 1;
+    if (!volo_->regole().fascicolo_107) return RULLO_ID;
+    return volo_->regole().tavolo_108 ? RULLI_FOTO : RULLO_VALORE;   // 1.4.0: il rullo VAL
 }
 
 void ScenaMissione::prepara_fascicolo() {

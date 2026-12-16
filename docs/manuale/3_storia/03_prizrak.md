@@ -420,12 +420,69 @@ note e la luce all'arrivo — è una **ricostruzione** coerente con le fonti, no
 rapporti dei voli del giocatore come fonte del fascicolo dopo, il satellite elettro-ottico «Terilen» per i bersagli d'alta priorità, la
 foto obliqua dal confine e quella da terra della SOXMIS, l'ELINT d'una sortita di prima.
 
+## Il tavolo luminoso: l'interpretazione nei manuali sovietici, i tempi veri, la velina e lo schema
+
+*Dalla 1.4.0 (volume 1, capitolo 8, §8.7; volume 2, capitolo E5, §E5.3.27). Fonti: dossier 40 (§4.1–§4.6, §5.1, §5.2, R14, R19, R20,
+R24, R25, R28), dossier 18 (§2.1, §2.5, §8.2–8.4, §11.1).*
+
+**L'interpretazione (дешифрирование).** I manuali che il gioco segue sono due, entrambi del Voenizdat: *Военное дешифрирование
+аэроснимков* (Ban'kovskij, Markhilevič, Karpovič, 1948), per le scuole del servizio aerofotografico, e *Использование аэроснимков в
+войсках* (Paša, Petin, Ščeglov, 1957), per gli ufficiali di tutte le armi [A]. Chiedono un lavoro **completo** (niente di troppo, niente
+di mancato), **preciso** nel tipo e nel conteggio, con un **errore ammesso del 10 %**, **rapido** e nella **forma** del rapporto
+fotografico. La precisione è una scala: «punto di fuoco», «punto di fuoco di mitragliatrice», «fortino con mitragliatrice». Il gioco la
+traduce in rilevato, riconosciuto, identificato. La sequenza del 1957: trovare il luogo e la scala, orientare le foto con le ombre verso
+la parte opposta alla lampada, un esame a occhio nudo, lo studio minuto, il controllo, il riporto sulla carta [A].
+
+**Gli strumenti.** Le lenti del 1957 erano da 2×, 4× e 10×, quella da 10× con la scala di misura; il manuale del 1948 dava una serie fino
+a 8×, e diceva che oltre non serve [A]. Sul tavolo c'erano anche lo stereoscopio a lenti e specchi ЛЗ-3, il regolo di scala, il
+compasso, i disegni degli oggetti militari e la tavola dei segni convenzionali [A]. Il gioco ha le lenti, la scala e le sagome del
+fascicolo; non ha lo stereoscopio.
+
+**Chi interpretava.** Nel 1962 due generali d'aviazione scrivevano su «Военная мысль» che nei reggimenti di ricognizione il posto
+d'interprete fotogrammetrista lo tenevano **soldati e caporali di leva**, e chiedevano ufficiali, «perché le decisioni sull'impiego delle
+armi di distruzione di massa saranno prese sui materiali interpretati» [A]. Il gioco usa questo dato del 1962 per il 1986, e lo dice:
+in pace un soldato di leva, in crisi e in guerra un ufficiale. Gli errori dell'interprete sono quelli che le fonti dicono tipici: le
+esche contate come vere quando forma e scala sono giuste, i mezzi sotto rete non visti, i tipi scambiati al limite della risoluzione
+[M] (dossier 18 §8.3).
+
+**I tempi veri.** Dalle esercitazioni sovietiche degli anni '60 e '70 [A]: il film arriva al laboratorio circa un'ora dopo
+l'atterraggio (il drone TBR-1; tre ore il contenitore del DBR-1); la lettura del negativo bagnato, le coordinate e il messaggio cifrato
+in 12–15 minuti; il rapporto al posto comando del fronte su 2–3 bersagli in 1–3 ore, e attraverso l'armata aerea «spesso diverse ore»;
+i prodotti montati il giorno dopo; i laboratori di reparto ce la facevano col 40–50 % del materiale d'una giornata. Il rapporto
+dell'equipaggio dopo l'atterraggio, 10–30 minuti, è una stima NATO [B]. Lo sviluppo come salto di 30–60 minuti è una STIMA del gioco.
+
+**La velina e lo schema.** I prodotti dell'interprete del 1957 [A]: la **velina d'interpretazione** (восковка), carta trasparente
+incollata per un lato al retro della foto, coi segni convenzionali e qualche contorno per orientarla, e un'intestazione d'esempio,
+«Восковка дешифрирования аэроснимка 1521/38 — Карта N-36-17-А-а (Крюково) — Масштаб 1:10200»; lo **schema di ricognizione**
+(разведсхема), con i dati della ricognizione aerea **in blu** e quelli delle altre **in marrone**; il **foto-schema** coi segni accanto
+agli oggetti e la griglia chilometrica. «Il colore più visibile è il rosso». Il gioco fa la velina con l'intestazione del manuale, il
+foglio della carta sovietica 1:50 000 secondo la nomenclatura vera e la scala del fotogramma, e lo schema in blu e marrone sulla carta
+di lavoro; non fa il foto-schema, che si montava il giorno dopo.
+
+**Il valore d'una foto.** La formula del gioco viene dal concept 05 §8.1 e dal dossier 18 §11.1, ed è una STIMA: in occidente la
+qualità d'un'immagine si misurava con la NIIRS (dal 1974) e la copertura con gli «elementi essenziali d'informazione» [M]; che
+un'informazione su un mobile perda valore in ore e su un aeroporto in giorni, e che una foto che smentisce il noto valga più d'una che
+lo conferma, è detto dalle fonti [M]; i numeri (le mezze vite, il doppio, i pesi delle quattro categorie del fronte, il fattore
+politico) sono del gioco. Le quattro categorie (armi nucleari, aeroporti, difese e comandi, riserve e ponti) vengono dal manuale
+americano sulle forze sovietiche [M].
+
+| Vero | STIMA | Del gioco (PROPOSTA DI GIOCO) |
+|---|---|---|
+| I due manuali e la loro scala precisa-imprecisa; il 10 % nel conteggio; le lenti 2×–10× con la scala; il soldato di leva interprete nel 1962; il film al laboratorio in un'ora, il negativo bagnato in 12–15 minuti, il rapporto al comando in 1–3 ore; la velina con la sua intestazione; lo schema in blu e marrone; la nomenclatura delle carte | Lo sviluppo di 30–60 minuti; il rapporto dell'equipaggio a 20 minuti; le probabilità d'errore e di salto dell'interprete; le mezze vite della tempestività; il fattore politico | Il tavolo come schermata, coi suoi tasti; il quadrato chilometrico del rapporto rapido; la marca col suo cerchio e la sua tolleranza; la grana della lente; i punti della giustezza dove il concept tace; i pesi numerici; il valore fuori dal voto finché non ci sono le missioni di ricognizione |
+
+**Che cosa non c'è.** Lo stereoscopio e la lettura delle altezze dalla parallasse; l'altezza dall'ombra con le tavole del 1957; il
+foto-schema; l'orientamento delle foto con le ombre (le foto del gioco si guardano come sono state scattate); il laboratorio campale come
+mezzo (non si è trovato quale fosse, dossier 40 §5.1).
+
 ## Gli strumenti sulla scrivania
 
 Il tablet è una periferica moderna del giocatore. Riproduce i pannelli disegnati per la cabina immaginaria del 1986, comprese le cornici e le legende. La barra di collegamento appartiene all'app Android e rimane fuori dalla rappresentazione storica.
 
 ## Che cosa non c'è ancora
 
+- Il tavolo luminoso (1.4.0): il mezzo del laboratorio campale e il nome della scuola degli interpreti negli anni '80; se nel 1986 gli
+  interpreti dei reggimenti fossero ancora soldati di leva; i tempi di sviluppo d'un reparto sovietico (lo sviluppo è una STIMA). Il
+  nodo 108 non ha fatto ricerche nuove: tutto viene dai dossier 40 e 18.
 - Il fascicolo del bersaglio (1.3.0): la forma e i nomi d'epoca del fascicolo di reggimento; le età vere delle fonti e la frequenza vera
   degli errori. Il nodo 107 non ha fatto ricerche nuove: tutto viene dai dossier 40 e 18.
 - Il contenitore «Rakurs» (1.2.0): la sensibilità delle pellicole sovietiche in ISO, il ciclo dell'AP-402M, il campo e la carica

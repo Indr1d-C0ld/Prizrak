@@ -19,6 +19,7 @@
 #include "replay.hpp"
 #include "eventi_volo.hpp"
 #include "scena.hpp"
+#include "tavolo_luminoso.hpp"
 #include "volo_prova.hpp"
 
 namespace prizrak {
@@ -59,8 +60,10 @@ public:
     void foto_debriefing(int f) { foto_d_ = f; }
     // 1.2.0: sulla pagina FOTO il rullo: 0 il ФКП, 1 la panoramica, 2 l'obliqua, 3 l'IR a righe del «Rakurs», 4 l'ELINT con l'analisi a terra;
     // 1.3.0 (regola fascicolo_107): 5 l'identificazione, le dichiarazioni del pilota accanto alla verità e il fascicolo del bersaglio svelato
-    static constexpr int RULLI_FOTO = 6, RULLO_ID = 5;
-    int rulli_foto() const;   // quanti ne ha questo volo: 1 senza il «Rakurs», 5 senza il fascicolo, 6
+    // 1.4.0 (regola tavolo_108): 6 il valore dell'informazione, voce per voce e marca per marca, fuori dal voto e dall'esito
+    static constexpr int RULLI_FOTO = 7, RULLO_ID = 5, RULLO_VALORE = 6;
+    int rulli_foto() const;   // quanti ne ha questo volo: 1 senza il «Rakurs», 5 senza il fascicolo, 6 senza il tavolo, 7
+    int larghezza_linguetta_rullo() const { return rulli_foto() >= RULLI_FOTO ? 40 : 48; }   // 1.4.0: sette linguette più strette, per non toccare il titolo
     // 1.3.0: il fascicolo del bersaglio sul tavolo del briefing, pagina per pagina (−1: chiuso). Da non confondere con la pagina FASCICOLO del
     // debriefing, che dice i giorni dopo
     static constexpr int PAGINE_FASCICOLO_B = 5;
@@ -139,6 +142,44 @@ public:
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
     const Missione& missione() const { return *missione_; }
+
+    // --- 1.4.0 (regola tavolo_108; scena_tavolo.cpp): il rientro, il tavolo luminoso e il valore dell'informazione ---
+    // Dopo il volo, se ci sono fotogrammi da leggere, il rapporto rapido, lo sviluppo, il tavolo, la velina e lo schema; poi il debriefing. Sta
+    // dentro la fase del debriefing: chi guarda la fase (le istantanee, le prove) vede il debriefing come prima. Si apre da solo solo nel gioco in
+    // finestra (rientro_al_tavolo); dal debriefing si riapre col tasto sulla pagina FOTO, rullo VAL
+    enum class Rientro : std::uint8_t { chiuso, rapido, sviluppo, tavolo, velina, schema };
+    Rientro rientro() const { return rientro_; }
+    void rientro_al_tavolo(bool si) { rientro_al_tavolo_ = si; }
+    bool materiale_del_volo() const;              // ci sono fotogrammi del ФКП o del «Rakurs»
+    void apri_rientro(Rientro passo = Rientro::rapido);
+    void chiudi_rientro();                        // al debriefing, sulla pagina FOTO al rullo VAL; salva il tavolo accanto al nastro, se c'è
+    const LavoroTavolo& lavoro_tavolo() const { return tavolo_; }
+    LavoroTavolo& lavoro_tavolo() { return tavolo_; }
+    const DatiTavolo& dati_tavolo() const;
+    std::vector<FotoTavolo> foto_del_tavolo() const;   // tutti i fotogrammi, rullo per rullo
+    TempiRientro tempi_del_rientro() const;
+    double partenza_s() const { return dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]; }
+    std::vector<MarcaTavolo> marche_tavolo() const;    // del pilota, e dell'interprete se è chiamato
+    ValoreInformazione valore_informazione() const;
+    Visti visti_del_volo() const;
+    void carica_tavolo(const std::string& file);       // lancia std::runtime_error se non è di questo volo
+    void salva_tavolo(const std::string& file) const;
+    // il tavolo: il rullo, il fotogramma, la lente (per le prove e le istantanee)
+    RulloTavolo rullo_tavolo() const { return rullo_t_; }
+    void scegli_foto_tavolo(RulloTavolo r, int fotogramma) { rullo_t_ = r, foto_t_ = fotogramma, elint_t_ = false; }
+    int foto_tavolo() const { return foto_t_; }
+    void lente_tavolo(double u, double v, int ingrandimento);   // nel fotogramma scelto; 0: niente lente
+    void lampo_tavolo(bool si) { lampo_t_ = si; }
+    void negativo_tavolo(bool si) { negativo_t_ = si; }
+    void elint_tavolo(bool si) { elint_t_ = si; }
+    // le righe del rapporto rapido che il modulo offre: i quadrati e le ore dei fotogrammi
+    std::vector<std::string> quadrati_rapido() const;
+    std::vector<double> ore_rapido() const;
+    static constexpr Rettangolo TAVOLO_FOTO{12, 100, 400, 300}, TAVOLO_STRISCIA{12, 22, 616, 72};
+    static constexpr int TAVOLO_PANNELLO_X = 424;
+    Rettangolo riquadro_foto_tavolo() const;           // dove sta il fotogramma scelto, a grandezza di tavolo
+    void disegna_valore(Tela& t);                      // il debriefing alla pagina FOTO, rullo VAL, in ogni fase (per --istantanea-tavolo)
+    double scala_foto_tavolo() const;
 
     // --- replay (nodo 8) ---
     // il nastro del volo: parte dal decollo e, a volo finito, ha l'impronta finale, l'esito e il voto
@@ -322,6 +363,36 @@ private:
     void foto_elint(Tela& t);         // 1.2.0: l'ELINT e l'analisi a terra, con le ellissi sulla carta
     void linguette_rullo(Tela& t);
     void foto_identificazione(Tela& t);   // 1.3.0 (regola fascicolo_107): il rullo ID
+    void foto_valore(Tela& t);            // 1.4.0 (regola tavolo_108): il rullo VAL
+    int valore_riga_ = 0;
+    // 1.4.0: il rientro (scena_tavolo.cpp)
+    void passo_rientro(const ComandiBanco& c);
+    void disegna_rientro(Tela& t);
+    void disegna_rapido(Tela& t);
+    void disegna_sviluppo(Tela& t);
+    void disegna_tavolo(Tela& t);
+    void disegna_velina(Tela& t);
+    void disegna_schema(Tela& t);
+    void comandi_tavolo(const ComandiBanco& c);
+    void comandi_rapido(const ComandiBanco& c);
+    void stampa_foto_tavolo(Tela& t, const FotoTavolo& f, Rettangolo r, bool velina) const;
+    void segni_tavolo(Tela& t, const FotoTavolo& f, Rettangolo r, double scala, bool velina) const;
+    std::vector<std::string> tipi_tavolo() const;      // le sagome del fascicolo, più «esca»
+    Rientro rientro_ = Rientro::chiuso;
+    bool rientro_al_tavolo_ = false;
+    LavoroTavolo tavolo_;
+    mutable DatiTavolo dati_tavolo_;
+    mutable bool dati_tavolo_letti_ = false;
+    RulloTavolo rullo_t_ = RulloTavolo::fkp;
+    int foto_t_ = 0;
+    bool elint_t_ = false, lampo_t_ = false, negativo_t_ = false;
+    double lente_u_ = -1.0, lente_v_ = -1.0;
+    int ingr_t_ = 0;                  // 0 senza lente, se no l'ingrandimento
+    mutable int disegni_t_ = 0;       // per il lampo: alterna ogni mezzo secondo di disegno (fuori dalla simulazione)
+    bool menu_t_ = false;             // il menù della marca
+    MarcaTavolo bozza_t_;
+    int riga_menu_t_ = 0, riga_rapido_ = 0, campo_rapido_ = 0, dir_x_t_ = 0, dir_y_t_ = 0, velina_t_ = 0;
+    std::string avviso_t_;
     // 1.3.0: il fascicolo del bersaglio per il volo che parte (VoloProva::prepara_fascicolo), dalla missione: classe, centro, arrivo
     void prepara_fascicolo();
     void disegna_fascicolo_briefing(Tela& t);

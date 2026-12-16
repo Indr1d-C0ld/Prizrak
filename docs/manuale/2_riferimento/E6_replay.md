@@ -129,6 +129,7 @@ varint della lunghezza + byte UTF-8.
 | 62 | dalla 1.1.0: lo scatto del ФКП tenuto (`B_SCATTO`; `K`, `*` del tastierino, X del gamepad). Libero 63. Un motore di prima della 1.1.0 rifiuta un nastro che lo usa |
 | — | dalla 1.2.0 nessun bit nuovo: i comandi del «Rakurs» sono i tasti della pagina RIC (`B_TASTO`), il contenitore è una riga del carico nell'intestazione («B1=rakurs»). Un motore di prima della 1.2.0 rifiuta quel carico (`verifica`: «l'arma rakurs non c'è») |
 | — | dalla 1.3.0 nessun bit nuovo: la pagina FASC, le spunte e le dichiarazioni sono tasti dell'MFD (`B_TASTO`); l'assistenza «nome automatico» spenta va nelle regole dell'intestazione (`r_nome_automatico=0`), che si scrivono anche quando il resto è di serie. Un motore di prima della 1.3.0 la ignora (resta di serie) |
+| — | dalla 1.4.0 nessun bit nuovo: il rientro e il tavolo luminoso stanno dopo il volo, e il loro lavoro va nel file `.tav` accanto al nastro (sotto). L'assistenza «fascicolo senza errori» accesa va nelle regole dell'intestazione (`r_fascicolo_esatto=1`), solo quando è accesa: le regole scritte prima restano uguali byte per byte. Un motore di prima della 1.4.0 la ignora |
 
 **Il controllo all'apertura** (`da_byte`): la lettura si ferma alla prima incoerenza e lancia un errore con la causa
 («il file è tagliato», «un passo con bit sconosciuti», «i passi dei comandi non tornano», «ci sono byte in più in fondo
@@ -358,6 +359,10 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--ric <s>:<t>[:<t>…]` | con le stesse: dalla 1.2.0, a quel secondo, la pagina RIC (STAT e PAG) e i suoi tasti, poi la TV; un −1 in fondo lascia la RIC. Stanno sul nastro come tasti dell'MFD |
 | `--debriefing-rullo <n>` | con `--istantanea-debriefing --debriefing-pagina 6`: dalla 1.2.0 il rullo della pagina FOTO (0 ФКП, 1 PAN, 2 OBL, 3 IR, 4 ELINT; dalla 1.3.0 5 ID) |
 | `--fascicolo <n>` | con `--istantanea-missione`: dalla 1.3.0 il briefing col fascicolo del bersaglio aperto alla pagina n, da 1 a 5 |
+| `--rientro <n>` | con `--istantanea-debriefing`: dalla 1.4.0 il rientro a quel passo, 1 il rapporto rapido, 2 lo sviluppo, 3 il tavolo, 4 la velina, 5 lo schema; senza, il debriefing come prima |
+| `--tavolo <file.tav>` | con `--istantanea-debriefing` e `--istantanea-tavolo`: dalla 1.4.0 il lavoro del tavolo da quel file (si rifiuta se l'impronta del volo è un'altra) |
+| `--tavolo-foto <r>,<n>`, `--lente <u>,<v>,<x>`, `--interprete` | con `--rientro`: il rullo (0 ФКП, 1 PAN, 2 OBL, 3 IR) e il fotogramma da 1; la lente sul punto (u, v) del fotogramma a x ingrandimenti; l'interprete chiamato |
+| `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` | dalla 1.4.0, senza finestra: rigioca il nastro fino in fondo, legge il lavoro del tavolo (di serie il `.tav` accanto al nastro), disegna il rullo VAL e scrive il valore e ogni marca col suo giudizio |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
 Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.prz` dall'orologio del calcolatore
@@ -513,3 +518,13 @@ disegnate).
   (0.70.0)» (formato 7), le voci delle correzioni 0.72.4 e 0.72.6 (regole spente per i nastri vecchi).
 - Volume 1: capitolo 15 (uso del replay), capitolo 12 §12.5 (debriefing). Volume 2: A1 (passo fisso e
   interpolazione), E5 (seme, impronta dei dati, missioni), C1 (Pd e bolla), E4 (prove).
+
+
+## Il lavoro del tavolo accanto al nastro (dalla 1.4.0)
+
+Le marche del tavolo luminoso, il rapporto rapido e le assistenze del tavolo non sono comandi di volo: il nastro non li tiene. A rientro
+consegnato il gioco scrive, accanto al nastro del volo, un file di testo con lo stesso nome e `.tav` al posto di `.prz` (formato nel
+capitolo E5, §E5.3.27). **Come si rigioca un tavolo**: si rigioca il nastro, che rifà gli stessi fotogrammi del ФКП e del Rakurs
+(provato nodo per nodo dalla 1.1.0), poi si rilegge il file: le marche cadono sugli stessi punti degli stessi fotogrammi, e il giudizio e
+il valore tornano uguali (la prova lo controlla marca per marca). L'interprete si rifà dal seme della sortita. Un file d'un altro volo
+(un'altra impronta finale) si rifiuta. Da riga di comando: `prizrak --istantanea-tavolo <immagine> <nastro.prz>`.

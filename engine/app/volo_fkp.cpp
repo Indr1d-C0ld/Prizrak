@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <map>
 #include <numbers>
@@ -202,6 +203,8 @@ FotogrammaFkp VoloProva::fotogramma_fkp(ModoFkp modo, bool con_immagine) {
     }
     // gli oggetti: chi sta nel riquadro, non coperto dal terreno, con la sua lettura
     const Camera cam({o[0], o[1], o[2]}, std::atan2(d_ora[0], d_ora[1]) / G, std::asin(std::clamp(d_ora[2], -1.0, 1.0)) / G, 0.0, {0, 0, FKP_W, FKP_H}, f.campo_gradi);
+    f.camera = {o[0], o[1], o[2], std::atan2(d_ora[0], d_ora[1]) / G, std::asin(std::clamp(d_ora[2], -1.0, 1.0)) / G, f.campo_gradi, true};   // 1.4.0
+    if (centro) f.cx = (*centro)[0], f.cy = (*centro)[1];
     const double raggio = centro ? std::min(d.raggio_max_m, f.distanza_m * std::tan(f.campo_gradi * 0.625 * G) / std::sin(std::max(f.depressione_gradi, 2.0) * G)) : 0.0;
     using PezzoFkp = PezzoVisto;
     const std::vector<PezzoVisto> dentro = pezzi_nel_riquadro(cam, FKP_W, FKP_H, f.campo_gradi, centro, raggio);
@@ -215,6 +218,7 @@ FotogrammaFkp VoloProva::fotogramma_fkp(ModoFkp modo, bool con_immagine) {
         if (static_cast<int>(f.oggetti.size()) >= d.oggetti_max) continue;
         OggettoFkp ob;
         ob.nome = q.nome, ob.x = q.x, ob.y = q.y, ob.z = q.z, ob.esca = q.esca, ob.relitto = q.relitto;
+        ob.u = q.sx, ob.v = q.sy, ob.px_m = q.px_m, ob.chi = q.chi, ob.modello = q.modello ? q.modello->nome : std::string{};
         const ClasseFkp& cl = d.classe(q.modello ? q.modello->nome : q.nome, q.modello ? q.modello->categoria : std::string{}, q.marcia);
         ob.classe = cl.nome;
         double dim = q.modello ? dimensione_critica(*q.modello) : 0.0;
@@ -264,6 +268,12 @@ std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& c
         for (const PezzoFkp& g : dentro)
             if (std::abs(g.x - q.x) < 1.0 && std::abs(g.y - q.y) < 1.0 && g.rete == q.rete) return;   // lo stesso pezzo disegnato due volte
         q.ang = std::hypot(c.x / c.z, c.y / c.z) / std::max(tan_h, 1e-9);
+        q.sx = sx, q.sy = sy, q.px_m = cam.focale() / c.z;   // 1.4.0: per il tavolo
+        if (q.chi.empty()) {
+            char b[48];
+            std::snprintf(b, sizeof b, "p%.0f,%.0f", std::floor(q.x), std::floor(q.y));
+            q.chi = b;
+        }
         dentro.push_back(std::move(q));
     };
     const auto da_istanze = [&](const std::vector<Istanza>& v, int termico) {
@@ -284,13 +294,16 @@ std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& c
             PezzoFkp q;
             const auto it = nomi.find(k);
             q.modello = i.modello, q.nome = it != nomi.end() ? it->second : i.modello->nome, q.x = i.x, q.y = i.y, q.z = i.z, q.relitto = i.relitto;
+            q.chi = "d" + std::to_string(k);
             prova(std::move(q));
         }
     }
-    for (const Istanza& i : esche_istanze_) {
+    for (std::size_t k = 0; k < esche_istanze_.size(); ++k) {
+        const Istanza& i = esche_istanze_[k];
         if (!i.modello) continue;
         PezzoFkp q;
         q.modello = i.modello, q.nome = i.modello->nome, q.x = i.x, q.y = i.y, q.z = i.z, q.esca = true, q.termico = 1;
+        q.chi = "e" + std::to_string(k);
         prova(std::move(q));
     }
     if (colonne_) {
@@ -300,6 +313,7 @@ std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& c
             PezzoFkp q;
             q.modello = v[k].modello, q.nome = m.nome, q.x = v[k].x, q.y = v[k].y, q.z = v[k].z, q.relitto = m.distrutto, q.mezzo = static_cast<int>(k);
             q.marcia = !m.distrutto && !m.immobilizzato && std::hypot(m.vx, m.vy) > 0.5;
+            q.chi = "c" + std::to_string(k);
             prova(std::move(q));
         }
     }

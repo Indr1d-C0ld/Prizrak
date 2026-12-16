@@ -94,6 +94,7 @@ struct FotogrammaRakurs {
     int oggetti_tutti = 0;
     int w = 0, h = 0;
     std::vector<std::uint8_t> grigi;   // w × h, 0–15; per l'IR il caldo è chiaro
+    CameraScatto camera;               // 1.4.0: per il tavolo luminoso
     bool segno_cinque() const { return numero % 5 == 0; }
 };
 

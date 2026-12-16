@@ -2115,6 +2115,120 @@ DELLA SEZIONE A». Lo stato dell'identificazione è lo stesso: il volo non cambi
 (2 s), con l'identificazione positiva che il gradino chiede (volume 1, §8.5; PROPOSTA DI GIOCO sul testo di docs/05 §5.5) e se
 l'assistenza dava il nome. Solo registrate: niente cambia nell'esito, nel voto o nella carriera.
 
+### E5.3.27 Il rientro, il tavolo luminoso e il valore dell'informazione (nodo 108)
+
+*Nodo 108, versione 1.4.0; regola `tavolo_108` (A1); decisioni C5 e C8 dell'utente. Codice: `engine/app/tavolo_luminoso.hpp`, `.cpp`
+(i dati, i tempi, la lente, il foglio sovietico, il giudizio delle marche, l'interprete, «visti», il valore, il file `.tav`),
+`scena_tavolo.cpp` (le schermate del rientro e il rullo VAL), i campi nuovi degli oggetti dei fotogrammi in `volo_fkp.cpp` e
+`volo_rakurs.cpp`. Dati: `data/sensori/tavolo.toml`. Volume 1, §8.7; volume 3, capitolo 3. Fonti: concept 05 §7, §8.1, §12; dossier 40
+§4.2, §4.3, §4.6, §5.1, §5.2, R14, R19, R20, R24, R25, R28; dossier 18 §2.1, §2.5, §8.2–8.4, §11.1.*
+
+**Dove sta.** Dentro la fase del debriefing, davanti alle sue pagine, come uno stato a sé (`ScenaMissione::Rientro`: rapido,
+sviluppo, tavolo, velina, schema). `fine_volo` lo apre solo se la scena è del gioco in finestra (`rientro_al_tavolo`, che `main` accende
+per il gioco), la regola è accesa, il volo ha fotogrammi (ФКП o Rakurs) e non è un esercizio. Così le istantanee automatiche
+(`--istantanea-debriefing`), le prove e il catalogo di `verifica_slice` vedono il debriefing come prima, e le missioni senza materiale
+vanno dritte al debriefing. Tutto è fuori dalla simulazione: il volo è finito, l'impronta è già scritta.
+
+**Che cosa sanno i fotogrammi in più.** Per ogni oggetto dentro un fotogramma (del ФКП e del Rakurs) il motore conserva dove cade
+nell'immagine (`u`, `v`, punti del fotogramma), quanti punti fa un metro lì (`px_m`), il modello e un nome che resta lo stesso da un
+fotogramma all'altro (`chi`: `d<k>` un pezzo della difesa, `e<k>` un'esca, `c<k>` un mezzo d'una colonna, la posizione per gli altri);
+per ogni fotogramma la camera dello scatto (`CameraScatto`) e il centro sul terreno. Sono dati, il volo non li legge.
+
+**I tempi** (`tempi_rientro`, secondi dalla mezzanotte; il seme è `seme_sortita ⊕ 0x108`):
+
+| Passo | Quando | Natura |
+|---|---|---|
+| rapporto dell'equipaggio | atterraggio + 20 min | 10–30 min [B] (dossier 18 §2.5); il 20 PROPOSTA DI GIOCO |
+| film al laboratorio | atterraggio + 60 min | [A] (dossier 40 §5.1, R24) |
+| negativo bagnato | laboratorio + 12–15 min, dal seme | [A] |
+| sviluppo | 30–60 min, dal seme, ai minuti interi; il tavolo comincia a laboratorio + sviluppo | STIMA (concept 05 §7.1, decisione C5) |
+| rapporto completo al comando | laboratorio + 1–3 h dal seme, mai prima di fine sviluppo + 15 min | 1–3 h [A] (dossier 40 §5.1); il minimo PROPOSTA DI GIOCO |
+
+Nelle missioni singole l'orologio del tavolo è **fermo** (C5): il lavoro al tavolo non sposta nessuna ora. In campagna (tappa 7)
+correrà.
+
+**La lente** (`lente`). Il fotogramma sul tavolo è stampato a `s` punti dello schermo per punto (2 per il ФКП; `min(400/w, 300/h)`);
+la lente di raggio 46 punti, a `x` ingrandimenti (2, 4, 8, 10: dossier 40 §4.6 [A]), mostra in ogni suo punto il punto del fotogramma
+in `u + Δi/(s·x)`, `v + Δj/(s·x)`, il più vicino. Se il dettaglio che resta (`grd_m`, col mosso e il contrasto) è più grosso della coppia
+di righe del fotogramma (`grd_perp_m`), la media su `round(grd_m/grd_perp_m)` punti, al più 6. Sopra, la **grana**: quattro grani per
+punto del fotogramma, fissi sulla pellicola, ±7 % del bianco (PROPOSTA DI GIOCO). Nessun punto nuovo: la prova lo controlla punto per
+punto, e controlla che a ogni ingrandimento i punti del fotogramma dentro la lente siano al più `(61/(2x)+1)²`. La 10× porta la scala:
+i metri d'un punto del fotogramma dove la lente guarda (`metri_per_punto`: il raggio della camera dello scatto fino al terreno, la
+distanza divisa la focale in punti), una barra da 1, 2, 5, 10… m.
+
+**Il foglio della velina** (`foglio_50000`): la nomenclatura sovietica. La fascia di 4° (una lettera), il fuso di 6° (un numero), il
+foglio 1:100 000 (12 × 12 per milionesimo, 20' × 30'), il quarto 1:50 000 (А, Б, В, Г). Fulda: M-32-56-А; Reiterswiesen: M-32-69-А.
+La **scala** al centro: `1 : metri per punto × punti / larghezza della pellicola`, con 25 mm il ФКП (25 × 25 mm, [A]), 286 mm la
+panoramica (68 × 286 mm, [M]), 300 mm l'obliqua (30 × 30 cm dell'AFA-54/100, [M]); l'IR a righe non ha scala.
+
+**La marca** (`MarcaTavolo`): il rullo, il fotogramma, il punto (`u`, `v`), il livello (rilevato, riconosciuto, identificato), la
+classe (le classi di `fkp.toml`), il tipo (dalle sagome del fascicolo, o `esca`), il numero. Il **giudizio** (`giudica_marca`):
+
+| Caso | Giudizio | Punti per pezzo | Natura |
+|---|---|---|---|
+| marca singola: l'oggetto più vicino entro 7 punti, o entro metà della sua misura | — | — | PROPOSTA DI GIOCO |
+| nessun oggetto | niente | −1 | PROPOSTA DI GIOCO (come l'esca) |
+| esca detta esca | giusta | +1 | concept 05 §8.1 |
+| esca rilevata | giusta | +1 × livello/richiesto | idem |
+| esca riconosciuta o identificata come vera | esca presa per vera | −1 | concept 05 §8.1 |
+| vero detto esca | vero preso per esca | −1 | PROPOSTA DI GIOCO (come il vero non visto) |
+| vero, livello e classe o tipo giusti | giusta | +1 × min(1, livello/richiesto) | concept 05 §8.1; la scala del giudizio R20 |
+| vero, classe sbagliata; tipo sbagliato | classe sbagliata; tipo sbagliato | −0,5 | il tipo [concept 05]; la classe PROPOSTA DI GIOCO |
+| una giusta oltre ciò che il fotogramma lasciava leggere | la stessa | × 0,5 | concept 05 §8.1 |
+| un gruppo: i pezzi della classe dichiarata entro `14 + 3√n` punti | giusta se il numero sta nella tolleranza | come sopra | il 10 % dai 10 pezzi in su [A] (1948, R19); sotto il numero esatto, PROPOSTA DI GIOCO |
+| un gruppo col numero sbagliato | conteggio sbagliato | −0,5; le esche contate in più sono prese per vere | PROPOSTA DI GIOCO |
+
+Il compito d'una missione d'attacco è **riconoscere** (`livello_richiesto = 2`, PROPOSTA DI GIOCO): una marca giusta «rilevato» vale
+mezzo punto.
+
+**L'interprete** (`marche_interprete`, seme `seme_sortita ⊕ 0x1962`). Per ogni oggetto (per `chi`) la foto migliore: la lettura più
+alta, poi il dettaglio più fine. Poi, in ordine: sotto la rete non lo vede; con la probabilità `salta` (leva 0,15, ufficiale 0,03,
+STIMA) lo lascia; marca il livello che la foto permette, con la classe vera; un'esca riconoscibile la marca vera (il tipo che imita,
+dalle sagome della classe); un vero identificato **al limite** (`grd_m > soglia d'identificazione / 1,3`, STIMA) con la probabilità
+`errore` (leva 0,5, ufficiale 0,2, STIMA) prende un altro tipo della lista, o si ferma alla classe. Leva in guerra fredda, ufficiale
+dalla crisi in su: il dato del 1962 [A] (dossier 40 §4.1), l'uso PROPOSTA DI GIOCO. Il tempo, 3 o 1,5 minuti per fotogramma guardato
+(STIMA), è solo detto. Se il pilota marca lo stesso pezzo, vale la sua marca.
+
+**Il valore** (`valuta`; concept 05 §8.1, STIMA dichiarata da tarare):
+
+    valore = Σ_voci (copertura × qualità × giustezza × peso × nuovo) + esche × peso,   × tempestività × politico
+
+- **Voci**: gli elementi dello schema del fascicolo (un modello, coi suoi pezzi). Un oggetto d'un fotogramma è della voce se ha quel
+  modello, non è un'esca e sta entro il raggio del bersaglio + 30 m.
+- **Copertura**: i pezzi (per `chi`) visti almeno una volta al livello richiesto, sul numero della voce, al più 1.
+- **Qualità**: il grado migliore dei fotogrammi in cui un pezzo della voce si rileva, sul grado che serve per riconoscerla
+  (`grado_leggibilita` della soglia di riconoscimento della classe, nodo 105), al più 1.
+- **Giustezza**: sui pezzi visti o marcati, la media dei punti della marca che li copre (del pilota, l'ultima; se no dell'interprete);
+  un pezzo visto e non marcato vale −1. Fra −1 e +1.
+- **Esche e marche senza oggetto**: una riga a sé, −1 per esca presa (una volta per esca) e per marca senza oggetto, col peso del bersaglio.
+- **Peso**: dalla categoria della classe del fascicolo, nucleari 4, aeroporti 3, difese e comandi 2, riserve e ponti 1: l'ordine [M]
+  (dossier 18 §2.1), i numeri PROPOSTA DI GIOCO. Batteria, radar e centro sono «difese»; colonna e voce del catalogo «riserve»; i velivoli
+  a terra «aeroporti».
+- **Nuovo contro noto**: ×2 (STIMA) se il fascicolo sbagliava su quella voce (mobile spostato e coordinate su tutte; la voce non
+  segnata; la voce dello schizzo superato), la giustezza è positiva e la copertura no nulla.
+- **Tempestività**: `0,5^(ritardo / mezza vita)`, mezza vita 2 h per le classi mobili e 48 h per le fisse (STIMA, dossier 18 §11.1); il
+  ritardo dalla prima ripresa buona di una voce all'ora del primo rapporto: il rapporto rapido se ha una riga col bersaglio, una classe
+  d'un suo pezzo e il quadrato del suo centro, se no il rapporto completo.
+- **Politico**: dal livello «visti» (`visti_da_prove`, sulle prove della NATO e dei civili, PROPOSTA DI GIOCO sulla scala del dossier 23
+  §4.8): «foto:», «rottami:aereo» e «frammenti:pezzo» fotografati; «sagoma:» identificati a vista; gradi 2, 3 e da 6 in su tracciati;
+  gli altri sospettati. 1, 0,7, 0,4, 0, 0 (STIMA, concept 05 §8.1) in guerra fredda e in crisi; 1 in guerra limitata e convenzionale
+  (PROPOSTA DI GIOCO).
+
+Il valore **non entra nel voto né nell'esito** delle missioni di oggi, e non tocca la carriera; l'ingresso nella campagna (concept 05
+§8.2, §8.3) non è di questo nodo.
+
+**Il file del tavolo** (`LavoroTavolo`, `.tav` accanto al nastro): testo, una riga per voce, «PRIZRAK TAVOLO 1», la versione,
+l'impronta finale del volo (il file vale solo per quel volo: un'impronta diversa si rifiuta), i passi, i passi fatti (rapido, sviluppo,
+chiuso), le assistenze del tavolo, una riga `riga=` per riga del rapporto rapido, una `marca=` per marca del pilota (i numeri a 17
+cifre: si rileggono uguali). Le marche dell'interprete non ci sono: si rifanno dal seme. Misura: circa 230 byte più 50 per marca.
+Il nastro del volo **non cambia** (né formato né contenuto); l'assistenza «fascicolo senza errori», quando è accesa, è una riga delle
+regole dell'intestazione (`r_fascicolo_esatto=1`), come «nome automatico».
+
+**Misure.** «Porta aperta» col pilota di prova: atterraggio 11:27, rapporto 11:47, laboratorio 12:27, sviluppo 52 min, tavolo 13:19,
+comando 13:40; 351 fotogrammi del ФКП; l'interprete (ufficiale: guerra convenzionale) fa 23 marche e scambia per HPI il BCC,
+identificato al limite. Il ФКП a 2–5 km dalla batteria **rileva** quasi tutti i pezzi e ne riconosce pochi: la copertura «riconoscere»
+resta bassa, e il valore lo dice. Il disegno del tavolo costa circa 4 ms.
+
 ## E5.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |

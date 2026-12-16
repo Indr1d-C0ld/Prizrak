@@ -204,6 +204,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 1.3.0: il fascicolo del bersaglio, la pagina FASC, la dichiarazione e il rullo ID del debriefing (regola fascicolo_107). Un nastro di prima
         // non li ha: la regola spenta tiene fuori anche CART di nuovo (che resta sulla carta) e l'assistenza «nome automatico» (sempre accesa)
         if (letti >= 2 && (a < 1 || (a == 1 && b < 3))) live_->opzioni_gioco().regole.fascicolo_107 = false;
+        // 1.4.0: il rientro, il tavolo luminoso e il valore dell'informazione (regola tavolo_108). Un nastro di prima non ha avuto il tavolo né
+        // l'assistenza «fascicolo senza errori»: la regola spenta. Il confronto guarda anche il primo numero
+        if (letti >= 2 && (a < 1 || (a == 1 && b < 4))) live_->opzioni_gioco().regole.tavolo_108 = false, live_->opzioni_gioco().regole.fascicolo_esatto = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

@@ -2,7 +2,7 @@
 
 **Un simulatore di volo della Guerra fredda, dal lato sovietico. Fulda, autunno 1986.**
 
-*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth.*
+*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth. Version 1.4.0 brings the film home: a quick crew report, the development time jump, a light table with film strips per sensor, magnifiers that show grain rather than invented detail, a flicker comparison with the target folder and interpreter marks (detected, recognised, identified), an optional regimental photo interpreter who makes the classic mistakes, the overlay and the reconnaissance sketch of Soviet manuals, and a value of the intelligence shown item by item, kept outside today's mission scoring.*
 
 ![Il briefing di «Cavalleria a terra»](docs/immagini/briefing_cavalleria_a_terra.png)
 
@@ -20,6 +20,24 @@ Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato p
 | La cabina all'alba sui piazzali di Sickels: HUD, MFD, torretta, SPO-15 | Il debriefing: rotta prevista e volata, punti in cui si è stati scoperti, voto |
 | ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
 | Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
+
+## La versione 1.4.0: il rientro e il tavolo luminoso
+
+La 1.4.0 è il quarto passo della ricognizione (tappa 3). Dopo il volo il pilota **porta a casa il materiale e lo legge**:
+- **il rapporto rapido** dell'equipaggio, un modulo battuto a macchina dove si sceglie da elenchi che cosa si è visto e dove (il bersaglio, la classe, il quadrato della carta, l'ora): se è giusto, è il primo rapporto e porta la sua ora;
+- **lo sviluppo**, un salto di 30–60 minuti; il film arriva al laboratorio un'ora dopo l'atterraggio, come nelle esercitazioni sovietiche. Al tavolo l'orologio è fermo: le missioni sono singole;
+- **il tavolo luminoso**: le strisce di pellicola, una per sensore (il ФКП, e col «Rakurs» la panoramica, l'obliqua, l'IR a righe e il nastro ELINT); le **lenti** 2×, 4×, 8× e 10× con la scala, che oltre il dettaglio del fotogramma mostrano la grana e non inventano niente; il **lampo** col satellite del fascicolo; il **termico in negativo**; la **marcatura**: un clic e rilevato, riconosciuto (la classe) o identificato (il tipo, dalle sagome del fascicolo), col numero, che dai dieci pezzi ha la tolleranza del 10 % dei manuali. Il fotogramma non impedisce di sbagliare;
+- **l'interprete del reggimento**, assistenza dichiarata: marca da solo, conta le esche quando la forma è giusta, non vede sotto le reti, scambia i tipi al limite; in pace è un soldato di leva, in crisi e in guerra un ufficiale (un dato del 1962, dichiarato);
+- **il rapporto completo**: la **velina** sul fotogramma con l'intestazione dei manuali («Восковка дешифрирования аэроснимка…», il foglio della carta sovietica e la scala) e lo **schema di ricognizione**, i dati aerei in blu e le altre fonti in marrone;
+- **il valore dell'informazione**, al debriefing, voce per voce e marca per marca accanto alla verità e al grado del fotogramma: copertura, qualità, giustezza, peso, nuovo contro noto, tempestività e fattore politico. È una STIMA da tarare e **non entra nel voto né nell'esito** delle missioni di oggi: conterà con le missioni di ricognizione e nella campagna.
+
+Le marche non sono comandi di volo: il nastro non cambia, e il lavoro del tavolo si conserva in un file accanto (`.tav`) che si rilegge rigiocando il nastro.
+
+| ![Il tavolo luminoso con la lente e le marche](docs/immagini/tavolo_luminoso.png) | ![Il valore dell'informazione nel debriefing](docs/immagini/tavolo_valore.png) |
+|---|---|
+| Il tavolo luminoso: la striscia del ФКП, la lente 10× con la scala e le marche del pilota sopra la batteria di Reiterswiesen | Al debriefing il rullo VAL: il valore voce per voce e ogni marca accanto alla verità, fuori dal voto |
+| ![La velina](docs/immagini/tavolo_velina.png) | ![L'interprete del reggimento](docs/immagini/tavolo_interprete.png) |
+| La velina d'interpretazione, con l'intestazione dei manuali del 1957 | Le marche dell'interprete del reggimento, in blu: un BCC preso per un HPI al limite della risoluzione |
 
 ## La versione 1.3.0: il fascicolo del bersaglio
 
@@ -88,8 +106,8 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 640 × 480.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.3.0) e una ottantina di nastri di riferimento (81 alla 1.3.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1100 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.4.0) e una ottantina di nastri di riferimento (83 alla 1.4.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1110 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
@@ -128,7 +146,7 @@ La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): q
 
 Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
 - ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
-- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107);
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108);
 - le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
 
 Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.

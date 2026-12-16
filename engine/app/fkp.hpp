@@ -85,6 +85,16 @@ struct OggettoFkp {
     double distanza_m = 0.0, dimensione_m = 0.0, grd_m = 0.0, mosso_m = 0.0, contrasto = 0.0;
     bool esca = false, relitto = false, mimetizzato = false;
     LetturaFkp lettura = LetturaFkp::niente;
+    // 1.4.0 (nodo 108, il tavolo luminoso): dove cade nell'immagine (punti del fotogramma), quanti punti fa un metro lì, il modello e chi è
+    // (un nome che resta lo stesso da un fotogramma all'altro). Servono a riportare una marca del tavolo sull'oggetto vero; il volo non li legge
+    double u = -1.0, v = -1.0, px_m = 0.0;
+    std::string modello, chi;
+};
+
+// 1.4.0: la camera dello scatto, per riportare un punto del fotogramma sul terreno (la marca del tavolo che non cade su un oggetto noto)
+struct CameraScatto {
+    double x = 0.0, y = 0.0, z = 0.0, prua = 0.0, becc = 0.0, campo = 0.0;
+    bool c_e = false;
 };
 
 // Un fotogramma: lo schermo della torretta in quel momento (16 grigi, 0 nero) e i suoi numeri
@@ -106,6 +116,8 @@ struct FotogrammaFkp {
     int oggetti_tutti = 0;             // quanti erano dentro, scritti o no
     int w = 0, h = 0;
     std::vector<std::uint8_t> grigi;   // w × h, da 0 a 15
+    double cx = 0.0, cy = 0.0;         // 1.4.0: dove la linea di mira tocca il terreno
+    CameraScatto camera;               // 1.4.0
 };
 
 }  // namespace prizrak

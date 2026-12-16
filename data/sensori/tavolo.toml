@@ -1,0 +1,73 @@
+# Il rientro, il tavolo luminoso e il valore dell'informazione (nodo 108, 1.4.0, regola tavolo_108).
+# Fonti: docs/05 §7 (la sequenza al rientro, il tavolo, l'interprete), §8.1 (il valore), §12 (le assistenze); dossier 40 §4.2 (il conteggio al
+# 10 %, la scala precisa-imprecisa), §4.6 (le lenti), §5.1 (i tempi veri), §5.2 (la velina, lo schema), §9 R14, R19, R20, R24, R25, R28;
+# dossier 18 §2.1 (le quattro categorie del fronte), §2.5 (il rapporto dell'equipaggio), §8.2–8.3, §11.1 (il valore).
+# Codice: engine/app/tavolo_luminoso.hpp e .cpp (le formule), engine/app/scena_tavolo.cpp (le schermate).
+# Confidenza tra parentesi quadre; CALCOLO = conto su dati veri; STIMA e PROPOSTA DI GIOCO = scelte del gioco.
+
+[tempi]
+# minuti dall'atterraggio, salvo detto
+rapporto_equipaggio_min = 20      # il rapporto dell'equipaggio dopo l'atterraggio: 10–30 min [B] (dossier 18 §2.5); 20 PROPOSTA DI GIOCO
+film_laboratorio_min = 60         # il film arriva al laboratorio circa 1 h dopo l'atterraggio [A] (dossier 40 §5.1, R24)
+negativo_bagnato_min = [12, 15]   # dopo l'arrivo al laboratorio: la lettura del negativo bagnato e il messaggio cifrato [A] (1965–66)
+sviluppo_min = [30, 60]           # lo sviluppo, un salto di tempo: STIMA (docs/05 §7.1, decisione C5); dal seme della sortita
+comando_h = [1.0, 3.0]            # il rapporto al comando dopo l'arrivo del film: 1–3 h [A] (dossier 40 §5.1); dal seme, mai prima della fine dello sviluppo + 15 min (PROPOSTA DI GIOCO)
+
+[lenti]
+ingrandimenti = [2, 4, 8, 10]     # la serie del 1957: 2×, 4× e 10× con la scala [A]; l'8× del 1948 [A] (dossier 40 §4.6, R14)
+con_scala = 10                    # quella con la scala di misura [A]
+raggio_px = 46                    # la lente sullo schermo, in punti (PROPOSTA DI GIOCO)
+grana = 0.07                      # la grana della pellicola oltre il dettaglio del fotogramma: ±7 % di grigio, punto per punto (PROPOSTA DI GIOCO)
+
+[marche]
+tolleranza_conteggio = 0.10       # l'errore ammesso nel conteggio [A] (1948, dossier 40 §4.2, R19)
+conteggio_grande = 10             # da quanti pezzi un conteggio è «grande» e vale la tolleranza; sotto, il numero esatto (PROPOSTA DI GIOCO)
+raggio_marca_px = 7               # una marca prende l'oggetto più vicino entro tanti punti del fotogramma, o entro la sua mezza misura (PROPOSTA DI GIOCO)
+raggio_gruppo_px = 14             # una marca con un numero conta i pezzi entro tanti punti, più 3 per la radice del numero (PROPOSTA DI GIOCO)
+
+[giustezza]
+# docs/05 §8.1 (STIMA da tarare): +1 giusta; −1 esca presa per vera, o vero non visto dove il grado lo permetteva; −0,5 tipo sbagliato; le
+# marche oltre il grado del fotogramma valgono la metà
+giusta = 1.0
+esca_per_vera = -1.0
+non_visto = -1.0
+tipo_sbagliato = -0.5
+oltre_il_grado = 0.5
+classe_sbagliata = -0.5           # la classe sbagliata come il tipo sbagliato (PROPOSTA DI GIOCO: il §8.1 non la dice)
+vero_per_esca = -1.0              # un vero detto esca vale come un vero non visto (PROPOSTA DI GIOCO)
+niente = -1.0                     # una marca dove non c'è niente di noto, come un'esca presa per vera (PROPOSTA DI GIOCO)
+conteggio_sbagliato = -0.5        # un conteggio fuori dalla tolleranza, come il tipo sbagliato (PROPOSTA DI GIOCO)
+
+[valore]
+# il peso delle quattro categorie del fronte: armi nucleari > aeroporti > difese e comandi > riserve e ponti. L'ordine è [M] (dossier 18 §2.1,
+# FM 100-2-1); i numeri sono PROPOSTA DI GIOCO
+peso_nucleari = 4.0
+peso_aeroporti = 3.0
+peso_difese = 2.0
+peso_riserve = 1.0
+# la categoria di ogni classe del fascicolo (data/fascicoli/classi.toml), PROPOSTA DI GIOCO sul dossier 18 §2.1
+categoria_batteria_ihawk = "difese"
+categoria_radar = "difese"
+categoria_centro_mcc = "difese"
+categoria_colonna = "riserve"
+categoria_luogo = "riserve"
+categoria_aeroporto_elicotteri = "aeroporti"
+mezza_vita_mobili_h = 2.0         # la tempestività dimezza ogni 2 h per i bersagli mobili… STIMA (dossier 18 §11.1)
+mezza_vita_fissi_h = 48.0         # …e ogni 2 giorni per i fissi, STIMA
+nuovo_contro_noto = 2.0           # una foto che smentisce il fascicolo vale il doppio di una che lo conferma [M] l'idea (dossier 18 §8.4); il 2 STIMA (docs/05 §8.1)
+# il fattore politico, dal livello «visti» (docs/05 §6.3, §8.1; STIMA): 1 non visti, 0,7 sospettati, 0,4 tracciati, 0 identificati a vista o
+# fotografati. Vale in guerra fredda e in crisi; in guerra (limitata o convenzionale) essere visti non è un fallimento politico: 1 (PROPOSTA DI GIOCO)
+politico = [1.0, 0.7, 0.4, 0.0]
+livello_richiesto = 2             # il compito d'una missione d'attacco: riconoscere i pezzi del bersaglio (1 rilevare, 2 riconoscere, 3 identificare; PROPOSTA DI GIOCO)
+
+[interprete]
+# l'interprete del reggimento, assistenza dichiarata (docs/05 §7.3, dossier 40 §4.1, R25): nel 1962 il posto era tenuto da soldati e caporali di
+# leva [A]; in crisi e in guerra un ufficiale (uso PROPOSTA DI GIOCO). Sbaglia come gli interpreti veri (dossier 18 §8.3 [M]): conta le esche
+# quando la forma è giusta, non vede i mezzi sotto rete, scambia i tipi al limite della risoluzione
+limite = 1.3                      # «al limite»: il dettaglio entro 1,3 volte la soglia di identificazione (STIMA)
+errore_leva = 0.5                 # al limite, quante volte sbaglia il tipo (STIMA)
+errore_ufficiale = 0.2
+salta_leva = 0.15                 # quante volte un soldato di leva lascia un oggetto che si poteva leggere (lento e incline all'errore; STIMA)
+salta_ufficiale = 0.03
+minuti_leva = 3.0                 # minuti per fotogramma guardato: solo detto, l'orologio del tavolo è fermo nelle missioni singole (STIMA)
+minuti_ufficiale = 1.5

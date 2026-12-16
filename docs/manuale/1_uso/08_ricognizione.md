@@ -3,7 +3,7 @@
 *Stato: concept (3/11/2026), quasi tutto ancora da fare. Riferimento: `docs/05_concept_ricognizione.md`; fonti nel
 dossier 18.*
 
-*Che cosa c'è nel gioco alla versione 1.2.0:*
+*Che cosa c'è nel gioco alla versione 1.4.0:*
 - *la torretta coi canali TV, BL e IR, la lista dei bersagli, il nome dato dall'inseguimento di punto, la foto
   d'archivio (FOT) e i punti segnati (SEG, `N`): capitolo 7;*
 - *il nastro della pagina REG, che registra solo i segni, e il replay (capitolo 15);*
@@ -19,11 +19,14 @@ dossier 18.*
 - *dalla 1.3.0 il **fascicolo del bersaglio**: si sfoglia nel briefing e in volo sulla pagina **FASC** dell'MFD sinistro (CART di
   nuovo), coi criteri da spuntare e la **dichiarazione d'identificazione**; l'assistenza dichiarata «nome automatico»; nel
   debriefing il rullo **ID** della pagina FOTO, con le dichiarazioni accanto alla verità e gli errori del fascicolo svelati
-  (§8.4, §8.5).*
+  (§8.4, §8.5);*
+- *dalla 1.4.0 il **rientro**: il rapporto rapido, lo sviluppo, il **tavolo luminoso** (strisce per sensore, lenti, lampo col
+  fascicolo, termico in negativo, marcatura), l'**interprete del reggimento**, la velina e lo schema di ricognizione; nel debriefing il
+  rullo **VAL** col **valore dell'informazione**, fuori dal voto e dall'esito; l'assistenza «fascicolo senza errori» (§8.7).*
 
-*Non ci sono ancora: il confronto affiancato in vista sensore e il LAMPO, l'autopilota d'attacco, il rapporto rapido, il tavolo
-luminoso e il punteggio della ricognizione, il collegamento dati, le missioni di sola ricognizione (capitolo 12), le conseguenze
-delle regole d'ingaggio. Il Rakurs si comanda solo dai tasti della pagina RIC: `J`, `O`, `F` e `I` restano la luce della cabina, le
+*Non ci sono ancora: il confronto affiancato in vista sensore, l'autopilota d'attacco, lo stereo e l'altezza dall'ombra al tavolo, il
+collegamento dati, le missioni di sola ricognizione col valore nel voto (capitolo 12), la campagna, le conseguenze delle regole
+d'ingaggio. Il Rakurs si comanda solo dai tasti della pagina RIC: `J`, `O`, `F` e `I` restano la luce della cabina, le
 opzioni, la visiera e gli aiuti (appendice A); il fascicolo e la dichiarazione stanno sui tasti della pagina FASC, e nessun tasto
 diretto è nuovo. Il resto del capitolo, dove non dice «com'è nel gioco», descrive il progetto.*
 
@@ -279,21 +282,134 @@ coprirà, disperderà, porterà esche.
 
 ## 8.7 Al rientro: il tavolo luminoso
 
-1. Compilate il **rapporto rapido**: che cosa avete visto e dove.
-2. La pellicola va in sviluppo (30–60 minuti).
-3. Al **tavolo luminoso** scorrete i fotogrammi con la lente (2×, 4×, 8×), alternate due fotogrammi vicini per vedere
-   le altezze, confrontate col fascicolo. Su ogni oggetto marcate **rilevato**, **riconosciuto** (che classe) o
-   **identificato** (che tipo).
+*Com'è nel gioco dalla 1.4.0 (regola `tavolo_108`; `docs/05` §7 e §8; dossier 40 §4–§5). Si apre da solo a volo finito, nel gioco in
+finestra, se il volo ha portato a casa dei fotogrammi (del ФКП o del «Rakurs»); senza materiale si va al debriefing come prima. Dal
+debriefing ci si torna dalla pagina FOTO, rullo VAL, col tasto `0` o col bottone AL TAVOLO.*
 
-Potete dichiarare qualunque cosa, ma il punteggio confronta le vostre marche con la verità e con ciò che il
-fotogramma permetteva davvero di leggere. Un'esca presa per vera costa; una marca azzeccata su un fotogramma che non
-la permetteva vale la metà.
+### 8.7.1 Il rapporto rapido
 
-**Che cosa vale una ricognizione**: obiettivi coperti, qualità delle immagini, marche giuste, rapidità (un'informazione
-su un lanciatore mobile dimezza il suo valore ogni due ore), e il non essere stati visti. Una foto che smentisce il
-fascicolo vale il doppio di una che lo conferma.
+Un modulo battuto a macchina, «ДОНЕСЕНИЕ ЭКИПАЖА»: il rapporto dell'equipaggio dopo l'atterraggio. Quattro righe, ognuna con quattro
+campi che si scelgono da elenchi:
+- **BERSAGLIO**: niente, il bersaglio del fascicolo, o un altro oggetto;
+- **CLASSE**: le classi della tabella sovietica delle scale (stazione radar, rampa di missili, mezzi fermi…);
+- **QUADRATO**: il quadrato chilometrico della carta di lavoro (le decine e le unità dei km est e nord, «4357»), fra quelli dove la
+  torretta o il contenitore hanno guardato;
+- **ORA**: i minuti in cui avete scattato.
 
-In campagna le vostre foto diventano il materiale di riferimento dei briefing successivi: un errore vostro diventa un
-attacco contro un'esca.
+Le frecce scelgono la riga e il campo, `PageUp` e `PageDown` o un clic (a sinistra indietro, a destra avanti) cambiano il valore, i tasti
+`1`…`4` girano il campo corrispondente. `Invio` consegna; `0`, o SALTA, salta il rapporto. Il rapporto porta la sua ora, 20 minuti dopo
+l'atterraggio: se dice il bersaglio giusto, con una classe d'un suo pezzo e il suo quadrato, è il **primo rapporto** e la tempestività
+dell'informazione parte da lì (§8.7.5). Sbagliato non costa niente: non arriva prima.
 
-**Assistenza**: l'interprete del reggimento marca al posto vostro, con i suoi errori. È segnata nelle statistiche.
+### 8.7.2 Lo sviluppo
+
+Un foglio con l'ora di ogni passo: l'atterraggio, il rapporto dell'equipaggio, il film al laboratorio del reggimento (un'ora dopo), le
+prime letture sul negativo bagnato (12–15 minuti dopo), la pellicola sviluppata e asciutta dopo un **salto di 30–60 minuti** (STIMA,
+dal seme della sortita: ogni sortita ha il suo). Lì si va al tavolo. **Al tavolo l'orologio è fermo**: è una missione singola. Il foglio
+dice anche a che ora il rapporto completo arriverà al comando: 1–3 ore dopo il film al laboratorio.
+
+### 8.7.3 Il tavolo
+
+Il vetro illuminato. In alto le **linguette dei rulli**: ФКП, e se c'era il Rakurs PAN, OBL, IR, e il nastro ELINT con le sue ellissi.
+Sotto, la **striscia** del rullo scelto, cinque fotogrammi col numero e l'ora; al centro il fotogramma scelto, grande; a destra gli
+strumenti.
+
+| Tasto | Strumento |
+|---|---|
+| `1` `2` `3` `4` | le **lenti** 2×, 4×, 8× e 10× con la scala di misura (di nuovo: via la lente). La lente segue il mouse sul fotogramma; la rotella la cambia |
+| `5` | il **lampo** col fascicolo: il fotogramma grande e la foto del satellite del fascicolo si alternano; il satellite resta piccolo nel pannello |
+| `6` | il **termico in negativo**, sui fotogrammi termici (il canale IR del ФКП, l'IR a righe) |
+| `7` | il **grado visibile**: il grado di leggibilità di ogni fotogramma sotto la striscia e sotto il fotogramma. È un'**assistenza dichiarata** |
+| `8` | l'**interprete del reggimento**: marca da solo (§8.7.4). Assistenza dichiarata |
+| `0`, `Invio` | il rapporto completo (§8.7.6) |
+| frecce a sinistra e a destra; `PageUp` e `PageDown` | il fotogramma; dieci alla volta |
+| frecce su e giù | il rullo, e in fondo il nastro ELINT |
+
+**Le lenti non inventano.** Ingrandiscono i punti del fotogramma: un punto diventa un quadratino, e sopra si vede la **grana** della
+pellicola. Se il dettaglio che resta (dopo il mosso e la foschia) è più grosso d'un punto, la lente mostra la media dei punti vicini.
+La 10× ha la scala in metri, misurata lì dove la lente guarda.
+
+**La marca.** Un clic sul fotogramma apre il menù della marca, col segno dov'è il clic:
+- **RILEVATO** (c'è qualcosa), **RICONOSCIUTO** (la classe), **IDENTIFICATO** (il tipo, dalle sagome del fascicolo), oppure **ESCA**
+  (identificato come finto);
+- la **CLASSE** e il **TIPO** con le frecce a sinistra e a destra;
+- il **NUMERO**, se sono più d'uno (`PageUp` e `PageDown` di dieci): la marca conta i pezzi della classe dentro un cerchio attorno al
+  segno, e un conteggio grande, da dieci in su, ha la tolleranza del **10 %**, come nei manuali del 1948;
+- SEGNA (`Invio`), TOGLI LA MARCA QUI, LASCIA STARE (`0`).
+
+Il fotogramma non impedisce di sbagliare: potete dire «radar» di un punto grigio. Il giudizio arriva col punteggio. Si può marcare
+anche ciò che si è visto solo dal vivo: è sul rullo del ФКП, che fotografava lo schermo della torretta. Sulla striscia i segni del
+pilota sono rossi; quelli dell'interprete blu, con la И.
+
+### 8.7.4 L'interprete del reggimento
+
+Un'assistenza dichiarata, segnata nel debriefing. Marca da solo ogni oggetto che si poteva leggere, una volta, sulla foto dove si legge
+meglio, fin dove la foto lo permette. E sbaglia come gli interpreti veri:
+- **conta le esche** quando la forma è giusta: un'esca riconoscibile è per lui una batteria;
+- **non vede i mezzi sotto la rete**;
+- **scambia i tipi al limite della risoluzione**: quando il dettaglio è appena sotto la soglia d'identificazione, un tipo per un altro;
+- **in pace è un soldato di leva** (guerra fredda): lento, lascia indietro qualcosa, sbaglia il tipo una volta su due al limite; **in
+  crisi e in guerra un ufficiale**: una volta su cinque. È un dato del 1962 (due generali che chiedevano ufficiali al posto dei soldati
+  di leva) usato per il 1986, e lo si dichiara.
+
+Il pannello dice quanto ci metterebbe (3 minuti a fotogramma la leva, 1,5 l'ufficiale): solo detto, perché qui l'orologio è fermo.
+Se marcate anche voi lo stesso pezzo, conta la vostra marca.
+
+### 8.7.5 Il valore dell'informazione
+
+Al debriefing, pagina FOTO, il settimo rullo **VAL**. **Non entra nel voto né nell'esito delle missioni di oggi**: è un numero a sé, una
+STIMA da tarare, che conterà con le missioni di ricognizione (il nodo dopo) e nella campagna.
+
+    valore = Σ voci ( copertura × qualità × giustezza × peso × nuovo ) × tempestività × politico
+
+- **Le voci** sono i pezzi del bersaglio per tipo, dallo schema del fascicolo (gli HPI, i lanciatori, il PAR…).
+- **Copertura**: quanti pezzi della voce sono stati ripresi in modo da **riconoscerli** (il compito d'una missione d'attacco).
+- **Qualità**: il grado migliore delle foto della voce rispetto a quello che serve per riconoscerla.
+- **Giustezza**, pezzo per pezzo: +1 la marca giusta; −1 un vero non visto dove la foto lo lasciava rilevare, un vero detto esca, una
+  marca dove non c'è niente; −0,5 la classe o il tipo sbagliato, o un conteggio fuori tolleranza; una marca giusta ma oltre ciò che il
+  fotogramma lasciava leggere vale la metà (fortuna, non lettura); una marca giusta ma sotto il compito (rilevato dove serviva
+  riconoscere) vale la metà.
+- **Le esche prese per vere** e le marche senza oggetto stanno in una riga a sé: −1 ciascuna, col peso del bersaglio.
+- **Peso**: le quattro categorie del fronte, nucleari 4, aeroporti 3, difese e comandi 2, riserve e ponti 1.
+- **Nuovo contro noto**: dove il fascicolo sbagliava (il mobile spostato, le coordinate, il pezzo non segnato, lo schizzo superato), la
+  foto giusta che lo smentisce vale il doppio.
+- **Tempestività**: dimezza ogni **2 ore** per un bersaglio mobile, ogni **2 giorni** per un fisso, dalla prima ripresa buona al primo
+  rapporto (il rapido, se giusto; se no il completo).
+- **Politico**: 1 se non vi hanno visti, 0,7 sospettati, 0,4 tracciati, 0 identificati a vista o fotografati. Vale in guerra fredda e
+  in crisi; in guerra essere visti non è un fallimento politico, e il fattore è 1.
+
+Sotto, marca per marca: chi l'ha fatta (P il pilota, И l'interprete), il rullo e il fotogramma, il grado, che cosa avete dichiarato,
+fin dove si poteva leggere, che cos'era davvero, il giudizio e i punti. Su e giù scorrono le marche.
+
+### 8.7.6 Il rapporto completo: la velina e lo schema
+
+- **La velina** (восковка): il fotogramma marcato sotto la carta trasparente, i segni a matita rossa (un cerchio rilevato, un quadrato
+  riconosciuto, un triangolo identificato, una croce nel cerchio per l'esca) e l'intestazione dei manuali: «ВОСКОВКА ДЕШИФРИРОВАНИЯ
+  АЭРОСНИМКА 9/56 — КАРТА M-32-69-А — МАСШТАБ 1:15100», cioè la missione e il fotogramma, il foglio della carta sovietica 1:50 000 e
+  la scala al centro. Sinistra e destra: gli altri fotogrammi marcati.
+- **Lo schema di ricognizione** (разведсхема): la carta muta col bersaglio, le marche del pilota **in blu** (i dati aerei) e ciò che
+  diceva il fascicolo **in marrone** (le altre fonti).
+- Il rapporto arriva al comando 1–3 ore dopo il film al laboratorio: in una missione singola basta dirlo. Il foto-schema non c'è: lo si
+  monta il giorno dopo.
+
+`Invio` consegna e porta al debriefing; `0` torna indietro d'un foglio.
+
+### 8.7.7 Il lavoro del tavolo si conserva
+
+Le marche non sono comandi di volo: il nastro del volo non cambia. Il lavoro del tavolo (il rapporto rapido, le marche, l'interprete, il
+grado visibile) si salva in un file accanto al nastro, con lo stesso nome e `.tav` al posto di `.prz`. Per rivederlo: si rigioca il
+nastro, che rifà gli stessi fotogrammi, e si rilegge il file (volume 2, §E6). Da riga di comando: `prizrak --istantanea-tavolo
+<immagine> <nastro.prz>`.
+
+**L'altra assistenza del tavolo**: **FASCICOLO SENZA ERRORI**, nelle opzioni, scheda GENERALE. Accesa, il fascicolo non ha gli errori
+dal seme. Va sul nastro, il debriefing la segna, non tocca il volo né il voto.
+
+**Che cosa manca ancora**: lo **stereo** fra due fotogrammi sovrapposti e l'**altezza dall'ombra** (§8.7.8); le missioni di sola
+ricognizione, col valore nel voto; la campagna, dove le vostre foto diventano il materiale dei briefing dopo e un'esca presa per vera
+produce un attacco contro un'esca.
+
+### 8.7.8 Che cosa non c'è: lo stereo e l'altezza dall'ombra
+
+Lo stereo vuole due fotogrammi sovrapposti al 60 % e la parallasse d'ogni oggetto; il tavolo ha i fotogrammi come immagini, e i
+fotogrammi del ФКП guardano di taglio. L'altezza dall'ombra vuole un'ombra misurabile: nei 16 grigi a queste scale un mezzo fa due o
+tre punti, e l'ombra uno. Restano fuori, e lo si scrive: non erano piccoli.

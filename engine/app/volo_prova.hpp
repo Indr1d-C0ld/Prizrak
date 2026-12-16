@@ -3095,6 +3095,8 @@ private:
         int mezzo = -1;        // nelle colonne
         int termico = 0;       // 0 come contrasto_termico (siti), 1 lamiera fredda, 2 cemento
         double ang = 0.0;      // dal centro del riquadro, per l'ordine
+        double sx = -1.0, sy = -1.0, px_m = 0.0;   // 1.4.0: dove cade nel riquadro, e quanti punti fa un metro lì
+        std::string chi;       // 1.4.0: chi è, lo stesso da un fotogramma all'altro («d12», «e3», «c40», o il posto)
     };
     std::vector<PezzoVisto> pezzi_nel_riquadro(const Camera& cam, int w, int h, double campo_gradi, const std::optional<std::array<double, 3>>& centro, double raggio);
     // il «Rakurs» (1.2.0): sensori scelti e in ripresa, cariche, finestrelle, AUTO, e quel che resta: fotogrammi, strisce, righe ELINT. Fuori dall'impronta

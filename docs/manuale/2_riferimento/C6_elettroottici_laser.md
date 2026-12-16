@@ -35,7 +35,7 @@ si riconosce, l'immagine e il laser.
 | Telemetro laser, macchia con la sua grandezza, portata di designazione | *concept* | — |
 | Riscaldamento di TV e BL, vibrazioni sopra 4 g, otturatore contro il Sole, fumo che copre | *concept* | — |
 | Fotoregistratore ФКП: tre modi e la raffica, 700 fotogrammi, il segno sul nastro; la fisica dell'immagine (dettaglio, mosso, contrasto, grado 0–9, lettura degli oggetti); la pagina FOTO del debriefing (§C6.3.13) | *nel gioco* (regola `fkp_105`); dalla 0.80.1 sull'unità dell'HUD c'era già l'obiettivo del ФКП con la spia (PROPOSTA DI GIOCO) | nodo 105 (1.1.0) |
-| Contenitore «Rakurs», tavolo luminoso, dichiarazione d'identificazione | *concept* (volume 1, capitolo 8) | — |
+| Contenitore «Rakurs» (§C6.4.5), dichiarazione d'identificazione (E5, §E5.3.26), tavolo luminoso con le lenti e il valore dell'informazione (E5, §E5.3.27) | *nel gioco* (regole `rakurs_106`, `fascicolo_107`, `tavolo_108`); stereo e altezza dall'ombra al tavolo *concept* | nodi 106, 107, 108 (1.2.0–1.4.0) |
 | Guasti parziali, finestra incrinata, torretta bloccata fuori | *concept* | — |
 
 ## C6.3 Il modello

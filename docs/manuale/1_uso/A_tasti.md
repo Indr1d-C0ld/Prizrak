@@ -126,7 +126,7 @@ tastierino sono il campo della torretta. La mascherina, con le scritte italiane,
 | clic su `F8`, pannello LUCI, **FARO SONDA** | | *dalla 0.90*: il faro della sonda, acceso o spento; solo col mouse (capitolo 16, §16.4) |
 | clic su `F8`, pannello POMPE E SEQUENZA, leva **SONDA** | | *dalla 0.90*: la sonda fuori (su) o dentro (giù), come `Alt+S` |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
-| `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento. Con niente di ingrandito: in volo apre la pausa, come `P`; nelle opzioni, nella partita veloce, nell'editor, nell'addestramento e nella schermata del carico torna indietro; sulla scheda degli ordini, nel briefing e nel debriefing esce dal programma |
+| `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento. Con niente di ingrandito: in volo apre la pausa, come `P`; nelle opzioni, nella partita veloce, nell'editor, nell'addestramento e nella schermata del carico torna indietro; sulla scheda degli ordini, nel briefing e nel debriefing esce dal programma. *Dalla 1.4.0*, al rientro (capitolo 8, §8.7), torna indietro d'un passo: chiude il menù della marca, salta il rapporto rapido, dallo sviluppo va al tavolo, dal tavolo al debriefing, dallo schema alla velina e dalla velina al tavolo |
 | tasti che scrivono, `Invio`, frecce su e giù, `Backspace`, `Esc` | | sul foglio TESTO DELL'ORDINE dell'editor: scrivono, fanno una riga nuova, salgono e scendono, cancellano (su una riga vuota la tolgono), chiudono. Lì gli altri tasti non fanno niente e non si cambiano (capitolo 14, §14.2) |
 
 Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc` e `Alt+M`, che sono fissi (la pagina dice «È FISSO»), e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12): dalla 0.79 il suo grilletto è il grilletto unico, `grilletto_arma` (capitolo 9, §9.15.2).
@@ -232,6 +232,37 @@ In basso, secondo la pagina.
 | **FASC, FOTO** | PAG | SAT: il satellite; AGE: lo schizzo d'agente (gira fra i due) | ROT: ruota il riferimento di 15° | SCA: la scala, ×1, ×2, ×4 | SPO: i tasti in basso spostano il riferimento |
 | **FASC, FOTO, spostando** | OVE: sei punti a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, il riferimento resta dov'è |
 | **FASC, CRITERI** | PAG | SU: la riga sopra | GIÙ: la riga sotto | SPU: spunta o toglie il criterio della riga; sulle tre righe in fondo DIC: dichiara «è lui», «esca» o «non è lui» | AZZ: toglie tutte le spunte |
+
+## Al rientro: rapporto rapido, tavolo luminoso, velina e schema (capitolo 8, §8.7; dalla 1.4.0)
+
+Gli stessi tasti di sempre, con un uso nuovo fuori dal volo: nessun tasto e nessuna azione nuovi, niente sul nastro (le marche non sono comandi di volo; stanno nel file `.tav` accanto al nastro).
+
+| Dove | Tasto | Che cosa fa |
+|---|---|---|
+| **Rapporto rapido** | frecce su e giù; a sinistra e a destra | la riga; il campo (BERSAGLIO, CLASSE, QUADRATO, ORA) |
+| | `PageDown`, `PageUp`; clic sul campo | il valore avanti e indietro (il clic: a destra della metà avanti, a sinistra indietro) |
+| | `1` `2` `3` `4` | gira il campo corrispondente, avanti |
+| | `Invio`; `0` o SALTA | consegna; salta il rapporto |
+| **Sviluppo** | `Invio` o clic | al tavolo |
+| **Tavolo** | `1` `2` `3` `4` | la lente 2×, 4×, 8×, 10× con la scala; di nuovo: via la lente. La rotella del mouse la cambia; la lente segue il mouse sul fotogramma |
+| | `5`, `6`, `7`, `8` | il lampo col fascicolo; il termico in negativo; il grado visibile (assistenza); l'interprete del reggimento (assistenza) |
+| | frecce a sinistra e a destra; `PageDown`, `PageUp` | il fotogramma; dieci alla volta |
+| | frecce su e giù; clic sulle linguette in alto | il rullo (ФКП, PAN, OBL, IR) e il nastro ELINT |
+| | clic sulla striscia | sceglie il fotogramma |
+| | clic sul fotogramma | il menù della marca, col segno lì |
+| | `0` o `Invio` | il rapporto completo: la velina |
+| **Menù della marca** | frecce su e giù; a sinistra e a destra | la riga (LIVELLO, CLASSE, TIPO, NUMERO, SEGNA, TOGLI, LASCIA STARE); il valore |
+| | `PageDown`, `PageUp` | il numero, di dieci |
+| | clic sul fotogramma | sposta il segno |
+| | `Invio`; `0` | segna; lascia stare |
+| **Velina** | frecce a sinistra e a destra | gli altri fotogrammi marcati |
+| | `Invio`; `0` | lo schema di ricognizione; torna al tavolo |
+| **Schema** | `Invio`; `0` | consegna, e al debriefing (pagina FOTO, rullo VAL); torna alla velina |
+| **Ovunque al rientro** | `Esc` | indietro d'un passo (vedi sopra, `Esc`); dal tavolo al debriefing |
+| **Debriefing, pagina FOTO, rullo VAL** | frecce su e giù | scorrono le marche |
+| | `0`, o il bottone AL TAVOLO | riporta al tavolo luminoso |
+
+Da riga di comando (non sono tasti): `--rientro <1–5>`, `--tavolo <file.tav>`, `--tavolo-foto <r>,<n>`, `--lente <u>,<v>,<x>`, `--interprete` con `--istantanea-debriefing`, e `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` (volume 2, §E6).
 
 ## Nel replay (capitolo 15)
 
@@ -348,3 +379,5 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *1.2.0 (nodo 106, «Il contenitore Rakurs, la pagina RIC e l'ascolto ELINT», regola `rakurs_106`): nessun tasto diretto nuovo, nessun bit sul nastro. Il Rakurs si comanda dai **tasti della pagina RIC** dell'MFD destro (capitolo 8, §8.3), che si raggiunge con PAG dopo STAT quando il contenitore è nel carico: 1 PAN (panoramica), 2 OBL (obliqua), 3 DES/SIN (il lato dell'obliqua), 4 IR (IR a righe), 5 ELI (ELINT), 6 FIN (finestrelle), 7 AUTO, 8 TV, 0 PAG; sui tasti `1`…`0` della tastiera con l'MFD destro attivo, o col clic. I tasti dell'MFD vanno già sul nastro: i nastri restano nel formato di prima. `K` e `*` del tastierino restano lo scatto del ФКП; `J`, `O`, `F` e `I`, che il concept 05 §4.4 dava al contenitore, restano la luce della cabina, le opzioni, la visiera e gli aiuti (decisione C5 dell'utente): la tabella di `docs/05` §4.4 è superata su questo punto. Nel **debriefing**, sulla pagina FOTO, il `/` del tastierino (il tasto del canale della torretta) gira il rullo: ФКП, PAN, OBL, IR, ELINT; anche col clic sulle linguette. La mascherina e la scheda dei comandi delle opzioni si fanno dal catalogo dei comandi, che non cambia: restano quelle della 1.1.0.*
 
 *1.3.0 (nodo 107, «Il fascicolo del bersaglio e l'identificazione dichiarata», regola `fascicolo_107`): nessun tasto diretto nuovo, nessun bit sul nastro. Il fascicolo si apre sull'**MFD sinistro** premendo di nuovo **CART** (il tasto `1` della tastiera con l'MFD sinistro attivo, o il clic): la pagina **FASC**, e CART torna alla carta (capitolo 8, §8.4). I tasti della pagina, `6`…`0` della tastiera: PAG gira le sottopagine CARTA, FOTO, SCHEMA, SAGOME, CRITERI; sulla FOTO SAT/AGE, ROT, SCA, SPO (e, spostando, OVE, EST, NOR, SUD, FIN); sui CRITERI SU, GIÙ, SPU o DIC, AZZ (§8.5). I tasti dell'MFD vanno già sul nastro: i nastri restano nel formato di prima. `F` resta la visiera e `I` gli aiuti (decisione C5): la tabella di `docs/05` §4.4 (`F`, `Maiusc+F`, `Invio`, `I`) è superata, e il confronto affiancato in vista sensore col LAMPO non c'è. Nel **briefing** il cartellino FASCICOLO DEL BERSAGLIO si apre col clic; a fascicolo aperto un clic a destra del foglio volta avanti, a sinistra indietro, fuori lo chiude, e le frecce a destra e a sinistra voltano anch'esse. Nel **debriefing**, sulla pagina FOTO, il `/` del tastierino gira anche la sesta linguetta, **ID**, e lì un clic su una dichiarazione porta al suo fotogramma ФКП. Nelle **opzioni**, scheda GENERALE, la voce NOME DEL BERSAGLIO (AUTOMATICO o DICHIARATO). La mascherina e la scheda dei comandi delle opzioni si fanno dal catalogo dei comandi, che non cambia: restano quelle della 1.1.0.*
+
+*1.4.0 (nodo 108, «Il rientro, il tavolo luminoso e il valore dell'informazione», regola `tavolo_108`): nessun tasto diretto nuovo, nessuna azione nuova nel catalogo dei comandi, nessun bit sul nastro. Al rientro e al tavolo luminoso valgono i tasti di sempre (sopra, «Al rientro»): le frecce, `PageUp` e `PageDown`, `Invio`, i tasti `1`…`0` degli MFD, il clic e la rotella. Le marche e il rapporto rapido non sono comandi di volo: stanno nel file `.tav` accanto al nastro, e il nastro non cambia formato. Nel debriefing, sulla pagina FOTO, la settima linguetta **VAL** (il `/` del tastierino gira anche lei); lì su e giù scorrono le marche e `0` riporta al tavolo. Nelle **opzioni**, scheda GENERALE, la voce FASCICOLO SENZA ERRORI (SÌ o NO). `Esc` al rientro torna indietro d'un passo e non esce dal gioco. La mascherina e la scheda dei comandi delle opzioni si fanno dal catalogo dei comandi, che non cambia: restano quelle della 1.1.0.*

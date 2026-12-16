@@ -909,7 +909,8 @@ void ScenaMissione::decolla() {
 }
 
 bool ScenaMissione::ingrandita() const {
-    if (fase_ == Fase::opzioni || fase_ == Fase::volo) return true;   // Esc torna indietro o apre la pausa; si esce dalla pausa
+    if (fase_ == Fase::opzioni || fase_ == Fase::volo) return true;
+    if (fase_ == Fase::debriefing && rientro_ != Rientro::chiuso) return true;   // 1.4.0: al tavolo Esc torna indietro d'un passo, non esce dal gioco   // Esc torna indietro o apre la pausa; si esce dalla pausa
     if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento || fase_ == Fase::carico) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
     if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
     return fase_ == Fase::volo && volo_->ingrandita();
@@ -933,6 +934,11 @@ void ScenaMissione::puntatore(const Puntatore& q) {
     p.fermo_s = opzioni_.aiuti ? q.fermo_s * VoloProva::AIUTO_DOPO_S / opzioni_.attesa_aiuto_s : 0.0;
     if (fase_ == Fase::replay) replay_->puntatore(p);
     else volo_->puntatore(p);
+    // 1.4.0: sul tavolo la lente segue il mouse, dentro il fotogramma (solo disegno: il lavoro del tavolo lo fanno i clic)
+    if (fase_ == Fase::debriefing && rientro_ == Rientro::tavolo && ingr_t_ > 0 && !menu_t_ && q.x >= 0) {
+        const Rettangolo r = riquadro_foto_tavolo();
+        if (q.x >= r.x && q.y >= r.y && q.x < r.x + r.w && q.y < r.y + r.h) lente_u_ = (q.x - r.x + 0.5) / scala_foto_tavolo(), lente_v_ = (q.y - r.y + 0.5) / scala_foto_tavolo();
+    }
 }
 
 void ScenaMissione::fine_volo() {
@@ -957,6 +963,11 @@ void ScenaMissione::fine_volo() {
     while (!scatti_attesi_.empty()) figurine_del_volo();   // quel che resta, col mondo di adesso che è quasi quello
     registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
     debriefing_prepara();
+    // 1.4.0 (regola tavolo_108): il lavoro del tavolo è di questo volo. Il rientro si apre da solo nel gioco in finestra, se c'è da leggere
+    tavolo_ = LavoroTavolo{};
+    tavolo_.versione = PRIZRAK_VERSIONE, tavolo_.impronta = registro_.testa.impronta_finale, tavolo_.passi = registro_.passi();
+    rientro_ = Rientro::chiuso;
+    if (rientro_al_tavolo_ && volo_->regole().tavolo_108 && materiale_del_volo() && !missione_->addestramento()) apri_rientro();
     ultimo_replay_.clear();
     // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
     if (!ordini_.empty() && !missione_->addestramento()) {
@@ -1219,6 +1230,7 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
 }
 
 void ScenaMissione::nuova() {
+    rientro_ = Rientro::chiuso;   // 1.4.0
     applica_partenza();
     previsto_fatto_ = false;   // 0.94: il traffico previsto si rifà col decollo nuovo
     scatti_attesi_.clear();
@@ -1578,6 +1590,10 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             if (c.conferma && !ordini_[static_cast<std::size_t>(ordine_scelto_)].gia_fuori_uso && !stato_.senza_macchine() && ordine_offerto(ordine_scelto_)) scegli_ordine(ordine_scelto_);
             break;
         case Fase::debriefing:
+            if (rientro_ != Rientro::chiuso) {   // 1.4.0: il rientro sta davanti al debriefing
+                passo_rientro(c);
+                break;
+            }
             debriefing_comandi(c);
             if (c.conferma) {
                 if (da_addestramento_) apri_addestramento();
@@ -1621,6 +1637,7 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     else if (fase_ == Fase::addestramento) disegna_addestramento(t);
     else if (fase_ == Fase::carico) disegna_carico(t);
     else if (fase_ == Fase::opzioni) disegna_opzioni(t);
+    else if (rientro_ != Rientro::chiuso) disegna_rientro(t);   // 1.4.0
     else disegna_debriefing(t);
     if (avviso_aiuti_ > 0) {
         --avviso_aiuti_;

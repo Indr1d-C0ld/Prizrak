@@ -62,9 +62,18 @@
 //   prizrak --replay <file.prz>                finestra: rivede un volo
 //   prizrak --istantanea-replay <file> <nastro.prz> [s]   senza finestra: il replay all'istante s, in vista divina o --vista
 //   prizrak --segui ...                        con la precedente: la carta segue il Prizrak
+//   prizrak --rientro <n> ...                  con --istantanea-debriefing: il rientro a quel passo (1.4.0): 1 il rapporto rapido, 2 lo sviluppo,
+//                                              3 il tavolo luminoso, 4 la velina, 5 lo schema di ricognizione; senza, il debriefing come prima
+//   prizrak --tavolo <file.tav> ...            con --istantanea-debriefing e --istantanea-tavolo: il lavoro del tavolo da quel file (1.4.0)
+//   prizrak --tavolo-foto <r>,<n> ...          con --rientro 3 e 4: il rullo (0 ФКП, 1 PAN, 2 OBL, 3 IR) e il fotogramma, da 1
+//   prizrak --lente <u>,<v>,<x> ...            con --rientro 3: la lente sul punto (u, v) del fotogramma, a x ingrandimenti
+//   prizrak --interprete ...                   con --rientro e --istantanea-tavolo: chiama l'interprete del reggimento (assistenza dichiarata)
+//   prizrak --istantanea-tavolo <file> <nastro.prz> [<file.tav>]   senza finestra: rigioca il nastro, legge il lavoro del tavolo (di serie il
+//                                              .tav accanto al nastro) e disegna il valore dell'informazione (il rullo VAL della pagina FOTO)
 //   prizrak --versione                         scrive la versione ed esce
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <exception>
@@ -201,6 +210,11 @@ double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro d
 bool guerra_aperta_scelta = false;  // --guerra-aperta: 0.98, con --teatro-ore il teatro è già in guerra aperta (dopo la sortita che l'ha aperta): il cielo di guerra
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
 int fascicolo_scelto = -1;   // --fascicolo: nel briefing, il fascicolo del bersaglio aperto a quella pagina, da 1 a 5 (1.3.0)
+int rientro_scelto = 0;              // --rientro: il passo del rientro, da 1 a 5 (1.4.0)
+std::string tavolo_scelto;           // --tavolo: il lavoro del tavolo da un file .tav (1.4.0)
+int tavolo_rullo_scelto = -1, tavolo_foto_scelta = 0;   // --tavolo-foto
+std::array<double, 3> lente_scelta{-1.0, -1.0, 0.0};      // --lente
+bool interprete_scelto = false;      // --interprete
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
 bool blocco_scelto = false;   // per le istantanee: col blocco aperto
@@ -429,6 +443,14 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         if (evento_debriefing_scelto >= 0) m.evento_debriefing(evento_debriefing_scelto);
         if (rullo_debriefing_scelto >= 0) m.rullo_debriefing(rullo_debriefing_scelto);
         if (foto_debriefing_scelta >= 1) m.foto_debriefing(foto_debriefing_scelta - 1);
+        // 1.4.0: il lavoro del tavolo da un file, e il rientro a quel passo. Senza, il debriefing come prima
+        if (!tavolo_scelto.empty()) m.carica_tavolo(tavolo_scelto);
+        if (interprete_scelto) m.lavoro_tavolo().interprete = true;
+        if (rientro_scelto >= 1 && rientro_scelto <= 5) {
+            m.apri_rientro(static_cast<ScenaMissione::Rientro>(rientro_scelto));
+            if (tavolo_rullo_scelto >= 0) m.scegli_foto_tavolo(static_cast<RulloTavolo>(tavolo_rullo_scelto), std::max(tavolo_foto_scelta - 1, 0));
+            if (lente_scelta[2] > 0.0) m.lente_tavolo(lente_scelta[0], lente_scelta[1], static_cast<int>(lente_scelta[2]));
+        }
     }
     salva(m, file, "ISTANTANEA DELLA MISSIONE");
     if (!salva_nastro.empty()) {
@@ -493,6 +515,28 @@ int regia_video(const std::string& dati, const std::string& file, const std::str
 }
 
 // Senza finestra, replay: analisi del nastro, salto all'istante scelto, l'istantanea
+// 1.4.0: il tavolo d'un nastro. Si rigioca il nastro (gli stessi fotogrammi), si legge il lavoro del tavolo, si disegna il valore
+int istantanea_tavolo(const std::string& dati, const std::string& file, const std::string& nastro, std::string tav) {
+    if (tav.empty()) tav = file_tavolo(nastro);
+    ScenaReplay r(dati, RegistroComandi::carica(nastro));
+    r.completa();
+    r.salta(r.durata());
+    r.completa();
+    ScenaMissione& m = r.dal_vivo();
+    m.carica_tavolo(tav);
+    if (interprete_scelto) m.lavoro_tavolo().interprete = true;
+    const ValoreInformazione v = m.valore_informazione();
+    Tela t;
+    m.disegna_valore(t);
+    t.salva_bmp(file, m.palette());
+    std::printf("%s: nastro v%s, %s; tavolo %s: %zu marche (%zu del pilota), valore %.4f (somma %.4f, tempestività %.4f, politico %.2f)\n", file.c_str(), r.nastro().testa.versione.c_str(),
+                r.divergenza() ? "DIVERGE" : "fedele", tav.c_str(), v.marche.size(), m.lavoro_tavolo().marche.size(), v.totale, v.somma, v.tempestivita, v.politico);
+    for (std::size_t k = 0; k < v.marche.size(); ++k)
+        std::printf("  marca %zu %s %s %d (%.1f, %.1f): %s, %+.2f%s\n", k + 1, v.marche[k].autore == AutoreMarca::pilota ? "P" : "I", sigla_rullo(v.marche[k].rullo), v.marche[k].fotogramma + 1,
+                    v.marche[k].u, v.marche[k].v, nome_giudizio(v.esiti[k].giudizio), v.esiti[k].punti, v.esiti[k].oltre_il_grado ? " (oltre il grado)" : "");
+    return 0;
+}
+
 int istantanea_replay(const std::string& dati, const std::string& file, const std::string& nastro, double secondi,
                       const SceltaVista& vista, bool segui) {
     ScenaReplay r(dati, RegistroComandi::carica(nastro));
@@ -532,7 +576,7 @@ int main(int argc, char** argv) {
         std::string cartella_m;
         int giorno_c = 0;
         double ora_c = -1.0;
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea_ord, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, nastro, salva_nastro, replay;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea_ord, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, istantanea_t, nastro, salva_nastro, replay;
         double secondi_r = 0.0;
         bool segui = false;
         SceltaVista vista;
@@ -560,6 +604,16 @@ int main(int argc, char** argv) {
                 nastro = argv[++i];
                 if (i + 1 < argc && argv[i + 1][0] != '-') secondi_r = std::stod(argv[++i]);
             }
+            else if (a == "--istantanea-tavolo" && i + 2 < argc) {
+                istantanea_t = argv[++i];
+                nastro = argv[++i];
+                if (i + 1 < argc && argv[i + 1][0] != '-') tavolo_scelto = argv[++i];
+            }
+            else if (a == "--rientro" && i + 1 < argc) rientro_scelto = std::stoi(argv[++i]);
+            else if (a == "--tavolo" && i + 1 < argc) tavolo_scelto = argv[++i];
+            else if (a == "--tavolo-foto" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &tavolo_rullo_scelto, &tavolo_foto_scelta);
+            else if (a == "--lente" && i + 1 < argc) std::sscanf(argv[++i], "%lf,%lf,%lf", &lente_scelta[0], &lente_scelta[1], &lente_scelta[2]);
+            else if (a == "--interprete") interprete_scelto = true;
             else if (a == "--istantanea" && i + 1 < argc) istantanea = argv[++i];
             else if (a == "--vista" && i + 1 < argc) vista.vista = argv[++i];
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
@@ -823,6 +877,7 @@ int main(int argc, char** argv) {
         }
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
         if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
+        if (!istantanea_t.empty()) return istantanea_tavolo(dati, istantanea_t, nastro, tavolo_scelto);
         if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista, salva_nastro);
         if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio, celle, radio_scelta, regola_scelta);
 
@@ -884,6 +939,7 @@ int main(int argc, char** argv) {
             if (std::filesystem::exists(file_missione)) {
                 auto m = std::make_unique<ScenaMissione>(dati, file_missione, regolazioni);
                 m->salva_replay_in("replay");
+                m->rientro_al_tavolo(true);   // 1.4.0: nel gioco, a volo finito, il rientro e il tavolo luminoso
                 m->usa_comandi(&servizi, ingressi.comandi(), comandi_serie);
                 m->apri_scelta();
                 return m;

@@ -248,6 +248,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     // 1.3.0 (nodo 107, decisione C8): l'assistenza dichiarata «nome automatico». Non rende il volo non standard: cambia ciò che si legge, non il volo
     interr(generale, "", "NOME DEL BERSAGLIO", "ASSISTENZA. AUTOMATICO: TORRETTA E HUD DANNO IL NOME DALLA LISTA. DICHIARATO: SOLO CIÒ CHE LA FISICA PERMETTE, RILEVATO O LA CLASSE; IL TIPO LO DICHIARATE SULLA PAGINA FASC. IL DEBRIEFING LA SEGNA. VALE DAL PROSSIMO DECOLLO.",
            o_.regole.nome_automatico, "AUTOMATICO", "DICHIARATO");
+    // 1.4.0 (nodo 108, docs/05 §12): l'assistenza dichiarata «fascicolo senza errori». Come il nome automatico, non rende il volo non standard
+    interr(generale, "", "FASCICOLO SENZA ERRORI", "ASSISTENZA. SÌ: IL FASCICOLO DEL BERSAGLIO NON HA GLI ERRORI DAL SEME (IL MOBILE SPOSTATO, L'ESCA, LA DIFESA NON SEGNATA, LE COORDINATE, LO SCHIZZO). IL DEBRIEFING LA SEGNA. VALE DAL PROSSIMO DECOLLO.",
+           o_.regole.fascicolo_esatto);
     interr(generale, "MUSICA", "MUSICA", "SCRITTA PER IL GIOCO. ANCHE CON ALT+M, IN OGNI MOMENTO.", o_.musica, "ACCESA", "SPENTA");
     intero(generale, "", "VOLUME MUSICA", "NON TOCCA I SUONI NÉ LA RADIO.", o_.volume_musica, 0, 10);
     voci_.push_back({"", "SCHEDA SONORA", "LO STESSO SPARTITO SU DUE SUONI DELL'EPOCA: I CAMPIONI E IL RIVERBERO DI UN ROLAND MT-32, O LA FM DI UNA SOUND BLASTER. SONO IMITAZIONI NOSTRE.",

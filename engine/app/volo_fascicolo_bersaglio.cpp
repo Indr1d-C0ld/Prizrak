@@ -228,6 +228,8 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
     for (const Istanza& i : esche_istanze_)
         if (std::hypot(i.x - f.x, i.y - f.y) < 5000.0) esche.push_back(&i), f.esche.push_back({i.x, i.y});
     f.errori = estrai_errori(f.seme, f.tensione, dati_fasc_, f.classe.mobile, !esche.empty(), static_cast<int>(f.elementi.size()), segnabili);
+    // 1.4.0 (regola tavolo_108): l'assistenza dichiarata «fascicolo senza errori» (docs/05 §12). Le estrazioni si fanno lo stesso, e si buttano
+    if (regole_.tavolo_108 && regole_.fascicolo_esatto) f.errori = ErroriFasc{};
     if (f.errori.non_segnato >= 0) f.elementi[static_cast<std::size_t>(f.errori.non_segnato)].segnato = false;
     f.rx = f.x, f.ry = f.y;
     if (f.errori.c_e[static_cast<std::size_t>(ErroreFasc::esca)]) {
