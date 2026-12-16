@@ -999,6 +999,106 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Consegna** nella radice del worktree: `nodo_89_consegna.md` (come quella del nodo 88: in breve, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, visto e non toccato, prove vecchie toccate, file, riga per il LEGGIMI), `nodo_89_istantanee/` (scheda coi due ordini; briefing di P12 e P18; il debriefing di P12 nei tre esiti; l'HUD con l'ordine «attendere»; la carta o il quadro con l'aereo smarrito e gli elicotteri; il debriefing di P18; il debriefing di «Lauda» con l'uscita bassa), `v0.89.0_pilota.prz`. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 108 — Il rientro, il tavolo luminoso e il valore dell'informazione (1.4.0, tappa 3)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.3.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.3.0_pilota.prz` e `v1.3.0_porta_aperta_dichiarazioni.prz`), poi:
+>
+> **Compito:** il quarto nodo della tappa 3 (`docs/09` §5, voci **G8** e **G9** per la parte della missione). Dopo il volo il pilota **porta a casa il materiale e lo legge**:
+> - il rapporto rapido;
+> - lo sviluppo della pellicola;
+> - il **tavolo luminoso** con le strisce di pellicola, le lenti e la marcatura degli oggetti;
+> - il rapporto completo;
+> - il **valore dell'informazione** calcolato confrontando le marche con la verità.
+>
+> Versione **1.4.0**. Regola **`tavolo_108`** in `RegoleVolo`, spenta in `scena_replay.cpp` per i nastri prima della 1.4.0 (`a < 1 || (a == 1 && b < 4)`). Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: fai un collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps` e toglilo prima della consegna.
+>
+> **Decisioni dell'utente da rispettare:**
+> - **C5** (`docs/09`, 15/12/2026): al tavolo luminoso **l'orologio è fermo nelle missioni singole** e corre in campagna (tappa 7); lo **sviluppo è un salto di 30–60 min**. Il collegamento dati resta fuori.
+> - **C8**: il motore sa che cosa ogni fotogramma permette di leggere (nodo 105), ma **non lo dice**. Sul tavolo marca il pilota; la verità arriva col punteggio. Il grado di leggibilità visibile sul tavolo è un'**assistenza dichiarata** (`docs/05` §12).
+> - **Le missioni di oggi non cambiano esito né voto.** Il valore dell'informazione si calcola e si mostra come numero a sé. Entrerà nel voto con le missioni di ricognizione (nodo dopo, G10) e nella campagna (tappa 7).
+>
+> **Da leggere:**
+> - `docs/05_concept_ricognizione.md` §3, §6.3, §7 per intero, §8 per intero, §12;
+> - `docs/ricerca/40_interpretazione_fotocamere_fascicolo.md` §4 per intero, §5 per intero, e le proposte **R14–R17**, **R19–R22**, **R24**, **R25**, **R28**;
+> - il dossier 18: §2.5, §8.2–8.3, §11.1;
+> - le consegne dei nodi 105, 106 e 107 in `prova_a_mano/consegne/` (repo principale) e il loro codice: `fkp.*`, `rakurs.*`, `fascicolo_bersaglio.*`, la pagina FOTO coi rulli e il rullo ID in `scena_debriefing.cpp`;
+> - il debriefing differito, con le sue pagine e le assistenze dichiarate;
+> - come il debriefing sa se il Prizrak è stato **sospettato, tracciato, identificato a vista o fotografato** (`docs/05` §6.3);
+> - il manuale: volume 1 capitoli 8 e 12; l'appendice A.
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) dove si inseriscono rapporto rapido, sviluppo e tavolo fra la fine del volo e il debriefing, **senza cambiare** il flusso delle istantanee automatiche (`--istantanea-debriefing`) né quello delle missioni senza materiale;
+>    - (b) **dove si conservano le marche del tavolo e il rapporto.** Sono lavoro dopo il volo, non comandi di volo: il nastro del volo **non cambia formato**. Proponi un file accanto al nastro o un'altra via, con le misure, e dì come si rigioca un tavolo;
+>    - (c) come si disegnano lente, stereo e termico in negativo coi punti che i nodi 105–106 già conservano, e che cosa costa;
+>    - (d) se **stereo** (R15) e **altezza dall'ombra** (R16, R17) sono piccoli; se no, restano fuori e lo scrivi;
+>    - (e) da dove vengono le grandezze del valore (§8.1): copertura per gli EEI, qualità richiesta per compito, peso per categoria, tempestività, politico.
+>
+>    Se un punto non si fa senza rompere l'impronta, i nastri o il formato, fermati e riferisci con le misure.
+> 1. **Il rapporto rapido** (§7.1, R24): un modulo d'epoca battuto a macchina in cui il pilota sceglie da elenchi che cosa ha visto e dove (bersaglio del fascicolo, classe, quadrato della carta, ora). Si può saltare. Vale come primo rapporto e porta la sua ora.
+> 2. **Lo sviluppo:** un salto di 30–60 min (STIMA dichiarata) che porta avanti l'ora del rapporto. Il film arriva al laboratorio circa 1 h dopo l'atterraggio; il rapporto rapido sul negativo bagnato arriva 12–15 min dopo (R24). Nelle missioni singole **l'orologio del tavolo resta fermo**.
+> 3. **Il tavolo luminoso** (§7.2):
+>    - le strisce di pellicola, una per sensore (ФКП, panoramica, obliqua, IR a righe), coi fotogrammi in fila e l'annotazione a margine; il nastro ELINT con le ellissi;
+>    - **lenti** 2×, 4× e 8×, e una 10× con scala per misurare (R14). Oltre la risoluzione del fotogramma si vede la grana, non il dettaglio;
+>    - **lampo** col riferimento del fascicolo del nodo 107;
+>    - **termico in positivo o in negativo**;
+>    - **marcatura**: un clic su un oggetto e una scelta fra **rilevato**, **riconosciuto** (classe) e **identificato** (tipo, dalle sagome del fascicolo), col numero se sono più d'uno. I conteggi grandi hanno la tolleranza del 10 % (R19); la scala del giudizio è in tre gradini (R20). Si può marcare anche ciò che si è visto solo dal vivo, se c'è un fotogramma ФКП o un segno sul nastro;
+>    - **stereo e altezza dall'ombra** solo se il primo passo li dice piccoli.
+>
+>    Il pilota può dichiarare qualunque cosa: il fotogramma non impedisce di sbagliare.
+> 4. **L'interprete del reggimento** (§7.3, R25), **assistenza dichiarata** e segnata: marca da solo, coi suoi limiti.
+>    - Conta le esche quando la forma è giusta.
+>    - Non vede i mezzi sotto rete.
+>    - Scambia i tipi al limite della risoluzione.
+>    - In pace è un soldato di leva, lento e incline all'errore; in crisi e in guerra un ufficiale (dato del 1962, dichiarato).
+>
+>    Accanto a lui, le altre assistenze del §12 che toccano il tavolo: il **grado visibile** e il **fascicolo senza errori**.
+> 5. **Il rapporto completo** (§7.1, R28): le marche diventano almeno la **velina** sul fotogramma («Восковка дешифрирования аэроснимка…», con missione, fotogramma, carta e scala, i segni in rosso) e lo **schema di ricognizione** sulla carta: dati aerei in blu, altre fonti in marrone. Il foto-schema solo se piccolo. Il rapporto arriva al comando in 1–3 h; nelle missioni singole basta dirlo.
+> 6. **Il valore dell'informazione** (§8.1, STIMA dichiarata da tarare): valore = Σ (copertura × qualità × giustezza × peso) × tempestività × fattore politico, con «nuovo contro noto» (una foto che smentisce il fascicolo vale il doppio).
+>    - **Giustezza**: +1 marca giusta; −1 esca presa per vera, o vero non visto dove il grado lo permetteva; −0,5 tipo sbagliato; le marche oltre il grado del fotogramma valgono la metà.
+>    - **Tempestività** dall'ora della ripresa a quella del rapporto.
+>    - **Politico** dal livello «visti».
+>
+>    Si mostra nel debriefing **voce per voce**, marca per marca accanto alla verità e al grado del fotogramma. **Non entra nel voto né nell'esito delle missioni di oggi.** L'ingresso nella campagna (§8.2, §8.3) non è in questo nodo.
+> 7. **Prove:**
+>    - il salto dello sviluppo e l'orologio fermo;
+>    - le lenti che non inventano il dettaglio;
+>    - la marcatura giusta, sbagliata, esca presa per vera, oltre il grado; il conteggio col 10 %;
+>    - l'interprete che sbaglia come deve;
+>    - il valore con ciascun fattore, nuovo contro noto, la tempestività;
+>    - le marche conservate e rilette uguali;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata, e con l'esito e il voto invariati;
+>    - i nastri di riferimento fedeli, rigiocati **in serie**;
+>    - `tools/verifica_slice/verifica.sh engine/build` con l'elenco atteso (spiega le righe che cambiano).
+> 8. **Versione e documenti:**
+>    - versione **1.4.0** in `engine/CMakeLists.txt`;
+>    - **manuale** nei tre volumi:
+>      - volume 1: rientro, tavolo, marcatura, interprete, valore;
+>      - volume 2: formule del valore e natura dei numeri;
+>      - volume 3: l'interpretazione nei manuali sovietici, i tempi veri, velina e schema; che cosa è ricostruito;
+>    - **appendice A** con i comandi del tavolo; **mascherina e scheda dei comandi** se cambiano;
+>    - **README del motore**;
+>    - **README della radice**: la novità della 1.4.0, i numeri aggiornati e **almeno un'immagine nuova** in `docs/immagini/` (il tavolo luminoso con la lente e le marche, e il valore nel debriefing), con link solo verso file in git.
+>
+> **Non fare:**
+> - missioni nuove («Occhio della Rhön» e gli altri tipi sono del nodo dopo);
+> - l'ingresso nella campagna: ordine di battaglia, foto come riferimento nei briefing dopo, conseguenze di §8.3;
+> - il collegamento dati e i rapporti in volo (R23);
+> - cambi d'esito, di voto o di carriera nelle missioni di oggi; cambi al mondo del volo;
+> - apparati inventati;
+> - modifiche a `docs/07` §7 e a `docs/09`;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_108_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, prove vecchie toccate, file, e le righe per il LEGGIMI, una per nastro, senza blocchi di codice;
+> - `nodo_108_istantanee/`: il rapporto rapido, il tavolo con una lente e delle marche, l'interprete, la velina, il valore nel debriefing;
+> - `v1.4.0_pilota.prz`;
+> - un nastro col Rakurs o col ФКП e, accanto, il lavoro del tavolo conservato: marche giuste, sbagliate e un'esca.
+>
+> I nastri vanno **registrati dopo l'ultimo ritocco ai dati**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Nodo 107 — Il fascicolo del bersaglio e l'identificazione dichiarata (1.3.0, tappa 3)
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.2.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.2.0_pilota.prz` e `v1.2.0_porta_aperta_rakurs.prz`), poi:
@@ -2059,3 +2159,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 16/12/2026 | **L'utente avvia il nodo dopo; istruzioni del nodo 107 scritte** (§6): il fascicolo del bersaglio (carta, riferimento disegnato dal motore com'era al passaggio, schema, sagome, fonti con età e qualità, criteri, oggetti finti noti, luce all'arrivo; errori dal seme per livello di tensione, senza toccare il mondo del volo), sfogliabile nel briefing e in volo, criteri spuntati e identificazione dichiarata (C8); assistenza «nome automatico» accesa di serie nelle missioni di oggi; regole d'ingaggio solo registrate; versione **1.3.0**, regola `fascicolo_107` | U/D | docs/09 G6, G7 |
 | 16/12/2026 | **Nodo 107 fermato dal filtro di sicurezza dell'API al primo avvio** (categoria «general_harms»), prima di qualsiasi modifica: il worktree si è chiuso vuoto, niente da archiviare. Per la regola del §2 non si riformula, non si divide e non si sposta; riferito all'utente, che decide se riprovarlo una volta com'è scritto | D | docs/09 G6, G7 |
 | 16/12/2026 | **Nodo 107 unito al secondo avvio: Prizrak 1.3.0** (d8510cf, tag `v1.3.0`; filtro mai intervenuto nel secondo avvio). Il fascicolo del bersaglio (`data/fascicoli/`, a mano per «Porta aperta» e «Cavalleria a terra», dalla classe per le altre): foto del satellite «Kobalt» disegnata dal motore com'era al passaggio, carta 1:50 000, schizzo d'agente, schema, sagome, fonti con età e qualità, criteri, oggetti finti noti, luce all'arrivo; errori dal seme per tensione solo nel fascicolo. Nel briefing un cartellino a cinque pagine; in volo la pagina FASC dell'MFD sinistro (CART di nuovo) con CARTA, FOTO, SCHEMA, SAGOME, CRITERI: criteri spuntati e dichiarazione (è lui, esca, non è lui). Assistenza «nome automatico» nelle opzioni, accesa di serie e fuori da `standard()`; spenta, torretta e HUD danno la classe o «RILEVATO». Regole d'ingaggio solo registrate. Rullo ID nella pagina FOTO del debriefing (non si confonde con la pagina FASCICOLO dei giorni dopo). Formato del nastro invariato. Confronto affiancato in F6 col LAMPO lasciato fuori (non piccolo). Verifica da build pulita dell'orchestratore: 1100 prove su 1100, impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 81 nastri su 81 fedeli, 42 avvii, `prizrak --versione` 1.3.0. Scelte da guardare (consegna in `prova_a_mano/consegne/nodo_107/`): l'errore «non segnato» toglie i terrapieni a un sito fisso; il mobile spostato porta gli elicotteri a 1,7 km; l'errore «esca» si applica solo in crisi; foto del satellite poco leggibile (1,25 m per punto). Non provati: volo a mano, tablet, editor e partita veloce, un'esca nel fascicolo | D | docs/09 G6, G7 |
+| 16/12/2026 | **L'utente avvia il nodo dopo; istruzioni del nodo 108 scritte** (§6): rapporto rapido, sviluppo (salto di 30–60 min, orologio fermo al tavolo nelle missioni singole, C5), tavolo luminoso (strisce, lenti 2×–8× e 10× con scala, lampo col fascicolo, termico in negativo, marcatura rilevato/riconosciuto/identificato), interprete del reggimento come assistenza dichiarata, velina e schema di ricognizione, valore dell'informazione mostrato voce per voce ma fuori dal voto delle missioni di oggi; versione **1.4.0**, regola `tavolo_108` | U/D | docs/09 G8, G9 |
