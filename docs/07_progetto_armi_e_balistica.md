@@ -999,6 +999,92 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Consegna** nella radice del worktree: `nodo_89_consegna.md` (come quella del nodo 88: in breve, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, visto e non toccato, prove vecchie toccate, file, riga per il LEGGIMI), `nodo_89_istantanee/` (scheda coi due ordini; briefing di P12 e P18; il debriefing di P12 nei tre esiti; l'HUD con l'ordine «attendere»; la carta o il quadro con l'aereo smarrito e gli elicotteri; il debriefing di P18; il debriefing di «Lauda» con l'uscita bassa), `v0.89.0_pilota.prz`. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 109 — Le missioni di ricognizione e «Occhio della Rhön» (1.5.0, tappa 3)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.4.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.4.0_pilota.prz` e `v1.4.0_porta_aperta_tavolo.prz` col suo `.tav`), poi:
+>
+> **Compito:** l'ultimo nodo della tappa 3 (`docs/09` §5, voce **G10**, e l'ingresso del valore nel voto, che chiude la parte di missione di **G9**). La ricognizione diventa un **tipo di missione** con compiti, giudizio e voto propri. Arriva la prima missione vera, **«Occhio della Rhön»** (`docs/05` §10; dossier 08 §4.9): guerra fredda, notte senza Luna, la batteria I-HAWK e il radar della Wasserkuppe ripresi e ascoltati senza farsi tracciare. Versione **1.5.0**. Regola **`ricognizione_109`** in `RegoleVolo`, spenta in `scena_replay.cpp` per i nastri prima della 1.5.0 (`a < 1 || (a == 1 && b < 5)`). Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: fai un collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps` e toglilo prima della consegna.
+>
+> **Decisioni dell'utente da rispettare:**
+> - **C5**: tasti sulle pagine MFD; tasti diretti nuovi solo fra quelli liberi; tavolo a orologio fermo nelle missioni singole; collegamento dati solo in guerra (non serve in guerra fredda).
+> - **C8**: in ricognizione l'identificazione la dichiara il pilota; **nelle missioni di ricognizione l'assistenza «nome automatico» è spenta di serie** (si può accendere, ed è segnata).
+> - **C13** (14/12/2026): «Occhio della Rhön» non era nella 1.0.0 ed è di questo nodo; «Occhio spento» è offerta solo nei gradini 2 e 3. Il suo file dice che una ricognizione dello stesso luogo in guerra fredda «chiede compiti che arrivano»: se è piccolo, la si aggiunge come variante di ricognizione per i gradini 0 e 1; se no, si scrive.
+> - **Le missioni d'attacco di oggi non cambiano esito né voto.**
+> - **Natura delle missioni**: Guerra fredda, l'escalation è il fallimento, si nega ogni responsabilità; basso profilo, notte, foto.
+>
+> **Da leggere:**
+> - `docs/05_concept_ricognizione.md`: §6 per intero, §8, §9, §10, §11, §12;
+> - il dossier 08 §4.9 e il dossier 18: §2.1, §11.1, §11.5;
+> - le consegne dei nodi 105–108 in `prova_a_mano/consegne/` (repo principale) e il loro codice. Attenzione: **il confronto affiancato in `F6` col LAMPO non c'è** (nodo 107); la tabella di §10 va letta con la pagina FASC;
+> - il formato delle missioni (`data/missioni/porta_aperta.toml` lo spiega; `occhio_spento.toml` è sulla Wasserkuppe), i gradini di conflitto (nodo 85), il voto e l'esito (nodi 86 e seguenti);
+> - il generatore rapido e l'editor;
+> - il pilota di prova;
+> - il manuale: volume 1 capitoli 8 e 12, e il capitolo delle missioni.
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) come una missione dichiara oggi bersagli, compiti, esito e voto, e che cosa serve per un **tipo ricognizione**: EEI (gli elementi d'informazione da raccogliere), compito per EEI (rilevare, riconoscere, identificare, contare, ascoltare), peso, soglie;
+>    - (b) come il voto prende il **valore dell'informazione** del nodo 108 solo nelle missioni di ricognizione. Le missioni d'attacco non cambiano;
+>    - (c) come la missione sposta la batteria e posa le esche **solo per sé** (lo schizzo dice «800 m a nord-est nel bosco», e due lanciatori sono esche fredde), senza toccare il mondo delle altre missioni né le loro impronte;
+>    - (d) come registrare un **volo di prova della missione**: un pilota di prova di ricognizione se è piccolo, altrimenti un volo comandato da una prova (come il nastro del Rakurs del nodo 106);
+>    - (e) quali altri tipi di §9 sono piccoli con ciò che il motore ha già.
+>
+>    Se un punto non si fa senza rompere l'impronta, i nastri o il formato, fermati e riferisci con le misure.
+> 1. **Il tipo di missione «ricognizione»:**
+>    - EEI con compito e peso (§8.1, le quattro categorie del dossier 18 §2.1);
+>    - carico di serie col Rakurs;
+>    - assistenza «nome automatico» spenta di serie;
+>    - l'esito e il voto vengono dal valore dell'informazione (§8.1, con tempestività e fattore politico) e dal livello «visti» (§6.3: sospettato, tracciato, identificato a vista, fotografato). In guerra fredda essere **tracciati** oltre la soglia della missione è il fallimento.
+>
+>    Il debriefing lo dice. Il rullo VAL diventa il voto, con le soglie dichiarate (PROPOSTA DI GIOCO).
+> 2. **«Occhio della Rhön»** (`docs/05` §10), nuova missione:
+>    - autunno 1986, notte senza Luna, guerra fredda (gradini 0 e 1; dì se offrirla anche in crisi);
+>    - il fascicolo: satellite Kobalt di 11 giorni a 1 m, di pomeriggio con le ombre; schizzo d'agente di 3 giorni: «batteria spostata 800 m a nord-est, nel bosco»; criteri «PAR e HPI a 150–250 m l'uno dall'altro; generatori a est; strada bianca che entra dal lato sud»;
+>    - il mondo: la batteria davvero spostata, **due lanciatori su sei esche fredde**, senza tracce;
+>    - il carico: Rakurs in B1 con IR a righe ed ELINT, serbatoio in B2, R-73 nelle laterali;
+>    - gli EEI: la batteria (trovata, identificata, contata con le esche) e le emissioni del CWAR e del radar della Wasserkuppe;
+>    - **fallimento se il centro di controllo tiene una traccia per più di 30 s**;
+>    - un'informazione che smentisce il satellite vale il doppio.
+>
+>    Briefing, situazione e testi come nelle altre missioni.
+> 3. **Gli altri tipi** di §9: solo quelli che il primo passo dice piccoli, fra **sorvolo negabile**, **ascolto elettronico lungo il confine** (solo ELINT, nessuna emissione propria), **foto obliqua dal confine** (obliqua 1000 mm senza sconfinare) e la variante di ricognizione di «Occhio spento». Ognuno con la sua missione o nel generatore rapido. I tipi che restano fuori li scrivi nella consegna.
+> 4. **Il generatore rapido e l'editor** offrono il tipo ricognizione, se il primo passo lo dice piccolo.
+> 5. **Prove:**
+>    - il tipo ricognizione col voto dal valore;
+>    - le missioni d'attacco con voto ed esito invariati;
+>    - «Occhio della Rhön»: riuscita col volo di prova, fallimento con la traccia oltre 30 s, batteria spostata ed esche fredde solo in quella missione, fascicolo con lo schizzo giusto, assistenza spenta di serie;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata;
+>    - i nastri di riferimento fedeli, rigiocati **in serie**, compreso il `.tav` del nodo 108;
+>    - `tools/verifica_slice/verifica.sh engine/build`: **i 42 avvii più quelli delle missioni nuove**. Aggiorna `attesi.tsv` solo con le righe nuove, spiegandole.
+> 6. **Versione e documenti:**
+>    - versione **1.5.0** in `engine/CMakeLists.txt`;
+>    - **manuale** nei tre volumi:
+>      - volume 1: le missioni di ricognizione, «Occhio della Rhön» e la guida alla missione;
+>      - volume 2: tipo, EEI, voto e soglie con la loro natura;
+>      - volume 3: la ricognizione sovietica in Guerra fredda e che cosa è ricostruito;
+>    - **appendice A** se cambiano tasti;
+>    - **README del motore**;
+>    - **README della radice**: la novità della 1.5.0 («Occhio della Rhön» e il tipo ricognizione), i numeri aggiornati e **almeno un'immagine nuova** in `docs/immagini/` (il briefing di «Occhio della Rhön» e un fotogramma dell'IR a righe sulla batteria, o il tavolo con le esche marcate), con link solo verso file in git.
+>
+> **Non fare:**
+> - la simmetria (**G11**: ricognitori NATO, satelliti sulla base, SOXMIS), che resta per un nodo suo;
+> - la campagna: ordine di battaglia, foto come riferimento per «Porta aperta», conseguenze di §8.3;
+> - il collegamento dati;
+> - cambi d'esito o di voto nelle missioni d'attacco di oggi; cambi al mondo delle altre missioni;
+> - apparati inventati;
+> - modifiche a `docs/07` §7 e a `docs/09`;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_109_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, prove vecchie toccate, file, e le righe per il LEGGIMI, una per nastro, senza blocchi di codice;
+> - `nodo_109_istantanee/`: il briefing di «Occhio della Rhön», il fascicolo con lo schizzo, l'IR a righe sulla batteria, il tavolo con le esche, il debriefing col voto della ricognizione;
+> - `v1.5.0_pilota.prz`;
+> - `v1.5.0_occhio_della_rhon.prz` (col suo `.tav` se c'è il lavoro del tavolo).
+>
+> I nastri vanno **registrati dopo l'ultimo ritocco ai dati**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Nodo 108 — Il rientro, il tavolo luminoso e il valore dell'informazione (1.4.0, tappa 3)
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.3.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.3.0_pilota.prz` e `v1.3.0_porta_aperta_dichiarazioni.prz`), poi:
@@ -2161,3 +2247,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 16/12/2026 | **Nodo 107 unito al secondo avvio: Prizrak 1.3.0** (d8510cf, tag `v1.3.0`; filtro mai intervenuto nel secondo avvio). Il fascicolo del bersaglio (`data/fascicoli/`, a mano per «Porta aperta» e «Cavalleria a terra», dalla classe per le altre): foto del satellite «Kobalt» disegnata dal motore com'era al passaggio, carta 1:50 000, schizzo d'agente, schema, sagome, fonti con età e qualità, criteri, oggetti finti noti, luce all'arrivo; errori dal seme per tensione solo nel fascicolo. Nel briefing un cartellino a cinque pagine; in volo la pagina FASC dell'MFD sinistro (CART di nuovo) con CARTA, FOTO, SCHEMA, SAGOME, CRITERI: criteri spuntati e dichiarazione (è lui, esca, non è lui). Assistenza «nome automatico» nelle opzioni, accesa di serie e fuori da `standard()`; spenta, torretta e HUD danno la classe o «RILEVATO». Regole d'ingaggio solo registrate. Rullo ID nella pagina FOTO del debriefing (non si confonde con la pagina FASCICOLO dei giorni dopo). Formato del nastro invariato. Confronto affiancato in F6 col LAMPO lasciato fuori (non piccolo). Verifica da build pulita dell'orchestratore: 1100 prove su 1100, impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 81 nastri su 81 fedeli, 42 avvii, `prizrak --versione` 1.3.0. Scelte da guardare (consegna in `prova_a_mano/consegne/nodo_107/`): l'errore «non segnato» toglie i terrapieni a un sito fisso; il mobile spostato porta gli elicotteri a 1,7 km; l'errore «esca» si applica solo in crisi; foto del satellite poco leggibile (1,25 m per punto). Non provati: volo a mano, tablet, editor e partita veloce, un'esca nel fascicolo | D | docs/09 G6, G7 |
 | 16/12/2026 | **L'utente avvia il nodo dopo; istruzioni del nodo 108 scritte** (§6): rapporto rapido, sviluppo (salto di 30–60 min, orologio fermo al tavolo nelle missioni singole, C5), tavolo luminoso (strisce, lenti 2×–8× e 10× con scala, lampo col fascicolo, termico in negativo, marcatura rilevato/riconosciuto/identificato), interprete del reggimento come assistenza dichiarata, velina e schema di ricognizione, valore dell'informazione mostrato voce per voce ma fuori dal voto delle missioni di oggi; versione **1.4.0**, regola `tavolo_108` | U/D | docs/09 G8, G9 |
 | 16/12/2026 | **Nodo 108 unito: Prizrak 1.4.0** (28226b5, tag `v1.4.0`; filtro mai intervenuto). Rientro (solo nel gioco in finestra: istantanee, prove e avvii vanno dritti al debriefing): rapporto rapido da elenchi, sviluppo di 30–60 min dal seme, tavolo luminoso a orologio fermo con le strisce per sensore e il nastro ELINT, lenti 2×/4×/8× e 10× con la scala, lampo col fascicolo, termico in negativo, marcatura col numero e la tolleranza del 10 %; interprete del reggimento (leva in pace, ufficiale dalla crisi) e «fascicolo senza errori» (`fascicolo_esatto`) come assistenze dichiarate; velina e schema di ricognizione. Valore dell'informazione nel rullo VAL della pagina FOTO, fuori dal voto. Marche nel file `.tav` accanto al nastro, legato all'impronta del volo; formato del nastro invariato. Stereo e altezza dall'ombra fuori (non piccoli). Verifica da build pulita dell'orchestratore: 1110 prove su 1110, impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 83 nastri su 83 fedeli, tavolo riletto dal `.tav`, 42 avvii, `prizrak --versione` 1.4.0. Scelte da guardare (consegna in `prova_a_mano/consegne/nodo_108/`): compito «riconoscere» per le missioni d'attacco (il ФКП di «Porta aperta» vale poco); punti PROPOSTA DI GIOCO per i casi che il concept non dava; politico 1 in guerra; nel nastro consegnato l'esca è un vero preso per esca. Non provati: rientro a mano col mouse, Rakurs al tavolo, tablet | D | docs/09 G8, G9 |
+| 16/12/2026 | **L'utente avvia l'ultimo nodo della tappa 3; istruzioni del nodo 109 scritte** (§6): il tipo di missione «ricognizione» (EEI con compito e peso, Rakurs di serie, nome automatico spento di serie, voto dal valore dell'informazione e dal livello «visti») e la missione «Occhio della Rhön» (guerra fredda, notte senza Luna; batteria I-HAWK spostata e due esche fredde solo in quella missione; fallimento con una traccia oltre 30 s); altri tipi di `docs/05` §9 solo se piccoli; la simmetria (G11) resta per un nodo suo; versione **1.5.0**, regola `ricognizione_109` | U/D | docs/09 G9, G10 |
