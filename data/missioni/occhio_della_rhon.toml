@@ -1,0 +1,194 @@
+# Missione «Occhio della Rhön» (nodo 109, 1.5.0, regola ricognizione_109; docs/05 §10; dossier 08 §4.9 n. 1): la prima missione di
+# ricognizione. Guerra fredda, notte senza Luna: ritrovare la batteria I-HAWK di Reiterswiesen, che uno schizzo d'agente dice spostata 800 m a
+# nord-est nel bosco, identificarla, contarne i lanciatori con le esche, e ascoltare il CWAR e il radar della Wasserkuppe, senza che il centro
+# di controllo NATO tenga una traccia per più di 30 s. Il formato è quello di porta_aperta.toml; la sezione [ricognizione] è spiegata qui sotto.
+# PROPOSTA DI GIOCO: rotta, quote, tempi, pesi e soglie sono scelti per il gioco; la data è una notte di Luna nuova dell'autunno 1986 (il
+# 3 ottobre; la Luna nuova del 3/10/1986 è anche quella di es18). Il Prizrak che sorvola una ricognizione così è FINZIONE dichiarata: i voli
+# sovietici veri di quegli anni stavano dalla loro parte del confine (dossier 18 §7).
+#
+# La rotta (provata col pilota di prova di ricognizione, app/pilota_ricognizione.hpp): dentro la RDT a sud di Römhild, verso ovest bassi nel
+# Grabfeld, PI a sud della batteria, il sorvolo verso nord-nord-ovest a 215 m sul terreno (l'IR a righe vuole 200 m almeno) e l'uscita col muso
+# verso la Wasserkuppe, così il TPS-43E vede il fronte; poi bassi verso est, fino alla Werra. Arrivando dal nord-est la stessa passata è tenuta
+# 50 s e più: il PAR della batteria vede la coda.
+
+nome = "Occhio della Rhön"
+ordine = 23
+data = "3 ottobre 1986"
+ora_partenza = [22, 40, 0]
+scenario = "slice_fulda"
+sommario = "La batteria di Reiterswiesen s'è spostata: ritrovatela di notte."
+difficolta = "DIFFICILE · NOTTE SENZA LUNA, SENZA ARMI"
+carta = "CARTA DI LAVORO · RHÖN"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+# Solo guerra fredda (gradino 0). In crisi no: le batterie I-HAWK cambiano posto ogni notte (nodo 97), lo schizzo di tre giorni non vale più, e
+# un ricognitore visto annuncia l'attacco (docs/05 §6.4); a guerra iniziata la ricognizione è un'altra cosa (docs/05 §9)
+[conflitto]
+ammessi = ["guerra_fredda"]
+di_serie = "guerra_fredda"
+[conflitto.crisi]
+non_offerta = "in crisi la batteria cambia posto ogni notte: lo schizzo non vale più"
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata la batteria non si fotografa: si colpisce"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata la batteria non si fotografa: si colpisce"
+
+[partenza]
+lat = 50.22
+lon = 10.60
+sul_terreno_m = 200.0
+prua = 255.0
+
+[[rotta]]
+nome = "1"
+lat = 50.2000
+lon = 10.4200
+tempo_s = 75
+
+[[rotta]]
+nome = "2"
+lat = 50.1300
+lon = 10.2200
+tempo_s = 150
+
+[[rotta]]
+nome = "PI"
+lat = 50.1471
+lon = 10.1295
+tempo_s = 205
+
+[[rotta]]
+nome = "B"
+lat = 50.1851
+lon = 10.1079
+tempo_s = 225
+
+[[rotta]]
+nome = "3"
+lat = 50.2231
+lon = 10.0863
+tempo_s = 245
+
+[[rotta]]
+nome = "4"
+lat = 50.2700
+lon = 10.1000
+tempo_s = 275
+
+[[rotta]]
+nome = "5"
+lat = 50.3000
+lon = 10.4000
+tempo_s = 360
+
+[[rotta]]
+nome = "U"
+lat = 50.3300
+lon = 10.6200
+tempo_s = 420
+
+[carico]
+B1 = "rakurs"
+B2 = "serbatoio"
+L1 = "r73*1"
+L2 = "r73*1"
+colpi = 0
+
+[obiettivi]
+sito = "batteria_ihawk"
+nome_primari = "EEI"
+finestra_s = 600
+raggio_punto_m = 700.0
+raggio_uscita_m = 3000.0
+
+# Il tipo di missione «ricognizione» (nodo 109; app/ricognizione.hpp; manuale, volume 2 §E5.3.28). PROPOSTA DI GIOCO in ogni numero:
+#  - tipo: il genere di docs/05 §9, per dirlo nel debriefing;
+#  - traccia_massima_s: se il centro di controllo della difesa NATO tiene una traccia sul Prizrak più di tanto (dalla prima all'ultima battuta
+#    che la aggiorna) la missione è fallita, comunque siano le foto (docs/05 §10, dossier 08 §4.9);
+#  - soglie: la parte del valore pieno (la somma dei pesi degli EEI) per il 5, per il 4 e la riuscita, per il 3. Sotto, parziale col 2;
+#    niente, fallita col 2;
+#  - ellisse_buona_km: un ascolto con l'ellisse più stretta di così ha la qualità piena;
+#  - esche: i pezzi della batteria della missione che in questa sortita sono esche fredde (niente missili, niente generatore);
+#  - [[ricognizione.sposta]]: la batteria spostata, solo in questa missione;
+#  - [[ricognizione.eei]]: gli elementi d'informazione, col compito (rilevare, riconoscere, identificare, contare, ascoltare), i modelli dello
+#    schema del fascicolo o il radar, e la categoria del fronte che dà il peso (dossier 18 §2.1; pesi in data/sensori/tavolo.toml).
+#    «dichiarata»: l'identificazione vale anche dalla dichiarazione in volo sulla pagina FASC (decisione C8)
+[ricognizione]
+tipo = "sorvolo_negabile"
+traccia_massima_s = 30.0
+soglie = [0.8, 0.5, 0.25]
+ellisse_buona_km = 2.0
+esche = ["lanciatore A3", "lanciatore B3"]
+
+[[ricognizione.sposta]]
+posto = "missione"
+verso_gradi = 45.0
+metri = 800.0
+
+[[ricognizione.eei]]
+nome = "La batteria, ritrovata"
+compito = "rilevare"
+modelli = ["AN/MPQ-50 PAR", "AN/MPQ-55 CWAR", "AN/MPQ-57 HPI", "AN/TSW-8 BCC", "gruppo elettrogeno su rimorchio"]
+categoria = "difese"
+
+[[ricognizione.eei]]
+nome = "La batteria, identificata"
+compito = "identificare"
+modelli = ["AN/MPQ-57 HPI"]
+dichiarata = true
+categoria = "difese"
+
+[[ricognizione.eei]]
+nome = "I lanciatori, contati con le esche"
+compito = "contare"
+modelli = ["M192 lanciatore trinato"]
+categoria = "difese"
+
+[[ricognizione.eei]]
+nome = "Il CWAR, ascoltato"
+compito = "ascoltare"
+radar = "CWAR"
+categoria = "difese"
+
+[[ricognizione.eei]]
+nome = "Il radar della Wasserkuppe, ascoltato"
+compito = "ascoltare"
+radar = "TPS-43E"
+categoria = "difese"
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 0177/S   03.10.86"
+foto = "Kobalt  22.09.86"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace. La batteria I-HAWK di",
+  "   Reiterswiesen non è più sul",
+  "   sito del satellite: un agente",
+  "   la dice 800 m a nord-est.",
+  "2. Compito: ritrovarla e",
+  "   riprenderla con l'IR a righe;",
+  "   contare i lanciatori, esche",
+  "   comprese; ascoltare il CWAR",
+  "   e il radar della Wasserkuppe.",
+  "   L'identificazione la dichiara",
+  "   il pilota (pagina FASC).",
+  "3. Carico: Rakurs in B1, IR ed",
+  "   ELINT; serbatoio in B2.",
+  "4. Fallita se il centro NATO",
+  "   vi tiene più di 30 s. Bassi",
+  "   nelle valli, un solo sorvolo.",
+  "5. Emissioni vietate, IFF spento.",
+  "   Codice di missione: {codice}.",
+  "6. Meteo: sereno, Luna nuova.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

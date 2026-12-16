@@ -110,6 +110,20 @@ public:
     bool firma_accesa() const { return opzioni_.regole.firma_089 && eventi_accesi(); }
     // 0.96 (regola fascicolo_096; app/fascicolo.hpp): il fascicolo, l'incidente con allerta, il volo da seguire, T9. Hanno bisogno della 0.89
     bool fascicolo_acceso() const { return opzioni_.regole.fascicolo_096 && firma_accesa(); }
+    // 1.5.0 (regola ricognizione_109; app/ricognizione.hpp): il tipo di missione «ricognizione». Ha bisogno del giudizio per gradino (0.86) e del
+    // valore dell'informazione del tavolo (1.4.0): a regola spenta il foglio non è offerto
+    bool ricognizione_accesa() const { return opzioni_.regole.ricognizione_109 && opzioni_.regole.tavolo_108 && voto_acceso(); }
+    bool missione_di_ricognizione() const { return ricognizione_accesa() && dm_.ricognizione.attivo; }
+    // il giudizio della ricognizione dal lavoro del tavolo di adesso: lo rifanno la fine del volo, la chiusura del rientro, il tavolo letto da un
+    // file e il tavolo cambiato dalle prove (rigiudica). Fuori dalla simulazione e dall'impronta
+    GiudizioRicognizione giudizio_ricognizione() const;
+    void rigiudica();
+    // le regole con cui vola questo decollo: quelle delle opzioni; in ricognizione il nome automatico è quello delle ricognizioni
+    RegoleVolo regole_del_volo() const {
+        RegoleVolo r = opzioni_.regole;
+        if (missione_di_ricognizione()) r.nome_automatico = opzioni_.nome_automatico_ricognizione;
+        return r;
+    }
     const EventiFascicolo& eventi_096() const { return eventi_096_; }
     // Gli eventi di questa sortita: generati dal seme, dalla data e dal numero della sortita, con sopra quelli imposti (riga di comando
     // `--evento`, e le prove). Li rifà `nuova`, cioè a ogni briefing e a ogni decollo: sono una funzione pura, tornano uguali
@@ -340,6 +354,7 @@ public:
 private:
     void nuova();   // il volo alla partenza, la rotta, una missione nuova; poi il briefing
     void fine_volo();   // chiude il nastro, lo salva, passa al debriefing
+    double tensione_giudizio_ = 0.0;   // 1.5.0: la tensione con cui fine_volo ha giudicato il volo, per rigiudicarlo dopo il tavolo
     void comandi_briefing(const ComandiBanco& c);
     std::vector<VoloProva::Punto> piano_originale() const;
     void disegna_briefing(Tela& t);

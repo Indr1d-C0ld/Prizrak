@@ -1,0 +1,47 @@
+# Il fascicolo del bersaglio di «Occhio della Rhön» (nodo 109, 1.5.0, regola ricognizione_109; docs/05 §10; dossier 08 §4.9), scritto a mano
+# sopra la classe «batteria_ihawk» di classi.toml: quel che qui non c'è viene da lì. È la stessa batteria di Reiterswiesen di «Porta aperta»,
+# spostata di 800 m a nord-est solo in questa missione (data/missioni/occhio_della_rhon.toml, [[ricognizione.sposta]]); due dei sei lanciatori
+# sono esche fredde, che il fascicolo non conosce. La pianta è quella di data/siti/batteria_ihawk.toml (tutta STIMA [B]).
+#
+# [fisso]: le fonti e l'errore non vengono dal seme, ma dal concept (docs/05 §10). Natura:
+#  - satellite «Kobalt» di 11 giorni, scala 1 m, di pomeriggio con le ombre: dati del concept, PROPOSTA DI GIOCO dentro le forbici di
+#    errori.toml (3–20 giorni, 0,5–2 m [B], dossier 18 §4.1–§4.3). L'ora del passaggio, le 15:30, sta fuori dalla forbice di serie (9:30–14,
+#    STIMA): il concept vuole «le ombre del pomeriggio», e ai primi di ottobre a quell'ora il Sole è a circa 25° (CALCOLO del motore);
+#  - schizzo d'agente di 3 giorni (forbice 2–10 giorni, STIMA), con le sue parole: PROPOSTA DI GIOCO;
+#  - la batteria spostata di 800 m verso nord-est dopo il passaggio del satellite: il satellite e le coordinate scritte la mettono dov'era.
+#    È l'errore «mobile spostato» della tabella del concept §5.3 (STIMA), qui fissato.
+# Con l'assistenza «fascicolo senza errori» (docs/05 §12) lo spostamento sparisce, come ogni errore: è dichiarata e segnata.
+
+classe = "batteria_ihawk"
+nome = "Batteria I-HAWK di Reiterswiesen, spostata"
+reparto = "una batteria del 1° battaglione, 1° artiglieria di difesa aerea USA (dossier 30 §1.2 n. 7 [M])"
+conta = "ritrovarla, identificarla, contare i lanciatori con le esche; ascoltare il CWAR e il radar della Wasserkuppe"
+rapporti = "Nessun rapporto d'equipaggio: l'ultima sortita sul sito è di prima dello spostamento."
+esche_note = ["lanciatori gonfiabili o di legno: la NATO li ha (dossier 18 §5.3 [B]); in pace si schierano di rado (dossier 40 §4.5 [A])", "un'esca non ha generatore né cavi, e al termico non ha niente di caldo accanto (docs/05 §5.4)"]
+difese_note = ["la batteria stessa: in pace non spara; il PAR e il CWAR riportano al centro di controllo (MCC Lauda)", "il TPS-43E della Wasserkuppe, 38 km a nord-nord-ovest"]
+fonte_extra = "ascolto ELINT di ieri: il CWAR c'è ancora, nella zona; nessuna posizione utile (dossier 18 §9.1: l'ELINT è buona sull'esistenza, scarsa sul punto [M])"
+
+[fisso]
+satellite_giorni = 11.0
+satellite_scala_m = 1.0
+satellite_ora = 15.5
+satellite_nubi = 0.05
+agente_giorni = 3.0
+carta_anno = 1981
+spostato_m = 800.0
+spostato_verso_gradi = 45.0
+schizzo = "batteria spostata 800 m a nord-est, nel bosco"
+
+# I criteri. Il concept (docs/05 §10) dice «PAR e HPI a 150–250 m l'uno dall'altro; generatori a est; strada bianca che entra dal lato sud»:
+# nella pianta del gioco (data/siti/batteria_ihawk.toml, generata, STIMA [B]) il PAR sta a 53 e 87 m dai due HPI, i generatori stanno a ovest e a
+# sud-ovest dei loro radar e la strada non c'è. Un criterio che il mondo smentisce non serve a identificare: qui quelli che il mondo ha
+# (CALCOLO sulla pianta), come per «Porta aperta». La batteria spostata ha la stessa pianta della posizione permanente (semplificazione del nodo 97)
+[[criteri]]
+corto = "PAR, CWAR AL CENTRO"
+testo = "PAR e CWAR al centro, a 40 m l'uno dall'altro; dietro, a sud-ovest, il BCC e due generatori"
+[[criteri]]
+corto = "2 HPI A 120 M"
+testo = "due HPI a 60 m dal centro, a nord-nord-ovest e a est-sud-est, a 120 m l'uno dall'altro, ognuno col suo generatore"
+[[criteri]]
+corto = "6 RAMPE A N E A E"
+testo = "sei lanciatori a 80–140 m dal centro, tre a nord e tre a est"

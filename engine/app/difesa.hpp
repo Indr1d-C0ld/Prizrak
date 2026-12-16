@@ -113,6 +113,9 @@ struct ElementoSito {
     // generatore, l'elemento resta senza corrente: il suo radar si spegne e non si riaccende, e un HPI senza corrente non ingaggia
     int alimentato_da = -1;
     bool senza_corrente = false;
+    // 1.5.0 (regola ricognizione_109): un'esca fredda al posto del pezzo vero, solo nella missione che lo dice (Occhio della Rhön): la forma del
+    // lanciatore, niente missili, niente generatore (fai_esca)
+    bool esca = false;
 };
 
 // Un MIM-23B in volo, con l'HPI che lo guida
@@ -175,6 +178,9 @@ public:
     const std::vector<Contatto>& beryoza() const { return contatti_; }
     const DatiBeryoza& dati_beryoza() const { return beryoza_; }   // 0.94: per il lampo del radar meteo dei civili (solo disegno)
     const std::vector<ElementoSito>& elementi() const { return elementi_; }
+    // 1.5.0: quel pezzo della batteria della missione è un'esca fredda (niente missili). Vero se c'era
+    bool fai_esca(const std::string& nome);
+    bool esca_istanza(std::size_t istanza) const;   // l'istanza è un'esca
     const std::vector<MissileHawk>& missili() const { return missili_; }   // in volo
     const std::vector<EventoDifesa>& eventi() const { return eventi_; }    // dall'ultima volta che si sono consumati
     void consuma_eventi() { eventi_.clear(); }

@@ -439,7 +439,12 @@ void VoloProva::crea_difesa() {
         // 0.97 (regola avversario_097): in crisi le batterie I-HAWK stanno dove la dispersione le ha portate, oltre agli spostamenti di guerra
         for (const auto& [posto, d] : avv_.batterie_vere)
             if (d[0] != 0.0 || d[1] != 0.0) spostati[posto][0] += d[0], spostati[posto][1] += d[1];
+        // 1.5.0 (regola ricognizione_109): la batteria che il foglio della missione sposta, solo in quella missione
+        if (regole_.ricognizione_109)
+            for (const auto& [posto, d] : mondo_missione_.sposta) spostati[posto][0] += d[0], spostati[posto][1] += d[1];
         difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_, altri_siti_, &spostati);
+        if (regole_.ricognizione_109)
+            for (const std::string& n : mondo_missione_.esche) difesa_->fai_esca(n);
         if (regole_.allerta != 1.0) difesa_->fattore_allerta(regole_.allerta);
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();

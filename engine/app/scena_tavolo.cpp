@@ -181,6 +181,70 @@ void ScenaMissione::carica_tavolo(const std::string& file) {
     LavoroTavolo l = LavoroTavolo::carica(file);
     if (l.impronta != registro_.testa.impronta_finale && l.impronta != impronta()) throw std::runtime_error("tavolo: " + file + " non è di questo volo (impronta diversa)");
     tavolo_ = std::move(l);
+    rigiudica();   // 1.5.0: una ricognizione si giudica col lavoro del tavolo
+}
+
+// --- 1.5.0 (regola ricognizione_109): il giudizio d'una ricognizione dal lavoro del tavolo ---
+
+GiudizioRicognizione ScenaMissione::giudizio_ricognizione() const {
+    FattiRicognizione f;
+    if (!missione_ || !missione_->ricognizione()) return {};
+    f.dati = &missione_->dati().ricognizione;
+    const auto foto = foto_del_tavolo();
+    const auto marche = marche_tavolo();
+    ContestoValore c;
+    c.fascicolo = &volo_->fascicolo_bersaglio();
+    c.tempi = tempi_del_rientro();
+    c.partenza_s = partenza_s();
+    c.visti = visti_del_volo();
+    c.gradino = gradino_del_volo();
+    if (!tavolo_.rapido_saltato) c.rapido = tavolo_.rapido;
+    // il valore del nodo 108, una volta per livello: rilevare, riconoscere, identificare
+    for (int l = 1; l <= 3; ++l) {
+        DatiTavolo d = dati_tavolo();
+        d.livello_richiesto = l;
+        f.valore[static_cast<std::size_t>(l - 1)] = valuta(foto, marche, c, d, volo_->dati_fkp());
+    }
+    f.elint = analisi_elint(volo_->righe_elint(), volo_->dati_rakurs(), volo_->seme_sortita());
+    // le esche del mondo che le foto lasciavano leggere, e quelle dette esca (una per pezzo, per modello imitato)
+    std::map<std::string, std::set<std::string>> viste, dette;
+    for (const FotoTavolo& q : foto)
+        if (q.oggetti)
+            for (const OggettoFkp& o : *q.oggetti)
+                if (o.esca && o.lettura >= LetturaFkp::rilevato) viste[o.modello].insert(o.chi);
+    const ValoreInformazione& v = f.valore[1];
+    for (std::size_t k = 0; k < marche.size() && k < v.esiti.size(); ++k) {
+        const MarcaTavolo& m = marche[k];
+        const EsitoMarca& e = v.esiti[k];
+        if (m.tipo != TIPO_ESCA || e.giudizio != GiudizioMarca::giusta || e.oggetto < 0) continue;
+        for (const FotoTavolo& q : foto)
+            if (q.rullo == m.rullo && q.indice == m.fotogramma && q.oggetti && e.oggetto < static_cast<int>(q.oggetti->size())) {
+                const OggettoFkp& o = (*q.oggetti)[static_cast<std::size_t>(e.oggetto)];
+                if (o.esca) dette[o.modello].insert(o.chi);
+            }
+    }
+    for (const auto& [mod, chi] : viste) f.esche_viste.emplace_back(mod, static_cast<int>(chi.size()));
+    for (const auto& [mod, chi] : dette) f.esche_dette.emplace_back(mod, static_cast<int>(chi.size()));
+    const FascicoloBersaglio& fa = volo_->fascicolo_bersaglio();
+    if (fa.c_e) {
+        f.fascicolo_x = fa.x, f.fascicolo_y = fa.y, f.fascicolo_fx = fa.fx, f.fascicolo_fy = fa.fy;
+        f.fascicolo_spostato = fa.errori.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)];
+    }
+    for (const DichiarazioneFasc& q : volo_->dichiarazioni())
+        f.dichiarazioni.push_back({static_cast<int>(q.verita), q.d == Dichiarazione::e_lui, q.criteri_n, q.criteri_tutti});
+    f.visti = c.visti;
+    f.gradino = c.gradino;
+    f.traccia_s = missione_->traccia_tenuta_s();
+    f.aereo_perso = missione_->aereo_perso();
+    return giudica_ricognizione(f, dati_tavolo());
+}
+
+void ScenaMissione::rigiudica() {
+    if (fase_ != Fase::debriefing || !missione_ || !missione_di_ricognizione()) return;
+    missione_->giudizio_ricognizione(giudizio_ricognizione());
+    if (voto_acceso()) missione_->giudizio_del_gradino(giudica_volo(raccogli_fatti(*missione_, *volo_, gradino_del_volo(), tensione_giudizio_)));
+    registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
+    registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
 }
 
 void ScenaMissione::salva_tavolo(const std::string& file) const { tavolo_.salva(file); }
@@ -222,6 +286,7 @@ void ScenaMissione::chiudi_rientro() {
     rientro_ = Rientro::chiuso;
     tavolo_.chiuso = true;
     menu_t_ = false;
+    rigiudica();   // 1.5.0: il rapporto è consegnato, la ricognizione si giudica su di lui
     pagina_d_ = PAGINA_FOTO;
     if (rulli_foto() > RULLO_VALORE) rullo_d_ = RULLO_VALORE;
     valore_riga_ = 0;

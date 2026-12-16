@@ -213,6 +213,7 @@ void ScenaMissione::apri_scelta() {
         }
         if (q.compiti.attivo() && !opzioni_.regole.compiti_087) continue;   // 0.87: senza la regola quei fogli non hanno un obiettivo
         if (!q.compiti.voli.empty() && !opzioni_.regole.fascicolo_096) continue;   // 0.96: i fogli coi voli dichiarati (T11, T13) vogliono la regola
+        if (q.ricognizione.attivo && !ricognizione_accesa()) continue;   // 1.5.0: i fogli di ricognizione vogliono la regola ricognizione_109
         VoceOrdine o;
         o.guerra = q.guerra_nel_foglio;
         o.dell_editor = k >= del_gioco;
@@ -948,10 +949,14 @@ void ScenaMissione::fine_volo() {
     bool allargata = false;
     {
         const EsitoProve e = volo_->esito_prove();
+        // 1.5.0 (regola ricognizione_109): una ricognizione ha il voto di base dal valore dell'informazione: si giudica prima del gradino. Il
+        // tavolo è ancora da fare: lo rifà rigiudica() quando il lavoro del tavolo cambia
+        tensione_giudizio_ = std::max(stato_.tensione, pavimento_del_volo());
+        if (missione_di_ricognizione()) missione_->giudizio_ricognizione(giudizio_ricognizione());
         if (voto_acceso()) {
             // 0.86 (regola voto_086): il volo giudicato secondo il gradino. Le penalità col nome della regola, il passaggio di gradino, il coefficiente
             const Gradino g = gradino_del_volo();
-            const Giudizio q = giudica_volo(raccogli_fatti(*missione_, *volo_, g, std::max(stato_.tensione, pavimento_del_volo())));
+            const Giudizio q = giudica_volo(raccogli_fatti(*missione_, *volo_, g, tensione_giudizio_));
             missione_->prove_finali(e.negabilita, q.passaggio && !guerra_del_gradino(g));
             allargata = q.passaggio && g == Gradino::guerra_limitata;
             missione_->giudizio_del_gradino(q);
@@ -1237,8 +1242,18 @@ void ScenaMissione::nuova() {
     figurine_.clear();
     visti_missione_ = visti_registro_ = 0;
     impatti_visti_ = 0;
-    // le regole del volo valgono da qui: cambiate in pausa, aspettano il decollo dopo
-    volo_->imposta_regole(opzioni_.regole);
+    // le regole del volo valgono da qui: cambiate in pausa, aspettano il decollo dopo. 1.5.0: in ricognizione l'assistenza «nome automatico» è
+    // quella delle ricognizioni, spenta di serie (decisione C8)
+    volo_->imposta_regole(regole_del_volo());
+    // 1.5.0 (regola ricognizione_109): il mondo di questa sola missione, dal suo foglio. Per tutte le altre è vuoto
+    {
+        VoloProva::MondoMissione mm;
+        if (missione_di_ricognizione()) {
+            for (const SpostamentoMissione& q : dm_.ricognizione.sposta) mm.sposta.emplace_back(q.posto, q.dxy());
+            mm.esche = dm_.ricognizione.esche;
+        }
+        volo_->imposta_mondo_missione(std::move(mm));
+    }
     volo_->imposta_carico(carico_);   // prima della partenza, che rimonta l'aereo con questo (regola carico_075)
     // 0.104 (regola sickels_104, la guarda il volo): le difese che il foglio mette sul bersaglio. In addestramento niente
     volo_->imposta_reparti_foglio(dm_.esercizio.attivo() ? std::vector<DatiReparto>{} : dm_.reparti);
@@ -1254,6 +1269,7 @@ void ScenaMissione::nuova() {
     const StatoTeatro& teatro = addestra ? vuoto : stato_;
     // 0.73.1: l'esercizio vola il giorno scritto nel suo file (il 14 d'estate, coi temporali); prima sempre quello della missione, il 17 ottobre
     data_del_foglio_ = addestra && opzioni_.regole.correzioni_0731;
+    if (missione_di_ricognizione() && dm_.giorno_foglio > 0) data_del_foglio_ = true;   // 1.5.0: la ricognizione vola la notte del suo foglio (la Luna di quella notte)
     int giorno = dm_.giorno_del_volo(data_del_foglio_);
     // 0.85 (regola conflitto_085): `guerra`, la guerra aperta del volo, le armi ferme e il pavimento di tensione vengono dal gradino, e il volo sa il
     // gradino per dare il livello allo schema NATO e alla catena del Patto. A regola spenta, e in addestramento, decide il foglio com'era
@@ -1368,7 +1384,8 @@ void ScenaMissione::nuova() {
             registro_.testa.testo_missione = o.str();
         }
     }
-    registro_.testa.regole = opzioni_.regole.da_scrivere() ? opzioni_.regole.in_testo() : std::string{};   // 1.3.0: anche col solo nome automatico spento
+    // 1.3.0: anche col solo nome automatico spento. 1.5.0: in ricognizione sempre, perché il nome automatico viene da un'altra opzione
+    registro_.testa.regole = regole_del_volo().da_scrivere() || missione_di_ricognizione() ? regole_del_volo().in_testo() : std::string{};
     // 0.75: col carico e l'interfaccia di questo decollo il nastro si rivede uguale anche se domani i consigliati cambiano
     registro_.testa.carico = opzioni_.regole.carico_075 ? carico_.in_testo() : std::string{};
     registro_.testa.interfaccia = opzioni_.regole.carico_075 ? interfaccia_.in_testo() : std::string{};

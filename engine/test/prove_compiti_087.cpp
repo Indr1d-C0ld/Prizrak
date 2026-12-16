@@ -731,13 +731,13 @@ TEST_CASE("compiti 0.87: una missione di prima non ha compiti ed è identica bit
         }
         REQUIRE(p4 >= 0);
         REQUIRE(p5 >= 0);
-        CHECK(quanti == 14);   // dalla 0.104 «Cavalleria a terra», non offerta in guerra fredda; dalla 0.96 anche T11 e T13; dalla 0.89 anche P12 e P18; dalla 0.93 «Zona stretta», il foglio d'esempio della guerra limitata
+        CHECK(quanti == 15);   // dalla 1.5.0 «Occhio della Rhön», offerta in guerra fredda; dalla 0.104 «Cavalleria a terra», non offerta in guerra fredda; dalla 0.96 anche T11 e T13; dalla 0.89 anche P12 e P18; dalla 0.93 «Zona stretta», il foglio d'esempio della guerra limitata
         CHECK(m.ordini().front().nome == "Porta aperta");
         CHECK(m.situazione() == G::guerra_fredda);
         CHECK(m.ordine_scelto() == p4);
         CHECK(m.ordine_offerto(p4));
         CHECK(m.ordine_offerto(p5));
-        CHECK(offerti == 6);   // dalla 0.89 anche P12 e P18, dalla 0.96 T11 e T13
+        CHECK(offerti == 7);   // dalla 1.5.0 anche «Occhio della Rhön»; dalla 0.89 anche P12 e P18, dalla 0.96 T11 e T13
         m.cambia_situazione(1);
         CHECK(m.situazione() == G::crisi);
         CHECK(m.ordine_offerto(p4));

@@ -2229,6 +2229,86 @@ comando 13:40; 351 fotogrammi del ФКП; l'interprete (ufficiale: guerra conven
 identificato al limite. Il ФКП a 2–5 km dalla batteria **rileva** quasi tutti i pezzi e ne riconosce pochi: la copertura «riconoscere»
 resta bassa, e il valore lo dice. Il disegno del tavolo costa circa 4 ms.
 
+### E5.3.28 Il tipo di missione «ricognizione» e «Occhio della Rhön» (nodo 109)
+
+*Nodo 109, versione 1.5.0; regola `ricognizione_109` (A1); decisioni C5, C8 e C13 dell'utente. Codice: `engine/app/ricognizione.hpp`,
+`.cpp` (gli EEI, il giudizio), `missione.cpp` (la sezione `[ricognizione]`, la traccia tenuta, l'esito e il voto), `scena_tavolo.cpp`
+(`giudizio_ricognizione`, `rigiudica`), `volo_prova.cpp` (il mondo della missione), `difesa.cpp` (le esche nella batteria),
+`volo_fascicolo_bersaglio.cpp` (il fascicolo fissato), `pilota_ricognizione.hpp` (il pilota di prova). Dati: `data/missioni/occhio_della_rhon.toml`,
+`data/fascicoli/occhio_della_rhon.toml`. Volume 1, §8.8 e §12.2.9; volume 3, capitolo 3. Fonti: concept 05 §6.3, §8.1, §9, §10, §12;
+dossier 18 §2.1, §11.1, §11.5; dossier 08 §4.9.*
+
+**Il foglio.** Una missione è di ricognizione se il suo foglio ha `[ricognizione]` con almeno un `[[ricognizione.eei]]`; allora `[obiettivi]`
+può non avere primari (il sito resta, per il fascicolo: il centro è quello della batteria, esche escluse). Ogni EEI ha `nome`, `compito`
+(rilevare, riconoscere, identificare, contare, ascoltare), `modelli` (i nomi dei modelli dello schema del fascicolo; vuoto: tutti), `radar`
+(per l'ascolto: una parte del nome del radar nella difesa), `categoria` (nucleari, aeroporti, difese, riserve) o `peso`, e `dichiarata`.
+In più: `traccia_massima_s`, `soglie` (tre numeri decrescenti), `ellisse_buona_km`, `esche` (nomi di pezzi della batteria della
+missione) e `[[ricognizione.sposta]]` (posto, verso in gradi, metri). L'editor la riscrive uguale (`DatiRicognizione::in_toml`). A regola
+spenta il foglio non è offerto.
+
+**Il valore per EEI.** La scena calcola il valore del nodo 108 (§E5.3.27) tre volte, coi livelli richiesti 1, 2 e 3 (rilevare,
+riconoscere, identificare), sulle stesse foto e le stesse marche. Per un EEI di foto, sulle voci dei suoi modelli al livello del compito
+(contare: 1):
+
+    copertura = Σ coperti / Σ pezzi        qualità e giustezza = medie pesate sui pezzi        nuovo = il massimo delle voci
+    valore_EEI = copertura × qualità × giustezza × peso × nuovo × esche
+
+`esche` vale 1, salvo per contare: con esche del mondo che le foto lasciavano rilevare, 0,5 + 0,5 × (dette esca / lette), PROPOSTA DI
+GIOCO. Identificare con `dichiarata`: per la dichiarazione in volo «è lui» giusta (nodo 107) copertura 1, qualità = criteri spuntati /
+criteri, giustezza +1, nuovo come sotto; sbagliata, −1 (esca presa per vera −1, niente −1); vale se dà più delle foto. Ascoltare: l'analisi
+ELINT a terra (nodo 106) del radar il cui nome contiene `radar`, la più stretta; copertura 1, qualità = min(1, `ellisse_buona_km` / semiasse
+lungo), giustezza +1 se il radar vero sta nell'ellisse, −0,5 se no (PROPOSTA DI GIOCO); nuovo × 2 se il fascicolo ha il mobile spostato,
+il radar sta entro 1 km dal bersaglio vero e l'ellisse lascia fuori il posto del fascicolo. Poi:
+
+    totale = (Σ valore_EEI + riga delle esche) × tempestività × politico        parte = totale / Σ pesi
+
+La riga delle esche prese per vere e delle marche senza oggetto, la tempestività e il politico sono quelli del nodo 108 al livello più
+basso. **L'esito e il voto di base** (PROPOSTA DI GIOCO):
+
+| Condizione | Esito | Voto di base |
+|---|---|---|
+| aereo perso | fallita | 1 |
+| traccia tenuta oltre `traccia_massima_s`, o «visti» identificati o fotografati in guerra fredda e in crisi | fallita | 2 |
+| parte ≥ soglia 2 (0,5) | riuscita | 5 da soglia 1 (0,8), se no 4 |
+| parte > 0 | parziale | 3 da soglia 3 (0,25), se no 2 |
+| niente | fallita | 2 |
+
+Sopra il voto di base il giudizio del gradino (§E5.3.6, nodo 86), come per ogni missione. Il giudizio si rifà quando il lavoro del tavolo
+cambia (`rigiudica`: alla chiusura del rientro, al `.tav` riletto): fuori dalla simulazione e dall'impronta. Sul nastro l'intestazione ha
+l'esito e il voto dell'ultima volta che si è salvato.
+
+**La traccia tenuta.** A ogni passo la missione guarda il quadro del centro militare NATO (quello della difesa, coi PAR, i CWAR e i TPS-43E):
+per ogni traccia del Prizrak, l'ultima battuta meno la prima (`TracciaQuadro::t_ultima − t_prima`); il massimo è la traccia tenuta. I 40 s
+in cui il quadro conserva una traccia senza battute (`PERDITA_S`) non contano: il centro non sa più dov'è. Due tratti visti a meno di 40 s
+l'uno dall'altro restano la stessa traccia.
+
+**Il mondo d'una sola missione.** `VoloProva::MondoMissione`: le batterie spostate (sommate agli spostamenti di guerra e della crisi in
+`crea_difesa`) e i pezzi della batteria della missione che sono esche (`DifesaAerea::fai_esca`: niente missili, `ElementoSito::esca`). Nei
+fotogrammi un pezzo esca ha `esca` e il calore d'una lamiera senza niente accanto, come le esche del nodo 97; il fascicolo non lo mette
+nello schema né nella foto del satellite; la dichiarazione lo prende per esca se il punto guardato gli è più vicino che a un pezzo vero.
+Per ogni altra missione `MondoMissione` è vuoto: niente cambia.
+
+**Il fascicolo fissato.** `[fisso]` nel foglio del fascicolo: età e scala del satellite, ora del passaggio, nubi, età dello schizzo, anno
+della carta, lo spostamento del mobile (verso e metri) e le parole dello schizzo. Gli errori dal seme si estraggono e si buttano; resta il
+mobile spostato, con la batteria al passaggio dalla parte opposta al verso. L'assistenza «fascicolo senza errori» toglie anche questo.
+
+**Il giorno.** Una ricognizione vola il giorno della `data` del suo foglio (come gli esercizi dalla 0.73.1): il cielo, la Luna e il
+calendario di quella notte.
+
+**L'assistenza.** `Opzioni::nome_automatico_ricognizione`, di serie spenta: in ricognizione la regola del volo `nome_automatico` viene da
+lì (`ScenaMissione::regole_del_volo`), e le regole si scrivono sempre sul nastro. Il replay la rimette dalla regola del nastro.
+
+**«Occhio della Rhön» in numeri** (il pilota di prova di ricognizione: 90 m sul terreno nelle valli, 215 m negli ultimi 1200 m prima di B,
+dritto su B, la torretta fuori a 4 km, «è lui» a 3 km): 396 s; traccia tenuta 28,9 s; il fotogramma IR migliore con un HPI, un
+generatore, tre lanciatori e due esche; l'ellisse del CWAR 13,6 km, della Wasserkuppe 6,8 km. Senza tavolo parziale col 3, col tavolo
+fatto riuscita. A 120 m nelle valli e a 260 m già da 5 km la traccia è tenuta 52,6 s: fallita.
+
+**Casi di prova** (`engine/test/prove_ricognizione_109.cpp`): il foglio letto, riscritto e i fogli sbagliati rifiutati; il giudizio puro
+(soglie, traccia a 30 e 30,5 s, «visti», aereo perso, l'ellisse dentro, fuori e che smentisce, le esche dette, la dichiarazione giusta e
+sbagliata); la missione col pilota di prova e il tavolo (riuscita), la batteria spostata di 565,7 m a est e a nord solo lì, le esche, il
+fascicolo, l'assistenza, il nastro rigiocato fedele col `.tav`; la stessa fallita oltre 30 s; l'assistenza accesa dalle opzioni; «Porta
+aperta» con `6A78DFAAD2A08B30`, parziale 3, a regola accesa e spenta, e il nastro della 1.4.0 che la spegne.
+
 ## E5.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |

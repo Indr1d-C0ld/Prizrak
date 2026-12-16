@@ -17,6 +17,7 @@
 #include "giudizio.hpp"
 #include "nato.hpp"
 #include "prove.hpp"
+#include "ricognizione.hpp"
 
 namespace prizrak {
 
@@ -188,6 +189,9 @@ struct DatiMissione {
     DatiEsercizio esercizio;                // [esercizio]: un volo d'addestramento, senza obiettivi (nodo 71, app/esercizio.hpp)
     DichiarazioneRifornimento rifornimento;   // [rifornimento] (nodo 90)
     DatiCompiti compiti;                    // [compiti]: i compiti senza bombe (nodo 87). Chi fa decollare a regola spenta li toglie
+    // 1.5.0 (nodo 109, regola ricognizione_109; app/ricognizione.hpp): [ricognizione], il tipo di missione «ricognizione»: gli EEI, le soglie del
+    // voto, la traccia ammessa, il mondo di questa sola missione. Chi fa decollare a regola spenta lo toglie: il foglio non è offerto
+    DatiRicognizione ricognizione;
 };
 
 // Un secondo di volo, per l'analisi: non entra nella simulazione
@@ -286,6 +290,15 @@ public:
     // La finestra dell'ordine, spostata di quanto è durata un'attesa ordinata dal comando e tenuta
     double finestra_s() const { return d_.finestra_s + ritardo_ordinato_s_; }
     bool richiamata() const { return richiamata_; }   // è arrivato un richiamo: chi vola con la fine all'ultimo punto chiude lì anche senza l'obiettivo
+    // --- 1.5.0 (nodo 109, regola ricognizione_109): il tipo di missione «ricognizione» ---
+    bool ricognizione() const { return d_.ricognizione.attivo; }
+    // La traccia più lunga che il centro di controllo della difesa NATO (il quadro militare) ha tenuto sul Prizrak: dalla prima all'ultima
+    // battuta che l'ha aggiornata, in secondi. La missione la misura soltanto: il volo non ne sa niente
+    double traccia_tenuta_s() const { return traccia_tenuta_s_; }
+    // Il giudizio della ricognizione (app/ricognizione.hpp), dalla scena: alla fine del volo e quando il lavoro del tavolo cambia. Con lui l'esito e
+    // il voto di base vengono dal valore dell'informazione e da «visti»; senza, una missione di ricognizione non ha l'obiettivo
+    void giudizio_ricognizione(GiudizioRicognizione g) { ric_ = std::move(g); }
+    const std::optional<GiudizioRicognizione>& giudizio_ricognizione() const { return ric_; }
 
 private:
     void evento(const std::string& testo) { eventi_.push_back({t_, testo}); }
@@ -306,6 +319,8 @@ private:
     std::string frase_del_tratto(int tratto) const;
 
     DatiMissione d_;
+    std::optional<GiudizioRicognizione> ric_;   // 1.5.0
+    double traccia_tenuta_s_ = 0.0;
     Esercizio esercizio_;
     Esercizio compiti_;
     std::vector<RigaDistanze> distanze_;

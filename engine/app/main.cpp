@@ -36,6 +36,7 @@
 //                                              separate da virgole («B2=rakurs», «B1=kab500l*1,colpi=0»; 1.2.0)
 //   prizrak --ric <s>:<t>[:<t>…] ...           con le stesse: a quel secondo la pagina RIC (STAT, poi PAG) e i suoi tasti, da 0, poi TV; più volte.
 //                                              Un −1 in fondo: niente TV, la pagina RIC resta (1.2.0)
+//   prizrak --quote-ricognizione <b>,<s>[,<m>] con --istantanea-debriefing: il pilota di ricognizione a b metri nelle valli e a s sopra B, da m metri (1.5.0)
 //   prizrak --interfaccia <righe> ...          con le stesse: l'interfaccia al decollo, righe separate da virgole («carta_km=10»; 1.2.0)
 //   prizrak --pag-giu <n> ...                  con --istantanea-ordini: PagGiù n volte sulla scheda; con --istantanea-debriefing: sul sommario (0.89.1)
 //   prizrak --configura <km/h> ...             con --istantanea-volo: a quella velocità, col carrello giù, i flap a fondo e l'aerofreno
@@ -97,6 +98,7 @@
 #include "piattaforma/finestra.hpp"
 #include "piattaforma/ingressi.hpp"
 #include "pilota_prova.hpp"
+#include "pilota_ricognizione.hpp"
 #include "pilota_tratti.hpp"
 #include "replay.hpp"
 #include "mascherina.hpp"
@@ -215,6 +217,7 @@ std::string tavolo_scelto;           // --tavolo: il lavoro del tavolo da un fil
 int tavolo_rullo_scelto = -1, tavolo_foto_scelta = 0;   // --tavolo-foto
 std::array<double, 3> lente_scelta{-1.0, -1.0, 0.0};      // --lente
 bool interprete_scelto = false;      // --interprete
+std::array<double, 5> quote_ric{90.0, 215.0, 1200.0, -1.0, -1.0};   // --quote-ricognizione: il pilota di ricognizione, bassa, sopra B e da quanto lontano (1.5.0)
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
 bool blocco_scelto = false;   // per le istantanee: col blocco aperto
@@ -343,8 +346,11 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     // 0.87: un compito senza bombe lo vola il pilota dei tratti: di serie si parte in aria e si finisce all'ultimo punto. Dalla 0.88.1, con
     // --intero, dalla Sosna fino a fermarsi sulla pista (pilota_pista.hpp)
     PilotaTratti pilota_tratti;
+    PilotaRicognizione pilota_ric(quote_ric[0], quote_ric[1], quote_ric[2], quote_ric[3], quote_ric[4]);   // 1.5.0
     const bool compiti = m.dati_missione().compiti.attivo() && secondi != 0.0 && chiudi_scelto < 0.0;
-    if (compiti) {
+    const bool ricognizione = m.missione_di_ricognizione();   // 1.5.0: in tempo di pace nessuno spara: le regole di volo restano di serie
+    if (ricognizione) {
+    } else if (compiti) {
         if (!intero_scelto) m.opzioni_gioco().regole.partenza_in_volo = m.opzioni_gioco().regole.fine_al_punto = true;   // con --intero, le regole di serie e basta
     } else if (chiudi_scelto < 0.0) PilotaProva::regole(m.opzioni_gioco().regole);   // con --chiudi il volo dura pochi secondi: le regole di volo restano di serie, e il coefficiente della sortita si vede a 1
     if (Gradino g{}; !situazione_scelta.empty()) {
@@ -404,7 +410,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
-            ComandiBanco cp = vista.sau ? ComandiBanco{} : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo(), m.missione());   // 0.88.2: col foglio, per la colonna assegnata
+            ComandiBanco cp = vista.sau ? ComandiBanco{} : ricognizione ? pilota_ric.comandi(m.volo(), m.missione()) : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo(), m.missione());   // 0.88.2: col foglio, per la colonna assegnata
             if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
             // 1.2.0: la pagina RIC e i suoi tasti, come li premerebbe il pilota: STAT, PAG fino alla RIC, i tasti, TV
             for (const auto& [passo, tasti] : ric_scelti) {
@@ -446,6 +452,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         // 1.4.0: il lavoro del tavolo da un file, e il rientro a quel passo. Senza, il debriefing come prima
         if (!tavolo_scelto.empty()) m.carica_tavolo(tavolo_scelto);
         if (interprete_scelto) m.lavoro_tavolo().interprete = true;
+        m.rigiudica();   // 1.5.0: una ricognizione si giudica col lavoro del tavolo
         if (rientro_scelto >= 1 && rientro_scelto <= 5) {
             m.apri_rientro(static_cast<ScenaMissione::Rientro>(rientro_scelto));
             if (tavolo_rullo_scelto >= 0) m.scegli_foto_tavolo(static_cast<RulloTavolo>(tavolo_rullo_scelto), std::max(tavolo_foto_scelta - 1, 0));
@@ -461,6 +468,16 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     const Missione& mi = m.missione();
     std::printf("fase %d, fine %d, esito %s, voto %d, tempo %.1f s\n", static_cast<int>(m.fase()), static_cast<int>(mi.fine()),
                 nome_esito(mi.esito()), mi.voto(), mi.tempo());
+    // 1.5.0: una ricognizione dice il suo giudizio e la traccia tenuta dal centro di controllo
+    if (mi.ricognizione()) {
+        int ir = 0, elint = 0;
+        for (const auto& f : m.volo().fotogrammi_rakurs()) ir += f.sensore == SensoreRakurs::ir;
+        elint = static_cast<int>(m.volo().righe_elint().size());
+        std::printf("ricognizione: traccia tenuta %.1f s; nome automatico %s; fotogrammi IR %d, ФКП %zu, righe ELINT %d\n", mi.traccia_tenuta_s(),
+                    m.volo().regole().nome_automatico ? "acceso" : "spento", ir, m.volo().fotogrammi_fkp().size(), elint);
+        if (const auto& g = mi.giudizio_ricognizione())
+            for (const std::string& r : g->righe_testo()) std::printf("  %s\n", r.c_str());
+    }
     for (const auto& e : mi.cronologia(m.volo())) std::printf("  %s %s\n", mi.dati().orologio(e.t).c_str(), e.testo.c_str());
     return 0;
 }
@@ -610,6 +627,10 @@ int main(int argc, char** argv) {
                 if (i + 1 < argc && argv[i + 1][0] != '-') tavolo_scelto = argv[++i];
             }
             else if (a == "--rientro" && i + 1 < argc) rientro_scelto = std::stoi(argv[++i]);
+            else if (a == "--quote-ricognizione" && i + 1 < argc) {
+                const std::string q = argv[++i];
+                std::sscanf(q.c_str(), "%lf,%lf,%lf,%lf,%lf", &quote_ric[0], &quote_ric[1], &quote_ric[2], &quote_ric[3], &quote_ric[4]);
+            }
             else if (a == "--tavolo" && i + 1 < argc) tavolo_scelto = argv[++i];
             else if (a == "--tavolo-foto" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &tavolo_rullo_scelto, &tavolo_foto_scelta);
             else if (a == "--lente" && i + 1 < argc) std::sscanf(argv[++i], "%lf,%lf,%lf", &lente_scelta[0], &lente_scelta[1], &lente_scelta[2]);

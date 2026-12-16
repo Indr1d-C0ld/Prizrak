@@ -48,6 +48,16 @@ struct ClasseFascicolo {
     std::vector<std::string> esche_note, difese_note;
     std::vector<CriterioFasc> criteri;
     bool a_mano = false;                  // il foglio della missione c'era
+    // 1.5.0 (regola ricognizione_109): il foglio d'una missione di ricognizione fissa le fonti e l'errore invece del seme ([fisso]). Il mobile
+    // spostato è dove stava al passaggio del satellite rispetto a oggi; lo schizzo dice in parole quel che l'agente ha visto
+    struct Fisso {
+        bool c_e = false;
+        double sat_eta_g = 0.0, sat_qualita_m = 0.0, sat_ora = 0.0, sat_nubi = 0.0, agente_eta_g = 0.0;
+        int carta_anno = 0;
+        bool spostato = false;
+        double spostato_verso = 0.0, spostato_m = 0.0;
+        std::string schizzo_nota;
+    } fisso;
 };
 
 struct DatiFascicoli {

@@ -351,7 +351,46 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno, 
         if (d.esercizio.attivo()) errore(p, "[compiti] ed [esercizio] nello stesso foglio");
         if (d.nome_primari == "HPI") d.nome_primari = "Tratti";
     }
-    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && d.velivoli <= 0 && !d.esercizio.attivo() && !d.compiti.attivo()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo», «velivoli» o «punto»");
+    // 1.5.0 (nodo 109): [ricognizione], il tipo di missione «ricognizione» (app/ricognizione.hpp). Gli EEI al posto dei bersagli da distruggere
+    if (const auto* r = t["ricognizione"].as_table()) {
+        DatiRicognizione& x = d.ricognizione;
+        x.attivo = true;
+        x.tipo = (*r)["tipo"].value_or(std::string{});
+        x.traccia_massima_s = (*r)["traccia_massima_s"].value_or(0.0);
+        if (const auto* a = (*r)["soglie"].as_array(); a && a->size() == 3)
+            for (std::size_t i = 0; i < 3; ++i) x.soglie[i] = (*a)[i].value_or(x.soglie[i]);
+        if (!(x.soglie[0] >= x.soglie[1] && x.soglie[1] >= x.soglie[2] && x.soglie[2] > 0.0)) errore(p, "[ricognizione] soglie: tre numeri decrescenti, sopra zero");
+        x.ellisse_buona_km = (*r)["ellisse_buona_km"].value_or(x.ellisse_buona_km);
+        x.esche = stringhe(r->get("esche"));
+        if (const auto* a = (*r)["sposta"].as_array())
+            for (const auto& n : *a)
+                if (const auto* q = n.as_table()) {
+                    SpostamentoMissione m;
+                    m.posto = (*q)["posto"].value_or(std::string{"missione"});
+                    m.verso_gradi = (*q)["verso_gradi"].value_or(0.0);
+                    m.metri = (*q)["metri"].value_or(0.0);
+                    x.sposta.push_back(std::move(m));
+                }
+        if (const auto* a = (*r)["eei"].as_array())
+            for (const auto& n : *a)
+                if (const auto* q = n.as_table()) {
+                    Eei e;
+                    e.nome = (*q)["nome"].value_or(std::string{});
+                    if (!compito_da_chiave((*q)["compito"].value_or(std::string{}), e.compito)) errore(p, "[[ricognizione.eei]] «" + e.nome + "»: compito fra rilevare, riconoscere, identificare, contare, ascoltare");
+                    e.modelli = stringhe(q->get("modelli"));
+                    e.radar = (*q)["radar"].value_or(std::string{});
+                    e.categoria = (*q)["categoria"].value_or(std::string{});
+                    e.peso = (*q)["peso"].value_or(0.0);
+                    e.dichiarata = (*q)["dichiarata"].value_or(false);
+                    if (e.compito == CompitoEei::ascoltare && e.radar.empty()) errore(p, "[[ricognizione.eei]] «" + e.nome + "»: l'ascolto vuole il «radar»");
+                    if (e.peso <= 0.0 && e.categoria != "nucleari" && e.categoria != "aeroporti" && e.categoria != "difese" && e.categoria != "riserve")
+                        errore(p, "[[ricognizione.eei]] «" + e.nome + "»: un «peso», o la «categoria» fra nucleari, aeroporti, difese, riserve");
+                    x.eei.push_back(std::move(e));
+                }
+        if (x.eei.empty()) errore(p, "[ricognizione] senza [[ricognizione.eei]]");
+        if (d.compiti.attivo() || d.esercizio.attivo()) errore(p, "[ricognizione] con [compiti] o [esercizio] nello stesso foglio");
+    }
+    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && d.velivoli <= 0 && !d.esercizio.attivo() && !d.compiti.attivo() && !d.ricognizione.attivo) errore(p, "[obiettivi] senza «primari», «colonna», «luogo», «velivoli» o «punto»");
     if (const auto* b = t["briefing"].as_table()) {
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
@@ -931,6 +970,11 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
         if (const QuadroRadar* q = v.quadro_militare()) {
             quadro_sconosciuto_s_ = q->prizrak_sconosciuto_s();
+            // 1.5.0 (ricognizione): la traccia che il centro tiene sul Prizrak: dalla prima all'ultima battuta che l'ha aggiornata. I 40 s in cui
+            // il quadro la conserva senza battute nuove non sono «tenerla»: il centro non sa più dov'è
+            if (d_.ricognizione.attivo)
+                for (const TracciaQuadro& k : q->tracce())
+                    if (k.id_vero == 1) traccia_tenuta_s_ = std::max(traccia_tenuta_s_, k.t_ultima - k.t_prima);   // il Prizrak (ID_PRIZRAK di quadro_radar.cpp)
             nome_quadro_ = q->nome();
             battute_nascoste_ = 0;
             for (const auto& r : d->radar()) battute_nascoste_ += r->nascoste(1);
@@ -1145,6 +1189,8 @@ EsitoMissione Missione::esito() const {
     // chiusa obbedendo conta come missione eseguita bene (U14)
     if (giudizio_ && giudizio_->falso_eseguito) return EsitoMissione::fallita;
     if (giudizio_ && giudizio_->annullata_obbedita && fine_ == FineMissione::rientro) return EsitoMissione::riuscita;
+    // 1.5.0 (regola ricognizione_109): una ricognizione si giudica sul valore dell'informazione e su «visti» (app/ricognizione.hpp)
+    if (d_.ricognizione.attivo && ric_) return ric_->esito == 1 ? EsitoMissione::riuscita : ric_->esito == 2 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= finestra_s() && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
     if (giudizio_ && giudizio_->finestra_fallita) return EsitoMissione::fallita;   // 0.86: in guerra convenzionale l'ondata dipendeva dalla finestra
@@ -1165,6 +1211,8 @@ int Missione::voto_base(bool finestra_fallisce, bool compito_fallito, bool annul
     if (finestra_fallisce && e == EsitoMissione::parziale) e = EsitoMissione::fallita;
     if (compito_fallito && (e == EsitoMissione::riuscita || e == EsitoMissione::parziale)) e = EsitoMissione::fallita;
     if (annullata_obbedita && fine_ == FineMissione::rientro && !compito_fallito) e = EsitoMissione::riuscita;   // 0.88: obbedire subito e rientrare puliti è il voto pieno
+    // 1.5.0: la ricognizione ha il voto dal valore dell'informazione, con le soglie del foglio
+    if (d_.ricognizione.attivo && ric_ && e != EsitoMissione::in_corso && !(annullata_obbedita && fine_ == FineMissione::rientro)) return aereo_perso() ? 1 : ric_->voto_base;
     switch (e) {
         case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
         case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
@@ -1197,6 +1245,8 @@ std::vector<std::string> Missione::osservazioni() const {
     const bool per_gradino = giudizio_ && !esercizio_.attivo();   // 0.86
     if (per_gradino && giudizio_->passaggio) o.push_back(giudizio_->passaggio_testo);   // il passaggio di gradino per colpa nostra: per primo
     if (per_gradino && !giudizio_->nota_carriera.empty()) o.push_back(giudizio_->nota_carriera);   // 0.95 (U11)
+    if (d_.ricognizione.attivo && ric_)
+        for (const std::string& r : ric_->righe_testo()) o.push_back(r);   // 1.5.0: il giudizio della ricognizione, per primo
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     // 0.88.2 (regola correzione_0882): contro un ostacolo del mondo non è «contro il terreno», e si dice quale
     if (fine_ == FineMissione::schianto)
@@ -1508,6 +1558,7 @@ std::string DatiMissione::in_toml() const {
         t += "lat = " + numero(reparti_geo[k][0]) + "\nlon = " + numero(reparti_geo[k][1]) + "\nprua = " + numero(r.prua) + "\npezzi = " + std::to_string(r.pezzi) +
              "\nintervallo_m = " + numero(r.intervallo_m) + "\n" + (r.faar ? "faar = true\n" : "");
     }
+    t += ricognizione.in_toml();   // 1.5.0
     t += "\n[briefing]\ntimbro = " + tra_virgolette(timbro) + "\nesemplare = " + tra_virgolette(esemplare) + "\nprotocollo = " + tra_virgolette(protocollo) + "\nfoto = " + tra_virgolette(foto) + "\nrighe = [\n";
     for (const auto& r : righe_modello) t += "  " + tra_virgolette(r) + ",\n";
     return t + "]\n";

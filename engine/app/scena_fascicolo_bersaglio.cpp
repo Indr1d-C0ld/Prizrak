@@ -118,8 +118,10 @@ void ScenaMissione::prepara_fascicolo() {
         if (const DifesaAerea* d = volo_->difesa()) {
             double cx = 0.0, cy = 0.0;
             int n = 0;
+            // 1.5.0: una ricognizione non ha primari: il centro è quello della batteria del sito, esche escluse
+            const bool tutta = dm_.primari.empty() && dm_.ricognizione.attivo && dm_.sito == "batteria_ihawk";
             for (const auto& e : d->elementi())
-                if (e.posto == dm_.posto && std::find(dm_.primari.begin(), dm_.primari.end(), e.ruolo) != dm_.primari.end()) {
+                if (e.posto == dm_.posto && (tutta ? e.batteria >= 0 && !e.esca : std::find(dm_.primari.begin(), dm_.primari.end(), e.ruolo) != dm_.primari.end())) {
                     const Istanza& i = d->istanze()[e.istanza];
                     cx += i.x, cy += i.y, ++n;
                 }
@@ -237,6 +239,7 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
                 legenda.push_back(std::to_string(numero_el) + ". " + std::to_string(quanti) + " × " + carta_sf(e.nome));
             }
             int yl = colonna(sx, sy + sl + 6, {"Schizzo d'agente, " + numero(a ? a->eta_giorni : 0.0, 0) + " giorni fa: da verificare (dossier 18 §9.1)."}, 200, tinta::S_NERO);
+            if (a && !a->nota.empty()) yl = colonna(sx, yl + 2, {"«" + a->nota + "»"}, 200, tinta::MATITA_BLU);   // 1.5.0: quel che l'agente ha scritto
             colonna(sx, yl + 2, legenda, 200, tinta::GRAFITE);
             break;
         }
@@ -289,7 +292,7 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
             for (const FonteFasc& q : f.fonti) {
                 if (q.genere == "satellite") righe.push_back("  satellite «Kobalt», " + numero(q.eta_giorni, 0) + " giorni, scala " + numero(q.qualita_m, 1) + " m.");
                 else if (q.genere == "carta") righe.push_back("  carta 1:50 000, edizione " + std::to_string(q.anno) + ".");
-                else if (q.genere == "agente") righe.push_back("  agente, " + numero(q.eta_giorni, 0) + " giorni, schizzo.");
+                else if (q.genere == "agente") righe.push_back("  agente, " + numero(q.eta_giorni, 0) + " giorni, schizzo" + (q.nota.empty() ? std::string(".") : ": «" + q.nota + "»."));
                 else righe.push_back("  " + q.nota + ".");
             }
             righe.push_back("");

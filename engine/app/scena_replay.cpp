@@ -84,6 +84,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     }
     versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
     live_->opzioni_gioco().regole = RegoleVolo::da_testo(nastro_.testa.regole);   // le regole del nastro, non quelle di adesso
+    live_->opzioni_gioco().nome_automatico_ricognizione = live_->opzioni_gioco().regole.nome_automatico;   // 1.5.0: in ricognizione la regola del nastro
     // fino alla 0.57 la struttura non si rompeva: il nastro si rivede com'è stato volato
     {
         int a = 0, b = 0;
@@ -207,6 +208,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 1.4.0: il rientro, il tavolo luminoso e il valore dell'informazione (regola tavolo_108). Un nastro di prima non ha avuto il tavolo né
         // l'assistenza «fascicolo senza errori»: la regola spenta. Il confronto guarda anche il primo numero
         if (letti >= 2 && (a < 1 || (a == 1 && b < 4))) live_->opzioni_gioco().regole.tavolo_108 = false, live_->opzioni_gioco().regole.fascicolo_esatto = false;
+        // 1.5.0: le missioni di ricognizione e «Occhio della Rhön» (regola ricognizione_109). Un nastro di prima non ne ha: il mondo, il giorno e il
+        // voto di prima
+        if (letti >= 2 && (a < 1 || (a == 1 && b < 5))) live_->opzioni_gioco().regole.ricognizione_109 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

@@ -33,6 +33,9 @@ struct Opzioni {
     OpzioniGrafica grafica;
     RegoleVolo regole;
     bool tastiera_italiana = true;   // le scritte della mascherina
+    // 1.5.0 (nodo 109, decisione C8; regola ricognizione_109): l'assistenza dichiarata «nome automatico» nelle missioni di ricognizione, spenta di
+    // serie. Si può accendere, ed è segnata come quella delle altre missioni (RegoleVolo::nome_automatico): sul nastro va la regola del volo
+    bool nome_automatico_ricognizione = false;
     RegolazioniBrandeggio brandeggio;
 
     bool operator==(const Opzioni&) const = default;

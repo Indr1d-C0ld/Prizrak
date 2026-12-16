@@ -96,18 +96,18 @@ TEST_CASE("0.89.1: la scheda tiene tutti gli ordini a pagine di otto; quelli del
     dell_editor(dir, "lauda", "rapida_R-ABCDE-000001", "Partita veloce", 555);   // le partite veloci non sono ordini della scheda
     auto mp = scheda(dir);
     ScenaMissione& m = *mp;
-    REQUIRE(m.ordini().size() == 16u);   // 0.104: quattordici del gioco («Cavalleria a terra», № 22); 0.96: tredici (T11 e T13, № 20 e 21); 0.93: undici («Zona stretta», № 19), più i due dell'editor
-    for (int i = 0; i < 14; ++i) {   // 0.104: quattordici
+    REQUIRE(m.ordini().size() == 17u);   // 1.5.0: quindici del gioco («Occhio della Rhön», № 23); 0.104: quattordici («Cavalleria a terra», № 22); 0.96: tredici (T11 e T13, № 20 e 21); 0.93: undici («Zona stretta», № 19), più i due dell'editor
+    for (int i = 0; i < 15; ++i) {   // 1.5.0: quindici
         CHECK_FALSE(m.ordini()[static_cast<std::size_t>(i)].dell_editor);
         CHECK(m.ordini()[static_cast<std::size_t>(i)].ordine == 9 + i);
     }
-    CHECK(m.ordini()[14].dell_editor);
-    CHECK(m.ordini()[14].nome == "Porta socchiusa");
     CHECK(m.ordini()[15].dell_editor);
-    CHECK(m.ordini()[15].nome == "Misura mia");
-    CHECK(m.pagine_ordini() == 2);
-    CHECK(m.etichetta_ordine(14).find("DALL'EDITOR") == 0);
+    CHECK(m.ordini()[15].nome == "Porta socchiusa");
+    CHECK(m.ordini()[16].dell_editor);
+    CHECK(m.ordini()[16].nome == "Misura mia");
+    CHECK(m.pagine_ordini() == 3);   // 1.5.0: diciassette ordini, tre pagine
     CHECK(m.etichetta_ordine(15).find("DALL'EDITOR") == 0);
+    CHECK(m.etichetta_ordine(16).find("DALL'EDITOR") == 0);
     CHECK(m.etichetta_ordine(0) == m.ordini()[0].difficolta);
     // la scheda si apre come prima: guerra fredda, su «Poligono in casa», pagina 1
     CHECK(m.situazione() == G::guerra_fredda);
@@ -116,7 +116,7 @@ TEST_CASE("0.89.1: la scheda tiene tutti gli ordini a pagine di otto; quelli del
     // senza le missioni dell'editor: dieci ordini, due pagine
     {
         auto solo = scheda(cartella("solo_gioco"));
-        CHECK(solo->ordini().size() == 14u);   // 0.104: con «Cavalleria a terra»
+        CHECK(solo->ordini().size() == 15u);   // 0.104: con «Cavalleria a terra»; 1.5.0: con «Occhio della Rhön»
         CHECK(solo->pagine_ordini() == 2);
     }
 }
@@ -127,7 +127,7 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     dell_editor(dir, "misura", "misura_mia", "Misura mia", 120);
     auto mp = scheda(dir);
     ScenaMissione& m = *mp;
-    REQUIRE(m.ordini().size() == 16u);   // 0.104: con «Cavalleria a terra» la pagina 2 è piena
+    REQUIRE(m.ordini().size() == 17u);   // 0.104: con «Cavalleria a terra» la pagina 2 è piena; 1.5.0: con «Occhio della Rhön» «Misura mia» va sulla pagina 3
     // pagina 1: 1 e 8
     m.passo(tasto(0), DT);
     CHECK(m.ordine_scelto() == 0);
@@ -139,7 +139,8 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     CHECK(m.pagina_ordini() == 1);
     CHECK(m.ordine_scelto() == 8);
     CHECK(m.testo_riga_ordine(8).rfind("1.  № 17", 0) == 0);   // fino alla 0.89.0: «·   № 17»
-    CHECK(m.testo_riga_ordine(14).rfind("7.  № 9  Porta socchiusa", 0) == 0);   // 0.93: la terza riga è «Zona stretta», № 19; 0.96: la quarta e la quinta T11 e T13; 0.104: la sesta «Cavalleria a terra», № 22
+    CHECK(m.testo_riga_ordine(14).rfind("7.  № 23", 0) == 0);   // 1.5.0: «Occhio della Rhön»
+    CHECK(m.testo_riga_ordine(15).rfind("8.  № 9  Porta socchiusa", 0) == 0);   // 0.93: la terza riga è «Zona stretta», № 19; 0.96: la quarta e la quinta T11 e T13; 0.104: la sesta «Cavalleria a terra», № 22
     // i tasti ora sono le righe di questa pagina
     m.passo(tasto(2), DT);
     CHECK(m.ordine_scelto() == 10);
@@ -151,14 +152,19 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     CHECK(m.ordine_scelto() == 13);
     m.passo(tasto(6), DT);
     CHECK(m.ordine_scelto() == 14);
-    m.passo(tasto(7), DT);   // 0.104: l'ottava riga c'è, «Misura mia» (alla 0.96 non c'era e non cambiava niente)
+    m.passo(tasto(7), DT);   // 0.104: l'ottava riga c'è, «Misura mia» (alla 0.96 non c'era e non cambiava niente); 1.5.0: «Porta socchiusa»
     CHECK(m.ordine_scelto() == 15);
     m.passo(tasto(1), DT);
     CHECK(m.ordine_scelto() == 9);
-    // oltre l'ultima pagina non si va; PagSu torna alla prima, sul primo ordine offerto («Poligono in casa»)
+    // 1.5.0: la pagina 3, con «Misura mia»; oltre l'ultima pagina non si va; PagSu torna alla prima, sul primo ordine offerto («Poligono in casa»)
     m.passo(pag(1), DT);
+    CHECK(m.pagina_ordini() == 2);
+    CHECK(m.ordine_scelto() == 16);
+    m.passo(pag(1), DT);
+    CHECK(m.pagina_ordini() == 2);
+    CHECK(m.ordine_scelto() == 16);
+    m.passo(pag(-1), DT);
     CHECK(m.pagina_ordini() == 1);
-    CHECK(m.ordine_scelto() == 9);
     m.passo(pag(-1), DT);
     CHECK(m.pagina_ordini() == 0);
     CHECK(m.ordine_scelto() == indice(m, "Poligono in casa"));
@@ -173,7 +179,7 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     m.passo(clic(q0.x + 100, q0.y + 10), DT);
     CHECK(m.ordine_scelto() == 8);
     // le righe stanno sopra la riga della pagina, e dentro il foglio
-    for (int i = 0; i < 16; ++i) {
+    for (int i = 0; i < 17; ++i) {
         const Rettangolo q = m.riga_ordine(i);
         CHECK(q.y + q.h <= r.y);
         CHECK(q.y >= ScenaMissione::RIGA_SITUAZIONE.y + ScenaMissione::RIGA_SITUAZIONE.h);
@@ -196,7 +202,8 @@ TEST_CASE("0.89.1: i tasti 1–8 sono le righe della pagina che si vede; PagSu e
     {
         auto s = scheda(dir);
         s->passo(pag(1), DT);
-        s->passo(tasto(7), DT);   // «Misura mia» (0.93: la quinta riga; 0.96: la settima; 0.104: l'ottava)
+        s->passo(pag(1), DT);
+        s->passo(tasto(0), DT);   // «Misura mia» (0.93: la quinta riga; 0.96: la settima; 0.104: l'ottava; 1.5.0: la prima della pagina 3)
         s->passo(tasto(9), DT);
         CHECK(s->fase() == ScenaMissione::Fase::editor);
         CHECK(s->missione_editor().nome == "Misura mia");
@@ -208,11 +215,11 @@ TEST_CASE("0.89.1: cambiando situazione la scelta resta su un ordine offerto, pr
     dell_editor(dir, "porta_aperta", "copia_porta", "Porta socchiusa");
     auto mp = scheda(dir);
     ScenaMissione& m = *mp;
-    REQUIRE(m.ordini().size() == 15u);   // 0.104: con «Cavalleria a terra»
+    REQUIRE(m.ordini().size() == 16u);   // 0.104: con «Cavalleria a terra»; 1.5.0: con «Occhio della Rhön»
     m.passo(pag(1), DT);
-    m.passo(tasto(6), DT);   // «Porta socchiusa» (0.93: la quarta riga; 0.96: la sesta; 0.104: la settima): solo guerra convenzionale, in guerra fredda non è offerta
-    REQUIRE(m.ordine_scelto() == 14);
-    CHECK_FALSE(m.ordine_offerto(14));
+    m.passo(tasto(7), DT);   // «Porta socchiusa» (0.93: la quarta riga; 0.96: la sesta; 0.104: la settima; 1.5.0: l'ottava): solo guerra convenzionale, in guerra fredda non è offerta
+    REQUIRE(m.ordine_scelto() == 15);
+    CHECK_FALSE(m.ordine_offerto(15));
     m.cambia_situazione(0);
     CHECK(m.ordine_scelto() == 8);   // sulla stessa pagina, «Bersaglio di controllo»
     CHECK(m.pagina_ordini() == 1);
@@ -247,10 +254,10 @@ TEST_CASE("0.89.1: nessuna scritta della scheda esce dalla sua riga, per ogni or
         const Carattere::Ingombro g = f.ingombro(s);
         return x + g.dx + g.w;
     };
-    REQUIRE(m.ordini().size() == 14u);   // 0.104: con «Cavalleria a terra»; 0.96: con T11 e T13; 0.93: con «Zona stretta»
+    REQUIRE(m.ordini().size() == 15u);   // 1.5.0: con «Occhio della Rhön»; 0.104: con «Cavalleria a terra»; 0.96: con T11 e T13; 0.93: con «Zona stretta»
     // i primi undici, come alla 0.102, e dalla 0.104 «Cavalleria a terra» (il 13). I sommari di T11 e T13 (11 e 12) escono dalla riga e si
     // tagliano coi puntini: visto alla 0.104, non toccato
-    for (const int i : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13}) {
+    for (const int i : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14}) {   // 1.5.0: e «Occhio della Rhön» (il 14)
         const auto& o = m.ordini()[static_cast<std::size_t>(i)];
         CAPTURE(o.nome);
         const Rettangolo q = m.riga_ordine(i);

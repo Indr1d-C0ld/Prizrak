@@ -1357,6 +1357,22 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     }
 }
 
+bool DifesaAerea::fai_esca(const std::string& nome) {
+    for (ElementoSito& e : elementi_)
+        if (e.posto.empty() && e.nome == nome) {
+            e.esca = true;
+            e.missili = 0;
+            return true;
+        }
+    return false;
+}
+
+bool DifesaAerea::esca_istanza(std::size_t istanza) const {
+    for (const ElementoSito& e : elementi_)
+        if (e.esca && e.istanza == istanza) return true;
+    return false;
+}
+
 std::uint64_t DifesaAerea::impronta() const {
     std::uint64_t h = 0;
     for (const auto& b : batterie_) h = (h ^ static_cast<std::uint64_t>(b.stato)) * 0x9E3779B97F4A7C15ull;

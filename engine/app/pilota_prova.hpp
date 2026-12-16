@@ -189,6 +189,9 @@ public:
     }
 
     const PilotaPista& pista() const { return pista_; }
+    // 1.5.0: la quota sul terreno fuori dall'attacco, cambiata strada facendo (il pilota di ricognizione, pilota_ricognizione.hpp). Chi non la
+    // chiama vola come prima
+    void quota(double q) { quota_ = q; }
 
 private:
     std::string bersaglio_;

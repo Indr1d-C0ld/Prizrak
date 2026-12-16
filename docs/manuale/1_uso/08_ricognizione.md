@@ -357,8 +357,8 @@ Se marcate anche voi lo stesso pezzo, conta la vostra marca.
 
 ### 8.7.5 Il valore dell'informazione
 
-Al debriefing, pagina FOTO, il settimo rullo **VAL**. **Non entra nel voto né nell'esito delle missioni di oggi**: è un numero a sé, una
-STIMA da tarare, che conterà con le missioni di ricognizione (il nodo dopo) e nella campagna.
+Al debriefing, pagina FOTO, il settimo rullo **VAL**. **Non entra nel voto né nell'esito delle missioni d'attacco**: è un numero a sé,
+una STIMA da tarare. Dalla 1.5.0, nelle **missioni di ricognizione**, diventa il voto (§8.8).
 
     valore = Σ voci ( copertura × qualità × giustezza × peso × nuovo ) × tempestività × politico
 
@@ -413,3 +413,49 @@ produce un attacco contro un'esca.
 Lo stereo vuole due fotogrammi sovrapposti al 60 % e la parallasse d'ogni oggetto; il tavolo ha i fotogrammi come immagini, e i
 fotogrammi del ФКП guardano di taglio. L'altezza dall'ombra vuole un'ombra misurabile: nei 16 grigi a queste scale un mezzo fa due o
 tre punti, e l'ombra uno. Restano fuori, e lo si scrive: non erano piccoli.
+
+## 8.8 Le missioni di ricognizione (dalla 1.5.0)
+
+*Regola `ricognizione_109`. La prima è «Occhio della Rhön» (capitolo 12, §12.2.9). I numeri sono PROPOSTA DI GIOCO, scritti nel foglio
+della missione; le formule nel volume 2, §E5.3.28.*
+
+Una missione d'attacco si giudica sui bersagli distrutti; una di ricognizione **su ciò che portate a casa e su chi vi ha visto**.
+L'ordine non elenca bersagli: elenca gli **EEI**, gli elementi d'informazione che il comando vuole, ognuno col suo compito:
+
+| Compito | Che cosa chiede | Da dove viene |
+|---|---|---|
+| **rilevare** | che il pezzo ci sia, e dove | i fotogrammi (ФКП, Rakurs) e le vostre marche al tavolo |
+| **riconoscere** | la classe: radar, rampa, mezzo | come sopra, a un dettaglio più fine |
+| **identificare** | il tipo | le foto, oppure **la vostra dichiarazione in volo** sulla pagina FASC (§8.5): «è lui» giusto vale l'identificazione, coi criteri spuntati come qualità |
+| **contare** | quanti sono, **esche comprese** | le marche al tavolo: metà del valore viene dal dire quali sono esche |
+| **ascoltare** | il radar sentito e messo in un'ellisse | l'ELINT del Rakurs e l'analisi a terra (§8.3): più stretta l'ellisse, meglio |
+
+Ogni EEI ha il peso della sua categoria (nucleari 4, aeroporti 3, difese e comandi 2, riserve e ponti 1). Il **valore** è quello del
+tavolo (§8.7.5) portato sugli EEI: copertura × qualità × giustezza × peso × nuovo, poi × tempestività × politico. Un'informazione che
+**smentisce il fascicolo** (la batteria non è dove la mette il satellite) vale il doppio.
+
+**Il voto.** La parte del valore pieno (la somma dei pesi) contro le soglie del foglio. In «Occhio della Rhön»: dall'80 % il 5, dal 50 %
+il 4 (e la missione è riuscita), dal 25 % il 3, sotto il 2 (parziale); niente, fallita col 2. Poi le regole del gradino, come in ogni
+missione (§12.1.7): le prove in mano all'occidente tolgono punti.
+
+**Il fallimento.** Comunque siano le foto, la missione è **fallita**:
+- se il **centro di controllo** della difesa NATO vi tiene una traccia più a lungo di quanto il foglio ammette (in «Occhio della Rhön»
+  30 s), dalla prima all'ultima battuta che la aggiorna. Il quadro del centro prende il TPS-43E e i radar di scoperta delle batterie (PAR
+  e CWAR): passare sopra una batteria vuol dire farsi vedere da lei;
+- se in pace vi hanno **identificati a vista o fotografati**;
+- se l'aereo è perso.
+
+**Il tavolo conta.** Nelle missioni di ricognizione il rapporto **è** il prodotto: il voto si dà quando consegnate il rapporto (chiudete
+il tavolo). Nel gioco in finestra il rientro si apre da solo; se saltate il tavolo, i pezzi che le foto lasciavano vedere e che non avete
+marcato valgono −1. L'interprete del reggimento (§8.7.4) marca per voi, coi suoi errori: è un'assistenza dichiarata.
+
+**Il nome automatico è spento.** In ricognizione l'identificazione la dichiarate voi (decisione C8): torretta e HUD dicono solo ciò che la
+fisica permette, rilevato o la classe. L'assistenza si accende dalle opzioni, scheda TORRETTA, sezione RICOGNIZIONE, **NOME IN RICOGNIZIONE**, ed è segnata.
+
+**La notte del foglio.** Una ricognizione si vola il giorno scritto nel suo foglio, con la sua Luna: «Occhio della Rhön» il 3 ottobre
+1986, Luna nuova. Le missioni d'attacco volano il 17 ottobre, come sempre.
+
+**Che cosa non c'è ancora.** Gli altri tipi di missione del concept (la foto obliqua dal confine, l'ascolto elettronico lungo il confine,
+il conteggio di REFORGER, i Pershing dispersi, la ricognizione della rotta, quella meteo, la доразведка, il controllo dei risultati, la
+navale) e la variante di ricognizione di «Occhio spento» in guerra fredda e in crisi; il tipo ricognizione nella partita veloce; la
+ricognizione NATO sulla nostra base (la simmetria); le foto come riferimento delle missioni dopo (la campagna).

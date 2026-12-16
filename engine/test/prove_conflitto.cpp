@@ -404,14 +404,14 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
             if (m.ordini()[static_cast<std::size_t>(i)].file.rfind(DATI + "/missioni", 0) == 0) r.push_back(i);
         return r;
     };
-    REQUIRE(del_gioco().size() == 14u);   // dalla 0.104 «Cavalleria a terra»; dalla 0.96 T11 e T13; dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
+    REQUIRE(del_gioco().size() == 15u);   // dalla 1.5.0 «Occhio della Rhön»; dalla 0.104 «Cavalleria a terra»; dalla 0.96 T11 e T13; dalla 0.93 «Zona stretta»;   // dalla 0.89 anche P12 e P18   // dalla 0.87 con «Poligono in casa» e «Misura»
     const auto offerti_del_gioco = [&] {
         int n = 0;
         for (const int i : del_gioco()) n += m.ordine_offerto(i);
         return n;
     };
     CHECK(m.situazione() == G::guerra_fredda);
-    CHECK(offerti_del_gioco() == 6);   // dalla 0.96 anche T11 e T13; in pace non si colpisce: dei sei attacchi nessuno; dalla 0.87 ci sono i due compiti senza bombe, dalla 0.89 anche P12 e P18
+    CHECK(offerti_del_gioco() == 7);   // dalla 1.5.0 anche «Occhio della Rhön», solo in guerra fredda; dalla 0.96 anche T11 e T13; in pace non si colpisce: dei sei attacchi nessuno; dalla 0.87 ci sono i due compiti senza bombe, dalla 0.89 anche P12 e P18
     // freccia a destra, una pressione: un gradino. Tenuta non corre
     ComandiBanco destra, sinistra, niente;
     destra.volo.dir_x = 1, sinistra.volo.dir_x = -1;

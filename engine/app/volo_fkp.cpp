@@ -295,6 +295,7 @@ std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& c
             const auto it = nomi.find(k);
             q.modello = i.modello, q.nome = it != nomi.end() ? it->second : i.modello->nome, q.x = i.x, q.y = i.y, q.z = i.z, q.relitto = i.relitto;
             q.chi = "d" + std::to_string(k);
+            if (difesa_->esca_istanza(k)) q.esca = true, q.termico = 1;   // 1.5.0: un pezzo della batteria che è un'esca fredda (Occhio della Rhön)
             prova(std::move(q));
         }
     }

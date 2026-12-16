@@ -52,6 +52,7 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "aiuti" && leggi_numero(t, 0, 1, v)) o.aiuti = v != 0.0;
         if (k == "uscita_nitida" && leggi_numero(t, 0, 1, v)) o.uscita_nitida = v != 0.0;
         if (k == "tastiera_italiana" && leggi_numero(t, 0, 1, v)) o.tastiera_italiana = v != 0.0;
+        if (k == "nome_automatico_ricognizione" && leggi_numero(t, 0, 1, v)) o.nome_automatico_ricognizione = v != 0.0;   // 1.5.0
         if (k == "volume_generale" && leggi_numero(t, 0, 10, v)) o.volume_generale = static_cast<int>(v);
         if (k == "volume_effetti" && leggi_numero(t, 0, 10, v)) o.volume_effetti = static_cast<int>(v);
         if (k == "tono_hz") leggi_numero(t, 300.0, 3000.0, o.tono_hz);
@@ -107,7 +108,8 @@ void Opzioni::scrivi(const std::string& percorso) const {
     const std::filesystem::path p(percorso);
     if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path());
     std::ofstream f(percorso);
-    f << "aiuti=" << (aiuti ? 1 : 0) << "\nuscita_nitida=" << (uscita_nitida ? 1 : 0) << "\ntastiera_italiana=" << (tastiera_italiana ? 1 : 0) << "\nattesa_aiuto_s=" << attesa_aiuto_s << "\nvolume=" << volume
+    f << "aiuti=" << (aiuti ? 1 : 0) << "\nuscita_nitida=" << (uscita_nitida ? 1 : 0) << "\ntastiera_italiana=" << (tastiera_italiana ? 1 : 0)
+      << "\nnome_automatico_ricognizione=" << (nome_automatico_ricognizione ? 1 : 0) << "\nattesa_aiuto_s=" << attesa_aiuto_s << "\nvolume=" << volume
       << "\ninverti_mouse=" << (brandeggio.inverti_mouse ? 1 : 0) << "\nconteggi_per_campo=" << brandeggio.conteggi_per_campo << "\npixel_fondo_scala=" << brandeggio.pixel_fondo_scala
       << "\nfondo_scala=" << brandeggio.fondo_scala << "\nlento=" << brandeggio.lento << "\nzona_morta=" << brandeggio.zona_morta << "\nesponente=" << brandeggio.esponente
       << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
@@ -248,6 +250,10 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     // 1.3.0 (nodo 107, decisione C8): l'assistenza dichiarata «nome automatico». Non rende il volo non standard: cambia ciò che si legge, non il volo
     interr(generale, "", "NOME DEL BERSAGLIO", "ASSISTENZA. AUTOMATICO: TORRETTA E HUD DANNO IL NOME DALLA LISTA. DICHIARATO: SOLO CIÒ CHE LA FISICA PERMETTE, RILEVATO O LA CLASSE; IL TIPO LO DICHIARATE SULLA PAGINA FASC. IL DEBRIEFING LA SEGNA. VALE DAL PROSSIMO DECOLLO.",
            o_.regole.nome_automatico, "AUTOMATICO", "DICHIARATO");
+    // 1.5.0 (nodo 109, decisione C8): la stessa assistenza nelle missioni di ricognizione, dove è spenta di serie
+    interr(generale, "", "NOME IN RICOGNIZIONE", "ASSISTENZA, NELLE MISSIONI DI RICOGNIZIONE. DI SERIE DICHIARATO: L'IDENTIFICAZIONE LA DICHIARA IL PILOTA. AUTOMATICO: COME NELLE ALTRE MISSIONI. IL DEBRIEFING LA SEGNA. VALE DAL PROSSIMO DECOLLO.",
+           o_.nome_automatico_ricognizione, "AUTOMATICO", "DICHIARATO");
+    voci_.back().scheda = torretta, voci_.back().sezione = "RICOGNIZIONE";   // la scheda GENERALE è piena: sta con la torretta, che dà il nome
     // 1.4.0 (nodo 108, docs/05 §12): l'assistenza dichiarata «fascicolo senza errori». Come il nome automatico, non rende il volo non standard
     interr(generale, "", "FASCICOLO SENZA ERRORI", "ASSISTENZA. SÌ: IL FASCICOLO DEL BERSAGLIO NON HA GLI ERRORI DAL SEME (IL MOBILE SPOSTATO, L'ESCA, LA DIFESA NON SEGNATA, LE COORDINATE, LO SCHIZZO). IL DEBRIEFING LA SEGNA. VALE DAL PROSSIMO DECOLLO.",
            o_.regole.fascicolo_esatto);

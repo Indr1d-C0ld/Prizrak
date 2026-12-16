@@ -478,6 +478,31 @@ mezzo (non si è trovato quale fosse, dossier 40 §5.1).
 
 Il tablet è una periferica moderna del giocatore. Riproduce i pannelli disegnati per la cabina immaginaria del 1986, comprese le cornici e le legende. La barra di collegamento appartiene all'app Android e rimane fuori dalla rappresentazione storica.
 
+## La ricognizione sovietica in Guerra fredda: che cosa è ricostruito («Occhio della Rhön»)
+
+*Dalla 1.5.0 (volume 1, §8.8 e §12.2.9; volume 2, §E5.3.28). Fonti: dossier 18 (§2.1, §4, §7, §9.1, §11.1, §11.5), dossier 08 §4.9,
+concept 05 §6, §8, §9, §10.*
+
+**Che cosa è storia.** La ricognizione aerea sovietica aveva un piano del fronte e quattro categorie di bersagli: armi nucleari e depositi;
+aeroporti; difese aeree, posti comando e centri di guerra elettronica; riserve, depositi e vie d'accesso [M]. In tempo di pace i voli
+veri restavano dalla propria parte: le foto oblique a lunga focale dal confine, l'ascolto elettronico lungo la frontiera (il «Tangazh»,
+l'Il-20, dall'altra parte l'RC-135), i satelliti a pellicola che portavano a terra immagini vecchie di giorni [M]. Le batterie I-HAWK della
+NATO avevano una posizione permanente e in tensione si spostavano, anche ogni notte [M]; le esche gonfiabili per radar e mezzi c'erano [B],
+e si schieravano quando la minaccia cresceva [A]. Gli agenti del GRU e della Stasi davano schizzi e orari [M].
+
+**Che cosa è ricostruito.** Il valore d'un volo diviso negli EEI, il peso delle quattro categorie, il voto dalla parte del valore pieno, le
+soglie: una ricostruzione da gioco sul giudizio del dossier 18 §11.1, STIMA e PROPOSTA DI GIOCO. Il fallimento per una traccia tenuta più
+di 30 s viene dalla proposta di missione del dossier 08 §4.9.
+
+**Che cosa è inventato.** Il sorvolo stesso: un aereo sovietico a bassa firma che di notte passa sopra una batteria americana nella
+Germania Ovest in tempo di pace è finzione dichiarata, come il Prizrak. «Occhio della Rhön» è una missione del gioco: la batteria di
+Reiterswiesen spostata nel bosco, le due esche, lo schizzo e il satellite di quella settimana non hanno fonti.
+
+**Che cosa il motore ha insegnato.** Il concept immaginava il CWAR che vede il Prizrak per 4 s. Nel motore il PAR della batteria, a 0,75 GHz,
+vede il fianco e la coda del Prizrak (2,3 e 20 m² in quella banda, dossier 01) per tutto il tempo in cui il terreno non lo copre: chi passa
+sopra la batteria è tenuto dal centro per quasi mezzo minuto anche facendo tutto giusto, e chi esce mostrando la coda è tenuto un minuto. È
+la ragione per cui i ricognitori veri non passavano sopra le batterie.
+
 ## Che cosa non c'è ancora
 
 - Il tavolo luminoso (1.4.0): il mezzo del laboratorio campale e il nome della scuola degli interpreti negli anni '80; se nel 1986 gli

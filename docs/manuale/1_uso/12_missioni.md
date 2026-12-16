@@ -1428,6 +1428,56 @@ Un periodo teso. Un An-26 del comando, **IVOLGA 22**, porta una persona importan
 
 **Che cosa aspettarsi.** Da un **volo di prova** del pilota di prova (una bomba sola, sulla fila dei Cobra), numeri **del modello**: sgancio alle 06:27:24 da 270 m, impatto sul punto alle 06:27:41, **tre elicotteri fuori uso**, nessun edificio civile, nessun lancio contro di lui; rientro alla Sosna. **Parziale, voto 3**, 1522 s di volo. Con gli altri siti accesi la batteria di Wildflecken lo prende nella salita dopo lo sgancio: colpito più volte, cade prima del confine (missione fallita). Sono i numeri d'un pilota che non si difende.
 
+## 12.2.9 «Occhio della Rhön»
+
+*Ordine speciale № 23, dalla 1.5.0 (regola `ricognizione_109`). Solo guerra fredda. 3 ottobre 1986, Luna nuova, partenza in aria alle
+22:40 dentro la RDT, a sud di Römhild. Il Rakurs in B1 con l'IR a righe e l'ELINT, il serbatoio in B2, un R-73 per parte. Rotta, quote,
+pesi e soglie sono **PROPOSTA DI GIOCO**; la batteria è vera, il sorvolo è finzione dichiarata (volume 3, capitolo 3). Il foglio è
+`data/missioni/occhio_della_rhon.toml`, il fascicolo `data/fascicoli/occhio_della_rhon.toml`.*
+
+**La storia.** Il satellite «Kobalt» ha fotografato la batteria I-HAWK di Reiterswiesen undici giorni fa, di pomeriggio, a 1 m. Tre giorni
+fa un agente l'ha vista altrove: «batteria spostata 800 m a nord-est, nel bosco». Il comando vuole sapere dov'è, che cos'è, quanti
+lanciatori ha (e se qualcuno è finto), e vuole i suoi radar e quello della Wasserkuppe sul nastro. Nessuno deve sapere che c'eravate.
+
+**Gli EEI.**
+
+| EEI | Compito | Peso |
+|---|---|---|
+| La batteria, ritrovata | rilevare PAR, CWAR, HPI, BCC e generatori | 2 |
+| La batteria, identificata | identificare: la dichiarazione «è lui» sulla pagina FASC, guardando la batteria | 2 |
+| I lanciatori, contati con le esche | contare: quattro veri e due esche fredde | 2 |
+| Il CWAR, ascoltato | l'ELINT e l'ellisse | 2 |
+| Il radar della Wasserkuppe, ascoltato | l'ELINT e l'ellisse | 2 |
+
+**Fallita** se il centro di controllo NATO vi tiene una traccia per **più di 30 s**.
+
+| Punto | Dove | Che cosa |
+|---|---|---|
+| partenza | 50,22 N 10,60 E, 200 m sul terreno | dentro la RDT, prua 255 |
+| 1 | 50,20 N 10,42 E | il confine, bassi nel Grabfeld |
+| 2 | 50,13 N 10,22 E | a sud-est della batteria |
+| PI | 4,5 km a sud-sud-est di B | da qui il sorvolo, verso nord-nord-ovest |
+| B | 50,1851 N 10,1079 E | dove lo schizzo mette la batteria |
+| 3 | 4,5 km a nord-nord-ovest di B | col muso verso la Wasserkuppe |
+| 4 | 50,27 N 10,10 E | poi a est, bassi |
+| 5, U | 50,30 N 10,40 E; 50,33 N 10,62 E | oltre il confine, fino alla Werra |
+
+**Come si vola** (la guida). La batteria è sul fianco della valle della Saale, sopra Bad Kissingen; il TPS-43E della Wasserkuppe è 38 km
+a nord-nord-ovest. Si entra bassi da est, lontani dalla vista della Wasserkuppe. Prima del PI: la pagina RIC con IR a righe ed ELINT e
+**AUTO**, così le finestrelle si aprono da sole solo sopra B; la pagina FASC alla sottopagina CRITERI. A 4 km da B la torretta fuori,
+**sul punto dello schizzo** (B), non su quello del satellite; a 3 km «è lui», e la torretta dentro: fuori alza la firma da sotto. Gli
+ultimi 1200 m si sale a poco più di 200 m sul terreno, perché l'IR a righe sotto i 200 m non riprende. Passato B, di nuovo giù; si esce
+**col muso verso la Wasserkuppe**: il TPS-43E vede il fronte, la parte più piccola. Al rientro, al tavolo: i lanciatori sono sei, il
+fascicolo ne dice quattro; due non hanno niente di caldo accanto. Il rapporto rapido giusto (il bersaglio, una classe, il suo quadrato)
+anticipa il rapporto e fa salire la tempestività.
+
+**Che cosa aspettarsi.** Dal volo del pilota di prova di ricognizione (`app/pilota_ricognizione.hpp`), numeri **del modello**: 396 s, la
+traccia tenuta dal centro **28,9 s** (il PAR e il CWAR lo vedono nel sorvolo, poi lo perdono), «è lui» giusto, un fotogramma dell'IR a
+righe sulla batteria con un HPI, un generatore, tre lanciatori e due esche, l'ellisse del CWAR di 13,6 km e quella della Wasserkuppe di 6,8
+km. Senza tavolo: parziale, voto 3. Col tavolo fatto (ogni pezzo rilevato marcato, le esche dette esche, il rapporto rapido giusto):
+**riuscita, voto 4 o 5**. Lo stesso volo che sale sopra B già da 5 km è tenuto 53 s: **fallita**. Arrivando da nord-est, la stessa
+passata è tenuta 50 s e più: il PAR della batteria vede la coda a lungo.
+
 ## 12.3 Il briefing
 
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle

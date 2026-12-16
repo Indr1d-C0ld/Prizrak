@@ -598,7 +598,13 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         scrivi(t, ax + 6, y + 14, riga_tratti(), 301);
     } else {
     scrivi(t, ax + 6, y, riga_bombe(), 300);
-    scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) + "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
+    if (m.ricognizione() && m.giudizio_ricognizione()) {
+        // 1.5.0: una ricognizione non ha bersagli fuori uso: la traccia tenuta e la parte del valore pieno
+        const GiudizioRicognizione& g = *m.giudizio_ricognizione();
+        scrivi(t, ax + 6, y + 14, "Traccia tenuta " + std::to_string(static_cast<int>(g.traccia_s + 0.5)) + " s; valore il " + std::to_string(static_cast<int>(g.parte * 100.0 + 0.5)) + " %.", 301);
+    } else {
+        scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) + "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
+    }
     }
     scrivi(t, ax + 6, y + 28, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
     // 0.86: il coefficiente della sortita (U6): 1 con l'avversario di linea, 0 con regole di volo non standard. Oggi si mostra soltanto

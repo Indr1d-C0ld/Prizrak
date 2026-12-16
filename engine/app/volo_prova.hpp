@@ -236,6 +236,17 @@ public:
     };
     const Avversario097& avversario() const { return avv_; }
     void esche_per_prova(std::vector<Avversario097::Esca> e) { avv_.esche = std::move(e); prepara_esche(); }   // 1.1.0, solo per le prove del ФКП: le esche, senza il resto
+    // 1.5.0 (regola ricognizione_109): il mondo d'una sola missione, dal suo foglio ([ricognizione] sposta ed esche): le batterie spostate (posto,
+    // est e nord in metri) e i pezzi della batteria della missione che sono esche fredde. Vale dalla prossima partenza (crea_difesa); vuoto per
+    // tutte le altre missioni, che restano come sono
+    struct MondoMissione {
+        std::vector<std::pair<std::string, std::array<double, 2>>> sposta;
+        std::vector<std::string> esche;
+        bool operator==(const MondoMissione&) const = default;
+        bool vuoto() const { return sposta.empty() && esche.empty(); }
+    };
+    void imposta_mondo_missione(MondoMissione m) { mondo_missione_ = std::move(m); }
+    const MondoMissione& mondo_missione() const { return mondo_missione_; }
     // Da chiamare quando gradino, giorno, ora e stato del teatro sono quelli del volo (ScenaMissione::nuova): se ciò che vale cambia, la difesa si rifà
     void aggiorna_avversario();
     // Le batterie I-HAWK fuori dal sito che il comando sa (per le prove e il debriefing): posto, dove sta, dove la crede
@@ -1632,6 +1643,7 @@ private:
     };
     std::vector<RepartoNato097> reparti_097_;
     std::vector<Istanza> esche_istanze_;   // il disegno delle esche: i modelli della batteria, spostati
+    MondoMissione mondo_missione_;         // 1.5.0
     void leggi_avversario();
     Avversario097 calcola_avversario() const;
     void prepara_esche();

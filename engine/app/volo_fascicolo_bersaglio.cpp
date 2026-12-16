@@ -202,7 +202,8 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
         e.punti.push_back({i.x - f.x, i.y - f.y});
     };
     if (difesa_)
-        for (const Istanza& i : difesa_->istanze()) aggiungi(i, true);
+        for (std::size_t k = 0; k < difesa_->istanze().size(); ++k)
+            if (!difesa_->esca_istanza(k)) aggiungi(difesa_->istanze()[k], true);   // 1.5.0: le esche fredde della batteria il fascicolo non le ha
     for (const Istanza& i : istanze_luoghi()) aggiungi(i, false);
     // i corpi del mondo (gli elicotteri di Sickels, i mezzi fermi delle basi): come la raccolta del ФКП
     for (const Istanza& i : corpi_fasc(f.x, f.y, f.raggio_m)) aggiungi(i, false);
@@ -227,8 +228,24 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
     std::vector<const Istanza*> esche;
     for (const Istanza& i : esche_istanze_)
         if (std::hypot(i.x - f.x, i.y - f.y) < 5000.0) esche.push_back(&i), f.esche.push_back({i.x, i.y});
+    // 1.5.0: le esche fredde nella batteria (Occhio della Rhön) sono esche del mondo per il giudizio; il fascicolo non le prende per vere
+    if (difesa_)
+        for (std::size_t k = 0; k < difesa_->istanze().size(); ++k)
+            if (difesa_->esca_istanza(k)) f.esche.push_back({difesa_->istanze()[k].x, difesa_->istanze()[k].y});
     f.errori = estrai_errori(f.seme, f.tensione, dati_fasc_, f.classe.mobile, !esche.empty(), static_cast<int>(f.elementi.size()), segnabili);
     // 1.4.0 (regola tavolo_108): l'assistenza dichiarata «fascicolo senza errori» (docs/05 §12). Le estrazioni si fanno lo stesso, e si buttano
+    // 1.5.0 (regola ricognizione_109): il foglio d'una ricognizione fissa l'errore. Il bersaglio al passaggio del satellite stava altrove: il
+    // satellite lo mostra là, le coordinate dicono là. Le estrazioni dal seme si fanno lo stesso, e si buttano
+    const bool fisso = regole_.ricognizione_109 && f.classe.fisso.c_e;
+    if (fisso) {
+        f.errori = ErroriFasc{};
+        if (f.classe.fisso.spostato) {
+            // il verso è quello in cui il bersaglio s'è mosso: al passaggio stava dalla parte opposta
+            const double a = f.classe.fisso.spostato_verso * 0.017453292519943295, r = f.classe.fisso.spostato_m;
+            f.errori.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)] = true;
+            f.errori.spostato_dx = -r * std::sin(a), f.errori.spostato_dy = -r * std::cos(a);
+        }
+    }
     if (regole_.tavolo_108 && regole_.fascicolo_esatto) f.errori = ErroriFasc{};
     if (f.errori.non_segnato >= 0) f.elementi[static_cast<std::size_t>(f.errori.non_segnato)].segnato = false;
     f.rx = f.x, f.ry = f.y;
@@ -265,6 +282,26 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
         FonteFasc a;
         a.genere = "agente", a.nome = dati_fasc_.nome_agente, a.eta_giorni = std::round(tra(606, dati_fasc_.agente_eta_g));
         f.fonti.push_back(a);
+        // 1.5.0: le fonti fissate dal foglio d'una ricognizione
+        if (fisso) {
+            const ClasseFascicolo::Fisso& x = f.classe.fisso;
+            FonteFasc& fs = f.fonti[f.fonti.size() - 3];
+            FonteFasc& fc = f.fonti[f.fonti.size() - 2];
+            FonteFasc& fa = f.fonti.back();
+            if (x.sat_eta_g > 0.0) {
+                fs.eta_giorni = x.sat_eta_g;
+                f.pass_giorno = giorno - static_cast<int>(x.sat_eta_g);
+                if (f.pass_giorno < 1) f.pass_giorno += 365;
+            }
+            if (x.sat_qualita_m > 0.0) fs.qualita_m = x.sat_qualita_m;
+            if (x.sat_ora > 0.0) f.pass_ora = x.sat_ora;
+            f.pass_nubi = x.sat_nubi;
+            const PosizioneSole q = posizione_sole(f.pass_giorno, f.pass_ora, lat, lon);
+            f.pass_sole_el = q.el_gradi, f.pass_sole_az = q.az_gradi;
+            if (x.carta_anno > 0) fc.anno = x.carta_anno;
+            if (x.agente_eta_g > 0.0) fa.eta_giorni = x.agente_eta_g;
+            fa.nota = x.schizzo_nota;
+        }
         if (!f.classe.fonte_extra.empty()) {
             FonteFasc e;
             e.genere = "elint", e.nome = "ascolto", e.nota = f.classe.fonte_extra;
@@ -312,7 +349,8 @@ ImmagineFasc VoloProva::fasc_satellite() {
         lista.push_back(std::move(q));
     };
     if (difesa_)
-        for (const Istanza& i : difesa_->istanze()) metti(i, true);   // la difesa entro il raggio è il bersaglio: si sposta tutta
+        for (std::size_t k = 0; k < difesa_->istanze().size(); ++k)   // la difesa entro il raggio è il bersaglio: si sposta tutta
+            if (!difesa_->esca_istanza(k)) metti(difesa_->istanze()[k], true);   // 1.5.0: le esche fredde sono venute dopo il passaggio
     for (const Istanza& i : istanze_luoghi()) metti(i, false);
     // i corpi del mondo: quelli del bersaglio (che con lui si spostano) e quelli dentro la foto. Li si mette tutti qui, una volta sola, e non
     // dalla raccolta del disegno, che li lascerebbe fuori da lontano e non saprebbe che un mobile al passaggio stava altrove
@@ -554,7 +592,17 @@ void VoloProva::fasc_dichiara(Dichiarazione d) {
     q.distanza_m = std::sqrt((s.x - q.x) * (s.x - q.x) + (s.y - q.y) * (s.y - q.y) + (s.z - qz) * (s.z - qz));
     // la verità, che in volo non si dice: un'esca entro 60 m (STIMA, la finestra d'un punto), il bersaglio entro il suo raggio, altro
     q.cosa = CosaEra::altro;
-    if (std::any_of(esche_istanze_.begin(), esche_istanze_.end(), [&](const Istanza& i) { return std::hypot(i.x - q.x, i.y - q.y) < 60.0; })) q.cosa = CosaEra::esca;
+    bool su_esca = std::any_of(esche_istanze_.begin(), esche_istanze_.end(), [&](const Istanza& i) { return std::hypot(i.x - q.x, i.y - q.y) < 60.0; });
+    // 1.5.0: le esche fredde nella batteria (Occhio della Rhön): sono esche se il punto guardato è più vicino a una di loro che a un pezzo vero
+    if (difesa_ && !su_esca) {
+        double vera = 1e18, finta = 1e18;
+        for (std::size_t k = 0; k < difesa_->istanze().size(); ++k) {
+            const Istanza& i = difesa_->istanze()[k];
+            (difesa_->esca_istanza(k) ? finta : vera) = std::min(difesa_->esca_istanza(k) ? finta : vera, std::hypot(i.x - q.x, i.y - q.y));
+        }
+        su_esca = finta < 60.0 && finta < vera;
+    }
+    if (su_esca) q.cosa = CosaEra::esca;
     else if (std::hypot(q.x - f.x, q.y - f.y) <= f.raggio_m) q.cosa = CosaEra::il_bersaglio;
     q.verita = giudica(d, q.cosa);
     // fin dove la fisica del nodo 105 lasciava leggere il pezzo guardato: il fotogramma che il ФКП farebbe adesso, senza immagine

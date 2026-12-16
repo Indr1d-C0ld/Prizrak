@@ -53,6 +53,20 @@ void leggi_classe(const toml::table& q, ClasseFascicolo& c) {
     if (q["sagome_esche"].as_array()) c.sagome_esche = stringhe_f(q["sagome_esche"]);
     if (q["esche_note"].as_array()) c.esche_note = stringhe_f(q["esche_note"]);
     if (q["difese_note"].as_array()) c.difese_note = stringhe_f(q["difese_note"]);
+    if (const auto* f = q["fisso"].as_table()) {   // 1.5.0
+        ClasseFascicolo::Fisso& x = c.fisso;
+        x.c_e = true;
+        x.sat_eta_g = (*f)["satellite_giorni"].value_or(0.0);
+        x.sat_qualita_m = (*f)["satellite_scala_m"].value_or(0.0);
+        x.sat_ora = (*f)["satellite_ora"].value_or(0.0);
+        x.sat_nubi = (*f)["satellite_nubi"].value_or(0.0);
+        x.agente_eta_g = (*f)["agente_giorni"].value_or(0.0);
+        x.carta_anno = (*f)["carta_anno"].value_or(0);
+        x.spostato_m = (*f)["spostato_m"].value_or(0.0);
+        x.spostato_verso = (*f)["spostato_verso_gradi"].value_or(0.0);
+        x.spostato = x.spostato_m > 0.0;
+        x.schizzo_nota = (*f)["schizzo"].value_or(std::string{});
+    }
     if (const auto* a = q["criteri"].as_array()) {
         c.criteri.clear();
         for (const auto& n : *a)
