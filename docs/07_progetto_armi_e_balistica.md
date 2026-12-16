@@ -999,6 +999,106 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Consegna** nella radice del worktree: `nodo_89_consegna.md` (come quella del nodo 88: in breve, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, visto e non toccato, prove vecchie toccate, file, riga per il LEGGIMI), `nodo_89_istantanee/` (scheda coi due ordini; briefing di P12 e P18; il debriefing di P12 nei tre esiti; l'HUD con l'ordine «attendere»; la carta o il quadro con l'aereo smarrito e gli elicotteri; il debriefing di P18; il debriefing di «Lauda» con l'uscita bassa), `v0.89.0_pilota.prz`. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 107 — Il fascicolo del bersaglio e l'identificazione dichiarata (1.3.0, tappa 3)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.2.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.2.0_pilota.prz` e `v1.2.0_porta_aperta_rakurs.prz`), poi:
+>
+> **Compito:** il terzo nodo della tappa 3 (`docs/09` §5, voci **G6** e **G7**). Ogni bersaglio ha il suo **fascicolo** (`docs/05` §5): carta, materiale di riferimento disegnato dal motore, schema, sagome, fonti con età e qualità, criteri d'identificazione, oggetti finti noti, luce all'ora d'arrivo. Il pilota lo sfoglia nel briefing e in volo, confronta, **spunta i criteri e dichiara l'identificazione**; la verità arriva al debriefing. Versione **1.3.0**. Regola **`fascicolo_107`** in `RegoleVolo`, spenta in `scena_replay.cpp` per i nastri prima della 1.3.0 (`a < 1 || (a == 1 && b < 3)`). Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: fai un collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps` e toglilo prima della consegna.
+>
+> **Decisioni dell'utente da rispettare:**
+> - **C8** (`docs/09`, 15/12/2026): in ricognizione l'identificazione la dichiara il pilota. Il motore dà solo quanto la distanza permette (rilevato, riconosciuto come classe; la fisica del nodo 105). Il tipo si dichiara spuntando i criteri, e la verità arriva al debriefing. Il **nome automatico** dalla lista resta come **assistenza dichiarata** (segnata nel debriefing come le altre). I nastri vecchi non cambiano. **Gli attacchi restano come oggi.**
+> - **C5**: i comandi stanno sui **tasti delle pagine MFD**. Tasti diretti nuovi solo fra quelli liberi (`F` è la visiera e `I` gli aiuti: **non si tolgono**; la tabella di `docs/05` §4.4 è superata), scelti qui e scritti nell'appendice A.
+> - **Attenzione al nome:** il debriefing ha già una pagina **FASCICOLO**, quella dei giorni dopo (che cosa dicono l'occidente, l'est e il nostro comando). Il fascicolo del bersaglio è un'altra cosa: scegli nomi di pagina che non si confondano (per esempio la pagina MFD «BERS» o «FASC», e nel debriefing una sezione dentro FOTO o una pagina col nome del bersaglio) e dillo.
+>
+> **Da leggere:**
+> - `docs/05_concept_ricognizione.md` §4.3, §5 per intero, §7.3, §8.3, §12;
+> - `docs/ricerca/40_interpretazione_fotocamere_fascicolo.md` §4.2 (segni smascheranti), §4.3, §4.5 (esche e maskirovka), §6 per intero, e le proposte **R18–R22**, **R27**, **R29**, **R30**, **R32**, **R33**;
+> - il dossier 18: §4 fonti, §5.3, §9.1–9.3, §11.5;
+> - le consegne dei nodi 105 e 106, in `prova_a_mano/consegne/` (repo principale), e il loro codice: `fkp.*`, `rakurs.*`, `volo_fkp.cpp`, `volo_rakurs.cpp`, la pagina FOTO;
+> - come oggi la torretta e l'HUD danno il **nome del bersaglio** (identificazione al punto, Johnson, l'elenco dei bersagli), e le assistenze dichiarate del debriefing;
+> - il briefing (`scena_briefing*`) e le missioni in `data/missioni/` con i siti in `data/siti/`;
+> - il manuale: volume 1 capitoli 7, 8 e 12; l'appendice A.
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) dove nasce oggi il nome del bersaglio che il pilota vede (torretta, HUD, MFD, carta) e che cosa cambia **solo** con l'assistenza «nome automatico» spenta;
+>    - (b) come il motore può **disegnare il riferimento**: il mondo com'era N giorni prima, dall'alto, con la risoluzione, la grana, la luce e le nubi di quel passaggio (la resa dei nodi 105–106 è la base). Misura memoria e tempo;
+>    - (c) come gli **errori del fascicolo** (`docs/05` §5.3) vengono dal seme senza toccare il mondo del volo: il fascicolo sbaglia, il mondo resta quello di oggi;
+>    - (d) dove stanno nel nastro le spunte e la dichiarazione: tasti delle pagine o eventi, **senza cambiare il formato**;
+>    - (e) per quali bersagli scrivere il fascicolo a mano e per quali generarlo dalla classe del sito. Almeno i bersagli di «Porta aperta» e di «Cavalleria a terra» a mano;
+>    - (f) se il **confronto affiancato** in vista sensore (`F6`) con il **LAMPO** è piccolo; se no, resta fuori e lo scrivi.
+>
+>    Se un punto non si fa senza rompere l'impronta, i nastri o il formato, fermati e riferisci con le misure.
+> 1. **Il fascicolo** (`docs/05` §5.1, R29, R30). Dati in `data/` (scegli dove, ogni numero con la sua natura), uno per bersaglio:
+>    - la carta della rotta;
+>    - il materiale di riferimento, dalle fonti di `docs/05` §5.2: almeno il **satellite a pellicola** (Kobalt), la **carta 1:50 000** e lo **schizzo d'agente**; gli altri se piccoli. L'ELINT può venire dall'ellisse del nodo 106 se il motore ce l'ha;
+>    - lo schema con gli elementi, le dimensioni e le difese note;
+>    - le sagome del tipo e delle esche note;
+>    - **fonte, data e qualità** di ogni informazione;
+>    - due o tre **criteri d'identificazione**;
+>    - gli **oggetti finti noti**;
+>    - la **luce all'ora d'arrivo**.
+>
+>    Il riferimento lo **disegna il motore** (§5.2): il mondo com'era al passaggio, deterministico dal seme.
+>
+>    Gli **errori dal seme** seguono la tabella di §5.3 per livello di tensione (STIMA dichiarata): mobile spostato, esca, costruzione o difesa non segnata, coordinate sbagliate di 200–500 m, schizzo superato. In guerra fredda le esche sono rare (R32). **Il mondo del volo non cambia**: cambia solo che cosa dice il fascicolo.
+> 2. **Nel briefing:** il fascicolo si sfoglia, pagina per pagina.
+> 3. **In volo, la pagina del fascicolo sull'MFD**, con le sottopagine CARTA, FOTO, SCHEMA, SAGOME e CRITERI, ingrandibili come le altre pagine:
+>    - il riferimento non si allinea da solo: lo si ruota, sposta e scala;
+>    - sulla pagina CRITERI il pilota spunta i criteri visti e **dichiara l'identificazione** (il bersaglio del fascicolo, un'esca o «non è lui»);
+>    - il motore registra ora, fotogramma ФКП più vicino, canale, distanza e criteri spuntati;
+>    - **nessun automatismo dice «è lui»** (§5.4).
+>
+>    Il confronto affiancato in `F6` e il LAMPO solo se il primo passo li dice piccoli.
+> 4. **L'assistenza «nome automatico»:**
+>    - accesa: il pilota vede il nome del bersaglio come oggi;
+>    - spenta: torretta e HUD danno solo ciò che la fisica permette (rilevato o classe), e il tipo lo dice la dichiarazione.
+>
+>    **Di serie resta accesa in tutte le missioni di oggi**: gli attacchi restano come oggi e i voli non cambiano. Le missioni di ricognizione (un nodo dopo) la spegneranno di serie. Si sceglie dove stanno le altre assistenze e si segna nel debriefing.
+> 5. **Le regole d'ingaggio** di §5.5 in questo nodo **si registrano soltanto**: il debriefing dice se un colpo è partito con o senza identificazione positiva per il livello di tensione. **Niente cambi d'esito, di voto o di carriera** (verranno con le missioni e la campagna).
+> 6. **Il debriefing:**
+>    - le dichiarazioni del pilota accanto alla verità: giusta, sbagliata, esca presa per vera, vero preso per esca, «non confermato»;
+>    - gli **errori del fascicolo** svelati: che cosa era vecchio, spostato o finto;
+>    - le dichiarazioni si legano ai fotogrammi della pagina FOTO;
+>    - la scala del giudizio in tre gradini (R20: «mezzo» → «radar» → «HPI dell'I-HAWK»).
+> 7. **Prove:**
+>    - il fascicolo deterministico dal seme, gli errori per livello di tensione, il riferimento disegnato uguale nel volo e nel replay;
+>    - un mobile spostato nel fascicolo ma non nel mondo;
+>    - spunte e dichiarazione registrate e rigiocate;
+>    - l'assistenza spenta che toglie il nome e la lascia la classe, e accesa che non cambia niente;
+>    - le regole d'ingaggio solo registrate;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata;
+>    - i nastri di riferimento fedeli, rigiocati **in serie**;
+>    - `tools/verifica_slice/verifica.sh engine/build` con l'elenco atteso (spiega le righe che cambiano).
+> 8. **Versione e documenti:**
+>    - versione **1.3.0** in `engine/CMakeLists.txt`;
+>    - **manuale** nei tre volumi:
+>      - volume 1: il fascicolo nel briefing e in volo, i criteri, la dichiarazione, l'assistenza;
+>      - volume 2: fonti, età, errori e la natura dei numeri;
+>      - volume 3: carta del bersaglio, fotoschema e plastico veri; che cosa del fascicolo è ricostruito (i nomi d'epoca del fascicolo di reggimento non sono stati trovati);
+>    - **appendice A, mascherina e scheda dei comandi**;
+>    - **README del motore**;
+>    - **README della radice**: la novità della 1.3.0, i numeri aggiornati e **almeno un'immagine nuova** in `docs/immagini/` (la pagina del fascicolo con il riferimento satellitare, e il debriefing con le dichiarazioni), con link solo verso file in git.
+>
+> **Non fare:**
+> - il tavolo luminoso (lenti, stereo, ombre, misure), i rapporti in volo e al rientro, il valore dell'informazione;
+> - missioni nuove («Occhio della Rhön» è del nodo delle missioni);
+> - conseguenze delle regole d'ingaggio, cambi d'esito, di voto o di carriera nelle missioni di oggi;
+> - cambi al mondo del volo;
+> - apparati inventati: il fascicolo è una ricostruzione dichiarata, con le fonti del dossier 40;
+> - modifiche a `docs/07` §7 e a `docs/09`;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_107_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, prove vecchie toccate, file, righe per il LEGGIMI;
+> - `nodo_107_istantanee/`: il fascicolo nel briefing, la pagina del fascicolo in volo col riferimento satellitare, la pagina CRITERI, il debriefing con le dichiarazioni e gli errori del fascicolo;
+> - `v1.3.0_pilota.prz`;
+> - un nastro con l'assistenza spenta, criteri spuntati e almeno due dichiarazioni, una giusta e una sbagliata.
+>
+> I nastri vanno **registrati dopo l'ultimo ritocco ai dati**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Nodo 106 — Il contenitore «Rakurs», la pagina RIC e l'ascolto ELINT (1.2.0, tappa 3)
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; invariata dalla 0.102.1 alla 1.1.0; nastri del pilota di riferimento `prova_a_mano/nastri_riferimento/v1.1.0_pilota.prz` e `v1.1.0_porta_aperta_fkp.prz`), poi:
@@ -1956,3 +2056,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 15/12/2026 | **Nodo 105 unito: Prizrak 1.1.0** (351e6e0, tag `v1.1.0`). Il ФКП della torretta (700 fotogrammi, posa 1/20 s; K, * del tastierino e X del gamepad, tenuti nel bit 62 del nastro; automatico a 1,75 s asservita e 1 s agganciata, acceso al decollo e spegnibile dalla pagina REG; raffica a 9/s allo sparo per 2 s), la fisica dell'immagine (dettaglio, mosso, contrasto, grado 0–9; rilevato/riconosciuto/identificato con la tabella sovietica del 1957, rete × 1,5, esche fredde al termico; non mostrata in volo, C8) e la pagina FOTO, settima del debriefing. Corretto dietro la regola un difetto vecchio: al secondo decollo dello stesso volo la difesa si posava sul terreno coi crateri del volo di prima (ora `azzera_danni()` prima di `crea_difesa`). Verifica da build pulita dell'orchestratore: 1082 prove su 1082, impronta `6A78DFAAD2A08B30` invariata (28 776 passi, PARZIALE 3, 479,6 s), nastro del pilota identico, 77 nastri su 77 fedeli, 42 avvii uguali agli attesi, `prizrak --versione` 1.1.0. Filtro mai intervenuto. Scelte da guardare (consegna in `prova_a_mano/consegne/nodo_105/`): soglie NATO larghe per velivoli e posti comando (il BCC «identificato» dove l'HPI è solo «rilevato»: si corregge nel solo `fkp.toml`), obiettivo ФКП dell'HUD ancora quello della 0.80.1, replay senza pagina FOTO. Non provati: volo a mano, gamepad, tablet, missione notturna intera | D | docs/09 G1, G2, G4 |
 | 15/12/2026 | **L'utente avvia il nodo dopo; istruzioni del nodo 106 scritte** (§6): il contenitore «Rakurs» nella baia principale (panoramica sul modello dell'AP-402M, obliqua 1000 mm, IR a righe sul modello dello Zima, ELINT sul modello del Tangazh; finestrelle che alzano la firma), la pagina RIC con i tasti del contenitore (C5), le strisce di copertura sulla carta, l'ELINT che in volo dice solo il lato e al debriefing dà l'ellisse dell'analisi a terra; versione **1.2.0**, regola `rakurs_106`. Le soglie del posto comando del nodo 105 restano come sono per ora | U/D | docs/09 G3, G5, G12 |
 | 16/12/2026 | **Nodo 106 unito: Prizrak 1.2.0** (50824f8, tag `v1.2.0`). Il contenitore «Rakurs» nella B1 o B2 (750 kg, dalla schermata del carico o con `--carico`; sul nastro una riga del carico solo se c'è): panoramica sul modello dell'AP-402M, obliqua 1000 mm sul modello dell'AFA-42/100 (fissa 15° sotto l'orizzonte, PROPOSTA DI GIOCO), IR a righe sul modello dello Zima, ELINT sul modello del Tangazh; finestrelle con otturatore da 1 s, firma da sotto ×2,5 (configurazione nuova in fondo a `firma.toml`). Fisica del 105 estesa a pellicola e IR a righe; annotazione a margine. Pagina RIC dopo STAT, tasti 1–8 della pagina, nessun tasto diretto nuovo; AUTO sopra i punti B del piano. Strisce sulla carta e nel sommario. ELINT: in volo frequenza, regime e lato; al debriefing l'ellisse dell'analisi a terra. Pagina FOTO a cinque rulli (ФКП, PAN, OBL, IR, ELINT). Formato del nastro invariato. Verifica da build pulita dell'orchestratore: 1094 prove su 1094, impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 79 nastri su 79 fedeli, 42 avvii, `prizrak --versione` 1.2.0. Filtro mai intervenuto. Scelte da guardare (consegna in `prova_a_mano/consegne/nodo_106/`): col Rakurs il pilota di prova sorvola la batteria e viene abbattuto (non toccato, per l'impronta); l'ELINT sente solo radar a terra, senza PRF vere, esche e radar dismessi; nessun GUASTO del contenitore. Non provati: volo a mano, tablet, editor e partita veloce col Rakurs, obliqua in quota contro un bersaglio vero | D | docs/09 G3, G5, G12 |
+| 16/12/2026 | **L'utente avvia il nodo dopo; istruzioni del nodo 107 scritte** (§6): il fascicolo del bersaglio (carta, riferimento disegnato dal motore com'era al passaggio, schema, sagome, fonti con età e qualità, criteri, oggetti finti noti, luce all'arrivo; errori dal seme per livello di tensione, senza toccare il mondo del volo), sfogliabile nel briefing e in volo, criteri spuntati e identificazione dichiarata (C8); assistenza «nome automatico» accesa di serie nelle missioni di oggi; regole d'ingaggio solo registrate; versione **1.3.0**, regola `fascicolo_107` | U/D | docs/09 G6, G7 |
