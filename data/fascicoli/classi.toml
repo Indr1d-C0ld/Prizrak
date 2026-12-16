@@ -1,0 +1,131 @@
+# Il fascicolo del bersaglio generato dalla classe del sito (nodo 107, 1.3.0, regola fascicolo_107; docs/05 §5.1; dossier 40 §6.1; dossier 18 §9.2).
+# Quando una missione non ha il suo foglio scritto a mano (data/fascicoli/<missione>.toml), il fascicolo si fa da qui. Lo schema (elementi,
+# quanti, dimensioni) non si scrive: viene dal mondo, dai pezzi che stanno entro `raggio_m` dal bersaglio (togliendo ciò che il seme dice non
+# segnato). Qui stanno le parole: il titolo, la scala del giudizio, i criteri, le esche note, le sagome. Tutto PROPOSTA DI GIOCO sulla forma
+# ricostruita (i nomi d'epoca del fascicolo di reggimento non si sono trovati, dossier 40 §6.1); i fatti sui sistemi hanno la loro fonte accanto.
+#
+# Campi:
+#   titolo         come lo scrive il fascicolo
+#   mobile         se il seme può spostarlo (docs/05 §5.3: «batteria, colonna»; i velivoli a terra anche)
+#   raggio_m       entro questo raggio dal centro un punto mirato è «il bersaglio» per il giudizio del debriefing, e i pezzi entrano nello schema
+#   lato_m         il lato del ritaglio satellitare (la foto del fascicolo), centrato sul bersaglio com'era al passaggio
+#   scala          i tre gradini del giudizio (R20, dossier 40 §4.2 [A]: «punto di fuoco» → «di mitragliatrice» → «fortino con mitragliatrice»):
+#                  rilevato, riconosciuto (la classe), identificato (il tipo)
+#   sagoma         il modello (data/modelli) del tipo, per la pagina SAGOME; sagome_esche quelli che le esche imitano
+#   esche_note     gli «oggetti falsi che imitano il bersaglio» (dossier 40 §6.1 [M]), come li direbbe il fascicolo
+#   criteri        due o tre elementi che devono esserci (docs/05 §5.1); `corto` sta nella pagina dell'MFD (al più 20 lettere)
+#   conta          che cosa colpire per primo, o riprendere (dossier 18 §9.2 punto 3)
+
+[batteria_ihawk]
+titolo = "Batteria I-HAWK"
+mobile = true                       # l'I-HAWK è un sistema trainato: cambia posizione (dossier 04 §2.3 [M]; in crisi la dispersione, nodo 97)
+raggio_m = 220.0
+lato_m = 320.0
+scala = ["un mezzo", "un radar", "l'HPI dell'I-HAWK"]
+sagoma = "an_mpq57_hpi"
+sagome_esche = ["an_mpq57_hpi", "m192_lanciatore"]
+esche_note = ["HPI e lanciatori gonfiabili, schierati solo sotto minaccia (dossier 40 §4.5 [A])", "una posizione finta preparata insieme alla vera, a distanza (dossier 40 §4.5 [A])"]
+conta = "gli HPI, poi PAR e CWAR"
+[[batteria_ihawk.criteri]]
+corto = "2 RADAR AL CENTRO"
+testo = "due radar di scoperta vicini al centro, su un rilievo, coi generatori e il posto comando dietro"
+[[batteria_ihawk.criteri]]
+corto = "6 RAMPE A VENTAGLIO"
+testo = "sei lanciatori in terrapieni a ferro di cavallo, in due ventagli a 100–150 m dal centro"
+[[batteria_ihawk.criteri]]
+corto = "2 HPI E GENERATORI"
+testo = "due illuminatori fra i radar e i ventagli, ognuno col suo generatore accanto"
+
+[radar]
+titolo = "Radar di scoperta"
+mobile = true                       # il TPS-43E è trasportabile (dossier 04 [M])
+raggio_m = 120.0
+lato_m = 200.0
+scala = ["un mezzo", "un radar", "l'AN/TPS-43E"]
+sagoma = "an_tps43e"
+sagome_esche = ["an_tps43e"]
+esche_note = ["radar dismessi lasciati accesi come esche per l'ascolto (dossier 18 §5.3 [B], dalla parte della RDT)"]
+conta = "l'antenna"
+[[radar.criteri]]
+corto = "ANTENNA SU SHELTER"
+testo = "un'antenna piana rettangolare sopra lo shelter dell'operatore, in un punto alto e scoperto"
+[[radar.criteri]]
+corto = "2 GENERATORI A O"
+testo = "due generatori affiancati a una trentina di metri a ovest dell'antenna"
+[[radar.criteri]]
+corto = "CAMION DI SERVIZIO"
+testo = "camion di servizio parcheggiati dietro i generatori"
+
+[centro_mcc]
+titolo = "Centro di controllo"
+mobile = false
+raggio_m = 150.0
+lato_m = 200.0
+scala = ["un'opera", "un'antenna", "un'antenna ponte del centro"]
+sagoma = "antenna_ponte"
+sagome_esche = []
+esche_note = ["nessuna nota"]
+conta = "le antenne ponte"
+[[centro_mcc.criteri]]
+corto = "3 ANTENNE A ARCO"
+testo = "tre antenne ponte disposte ad arco a sud del bunker"
+[[centro_mcc.criteri]]
+corto = "BUNKER INTERRATO"
+testo = "un bunker interrato, visibile per la copertura e gli ingressi"
+[[centro_mcc.criteri]]
+corto = "GENERATORE A NORD-O"
+testo = "un generatore a nord-ovest del bunker"
+
+[colonna]
+titolo = "Colonna in marcia"
+mobile = true
+raggio_m = 1500.0
+lato_m = 1200.0
+scala = ["un mezzo", "un cingolato", "il carro del reparto"]
+sagoma = "carro_m1"
+sagome_esche = ["carro_m1"]
+esche_note = ["carri gonfiabili nelle aree d'attesa, in crisi e in guerra (dossier 18 §5.3 [B])"]
+conta = "i mezzi di testa"
+[[colonna.criteri]]
+corto = "MEZZI IN FILA"
+testo = "mezzi cingolati in fila su una strada, a intervalli regolari"
+[[colonna.criteri]]
+corto = "SULL'ASSE INDICATO"
+testo = "sull'asse di marcia indicato dal fascicolo, nel verso indicato"
+
+[luogo]
+titolo = "Impianto"
+mobile = false
+raggio_m = 300.0
+lato_m = 640.0
+scala = ["un'opera", "una piazzola", "la piazzola di lancio"]
+sagoma = ""
+sagome_esche = []
+esche_note = ["posizioni finte preparate insieme alle vere (dossier 40 §4.5 [A])"]
+conta = "le piazzole"
+[[luogo.criteri]]
+corto = "PIAZZOLE COPERTE"
+testo = "piazzole coperte in fila, con la strada d'accesso"
+[[luogo.criteri]]
+corto = "RECINTO E GUARDIE"
+testo = "un recinto con le torrette di guardia"
+
+[aeroporto_elicotteri]
+titolo = "Aeroporto degli elicotteri"
+mobile = true                       # gli elicotteri partono: i piazzali restano
+raggio_m = 700.0
+lato_m = 1400.0
+scala = ["un mezzo", "un elicottero", "l'AH-1 Cobra"]
+sagoma = "unita/u084_ah_1s_ah_1f_cobra"
+sagome_esche = ["unita/u084_ah_1s_ah_1f_cobra"]
+esche_note = ["elicotteri finti sui piazzali, in crisi e in guerra (dossier 18 §5.3 [B])"]
+conta = "gli elicotteri sui piazzali"
+[[aeroporto_elicotteri.criteri]]
+corto = "ELICOTTERI IN FILA"
+testo = "elicotteri in fila sui piazzali"
+[[aeroporto_elicotteri.criteri]]
+corto = "HANGAR LEGGERI"
+testo = "hangar leggeri in fila dietro i piazzali"
+[[aeroporto_elicotteri.criteri]]
+corto = "CARBURANTE A TUMULO"
+testo = "serbatoi di carburante a tumulo da una parte della base"

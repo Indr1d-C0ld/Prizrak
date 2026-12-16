@@ -105,9 +105,19 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             vozd_menu_ = 0;
             return;
         }
+        // 1.3.0 (regola fascicolo_107): CART di nuovo, il fascicolo del bersaglio, se la sortita ne ha uno; e di nuovo, la carta
+        if (tasto == CART && regole_.fascicolo_107 && (pagina_[0] == FASC || (pagina_[0] == CART && fasc_.c_e))) {
+            pagina_[0] = pagina_[0] == CART ? FASC : CART;
+            carta_sposta_ = false;
+            return;
+        }
         if (tasto <= SAU) {
             pagina_[0] = tasto;
             carta_sposta_ = false;
+            return;
+        }
+        if (pagina_[0] == FASC) {
+            fasc_tasto(tasto);
             return;
         }
         if (pagina_[0] == VOZD) {
@@ -470,7 +480,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
         nel_gioco = false;
     };
     if (mfd == 0) {
-        static const char* PAGINE_S[5] = {"CARTA: ROTTA, RADAR, SCIA, MISSILI, LINEA DI MIRA", "NAVIGAZIONE: PROSSIMO PUNTO, DISTANZA, ORARI",
+        static const char* PAGINE_S[5] = {pagina_[0] == CART && regole_.fascicolo_107 && fasc_.c_e ? "CARTA; DI NUOVO: IL FASCICOLO DEL BERSAGLIO" : pagina_[0] == FASC ? "TORNA ALLA CARTA" : "CARTA: ROTTA, RADAR, SCIA, MISSILI, LINEA DI MIRA", "NAVIGAZIONE: PROSSIMO PUNTO, DISTANZA, ORARI",
                                           "PIANO DI VOLO: LA CARTA DEL TRAGITTO, CHE SI CAMBIA; DI NUOVO: L'ELENCO DEGLI ORARI",
                                           "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI", pagina_[0] == SAU ? "RELYEF, CHE EMETTE: SEGUE IL SUOLO, O IL DIRETTORE A SAU SPENTO; GIRA FRA MORBIDA, DURA, SPENTO" : "AUTOPILOTA SAU: ROTTA, CERCHIO, QUOTA"};
         const bool circ = cerchio_o_ippodromo();
@@ -479,6 +489,17 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
         else if (pagina_[0] == NAV && tasto == 6) cosa = nav_radio_ ? "TORNA ALLA ROTTA" : "LE RADIO DI NAVIGAZIONE: FARI, RSBN E ARK";
         else if (pagina_[0] == NAV && nav_radio_ && tasto == 7) cosa = "IL CAMPO DA CAMBIARE: LA FONTE DEL FIX, LE CIFRE DEI KHZ, IL CANALE; POI I FARI DEGLI ALTRI; LA VHF; INFINE IL GONIOMETRO";
         else if (pagina_[0] == NAV && nav_radio_ && (tasto == 8 || tasto == 9)) cosa = tasto == 8 ? "AUMENTA IL CAMPO COL CURSORE" : "DIMINUISCE IL CAMPO COL CURSORE";
+        else if (pagina_[0] == FASC && fasc_st_.sposta) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: IL RIFERIMENTO RESTA DOV'È" : "SPOSTA IL RIFERIMENTO DI SEI PUNTI";
+        else if (pagina_[0] == FASC && tasto == 5) cosa = "LA SOTTOPAGINA DOPO: CARTA, FOTO, SCHEMA, SAGOME, CRITERI";
+        else if (pagina_[0] == FASC && fasc_st_.sotto == FASC_FOTO && tasto >= 6) {
+            static const char* FOTO_F[4] = {"IL SATELLITE O LO SCHIZZO D'AGENTE, COI GIORNI E LA QUALITÀ", "RUOTA IL RIFERIMENTO DI 15°: NON SI ALLINEA DA SOLO",
+                                            "LA SCALA: ×1, ×2, ×4", "I TASTI SPOSTANO IL RIFERIMENTO"};
+            cosa = FOTO_F[tasto - 6];
+        } else if (pagina_[0] == FASC && fasc_st_.sotto == FASC_CRITERI && tasto >= 6) {
+            static const char* CRIT_F[4] = {"LA RIGA SOPRA", "LA RIGA SOTTO", "SPUNTA IL CRITERIO VISTO, O DICHIARA: È LUI, UN'ESCA, NON È LUI. LA VERITÀ AL DEBRIEFING",
+                                            "TOGLIE TUTTE LE SPUNTE"};
+            cosa = CRIT_F[tasto - 6];
+        }
         else if (carta_sposta_) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: LA CARTA RESTA DOV'È" : "SPOSTA LA CARTA DI UN QUARTO";
         else if (pagina_[0] == CART) {
             if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
@@ -674,6 +695,35 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[7] = {"NOR", 1, "NORD"};
             e[8] = {"SUD", 1, ""};
             e[9] = {"FIN", 2, "FINE"};
+            return e;
+        }
+        if (pagina_[0] == FASC) {
+            // 1.3.0: il fascicolo del bersaglio. PAG gira le sottopagine; sulla FOTO la fonte, la rotazione, la scala e lo spostamento; sui CRITERI
+            // su, giù, la spunta o la dichiarazione della riga, e via le spunte
+            e[CART] = {"FAS", 2, "FASCICOLO DEL BERSAGLIO"};
+            if (!fasc_.c_e) return e;
+            const StatoFasc& s = fasc_st_;
+            if (s.sposta) {
+                e[5] = {"OVE", 1, "OVEST"};
+                e[6] = {"EST", 1, ""};
+                e[7] = {"NOR", 1, "NORD"};
+                e[8] = {"SUD", 1, ""};
+                e[9] = {"FIN", 2, "FINE"};
+                return e;
+            }
+            e[5] = {"PAG", 1, "SOTTOPAGINA"};
+            if (s.sotto == FASC_FOTO) {
+                e[6] = {s.fonte == 0 ? "SAT" : "AGE", 2, s.fonte == 0 ? "SATELLITE" : "SCHIZZO D'AGENTE"};
+                e[7] = {"ROT", s.ruota != 0 ? 2 : 1, "RUOTA"};
+                e[8] = {"SCA", s.scala != 0 ? 2 : 1, "SCALA"};
+                e[9] = {"SPO", 1, "SPOSTA"};
+            } else if (s.sotto == FASC_CRITERI) {
+                const int n = static_cast<int>(fasc_.classe.criteri.size());
+                e[6] = {"SU", 1, ""};
+                e[7] = {"GIÙ", 1, ""};
+                e[8] = s.riga < n ? EtichettaMfd{"SPU", 1, "SPUNTA"} : EtichettaMfd{"DIC", 2, "DICHIARA"};
+                e[9] = {"AZZ", s.spunte != 0 ? 1 : 0, "AZZERA LE SPUNTE"};
+            }
             return e;
         }
         if (pagina_[0] == VOZD) {
@@ -1727,6 +1777,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else if (pagina_[0] == SAU) pagina_sau(a);
         else if (pagina_[0] == MET) pagina_radar_meteo();
         else if (pagina_[0] == VOZD) pagina_aria();   // 0.78
+        else if (pagina_[0] == FASC) pagina_fasc();   // 1.3.0
         else pagina_rcs(a);
     } else {
         if (pagina_[1] == ARMA) regole_.aggancio_076 ? pagina_arma_076() : pagina_arma();

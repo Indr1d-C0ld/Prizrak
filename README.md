@@ -2,7 +2,7 @@
 
 **Un simulatore di volo della Guerra fredda, dal lato sovietico. Fulda, autunno 1986.**
 
-*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing.*
+*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth.*
 
 ![Il briefing di «Cavalleria a terra»](docs/immagini/briefing_cavalleria_a_terra.png)
 
@@ -20,6 +20,21 @@ Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato p
 | La cabina all'alba sui piazzali di Sickels: HUD, MFD, torretta, SPO-15 | Il debriefing: rotta prevista e volata, punti in cui si è stati scoperti, voto |
 | ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
 | Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
+
+## La versione 1.3.0: il fascicolo del bersaglio
+
+La 1.3.0 è il terzo passo della ricognizione (tappa 3). Ogni bersaglio d'attacco ha il suo **fascicolo**, il materiale che il pilota studia prima e porta in cabina (da non confondere con la pagina FASCICOLO del debriefing, che dice i giorni dopo):
+- **la carta** 1:50 000 con la croce e la direzione d'arrivo; **la foto del satellite** a pellicola «Kobalt», che il motore disegna com'era il mondo al passaggio, giorni prima, con la luce di quell'ora, le nubi e la grana; **lo schizzo d'agente**; **lo schema** coi pezzi e le misure; **le sagome** del tipo e delle esche note; **le fonti** con età e qualità; **i criteri d'identificazione**; **la luce all'arrivo**;
+- **il fascicolo può sbagliare**, dal seme e più spesso in crisi e in guerra: un mobile che al passaggio stava altrove, un'esca presa per il vero, una difesa arrivata dopo, le coordinate sbagliate, lo schizzo superato. Il mondo del volo non cambia: cambia ciò che il fascicolo dice;
+- **nel briefing** si sfoglia sul tavolo; **in volo** sta sulla pagina **FASC** dell'MFD sinistro, dove il riferimento si ruota, si scala e si sposta (non si allinea da solo), e sulla pagina **CRITERI** il pilota spunta ciò che ha visto e **dichiara**: è lui, un'esca, non è lui. Nessun automatismo dice «è lui»;
+- l'**assistenza «nome automatico»**, accesa di serie nelle missioni di oggi: spenta, torretta e HUD danno solo ciò che la fisica permette, «rilevato» o la classe;
+- **al debriefing**, sulla pagina FOTO, il rullo **ID**: ogni dichiarazione accanto alla verità (giusta, sbagliata, esca presa per vera, vero preso per esca, non confermato), la scala del giudizio, il fascicolo svelato errore per errore e i colpi con le regole d'ingaggio, per ora solo registrate.
+
+| ![Il fascicolo nel briefing](docs/immagini/fascicolo_briefing_foto.png) | ![La pagina FASC in volo](docs/immagini/fascicolo_pagina_fasc.png) |
+|---|---|
+| Il fascicolo di «Porta aperta» sul tavolo: la foto del satellite di otto giorni prima e lo schizzo d'agente | La pagina FASC dell'MFD sinistro: due criteri spuntati e le tre dichiarazioni |
+| ![Il rullo ID del debriefing](docs/immagini/fascicolo_debriefing_id.png) | ![La foto del satellite in cabina](docs/immagini/fascicolo_pagina_foto.png) |
+| Al debriefing: le dichiarazioni accanto alla verità e il fascicolo svelato | La foto del fascicolo sull'MFD, ruotata e ingrandita a mano |
 
 ## La versione 1.2.0: il contenitore «Rakurs»
 
@@ -73,8 +88,8 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 640 × 480.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.2.0) e una settantina di nastri di riferimento (79 alla 1.2.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1094 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.3.0) e una ottantina di nastri di riferimento (81 alla 1.3.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1100 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
@@ -113,7 +128,7 @@ La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): q
 
 Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
 - ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
-- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106);
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107);
 - le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
 
 Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.

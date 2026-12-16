@@ -350,7 +350,8 @@ void VoloProva::aggiorna_identificazione() {
         }
         identificazione_.stato = Identificazione::Stato::identificato;
         identificazione_.nome = m.nome;
-        std::string scritta = "ID " + m.nome;
+        // 1.3.0 (regola fascicolo_107): con l'assistenza «nome automatico» spenta il registro dice la classe, non il nome (C8). Lo stato è lo stesso
+        std::string scritta = nome_automatico() ? "ID " + m.nome : "RICONOSCIUTO: " + classe_inseguita();
         for (auto& ch : scritta) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
         annota(scritta);
         return;
@@ -382,7 +383,7 @@ void VoloProva::aggiorna_identificazione() {
         return;
     }
     identificazione_.stato = Identificazione::Stato::identificato;
-    std::string nome = "ID " + b.nome;
+    std::string nome = nome_automatico() ? "ID " + b.nome : "RICONOSCIUTO: " + classe_inseguita();   // 1.3.0: spenta l'assistenza, la classe
     for (auto& ch : nome) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
     annota(nome);
 }
@@ -606,6 +607,17 @@ void VoloProva::segna_punto() {
 }
 
 std::string VoloProva::testo_identificazione() const {
+    // 1.3.0 (regola fascicolo_107, decisione C8): l'assistenza «nome automatico» spenta. La torretta e l'HUD dicono soltanto ciò che la fisica
+    // permette: entro la portata di riconoscimento la classe del pezzo (dalla sua forma, con la tabella del ФКП), oltre «RILEVATO»; il tipo lo dice
+    // la dichiarazione del pilota sulla pagina FASC. Accesa, come prima
+    if (!nome_automatico()) {
+        switch (identificazione_.stato) {
+            case Identificazione::Stato::identificato: return classe_inseguita();
+            case Identificazione::Stato::lontano: return "RILEVATO";
+            case Identificazione::Stato::terreno: return insegue() == Insegue::punto ? "RILEVATO" : "SOLO TERRENO";
+            default: return "";
+        }
+    }
     switch (identificazione_.stato) {
         case Identificazione::Stato::identificato:
             if (!identificazione_.nome.empty()) return identificazione_.nome;

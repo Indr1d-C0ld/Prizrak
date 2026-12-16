@@ -1356,7 +1356,7 @@ void ScenaMissione::nuova() {
             registro_.testa.testo_missione = o.str();
         }
     }
-    registro_.testa.regole = opzioni_.regole.standard() ? std::string{} : opzioni_.regole.in_testo();
+    registro_.testa.regole = opzioni_.regole.da_scrivere() ? opzioni_.regole.in_testo() : std::string{};   // 1.3.0: anche col solo nome automatico spento
     // 0.75: col carico e l'interfaccia di questo decollo il nastro si rivede uguale anche se domani i consigliati cambiano
     registro_.testa.carico = opzioni_.regole.carico_075 ? carico_.in_testo() : std::string{};
     registro_.testa.interfaccia = opzioni_.regole.carico_075 ? interfaccia_.in_testo() : std::string{};
@@ -1365,6 +1365,7 @@ void ScenaMissione::nuova() {
         const Qualita avv = qualita_accesa() ? dm_.avversario : Qualita::di_linea;
         registro_.testa.conflitto = r85 ? campo_conflitto(chiave_gradino(dm_.gradino), avv) : avv != Qualita::di_linea ? campo_conflitto(std::string{}, avv) : std::string{};
     }
+    prepara_fascicolo();   // 1.3.0: il fascicolo del bersaglio, a ogni partenza (nel briefing, al decollo, nel replay)
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -1426,6 +1427,25 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
     if (c.aiuti) cambia_aiuti();
     switch (fase_) {
         case Fase::briefing:
+            // 1.3.0 (regola fascicolo_107): il fascicolo del bersaglio sul tavolo. Aperto, un clic a destra volta la pagina, a sinistra torna, fuori
+            // dal foglio o sull'angolo lo chiude; Invio decolla come sempre
+            if (fascicolo_b_ >= 0 && !c.conferma) {
+                if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
+                    const Rettangolo& r = FOGLIO_FASCICOLO;
+                    const bool dentro = c.clic.x >= r.x && c.clic.x < r.x + r.w && c.clic.y >= r.y && c.clic.y < r.y + r.h;
+                    if (!dentro || (c.clic.x >= r.x + r.w - 60 && c.clic.y < r.y + 16)) fascicolo_b_ = -1;
+                    else if (c.clic.x >= r.x + r.w / 2) fascicolo_b_ = (fascicolo_b_ + 1) % PAGINE_FASCICOLO_B;
+                    else fascicolo_b_ = (fascicolo_b_ + PAGINE_FASCICOLO_B - 1) % PAGINE_FASCICOLO_B;
+                }
+                if (c.volo.dir_x != 0 && c.volo.dir_x != dir_x_d_) fascicolo_b_ = (fascicolo_b_ + PAGINE_FASCICOLO_B + c.volo.dir_x) % PAGINE_FASCICOLO_B;
+                dir_x_d_ = c.volo.dir_x;
+                break;
+            }
+            if (opzioni_.regole.fascicolo_107 && volo_->fascicolo_bersaglio().c_e && c.clic.tipo == ClicSchermo::Tipo::sinistro && !foto_grande_ && !legenda_aperta_ &&
+                c.clic.x >= BOTTONE_FASCICOLO.x && c.clic.x < BOTTONE_FASCICOLO.x + BOTTONE_FASCICOLO.w && c.clic.y >= BOTTONE_FASCICOLO.y && c.clic.y < BOTTONE_FASCICOLO.y + BOTTONE_FASCICOLO.h) {
+                fascicolo_b_ = 0;
+                break;
+            }
             // la schermata del carico (0.75): il bottone sul tavolo, o il tasto 0
             if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && !foto_grande_ && !legenda_aperta_ && c.clic.x >= BOTTONE_CARICO.x && c.clic.x < BOTTONE_CARICO.x + BOTTONE_CARICO.w &&
                                      c.clic.y >= BOTTONE_CARICO.y && c.clic.y < BOTTONE_CARICO.y + BOTTONE_CARICO.h)) {
@@ -2107,6 +2127,12 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         ombra_e_foglio(t, r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         b7_.disegna(t, r.x + r.w / 2, r.y + 3, "CARICO E INTERFACCIA: TASTO 0", tinta::MATITA_ROSSA, Allinea::centro);
     }
+    // 1.3.0 (regola fascicolo_107): il cartellino del fascicolo del bersaglio, accanto a quello del carico
+    if (opzioni_.regole.fascicolo_107 && volo_->fascicolo_bersaglio().c_e) {
+        const Rettangolo& r = BOTTONE_FASCICOLO;
+        ombra_e_foglio(t, r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 3, "FASCICOLO DEL BERSAGLIO", tinta::MATITA_ROSSA, Allinea::centro);
+    }
     // l'ordine dattiloscritto col timbro
     const int ox = 6, oy = 18, ol = 312, oa = 456;
     ombra_e_foglio(t, ox, oy, ol, oa, tinta::FOGLIO + 12);
@@ -2256,6 +2282,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         scrivi(t, fx + 6, fy + foto_h_ + 4, dm_.foto, 950);
     }
     if (legenda_aperta_) disegna_legenda(t);
+    if (fascicolo_b_ >= 0) disegna_fascicolo_briefing(t);
 }
 
 }  // namespace prizrak

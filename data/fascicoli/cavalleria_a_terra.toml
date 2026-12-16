@@ -1,0 +1,21 @@
+# Il fascicolo del bersaglio di «Cavalleria a terra» (nodo 107, 1.3.0, regola fascicolo_107), scritto a mano sopra la classe
+# «aeroporto_elicotteri» di classi.toml. La pianta di Sickels è la famiglia «aeroporto_elicotteri_usa» del mondo (tools/mondo/militare.json:
+# disposizione STIMA di tipo, non la pianta vera); il posto è Sickels Army Airfield presso Fulda (dossier 08 §4.5, §4.8: ruolo [M], posizione [B]).
+
+classe = "aeroporto_elicotteri"
+nome = "Sickels Army Airfield, piazzali degli elicotteri"
+reparto = "l'aviazione dell'11° reggimento di cavalleria corazzata USA (dossier 08 §4.8 [M])"
+conta = "gli elicotteri sui piazzali, prima che decollino"
+rapporti = "Nessun rapporto d'equipaggio sui piazzali; la base è a 2 km da Fulda."
+esche_note = ["elicotteri finti sui piazzali (dossier 18 §5.3 [B]): in guerra li si aspetta"]
+difese_note = ["un Vulcan e una squadra Stinger nelle postazioni scavate della base (dossier 30 §2.2 [B]: «9 Vulcan, 12 Stinger» nella batteria dell'11° ACR)"]
+
+[[criteri]]
+corto = "FILA SUI PIAZZALI"
+testo = "elicotteri in fila sui tre piazzali a sud della base, prua a est"
+[[criteri]]
+corto = "3 HANGAR DIETRO"
+testo = "tre hangar leggeri in fila 120 m più a sud degli elicotteri"
+[[criteri]]
+corto = "TUMULI A SUD-EST"
+testo = "due serbatoi di carburante a tumulo e la stazione di pompaggio a sud-est"

@@ -2038,6 +2038,83 @@ Misurato il 17 ottobre col seme di serie: 226 voli di guerra (223 alla 0.98), se
 
 **Il cielo all'alba.** Alle 6:27 del 17 ottobre il Sole è a −3,6° (sorge alle 6:51), circa 50 lux (`lux_sole`); il tempo del teatro è sereno con la nebbia nelle valli e 6 km di visibilità. La TV della torretta vede scuro; il laser e la KAB-500L funzionano.
 
+### E5.3.26 Il fascicolo del bersaglio e l'identificazione dichiarata (nodo 107)
+
+*Nodo 107, versione 1.3.0; regola `fascicolo_107` (A1); decisione C8 dell'utente. Codice: `engine/app/fascicolo_bersaglio.hpp`,
+`.cpp` (dati, errori, giudizio, regole d'ingaggio), `volo_fascicolo_bersaglio.cpp` (la preparazione, la foto, la carta, le sagome,
+la pagina FASC, la dichiarazione, i colpi registrati), `scena_fascicolo_bersaglio.cpp` (la richiesta dalla missione, il briefing, il
+rullo ID del debriefing), `volo_bersagli.cpp` (l'assistenza). Dati: `data/fascicoli/errori.toml`, `classi.toml`, `porta_aperta.toml`,
+`cavalleria_a_terra.toml`. Volume 1, §8.4 e §8.5; volume 3, capitolo 3. Fonti: concept 05 §5, §12; dossier 40 §4.2, §4.5, §6, R18–R22,
+R27, R29, R30, R32, R33; dossier 18 §4, §5.3, §9.1–9.3, §11.5.*
+
+**Quando si fa.** A ogni partenza (`ScenaMissione::nuova`: il briefing, il decollo, il replay), dopo che la difesa e le strutture
+sono posate, per le missioni d'attacco col punto B (non gli esercizi né i compiti senza bombe). La classe viene dall'obiettivo: una
+colonna, i velivoli a terra (`aeroporto_elicotteri`), una voce del catalogo (`luogo`), o i ruoli primari del sito (`hpi`: batteria
+I-HAWK; `tps43e`: radar; `mcc_antenne`, `mcc_bunker`: centro). Il centro: la media dei primari nel loro sito, i velivoli, il punto,
+o il B. Se c'è `data/fascicoli/<missione>.toml`, il foglio scritto a mano sta sopra la classe. Il fascicolo è **fuori dall'impronta**
+e il volo non lo legge; la preparazione costa circa 55 ms (misura della prova; due volte per partenza, briefing e decollo) e circa
+100 kB di immagini.
+
+**Il seme.** `seme della difesa ⊕ 0x0107FA5C`, mescolato col nome del file della missione e la classe (FNV), il giorno dell'anno, le
+sortite dello stato del teatro e il gradino. Ogni estrazione ha la sua chiave (`caso_fasc(seme, chiave)`): aggiungere un errore non
+cambia gli altri. Nessun generatore del volo è toccato.
+
+**Lo schema.** I pezzi del mondo entro `raggio_m` dal centro: la difesa (un pezzo della difesa e una struttura del mondo nello stesso
+metro sono lo stesso pezzo), le strutture del volo, i corpi del mondo (`Popolamento::corpi_vicini`, come la raccolta del ФКП),
+per nome del modello, coi numeri, le posizioni e le misure del modello; il tipo (il modello della sagoma) per primo. Le cose piatte del
+suolo (pista, righe di vernice, piazzali) stanno nella foto e non nello schema. Una voce è «difesa» se il modello è d'un'arma
+contraerea (Vulcan, Stinger, Roland, Gepard, Chaparral, Redeye, ZU-23, Shilka, Rapier).
+
+**Gli errori** (`estrai_errori`), per tensione: la guerra limitata e la convenzionale nella colonna «guerra».
+
+| Errore | Guerra fredda | Crisi | Guerra | Che cosa cambia nel fascicolo | Natura |
+|---|---|---|---|---|---|
+| mobile spostato | 20 % | 50 % | 70 % | solo le classi mobili: al passaggio stava 500–2000 m più in là (direzione dal seme); la foto è centrata lì, coi pezzi mobili del bersaglio là e le strutture fisse dove sono; le coordinate pure | tabella STIMA (docs/05 §5.3); distanza STIMA dentro le 2–4 passate di R27 |
+| esca al posto del vero | 5 % | 20 % | 30 % | solo se nel mondo c'è un'esca entro 5 km (`esche_istanze_`, nodo 97): la foto e le coordinate sono le sue | STIMA; R32 per la guerra fredda |
+| nuova costruzione o difesa non segnata | 15 % | 25 % | 30 % | una voce (difesa, struttura, generatore o mezzo, non il tipo) manca dallo schema, dallo schizzo e dalla foto | STIMA |
+| coordinate sbagliate | 10 % | 10 % | 15 % | le coordinate e la croce della carta 200–500 m più in là; la foto no | STIMA (docs/05 §5.3) |
+| schizzo sbagliato o superato | 30 % | 30 % | 40 % | una voce disegnata 40–120 m più in là, o con un pezzo in più o in meno | STIMA |
+
+**Le fonti.** Il satellite «Kobalt»: 3–20 giorni (docs/05 §5.2, STIMA), scala dell'ingrandimento 0,5–2 m (dossier 18 §4.3; l'originale
+0,3–0,5 m [B], §4.1), passaggio fra le 9:30 e le 14 (STIMA), nubi sullo 0–30 % (STIMA), grana ±6 % (PROPOSTA DI GIOCO). La carta
+1:50 000: edizione 1977–1983 (STIMA), 8 km di lato (PROPOSTA DI GIOCO). L'agente: 2–10 giorni (STIMA). Per «Porta aperta» anche
+l'ascolto di 6 ore che l'ordine nomina, come testo (il motore non tiene l'ELINT d'una sortita per la successiva). La luce all'arrivo:
+`posizione_sole` e `posizione_luna` al giorno e all'ora del punto B del piano.
+
+**La foto del satellite** (`fasc_satellite`). 256 × 256 punti, 16 grigi, il lato della classe (320 m la batteria, 1400 l'aeroporto:
+1,25 e 5,5 m per punto). Una camera a picco sul centro di allora a `lato / (2 tan 10°)` di quota, 20° di campo, nord in alto, con una
+resa sua (come il ФКП e il «Rakurs»), la luce del giorno col Sole del passaggio (ombre dei modelli, del rilievo sotto i 20°); il
+terreno, le strade, i puntini; la difesa, le strutture, i corpi del mondo del bersaglio e della foto (i mobili spostati se l'errore
+c'è), le esche solo se il fascicolo le ha prese per il vero. Poi l'esposizione (fino a tre volte), le nubi (un rumore a tre ottave dal
+seme, tagliato alla parte coperta, con l'ombra spostata dal Sole a 1500 m: STIMA) e la grana. Lo stato di disegno torna com'era.
+**La carta**: 160 × 160 celle da 50 m attorno alle coordinate del fascicolo, il suolo e le curve ogni 20 m (la quinta ingrossata).
+**Le sagome**: le facce del modello proiettate dall'alto e di fianco, piene, in 56 × 30.
+
+**La dichiarazione** (`fasc_dichiara`). Ciò che si guarda: il pezzo agganciato, se no il punto, se no il punto della linea di mira sul
+terreno; con la torretta dentro o guasta, il punto del fascicolo («senza mira»). La verità: un'esca entro 60 m (STIMA), il bersaglio
+entro il suo raggio, altro. Il giudizio (`giudica`):
+
+| Dichiarato | Il bersaglio | Un'esca | Altro |
+|---|---|---|---|
+| è lui | giusta | esca presa per vera | sbagliata |
+| esca | vero preso per esca | giusta | sbagliata |
+| non è lui | sbagliata | giusta | giusta |
+
+Senza dichiarazioni il bersaglio è «non confermato». Fin dove si leggeva: il fotogramma che il ФКП farebbe in quel passo, senza
+immagine (`fotogramma_fkp`), e la lettura del suo oggetto più vicino al punto (entro 80 m): rilevato, riconosciuto, identificato
+(C6, §C6.3.13), i tre gradini della scala del giudizio (R20; i nomi per classe sono PROPOSTA DI GIOCO). Il fotogramma ФКП più vicino
+si cerca al debriefing (`fotogramma_vicino`).
+
+**L'assistenza «nome automatico»** (regola `nome_automatico`, di serie accesa). Spenta con `fascicolo_107`, `testo_identificazione`
+dà la classe del pezzo agganciato (`classe_inseguita`: il modello sotto il punto, entro 4 m, con la tabella del ФКП) dove prima dava
+il nome, e «RILEVATO» dove dava NON IDENTIFICATO o SENZA NOME; il registro scrive «RICONOSCIUTO: STAZIONE RADAR» al posto di «ID HPI
+DELLA SEZIONE A». Lo stato dell'identificazione è lo stesso: il volo non cambia. Non entra in `standard()`; si scrive sul nastro
+(`r_nome_automatico=0`) con le regole (`da_scrivere`).
+
+**Le regole d'ingaggio** (`fasc_passo`, `identificazione_positiva`): ogni bomba o missile uno per uno, il cannone una volta per raffica
+(2 s), con l'identificazione positiva che il gradino chiede (volume 1, §8.5; PROPOSTA DI GIOCO sul testo di docs/05 §5.5) e se
+l'assistenza dava il nome. Solo registrate: niente cambia nell'esito, nel voto o nella carriera.
+
 ## E5.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |

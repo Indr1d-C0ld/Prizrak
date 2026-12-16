@@ -121,6 +121,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     errore_ = DatiErrore::carica(d + "/scenari/errore_095.toml");   // 0.95
     dati_fkp_ = DatiFkp::carica(d + "/sensori/fkp.toml");            // 1.1.0: il ФКП e la fisica dell'immagine
     dati_rakurs_ = DatiRakurs::carica(d + "/sensori/rakurs.toml");   // 1.2.0: il contenitore «Rakurs»
+    dati_fasc_ = DatiFascicoli::carica(d + "/fascicoli");             // 1.3.0: il fascicolo del bersaglio
     if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
         const toml::table l = toml::parse_file(f);
@@ -2092,6 +2093,7 @@ void VoloProva::riparti() {
     crea_difesa();
     fkp_riparti();   // 1.1.0: la pellicola nuova
     rakurs_riparti();   // 1.2.0: le cariche del «Rakurs» nuove, finestrelle chiuse, niente scelto
+    fasc_riparti();     // 1.3.0: spunte e dichiarazioni da capo; il fascicolo resta quello preparato
 }
 
 void VoloProva::annota(const std::string& riga) {
@@ -2984,6 +2986,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (regole_.fkp_105) fkp_passo(c);
     // 1.2.0 (regola rakurs_106): il «Rakurs», se è nel carico. Le finestrelle entrano nella firma dal passo dopo; il resto non tocca il volo
     if (rakurs_a_bordo()) rakurs_passo();
+    // 1.3.0 (regola fascicolo_107): i colpi partiti, con le regole d'ingaggio del gradino. Solo registrati: il volo non lo legge
+    if (regole_.fascicolo_107) fasc_passo();
 }
 
 void VoloProva::metti_avanti() {

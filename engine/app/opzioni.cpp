@@ -245,6 +245,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     lista(generale, "", "ALTEZZA DEL MORSE", "IL TONO DEL RADIOFARO, IN HERTZ. QUELLO VERO DELL'ARK È 1020.", o_.tono_hz, {600.0, 800.0, 1020.0, 1200.0, 1500.0}, 0, " HZ");
     interr(generale, "MISSIONE", "FINE DELLA MISSIONE", "FERMO SULLA PISTA: BISOGNA ATTERRARE. ALL'ULTIMO PUNTO: LA MISSIONE FINISCE LÀ, IN VOLO. VALE DAL PROSSIMO DECOLLO.", o_.regole.fine_al_punto, "ALL'ULTIMO PUNTO", "SULLA PISTA");
     interr(generale, "", "PARTENZA", "DALLA BASE: DECOLLI DALLA SOSNA. IN VOLO: GIÀ IN ARIA, COL CARRELLO SU. VALE DAL PROSSIMO DECOLLO.", o_.regole.partenza_in_volo, "IN VOLO", "DALLA BASE");
+    // 1.3.0 (nodo 107, decisione C8): l'assistenza dichiarata «nome automatico». Non rende il volo non standard: cambia ciò che si legge, non il volo
+    interr(generale, "", "NOME DEL BERSAGLIO", "ASSISTENZA. AUTOMATICO: TORRETTA E HUD DANNO IL NOME DALLA LISTA. DICHIARATO: SOLO CIÒ CHE LA FISICA PERMETTE, RILEVATO O LA CLASSE; IL TIPO LO DICHIARATE SULLA PAGINA FASC. IL DEBRIEFING LA SEGNA. VALE DAL PROSSIMO DECOLLO.",
+           o_.regole.nome_automatico, "AUTOMATICO", "DICHIARATO");
     interr(generale, "MUSICA", "MUSICA", "SCRITTA PER IL GIOCO. ANCHE CON ALT+M, IN OGNI MOMENTO.", o_.musica, "ACCESA", "SPENTA");
     intero(generale, "", "VOLUME MUSICA", "NON TOCCA I SUONI NÉ LA RADIO.", o_.volume_musica, 0, 10);
     voci_.push_back({"", "SCHEDA SONORA", "LO STESSO SPARTITO SU DUE SUONI DELL'EPOCA: I CAMPIONI E IL RIVERBERO DI UN ROLAND MT-32, O LA FM DI UNA SOUND BLASTER. SONO IMITAZIONI NOSTRE.",

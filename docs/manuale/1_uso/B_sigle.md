@@ -130,6 +130,11 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **PAN**, **OBL**, **DES**, **SIN**, **IR**, **ELI**, **FIN**, **AUTO** | Dalla 1.2.0, i tasti della pagina RIC: panoramica, obliqua, il suo lato (destra, sinistra), IR a righe, ELINT, finestrelle, l'automatico sopra i punti B | MFD RIC | 8 (§8.3) |
 | **PPR**, **PPI** | Le cartucce rimaste: chaff e bengala | pann. `F8` | 2 |
 | **PROSS** | Dalla 1.2.0, sulla pagina RIC: il prossimo punto B del piano e la sua distanza | MFD RIC | 8 (§8.3) |
+| **FASC**, **FAS** | Dalla 1.3.0, la pagina del fascicolo del bersaglio sull'MFD sinistro (CART di nuovo); sul tasto in alto FAS. Da non confondere con la pagina FASCICOLO del debriefing (i giorni dopo) | MFD sinistro | 8 (§8.4) |
+| **PAG**, **SAT**, **AGE**, **ROT**, **SCA**, **SPO** | Dalla 1.3.0, i tasti della pagina FASC: la sottopagina dopo, il satellite o lo schizzo d'agente, ruota, scala, sposta | MFD FASC | 8 (§8.4) |
+| **SPU**, **DIC**, **AZZ** | Dalla 1.3.0, sulla sottopagina CRITERI: spunta il criterio, dichiara l'identificazione, azzera le spunte | MFD FASC | 8 (§8.5) |
+| **RILEVATO** | Dalla 1.3.0, con l'assistenza «nome automatico» spenta: un oggetto agganciato di cui la fisica non lascia leggere la classe | torretta, HUD | 7, 8 (§8.5) |
+| **ID** | Dalla 1.3.0, la sesta linguetta della pagina FOTO del debriefing: le dichiarazioni e la verità | debriefing | 12 |
 | **PR**, **PR+**, **PR-** | Il punto di rotta; il prossimo e il precedente | pann. `F9` | 4 |
 | **PREC**, **SUCC** | L'apparato prima e dopo | MFD AVI | 3 |
 | **PRMG** | Il sistema d'atterraggio strumentale | HUD | 3 |

@@ -118,12 +118,19 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     }
     if (pagina_d_ == PAGINA_FOTO && c.bersaglio != 0) foto_d_ = std::max(foto_d_ + 10 * c.bersaglio, 0);
     // 1.2.0: il tasto del canale (il / del tastierino) gira il rullo: il ФКП, poi i tre del «Rakurs», poi l'ELINT
-    if (pagina_d_ == PAGINA_FOTO && c.canale && volo_->regole().rakurs_106) rullo_d_ = (rullo_d_ + 1) % RULLI_FOTO, foto_d_ = 0;
+    if (pagina_d_ == PAGINA_FOTO && c.canale && volo_->regole().rakurs_106) rullo_d_ = (rullo_d_ + 1) % rulli_foto(), foto_d_ = 0;   // 1.3.0: e il rullo ID
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
     // 1.2.0: un clic su una linguetta del rullo
-    if (pagina_d_ == PAGINA_FOTO && volo_->regole().rakurs_106 && c.clic.y >= 23 && c.clic.y < 35 && c.clic.x >= 386 && c.clic.x < 626) {
-        const int k = (c.clic.x - 386) / 48;
-        if (k != rullo_d_) rullo_d_ = std::clamp(k, 0, RULLI_FOTO - 1), foto_d_ = 0;
+    if (pagina_d_ == PAGINA_FOTO && volo_->regole().rakurs_106 && c.clic.y >= 23 && c.clic.y < 35 && c.clic.x >= 626 - 48 * rulli_foto() && c.clic.x < 626) {
+        const int k = (c.clic.x - (626 - 48 * rulli_foto())) / 48;
+        if (k != rullo_d_) rullo_d_ = std::clamp(k, 0, rulli_foto() - 1), foto_d_ = 0;
+        return;
+    }
+    // 1.3.0 (regola fascicolo_107): sul rullo ID un clic su una dichiarazione porta al suo fotogramma del ФКП
+    if (pagina_d_ == PAGINA_FOTO && rullo_d_ == RULLO_ID && c.clic.x >= 216 && c.clic.y >= 68 && c.clic.y < 68 + 22 * 6) {
+        const std::size_t i = static_cast<std::size_t>((c.clic.y - 68) / 22);
+        if (i < volo_->dichiarazioni().size())
+            if (const int k = fotogramma_vicino(volo_->fotogrammi_fkp(), volo_->dichiarazioni()[i].t); k >= 0) rullo_d_ = 0, foto_d_ = k;
         return;
     }
     // 1.1.0: un clic su un fotogramma della striscia lo sceglie
@@ -1140,6 +1147,10 @@ void ScenaMissione::pagina_foto(Tela& t) {
             foto_elint(t);
             return;
         }
+        if (rullo_d_ == RULLO_ID) {   // 1.3.0
+            foto_identificazione(t);
+            return;
+        }
     }
     {
         int raffiche = 0, mano = 0, automatici = 0;
@@ -1242,9 +1253,10 @@ void ScenaMissione::pagina_foto(Tela& t) {
 // --- 1.2.0 (regola rakurs_106): i rulli del «Rakurs» e l'ELINT sulla pagina FOTO ---
 
 void ScenaMissione::linguette_rullo(Tela& t) {
-    static constexpr const char* NOMI[RULLI_FOTO] = {"ФКП", "PAN", "OBL", "IR", "ELINT"};
-    for (int k = 0; k < RULLI_FOTO; ++k) {
-        const int x = 386 + 48 * k;
+    static constexpr const char* NOMI[RULLI_FOTO] = {"ФКП", "PAN", "OBL", "IR", "ELINT", "ID"};
+    const int n = rulli_foto();
+    for (int k = 0; k < n; ++k) {
+        const int x = 626 - 48 * n + 48 * k;
         const bool scelto = k == rullo_d_;
         t.rettangolo_pieno(x + 1, 23, 46, 12, scelto ? tinta::FOGLIO + 15 : tinta::FOGLIO + 10);
         t.cornice(x + 1, 23, 46, 12, scelto ? tinta::S_NERO : tinta::S_GRIGIO);

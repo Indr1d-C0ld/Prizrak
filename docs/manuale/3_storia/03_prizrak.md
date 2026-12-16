@@ -385,12 +385,49 @@ ricognizione sovietica degli anni Ottanta, montate come le montavano i contenito
 **Che cosa non c'è.** Il collegamento dati (il Su-24MR lo aveva, ma trasmettere è un'emissione e la guerra fredda la vieta: in guerra,
 più avanti), la TV, il laser e il radar laterale del BKR-1, la verticale A-39, il tavolo luminoso.
 
+## Il fascicolo del bersaglio: che cosa è vero, e che cosa è ricostruito
+
+*Dalla 1.3.0 (volume 1, capitolo 8, §8.4 e §8.5; volume 2, capitolo E5, §E5.3.26). Fonti: dossier 40 (§4.2, §4.5, §6, R18–R22, R27,
+R29, R30, R32, R33), dossier 18 (§4, §5.3, §9.1–9.3, §11.5).*
+
+**Che cosa preparava davvero un equipaggio.** Le norme federali russe del 2007, che discendono dal manuale sovietico di navigazione e
+per il 1986 valgono per analogia [M], dicono che ogni equipaggio prepara la **carta del bersaglio** (карта цели) a grande scala, con
+i riferimenti visivi e radar in una fascia di almeno ±50 km dalla rotta e il rilievo e gli ostacoli in ±25 km, e studia il bersaglio
+«su carte dei bersagli, **plastici** (макет), **fotoschemi** (фотосхема) e altri materiali, e sui **rapporti degli equipaggi** che vi
+hanno già volato». Alla fine deve sapere la posizione e come cercarlo se è approssimata, il sistema di fuoco della difesa, la natura e
+le dimensioni del bersaglio coi punti di mira, **il sistema di riferimenti** per trovarlo e riconoscerlo, gli elementi principali e la
+loro vulnerabilità, l'ora d'arrivo con **la luce naturale**, e **«la presenza di oggetti falsi che imitano il bersaglio»**. Gli
+interpreti sovietici lavoravano sui **segni smascheranti** (демаскирующие признаки), diretti (forma, dimensioni, tono, ombre) e
+indiretti (posizione, legami, tracce d'attività), e su una **scala del giudizio**: «punto di fuoco», «punto di fuoco di
+mitragliatrice», «fortino con mitragliatrice» (1948) [A]. Le posizioni finte nascevano insieme alle vere, e i gonfiabili si schieravano
+quando la minaccia cresceva [A]. Dalla parte NATO, il fascicolo aveva la sua forma: l'**Automated Tactical Target Graphic**, foto
+annotata e descrizione su scheda a finestra, dal 1971 [M].
+
+**Il satellite.** Lo Yantar-4K2 «Kobalt», a pellicola, fu il cavallo da tiro del periodo: 8 lanci l'anno dal 1984 [A], circa due mesi
+in orbita, capsule piccole e modulo principale [B]. A un reggimento arrivavano di norma prodotti derivati, ingrandimenti scelti [B].
+Gli orari dei passaggi si calcolavano giorni prima, da tutte e due le parti, e si copriva quello che si poteva [M].
+
+**Che cosa è ricostruito.** I nomi d'epoca d'un fascicolo di reggimento («паспорт объекта», «карточка цели», «формуляр цели») **non
+si sono trovati** come documenti della ricognizione aerea sovietica, e il suo formato nemmeno (dossier 40 §6.1). La forma del gioco —
+una cartella con la carta, la foto del satellite, lo schizzo d'agente, lo schema, le sagome, le fonti con l'età, i criteri, le esche
+note e la luce all'arrivo — è una **ricostruzione** coerente con le fonti, non una copia.
+
+| Vero | STIMA | Del gioco (PROPOSTA DI GIOCO) |
+|---|---|---|
+| La carta del bersaglio e i suoi ±50 km di riferimenti; il fotoschema, il plastico, i rapporti degli equipaggi; la luce all'arrivo e gli oggetti falsi come voci da studiare; i segni smascheranti e la scala del giudizio; il Kobalt e i suoi lanci; le esche che crescono con la minaccia | L'età delle fonti (3–20 giorni il satellite, 2–10 l'agente); la scala dell'ingrandimento; la tabella degli errori per tensione; gli spostamenti di un mobile e delle coordinate | La cartella a cinque pagine e la pagina FASC; i tre criteri scritti per ogni classe; la dichiarazione con le sue tre voci; la scala del giudizio con i nomi del gioco («un mezzo – un radar – l'HPI dell'I-HAWK»); l'assistenza «nome automatico»; le regole d'ingaggio del §5.5 del concept |
+
+**Che cosa non c'è.** Il plastico (una pagina 3D, se mai), la carta a ±50 km nel fascicolo (c'è la carta di lavoro del briefing), i
+rapporti dei voli del giocatore come fonte del fascicolo dopo, il satellite elettro-ottico «Terilen» per i bersagli d'alta priorità, la
+foto obliqua dal confine e quella da terra della SOXMIS, l'ELINT d'una sortita di prima.
+
 ## Gli strumenti sulla scrivania
 
 Il tablet è una periferica moderna del giocatore. Riproduce i pannelli disegnati per la cabina immaginaria del 1986, comprese le cornici e le legende. La barra di collegamento appartiene all'app Android e rimane fuori dalla rappresentazione storica.
 
 ## Che cosa non c'è ancora
 
+- Il fascicolo del bersaglio (1.3.0): la forma e i nomi d'epoca del fascicolo di reggimento; le età vere delle fonti e la frequenza vera
+  degli errori. Il nodo 107 non ha fatto ricerche nuove: tutto viene dai dossier 40 e 18.
 - Il contenitore «Rakurs» (1.2.0): la sensibilità delle pellicole sovietiche in ISO, il ciclo dell'AP-402M, il campo e la carica
   dell'AFA-42/100, la pellicola, il raffreddamento e lo specchio dello Zima, la banda del Tangazh. Il nodo 106 non ha fatto ricerche
   nuove: tutto viene dai dossier 40 e 18.

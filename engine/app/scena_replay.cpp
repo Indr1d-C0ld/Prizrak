@@ -201,6 +201,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 1.2.0: il contenitore «Rakurs», la pagina RIC, le strisce e l'ELINT (regola rakurs_106). Un nastro di prima non lo porta: la regola spenta
         // tiene fuori dal volo anche ciò che non dipende dal carico (la pagina RIC nel giro di PAG, la configurazione «finestrelle» della firma)
         if (letti >= 2 && (a < 1 || (a == 1 && b < 2))) live_->opzioni_gioco().regole.rakurs_106 = false;
+        // 1.3.0: il fascicolo del bersaglio, la pagina FASC, la dichiarazione e il rullo ID del debriefing (regola fascicolo_107). Un nastro di prima
+        // non li ha: la regola spenta tiene fuori anche CART di nuovo (che resta sulla carta) e l'assistenza «nome automatico» (sempre accesa)
+        if (letti >= 2 && (a < 1 || (a == 1 && b < 3))) live_->opzioni_gioco().regole.fascicolo_107 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

@@ -26,7 +26,7 @@ std::string RegoleVolo::in_testo() const {
     o << "r_spinta=" << spinta << "\nr_resistenza=" << resistenza << "\nr_consumo=" << consumo << "\nr_nz_max=" << nz_max << "\nr_alfa_max=" << alfa_max << "\nr_danni=" << danni << "\nr_schianto=" << schianto
       << "\nr_fine_al_punto=" << fine_al_punto << "\nr_fisiologia=" << fisiologia << "\nr_partenza_in_volo=" << partenza_in_volo << "\nr_motori_stadi=" << motori_stadi << "\nr_struttura=" << struttura << "\nr_res_struttura=" << resistenza_struttura << "\nr_fatica=" << fatica << "\nr_cricche=" << velocita_cricche << "\nr_flutter=" << margine_flutter << "\nr_guasti_avionica=" << guasti_avionica << "\nr_vento=" << vento << "\nr_ghiaccio=" << ghiaccio << "\nr_appannamento=" << appannamento << "\nr_scie=" << scie << "\nr_temporali=" << temporali
       << "\nr_turbolenza=" << turbolenza << "\nr_firma=" << firma << "\nr_allerta=" << allerta << "\nr_altri_siti=" << altri_siti << "\nr_traffico_militare=" << traffico_militare << "\nr_caccia=" << caccia << "\nr_traffico=" << traffico << "\nr_traffico_aereo=" << traffico_aereo << "\nr_imprevisti=" << imprevisti << "\nr_fuoco_fronte=" << fuoco_fronte
-      << "\nr_strade_interrotte=" << strade_interrotte << "\nr_rifornimento_aiuto=" << rifornimento_aiuto << '\n';
+      << "\nr_strade_interrotte=" << strade_interrotte << "\nr_rifornimento_aiuto=" << rifornimento_aiuto << "\nr_nome_automatico=" << nome_automatico << '\n';
     return o.str();
 }
 
@@ -59,7 +59,7 @@ bool RegoleVolo::leggi_riga(const std::string& k, const std::string& t) {
            si("r_schianto", schianto) || si("r_fine_al_punto", fine_al_punto) || si("r_partenza_in_volo", partenza_in_volo) || si("r_motori_stadi", motori_stadi) || si("r_guasti_avionica", guasti_avionica) || si("r_vento", vento) || si("r_ghiaccio", ghiaccio) || si("r_appannamento", appannamento) || si("r_scie", scie) ||
            si("r_temporali", temporali) || num("r_turbolenza", 0.0, 5.0, turbolenza) || num("r_firma", 0.01, 100.0, firma) || num("r_allerta", 0.1, 20.0, allerta) || si("r_altri_siti", altri_siti) ||
            num("r_traffico", 0.0, 5.0, traffico) || num("r_traffico_aereo", 0.0, 3.0, traffico_aereo) || num("r_imprevisti", 0.0, 100.0, imprevisti) || num("r_traffico_militare", 0.0, 3.0, traffico_militare) || si("r_caccia", caccia) || si("r_fuoco_fronte", fuoco_fronte) || si("r_strade_interrotte", strade_interrotte) ||
-           si("r_rifornimento_aiuto", rifornimento_aiuto);
+           si("r_rifornimento_aiuto", rifornimento_aiuto) || si("r_nome_automatico", nome_automatico);
 }
 
 RegoleVolo RegoleVolo::da_testo(const std::string& testo) {

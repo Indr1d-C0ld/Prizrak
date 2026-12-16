@@ -200,6 +200,7 @@ bool irst_scelto = false;           // --irst: 0.96, un secondo dopo il decollo 
 double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro dalla mezzanotte del 17 ottobre (dopo una sortita): la missione vola a quell'ora di quel giorno, coi suoi eventi dal seme
 bool guerra_aperta_scelta = false;  // --guerra-aperta: 0.98, con --teatro-ore il teatro è già in guerra aperta (dopo la sortita che l'ha aperta): il cielo di guerra
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
+int fascicolo_scelto = -1;   // --fascicolo: nel briefing, il fascicolo del bersaglio aperto a quella pagina, da 1 a 5 (1.3.0)
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
 bool blocco_scelto = false;   // per le istantanee: col blocco aperto
@@ -341,6 +342,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         m.imposta_avversario(q);
     }
     m.foglio_regole(foglio_regole_scelto);
+    if (fascicolo_scelto >= 1) m.apri_fascicolo(fascicolo_scelto - 1);   // 1.3.0
     // 0.88: il teatro a un'altra ora (un altro giorno): per vedere gli eventi che escono dal seme in quel giorno, e averli sul nastro
     if (teatro_ore >= 0.0) {
         StatoTeatro st;
@@ -646,6 +648,7 @@ int main(int argc, char** argv) {
             else if (a == "--riga-avversario") riga_testa_scelta = 1;
             else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
             else if (a == "--foglio-regole") foglio_regole_scelto = true;
+            else if (a == "--fascicolo" && i + 1 < argc) fascicolo_scelto = std::stoi(argv[++i]);
             else if (a == "--evento" && i + 1 < argc) eventi_scelti.push_back(argv[++i]);
             else if (a == "--canale" && i + 1 < argc) canale_scelto = std::stoi(argv[++i]);
             else if (a == "--risponde" && i + 1 < argc) risponde_scelto = std::stod(argv[++i]);

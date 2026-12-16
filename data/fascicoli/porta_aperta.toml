@@ -1,0 +1,25 @@
+# Il fascicolo del bersaglio di «Porta aperta» (nodo 107, 1.3.0, regola fascicolo_107), scritto a mano sopra la classe «batteria_ihawk» di
+# classi.toml: quel che qui non c'è viene da lì. La pianta della batteria è quella di data/siti/batteria_ihawk.toml (tutta STIMA [B], dossier 15
+# §6.1 e dossier 04 §2.3): i criteri ne leggono le misure. Fonti, età, errori: errori.toml e il seme della sortita. Forma ricostruita (dossier 40
+# §6.1: i nomi d'epoca non si sono trovati).
+
+classe = "batteria_ihawk"
+nome = "Batteria I-HAWK di Reiterswiesen"
+reparto = "una batteria del 1° battaglione, 1° artiglieria di difesa aerea USA (dossier 30 §1.2 n. 7 [M])"
+conta = "i due HPI per primi; poi PAR e CWAR"
+rapporti = "Nessun rapporto d'equipaggio: è la prima sortita sul sito."
+esche_note = ["HPI e lanciatori gonfiabili: in guerra la NATO li ha (dossier 18 §5.3 [B]), schierati quando la minaccia cresce (dossier 40 §4.5 [A])", "una posizione finta preparata insieme alla vera (dossier 40 §4.5 [A])"]
+difese_note = ["la batteria stessa: MIM-23B, 6 lanciatori da 3 missili (dossier 04 §2.3 [M])", "corto raggio dei reparti attorno: secondo lo scenario"]
+# l'ordine dice «posizione vecchia di 6 ore»: è la fonte più fresca, l'ascolto delle sue emissioni (dossier 18 §9.1: l'ELINT è buona sull'esistenza,
+# scarsa sul punto [M]). Sta qui come testo: il motore non tiene l'ELINT d'una sortita per la successiva
+fonte_extra = "ascolto ELINT di 6 ore fa: la posizione dei radar, con un'ellisse di qualche km (dossier 18 §9.1 [M])"
+
+[[criteri]]
+corto = "PAR, CWAR AL CENTRO"
+testo = "PAR e CWAR al centro, a 40 m l'uno dall'altro; dietro, a sud-ovest, il BCC e due generatori"
+[[criteri]]
+corto = "6 RAMPE A N E A E"
+testo = "sei lanciatori in terrapieni a ferro di cavallo: tre a nord, tre a est, a 90–140 m dal centro"
+[[criteri]]
+corto = "2 HPI A 60 M"
+testo = "due HPI a 60 m dal centro, a nord-nord-ovest e a est-sud-est, ognuno col suo generatore"

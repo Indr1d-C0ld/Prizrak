@@ -128,6 +128,7 @@ varint della lunghezza + byte UTF-8.
 | 61 | dalla 0.90: la leva della sonda (`B_SONDA`) |
 | 62 | dalla 1.1.0: lo scatto del ФКП tenuto (`B_SCATTO`; `K`, `*` del tastierino, X del gamepad). Libero 63. Un motore di prima della 1.1.0 rifiuta un nastro che lo usa |
 | — | dalla 1.2.0 nessun bit nuovo: i comandi del «Rakurs» sono i tasti della pagina RIC (`B_TASTO`), il contenitore è una riga del carico nell'intestazione («B1=rakurs»). Un motore di prima della 1.2.0 rifiuta quel carico (`verifica`: «l'arma rakurs non c'è») |
+| — | dalla 1.3.0 nessun bit nuovo: la pagina FASC, le spunte e le dichiarazioni sono tasti dell'MFD (`B_TASTO`); l'assistenza «nome automatico» spenta va nelle regole dell'intestazione (`r_nome_automatico=0`), che si scrivono anche quando il resto è di serie. Un motore di prima della 1.3.0 la ignora (resta di serie) |
 
 **Il controllo all'apertura** (`da_byte`): la lettura si ferma alla prima incoerenza e lancia un errore con la causa
 («il file è tagliato», «un passo con bit sconosciuti», «i passi dei comandi non tornano», «ci sono byte in più in fondo
@@ -355,7 +356,8 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--irst` | con le stesse: dalla 0.96 il pilota dei tratti accende l'IRST un secondo dopo l'inizio, col suo interruttore; sta sul nastro |
 | `--carico <righe>`, `--interfaccia <righe>` | con `--istantanea-missione` e `--istantanea-debriefing`: dalla 1.2.0 il carico e l'interfaccia al decollo sopra quelli di serie, righe del nastro separate da virgole («B1=rakurs», «carta_km=10»); vanno nell'intestazione del nastro |
 | `--ric <s>:<t>[:<t>…]` | con le stesse: dalla 1.2.0, a quel secondo, la pagina RIC (STAT e PAG) e i suoi tasti, poi la TV; un −1 in fondo lascia la RIC. Stanno sul nastro come tasti dell'MFD |
-| `--debriefing-rullo <n>` | con `--istantanea-debriefing --debriefing-pagina 6`: dalla 1.2.0 il rullo della pagina FOTO (0 ФКП, 1 PAN, 2 OBL, 3 IR, 4 ELINT) |
+| `--debriefing-rullo <n>` | con `--istantanea-debriefing --debriefing-pagina 6`: dalla 1.2.0 il rullo della pagina FOTO (0 ФКП, 1 PAN, 2 OBL, 3 IR, 4 ELINT; dalla 1.3.0 5 ID) |
+| `--fascicolo <n>` | con `--istantanea-missione`: dalla 1.3.0 il briefing col fascicolo del bersaglio aperto alla pagina n, da 1 a 5 |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
 Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.prz` dall'orologio del calcolatore

@@ -1,0 +1,67 @@
+# Il fascicolo del bersaglio (nodo 107, 1.3.0, regola fascicolo_107): le fonti del materiale di riferimento e gli errori che il seme sceglie.
+# Da non confondere con il FASCICOLO del debriefing (nodo 96: che cosa dicono l'occidente, l'est e il nostro comando nei giorni dopo): questo è
+# il materiale che il pilota studia PRIMA del volo, carta, foto, schizzo, sagome e criteri (docs/05 §5; dossier 40 §6; dossier 18 §9).
+# Codice: engine/app/fascicolo_bersaglio.hpp, .cpp (dati, errori, giudizio), engine/app/volo_fascicolo_bersaglio.cpp (riferimento, pagina FASC).
+# Confidenza fra parentesi quadre; STIMA e PROPOSTA DI GIOCO sono scelte del gioco. I nomi d'epoca del fascicolo di reggimento non si sono
+# trovati (dossier 40 §6.1): la forma è una ricostruzione dichiarata.
+#
+# Il mondo del volo NON cambia: gli errori cambiano soltanto che cosa dice il fascicolo (dove mette il bersaglio, che cosa mostra la foto, che
+# cosa disegna lo schizzo). Un errore che il mondo non permette non si applica: un'esca del fascicolo vuole un'esca vera nel mondo.
+
+# Gli errori per livello di tensione (docs/05 §5.3): probabilità che il seme lo scelga, STIMA da tarare. La guerra limitata e la guerra
+# convenzionale stanno nella colonna «guerra». In guerra fredda le esche sono rare (R32, dossier 40 §4.5 [A]: i gonfiabili si schierano solo
+# sotto minaccia)
+[errori.guerra_fredda]
+mobile_spostato = 0.20    # bersaglio mobile spostato (batteria, colonna, velivoli): solo per le classi mobili
+esca = 0.05               # esca al posto del vero, o insieme
+non_segnato = 0.15        # nuova costruzione o difesa non segnata
+coordinate = 0.10         # coordinate sbagliate di 200–500 m
+schizzo = 0.30            # schizzo d'agente sbagliato o superato
+
+[errori.crisi]
+mobile_spostato = 0.50
+esca = 0.20
+non_segnato = 0.25
+coordinate = 0.10
+schizzo = 0.30
+
+[errori.guerra]
+mobile_spostato = 0.70
+esca = 0.30
+non_segnato = 0.30
+coordinate = 0.15
+schizzo = 0.40
+
+[misure]
+coordinate_m = [200.0, 500.0]   # l'errore delle coordinate (docs/05 §5.3, STIMA)
+spostato_m = [500.0, 2000.0]    # quanto s'è spostato un mobile dal passaggio del satellite: STIMA, dentro l'area che a vista si trova in 2–4
+                                # passate (10–20 km², R27, dossier 40 §9.4 [A])
+schizzo_m = [40.0, 120.0]       # quanto lo schizzo sposta un elemento: STIMA
+
+# Le fonti del materiale di riferimento (docs/05 §5.2; dossier 18 §4, §9.1)
+[fonti.satellite]               # Yantar-4K2 «Kobalt» (Янтарь-4К2), il satellite a pellicola del periodo: 8 lanci l'anno nel 1984–87 [A] (dossier 18 §4.1)
+nome = "satellite a pellicola «Kobalt»"
+eta_giorni = [3.0, 20.0]        # docs/05 §5.2 (STIMA): la capsula scende dopo giorni, poi sviluppo e interpretazione al centro del GRU [B]
+qualita_m = [0.5, 2.0]          # la scala dell'ingrandimento che arriva al reggimento, «con grana evidente» (dossier 18 §4.3, STIMA); l'originale
+                                # era di 0,3–0,5 m [B] (dossier 18 §4.1)
+ora_passaggio = [9.5, 14.0]     # ora locale del passaggio utile: di giorno, col Sole abbastanza alto (dossier 18 §4.2 [A] fisica; la forbice è STIMA)
+nubi = [0.0, 0.3]               # la parte dell'ingrandimento coperta da nubi: in Europa centrale molte riprese vanno a vuoto (dossier 18 §4.2 [M]); al
+                                # reggimento arriva una ripresa usabile, con qualche nube (STIMA)
+grana = 0.06                    # l'ampiezza della grana sui 16 grigi, frazione del pieno (PROPOSTA DI GIOCO: «grana evidente», dossier 18 §4.3)
+
+[fonti.agente]                  # agenti del GRU e della Stasi: schizzi, descrizioni, orari (dossier 18 §9.1 [M]; dettagli [B])
+nome = "schizzo d'agente"
+eta_giorni = [2.0, 10.0]        # «giorni» (docs/05 §5.2): la forbice è STIMA
+
+[fonti.carta]                   # carte topografiche sovietiche 1:50 000 dell'Europa occidentale [M] (dossier 08; dossier 18 §9.1)
+nome = "carta topografica 1:50 000"
+edizione = [1977, 1983]         # l'anno di stampa del foglio: «anni», gli edifici nuovi mancano (docs/05 §5.2); la forbice è STIMA
+lato_km = 8.0                   # il ritaglio della carta del bersaglio nel fascicolo (PROPOSTA DI GIOCO; R30 vuole ±50 km per la rotta: quella è la
+                                # carta di lavoro del briefing)
+
+# Le regole d'ingaggio del §5.5 di docs/05, in questo nodo SOLO REGISTRATE (nessuna conseguenza su esito, voto o carriera). Che cosa serve, per
+# gradino, perché un colpo parta «con identificazione positiva» (PROPOSTA DI GIOCO sul testo del concept):
+#  - guerra fredda e crisi: non si colpisce; ogni colpo è registrato «senza autorizzazione per le regole del gradino»;
+#  - guerra limitata: tutti i criteri spuntati, la dichiarazione «è lui» e almeno un fotogramma ФКП prima del colpo (l'autorizzazione del comando
+#    via radio del concept non c'è nel motore);
+#  - guerra convenzionale: la dichiarazione «è lui» («i criteri secondo le regole del giorno»: qui basta la dichiarazione).

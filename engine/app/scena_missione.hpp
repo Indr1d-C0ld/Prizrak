@@ -57,8 +57,16 @@ public:
     static constexpr int PAGINA_FOTO = 6, PAGINA_FASCICOLO = 7, PAGINA_VERBALE = 8;
     int foto_debriefing() const { return foto_d_; }   // 1.1.0: il fotogramma scelto sulla pagina FOTO
     void foto_debriefing(int f) { foto_d_ = f; }
-    // 1.2.0: sulla pagina FOTO il rullo: 0 il ФКП, 1 la panoramica, 2 l'obliqua, 3 l'IR a righe del «Rakurs», 4 l'ELINT con l'analisi a terra
-    static constexpr int RULLI_FOTO = 5;
+    // 1.2.0: sulla pagina FOTO il rullo: 0 il ФКП, 1 la panoramica, 2 l'obliqua, 3 l'IR a righe del «Rakurs», 4 l'ELINT con l'analisi a terra;
+    // 1.3.0 (regola fascicolo_107): 5 l'identificazione, le dichiarazioni del pilota accanto alla verità e il fascicolo del bersaglio svelato
+    static constexpr int RULLI_FOTO = 6, RULLO_ID = 5;
+    int rulli_foto() const;   // quanti ne ha questo volo: 1 senza il «Rakurs», 5 senza il fascicolo, 6
+    // 1.3.0: il fascicolo del bersaglio sul tavolo del briefing, pagina per pagina (−1: chiuso). Da non confondere con la pagina FASCICOLO del
+    // debriefing, che dice i giorni dopo
+    static constexpr int PAGINE_FASCICOLO_B = 5;
+    int fascicolo_briefing() const { return fascicolo_b_; }
+    void apri_fascicolo(int pagina) { fascicolo_b_ = std::clamp(pagina, -1, PAGINE_FASCICOLO_B - 1); }
+    static constexpr Rettangolo BOTTONE_FASCICOLO{226, 3, 104, 13}, FOGLIO_FASCICOLO{8, 6, 624, 468};
     int rullo_debriefing() const { return rullo_d_; }
     void rullo_debriefing(int r) { rullo_d_ = std::clamp(r, 0, RULLI_FOTO - 1); }
     int pagina_debriefing() const { return pagina_d_; }
@@ -313,6 +321,11 @@ private:
     void foto_rakurs(Tela& t);        // 1.2.0 (regola rakurs_106): i fotogrammi d'un sensore del «Rakurs», con l'annotazione a margine
     void foto_elint(Tela& t);         // 1.2.0: l'ELINT e l'analisi a terra, con le ellissi sulla carta
     void linguette_rullo(Tela& t);
+    void foto_identificazione(Tela& t);   // 1.3.0 (regola fascicolo_107): il rullo ID
+    // 1.3.0: il fascicolo del bersaglio per il volo che parte (VoloProva::prepara_fascicolo), dalla missione: classe, centro, arrivo
+    void prepara_fascicolo();
+    void disegna_fascicolo_briefing(Tela& t);
+    int fascicolo_b_ = -1;
 public:
     // 0.96: il fascicolo di questo volo, com'è sulla pagina (le prove lo leggono). Vuoto a regola spenta o prima della fine del volo
     std::vector<RigaFascicolo> fascicolo() const;

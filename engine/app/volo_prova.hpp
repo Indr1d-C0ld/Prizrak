@@ -86,6 +86,7 @@
 #include "traffico_aereo.hpp"
 #include "fkp.hpp"
 #include "rakurs.hpp"
+#include "fascicolo_bersaglio.hpp"
 
 namespace prizrak {
 
@@ -1278,7 +1279,7 @@ public:
     const Fotogramma& registrazione() const { return registrazione_; }
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
-    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET, VOZD };   // ВОЗД. dalla 0.78: RCS, di nuovo MET, di nuovo ВОЗД.
+    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET, VOZD, FASC };   // ВОЗД. dalla 0.78: RCS, di nuovo MET, di nuovo ВОЗД.; FASC dalla 1.3.0: CART di nuovo
     enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO, CONF, RIC };   // RIC dalla 1.2.0: c'è solo col «Rakurs» nel carico
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
@@ -1364,6 +1365,34 @@ public:
     // Le strisce di copertura su una carta (docs/05 §4.2): piene dove la ripresa è buona, tratteggiate dove la rovinano mosso, luce, foschia o quota;
     // larghe quanto il campo a terra. Per l'MFD sinistro e per la carta del debriefing
     void disegna_strisce_rakurs(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t pieno, std::uint8_t bordo) const;
+
+    // --- il fascicolo del bersaglio e l'identificazione dichiarata (1.3.0, regola fascicolo_107; volo_fascicolo_bersaglio.cpp, fascicolo_bersaglio.hpp) ---
+    // Il fascicolo si fa alla partenza (dal briefing e a ogni decollo, nel volo e nel replay), dal seme e dal mondo di quel momento, con una resa
+    // sua: solo disegno e conti, il volo non lo legge. In volo la pagina FASC dell'MFD sinistro (CART di nuovo), coi tasti 6–0 della pagina: le
+    // sottopagine CARTA, FOTO, SCHEMA, SAGOME, CRITERI; sulla pagina CRITERI si spuntano i criteri e si dichiara (C8: nessun automatismo dice «è lui»)
+    struct RichiestaFascicolo {
+        std::string missione;                       // il nome del file della missione, senza «.toml»: il foglio scritto a mano, se c'è
+        std::string classe;                         // la classe del sito (data/fascicoli/classi.toml)
+        std::string posto;                          // il sito della difesa, se lo è; vuoto per quello della missione
+        double x = 0.0, y = 0.0;                    // il centro del bersaglio nel mondo, m
+        double arrivo_s = 0.0;                      // il tempo previsto sul bersaglio, dalla partenza
+        std::vector<std::array<double, 2>> rotta;   // il piano, per la carta
+        int sortite = 0;                            // dello stato del teatro: entra nel seme
+    };
+    void prepara_fascicolo(const RichiestaFascicolo& r);
+    void togli_fascicolo();
+    const FascicoloBersaglio& fascicolo_bersaglio() const { return fasc_; }
+    const DatiFascicoli& dati_fascicoli() const { return dati_fasc_; }
+    const std::vector<DichiarazioneFasc>& dichiarazioni() const { return fasc_st_.dichiarazioni; }
+    const std::vector<ColpoRoe>& colpi_roe() const { return fasc_st_.colpi; }
+    enum SottopaginaFasc { FASC_CARTA, FASC_FOTO, FASC_SCHEMA, FASC_SAGOME, FASC_CRITERI };
+    static constexpr int FASC_SOTTOPAGINE = 5;
+    int fasc_sottopagina() const { return fasc_st_.sotto; }
+    std::uint32_t fasc_spunte() const { return fasc_st_.spunte; }
+    int fasc_riga() const { return fasc_st_.riga; }
+    // il nome che torretta e HUD danno al punto agganciato: con l'assistenza spenta, la classe che la fisica lascia leggere (C8)
+    bool nome_automatico() const { return !regole_.fascicolo_107 || regole_.nome_automatico; }
+    std::string classe_inseguita() const;
 
     // --- ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
     // Porta la zona della vista corrente al livello successivo: 2× nella finestra attorno a (x, y), poi a pieno schermo dove il
@@ -3096,6 +3125,31 @@ private:
     double contrasto_pellicola(double x, double y, double dist, double lux_min, bool su_strada = false) const;
     double contrasto_zima(double x, double y, double dist, double t_oggetto) const;
     void pagina_ric();
+    // il fascicolo del bersaglio (1.3.0): i dati, il fascicolo di questa sortita, e lo stato della pagina FASC con le dichiarazioni e i colpi
+    // registrati. Fuori dall'impronta: il volo non lo legge
+    DatiFascicoli dati_fasc_;
+    FascicoloBersaglio fasc_;
+    struct StatoFasc {
+        int sotto = 0, riga = 0, fonte = 0;     // la sottopagina, la riga della pagina CRITERI, la fonte della FOTO (0 satellite, 1 schizzo)
+        std::uint32_t spunte = 0;
+        int ruota = 0, scala = 0;               // il riferimento: gradi (a passi di 15) e ingrandimento (×1, ×2, ×4)
+        int sposta_x = 0, sposta_y = 0;         // spostamento in punti della pagina
+        bool sposta = false;
+        std::vector<DichiarazioneFasc> dichiarazioni;
+        std::vector<ColpoRoe> colpi;
+        int armi_viste = 0, colpi_visti = 0;
+        double cannone_s = -10.0;
+    } fasc_st_;
+    std::unique_ptr<ResaTerreno> resa_fasc_;
+    void fasc_riparti();
+    void fasc_passo();
+    void fasc_tasto(int tasto);
+    void fasc_dichiara(Dichiarazione d);
+    void pagina_fasc();
+    ImmagineFasc fasc_satellite();
+    std::vector<Istanza> corpi_fasc(double x, double y, double raggio);   // i corpi del mondo attorno, come istanze da disegnare
+    ImmagineFasc fasc_carta() const;
+    ImmagineFasc fasc_sagoma(const std::string& modello, bool lato) const;
     struct Ingrandimento {
         std::string zona;
         int livello = 1;

@@ -15,12 +15,17 @@ dossier 18.*
   pagina **FOTO** del debriefing, col grado di leggibilità di ogni fotogramma e ciò che vi si poteva leggere (§8.2.1);*
 - *dalla 1.2.0 il **contenitore «Rakurs»** nella baia principale (panoramica, obliqua da 1000 mm, IR a righe, ELINT), la pagina
   **RIC** dell'MFD destro coi suoi tasti, le **strisce** di copertura sulla carta e l'analisi a terra dell'ELINT nel debriefing
-  (§8.2.2, §8.3).*
+  (§8.2.2, §8.3);*
+- *dalla 1.3.0 il **fascicolo del bersaglio**: si sfoglia nel briefing e in volo sulla pagina **FASC** dell'MFD sinistro (CART di
+  nuovo), coi criteri da spuntare e la **dichiarazione d'identificazione**; l'assistenza dichiarata «nome automatico»; nel
+  debriefing il rullo **ID** della pagina FOTO, con le dichiarazioni accanto alla verità e gli errori del fascicolo svelati
+  (§8.4, §8.5).*
 
-*Non ci sono ancora: il fascicolo in volo, la dichiarazione d'identificazione, l'autopilota d'attacco, il rapporto
-rapido, il tavolo luminoso e il punteggio della ricognizione, il collegamento dati, le missioni di sola ricognizione
-(capitolo 12). Il Rakurs si comanda solo dai tasti della pagina RIC: `J`, `O`, `F` e `I` restano la luce della cabina, le
-opzioni, la visiera e gli aiuti (appendice A). Il resto del capitolo, dove non dice «com'è nel gioco», descrive il progetto.*
+*Non ci sono ancora: il confronto affiancato in vista sensore e il LAMPO, l'autopilota d'attacco, il rapporto rapido, il tavolo
+luminoso e il punteggio della ricognizione, il collegamento dati, le missioni di sola ricognizione (capitolo 12), le conseguenze
+delle regole d'ingaggio. Il Rakurs si comanda solo dai tasti della pagina RIC: `J`, `O`, `F` e `I` restano la luce della cabina, le
+opzioni, la visiera e gli aiuti (appendice A); il fascicolo e la dichiarazione stanno sui tasti della pagina FASC, e nessun tasto
+diretto è nuovo. Il resto del capitolo, dove non dice «com'è nel gioco», descrive il progetto.*
 
 ## 8.1 Tre cose da fare
 
@@ -173,20 +178,53 @@ ci vogliono circa 8 ore d'analisi per ogni ora di pellicola: il debriefing lo di
 sommario.
 
 Che cosa **non** c'è ancora: il tavolo luminoso con le lenti e le marche (§8.7), il collegamento dati, il valore dell'informazione
-e il punteggio della ricognizione, il fascicolo in volo (§8.4).
+e il punteggio della ricognizione.
 
 ## 8.4 Il fascicolo del bersaglio
 
-Nel briefing ogni bersaglio ha un fascicolo: la carta con il punto iniziale e la direzione d'arrivo, il **materiale
-di riferimento** (una foto satellitare, una foto aerea, una foto da terra, lo schizzo di un agente), lo schema, le
-sagome del bersaglio e delle esche note, e i **criteri d'identificazione**: due o tre cose che devono esserci.
+*Com'è nel gioco dalla 1.3.0 (regola `fascicolo_107`). Da non confondere con la pagina **FASCICOLO** del debriefing (capitolo 12,
+§12.1.13), che dice i giorni dopo il volo: questo è il materiale che studiate **prima**, e che portate in cabina.*
 
-Leggete sempre **fonte, data e qualità** di ogni informazione. Un satellite di undici giorni fa mostra com'era il
-sito undici giorni fa: i mezzi mobili possono essersi spostati, una difesa può essere arrivata, un'esca può
-aspettarvi. Lo schizzo di un agente è fresco ma può essere sbagliato.
+Ogni missione d'attacco ha il fascicolo del suo bersaglio (gli esercizi e i compiti senza bombe no). Quello di «Porta aperta» e
+quello di «Cavalleria a terra» sono scritti a mano; gli altri si fanno dalla classe del sito (batteria I-HAWK, radar, centro,
+colonna, impianto, aeroporto degli elicotteri). Dentro:
+- la **carta** 1:50 000 attorno alle coordinate del bersaglio, con la rotta, la croce e la direzione d'arrivo;
+- la **foto del satellite** a pellicola «Kobalt», con i suoi giorni, l'ora del passaggio e la scala (0,5–2 m), le nubi di quel
+  giorno e la grana; nord in alto;
+- lo **schizzo d'agente**, coi suoi giorni: i pezzi a matita, numerati;
+- lo **schema**: che cosa c'è (quanti, che cosa, le misure), che cosa conta, le difese note, i rapporti degli equipaggi;
+- le **sagome** del tipo, dall'alto e di fianco, e degli oggetti finti noti;
+- i **criteri d'identificazione**: due o tre cose che devono esserci;
+- le **fonti** con la loro età e qualità, e la **luce all'ora d'arrivo** (il Sole, la Luna).
 
-In volo il fascicolo si apre sull'MFD (`F`; `B` è delle baie, capitolo 9). Nella vista sensore a pieno schermo, `Maiusc+F` lo affianca all'immagine
-della torretta; il tasto LAMPO alterna le due immagini. Ruotatelo sulla vostra direzione d'arrivo.
+**La foto la disegna il motore**: è il mondo com'era al passaggio, ripreso dall'alto con la luce di quell'ora. Per questo le
+differenze sono vere. E il fascicolo **può sbagliare**, come sbagliavano quelli veri: il seme della sortita decide se un
+bersaglio mobile al passaggio stava altrove, se l'intelligence ha preso un'esca per il vero (solo se un'esca nel mondo c'è), se
+manca una costruzione o una difesa arrivata dopo, se le coordinate sono sbagliate di 200–500 m, se lo schizzo è superato. In
+guerra fredda gli errori sono più rari, in crisi e in guerra più frequenti (volume 2, §E5.3.26). **Il mondo del volo non cambia**:
+cambia solo che cosa dice il fascicolo. Che cosa era sbagliato lo sapete al debriefing.
+
+**Nel briefing** il cartellino **FASCICOLO DEL BERSAGLIO**, in alto accanto a quello del carico, apre il fascicolo sul tavolo:
+cinque pagine (carta; foto e schizzo; schema; sagome; criteri, fonti e luce). Un clic a destra del foglio volta avanti, a sinistra
+indietro, fuori lo chiude; Invio decolla come sempre.
+
+**In volo**, sull'**MFD sinistro**: **CART di nuovo** apre la pagina **FASC** (il tasto in alto diventa FAS; solo se la sortita ha un fascicolo), e CART torna alla
+carta. Il tasto 6 della tastiera (**PAG**) gira le sottopagine:
+- **CARTA**: la carta del fascicolo, con la croce e la rotta; a destra la scala, l'edizione, le coordinate (gradi e primi); sotto
+  l'ora d'arrivo, il Sole e la Luna;
+- **FOTO**: il riferimento. **Non si allinea da solo**: **SAT** passa allo schizzo d'agente (AGE) e torna, **ROT** lo ruota di 15°,
+  **SCA** lo ingrandisce ×2 e ×4, **SPO** fa dei quattro tasti le direzioni (FIN finisce). In alto la fonte, i giorni e la scala;
+- **SCHEMA**: i pezzi coi numeri e le misure, e che cosa conta;
+- **SAGOME**: il tipo e l'esca nota;
+- **CRITERI**: §8.5.
+
+Come ogni pagina dell'MFD, la FASC s'ingrandisce a 2× e a pieno schermo. La pagina TV sta sull'MFD destro: confrontate da lì.
+
+Leggete sempre **fonte, data e qualità**. Una foto di undici giorni fa mostra com'era il sito undici giorni fa; lo schizzo di un
+agente è fresco ma può essere sbagliato.
+
+*Non c'è ancora* il confronto affiancato in vista sensore (`F6`) col tasto LAMPO del progetto: vorrebbe un tasto diretto nuovo e
+l'immagine della torretta a metà, ed è rimandato (la tabella dei tasti di `docs/05` §4.4 è superata).
 
 ## 8.5 Riconoscere il bersaglio
 
@@ -197,11 +235,31 @@ della torretta; il tasto LAMPO alterna le due immagini. Ruotatelo sulla vostra d
 3. **Cercate ciò che è cambiato**: un oggetto in più o in meno è un'informazione.
 4. **Diffidate delle esche**: niente tracce nel fango, ombre strane, fredde al termico, nessun mezzo di servizio,
    nessuna attività. Un sito troppo perfetto è sospetto.
-5. **Spuntate i criteri** che avete visto e dichiarate l'identificazione (`I`). Il gioco registra che cosa avete
-   visto e quando, ma **non vi dice se avete ragione**: lo saprete al rientro.
+5. **Spuntate i criteri e dichiarate.** Sulla sottopagina **CRITERI** della FASC: **SU** e **GIÙ** (tasti 7 e 8) scelgono la riga,
+   **SPU** (9) spunta o toglie il criterio visto; sulle ultime tre righe lo stesso tasto, **DIC**, dichiara: **È LUI**, **ESCA** o
+   **NON È LUI**. **AZZ** (0) toglie le spunte. La dichiarazione riguarda **ciò che la torretta guarda**: il pezzo agganciato, o il
+   punto del terreno sulla linea di mira; con la torretta dentro, il punto del fascicolo. Il motore registra l'ora, il canale, la
+   distanza, i criteri spuntati e fin dove la fisica lasciava leggere ciò che guardavate, ma **non vi dice se avete ragione**: il
+   registro scrive «DICHIARATO: È LUI · CRITERI 3/3» e basta (C8). Potete dichiarare più volte: contano tutte.
 
-In guerra limitata non si colpisce senza tutti i criteri e un fotogramma, oppure l'autorizzazione del comando via
-radio, che arriva in ritardo e vi fa emettere.
+**L'assistenza «nome automatico».** Accesa, la torretta e l'HUD danno al punto agganciato il nome della lista, come prima della
+1.3.0 (capitolo 7, §7.3.1). Spenta (opzioni, scheda GENERALE, «NOME DEL BERSAGLIO: DICHIARATO»), danno solo ciò che la fisica
+permette: entro la portata di riconoscimento la **classe** del pezzo dalla sua forma («STAZIONE RADAR»), oltre **RILEVATO**; il
+tipo lo dite voi con la dichiarazione. Di serie è **accesa** in tutte le missioni di oggi, e non rende il volo «non standard»: non
+tocca il voto. Il debriefing la segna. Le missioni di ricognizione, quando ci saranno, la spegneranno di serie.
+
+**Le regole d'ingaggio** (docs/05 §5.5) in questa versione **si registrano soltanto**: per ogni bomba, missile o raffica il
+debriefing dice se è partito con l'identificazione positiva che il gradino chiede. In guerra fredda e in crisi non si colpisce; in
+guerra limitata servono tutti i criteri spuntati, la dichiarazione «è lui» e un fotogramma ФКП prima del colpo (l'autorizzazione
+del comando via radio non c'è ancora); in guerra convenzionale basta la dichiarazione «è lui». **Nessuna conseguenza** su esito,
+voto o carriera: arriveranno con le missioni e la campagna.
+
+**Al debriefing**, sulla pagina FOTO, il rullo **ID** (la sesta linguetta, o il `/` del tastierino): la foto del fascicolo con il
+bersaglio vero a matita rossa, dove lo diceva il fascicolo a matita blu e i punti dichiarati; poi ogni dichiarazione accanto alla
+verità (**giusta**, **sbagliata**, **esca presa per vera**, **vero preso per esca**; senza dichiarazioni il bersaglio resta **non
+confermato**), con la scala del giudizio in tre gradini (per «Porta aperta»: un mezzo – un radar – l'HPI dell'I-HAWK) e il gradino a
+cui arrivava la fisica; il fascicolo svelato, errore per errore; i colpi con le regole d'ingaggio. Un clic su una dichiarazione
+porta al suo fotogramma ФКП.
 
 ## 8.6 Non farsi vedere
 
