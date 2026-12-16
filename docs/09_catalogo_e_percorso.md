@@ -281,16 +281,16 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 |---|---|---|
 | G1 | Fotoregistratore FKP della torretta: scatto, contatore, 700 fotogrammi (ФКП-ЕУ, dossier 40), raffica, automatico | FATTO nel nodo 105 (1.1.0, 15/12/2026), regola `fkp_105` |
 | G2 | Nastro della torretta rivisto in volo; registratore che conserva il filmato | IN PARTE: nel nodo 105 ogni scatto lascia un segno sul nastro REG; il riesame in volo resta da fare |
-| G3 | Contenitore di baia (nome provvisorio «Rakurs»): panoramica, obliqua, IR a righe, ELINT; firma delle finestrelle | DA FARE |
+| G3 | Contenitore di baia (nome provvisorio «Rakurs»): panoramica, obliqua, IR a righe, ELINT; firma delle finestrelle | FATTO nel nodo 106 (1.2.0, 16/12/2026), regola `rakurs_106`: B1 o B2, 750 kg, quattro sensori, finestrelle ×2,5 |
 | G4 | Fisica dell'immagine: risoluzione al suolo, mosso, foschia, grado di leggibilità, resa della pellicola | FATTO nel nodo 105 (1.1.0): dettaglio, mosso, contrasto, grado 0–9, rilevato/riconosciuto/identificato; pagina FOTO del debriefing. Resta la pellicola delle fotocamere del contenitore (nodo del Rakurs) |
-| G5 | Pagina RIC, strisce di copertura sulla carta, ellissi ELINT | DA FARE |
+| G5 | Pagina RIC, strisce di copertura sulla carta, ellissi ELINT | FATTO nel nodo 106 (1.2.0): pagina RIC coi tasti del contenitore, AUTO sopra i punti B, strisce piene e tratteggiate; ellissi solo al debriefing (dossier 40 R11) |
 | G6 | Fascicolo del bersaglio, sfogliabile nel briefing e in volo (pagina FASC), con gli errori dal seme | DA FARE |
 | G7 | Confronto, criteri, dichiarazione; identificazione positiva per livello di tensione | DA FARE |
 | G8 | Rientro: rapporto rapido, sviluppo, tavolo luminoso | DA FARE |
 | G9 | Valore dell'informazione e suo ingresso nella campagna | DA FARE |
 | G10 | Dieci tipi di missione di ricognizione, inclusa «Occhio della Rhön» | DA FARE nella tappa 3 (C13, 14/12/2026: «Occhio della Rhön» non è nella 1.0.0). «Occhio spento» è offerta solo nei gradini 2 e 3. |
 | G11 | Simmetria: ricognitori NATO, satelliti sulla base, maskirovka, SOXMIS | DA FARE |
-| G12 | Raccolta ELINT come obiettivo; libreria degli emettitori con errori e lacune | IN PARTE (localizzatore del 77) |
+| G12 | Raccolta ELINT come obiettivo; libreria degli emettitori con errori e lacune | IN PARTE: localizzatore del 77; nel nodo 106 l'ELINT del Rakurs (radar a terra; frequenza, regime e lato in volo; ellisse al debriefing). Restano i radar in volo, le PRF vere, le esche e i radar dismessi, la libreria con errori |
 
 ### 4.H Missioni, carriera, campagna, modalità
 
