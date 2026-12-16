@@ -127,7 +127,9 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **PARAC.** | Il paracadute freno | pann. `F7` | 3 |
 | **PIAN** | La carta del tragitto, coi tempi | MFD | 4 |
 | **POT.RID** | La potenza ridotta del radar meteo | pann. `F9`, MFD MET | 2 |
+| **PAN**, **OBL**, **DES**, **SIN**, **IR**, **ELI**, **FIN**, **AUTO** | Dalla 1.2.0, i tasti della pagina RIC: panoramica, obliqua, il suo lato (destra, sinistra), IR a righe, ELINT, finestrelle, l'automatico sopra i punti B | MFD RIC | 8 (§8.3) |
 | **PPR**, **PPI** | Le cartucce rimaste: chaff e bengala | pann. `F8` | 2 |
+| **PROSS** | Dalla 1.2.0, sulla pagina RIC: il prossimo punto B del piano e la sua distanza | MFD RIC | 8 (§8.3) |
 | **PR**, **PR+**, **PR-** | Il punto di rotta; il prossimo e il precedente | pann. `F9` | 4 |
 | **PREC**, **SUCC** | L'apparato prima e dopo | MFD AVI | 3 |
 | **PRMG** | Il sistema d'atterraggio strumentale | HUD | 3 |
@@ -137,6 +139,9 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **RAD** | Sullo SPO-15 la spia del radar che emette; sulla pagina NAV, la radio | SPO, MFD | 2, 4 |
 | **RALT** | Il radioaltimetro | MFD AVI | 3 |
 | **RCS** | La pagina della firma | MFD | 5 |
+| **RCS X2,5** | Dalla 1.2.0, sulla pagina RIC, in negativo: le finestrelle del Rakurs sono aperte, la firma da sotto è salita di 2,5 volte | MFD RIC | 8 (§8.3) |
+| **RIC** | Dalla 1.2.0, la pagina del contenitore «Rakurs», dopo STAT, solo col Rakurs nel carico | MFD | 8 (§8.3) |
+| **RIPR**, **ATTESA**, **PRONTO**, **FINITO** | Dalla 1.2.0, sulla pagina RIC, lo stato d'un sensore del Rakurs: in ripresa; scelto, aspetta le finestrelle; pronto; carica finita | MFD RIC | 8 (§8.3) |
 | **REG**, **REG.**, **SEGN**, **RIAV** | Il registratore e la sua pagina, il segno, il riavvolgimento (spento) | MFD, pann. `F9` | 2, 7 |
 | **RELY** | Il Relyef, il radar che segue il terreno | MFD AVI | 3 |
 | **RMET** | Il radar meteo | MFD AVI | 3 |

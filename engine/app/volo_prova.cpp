@@ -120,6 +120,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     segni_civili_ = DatiSegniCivili::carica(d + "/traffico_aereo/segni_civili.toml");
     errore_ = DatiErrore::carica(d + "/scenari/errore_095.toml");   // 0.95
     dati_fkp_ = DatiFkp::carica(d + "/sensori/fkp.toml");            // 1.1.0: il ФКП e la fisica dell'immagine
+    dati_rakurs_ = DatiRakurs::carica(d + "/sensori/rakurs.toml");   // 1.2.0: il contenitore «Rakurs»
     if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
         const toml::table l = toml::parse_file(f);
@@ -256,6 +257,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     // il carico di missione (nodo 75): le armi che possono stare nelle baie, le baie, il carico consigliato di serie
     if (const std::string f = d + "/aerei/prizrak/baie.toml"; std::filesystem::exists(f)) {
         baie_ = DatiBaie::carica(f);
+        baie_.rakurs = dati_rakurs_.massa_kg;   // 1.2.0: la massa del «Rakurs» sta coi suoi dati
         armeria_ = Armeria::carica(d + "/armi");
         baie_dati_ = true;
         // il riferimento delle tabelle d'inerzia: il consigliato pieno, con le armi che ha (dossier 09 §7.1), senza guardare la data
@@ -2089,6 +2091,7 @@ void VoloProva::riparti() {
     ingr_ = {};
     crea_difesa();
     fkp_riparti();   // 1.1.0: la pellicola nuova
+    rakurs_riparti();   // 1.2.0: le cariche del «Rakurs» nuove, finestrelle chiuse, niente scelto
 }
 
 void VoloProva::annota(const std::string& riga) {
@@ -2979,6 +2982,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     effetti_.passo(dt);
     // 1.1.0 (regola fkp_105): il ФКП, a passo finito, con la posa e la torretta di questo passo. Non tocca il volo
     if (regole_.fkp_105) fkp_passo(c);
+    // 1.2.0 (regola rakurs_106): il «Rakurs», se è nel carico. Le finestrelle entrano nella firma dal passo dopo; il resto non tocca il volo
+    if (rakurs_a_bordo()) rakurs_passo();
 }
 
 void VoloProva::metti_avanti() {
@@ -4925,6 +4930,8 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
     };
     t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::HUD);
     t.imposta_ritaglio(r);
+    // 1.2.0 (regola rakurs_106): le strisce del «Rakurs», sotto la scia. Niente ELINT: l'ellisse esce dall'analisi al rientro (R11)
+    if (rakurs_a_bordo()) disegna_strisce_rakurs(t, schermo, static_cast<std::uint8_t>(blocco::HUD + 2), tenue);
     for (std::size_t i = 1; i < scia_.size(); ++i) {
         int ax, ay, bx, by;
         schermo(scia_[i - 1][0], scia_[i - 1][1], ax, ay);

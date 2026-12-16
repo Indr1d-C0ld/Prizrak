@@ -201,6 +201,11 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         return;
     }
     if (tasto == 9) {   // PAG, in ogni pagina
+        // 1.2.0: col «Rakurs» a bordo, dopo STAT la pagina RIC
+        if (pagina_[1] == STAT && rakurs_a_bordo()) {
+            pagina_[1] = RIC;
+            return;
+        }
         pagina_[1] = pagina_[1] >= BERS ? TV : (pagina_[1] + 1) % PAGINE_D;
         return;
     }
@@ -296,6 +301,9 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             }
             if (tasto == 4) c.laser = true;
             if (tasto == 5) cambia_termico();
+            break;
+        case RIC:   // 1.2.0 (regola rakurs_106): i comandi del «Rakurs»
+            rakurs_tasto(tasto);
             break;
         case REG:
             if (tasto == 0 && !registratore_acceso()) annota("REG: LA LEVA REG. È GIÙ, IL REGISTRATORE È SPENTO");
@@ -501,7 +509,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
             cosa = "LA PAGINA SUCCESSIVA";
         }
     } else if (tasto == 9) {
-        cosa = "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG, STAT";
+        cosa = rakurs_a_bordo() ? "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG, STAT, RIC" : "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG, STAT";
     } else {
         switch (pagina_[1]) {
             case ARMA:
@@ -563,6 +571,16 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 if (tasto == 1 || tasto == 2) cosa = "SCORRE LA LISTA, DAL PIÙ VICINO";
                 else if (tasto == 3) cosa = "ASSERVE LA TORRETTA A DOVE LA LISTA DICE CHE STA";
                 else if (tasto == 4) cosa = "TORNA ALLA LISTA";
+                break;
+            case RIC:   // 1.2.0
+                if (tasto == 0) cosa = "PANORAMICA: SCELTA E SPENTA; CON AUTO RIPRENDE SOLO SOPRA I PUNTI B";
+                else if (tasto == 1) cosa = "OBLIQUA 1000 MM: SCELTA E SPENTA; VUOLE QUOTA E ALI LIVELLATE";
+                else if (tasto == 2) cosa = "IL LATO DELL'OBLIQUA: DESTRA O SINISTRA";
+                else if (tasto == 3) cosa = "IR A RIGHE: SCELTO E SPENTO; DI NOTTE, FRA 200 E 1000 M";
+                else if (tasto == 4) cosa = "ELINT: ASCOLTA I RADAR E NE DICE SOLO IL LATO; LA POSIZIONE ESCE DALL'ANALISI A TERRA";
+                else if (tasto == 5) cosa = "APRE O CHIUDE LE FINESTRELLE (1 S): APERTE, LA FIRMA DA SOTTO SALE";
+                else if (tasto == 6) cosa = "AUTO: I SENSORI SCELTI RIPRENDONO SOPRA I PUNTI B DEL PIANO, E LE FINESTRELLE SI APRONO DA SÉ";
+                else if (tasto == 7) cosa = "TORNA ALLA PAGINA TV";
                 break;
             case REG:
                 if (tasto == 0) cosa = "FA PARTIRE O FERMA IL NASTRO DA 20 MINUTI";
@@ -809,6 +827,18 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[3] = {"VAI", bersaglio_scelto_ >= 0 ? 1 : 0, "ASSERVE"};
             e[4] = {"BER", 1, ""};
             break;
+        case RIC: {   // 1.2.0 (regola rakurs_106)
+            const auto sc = [&](SensoreRakurs s) { return rakurs_.scelto[static_cast<std::size_t>(s)] ? 2 : 1; };
+            e[0] = {"PAN", sc(SensoreRakurs::panoramica), "PANORAMICA"};
+            e[1] = {"OBL", sc(SensoreRakurs::obliqua), "OBLIQUA"};
+            e[2] = {rakurs_.lato > 0 ? "DES" : "SIN", 1, rakurs_.lato > 0 ? "DESTRA" : "SINISTRA"};
+            e[3] = {"IR", sc(SensoreRakurs::ir), "IR A RIGHE"};
+            e[4] = {"ELI", sc(SensoreRakurs::elint), "ELINT"};
+            e[5] = {"FIN", rakurs_.finestrelle > 0.0 ? 2 : rakurs_.automatico ? 0 : 1, "FINESTRELLE"};
+            e[6] = {"AUTO", rakurs_.automatico ? 2 : 1, ""};
+            e[7] = {"TV", 1, ""};
+            break;
+        }
         case REG:
             e[0] = {"REG", nastro_acceso_ ? 2 : 1, ""};
             e[1] = {"SEGN", nastro_acceso_ ? 1 : 0, "SEGNA"};
@@ -1705,6 +1735,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else if (pagina_[1] == BERS) pagina_bersagli();
         else if (pagina_[1] == FOTO) pagina_foto();
         else if (pagina_[1] == CONF) pagina_conf();
+        else if (pagina_[1] == RIC) pagina_ric();   // 1.2.0
         else if (stat_avionica_) pagina_avionica();
         else if (stat_sagoma_) pagina_danni();
         else pagina_stato(a);

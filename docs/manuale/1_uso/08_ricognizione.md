@@ -3,7 +3,7 @@
 *Stato: concept (3/11/2026), quasi tutto ancora da fare. Riferimento: `docs/05_concept_ricognizione.md`; fonti nel
 dossier 18.*
 
-*Che cosa c'è nel gioco alla versione 1.1.0:*
+*Che cosa c'è nel gioco alla versione 1.2.0:*
 - *la torretta coi canali TV, BL e IR, la lista dei bersagli, il nome dato dall'inseguimento di punto, la foto
   d'archivio (FOT) e i punti segnati (SEG, `N`): capitolo 7;*
 - *il nastro della pagina REG, che registra solo i segni, e il replay (capitolo 15);*
@@ -12,13 +12,15 @@ dossier 18.*
   §12.1.8): non sono fotografie;*
 - *dalla 0.96 la pagina FASCICOLO del debriefing, coi giorni dopo il volo (capitolo 12, §12.1.13);*
 - *dalla 1.1.0 il **fotoregistratore ФКП** della torretta (`K`, `*` del tastierino, l'automatico, la raffica allo sparo) e la
-  pagina **FOTO** del debriefing, col grado di leggibilità di ogni fotogramma e ciò che vi si poteva leggere (§8.2.1).*
+  pagina **FOTO** del debriefing, col grado di leggibilità di ogni fotogramma e ciò che vi si poteva leggere (§8.2.1);*
+- *dalla 1.2.0 il **contenitore «Rakurs»** nella baia principale (panoramica, obliqua da 1000 mm, IR a righe, ELINT), la pagina
+  **RIC** dell'MFD destro coi suoi tasti, le **strisce** di copertura sulla carta e l'analisi a terra dell'ELINT nel debriefing
+  (§8.2.2, §8.3).*
 
-*Non ci sono ancora: il contenitore «Rakurs» e la
-pagina RIC, l'ELINT, il fascicolo in volo, la dichiarazione d'identificazione, l'autopilota d'attacco, il rapporto
-rapido, il tavolo luminoso e il punteggio della ricognizione, le missioni di sola ricognizione (capitolo 12). Alcuni
-tasti di questo capitolo oggi fanno altro: `F` è la visiera, `I` gli aiuti, `O` le opzioni, `J` la luce della cabina
-(appendice A). Il resto del capitolo descrive il progetto.*
+*Non ci sono ancora: il fascicolo in volo, la dichiarazione d'identificazione, l'autopilota d'attacco, il rapporto
+rapido, il tavolo luminoso e il punteggio della ricognizione, il collegamento dati, le missioni di sola ricognizione
+(capitolo 12). Il Rakurs si comanda solo dai tasti della pagina RIC: `J`, `O`, `F` e `I` restano la luce della cabina, le
+opzioni, la visiera e gli aiuti (appendice A). Il resto del capitolo, dove non dice «com'è nel gioco», descrive il progetto.*
 
 ## 8.1 Tre cose da fare
 
@@ -81,39 +83,97 @@ coperto da una rete mimetica vuole un dettaglio una volta e mezzo più fine; al 
 stacca poco dal fondo.
 
 Che cosa **non** c'è ancora: il tavolo luminoso con le lenti e le marche (§8.7), la dichiarazione d'identificazione (§8.5), il
-contenitore «Rakurs» (qui sotto), il punteggio della ricognizione. La pagina FOTO dice che cosa una foto permetteva di
+punteggio della ricognizione. Il contenitore «Rakurs» c'è dalla 1.2.0: §8.2.2. La pagina FOTO dice che cosa una foto permetteva di
 leggere; non che cosa avete visto voi.
 
-**Il contenitore «Rakurs»** prende il posto delle armi in una baia principale. La baia resta chiusa: i sensori
-guardano da tre finestrelle con otturatore, che alzano la vostra firma molto meno delle porte.
+### 8.2.2 Il contenitore «Rakurs», com'è nel gioco (dalla 1.2.0)
 
-| Sensore | Quando | Come | Che cosa dà |
-|---|---|---|---|
-| **Panoramica** | di giorno, Sole sopra 5° | sorvolo a 150–1200 m, ali livellate | il dettaglio migliore: sotto l'aereo si identificano mezzi e lanciatori; striscia larga 3,5 volte la quota |
-| **Obliqua da 1000 mm** | di giorno, aria limpida | in quota (3–15 km), di lato, senza virare | siti grandi fino a 50 km di distanza, senza sorvolarli |
-| **IR a righe** | anche di notte | sorvolo a 150–1500 m | il calore: motori accesi, hangar caldi, esche fredde |
-| **ELINT** | sempre | ascolto passivo | posizione e tipo dei radar, sempre più precisi man mano che la rotta li guarda da punti diversi |
+*Regola `rakurs_106`; i nastri di prima della 1.2.0 si rivedono senza. Il nome e il contenitore sono inventati; ogni parte ha
+un modello vero (volume 3, «Il contenitore Rakurs»). Fonti e numeri: volume 2, capitolo C6, §C6.3.14.*
 
-Una cassetta della panoramica dura circa 4 minuti a 200 m: accendetela solo sopra gli obiettivi. Il tasto
-**AUTO** della pagina RIC (`Ctrl+J`) lo fa per voi sui punti del piano di volo.
+**Come si porta.** Nella schermata del carico (dal briefing, dall'editor o dalla partita veloce) la riga della **B1** o della
+**B2** ha, fra le scelte, «RAKURS, CONTENITORE DA RICOGNIZIONE»: prende il posto delle armi di quella baia e pesa 750 kg, al
+baricentro della baia. Ce n'è uno solo; l'altra baia resta come volete, e i due R-73 delle laterali restano. Il carico di serie
+delle missioni non lo porta: lo scegliete voi. In guerra fredda e in crisi il carico di serie toglie le armi, non il Rakurs.
+
+**Le finestrelle.** La baia resta chiusa: i sensori guardano da tre finestrelle con otturatore, che si aprono e si chiudono in
+un secondo. **Aperte, alzano la firma da sotto di circa 2,5 volte** (le porte della baia aperte la alzano di 30–100 volte): i
+radar che vi guardano dal basso se ne accorgono. Chiuse, la panoramica, l'obliqua e l'IR non riprendono e non consumano pellicola.
+L'ELINT ha le sue antenne e ascolta sempre.
+
+| Sensore | Modello vero | Quote | Luce | Carica | Che cosa dà |
+|---|---|---|---|---|---|
+| **Panoramica** | AP-402M, 90,5 mm f/3,5 | 150–2000 m sul suolo | Sole sopra 5° | 800 fotogrammi | sotto l'aereo il dettaglio migliore: a 200 m una coppia di linee vale 9 cm (grado 8–9). Striscia larga 10 volte la quota, qualità piena entro ±60° |
+| **Obliqua 1000 mm** | AFA-42/100, f/7 | 3000–15 000 m | Sole sopra 10–15° | 250 fotogrammi | di lato (a destra o a sinistra), 15° sotto l'orizzonte: da 5000 m guarda fra 11 e 44 km. Vuole ali livellate: oltre 0,5°/s di rateo la foto è mossa |
+| **IR a righe** | Zima | 200–1000 m | anche di notte | 15 minuti | il calore: motori accesi, hangar caldi, esche fredde. Meno sensibile del termico della torretta; al crossover (alba, tramonto) non si stacca niente |
+| **ELINT** | SRS-13 Tangazh | — | sempre | ore | per ogni radar acceso che arriva fino a voi: la frequenza, la ripetizione e **il lato**, destra o sinistra. Non dove |
+
+**Quanto dura la carica.** La panoramica scatta da sola, con la cadenza che serve a coprire il terreno senza buchi: un
+fotogramma ogni 0,75 volte la quota, meno il 15 % di sovrapposizione. A 200 m e 950 km/h è un fotogramma ogni mezzo secondo, e
+la carica dura 6–7 minuti, circa 100 km; a 400 m il doppio. Accendetela solo sopra gli obiettivi. L'obliqua tiene il 60 % di
+sovrapposizione, per la coppia stereo.
+
+**Quando una ripresa vale poco.** Se la quota è fuori dal campo del sensore, la luce sotto la soglia della pellicola, il mosso
+più grande del dettaglio (la panoramica e l'obliqua compensano il moto in avanti, ma non la virata; l'IR a righe sotto i 200 m e
+veloce lascia buchi fra le righe), la foschia o una nube in mezzo, **la ripresa avviene lo stesso**, ma vale poco. Il gioco non
+ve la nasconde e non la corregge: la pagina RIC e le strisce lo dicono mentre riprendete (§8.3), la pagina FOTO del debriefing
+dice quanto valeva.
+
+**A mano o con AUTO.** Ogni sensore si sceglie col suo tasto della pagina RIC. Con **AUTO spento**, scelto vuol dire in ripresa
+(se le finestrelle sono aperte: le aprite voi, col tasto FIN). Con **AUTO acceso**, i sensori scelti riprendono soltanto sopra
+i punti «B» del piano di volo (le missioni di oggi non hanno obiettivi di ricognizione: i loro bersagli sì), da 1,5 km prima a
+1,5 km dopo il punto e se il punto cade nella loro striscia; le finestrelle si aprono da sole un secondo prima e si richiudono
+dopo. È la pratica reale: il pilota pensa al volo. L'ELINT, se scelto, ascolta sempre.
+
+**Annotazione a margine.** Ogni fotogramma del contenitore porta sul bordo l'ora, il numero, la posizione e la quota, e un
+segno ogni cinque fotogrammi (sul Su-24MR «posizione e ora registrate per ogni foto»). Il ФКП invece non ha niente a margine.
 
 **Quale sensore.** Di notte la panoramica e l'obliqua non servono: restano l'IR a righe, il termico della torretta e
 l'ELINT. Con la foschia l'obliqua è inutile. Attraverso le nubi non passa nulla, salvo l'ascolto elettronico.
 
-## 8.3 La pagina RIC
+## 8.3 La pagina RIC e le strisce
 
-Sull'MFD destro, quando il contenitore è caricato:
-- **stato** di ogni sensore e fotogrammi rimasti;
-- **finestrelle** aperte o chiuse (`O`), con l'avviso RCS;
-- **V/H**, il rapporto fra velocità e quota: se la barra entra nel tratteggio la foto viene mossa. Per l'obliqua conta
-  anche quanto virate;
-- **luce**: altezza del Sole e della Luna;
-- **prossimo obiettivo** con il modo, la quota e la velocità consigliati.
+*Dalla 1.2.0, regola `rakurs_106`.*
 
-Sulla carta, dietro di voi, restano le **strisce** di ciò che avete ripreso: piene dove la ripresa è buona,
-tratteggiate dove è rovinata. Per l'ELINT vedete un'ellisse attorno a ogni radar, che si stringe man mano.
+La pagina **RIC** dell'MFD destro c'è solo col Rakurs nel carico: col tasto PAG viene dopo STAT. Sul tablet MFD si vede come
+le altre.
 
-L'autopilota d'attacco (`Ctrl+A`) tiene rotta, quota e ali livellate sopra l'obiettivo, mentre voi guardate fuori.
+| Riga | Che cosa dice |
+|---|---|
+| PAN, OBL D o S, IR, ELI | lo stato di ogni sensore: PRONTO, ATTESA (scelto, aspetta le finestrelle), AUTO (scelto, aspetta un punto B), RIPR (in ripresa), FINITO, SPENTO (senza corrente); a destra i fotogrammi rimasti, i minuti d'IR, le ore di pellicola dell'ELINT. Un sensore scelto la cui ripresa vale poco ha il motivo in negativo: QUOTA, LUCE, MOSSO, FOSCHIA, NUBE, RATEO, V/H, TERMICO |
+| FIN | le finestrelle APERTE, CHIUSE o IN MOTO, e l'avviso «RCS ×2,5» in negativo quando sono aperte |
+| V/H | la velocità al suolo divisa per la quota: la zona buona piena, quella del mosso a tratteggio (per l'IR il limite dello specchio, per la panoramica quello della compensazione), la tacca è adesso. A destra il valore; con l'obliqua scelta, il rateo dell'asse in °/s (R) |
+| SOL, LUN | l'altezza del Sole e della Luna; «LUCE» in negativo sotto la soglia della macchina scelta |
+| PROSS | il prossimo punto B del piano e la sua distanza |
+| ELINT | gli ultimi radar sentiti: la frequenza, la ripetizione (BAS bassa, MED media, CW onda continua) e il lato. **Non dove** |
+
+| Tasto | Che cosa fa |
+|---|---|
+| 1 PAN | sceglie o spegne la panoramica |
+| 2 OBL | sceglie o spegne l'obliqua |
+| 3 DES/SIN | il lato dell'obliqua |
+| 4 IR | sceglie o spegne l'IR a righe |
+| 5 ELI | sceglie o spegne l'ELINT |
+| 6 FIN | apre o chiude le finestrelle (con AUTO le comanda lui) |
+| 7 AUTO | AUTO acceso o spento |
+| 8 TV | torna alla pagina TV |
+| 0 PAG | la pagina dopo |
+
+**Le strisce.** Sulla carta dell'MFD sinistro (pagina CART), dietro di voi, restano le strisce di ciò che avete ripreso con la
+panoramica, l'obliqua e l'IR, larghe quanto il campo vero a terra: **piene dove la ripresa è buona, tratteggiate dove mosso,
+luce, foschia o quota la rovinano**. Dicono dove avete ripreso e come, non che cosa c'era: quello si scopre al rientro. Per
+l'ELINT, in volo, nessuna ellisse: la pellicola dice solo il lato.
+
+**Nel debriefing**, la pagina **FOTO** ha cinque linguette in alto a destra (il tasto `/` del tastierino le gira): **ФКП**, i
+fotogrammi della torretta (§8.2.1); **PAN**, **OBL** e **IR**, quelli del contenitore, ognuno con l'annotazione a margine, la
+fisica (dettaglio, V/H, rateo, mosso, contrasto, grado) e gli oggetti dentro con la lettura accanto alla verità; **ELINT**,
+l'elenco dei radar ascoltati e, **dall'analisi a terra**, un'ellisse per ciascuno sulla carta: 10–30 km con una sola passata,
+più stretta con più passate e con la rotta che lo lascia ora a destra ora a sinistra. A matita rossa, dov'era davvero. A terra
+ci vogliono circa 8 ore d'analisi per ogni ora di pellicola: il debriefing lo dice. Le strisce stanno anche sulla carta del
+sommario.
+
+Che cosa **non** c'è ancora: il tavolo luminoso con le lenti e le marche (§8.7), il collegamento dati, il valore dell'informazione
+e il punteggio della ricognizione, il fascicolo in volo (§8.4).
 
 ## 8.4 Il fascicolo del bersaglio
 

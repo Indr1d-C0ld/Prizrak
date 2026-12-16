@@ -177,6 +177,7 @@ std::vector<std::string> armi_per_baia(const Armeria& a, const DatiBaie& d, int 
 
 double massa_baia(const CaricoBaia& montato, int vive, double carburante_serbatoio, const Armeria& a, const DatiBaie& d) {
     if (montato.serbatoio) return d.guscio + carburante_serbatoio;
+    if (montato.rakurs) return d.rakurs;   // 1.2.0: il contenitore resta a bordo, pieno o vuoto di pellicola
     const Armeria::Voce* v = montato.arma.empty() ? nullptr : a.trova(montato.arma);
     if (!v || montato.quante <= 0) return 0.0;
     return v->d.massa * vive + adattatori(*v, montato.quante, d);
@@ -188,7 +189,15 @@ std::string verifica(const CaricoMissione& c, const Armeria& a, const DatiBaie& 
         const DatiBaia& db = d.baie[i];
         if (b.serbatoio) {
             if (!db.principale) return "il serbatoio va solo in una baia principale (" + db.nome + ")";
-            if (!b.arma.empty() || b.quante != 0) return "nella " + db.nome + " c'è già il serbatoio";
+            if (!b.arma.empty() || b.quante != 0 || b.rakurs) return "nella " + db.nome + " c'è già il serbatoio";
+            continue;
+        }
+        // 1.2.0 (nodo 106): il «Rakurs», uno solo, in una baia principale e da solo
+        if (b.rakurs) {
+            if (!db.principale) return "il Rakurs va solo in una baia principale (" + db.nome + ")";
+            if (!b.arma.empty() || b.quante != 0) return "nella " + db.nome + " c'è già il Rakurs";
+            for (std::size_t j = 0; j < i; ++j)
+                if (c.baie[j].rakurs) return "c'è un Rakurs solo";
             continue;
         }
         if (b.arma.empty()) {
@@ -219,6 +228,12 @@ std::string verifica(const CaricoMissione& c, const Armeria& a, const DatiBaie& 
     return {};
 }
 
+int baia_rakurs(const CaricoMissione& c) {
+    for (std::size_t i = 0; i < c.baie.size(); ++i)
+        if (c.baie[i].rakurs) return static_cast<int>(i);
+    return -1;
+}
+
 CaricoMissione carico_consigliato(const Armeria& a, const DatiBaie& d, Data quando) {
     CaricoMissione c;
     for (std::size_t i = 0; i < c.baie.size(); ++i) {
@@ -239,7 +254,8 @@ CaricoMissione carico_consigliato(const Armeria& a, const DatiBaie& d, Data quan
 CaricoMissione carico_per_gradino(const CaricoMissione& dell_ordine, Gradino g) {
     if (guerra_del_gradino(g)) return dell_ordine;
     CaricoMissione c = dell_ordine;
-    for (CaricoBaia& b : c.baie) b = {};
+    // 1.2.0: il «Rakurs» non è un'arma, e resta (nessuna missione di prima lo porta)
+    for (CaricoBaia& b : c.baie) b = b.rakurs ? b : CaricoBaia{};
     c.colpi = 0;
     return c;
 }
@@ -248,7 +264,7 @@ std::string avviso_carico(const CaricoMissione& c, Gradino g, const Armeria& a) 
     if (guerra_del_gradino(g)) return {};
     bool armi = false, solo_aria = true;
     for (const CaricoBaia& b : c.baie) {
-        if (b.serbatoio || b.arma.empty() || b.quante <= 0) continue;
+        if (b.serbatoio || b.rakurs || b.arma.empty() || b.quante <= 0) continue;
         armi = true;
         const Armeria::Voce* v = a.trova(b.arma);
         solo_aria = solo_aria && v && v->d.famiglia == "aria_aria";
@@ -284,6 +300,7 @@ std::string CaricoMissione::in_testo() const {
         t += NOMI[i];
         t += '=';
         if (b.serbatoio) t += "serbatoio";
+        else if (b.rakurs) t += "rakurs";   // 1.2.0: solo se c'è, quindi i nastri di prima restano uguali
         else if (!b.vuota()) {
             t += b.arma + "*" + std::to_string(b.quante);
             if (b.codice != 2) t += ";codice=" + std::to_string(b.codice);
@@ -313,6 +330,10 @@ CaricoMissione CaricoMissione::da_testo(const std::string& testo) {
             b = {};   // una riga dopo vale sopra quella di prima: il carico di una missione sopra quello di serie
             if (v == "serbatoio") {
                 b.serbatoio = true;
+                continue;
+            }
+            if (v == "rakurs") {
+                b.rakurs = true;
                 continue;
             }
             std::vector<std::string> parti;

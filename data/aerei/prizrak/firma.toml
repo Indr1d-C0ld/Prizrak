@@ -335,6 +335,15 @@ az_deg = [0.0, 60.0]
 el_deg = [-10.0, 90.0]
 db = [0.348, 0.837, 1.031, 1.365, 1.500, 1.559, 1.578]
 
+# Le tre finestrelle del contenitore «Rakurs» aperte, nei portelli della baia che resta chiusa (nodo 106; docs/05 §2.2, FINZIONE
+# dichiarata): «2–3 volte» la RCS inferiore → ×2,5 (+3,98 dB), da sotto e a tutti gli azimut. La panoramica e l'IR guardano in giù; la finestrella
+# dell'obliqua è di lato e piccola, e il formato non ha il lato: sta nel settore inferiore (STIMA [B]). Le porte della baia aperte fanno ×30–100.
+[[configurazioni]]
+nome = "finestrelle"
+az_deg = [0.0, 180.0]
+el_deg = [-90.0, -10.0]
+db = [3.979, 3.979, 3.979, 3.979, 3.979, 3.979, 3.979]
+
 # Non modellati (dossier 01 §7.9), lacune del formato o dei dati:
 # - piloni esterni: addendi in m², il formato ha solo fattori (la sonda e lo sportello del cannone sì: fattori per banda, sopra);
 # - vernice danneggiata per zona (−5/−10 dB di RAM): dipende dal modello dei danni.

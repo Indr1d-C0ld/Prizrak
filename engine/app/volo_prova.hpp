@@ -85,6 +85,7 @@
 #include "prove.hpp"
 #include "traffico_aereo.hpp"
 #include "fkp.hpp"
+#include "rakurs.hpp"
 
 namespace prizrak {
 
@@ -1278,7 +1279,7 @@ public:
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
     enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET, VOZD };   // ВОЗД. dalla 0.78: RCS, di nuovo MET, di nuovo ВОЗД.
-    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO, CONF };
+    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO, CONF, RIC };   // RIC dalla 1.2.0: c'è solo col «Rakurs» nel carico
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
     void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
@@ -1337,6 +1338,32 @@ public:
     FotogrammaFkp fotogramma_fkp(ModoFkp modo, bool con_immagine = true);
     void pellicola_per_prova(int n) { fkp_.rimasti = n; }   // solo per le prove: la pellicola quasi finita
     const std::vector<double>& punti_passati() const { return passati_; }   // quando, per punto di rotta; negativo: non ancora
+    // --- il contenitore «Rakurs» (1.2.0, regola rakurs_106; volo_rakurs.cpp, rakurs.hpp) ---
+    // Nella baia B1 o B2 al posto delle armi: panoramica, obliqua, IR a righe, ELINT; si comanda dalla pagina RIC dell'MFD destro (tasti 1–8).
+    // Le finestrelle aperte entrano nella firma; il resto non tocca il volo e sta fuori dall'impronta, come il ФКП
+    bool rakurs_a_bordo() const;
+    const DatiRakurs& dati_rakurs() const { return dati_rakurs_; }
+    const std::vector<FotogrammaRakurs>& fotogrammi_rakurs() const { return rakurs_.fotogrammi; }
+    const std::vector<StrisciaRakurs>& strisce_rakurs() const { return rakurs_.strisce; }
+    const std::vector<RigaElint>& righe_elint() const { return rakurs_.elint; }
+    bool rakurs_scelto(SensoreRakurs s) const { return rakurs_.scelto[static_cast<std::size_t>(s)]; }
+    bool rakurs_in_ripresa(SensoreRakurs s) const { return rakurs_.ripresa[static_cast<std::size_t>(s)]; }
+    int rakurs_rimasti(SensoreRakurs s) const;    // fotogrammi della carica; per l'IR i secondi di pellicola; per l'ELINT i secondi di nastro
+    double finestrelle_rakurs() const { return rakurs_.finestrelle; }   // 0 chiuse, 1 aperte
+    bool finestrelle_volute() const { return rakurs_.voluta; }
+    bool rakurs_automatico() const { return rakurs_.automatico; }
+    int rakurs_lato() const { return rakurs_.lato; }           // l'obliqua: +1 destra, −1 sinistra
+    std::uint8_t rakurs_difetti(SensoreRakurs s) const { return rakurs_.difetti[static_cast<std::size_t>(s)]; }   // della ripresa di adesso (C8: la qualità, non il valore)
+    // I radar che l'ELINT ha sentito negli ultimi secondi, uno per radar, col lato: in volo la pagina RIC dice solo questo (R11)
+    std::vector<RigaElint> elint_recenti() const;
+    // Il fotogramma che il contenitore farebbe adesso, senza toccare la carica: per le prove e le istantanee
+    FotogrammaRakurs fotogramma_rakurs(SensoreRakurs s, bool con_immagine = true, bool con_oggetti = true);
+    // Il prossimo punto del piano da riprendere (i punti «B…»), o −1
+    int rakurs_prossimo() const;
+    void pellicola_rakurs_per_prova(int panoramica, int obliqua) { rakurs_.rimasti = {panoramica, obliqua}; }   // solo per le prove: le cariche quasi finite
+    // Le strisce di copertura su una carta (docs/05 §4.2): piene dove la ripresa è buona, tratteggiate dove la rovinano mosso, luce, foschia o quota;
+    // larghe quanto il campo a terra. Per l'MFD sinistro e per la carta del debriefing
+    void disegna_strisce_rakurs(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t pieno, std::uint8_t bordo) const;
 
     // --- ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
     // Porta la zona della vista corrente al livello successivo: 2× nella finestra attorno a (x, y), poi a pieno schermo dove il
@@ -3030,6 +3057,45 @@ private:
     void fkp_scatta(ModoFkp modo);
     std::vector<std::uint8_t> fkp_immagine(int w, int h);
     double contrasto_termico_t(double x, double y, double dist, double t_oggetto) const;   // 1.1.0: come contrasto_termico, con la temperatura dell'oggetto data
+    // chi sta nel riquadro d'una camera (1.2.0: dal ФКП, per il «Rakurs» anche), dal centro verso il bordo
+    struct PezzoVisto {
+        const Modello* modello = nullptr;
+        std::string nome;
+        double x = 0, y = 0, z = 0;
+        bool esca = false, relitto = false, marcia = false, rete = false;
+        int mezzo = -1;        // nelle colonne
+        int termico = 0;       // 0 come contrasto_termico (siti), 1 lamiera fredda, 2 cemento
+        double ang = 0.0;      // dal centro del riquadro, per l'ordine
+    };
+    std::vector<PezzoVisto> pezzi_nel_riquadro(const Camera& cam, int w, int h, double campo_gradi, const std::optional<std::array<double, 3>>& centro, double raggio);
+    // il «Rakurs» (1.2.0): sensori scelti e in ripresa, cariche, finestrelle, AUTO, e quel che resta: fotogrammi, strisce, righe ELINT. Fuori dall'impronta
+    struct StatoRakurs {
+        std::array<bool, SENSORI_RAKURS> scelto{}, ripresa{};
+        std::array<std::uint8_t, SENSORI_RAKURS> difetti{};
+        std::array<int, 2> rimasti{};            // panoramica, obliqua
+        double ir_s = 0.0, elint_s = 0.0;        // pellicola dell'IR e nastro dell'ELINT usati, secondi
+        std::array<double, 3> prossimo_s{};      // il prossimo fotogramma: panoramica, obliqua, IR
+        double striscia_s = 0.0, ascolto_s = 0.0;
+        std::array<int, 3> numeri{};
+        std::array<bool, 3> finita_detta{};
+        int lato = 1;
+        bool voluta = false, automatico = false;
+        double finestrelle = 0.0;
+        std::vector<FotogrammaRakurs> fotogrammi;
+        std::vector<StrisciaRakurs> strisce;
+        std::vector<RigaElint> elint;
+    } rakurs_;
+    DatiRakurs dati_rakurs_;
+    std::unique_ptr<ResaTerreno> resa_rakurs_;   // la sua resa, come quella del ФКП: non dipende da che cosa ha disegnato lo schermo
+    void rakurs_riparti();
+    void rakurs_passo();
+    void rakurs_tasto(int tasto);
+    void rakurs_scatta(SensoreRakurs s);
+    bool rakurs_sopra_obiettivo(SensoreRakurs s, double anticipo_m) const;
+    std::vector<std::uint8_t> rakurs_immagine(const Camera& cam, bool termico, int w, int h, double t_mondo);
+    double contrasto_pellicola(double x, double y, double dist, double lux_min, bool su_strada = false) const;
+    double contrasto_zima(double x, double y, double dist, double t_oggetto) const;
+    void pagina_ric();
     struct Ingrandimento {
         std::string zona;
         int livello = 1;

@@ -49,6 +49,7 @@ struct DatiBaie {
     std::vector<std::string> teste_kh58{"A", "A'", "B", "C"};
     std::array<std::string, 4> consigliato;
     int consigliati_colpi = 150;
+    double rakurs = 750.0;   // 1.2.0 (nodo 106): la massa del contenitore «Rakurs», da data/sensori/rakurs.toml (la mette VoloProva)
     std::string consigliato_nastro = "misto";
     int indice(const std::string& baia) const;   // −1 se non c'è
     static DatiBaie carica(const std::string& percorso);   // lancia std::runtime_error
@@ -75,7 +76,8 @@ struct CaricoBaia {
     bool serbatoio = false;  // il serbatoio di baia, solo nelle principali
     int codice = 2;          // il codice laser, K1–K5, per le armi a guida laser: di serie K2, quello della pagina LASER
     std::string testa;       // la banda della testa, per le antiradar
-    bool vuota() const { return !serbatoio && (arma.empty() || quante <= 0); }
+    bool rakurs = false;     // 1.2.0 (nodo 106, regola rakurs_106): il contenitore da ricognizione «Rakurs», solo in una principale, al posto delle armi
+    bool vuota() const { return !serbatoio && !rakurs && (arma.empty() || quante <= 0); }
     bool operator==(const CaricoBaia&) const = default;
 };
 
@@ -101,6 +103,8 @@ std::vector<std::string> armi_per_baia(const Armeria& a, const DatiBaie& d, int 
 double massa_baia(const CaricoBaia& montato, int vive, double carburante_serbatoio, const Armeria& a, const DatiBaie& d);
 // Il carico è valido? Vuoto: sì; se no la causa. Con `quando` controlla anche le date (la schermata); il nastro no: si rivede come fu
 std::string verifica(const CaricoMissione& c, const Armeria& a, const DatiBaie& d, std::optional<Data> quando);
+// 1.2.0: in quale baia è il «Rakurs»; −1 se non c'è
+int baia_rakurs(const CaricoMissione& c);
 // il carico consigliato di serie, con quel che alla data non c'è ancora tolto
 CaricoMissione carico_consigliato(const Armeria& a, const DatiBaie& d, Data quando);
 

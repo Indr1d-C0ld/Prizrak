@@ -1,0 +1,86 @@
+# Il contenitore da ricognizione «Rakurs» (nodo 106, 1.2.0, regola rakurs_106). FINZIONE dichiarata: il nome e il contenitore sono del gioco
+# (ракурс, «angolo di ripresa»); ogni parte ha un modello vero. Sul modello del complesso BKR-1 del Su-24MR e dei contenitori KKR del Su-17M4R
+# (dossier 18 §3.2–3.3; dossier 40 §2.2–§2.5, §3, §9.2 R6–R13; docs/05 §2.2, corretto col dossier 40: dove §13 non torna vale §2.2).
+# Codice: engine/app/rakurs.hpp, rakurs.cpp (dati, formule, analisi a terra), engine/app/volo_rakurs.cpp (il volo).
+# Confidenza tra parentesi quadre; CALCOLO = conto del compilatore su dati veri; STIMA e PROPOSTA DI GIOCO = scelte del gioco.
+#
+# Che cosa vede il motore. Per ogni fotogramma (e per ogni secondo di striscia) la stessa fisica del ФКП (fkp.toml): la coppia di linee al suolo
+# (GRD = D / (f · R) per la pellicola, 2 · IFOV · D per l'IR a righe), il mosso nella posa, il contrasto (foschia, luce, nube; il calore per
+# l'IR), il grado di leggibilità 0–9 e la lettura d'ogni oggetto. Quando la quota è fuori campo, la luce manca o il mosso supera la coppia di
+# linee, la ripresa c'è ma vale poco: la fisica lo dice, il motore non lo nasconde e non lo corregge. In volo niente giudizio sul valore (C8).
+
+[contenitore]
+massa_kg = 750.0          # STIMA sul KKR-1, 800 kg pieno [M] (docs/05 §2.2): al posto delle armi in B1 o B2. Il baricentro è quello della baia
+baie = ["B1", "B2"]       # una baia principale; l'altra come oggi, e i due R-73 delle laterali restano
+
+[finestrelle]
+n = 3                     # panoramica e IR sotto, obliqua di lato (docs/05 §2.2): FINZIONE
+apertura_s = 1.0          # l'otturatore apre e chiude in un secondo (STIMA, istruzioni del nodo)
+rcs_inferiore = 2.5       # aperte, la RCS inferiore ×2–3 → ×2,5 (STIMA [B], docs/05 §2.2): sta in data/aerei/prizrak/firma.toml, «finestrelle»
+
+[panoramica]              # sul modello dell'AP-402M (dossier 40 §2.2 e §9.2 R6, R7)
+focale_mm = 90.5          # [M]
+diaframma = 3.5           # f/3,5 [M]
+campo_deg = 160.0         # registrati, di traverso [M]
+utile_deg = 60.0          # qualità piena entro ±60° (3,5 × quota): PROPOSTA DI GIOCO (R6)
+striscia_quota = 10.0     # la striscia a terra, 10 × quota [B] (dossier 40 §3.1, 2fly)
+linee_mm = 25.0           # resa in volo 20–30 linee/mm [M] (dossier 40 §2.2, §4.4): il mezzo, STIMA
+fotogrammi = 800          # una carica: 240 m di pellicola da 80 mm, fotogramma 68 × 286 mm, CALCOLO su dati [M] (R6)
+quota_m = [150.0, 2000.0] # [M] (AP-402: 20–2000 m; 2fly: 150–2000 m)
+posa_s = 0.001            # 1/1000 s a f/3,5: CALCOLO del dossier 40 §2.5
+compensazione = 0.95      # la compensazione del moto in avanti toglie il 95 % dello scorrimento (STIMA, docs/05 §13)
+vh_max = 2.0              # rad/s: oltre, la compensazione non tiene dietro e il mosso torna (STIMA: il campo dell'AP-402M non è stato trovato)
+lux_min = 6300.0          # pellicola tipo ISO 400 a f/3,5 e 1/1000 s: Sole a 5–7° (CALCOLO del dossier 40 §2.5; sensibilità sovietiche non trovate)
+sole_min_deg = 5.0        # soglia scritta sulla pagina RIC (dossier 40 §2.5, docs/05 §3)
+copertura_quota = 0.75    # un fotogramma copre 0,75 × quota lungo la rotta: 68 mm / 90,5 mm, CALCOLO (dossier 40 §2.5)
+sovrapposizione = 0.15    # 10–17 % fra un fotogramma e l'altro: CALCOLO del dossier 40 §2.5 (800 fotogrammi = 500 × quota, R7)
+intervallo_min_s = 0.25   # il ciclo più corto della macchina (STIMA: non trovato). Più in fretta di così la striscia ha buchi
+immagine = [256, 56]      # la stampa nel debriefing, ±60° di traverso: PROPOSTA DI GIOCO
+
+[obliqua]                 # sul modello dell'AFA-42/100 con il «Телемар-7М» (dossier 40 §2.2–§2.3, R8): FINZIONE su base [M]
+focale_mm = 1000.0        # [M] (Телемар-7М, 1000 mm, f/7)
+diaframma = 7.0           # [M]
+linee_mm = 20.0           # resa in volo 15–25 linee/mm (R8, CALCOLO/STIMA): il mezzo
+campo_deg = 17.0          # un fotogramma di 30 cm a 1000 mm (l'AFA-54/100 ha 30 × 30 cm [M]): CALCOLO; quello dell'AFA-42/100 non è trovato
+depressione_deg = 15.0    # lo specchio guarda 15° sotto l'orizzonte, a destra o a sinistra (PROPOSTA DI GIOCO; l'A-87PV ha 7,5°, 20° e 32,5° [M])
+quota_m = [3000.0, 15000.0]   # R8 (docs/05 §2.2)
+posa_s = 0.002            # posa minima 1/500 s (docs/05 §2.2; dossier 40 §2.5)
+compensazione = 0.95      # l'AFA-42 ha la compensazione ottica del mosso [M]; quanto toglie, STIMA come la panoramica
+rateo_max_deg_s = 0.5     # oltre 0,5°/s di rateo il mosso passa la mezza coppia di linee (STIMA che regge: CALCOLO del dossier 40 §2.5)
+lux_min = 12600.0         # f/7 a 1/500 s, ISO 400: Sole a circa 10° (CALCOLO del dossier 40 §2.5)
+sole_min_deg = 12.0       # Sole sopra 10–15° (R8): il mezzo, STIMA
+fotogrammi = 250          # docs/05 §2.2 (non verificabile)
+sovrapposizione = 0.6     # 60 % per la coppia stereo (PROPOSTA DI GIOCO: la regola della fotogrammetria)
+intervallo_min_s = 1.0    # STIMA
+immagine = [128, 128]     # PROPOSTA DI GIOCO
+
+[ir_righe]                # sul modello dello «Зима» del Su-24MR (dossier 40 §3.1, R9)
+ifov_mrad = 1.5           # [B] (5,2′, dentro la forchetta 0,3–9′ di 2fly)
+utile_deg = 60.0          # ±60°, la striscia è 3,4 × quota [B]
+quota_m = [200.0, 1000.0] # [B]
+pellicola_s = 900.0       # 15 minuti di pellicola (docs/05 §2.2: non verificabile)
+righe_s = 1000.0          # righe al secondo dello specchio (STIMA: non trovato). Con 1,5 mrad tiene dietro fino a V/H = 1,5 rad/s; oltre, fra le righe restano buchi
+sensibilita = 0.6         # senza raffreddamento a bombola il rivelatore è meno sensibile della torretta: il contrasto termico × 0,6 (STIMA, docs/05 §2.2)
+immagine_s = 2.0          # nel debriefing un fotogramma ogni 2 s di striscia (PROPOSTA DI GIOCO: la pellicola è continua)
+immagine = [256, 56]      # PROPOSTA DI GIOCO
+
+[elint]                   # sul modello dell'SRS-13 «Tangazh» del KKR (dossier 40 §3.2, R10, R11)
+banda_ghz = [2.0, 18.0]   # [B]: la banda non è stata verificata
+sensibilita_dbm = -70.0   # STIMA: scopre un radar «ai margini della sua portata, sul lobo principale» [M]
+guadagno_dbi = 6.0        # le antenne di settore (STIMA)
+perdite_db = 3.0          # STIMA
+settore_deg = 27.5        # settori di 25–30° in azimut [M]: dicono solo il lato, destra o sinistra
+el_deg = 25.0             # ±24–25° in elevazione [M], attorno al piano dell'aereo
+nastro_h = 7.5            # pellicola umida per 5–10 ore [M]: nessun limite pratico in una sortita
+ascolto_s = 1.0           # una riga sulla pellicola per radar ogni secondo che lo sente (PROPOSTA DI GIOCO)
+elenco_s = 10.0           # la pagina RIC elenca i radar sentiti negli ultimi 10 s (PROPOSTA DI GIOCO)
+analisi_h_per_h = 8.0     # a terra, 8 ore d'analisi per ora registrata [M]: lo dice il debriefing
+
+[elint.analisi]           # l'ellisse dell'analisi a terra (R11): i numeri sono PROPOSTA DI GIOCO sui dati [M] del dossier 40 §3.2
+semiasse_max_km = 30.0    # una passata corta: 30 km (l'SRS-1 del 1962 dava 10–20 km [A]; il Tangazh 10–30 km [M])
+semiasse_min_km = 10.0    # una passata lunga: 10 km
+base_piena_km = 50.0      # la passata che dà 10 km è lunga così (PROPOSTA DI GIOCO)
+minimo_km = 2.0           # «qualche km» con molte passate (PROPOSTA DI GIOCO)
+rapporto_assi = 0.5       # l'asse lungo va di traverso alla rotta: la distanza è la cosa che si sa peggio (PROPOSTA DI GIOCO)
+lati = 0.5                # sentito dai due lati della rotta: l'ellisse si stringe a metà (PROPOSTA DI GIOCO)
+pausa_s = 60.0            # un silenzio così lungo chiude una passata (PROPOSTA DI GIOCO)

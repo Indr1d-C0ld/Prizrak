@@ -480,6 +480,8 @@ unsigned VoloProva::firma_configurazione() const {
     if (const int k = firma_.indice_configurazione("sonda_fuori"); k >= 0 && regole_.rifornimento_090 && sonda_.aperta()) m |= 1u << k;
     // 0.91 (docs/11 §6.5): il cestello strappato rimasto sulla sonda, fino a terra
     if (const int k = firma_.indice_configurazione("cestello_sonda"); k >= 0 && regole_.rifornimento_091 && sonda_.cestello_sopra()) m |= 1u << k;
+    // 1.2.0 (regola rakurs_106): le finestrelle del «Rakurs», aperte o in moto. Senza il contenitore restano chiuse
+    if (const int k = firma_.indice_configurazione("finestrelle"); k >= 0 && rakurs_a_bordo() && rakurs_.finestrelle > 0.0) m |= 1u << k;
     return m;
 }
 

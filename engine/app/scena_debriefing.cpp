@@ -84,7 +84,7 @@ constexpr double ERFURT_LAT = 50.978, ERFURT_LON = 11.029;
 }  // namespace
 
 void ScenaMissione::debriefing_prepara() {
-    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = foto_d_ = 0;
+    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = foto_d_ = rullo_d_ = 0;
     eventi_d_.clear();
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
@@ -117,7 +117,15 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
         }
     }
     if (pagina_d_ == PAGINA_FOTO && c.bersaglio != 0) foto_d_ = std::max(foto_d_ + 10 * c.bersaglio, 0);
+    // 1.2.0: il tasto del canale (il / del tastierino) gira il rullo: il ФКП, poi i tre del «Rakurs», poi l'ELINT
+    if (pagina_d_ == PAGINA_FOTO && c.canale && volo_->regole().rakurs_106) rullo_d_ = (rullo_d_ + 1) % RULLI_FOTO, foto_d_ = 0;
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
+    // 1.2.0: un clic su una linguetta del rullo
+    if (pagina_d_ == PAGINA_FOTO && volo_->regole().rakurs_106 && c.clic.y >= 23 && c.clic.y < 35 && c.clic.x >= 386 && c.clic.x < 626) {
+        const int k = (c.clic.x - 386) / 48;
+        if (k != rullo_d_) rullo_d_ = std::clamp(k, 0, RULLI_FOTO - 1), foto_d_ = 0;
+        return;
+    }
     // 1.1.0: un clic su un fotogramma della striscia lo sceglie
     if (pagina_d_ == PAGINA_FOTO && c.clic.y >= 40 && c.clic.y < 120 && c.clic.x >= 20 && c.clic.x < 620) {
         foto_d_ = std::max(foto_d_ + (c.clic.x - 20) / 120 - 2, 0);
@@ -453,6 +461,13 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     const double xd = std::clamp((xa + xb - ld) / 2.0, ter.ovest(), std::max(ter.ovest(), ter.est() - ld));
     const double yd = std::clamp((ya + yb - ad) / 2.0, ter.sud(), std::max(ter.sud(), ter.nord() - ad));
     disegna_carta(t, VistaCarta(xd, yd, xd + ld, yd + ad, rc), true);
+    // 1.2.0 (regola rakurs_106): le strisce del «Rakurs» sulla carta del volo
+    if (!volo_->strisce_rakurs().empty()) {
+        const VistaCarta v(xd, yd, xd + ld, yd + ad, rc);
+        t.imposta_ritaglio(rc);
+        volo_->disegna_strisce_rakurs(t, [&v](double x, double y, int& px, int& py) { v.schermo(x, y, px, py); }, tinta::MATITA_BLU + 3, tinta::MATITA_BLU + 1);
+        t.togli_ritaglio();
+    }
     b7_.disegna(t, 312, 24, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ("." + std::string(dm_.mese_del_volo(data_del_foglio_) < 10 ? "0" : "") + std::to_string(dm_.mese_del_volo(data_del_foglio_)) + ".86"), tinta::S_NERO, Allinea::destra);
     b10i_.disegna(t, 20, 268, "prevista", tinta::MATITA_ROSSA + 1);
     b10i_.disegna(t, 110, 268, "volata", tinta::PENNA);
@@ -1114,6 +1129,18 @@ void ScenaMissione::pagina_foto(Tela& t) {
         scrivi(t, 12, 26, "LE FOTO: in questo volo il fotoregistratore della torretta non c'era (nastro di prima della 1.1.0).", 10);
         return;
     }
+    // 1.2.0 (regola rakurs_106): le linguette del rullo; i tre sensori del «Rakurs» e l'ELINT hanno la loro pagina
+    if (volo_->regole().rakurs_106) {
+        linguette_rullo(t);
+        if (rullo_d_ >= 1 && rullo_d_ <= 3) {
+            foto_rakurs(t);
+            return;
+        }
+        if (rullo_d_ == 4) {
+            foto_elint(t);
+            return;
+        }
+    }
     {
         int raffiche = 0, mano = 0, automatici = 0;
         for (const auto& f : foto) (f.modo == ModoFkp::raffica ? raffiche : f.modo == ModoFkp::automatico ? automatici : mano) += 1;
@@ -1210,6 +1237,226 @@ void ScenaMissione::pagina_foto(Tela& t) {
     }
     if (scritti < f.oggetti_tutti) b7_.disegna(t, 12, 424, "E ALTRI " + std::to_string(f.oggetti_tutti - scritti), tinta::S_GRIGIO);
     b7_.disegna(t, 626, 424, "SU E GIÙ: IL FOTOGRAMMA · PAGSU E PAGGIÙ: DIECI", tinta::S_GRIGIO, Allinea::destra);
+}
+
+// --- 1.2.0 (regola rakurs_106): i rulli del «Rakurs» e l'ELINT sulla pagina FOTO ---
+
+void ScenaMissione::linguette_rullo(Tela& t) {
+    static constexpr const char* NOMI[RULLI_FOTO] = {"ФКП", "PAN", "OBL", "IR", "ELINT"};
+    for (int k = 0; k < RULLI_FOTO; ++k) {
+        const int x = 386 + 48 * k;
+        const bool scelto = k == rullo_d_;
+        t.rettangolo_pieno(x + 1, 23, 46, 12, scelto ? tinta::FOGLIO + 15 : tinta::FOGLIO + 10);
+        t.cornice(x + 1, 23, 46, 12, scelto ? tinta::S_NERO : tinta::S_GRIGIO);
+        b7_.disegna(t, x + 24, 25, NOMI[k], scelto ? tinta::S_NERO : tinta::S_GRIGIO, Allinea::centro);
+    }
+}
+
+void ScenaMissione::foto_rakurs(Tela& t) {
+    const auto s = static_cast<SensoreRakurs>(rullo_d_ - 1);
+    const DatiRakurs& dr = volo_->dati_rakurs();
+    const DatiFkp& dati = volo_->dati_fkp();
+    std::vector<const FotogrammaRakurs*> foto;
+    for (const auto& f : volo_->fotogrammi_rakurs())
+        if (f.sensore == s) foto.push_back(&f);
+    const int n = static_cast<int>(foto.size());
+    const auto km = [](double m) { return numero(m / 1000.0, m < 10000.0 ? 1 : 0); };
+    const auto metri = [](double m) { return !std::isfinite(m) ? std::string("—") : m >= 10.0 ? numero(m, 0) : numero(m, m >= 1.0 ? 1 : 2); };
+    const auto stampa = [&](const FotogrammaRakurs& f, int x, int y, int passo) {
+        if (f.grigi.empty()) {
+            t.rettangolo_pieno(x, y, f.w / passo, f.h / passo, tinta::FOTO);
+            return;
+        }
+        for (int yy = 0; yy < f.h / passo; ++yy) {
+            std::uint8_t* riga = t.riga(y + yy) + x;
+            for (int xx = 0; xx < f.w / passo; ++xx) {
+                int somma = 0;
+                for (int a = 0; a < passo; ++a)
+                    for (int b = 0; b < passo; ++b) somma += f.grigi[static_cast<std::size_t>(yy * passo + a) * static_cast<std::size_t>(f.w) + static_cast<std::size_t>(xx * passo + b)];
+                riga[xx] = static_cast<std::uint8_t>(tinta::FOTO + std::min(somma / (passo * passo), 15));
+            }
+        }
+    };
+    const int carica = s == SensoreRakurs::panoramica ? dr.panoramica.fotogrammi : s == SensoreRakurs::obliqua ? dr.obliqua.fotogrammi : 0;
+    {
+        std::string testa = std::string(nome_sensore(s)) + ": " + std::to_string(n) + " FOTOGRAMMI";
+        if (carica > 0) testa += " SU " + std::to_string(carica);
+        else testa += ", " + minuti_secondi(std::min(dr.ir.pellicola_s, n * dr.ir.immagine_s)) + " DI " + minuti_secondi(dr.ir.pellicola_s);
+        b7_.disegna(t, 12, 26, testa, tinta::S_NERO);
+    }
+    if (n == 0) {
+        scrivi(t, 12, 44, volo_->strisce_rakurs().empty() && !volo_->rakurs_a_bordo() ? std::string("In questo volo il Rakurs non era nel carico.")
+                                                                                       : std::string("Nessun fotogramma: sensore spento, finestrelle chiuse, o mai sopra un punto B."),
+               11);
+        return;
+    }
+    foto_d_ = std::clamp(foto_d_, 0, n - 1);
+    // la striscia della pellicola: le miniature a metà, il fotogramma scelto in mezzo, coi segni ogni cinque (R12)
+    const FotogrammaRakurs& sc = *foto[static_cast<std::size_t>(foto_d_)];
+    const int mw = sc.w / 2, mh = sc.h / 2, passo_x = mw + 22, quanti = std::clamp(600 / passo_x, 1, 5);
+    t.rettangolo_pieno(12, 36, 616, 26 + mh + 12, blocco::NERI + 1);
+    for (int x = 16; x < 624; x += 12) {
+        t.rettangolo_pieno(x, 38, 6, 4, tinta::FOGLIO + 12);
+        t.rettangolo_pieno(x, 36 + 26 + mh + 6, 6, 4, tinta::FOGLIO + 12);
+    }
+    for (int k = 0; k < quanti; ++k) {
+        const int i = foto_d_ - quanti / 2 + k;
+        if (i < 0 || i >= n) continue;
+        const FotogrammaRakurs& f = *foto[static_cast<std::size_t>(i)];
+        const int x = 20 + k * passo_x, y = 46;
+        stampa(f, x, y, 2);
+        if (i == foto_d_) t.cornice(x - 2, y - 2, f.w / 2 + 4, f.h / 2 + 4, tinta::MATITA_ROSSA + 1);
+        if (f.segno_cinque()) t.rettangolo_pieno(x + f.w / 2 + 3, y, 3, f.h / 2, tinta::FOGLIO + 14);
+        b7_.disegna(t, x, 36 + 26 + mh + 14, std::to_string(f.numero) + "  " + dm_.orologio(f.t) + "  GRADO " + std::to_string(f.grado), i == foto_d_ ? tinta::S_NERO : tinta::S_GRIGIO);
+    }
+    const int y0 = 36 + 26 + mh + 28;
+    t.linea_orizzontale(12, 626, y0 - 4, tinta::FOGLIO + 8);
+    // la stampa a grandezza vera, con l'annotazione a margine sotto (R12): ora, numero, posizione, quota; il segno ogni cinque
+    const FotogrammaRakurs& f = sc;
+    t.rettangolo_pieno(10, y0, f.w + 4, f.h + 16, blocco::NERI + 1);
+    stampa(f, 12, y0 + 2, 1);
+    {
+        double lat = 0.0, lon = 0.0;
+        volo_->terreno().gradi(f.x, f.y, lat, lon);
+        const std::string margine = dm_.orologio(f.t) + " N" + std::to_string(f.numero) + " " + numero(lat, 3) + " " + numero(lon, 3) + " H" + numero(f.quota_m, 0);
+        b7_.disegna(t, 14, y0 + f.h + 4, margine, tinta::FOGLIO + 14);
+        if (f.segno_cinque()) t.rettangolo_pieno(12 + f.w - 6, y0 + f.h + 5, 4, 6, tinta::FOGLIO + 15);
+    }
+    const int xr = std::max(12 + f.w + 12, 280);
+    int y = y0;
+    const auto riga = [&](const std::string& q, std::uint8_t c = tinta::S_NERO) {
+        b7_.disegna(t, xr, y, q, c);
+        y += 11;
+    };
+    riga("FOTOGRAMMA " + std::to_string(f.numero) + " · " + dm_.orologio(f.t) + " · QUOTA " + numero(f.quota_m, 0) + " M, " + numero(f.quota_suolo_m, 0) + " SUL SUOLO" +
+         (s == SensoreRakurs::obliqua ? (f.lato > 0 ? " · A DESTRA" : " · A SINISTRA") : ""));
+    if (f.cielo) {
+        riga("L'ASSE NON TOCCAVA IL TERRENO", tinta::MATITA_ROSSA + 1);
+    } else {
+        riga("DISTANZA " + km(f.distanza_m) + " KM · DEPRESSIONE " + numero(f.depressione_gradi, 1) + "° · LUCE " + (f.lux >= 10.0 ? numero(f.lux, 0) : numero(f.lux, 3)) + " LUX");
+        riga("UNA COPPIA DI LINEE: " + metri(f.grd_perp_m) + " M LUNGO LA VISTA, " + metri(f.grd_suolo_m) + " M SUL TERRENO");
+        riga("V/H " + numero(f.vh, 2) + " RAD/S · RATEO " + numero(f.rateo_deg_s, 2) + "°/S · MOSSO " + metri(f.mosso_m) + " M · CONTRASTO " + numero(f.contrasto, 2));
+        riga("DETTAGLIO CHE RESTA: " + metri(f.grd_m) + " M" + (f.difetti ? " · RIPRESA ROVINATA: " + difetti_testo(f.difetti) : std::string()), f.difetti ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+        y += 3;
+        b10_.disegna(t, xr, y, "GRADO DI LEGGIBILITÀ " + std::to_string(f.grado) + " SU 9", f.grado >= 5 ? tinta::MATITA_BLU + 1 : f.grado >= 3 ? tinta::S_NERO : tinta::MATITA_ROSSA + 1);
+        y += 16;
+    }
+    // gli oggetti dentro, con la lettura accanto alla verità
+    y = std::max(y + 6, y0 + f.h + 22);
+    t.linea_orizzontale(12, 626, y - 4, tinta::FOGLIO + 8);
+    b7_.disegna(t, 12, y, "DENTRO IL FOTOGRAMMA (" + std::to_string(f.oggetti_tutti) + ")", tinta::S_GRIGIO);
+    b7_.disegna(t, 190, y, "SI POTEVA LEGGERE", tinta::S_GRIGIO);
+    b7_.disegna(t, 380, y, "D KM  DETT. M", tinta::S_GRIGIO);
+    b7_.disegna(t, 470, y, "LA VERITÀ", tinta::S_GRIGIO);
+    y += 11;
+    if (f.oggetti.empty()) b7_.disegna(t, 12, y, "NIENTE DI NOTO DENTRO IL RIQUADRO", tinta::S_NERO);
+    int scritti = 0;
+    for (const OggettoFkp& o : f.oggetti) {
+        if (y > 412) break;
+        ++scritti;
+        const ClasseFkp& cl = [&]() -> const ClasseFkp& {
+            for (const ClasseFkp& c : dati.classi)
+                if (c.nome == o.classe) return c;
+            return dati.classi.back();
+        }();
+        std::string letto;
+        switch (o.lettura) {
+            case LetturaFkp::identificato: letto = "IDENTIFICATO: " + maiuscolo_it(o.nome); break;
+            case LetturaFkp::riconosciuto: letto = "RICONOSCIUTO: " + cl.titolo; break;
+            case LetturaFkp::rilevato: letto = "RILEVATO: UN OGGETTO"; break;
+            default: letto = "NIENTE"; break;
+        }
+        std::string vero = o.esca ? "UN'ESCA" : o.relitto ? "UN RELITTO" : cl.titolo;
+        if (o.mimetizzato) vero += ", MIMETIZZATO";
+        std::string nome = maiuscolo_it(o.nome);
+        while (b7_.misura(nome) > 170 && nome.size() > 4) nome.pop_back();
+        while (b7_.misura(letto) > 185 && letto.size() > 4) letto.pop_back();
+        b7_.disegna(t, 12, y, nome, tinta::S_NERO);
+        b7_.disegna(t, 190, y, letto, o.lettura == LetturaFkp::niente ? tinta::S_GRIGIO : o.esca && o.lettura >= LetturaFkp::riconosciuto ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+        b7_.disegna(t, 380, y, km(o.distanza_m) + "  " + metri(o.grd_m), tinta::S_GRIGIO);
+        b7_.disegna(t, 470, y, vero, o.esca ? tinta::MATITA_ROSSA + 1 : tinta::S_GRIGIO);
+        y += 10;
+    }
+    if (scritti < f.oggetti_tutti) b7_.disegna(t, 12, 424, "E ALTRI " + std::to_string(f.oggetti_tutti - scritti), tinta::S_GRIGIO);
+    b7_.disegna(t, 626, 424, "SU E GIÙ: IL FOTOGRAMMA · PAGSU E PAGGIÙ: DIECI · / DEL TASTIERINO: IL RULLO", tinta::S_GRIGIO, Allinea::destra);
+}
+
+void ScenaMissione::foto_elint(Tela& t) {
+    const DatiRakurs& dr = volo_->dati_rakurs();
+    const auto& righe = volo_->righe_elint();
+    const std::vector<AnalisiElint> an = analisi_elint(righe, dr, volo_->seme_sortita());
+    double ore = 0.0;
+    if (!righe.empty()) ore = (righe.back().t - righe.front().t) / 3600.0;
+    b7_.disegna(t, 12, 26, "ELINT: " + std::to_string(righe.size()) + " RIGHE, " + std::to_string(an.size()) + " RADAR · A TERRA " + numero(dr.elint.analisi_h_per_h, 0) +
+                               " H PER ORA (QUI " + numero(std::max(ore * dr.elint.analisi_h_per_h, 0.0), 1) + " H)", tinta::S_NERO);
+    if (an.empty()) {
+        scrivi(t, 12, 44, righe.empty() && !volo_->rakurs_a_bordo() ? std::string("In questo volo il Rakurs non era nel carico.") : std::string("L'ELINT non ha sentito niente: spento, o nessun radar fino a lui."), 11);
+        return;
+    }
+    // la carta: la traccia del volo, le ellissi dell'analisi a matita blu, la verità a matita rossa
+    const Rettangolo rc{16, 40, 300, 300};
+    double xa = 1e18, xb = -1e18, ya = 1e18, yb = -1e18;
+    for (const AnalisiElint& a : an) {
+        xa = std::min({xa, a.ex - a.a_km * 1000.0, a.rx}), xb = std::max({xb, a.ex + a.a_km * 1000.0, a.rx});
+        ya = std::min({ya, a.ey - a.a_km * 1000.0, a.ry}), yb = std::max({yb, a.ey + a.a_km * 1000.0, a.ry});
+    }
+    for (const RigaElint& r : righe) xa = std::min(xa, r.x), xb = std::max(xb, r.x), ya = std::min(ya, r.y), yb = std::max(yb, r.y);
+    const Terreno& ter = volo_->terreno();
+    const double lato = std::max({xb - xa, yb - ya, 20000.0}) * 1.1;
+    const double xd = std::clamp((xa + xb - lato) / 2.0, ter.ovest(), std::max(ter.ovest(), ter.est() - lato));
+    const double yd = std::clamp((ya + yb - lato) / 2.0, ter.sud(), std::max(ter.sud(), ter.nord() - lato));
+    const VistaCarta v(xd, yd, xd + lato, yd + lato, rc);
+    disegna_carta(t, v, true);
+    t.imposta_ritaglio(rc);
+    for (std::size_t i = 1; i < righe.size(); ++i) {
+        if (righe[i].t - righe[i - 1].t > 5.0) continue;
+        int ax, ay, bx, by;
+        v.schermo(righe[i - 1].x, righe[i - 1].y, ax, ay);
+        v.schermo(righe[i].x, righe[i].y, bx, by);
+        t.linea(ax, ay, bx, by, tinta::PENNA);
+    }
+    for (std::size_t k = 0; k < an.size(); ++k) {
+        const AnalisiElint& a = an[k];
+        const double s = std::sin(a.asse_gradi * std::numbers::pi / 180.0), c = std::cos(a.asse_gradi * std::numbers::pi / 180.0);
+        int px0 = 0, py0 = 0;
+        for (int j = 0; j <= 72; ++j) {
+            const double th = 2.0 * std::numbers::pi * j / 72.0, u = std::cos(th) * a.a_km * 1000.0, w = std::sin(th) * a.b_km * 1000.0;
+            int px, py;
+            v.schermo(a.ex + u * s + w * c, a.ey + u * c - w * s, px, py);
+            if (j > 0) t.linea(px0, py0, px, py, tinta::MATITA_BLU + 1);
+            px0 = px, py0 = py;
+        }
+        int ex, ey, vx, vy;
+        v.schermo(a.ex, a.ey, ex, ey);
+        v.schermo(a.rx, a.ry, vx, vy);
+        b7_.disegna(t, ex + 3, ey - 4, std::to_string(k + 1), tinta::MATITA_BLU + 1);
+        t.linea(vx - 3, vy - 3, vx + 3, vy + 3, tinta::MATITA_ROSSA + 1);
+        t.linea(vx - 3, vy + 3, vx + 3, vy - 3, tinta::MATITA_ROSSA + 1);
+    }
+    t.togli_ritaglio();
+    t.cornice(rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, tinta::S_GRIGIO);
+    b7_.disegna(t, rc.x, rc.y + rc.h + 6, "A MATITA BLU L'ELLISSE DELL'ANALISI, A ROSSO DOV'ERA DAVVERO", tinta::S_GRIGIO);
+    // l'elenco: ciò che la pellicola dice (frequenza, ripetizione, lato), che cosa ne ricava l'analisi, e la verità
+    int y = 42;
+    const int x = 330;
+    b7_.disegna(t, x, y, "N  FREQ.  RIPET.  RIGHE PASS. BASE LATI", tinta::S_GRIGIO);
+    y += 11;
+    for (std::size_t k = 0; k < an.size() && y < 360; ++k) {
+        const AnalisiElint& a = an[k];
+        b7_.disegna(t, x, y, std::to_string(k + 1) + "  " + numero(a.f_ghz, 1) + " GHZ  " + a.regime, tinta::S_NERO);
+        b7_.disegna(t, x + 150, y, std::to_string(a.righe) + "  " + std::to_string(a.passate) + "  " + numero(a.base_km, 0) + " KM  " + (a.due_lati ? "2" : "1"), tinta::S_NERO);
+        y += 10;
+        const double scarto = std::hypot(a.ex - a.rx, a.ey - a.ry) / 1000.0;
+        b7_.disegna(t, x + 14, y, "ELLISSE " + numero(a.a_km, 1) + " × " + numero(a.b_km, 1) + " KM · SCARTO " + numero(scarto, 1) + " KM" + (a.dentro() ? "" : " · FUORI"), tinta::MATITA_BLU + 1);
+        y += 10;
+        std::string vero = "ERA: " + maiuscolo_it(a.nome);
+        while (b7_.misura(vero) > 280 && vero.size() > 4) vero.pop_back();
+        b7_.disegna(t, x + 14, y, vero, tinta::MATITA_ROSSA + 1);
+        y += 13;
+    }
+    b7_.disegna(t, x, 396, "IN VOLO LA PAGINA RIC DICEVA SOLO IL RADAR E IL LATO.", tinta::S_GRIGIO);
+    b7_.disegna(t, x, 406, "L'ELLISSE SI STRINGE CON PIÙ PASSATE E COI DUE LATI.", tinta::S_GRIGIO);
+    b7_.disegna(t, 626, 424, "/ DEL TASTIERINO: IL RULLO", tinta::S_GRIGIO, Allinea::destra);
 }
 
 }  // namespace prizrak

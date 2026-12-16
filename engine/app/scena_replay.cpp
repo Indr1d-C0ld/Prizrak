@@ -198,6 +198,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 1.1.0: il fotoregistratore della torretta e la fisica dell'immagine (regola fkp_105). Dopo la 1.0.0 il confronto guarda anche il primo
         // numero: un nastro 1.0.0 è di prima, come ogni 0.x. I confronti qui sopra (a == 0) restano giusti: un nastro 1.x non spegne niente di loro
         if (letti >= 2 && (a < 1 || (a == 1 && b < 1))) live_->opzioni_gioco().regole.fkp_105 = false;
+        // 1.2.0: il contenitore «Rakurs», la pagina RIC, le strisce e l'ELINT (regola rakurs_106). Un nastro di prima non lo porta: la regola spenta
+        // tiene fuori dal volo anche ciò che non dipende dal carico (la pagina RIC nel giro di PAG, la configurazione «finestrelle» della firma)
+        if (letti >= 2 && (a < 1 || (a == 1 && b < 2))) live_->opzioni_gioco().regole.rakurs_106 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

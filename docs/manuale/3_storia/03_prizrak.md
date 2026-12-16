@@ -163,7 +163,7 @@ Un aereo poco visibile al radar pone una domanda che il calcolo non chiude: **da
 | I luoghi: la batteria S-75 di Seebergen della NVA e la stazione radar dell'Inselsberg, dai dati che il gioco ha già (dossier 32 e i file del teatro, con le loro confidenze: l'Inselsberg è [B]); il radar AN/TPS-43E della Wasserkuppe (capitolo 5) | Il volo, le rotte, le quote, i tempi, le tolleranze, i nomi delle due missioni, la stazione che risponde «POLIGONO»: **PROPOSTA DI GIOCO** |
 | | Le distanze a cui i radar «vedono»: sono quelle del modello del gioco, non misure di un radar vero su un aereo vero |
 
-Due cose il gioco **non** fa, perché vorrebbero pezzi inventati. Non porta apparati nuovi per questi compiti: né un contenitore di sensori né, fino alla 1.1.0, un fotoregistratore; l'aereo li vola con ciò che ha. Il fotoregistratore della 1.1.0 non è un pezzo inventato: è quello dei caccia sovietici del tempo (più avanti, «Il fotoregistratore»), e le due missioni non lo usano. E non usa l'eco finta né bersagli calibrati: il dossier li scarta, perché sarebbero apparati da inventare e perché un inganno attivo sul confine tedesco, in pace, sarebbe un atto grave.
+Due cose il gioco **non** fa, perché vorrebbero pezzi inventati. Non porta apparati nuovi per questi compiti: né un contenitore di sensori (il «Rakurs» della 1.2.0 c'è, ma le due missioni non lo usano) né, fino alla 1.1.0, un fotoregistratore; l'aereo li vola con ciò che ha. Il fotoregistratore della 1.1.0 non è un pezzo inventato: è quello dei caccia sovietici del tempo (più avanti, «Il fotoregistratore»), e le due missioni non lo usano. E non usa l'eco finta né bersagli calibrati: il dossier li scarta, perché sarebbero apparati da inventare e perché un inganno attivo sul confine tedesco, in pace, sarebbe un atto grave.
 
 ## La base
 
@@ -348,12 +348,52 @@ del gioco per mettere in fila i fotogrammi, non un documento sovietico.
 |---|---|---|
 | Il ФКП-ЕУ del MiG-29: 35 mm, 20 m, 1/20 s, 1,75 s e 1 s automatici, 8–10/s al grilletto e 2 s dopo, i punti sulla perforazione, nessuna annotazione [A]; la tabella delle scale del 1957 [A] | I 700 fotogrammi; le soglie di riconoscimento dalle scale; il passo all'identificazione; la scala 0–9; il mosso, il contrasto e la rete mimetica come li conta il gioco | Che fotografi lo schermo della torretta; la corrispondenza fra i modi del radar e quelli della torretta; l'automatico acceso al decollo e spegnibile; la pagina FOTO del debriefing |
 
+## Il contenitore «Rakurs»: che cosa è vero, e che cosa è inventato
+
+*Dalla 1.2.0 (volume 1, capitolo 8, §8.2.2 e §8.3; volume 2, capitolo C6, §C6.3.14). Fonti: dossier 40 (§2.2–§2.5, §3, R6–R13),
+dossier 18 (§3.2–3.3, §3.8).*
+
+**Il Rakurs è inventato.** Il nome (ракурс, «angolo di ripresa») e il contenitore sono del gioco: il Prizrak non ha piloni, e un
+contenitore da ricognizione che entri in una baia interna non è esistito. Le sue parti invece sono le macchine vere della
+ricognizione sovietica degli anni Ottanta, montate come le montavano i contenitori e i ricognitori veri.
+
+**I modelli veri.**
+- **Il BKR-1 del Su-24MR** (in servizio dal 1983–85): il complesso da ricognizione del ricognitore di fronte, con la TV «Aist-M», la
+  panoramica AP-402M, l'obliqua A-100 (la cui focale le fonti si contendono: 1000 mm per una, 100 mm per un'altra), l'IR a righe
+  «Zima», il radar laterale «Shtyk», il laser «Shpil'-2M» e il collegamento dati. Il Rakurs ne prende la panoramica, l'IR a righe
+  e l'idea di un complesso con un solo comando.
+- **I contenitori KKR del Su-17M4R** (KKR-1, KKR-1M, KKR-2A): contenitori sotto la fusoliera d'un caccia-bombardiere, con la
+  verticale A-39, la panoramica, l'obliqua AFA-42/100 (nel KKR-1M) e l'ELINT SRS-13 «Tangazh». Il Rakurs ne prende l'idea del
+  contenitore (circa 800 kg pieno) e l'ELINT.
+- **L'AP-402M**: panoramica a prisma rotante, 90,5 mm f/3,5, fotogramma 68 × 286 mm, 160°, 240 m di pellicola da 80 mm, 20–2000 m
+  [M]. Una carica copre un percorso di circa 500 volte la quota [M].
+- **L'AFA-42/100** col «Телемар-7М», 1000 mm f/7 [M]: l'obliqua del KKR-1M. Del Su-24MR la 1000 mm resta incerta [B]; per il
+  Rakurs il modello documentato è quindi questa.
+- **Lo «Zima»**: l'IR a righe del Su-24MR, 200–1000 m, striscia di 3,4 volte la quota, risoluzione angolare fra 0,3′ e 9′ [B].
+  Quanta pellicola, che raffreddamento, che banda: non trovati.
+- **L'SRS-13 «Tangazh»**: registra su pellicola umida, per 5–10 ore, la frequenza portante, la ripetizione degli impulsi e il
+  **lato** da cui arriva il segnale, destra o sinistra, in settori di 25–30° [M]; «la determinazione poco evidente della direzione
+  è un punto debole del sistema». A terra servono circa 8 ore d'analisi per ogni ora registrata [M], e un radar si localizza a
+  decine di km: nel 1962 un operatore dell'SRS-1 ne trovava 8–10 per volo con un errore di 10–20 km [A].
+- **L'annotazione a margine**: le macchine cartografiche sovietiche (AFA-41) fotografavano fra un fotogramma e l'altro l'orologio, il
+  contatore, la livella e un segno ogni cinque fotogrammi [M]; sul Su-24MR «posizione e ora registrate per ogni foto» [M].
+
+| Vero | STIMA o CALCOLO | Del gioco (FINZIONE o PROPOSTA DI GIOCO) |
+|---|---|---|
+| Le macchine (AP-402M, AFA-42/100, Zima, Tangazh) coi loro numeri; i contenitori KKR sotto la fusoliera; l'annotazione a margine; l'ELINT che dice solo il lato e l'analisi lunga a terra | 800 fotogrammi; le pose e le soglie di luce (pellicola tipo ISO 400: le sensibilità sovietiche non sono state trovate); la resa in volo; il rateo di 0,5°/s; 750 kg; la firma ×2,5 delle finestrelle; la soglia dell'ELINT | Il contenitore in una baia interna e il suo nome; le tre finestrelle; 250 fotogrammi dell'obliqua e i suoi 15° sotto l'orizzonte; i 15 minuti dell'IR; AUTO sopra i punti B; l'ellisse dell'analisi che si stringe con le passate; i rulli della pagina FOTO |
+
+**Che cosa non c'è.** Il collegamento dati (il Su-24MR lo aveva, ma trasmettere è un'emissione e la guerra fredda la vieta: in guerra,
+più avanti), la TV, il laser e il radar laterale del BKR-1, la verticale A-39, il tavolo luminoso.
+
 ## Gli strumenti sulla scrivania
 
 Il tablet è una periferica moderna del giocatore. Riproduce i pannelli disegnati per la cabina immaginaria del 1986, comprese le cornici e le legende. La barra di collegamento appartiene all'app Android e rimane fuori dalla rappresentazione storica.
 
 ## Che cosa non c'è ancora
 
+- Il contenitore «Rakurs» (1.2.0): la sensibilità delle pellicole sovietiche in ISO, il ciclo dell'AP-402M, il campo e la carica
+  dell'AFA-42/100, la pellicola, il raffreddamento e lo specchio dello Zima, la banda del Tangazh. Il nodo 106 non ha fatto ricerche
+  nuove: tutto viene dai dossier 40 e 18.
 - Il fotoregistratore (1.1.0): il passo della pellicola del ФКП-ЕУ, e quindi il numero dei fotogrammi, non è scritto nelle fonti
   trovate; non si sa se in un reparto si scegliesse una carica diversa. Il nodo 105 non ha fatto ricerche nuove: tutto viene dal
   dossier 40.

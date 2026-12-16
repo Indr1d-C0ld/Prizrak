@@ -202,22 +202,65 @@ FotogrammaFkp VoloProva::fotogramma_fkp(ModoFkp modo, bool con_immagine) {
     }
     // gli oggetti: chi sta nel riquadro, non coperto dal terreno, con la sua lettura
     const Camera cam({o[0], o[1], o[2]}, std::atan2(d_ora[0], d_ora[1]) / G, std::asin(std::clamp(d_ora[2], -1.0, 1.0)) / G, 0.0, {0, 0, FKP_W, FKP_H}, f.campo_gradi);
-    struct PezzoFkp {
-        const Modello* modello = nullptr;
-        std::string nome;
-        double x = 0, y = 0, z = 0;
-        bool esca = false, relitto = false, marcia = false, rete = false;
-        int mezzo = -1;        // nelle colonne
-        int termico = 0;       // 0 come contrasto_termico (siti), 1 lamiera fredda, 2 cemento
-        double ang = 0.0;      // dal centro del riquadro, per l'ordine
-    };
+    const double raggio = centro ? std::min(d.raggio_max_m, f.distanza_m * std::tan(f.campo_gradi * 0.625 * G) / std::sin(std::max(f.depressione_gradi, 2.0) * G)) : 0.0;
+    using PezzoFkp = PezzoVisto;
+    const std::vector<PezzoVisto> dentro = pezzi_nel_riquadro(cam, FKP_W, FKP_H, f.campo_gradi, centro, raggio);
+    std::vector<std::array<double, 2>> reti;
+    for (const PezzoFkp& q : dentro)
+        if (q.rete) reti.push_back({q.x, q.y});
+    using MT = ModelloTermico;
+    for (const PezzoFkp& q : dentro) {
+        if (q.rete) continue;
+        ++f.oggetti_tutti;
+        if (static_cast<int>(f.oggetti.size()) >= d.oggetti_max) continue;
+        OggettoFkp ob;
+        ob.nome = q.nome, ob.x = q.x, ob.y = q.y, ob.z = q.z, ob.esca = q.esca, ob.relitto = q.relitto;
+        const ClasseFkp& cl = d.classe(q.modello ? q.modello->nome : q.nome, q.modello ? q.modello->categoria : std::string{}, q.marcia);
+        ob.classe = cl.nome;
+        double dim = q.modello ? dimensione_critica(*q.modello) : 0.0;
+        if (q.mezzo >= 0 && colonne_) dim = dim > 0.0 ? dim : colonne_->mezzi()[static_cast<std::size_t>(q.mezzo)].dimensione_m;
+        ob.dimensione_m = dim;
+        for (const auto& r : reti)
+            if (std::hypot(r[0] - q.x, r[1] - q.y) <= d.rete_m) ob.mimetizzato = true;
+        const double z = q.z + std::min(dim, 2.0) * 0.5;
+        ob.distanza_m = std::sqrt((q.x - o[0]) * (q.x - o[0]) + (q.y - o[1]) * (q.y - o[1]) + (z - o[2]) * (z - o[2]));
+        // il terreno fra la torretta e l'oggetto lo copre: si cammina sulla linea a passi di 25 m
+        bool coperto = false;
+        for (double s = 50.0; s < ob.distanza_m - 40.0 && !coperto; s += 25.0) {
+            const double a = s / ob.distanza_m;
+            const double x = o[0] + (q.x - o[0]) * a, y = o[1] + (q.y - o[1]) * a, zz = o[2] + (z - o[2]) * a;
+            coperto = zz < terreno_.quota(x, y);
+        }
+        ob.mosso_m = mosso_verso(q.x, q.y, z, ob.distanza_m);
+        if (coperto) {
+            ob.contrasto = 0.0;
+        } else if (canale_ == Canale::ir) {
+            if (q.mezzo >= 0) ob.contrasto = contrasto_termico(q.x, q.y, ob.distanza_m, q.mezzo);
+            else if (q.termico == 0) ob.contrasto = contrasto_termico(q.x, q.y, ob.distanza_m, -1);
+            else if (q.termico == 1) ob.contrasto = contrasto_termico_t(q.x, q.y, ob.distanza_m, termico_.temperatura(MT::lamiera, cielo_ora_) + (q.relitto ? 10.0 : 0.0));
+            else ob.contrasto = contrasto_termico_t(q.x, q.y, ob.distanza_m, termico_.temperatura(MT::cemento, cielo_ora_) + 3.0);
+        } else {
+            ob.contrasto = contrasto_a(q.x, q.y, ob.distanza_m, q.mezzo >= 0);
+        }
+        ob.grd_m = grd_efficace(grd_perpendicolare(ob.distanza_m, campo_v, righe), ob.mosso_m, ob.contrasto, d);
+        ob.lettura = lettura_oggetto(dim, ob.grd_m, cl, ob.mimetizzato, d);
+        f.oggetti.push_back(std::move(ob));
+    }
+    return f;
+}
+
+// Chi sta nel riquadro d'una camera, dal centro verso il bordo (1.2.0: dal ФКП, per il «Rakurs» anche): i pezzi della difesa, le esche, i mezzi
+// delle colonne, le armi NATO e del Patto, i luoghi, e i corpi del mondo entro `raggio` dal centro (i militari, i velivoli, le reti). Gli stessi
+// conti che il nodo 105 faceva dentro fotogramma_fkp, spostati qui uguali
+std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& cam, int w, int h, double campo_gradi, const std::optional<std::array<double, 3>>& centro, double raggio) {
+    using PezzoFkp = PezzoVisto;
     std::vector<PezzoFkp> dentro;
-    const double tan_h = std::tan(f.campo_gradi * 0.5 * G);
+    const double tan_h = std::tan(campo_gradi * 0.5 * G);
     const auto prova = [&](PezzoFkp q) {
         const V3 c = cam.in_camera({q.x, q.y, q.z + 1.0});
         if (c.z <= 1.0) return;
         const double sx = cam.cx() + cam.focale() * c.x / c.z, sy = cam.cy() - cam.focale() * c.y / c.z;
-        if (sx < 0.0 || sy < 0.0 || sx >= FKP_W || sy >= FKP_H) return;
+        if (sx < 0.0 || sy < 0.0 || sx >= w || sy >= h) return;
         for (const PezzoFkp& g : dentro)
             if (std::abs(g.x - q.x) < 1.0 && std::abs(g.y - q.y) < 1.0 && g.rete == q.rete) return;   // lo stesso pezzo disegnato due volte
         q.ang = std::hypot(c.x / c.z, c.y / c.z) / std::max(tan_h, 1e-9);
@@ -265,12 +308,11 @@ FotogrammaFkp VoloProva::fotogramma_fkp(ModoFkp modo, bool con_immagine) {
     da_istanze(istanze_luoghi(), 2);
     // i corpi del mondo attorno al centro: i militari, i velivoli e le reti mimetiche
     if (mondo_ && centro) {
-        const double raggio = std::min(d.raggio_max_m, f.distanza_m * std::tan(f.campo_gradi * 0.625 * G) / std::sin(std::max(f.depressione_gradi, 2.0) * G));
         std::vector<Popolamento::CorpoVicino> corpi;
         mondo_->corpi_vicini((*centro)[0], (*centro)[1], raggio, corpi);
         for (const auto& k : corpi) {
             if (!k.modello || !k.file) continue;
-            const bool rete = d.e_rete(k.modello->nome);
+            const bool rete = dati_fkp_.e_rete(k.modello->nome);
             if (!rete && !militare_fkp(*k.file) && k.modello->categoria != "velivolo") continue;
             PezzoFkp q;
             q.modello = k.modello, q.nome = k.modello->nome, q.x = k.x, q.y = k.y, q.z = k.z, q.rete = rete;
@@ -284,48 +326,7 @@ FotogrammaFkp VoloProva::fotogramma_fkp(ModoFkp modo, bool con_immagine) {
         if (a.x != b.x) return a.x < b.x;
         return a.y < b.y;
     });
-    std::vector<std::array<double, 2>> reti;
-    for (const PezzoFkp& q : dentro)
-        if (q.rete) reti.push_back({q.x, q.y});
-    using MT = ModelloTermico;
-    for (const PezzoFkp& q : dentro) {
-        if (q.rete) continue;
-        ++f.oggetti_tutti;
-        if (static_cast<int>(f.oggetti.size()) >= d.oggetti_max) continue;
-        OggettoFkp ob;
-        ob.nome = q.nome, ob.x = q.x, ob.y = q.y, ob.z = q.z, ob.esca = q.esca, ob.relitto = q.relitto;
-        const ClasseFkp& cl = d.classe(q.modello ? q.modello->nome : q.nome, q.modello ? q.modello->categoria : std::string{}, q.marcia);
-        ob.classe = cl.nome;
-        double dim = q.modello ? dimensione_critica(*q.modello) : 0.0;
-        if (q.mezzo >= 0 && colonne_) dim = dim > 0.0 ? dim : colonne_->mezzi()[static_cast<std::size_t>(q.mezzo)].dimensione_m;
-        ob.dimensione_m = dim;
-        for (const auto& r : reti)
-            if (std::hypot(r[0] - q.x, r[1] - q.y) <= d.rete_m) ob.mimetizzato = true;
-        const double z = q.z + std::min(dim, 2.0) * 0.5;
-        ob.distanza_m = std::sqrt((q.x - o[0]) * (q.x - o[0]) + (q.y - o[1]) * (q.y - o[1]) + (z - o[2]) * (z - o[2]));
-        // il terreno fra la torretta e l'oggetto lo copre: si cammina sulla linea a passi di 25 m
-        bool coperto = false;
-        for (double s = 50.0; s < ob.distanza_m - 40.0 && !coperto; s += 25.0) {
-            const double a = s / ob.distanza_m;
-            const double x = o[0] + (q.x - o[0]) * a, y = o[1] + (q.y - o[1]) * a, zz = o[2] + (z - o[2]) * a;
-            coperto = zz < terreno_.quota(x, y);
-        }
-        ob.mosso_m = mosso_verso(q.x, q.y, z, ob.distanza_m);
-        if (coperto) {
-            ob.contrasto = 0.0;
-        } else if (canale_ == Canale::ir) {
-            if (q.mezzo >= 0) ob.contrasto = contrasto_termico(q.x, q.y, ob.distanza_m, q.mezzo);
-            else if (q.termico == 0) ob.contrasto = contrasto_termico(q.x, q.y, ob.distanza_m, -1);
-            else if (q.termico == 1) ob.contrasto = contrasto_termico_t(q.x, q.y, ob.distanza_m, termico_.temperatura(MT::lamiera, cielo_ora_) + (q.relitto ? 10.0 : 0.0));
-            else ob.contrasto = contrasto_termico_t(q.x, q.y, ob.distanza_m, termico_.temperatura(MT::cemento, cielo_ora_) + 3.0);
-        } else {
-            ob.contrasto = contrasto_a(q.x, q.y, ob.distanza_m, q.mezzo >= 0);
-        }
-        ob.grd_m = grd_efficace(grd_perpendicolare(ob.distanza_m, campo_v, righe), ob.mosso_m, ob.contrasto, d);
-        ob.lettura = lettura_oggetto(dim, ob.grd_m, cl, ob.mimetizzato, d);
-        f.oggetti.push_back(std::move(ob));
-    }
-    return f;
+    return dentro;
 }
 
 }  // namespace prizrak

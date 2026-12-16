@@ -212,6 +212,11 @@ def genera(uscita):
          "sonda fuori: il suo +0,2 m² frontale ×1,5 (STIMA), cioè +0,3 m² in tutto; il fattore in più per banda è (1 + 0,3 / σ) / (1 + 0,2 / σ) sulla\n"
          "base frontale di quella banda (CALCOLO). Di fronte e da sopra, come la sonda (STIMA).",
          [((0.0, 60.0), (-10.0, 90.0), [db((1.0 + 0.3 / 10.0 ** (valore_db("frontale", f) / 10.0)) / (1.0 + 0.2 / 10.0 ** (valore_db("frontale", f) / 10.0))) for f in BANDE])]),
+        # nodo 106 (1.2.0; docs/05 §2.2, regola rakurs_106): in fondo, così gli indici delle configurazioni di prima non cambiano
+        ("finestrelle", "Le tre finestrelle del contenitore «Rakurs» aperte, nei portelli della baia che resta chiusa (nodo 106; docs/05 §2.2, FINZIONE\n"
+         "dichiarata): «2–3 volte» la RCS inferiore → ×2,5 (+3,98 dB), da sotto e a tutti gli azimut. La panoramica e l'IR guardano in giù; la finestrella\n"
+         "dell'obliqua è di lato e piccola, e il formato non ha il lato: sta nel settore inferiore (STIMA [B]). Le porte della baia aperte fanno ×30–100.",
+         [((0.0, 180.0), (-90.0, -10.0), db(2.5))]),
     ]
     for nome, desc, righe in cfg:
         w("")

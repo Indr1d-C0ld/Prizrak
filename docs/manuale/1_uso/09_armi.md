@@ -288,7 +288,7 @@ anche la **Kh-29L** non è più fra le scelte delle baie (§9.13.5).
 
 | Baia | Dove | Regge | Che cosa ci va |
 |---|---|---|---|
-| B1, B2 principali | sotto la fusoliera, 0,32 m dietro il baricentro, a 0,85 m dall'asse | 1600 kg | bombe, bombe guidate, Kh-29, Kh-58, R-27R; oppure il serbatoio di baia |
+| B1, B2 principali | sotto la fusoliera, 0,32 m dietro il baricentro, a 0,85 m dall'asse | 1600 kg | bombe, bombe guidate, Kh-29, Kh-58, R-27R; oppure il serbatoio di baia; dalla 1.2.0, in una sola, il contenitore «Rakurs» |
 | L1, L2 laterali | 3,8 m davanti al baricentro, a 1,4 m dall'asse | 200 kg | un R-73 o due R-60M, sul trapezio (l'R-13M è fuori dal carico dalla 0.81, §9.17.9) |
 
 Per ogni baia tre righe: **l'arma** (o VUOTA, o il SERBATOIO), **quante** (la riga dice anche quanto pesa la baia contro quanto
@@ -306,6 +306,10 @@ ESPLOSIVO, PERFORANTE, CON TRACCIANTI. Dalla 0.79 il nastro decide che colpo par
 **consuma per primo**: finché ha carburante, i serbatoi dell'aereo non scendono (la pagina ARMA dice SB e i chili rimasti). Non si
 sgancia, non apre le porte, non aggiunge firma. Un serbatoio solo **sbilancia di lato**: pieno, sposta il baricentro di circa 5 cm
 verso la sua baia e l'aereo tende a rollare da quella parte, finché il comando di volo lo compensa.
+
+**Il contenitore «Rakurs».** *Dalla 1.2.0* (regola `rakurs_106`) una baia principale può portare il contenitore da ricognizione
+al posto delle armi: 750 kg al baricentro della baia, uno solo per aereo. Non si sgancia, non apre le porte; le sue finestrelle sì
+aggiungono firma, quando sono aperte. Che cosa fa: capitolo 8, §8.2.2.
 
 **I totali.** In fondo al foglio il carico in kg, la massa al decollo e **lo spostamento del baricentro** rispetto al carico
 consigliato, in percentuale della corda media (+ è avanti) e in centimetri di lato (+ è a destra). Col consigliato è zero: è il

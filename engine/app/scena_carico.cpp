@@ -31,10 +31,14 @@ const char* nome_nastro(const std::string& n) {
     return "?";
 }
 
-// le scelte di una baia: vuota, il serbatoio (principali), le armi del lotto alla data
-std::vector<std::string> scelte_baia(const VoloProva& v, int baia, Data quando) {
+// le scelte di una baia: vuota, il serbatoio (principali), il «Rakurs» (principali, uno solo; 1.2.0, regola rakurs_106), le armi del lotto alla data
+std::vector<std::string> scelte_baia(const VoloProva& v, int baia, Data quando, const CaricoMissione& c) {
     std::vector<std::string> o{""};
     if (v.dati_baie().baie[static_cast<std::size_t>(baia)].principale) o.push_back("serbatoio");
+    if (v.dati_baie().baie[static_cast<std::size_t>(baia)].principale && v.regole().rakurs_106) {
+        const int gia = baia_rakurs(c);
+        if (gia < 0 || gia == baia) o.push_back("rakurs");
+    }
     for (auto& id : armi_per_baia(v.armeria(), v.dati_baie(), baia, quando)) o.push_back(std::move(id));
     return o;
 }
@@ -70,8 +74,9 @@ std::vector<ScenaMissione::RigaCarico> ScenaMissione::righe_carico() const {
         const std::string sez = baia.nome + (baia.principale ? " PRINCIPALE" : " LATERALE");
         const Armeria::Voce* a = b.arma.empty() ? nullptr : v.armeria().trova(b.arma);
         const double kg = massa_baia(b, b.quante, db.carburante, v.armeria(), db);
-        o.push_back({sez, baia.nome, b.serbatoio ? "SERBATOIO, " + numero(db.carburante, 0) + " KG DI CARBURANTE" : a ? a->d.nome : "VUOTA", true});
-        if (a) o.push_back({sez, "QUANTE", std::to_string(b.quante) + " · " + numero(kg, 0) + " DI " + numero(baia.massimo, 0) + " KG", massimo_in_baia(*a, baia, db) > 1});
+        o.push_back({sez, baia.nome, b.serbatoio ? "SERBATOIO, " + numero(db.carburante, 0) + " KG DI CARBURANTE" : b.rakurs ? "RAKURS, CONTENITORE DA RICOGNIZIONE" : a ? a->d.nome : "VUOTA", true});
+        if (b.rakurs) o.push_back({sez, "QUANTE", numero(kg, 0) + " DI " + numero(baia.massimo, 0) + " KG", false});
+        else if (a) o.push_back({sez, "QUANTE", std::to_string(b.quante) + " · " + numero(kg, 0) + " DI " + numero(baia.massimo, 0) + " KG", massimo_in_baia(*a, baia, db) > 1});
         else o.push_back({sez, "QUANTE", b.serbatoio ? numero(kg, 0) + " DI " + numero(baia.massimo, 0) + " KG" : "—", false});
         if (a && a->d.guida == TipoGuida::laser) o.push_back({sez, "CODICE LASER", "K" + std::to_string(b.codice), true});
         else if (a && b.arma == "kh58") o.push_back({sez, "TESTA", "BANDA " + b.testa, true});
@@ -106,13 +111,14 @@ void ScenaMissione::cambia_riga_carico(int riga, int verso) {
         CaricoBaia& b = carico_.baie[static_cast<std::size_t>(i)];
         const DatiBaia& baia = db.baie[static_cast<std::size_t>(i)];
         if (riga % 3 == 0) {
-            const auto scelte = scelte_baia(v, i, quando);
-            const std::string ora = b.serbatoio ? "serbatoio" : b.arma;
+            const auto scelte = scelte_baia(v, i, quando, carico_);
+            const std::string ora = b.serbatoio ? "serbatoio" : b.rakurs ? "rakurs" : b.arma;
             const auto it = std::find(scelte.begin(), scelte.end(), ora);
             const int k = gira(it == scelte.end() ? 0 : static_cast<int>(it - scelte.begin()), verso, scelte.size());
             b = {};
             const std::string& nuova = scelte[static_cast<std::size_t>(k)];
             if (nuova == "serbatoio") b.serbatoio = true;
+            else if (nuova == "rakurs") b.rakurs = true;
             else if (const Armeria::Voce* a = nuova.empty() ? nullptr : v.armeria().trova(nuova)) {
                 b.arma = nuova;
                 b.quante = massimo_in_baia(*a, baia, db);   // una baia si riempie: si toglie a mano

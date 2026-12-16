@@ -400,6 +400,104 @@ risoluzione della pellicola dà il capo grosso; il capo fine diviso per 1,6 (6,4
 **In volo il gioco non dice che cosa vale una foto** (decisione C8): la pagina REG conta i fotogrammi, il debriefing li
 giudica. Niente di questo entra nell'impronta: la regola non cambia il volo, cambia ciò che resta.
 
+### C6.3.14 Il contenitore «Rakurs»: panoramica, obliqua, IR a righe ed ELINT (1.2.0)
+
+*Regola `rakurs_106` (accesa; spenta nei nastri di prima della 1.2.0, col confronto anche sul primo numero). FINZIONE dichiarata,
+con un modello vero per ogni parte (volume 3). Codice: `engine/app/rakurs.hpp`, `rakurs.cpp` (dati, formule, analisi a terra),
+`volo_rakurs.cpp` (il volo, la pagina RIC, le strisce, l'ELINT), `carico.cpp` (la massa), `volo_comandi.cpp` (la firma), la pagina
+FOTO in `scena_debriefing.cpp`; dati: `data/sensori/rakurs.toml`, `data/aerei/prizrak/firma.toml` («finestrelle»); fonti: concept 05
+§2.2, §2.3, §3, §4.1, §4.2; dossier 40 §2.2–§2.5, §3, R6–R13; dossier 18 §3.2–3.3, §3.8, §10.*
+
+**Che cosa entra nel volo.** La massa: 750 kg al baricentro della baia B1 o B2, nel conto delle masse e delle inerzie del
+carico (`massa_baia`, `masse_carico`), sul nastro come riga di carico «B1=rakurs» o «B2=rakurs». Le finestrelle: aperte o in
+moto, la configurazione `finestrelle` della firma (×2,5 da sotto, −90…−10° in elevazione, a ogni azimut, +3,98 dB; STIMA [B] da
+«2–3 volte», concept 05 §2.2), dal passo dopo; l'otturatore apre e chiude in 1 s. Nient'altro: fotogrammi, strisce e righe ELINT
+stanno fuori dall'impronta, come il ФКП. Senza il Rakurs nel carico la regola non tocca niente.
+
+**La geometria.** L'asse della panoramica e dell'IR segue la prua e il beccheggio (`becc − 90°`, mai oltre −89,5°) e non il
+rollio: stabilizzato in rollio (STIMA: lo stabilizzatore dell'AP-402M non è descritto). L'obliqua è fissa sulla cellula:
+`corpo_a_mondo(prua, becc, rollio, (0, ±cos 15°, sin 15°))`, 15° sotto l'orizzonte, a destra o a sinistra. Il centro del fotogramma
+è dove l'asse tocca il terreno.
+
+**La coppia di linee.**
+
+```
+pellicola:   g⊥ = D / (f · R)                   f focale in m, R linee/mm resa in volo (dossier 18 §10.1)
+IR a righe:  g⊥ = 2 · IFOV · D                   come la coppia di righe della torretta
+sul terreno: gs = g⊥ / sin(max(δ, 0,5°))
+```
+
+La panoramica a 200 m, 25 linee/mm: 8,8 cm; l'obliqua a 50 km, 20 linee/mm: 2,5 m; l'IR a 500 m: 1,5 m (CALCOLO).
+
+**Il mosso.** Per la pellicola, dalla linea di vista al punto `u`, `u′` (adesso e un passo fa) e dall'asse `a`, `a′`:
+
+```
+m = |(u − u′) · (1 − k) − (a − a′)| / Δt · τ · D        k = compensazione · min(1, (V/H)max / (V/H))
+```
+
+La compensazione del moto in avanti toglie lo scorrimento dovuto al volo (k = 0,95, STIMA), non quello della rotazione dell'asse:
+in virata l'obliqua si muove. Oltre (V/H)max = 2 rad/s (STIMA) la compensazione della panoramica non tiene dietro. Per l'IR a righe
+non c'è posa: lo specchio fa 1000 righe al secondo (STIMA) e fra due righe, oltre V/H = IFOV × righe/s = 1,5 rad/s, resta un buco
+`max(0, V / righe_s − IFOV · H)`, più la rotazione dell'asse in un periodo di riga per `D`. Il rateo dell'asse `|a − a′| / Δt` in °/s
+è quello della pagina RIC.
+
+**Il contrasto.** Per la pellicola: `contrasto_fondo` (il suolo della cella; 0,5 su strada per i mezzi delle colonne) × la luce ×
+Koschmieder `exp(−3,912 · D / V)`, 0 dietro una nube. La luce: 1 sopra la soglia della pellicola (6300 lux la panoramica, 12 600
+l'obliqua: CALCOLO del dossier 40 §2.5 per una pellicola tipo ISO 400), sotto scende con `1 + log10(E / Emin) / 1,5` fino a 0
+cinque diaframmi sotto (STIMA). Per l'IR: `min(|T − Tsuolo| / 5 K, 1) × 0,6 × exp(−β · D)`, con 0,6 la sensibilità minore dello Zima
+senza raffreddamento a bombola (STIMA); il centro del fotogramma usa la lamiera d'un mezzo fermo, gli oggetti la loro temperatura
+come il ФКП (§C6.3.13).
+
+**Il grado e gli oggetti** sono quelli del ФКП: `g = √(G² + m²) · max(1, √(0,3 / C))`, `G = √(g⊥ · gs)` per il fotogramma e
+`g⊥` per gli oggetti; il grado dalla scala del §C6.3.13; per ogni oggetto dentro il riquadro della camera (la stessa raccolta,
+`pezzi_nel_riquadro`), rilevato, riconosciuto, identificato con la tabella delle classi.
+
+**I difetti della ripresa** (la pagina RIC e le strisce; C8: la qualità della ripresa, non il valore di ciò che si è visto):
+
+| Difetto | Quando |
+|---|---|
+| QUOTA | la quota sul suolo fuori dal campo del sensore, o l'asse che non tocca il terreno |
+| LUCE | la pellicola sotto la soglia di lux al centro |
+| MOSSO | il mosso più grande della coppia di linee |
+| FOSCHIA | pellicola: il contrasto sotto 0,1 senza nube né buio (PROPOSTA DI GIOCO) |
+| TERMICO | IR: il contrasto sotto 0,05, cioè 0,4 K fra un mezzo fermo e il suolo (il crossover; PROPOSTA DI GIOCO) |
+| NUBE | una nube fra l'aereo e il centro |
+| RATEO | l'obliqua oltre 0,5°/s |
+| V/H | la panoramica oltre la compensazione, l'IR oltre lo specchio |
+
+**La cadenza.** Panoramica: un fotogramma ogni `0,75 · H · (1 − 0,15) / V` (la copertura del fotogramma 68 mm / 90,5 mm, il 15 % di
+sovrapposizione), mai meno di 0,25 s (STIMA). Obliqua: `2 · D · tan(8,5°) · (1 − 0,6) / V` col 60 % per la coppia stereo, mai meno di 1 s.
+IR: un'immagine ogni 2 s di striscia (PROPOSTA DI GIOCO: la pellicola è continua), e la pellicola si consuma a secondi. Le macchine
+riprendono solo con le finestrelle tutte aperte. Le **strisce**: un tratto ogni 0,5 s per sensore in ripresa, largo `10 · H` la
+panoramica, `2 · H · tan 60°` l'IR, e per l'obliqua da `H / tan(15° + 8,5°)` a `H / tan(15° − 8,5°)` dalla sua parte.
+
+**AUTO.** Un sensore scelto riprende se un punto del piano il cui nome comincia per «B» cade nella sua striscia (con 200 m di
+margine) fra 1,5 km prima e 1,5 km dopo (per l'obliqua, metà della copertura del fotogramma se è di più); le finestrelle si
+aprono quando questo succederà entro `V · (1 s + apertura)`. PROPOSTA DI GIOCO.
+
+**L'ELINT.** Ogni secondo, per ogni radar acceso della difesa e dei reparti NATO (non quelli che volano, non i nostri), in banda
+2–18 GHz, entro ±25° d'elevazione (più il rollio), in vista:
+
+```
+Pr = 10 · log10(Pt) + Gt + Gr − perdite + 20 · log10(λ / 4πR) + (lobo principale ? 0 : lobi laterali)     ≥ −70 dBm
+```
+
+con `Gr` = 6 dBi, perdite 3 dB, soglia −70 dBm (STIME). Il lobo principale: un illuminatore se guarda il Prizrak; un radar che gira
+se il fascio ci è passato sopra nell'ultimo secondo. La riga tiene la frequenza, il regime di ripetizione (dal tipo d'elaborazione:
+CW l'onda continua, BASSA la scoperta, MEDIA un impulsi-Doppler a terra; i numeri veri delle PRF restano riservati, dossier 06 §0) e
+**il lato** (destra o sinistra della prua). In volo la pagina RIC elenca solo questo, degli ultimi 10 s.
+
+**L'analisi a terra** (`analisi_elint`, al debriefing): le righe di un radar in passate (un silenzio di 60 s ne chiude una); la base
+è la strada fatta mentre lo si sentiva, la più lunga. Il semiasse lungo:
+
+```
+a = max( (30 − 20 · min(base / 50 km, 1)) / √passate · (due lati ? 0,5 : 1),  2 km )        b = a / 2
+```
+
+di traverso alla rotta della passata più lunga (la distanza si sa peggio della direzione); il centro è la verità spostata fino a
+sette decimi dei semiassi, dal seme della sortita. Una passata dà 10–30 km [M] (dossier 40 §3.2); il resto è PROPOSTA DI GIOCO. Le
+esche radar e i radar dismessi non ci sono ancora nel motore: quando ci saranno, ingannano anche l'ELINT.
+
 ## C6.4 Parametri
 
 Da `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`, `engine/app/volo_prova.hpp`, `volo_bersagli.cpp` e
@@ -482,6 +580,35 @@ Da `data/sensori/fkp.toml`.
 | Soglie del grado | 9 · 4,5 · 2,5 · 1,2 · 0,75 · 0,40 · 0,20 · 0,10 | m | `niirs_m` | NIIRS ridotta al GRD | STIMA |
 | Oggetti per fotogramma | 24 | — | `oggetti_max` | — | limite di calcolo |
 | Raggio dei corpi del mondo | 3000 | m | `raggio_max_m` | portata utile del ФКП-ЕУ, 3 km [A] | limite di calcolo |
+
+### C6.4.5 Il contenitore «Rakurs» (1.2.0)
+
+Da `data/sensori/rakurs.toml`.
+
+| Grandezza | Valore | Dove | Natura |
+|---|---|---|---|
+| Massa | 750 kg | `[contenitore] massa_kg` | STIMA sul KKR-1 (800 kg pieno [M]) |
+| Finestrelle: apertura, firma da sotto | 1 s, × 2,5 | `[finestrelle]`, firma «finestrelle» | STIMA [B] |
+| Panoramica: focale, diaframma, campo | 90,5 mm, f/3,5, 160° | `[panoramica]` | [M] AP-402M |
+| Qualità piena, striscia | ±60°, 10 × quota | `utile_deg`, `striscia_quota` | PROPOSTA DI GIOCO; [B] 2fly |
+| Resa in volo | 25 linee/mm | `linee_mm` | 20–30 [M], il mezzo STIMA |
+| Carica | 800 fotogrammi | `fotogrammi` | CALCOLO su [M] (240 m) |
+| Quote | 150–2000 m | `quota_m` | [M] |
+| Posa, compensazione, V/H max | 1/1000 s, 0,95, 2 rad/s | | CALCOLO §2.5; STIMA; STIMA |
+| Soglia di luce | 6300 lux (Sole a 5–7°) | `lux_min` | CALCOLO §2.5, ISO 400 |
+| Copertura, sovrapposizione, ciclo | 0,75 × quota, 15 %, 0,25 s | | CALCOLO; CALCOLO; STIMA |
+| Obliqua: focale, diaframma, resa | 1000 mm, f/7, 20 linee/mm | `[obliqua]` | FINZIONE su [M] (Телемар-7М); 15–25 CALCOLO/STIMA |
+| Campo, depressione | 17°, 15° | `campo_deg`, `depressione_deg` | CALCOLO (30 cm a 1000 mm); PROPOSTA DI GIOCO |
+| Quote, rateo massimo | 3000–15 000 m, 0,5°/s | | R8; STIMA che regge (CALCOLO §2.5) |
+| Posa, soglia di luce, Sole | 1/500 s, 12 600 lux, 12° | | concept 05; CALCOLO §2.5; STIMA dentro 10–15° |
+| Carica, sovrapposizione | 250, 60 % | | concept 05 (non verificabile); PROPOSTA DI GIOCO |
+| IR a righe: IFOV, campo, quote | 1,5 mrad, ±60°, 200–1000 m | `[ir_righe]` | [B] Zima |
+| Pellicola, righe/s, sensibilità | 15 min, 1000, × 0,6 | | non verificabile; STIMA; STIMA |
+| ELINT: banda, soglia, guadagno | 2–18 GHz, −70 dBm, 6 dBi | `[elint]` | [B] non verificata; STIMA; STIMA |
+| Settori, elevazione, pellicola | 25–30°, ±25°, 5–10 h | | [M] |
+| Analisi: 8 h per ora registrata | | `analisi_h_per_h` | [M] |
+| Ellisse: 30 → 10 km con la base fino a 50 km, ÷√passate, × 0,5 coi due lati, minimo 2 km, b = a/2, pausa 60 s | | `[elint.analisi]` | 10–30 km [M]; il resto PROPOSTA DI GIOCO |
+| Immagini | 256 × 56 (panoramica, IR), 128 × 128 (obliqua), 16 grigi | `immagine` | PROPOSTA DI GIOCO |
 
 ## C6.5 Cosa si sente in gioco
 
@@ -616,6 +743,18 @@ sullo schermo non c'è (0.72.2)»): dalla vista esterna, l'immagine registrata h
   11,7 km`.
 - *Riconoscimento IR*: carro, 3,5 m. `R = 3,5 · 64 / (8 · 0,0349) = 802 m`.
 
+**Il contenitore «Rakurs»** (`engine/test/prove_rakurs_106.cpp`, 1.2.0):
+- i dati e le formule: GRD della panoramica a 200 m 0,088 m e dell'obliqua a 50 km 2,5 m; la carica copre circa 500 × quota; a 200 m e
+  950 km/h un fotogramma ogni 0,48 s, 6–7 minuti di carica; il traverso dell'obliqua da 5000 m;
+- l'analisi ELINT: una passata di 15 km da un lato, un'ellisse di 24 × 12 km; due passate dai due lati, 8,5 × 4,3 km; la verità dentro;
+- il carico: «B2=rakurs» va e torna dal testo; due Rakurs o uno in una laterale non passano; 750 kg al baricentro della baia;
+- la firma: ×2,5 da sotto, uguale di lato; nel volo il bit con le finestrelle in moto e aperte, non chiuse;
+- i sensori dentro e fuori dal loro campo, a mezzogiorno, col Sole a 2° e a 8°, di notte; la carica che finisce; il mosso dell'obliqua
+  in virata (rateo da 0,08 a 2,7°/s); l'IR dal crossover alla notte; l'ELINT che sente la batteria dal lato giusto e non la sente spenta;
+  AUTO sopra un punto B; le strisce piene e tratteggiate;
+- «Porta aperta» col pilota di prova: impronta `6A78DFAAD2A08B30` a regola accesa e spenta; col Rakurs i fotogrammi, le strisce e
+  le righe ELINT uguali nel replay.
+
 ## C6.8 Fonti
 
 - Dossier 02 §1.1–§1.6 (Kaira, Klen, Shkval, Merkuriy, Khod; criteri di Johnson), §7 (dotazione proposta).
@@ -623,7 +762,8 @@ sullo schermo non c'è (0.72.2)»): dalla vista esterna, l'immagine registrata h
   §6 (fisica e limiti), §8 (schema dei dati).
 - Dossier 07 §5.4 (moltiplicatori della notte), §6.1 (contrasto termico), §7.1 (soglia del laser), §7.5 (appannamento);
   dossier 06 §5.2 (attenuazione IR); dossier 18 (GRD, §8.2, §10).
-- Dossier 40 §2.1 (il ФКП-ЕУ del MiG-29), §4.3 (la tabella di decifrabilità del 1957), R1–R4, R18 (1.1.0).
+- Dossier 40 §2.1 (il ФКП-ЕУ del MiG-29), §4.3 (la tabella di decifrabilità del 1957), R1–R4, R18 (1.1.0); §2.2–§2.5, §3, R6–R13
+  (il contenitore «Rakurs», 1.2.0).
 - Dati: `data/scenari/luce.toml` (`[canali]`, `[termico]`), `data/aerei/prizrak/firma.toml` (`torretta_fuori`),
   `data/comandi/comandi.toml` (tasti e `inverti_mouse`).
 - Codice: `engine/nucleo/include/nucleo/torretta.hpp`, `brandeggio.hpp`; `engine/nucleo/src/torretta.cpp`,
