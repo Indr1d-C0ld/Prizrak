@@ -999,6 +999,67 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Consegna** nella radice del worktree: `nodo_89_consegna.md` (come quella del nodo 88: in breve, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, visto e non toccato, prove vecchie toccate, file, riga per il LEGGIMI), `nodo_89_istantanee/` (scheda coi due ordini; briefing di P12 e P18; il debriefing di P12 nei tre esiti; l'HUD con l'ordine «attendere»; la carta o il quadro con l'aereo smarrito e gli elicotteri; il debriefing di P18; il debriefing di «Lauda» con l'uscita bassa), `v0.89.0_pilota.prz`. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 110 — L'azione sul nastro, non il punto (1.6.0)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; 86 nastri di riferimento in `prova_a_mano/nastri_riferimento/` del repo principale, gli ultimi `v1.5.1_pilota.prz` e `v1.5.1_occhio_della_rhon.prz` col suo `.tav`, più `data/regia/porta_aperta.prz`), poi:
+>
+> **Compito:** il primo nodo del passaggio a 960 × 540 (`docs/14`, voci **I13** e **L8** di `docs/09`). Decisione dell'utente del 22/12/2026: approvati la nuova veste grafica e l'ordine dei lavori, tela per prima. Oggi i clic stanno sul nastro come punti dello schermo: spostare un pannello rompe i nastri. Da qui il nastro registra **l'azione**. I nastri di prima si leggono con la **geometria a 640 × 480 congelata**. **La tela resta 640 × 480 e non cambia un pixel.** Versione **1.6.0**. Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps`, da togliere prima della consegna. **Compila per prima cosa il motore com'è e metti da parte quel binario 1.5.1**: serve per i nastri del punto 0 (d) e per i confronti. I numeri di riga di `docs/14` valgono per la 1.5.0: la 1.5.1 ne sposta alcuni.
+>
+> **Decisioni da rispettare:**
+> - nastri vecchi fedeli bit per bit; i file dell'utente non si convertono;
+> - l'interpretazione dei clic dipende dal **formato del nastro**, non da una regola di `RegoleVolo`;
+> - la regola `tela_960` **non è di questo nodo**: nasce con la tela nuova.
+>
+> **Da leggere:**
+> - `docs/14` §1.2, §2 per intero, §8;
+> - `engine/app/replay.*` (formati da `PRZRPLY3` a `PRZRPLY9`, bit dei comandi, limiti a `replay.cpp:236-250`);
+> - `volo_mfd.cpp`, `comandi_interfaccia` per intero, `punto_in_sorgente`, `tasto_sotto`, `usa_comando_pannello`; `volo_rotta.cpp` (carta F3 e PIAN); `volo_radio.cpp` (`clic_blocco`);
+> - `scena_replay.cpp` (regole per versione, `ripreso()`), `Cockpit::elementi_0830()` e la regola `pannelli_0831`;
+> - i piloti di prova che cliccano: `pilota_ricognizione.hpp`, `pilota_rifornimento.hpp`.
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) l'elenco **completo** di ciò che un clic, un trascinamento o la rotella può fare, con lo stato che legge (vista, pagina, ingrandimento, centro e scala della carta) e lo stato che cambia;
+>    - (b) in che punto del passo si traduce il punto in azione, dal vivo e da un nastro vecchio, perché lo stato letto sia **lo stesso**; e quando il registratore scrive, visto che l'azione nasce dentro il passo;
+>    - (c) i casi in cui un clic fa **più cose insieme** o niente (per esempio `mfd_attivo_` che cambia prima del tasto, `lettura_x_`): un'azione o due;
+>    - (d) quali nastri di riferimento contengono clic, di che tipo, e quali azioni **non sono coperte da nessun nastro**: per quelle si registra un nastro col motore 1.5.1 **prima** di toccare il codice;
+>    - (e) grandezza dei nastri nuovi rispetto ai vecchi.
+>
+>    Se una traduzione non dà la stessa impronta, fermati e riferisci con le misure.
+> 1. **`GeometriaNastro640`**: zone delle viste, rettangoli a pieno schermo, carta F3, PIAN, finestra a 2×, blocco appunti, manetta, comandi dei pannelli di oggi (accanto a quelli della 0.83.0), angoli di `sguardo`. Valori nel codice, con una prova che oggi coincidono con `prizrak.toml`.
+> 2. **L'interprete**: funzione senza effetti, da punto, geometria e stato a un'azione. Lo usano il gioco dal vivo e la lettura dei nastri vecchi.
+> 3. **Le azioni** di `docs/14` §2.3, posizioni in metri in doppia precisione. La simulazione non riceve più coordinate dello schermo.
+> 4. **`PRZRPLYA`**: scrive azioni; i formati da 3 a 9 si leggono come oggi, coi limiti **640 e 480 fissi** e non con le costanti della tela.
+> 5. **Il replay ripreso**: da un nastro vecchio si prendono i comandi, si clicca, si salva; il nastro nuovo è fedele dall'inizio.
+> 6. `pilota_ricognizione.hpp`: le coordinate a mano diventano azioni.
+> 7. **Prove:**
+>    - per ogni azione: lo stesso volo come punti e come azioni, stessa impronta;
+>    - un clic a x = 640 e uno a −1 restano fuori;
+>    - un nastro rovinato si rifiuta come oggi;
+>    - il nastro nuovo si rigioca uguale **con un pannello spostato apposta** in una geometria di prova: è la ragione del nodo;
+>    - il replay ripreso;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata;
+>    - i nastri di riferimento tutti fedeli, ognuno in un processo suo (anche più processi insieme, con uscite separate); i due `.tav` con gli stessi valori (1.4.0: 40 marche, −0,8652; 1.5.0: RIUSCITA, voto 4, 6,3537);
+>    - `tools/verifica_slice/verifica.sh engine/build` con i 43 avvii; istantanee di tutte le schermate identiche a quelle del binario 1.5.1;
+>    - la suite completa. Le prove lunghe si dividono in fette indipendenti lanciate insieme, senza toglierne nessuna; una prova nuova punta a stare sotto il minuto, salvo che serva più tempo per un risultato affidabile.
+> 8. **Versione e documenti:** versione **1.6.0** in `engine/CMakeLists.txt`; manuale, volume 2 (formato del nastro) e volume 1 dove parla dei replay; README del motore e della radice (la 1.6.0 in breve, i numeri, il posto nel passaggio a 960 × 540); indici del manuale. Nessun comando nuovo, quindi niente mascherina.
+>
+> **Non fare:**
+> - cambiare la tela, le zone o un solo pixel;
+> - la regola `tela_960`, la focale, la finestra;
+> - convertire nastri vecchi;
+> - modifiche a `docs/07` §7 e a `docs/09`;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_110_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, prove vecchie toccate, file, righe per il LEGGIMI, una per nastro e senza blocchi di codice;
+> - i nastri del punto 0 (d), registrati con la 1.5.1;
+> - `v1.6.0_pilota.prz` e un nastro con almeno un'azione di ogni tipo.
+>
+> I nastri della 1.6.0 vanno **registrati dopo l'ultimo ritocco**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Correzione 1.5.1 — Le piccole incoerenze della ricognizione
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; nastri di riferimento `prova_a_mano/nastri_riferimento/`, gli ultimi `v1.5.0_pilota.prz` e `v1.5.0_occhio_della_rhon.prz` col suo `.tav`), poi:
@@ -2276,3 +2337,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 22/12/2026 | **L'utente sceglie la correzione 1.5.1; istruzioni scritte** (§6): età della foto nel briefing di «Occhio della Rhön», valore stampato da `--istantanea-tavolo` nelle ricognizioni, soglie dei posti comando, errore «non segnato» sui siti fissi, foto del satellite più leggibile entro la risoluzione vera; regola `correzione_151` | U/D | docs/09 G4, G6, G8, G10 |
 | 22/12/2026 | **Correzione 1.5.1 unita: Prizrak 1.5.1** (6a678f9, tag `v1.5.1`; filtro mai intervenuto). Regola `correzione_151`: una data sola nel briefing quando difese e fascicolo vengono dalla stessa foto (22.09, 11 giorni) e simbolo I-HAWK dove la foto la vide; posti comando a 0,83/0,42 m (riga sovietica «trincee e fossi», l'uso è STIMA); «non segnato» solo su mezzi, generatori, difese mobili e costruzioni leggere, e un aeroporto non si sposta; foto del satellite a 384 × 384 (768 × 768 per l'aeroporto), sfocata alla risoluzione della fonte. Fuori regola: il rullo VAL e `--istantanea-tavolo` mostrano il valore vero delle ricognizioni (voto ed esito erano giusti). Verifica da build pulita dell'orchestratore: 1124 prove su 1124 (una prova vecchia aggiornata, la grandezza della foto), impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 87 nastri fedeli su 87, 43 avvii uguali agli attesi, i tavoli della 1.4.0 (−0,8652) e della 1.5.0 (6,3537) con gli stessi valori. Non provato a mano. Trovati e non toccati: due difetti di scrittura (docs/09 D94) | U/O | docs/09 G4, G6, G8, G10 |
 | 22/12/2026 | **Nuova veste grafica, decisione dell'utente**, per Prizrak e per ogni progetto futuro salvo indicazione diversa: C++20 + SDL3, 960 × 540 pixel, 16:9, 256 colori, pixel art estremamente dettagliata e curata. Sostituisce i 640 × 480 della visione. Fino al suo nodo il motore resta a 640 × 480. Avviate tre sottosessioni di solo progetto: `docs/14` (tela 960 × 540), `docs/15` (simmetria NATO e nuove ricognizioni), `docs/16` (mondo popolato) | U | docs/09 L8, G11, E1; docs/00 §2 |
+| 22/12/2026 | **Uniti i tre progetti** delle sottosessioni: `docs/14` (tela 960 × 540, sette nodi), `docs/15` (simmetria NATO e nuove ricognizioni, cinque nodi), `docs/16` (mondo popolato, dieci nodi e sette lotti). Solo documenti, bozzetti e il loro script: niente è provato nel gioco | U/D | docs/09 L8, G11, D12, D13, E1 |
+| 22/12/2026 | **L'utente approva l'ordine dei lavori**: primi tre nodi della tela; fondamenta e strumenti del mondo popolato (`docs/16` A e B); «Chi ci guarda» (`docs/15` A) e le missioni nuove; il resto della tela; i lotti. **Istruzioni del nodo 110 scritte** (§6; versione 1.6.0): il nastro registra l'azione e non il punto dello schermo, formato `PRZRPLYA`, geometria a 640 × 480 congelata per i nastri vecchi, nessun pixel cambiato. Restano da chiedere, quando servono: campo visivo, colonne del pannello, schermi 2560 × 1440 (prima del nodo 112); zona dei lotti e reparti senza posizione; Prizrak fotografato alla base; I-HAWK o Pershing in crisi | U/D | docs/14 §8–9, docs/15 §8, docs/16 §9 |

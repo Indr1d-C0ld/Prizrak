@@ -126,6 +126,17 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 
 ![Gli MFD sul tablet](docs/immagini/mfd_tablet.png)
 
+## Che cosa viene dopo
+
+Tre progetti sono scritti e il lavoro è cominciato dal primo. Niente di quanto segue è ancora nel gioco:
+- **la tela a 960 × 540** in 16:9, sempre a 256 colori ([docs/14](docs/14_progetto_tela_960x540.md)): il cockpit passa a sei colonne e ogni schermata si ricompone, senza ingrandire i pixel. Il primo passo (1.6.0) fa registrare ai nastri le azioni invece dei punti dello schermo;
+- **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
+- **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
+
+![Bozzetto del cockpit a 960 × 540](docs/immagini/tela_960/bozzetto_cockpit.png)
+
+*Un bozzetto, non un'istantanea del gioco.*
+
 ## Il motore
 
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 640 × 480.
