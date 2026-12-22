@@ -41,7 +41,7 @@ Restano, ripensati e ribaltati di lato:
 9. Strumenti di contorno come in *688 Attack Sub Enhanced*: replay e vista della missione, statistiche personali e
    cumulative, achievement, editor di missione avanzato.
 10. **Capacità aria-aria da caccia**, non solo autodifesa (§8.1).
-11. **Risoluzione di base 640×480 a 256 colori**, come in 688.
+11. **Risoluzione di base 640×480 a 256 colori**, come in 688. *Sostituita dall'utente il 22/12/2026: 960 × 540, 16:9, 256 colori, pixel art estremamente dettagliata e curata (docs/09 L8). Il motore ci passa con un nodo suo.*
 12. **Manuale e riferimento totale, sempre aggiornato** (richiesta del 30/10/2026), in italiano per ora, come in 688:
     tre volumi in `docs/manuale/` (uso, riferimento tecnico, storia e unità). Ogni funzione che entra nel gioco entra
     anche nel manuale nello stesso lavoro (§19).
@@ -659,7 +659,7 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
 | Teatri | Europa centrale; fianco nord e Baltico; fianco sud e Iran |
 | Afghanistan | Escluso |
 | Finestra storica | 1983–1989 |
-| Risoluzione | 640×480, 256 colori |
+| Risoluzione | 640×480, 256 colori; dal 22/12/2026 l'obiettivo è 960 × 540, 16:9 (docs/09 L8) |
 | Codice d'izdeliye | «T-6S» |
 | Nome NATO | «Fathom» (nessuna collisione trovata negli elenchi consultati) |
 | Equipaggio | Monoposto: il giocatore fa tutto, come nell'F-19 |
