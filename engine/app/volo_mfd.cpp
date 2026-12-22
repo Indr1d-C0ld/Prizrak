@@ -47,11 +47,6 @@ void VoloProva::segna(const std::string& testo) {
 
 // --- i comandi ---
 
-namespace {
-// un MFD a pieno schermo: i tasti in due fasce sopra e sotto, la pagina in mezzo
-constexpr Rettangolo PIENO_SU{0, 0, 640, 40}, PIENO_GIU{0, 440, 640, 40}, PIENO_PAGINA{0, 40, 640, 400};
-}  // namespace
-
 bool VoloProva::mfd_pieno(int mfd) const { return ingr_.livello == 3 && ingr_.zona == (mfd == 0 ? "mfd_s" : "mfd_d"); }
 
 void VoloProva::disegna_mfd_pieno(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s) {
@@ -72,24 +67,8 @@ void VoloProva::indietro() {
 }
 
 void VoloProva::ingrandisci(const std::string& zona, int x, int y) {
-    if (ingr_.livello == 3) return;
-    const int massimo = cockpit_.livello_massimo(vista_, zona);
-    if (zona == "mfd_s" || zona == "mfd_d") mfd_attivo_ = zona == "mfd_d" ? 1 : 0;
-    if (ingr_.livello == 2 && ingr_.zona == zona) {
-        if (massimo < 3) return;
-        ingr_.livello = 3;
-        return;
-    }
-    const Rettangolo z = cockpit_.zona(vista_, zona);
-    if (massimo < 2 || z.w == 0) return;
-    // se la zona raddoppiata non entra nello schermo si ingrandisce la parte attorno al clic
-    const int w = std::min(z.w, LARGHEZZA_TELA / 2), h = std::min(z.h, ALTEZZA_TELA / 2);
-    ingr_.zona = zona;
-    ingr_.livello = 2;
-    ingr_.sorgente = {std::clamp(x - w / 2, z.x, z.x + z.w - w), std::clamp(y - h / 2, z.y, z.y + z.h - h), w, h};
-    // la finestra centrata sulla zona, dentro lo schermo
-    ingr_.finestra = {std::clamp(ingr_.sorgente.x + w / 2 - w, 0, LARGHEZZA_TELA - 2 * w),
-                      std::clamp(ingr_.sorgente.y + h / 2 - h, 0, ALTEZZA_TELA - 2 * h), 2 * w, 2 * h};
+    ComandiBanco c;
+    applica(azione_ingrandisci(geometria_, stato_interfaccia(geometria_, false, false), zona, x, y), c);
 }
 
 void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
@@ -350,20 +329,29 @@ std::string VoloProva::indicatore_punto(bool& fuori_tempo) const {
 }
 
 void VoloProva::comandi_interfaccia(ComandiBanco& c) {
+    // Da qui i punti dello schermo diventano azioni (nodo 110, 1.6.0; docs/14 §2.3), ognuna dove fino alla 1.5.1 si usava il clic: l'interprete
+    // legge lo stato di quel momento, dopo il blocco, Esc, la vista e il tasto dello stesso passo. Un nastro dalla 1.6.0 porta le azioni già fatte; uno
+    // di prima ha i punti, e si leggono con la geometria congelata
+    using Azione = AzioneInterfaccia::Tipo;
+    azione_ = azione_carta_ = {};
+    const GeometriaClic& g = c.punti_nastro ? geometria_nastro_640() : geometria_;
+    const bool gia = static_cast<bool>(c.azione);
     if (c.blocco_appunti) blocco_aperto_ = !blocco_aperto_;
     // il blocco sta sopra a tutto: i clic lì sopra sono suoi
-    if (c.clic.tipo == ClicSchermo::Tipo::sinistro && clic_blocco(c.clic.x, c.clic.y)) c.clic = {};
+    if (gia && (c.azione.tipo == Azione::blocco_foglio || c.azione.tipo == Azione::blocco_spunta)) {
+        azione_ = c.azione;
+        applica(azione_, c);
+        c.azione = {};
+    } else if (!gia && c.clic.tipo == ClicSchermo::Tipo::sinistro && blocco_aperto_ && clic_sul_blocco(g, stato_interfaccia(g, c.punti_nastro, false), c.clic.x, c.clic.y, azione_)) {
+        applica(azione_, c);
+        c.clic = {};
+    }
     if (c.indietro) indietro();
     if (c.togli_punto) togli_scelto();
-    if (c.carta_dx != 0 || c.carta_dy != 0) {
-        if (vista_ == "carta") {
-            carta_.trascina(c.carta_dx, c.carta_dy);
-            carta_segue_ = false;
-        } else {
-            trascina_carta_piano(c.carta_dx, c.carta_dy);
-        }
-    }
-    if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y);
+    if (c.azione_carta) azione_carta_ = c.azione_carta;
+    else if (c.carta_dx != 0 || c.carta_dy != 0) azione_carta_ = azione_della_carta(g, stato_interfaccia(g, c.punti_nastro, false), c.carta_dx, c.carta_dy);
+    applica(azione_carta_, c);
+    if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y), carta_640_.centra(aereo_.stato().x, aereo_.stato().y);
     if (c.pagina_stato) {
         pagina_[1] = STAT;
         mfd_attivo_ = 1;
@@ -376,99 +364,94 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.mfd_tasto >= 0) suono("click_tasto", 0.5);
     if (c.mfd_tasto >= 0 && (avionica_.funziona(mfd_attivo_ == 0 ? Avionica::mfd_sinistro : Avionica::mfd_destro) || (mfd_attivo_ == 1 && pagina_[1] == STAT && c.mfd_tasto <= 4)))
         premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
-    if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
-    if (c.clic.tipo == ClicSchermo::Tipo::rilascia) {
-        rilascia_piano();
-        manetta_presa_ = false;
-        return;
+    if (c.azione) azione_ = c.azione;
+    else if (c.clic.tipo != ClicSchermo::Tipo::nessuno && !gia) azione_ = azione_del_clic(g, stato_interfaccia(g, c.punti_nastro, c.clic.tipo == ClicSchermo::Tipo::sinistro), c.clic);
+    else return;
+    applica(azione_, c);
+}
+
+StatoInterfaccia VoloProva::stato_interfaccia(const GeometriaClic& g, bool dal_nastro, bool con_le_manette) const {
+    StatoInterfaccia s;
+    s.vista = vista_;
+    s.pagina = pagina_[0] == CART ? StatoInterfaccia::PaginaCarta::cart : pagina_[0] == PIAN && !piano_elenco_ ? StatoInterfaccia::PaginaCarta::piano : StatoInterfaccia::PaginaCarta::altra;
+    s.livello = ingr_.livello, s.zona = ingr_.zona, s.u = ingr_.u, s.v = ingr_.v;
+    s.carta = dal_nastro ? &carta_640_ : &carta_;
+    s.carta_segue = carta_segue_;
+    if (s.pagina == StatoInterfaccia::PaginaCarta::piano) griglia_piano(s.piano_cx, s.piano_cy, s.piano_scala, g.mfd.piano_w, g.mfd.piano_h);
+    s.carta_km = carta_km_, s.carta_off = carta_off_;
+    s.blocco_aperto = blocco_aperto_, s.blocco_foglio = blocco_foglio_;
+    s.manetta_presa = manetta_presa_, s.punto_preso = punto_preso_ >= 0 || punto_mosso_;
+    if (con_le_manette) {
+        const StrumentiVolo q = strumenti();
+        for (int i = 0; i < 2; ++i) s.manette.postbruciatore[i] = q.postbruciatore[i], s.manette.manetta[i] = q.manetta[i];
     }
-    if (c.clic.tipo == ClicSchermo::Tipo::trascina && manetta_presa_) {
-        // le manette seguono la mano finché il tasto è giù
-        int sx = c.clic.x, sy = c.clic.y;
-        punto_in_sorgente(sx, sy);
-        const Rettangolo z = cockpit_.zona(vista_, "manette");
-        if (z.w > 0) {
+    // le tabelle d'allora valgono solo per i punti di un nastro d'allora: chi riprende un nastro vecchio clicca sui pannelli di adesso
+    s.correzioni_0801 = regole_.correzioni_0801, s.pannelli_0831 = regole_.pannelli_0831 || !dal_nastro;
+    return s;
+}
+
+void VoloProva::applica(const AzioneInterfaccia& a, ComandiBanco& c) {
+    using Azione = AzioneInterfaccia::Tipo;
+    switch (a.tipo) {
+        case Azione::nessuna: return;
+        case Azione::tasto:
+            mfd_attivo_ = a.parte;
+            premi_tasto_mfd(a.parte, a.n, c);
+            return;
+        case Azione::comando: {
+            Cockpit::ComandoPannello p;
+            if (!Cockpit::tipo_comando(a.id, p.tipo)) return;
+            p.id = a.id, p.valore = a.a, p.parte = a.parte;
+            // dove sta adesso sullo schermo: per l'evidenza, e per il cartellino di uno strumento che si legge
+            const StrumentiVolo q = strumenti();
+            const GeometriaClic::PosizioneManette m{{q.postbruciatore[0], q.postbruciatore[1]}, {q.manetta[0], q.manetta[1]}};
+            p.r = geometria_.rettangolo_comando(vista_, a.id, a.parte, &m);
+            const double x = p.r.x + a.u * static_cast<double>(p.r.w), y = p.r.y + a.v * static_cast<double>(p.r.h);
+            const Rettangolo &so = ingr_.sorgente, &fi = ingr_.finestra;
+            const bool dentro = ingr_.livello == 2 && x >= so.x && y >= so.y && x < so.x + so.w && y < so.y + so.h;
+            lettura_x_ = static_cast<int>(std::floor(dentro ? fi.x + (x - so.x) * 2.0 : x));
+            lettura_y_ = static_cast<int>(std::floor(dentro ? fi.y + (y - so.y) * 2.0 : y));
+            usa_comando_pannello(p, c);
+            if (p.r.w == 0) premuto_fino_ = 0;   // in questa vista quel comando non si vede più: niente da evidenziare
+            return;
+        }
+        case Azione::ingrandisci: {
+            Ingrandimento q{a.id, a.n, a.u, a.v, {}, {}};
+            if (!geometria_.finestra(vista_, a.id, a.u, a.v, q.sorgente, q.finestra)) return;
+            if (a.id == "mfd_s" || a.id == "mfd_d") mfd_attivo_ = a.id == "mfd_d" ? 1 : 0;
+            ingr_ = std::move(q);
+            return;
+        }
+        case Azione::indietro: indietro(); return;
+        case Azione::manetta:
             c.volo.manetta_analogica = true;
-            c.volo.manetta = std::clamp((z.y + 183 - sy) / 70.0, 0.0, 1.0);
-        }
-        return;
-    }
-    if (c.clic.tipo == ClicSchermo::Tipo::trascina) {
-        double px, py, rq;
-        if (punto_in_pagina_piano(c.clic.x, c.clic.y, px, py, rq) || punto_in_carta(c.clic.x, c.clic.y, px, py, rq)) trascina_piano(px, py);
-        return;
-    }
-    // la rotella sulla carta F3: la carta, non le zone del cockpit
-    if (vista_ == "carta" && c.clic.tipo != ClicSchermo::Tipo::sinistro && carta_.contiene(c.clic.x, c.clic.y)) {
-        carta_.zoom(c.clic.tipo == ClicSchermo::Tipo::ingrandisci ? 1 : -1, c.clic.x, c.clic.y);
-        if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y);
-        return;
-    }
-    if (c.clic.tipo == ClicSchermo::Tipo::riduci) {
-        indietro();
-        return;
-    }
-    const int x = c.clic.x, y = c.clic.y;
-    if (c.clic.tipo == ClicSchermo::Tipo::ingrandisci) {
-        const Rettangolo& fi = ingr_.finestra;
-        if (ingr_.livello == 2 && x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
-            ingrandisci(ingr_.zona, x, y);
+            c.volo.manetta = a.a;
             return;
-        }
-        const std::string zona = cockpit_.zona_ingrandibile(vista_, x, y);
-        if (!zona.empty()) ingrandisci(zona, x, y);
-        return;
-    }
-    int mfd = 0, tasto = -1;
-    if (tasto_sotto(x, y, mfd, tasto)) {
-        mfd_attivo_ = mfd;
-        premi_tasto_mfd(mfd, tasto, c);
-        return;
-    }
-    // un comando dei pannelli, anche dentro la finestra a 2×
-    int sx = x, sy = y;
-    punto_in_sorgente(sx, sy);
-    if (ingr_.livello != 3)
-        if (const StrumentiVolo sv = strumenti(); true)
-            // 0.80.1: i comandi sull'unità dell'HUD (`hud_…`) non c'erano: coi nastri di prima lì il clic passa oltre, come allora (correzioni_0801)
-            // 0.83.1: coi nastri di prima il clic cade sul comando che stava lì allora (pannelli_0831)
-            if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy, &sv, !regole_.pannelli_0831); !cp.id.empty() && (regole_.correzioni_0801 || cp.id.rfind("hud_", 0) != 0)) {
-                lettura_x_ = x, lettura_y_ = y;
-                usa_comando_pannello(cp, c);
-                return;
+        case Azione::rilascia:
+            rilascia_piano();
+            manetta_presa_ = false;
+            return;
+        case Azione::piano_clic: clic_piano(a.a, a.b, a.c); return;
+        case Azione::piano_trascina: trascina_piano(a.a, a.b); return;
+        case Azione::piano_sposta:
+            piano_cx_ = a.a, piano_cy_ = a.b;
+            piano_mosso_ = true;
+            return;
+        case Azione::carta:
+            carta_segue_ = a.segue;
+            for (VistaCarta* v : {&carta_, &carta_640_}) {
+                v->imposta(a.n, a.a, a.b);
+                if (carta_segue_) v->centra(aereo_.stato().x, aereo_.stato().y);
             }
-    if (vista_ == "carta") {
-        const Rettangolo k = tasto_segui();
-        if (x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) {
-            carta_segue_ = !carta_segue_;
-            if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y);
+            return;
+        case Azione::carta_mfd: carta_off_ = {a.a, a.b}; return;
+        case Azione::blocco_foglio: blocco_foglio_ = a.n; return;
+        case Azione::blocco_spunta: {
+            bool& v = spunte_[static_cast<std::size_t>(a.n)];
+            v = !v;
             return;
         }
     }
-    // sulla carta del tragitto, o sulla carta a pieno schermo: il gesto sul piano di volo
-    double mx, my, raggio;
-    if (punto_in_pagina_piano(x, y, mx, my, raggio) || punto_in_carta(x, y, mx, my, raggio)) clic_piano(mx, my, raggio);
-}
-
-void VoloProva::punto_in_sorgente(int& x, int& y) const {
-    // dentro la finestra a 2× vale il punto che la finestra sta mostrando
-    if (ingr_.livello != 2) return;
-    const Rettangolo& fi = ingr_.finestra;
-    if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
-        x = ingr_.sorgente.x + (x - fi.x) / 2;
-        y = ingr_.sorgente.y + (y - fi.y) / 2;
-    }
-}
-
-bool VoloProva::tasto_sotto(int x, int y, int& mfd, int& tasto) const {
-    punto_in_sorgente(x, y);
-    mfd = 0;
-    if (ingr_.livello == 3) {
-        mfd = mfd_pieno(0) ? 0 : 1;
-        tasto = Cockpit::tasto_fascia(PIENO_SU, PIENO_GIU, x, y);
-        return tasto >= 0;
-    }
-    return cockpit_.tasto_mfd(vista_, x, y, mfd, tasto);
 }
 
 std::string VoloProva::aiuto(int mfd, int tasto) const {
@@ -636,10 +619,11 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
 std::string VoloProva::aiuto_al_puntatore() const {
     int mfd = 0, tasto = -1;
     if (puntatore_.x < 0 || puntatore_.fermo_s < AIUTO_DOPO_S || vista_ == "esterna") return "";
-    if (tasto_sotto(puntatore_.x, puntatore_.y, mfd, tasto)) return aiuto(mfd, tasto);
+    const StatoInterfaccia st = stato_interfaccia(geometria_, false, false);
+    if (tasto_sotto(geometria_, st, puntatore_.x, puntatore_.y, mfd, tasto)) return aiuto(mfd, tasto);
     if (ingr_.livello == 3) return "";
     int x = puntatore_.x, y = puntatore_.y;
-    punto_in_sorgente(x, y);
+    punto_in_sorgente(geometria_, st, x, y);
     const StrumentiVolo sv = strumenti();
     const auto cp = cockpit_.comando_sotto(vista_, x, y, &sv);
     if (cp.id.empty()) return aiuto_pannello(cockpit_.pannello_sotto(vista_, x, y));

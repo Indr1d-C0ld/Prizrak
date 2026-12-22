@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "grafica/caratteri.hpp"
+#include "grafica/geometria_clic.hpp"
 #include "grafica/palette.hpp"
 #include "grafica/tela.hpp"
 
@@ -135,8 +136,6 @@ public:
     // --- tasti degli MFD e ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
     // Il tasto d'MFD sotto il punto (sul tasto o sulla sua etichetta): mfd 0 sinistro, 1 destro; tasto 0–4 sopra, 5–9 sotto
     bool tasto_mfd(std::string_view vista, int x, int y, int& mfd, int& tasto) const;
-    // Il tasto sotto il punto in una coppia di fasce di tasti grandi come quelle della vista sensore; −1 nessuno
-    static int tasto_fascia(const Rettangolo& su, const Rettangolo& giu, int x, int y);
     // Disegna le fasce di tasti grandi con le etichette; colore: la rampa (blocco::AMBRA o blocco::HUD)
     void disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu, const std::array<EtichettaMfd, 10>& tasti,
                        int colore) const;
@@ -172,25 +171,16 @@ public:
 
     // --- comandi dei pannelli che rispondono al mouse (nodo 13) ---
     // Dal nodo 44 ogni parte del cockpit è qui: chi si legge e chi si muove. Il tipo: strumento, pulsante, leva (due posizioni; tre la leva SOCCORSO dalla 0.84.3: un clic gira fra tutte), rotante (più posizioni)
-    enum class TipoElemento : std::uint8_t { strumento, pulsante, leva, rotante };
-    struct ElementoPannello {
-        std::string_view zona, id;
-        int x, y, w, h;   // relativi alla zona
-        TipoElemento tipo = TipoElemento::strumento;
-        int posizioni = 0, iniziale = 0;
-    };
+    // Dal nodo 110 (1.6.0) i tipi stanno in grafica/geometria_clic.hpp, con chi cerca che cosa c'è sotto un punto
+    using TipoElemento = TipoElementoPannello;
+    using ElementoPannello = prizrak::ElementoPannello;
     static const std::vector<ElementoPannello>& elementi();
     // 0.83.1: la tabella com'era fino alla 0.83.0, prima che le scritte dei pannelli fossero rimesse in ordine e alcuni comandi spostati. I clic
     // stanno sul nastro come punti dello schermo: i nastri di prima si rigiocano con questa (regola pannelli_0831), e ogni clic cade sul comando d'allora
     static const std::vector<ElementoPannello>& elementi_0830();
     // Il comando sotto il punto; id vuoto se non ce n'è. La «manetta» ha nel valore la posizione, 0–1; un rotante ha −1 o +1: da quale parte del centro è il clic.
     // Per i tasti sulle impugnature, che si muovono con loro, serve sapere dove sono le manette
-    struct ComandoPannello {
-        std::string id;
-        double valore = 0.0;
-        TipoElemento tipo = TipoElemento::strumento;
-        Rettangolo r{};
-    };
+    using ComandoPannello = prizrak::ComandoPannello;
     // `tabella_0830`: con la tabella e le manette d'allora (elementi_0830), per i nastri di prima della 0.83.1
     ComandoPannello comando_sotto(std::string_view vista, int x, int y, const StrumentiVolo* s = nullptr, bool tabella_0830 = false) const;
 
@@ -220,6 +210,11 @@ public:
     // I riquadri delle scritte e dei comandi della vista in questo stato. Con `nuda`, lì si disegna la vista senza nessuna scritta: sotto il
     // riquadro di una scritta ci dev'essere solo il fondo
     std::vector<RiquadroPannello> impagina(std::string_view vista, const StrumentiVolo& s, Tela* nuda = nullptr) const;
+    // Il tipo di un comando dal suo nome, anche per quelli che non sono nella tabella (i tasti sulle impugnature, le spie sotto la firma); falso: non c'è
+    static bool tipo_comando(std::string_view id, TipoElemento& tipo);
+    // La geometria dei clic di questo cockpit: le zone del file, le tabelle dei comandi, gli schermi (nodo 110). Le parti che stanno fuori dal cockpit
+    // (pieno schermo, carta F3, blocco appunti) le aggiunge il volo: app/geometria_schermo.hpp
+    const GeometriaClic& geometria() const { return geometria_; }
     // Il pannello sotto il punto, per l'aiuto: vuoto sul mondo, sull'HUD, sulla carta e sugli schermi, dove un cartellino starebbe davanti a quel che si guarda
     std::string pannello_sotto(std::string_view vista, int x, int y) const;
 
@@ -243,6 +238,8 @@ private:
     void disegna_vista(Tela& t, std::string_view vista, const StrumentiVolo& s, std::vector<RiquadroPannello>* riquadri, bool senza_scritte) const;
 
     std::vector<Vista> viste_;
+    void prepara_geometria();
+    GeometriaClic geometria_;
     Calotta calotta_;
     std::map<std::string, int, std::less<>> ingrandimento_;   // pannello → livello massimo
     Carattere b7_, b10_, cifre5_, fosforo_;

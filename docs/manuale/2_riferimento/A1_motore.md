@@ -1,6 +1,6 @@
 # A1 — Il motore: passo fisso, determinismo, interpolazione
 
-*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.81.0, 10/11/2026 (alla 0.81 nessun bit nuovo sul nastro: liberi 60–63; la regola `aria_aria_081`); alla 0.82.0, 11/11/2026, la regola `nato_082`, ancora senza bit nuovi; alla 0.82.1, lo stesso giorno, la regola `correzioni_0821`, senza bit nuovi; alla 0.83.0, lo stesso giorno, la regola `contromisure_083` e il **bit 60** (il lancio del programma delle contromisure): liberi 61–63; alla 0.84.0, lo stesso giorno, la regola `patto_084`, senza bit nuovi: restano liberi 61–63; alla 0.90.0, 02/12/2026, la regola `rifornimento_090` e il **bit 61** (la leva della sonda), col formato che resta `PRZRPLY9`: liberi 62–63; alla 0.90.1, lo stesso giorno, la regola di compatibilità `rifornimento_0901` e la regola scelta `rifornimento_aiuto` (`r_rifornimento_aiuto` sul nastro), senza bit nuovi; alla 0.92.0, 04/12/2026, la regola `qualita_092`, senza bit nuovi: la qualità della NATO va nel campo «conflitto» che c'era; alla 0.96.0, 04/12/2026, la regola `fascicolo_096`, senza bit nuovi; alla 0.97.0, lo stesso giorno, la regola `avversario_097`, senza bit nuovi; alla 0.98.0, lo stesso giorno, la regola `avversario_098`, senza bit nuovi. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.81.0, 10/11/2026 (alla 0.81 nessun bit nuovo sul nastro: liberi 60–63; la regola `aria_aria_081`); alla 0.82.0, 11/11/2026, la regola `nato_082`, ancora senza bit nuovi; alla 0.82.1, lo stesso giorno, la regola `correzioni_0821`, senza bit nuovi; alla 0.83.0, lo stesso giorno, la regola `contromisure_083` e il **bit 60** (il lancio del programma delle contromisure): liberi 61–63; alla 0.84.0, lo stesso giorno, la regola `patto_084`, senza bit nuovi: restano liberi 61–63; alla 0.90.0, 02/12/2026, la regola `rifornimento_090` e il **bit 61** (la leva della sonda), col formato che resta `PRZRPLY9`: liberi 62–63; alla 0.90.1, lo stesso giorno, la regola di compatibilità `rifornimento_0901` e la regola scelta `rifornimento_aiuto` (`r_rifornimento_aiuto` sul nastro), senza bit nuovi; alla 0.92.0, 04/12/2026, la regola `qualita_092`, senza bit nuovi: la qualità della NATO va nel campo «conflitto» che c'era; alla 0.96.0, 04/12/2026, la regola `fascicolo_096`, senza bit nuovi; alla 0.97.0, lo stesso giorno, la regola `avversario_097`, senza bit nuovi; alla 0.98.0, lo stesso giorno, la regola `avversario_098`, senza bit nuovi. Alla 1.6.0, 22/12/2026, il formato `PRZRPLYA`: le azioni al posto dei punti dello schermo (§A1.3.7; capitolo E6, §E6.3.2.1). Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
 (`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
 `engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
 
@@ -276,6 +276,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 1.4.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: il rientro, il tavolo luminoso e il valore dell'informazione (regola `tavolo_108`) stanno dopo il volo e fuori dall'impronta; i campi nuovi degli oggetti dei fotogrammi sono dati. Invariata anche dopo il rientro fatto coi tasti, dieci secondi al tavolo e il ritorno dal debriefing; il nastro rigiocato come 1.3.0 non diverge |
 | 1.5.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: le missioni di ricognizione (regola `ricognizione_109`) hanno il loro foglio; il mondo della missione è vuoto per «Porta aperta», e il giudizio della ricognizione sta fuori dall'impronta. Invariata a regola accesa e spenta |
 | 1.5.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: la correzione della ricognizione (regola `correzione_151`) cambia ciò che dice il fascicolo, la sua foto, le letture del ФКП e il briefing, non il volo. Invariata a regola accesa e spenta |
+| 1.6.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: sul nastro vanno le azioni al posto dei punti dello schermo (formato `PRZRPLYA`, nodo 110); la simulazione riceve gli stessi numeri di prima, e il pilota di prova non clicca |
 | 0.104.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i piccoli difetti della rilettura (regola `d93_01041`, `docs/09` D93). La sigla dell'SPO-15 e la Beryoza spenta sono disegno e suono; il generatore della sezione A cade con il suo HPI, sotto la stessa KAB. Invariati anche «Cavalleria a terra», il nodo 74 coi danni veri, «Cintura nord» nei due gradini e «Lauda»; il nastro rigiocato come 0.104.0 non diverge |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
@@ -305,8 +306,9 @@ simulazione**, non i dispositivi:
   con altre regolazioni e altri dispositivi (concept 02 §4.5);
 - i tasti, come fronti o come «tenuto»: le rampe della cloche da tastiera sono nel passo, quindi sul nastro basta la
   direzione;
-- i clic, in coordinate della tela 640×480, coi tasti degli MFD, la vista scelta, la carta trascinata e il punto
-  `punta` (tre `double` esatti).
+- le **azioni** dell'interfaccia (*dalla 1.6.0*, nodo 110): che cosa vuol dire un clic, un trascinamento o la rotella, non il punto dello schermo; fino
+  alla 1.5.1 erano coordinate della tela 640×480 (capitolo E6, §E6.3.2.1);
+- i tasti degli MFD, la vista scelta e il punto `punta` (tre `double` esatti).
 
 In memoria e nel file si scrive un passo **solo se cambia** qualcosa: un cambio vale fino al successivo
 (`RegistroComandi::aggiungi`, `replay.cpp:260–265`; `al_passo` lo cerca per bisezione).
@@ -316,14 +318,14 @@ quelli con segno in zigzag):
 
 | Parte | Contenuto |
 |---|---|
-| Magia | `PRZRPLY9` (dalla 0.85; la tabella sotto dice che cosa aggiunge ogni formato) |
+| Magia | `PRZRPLYA` (dalla 1.6.0; la tabella sotto dice che cosa aggiunge ogni formato) |
 | Intestazione | versione del motore, nome della missione; impronta dei dati, seme, impronta finale (u64); fine, esito, voto (u8); passi (u32) |
 | Piano | i punti al decollo: nome, x, y, tempo (`double`), id |
 | Stato del teatro | testo, fino a 1 MiB; vuoto per un teatro intatto |
 | Regole | testo `r_chiave=valore`, fino a 4096 byte; vuoto se sono quelle vere |
 | File della missione | testo, fino a 256 KiB; solo per le missioni che non sono del gioco |
 | Controlli | n impronte u64, una ogni 600 passi: il loro numero deve essere esattamente passi/600 |
-| Cambi | per ogni cambio: passi dal precedente; i bit (0–61 alla 0.90) di tasti e di «che cosa segue» (0–52 fino alla 0.74; 59 il getto, dalla 0.75; 60 il lancio delle contromisure, dalla 0.83; 53–58 dalla 0.76 (dalla 0.79 il grilletto unico di joystick e gamepad si risolve prima del nastro in grilletto, bit 53, o sgancio: nessun bit nuovo, liberi 60–63): grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF; 61 la leva della sonda, dalla 0.90; 62 lo scatto del ФКП tenuto, dalla 1.1.0; libero 63). Dalla 0.78 il bit 55 vale anche per il brandeggio che va all'anello del casco: a chi va lo dice il modo; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), clic, tasto dell'MFD, vista, punta, carta |
+| Cambi | per ogni cambio: passi dal precedente; i bit (0–61 alla 0.90) di tasti e di «che cosa segue» (0–52 fino alla 0.74; 59 il getto, dalla 0.75; 60 il lancio delle contromisure, dalla 0.83; 53–58 dalla 0.76 (dalla 0.79 il grilletto unico di joystick e gamepad si risolve prima del nastro in grilletto, bit 53, o sgancio: nessun bit nuovo, liberi 60–63): grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF; 61 la leva della sonda, dalla 0.90; 62 lo scatto del ФКП tenuto, dalla 1.1.0; libero 63). Dalla 0.78 il bit 55 vale anche per il brandeggio che va all'anello del casco: a chi va lo dice il modo; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), azione del clic, tasto dell'MFD, vista, punta, azione della carta trascinata (dalla 1.6.0; prima il punto e lo spostamento in pixel) |
 
 Il caricamento controlla ogni campo e rifiuta con la causa, mai a metà: file tagliato, bit sconosciuti, missione con un
 nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in fondo.
@@ -340,6 +342,7 @@ nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in 
 | `PRZRPLY7` | 0.70 | il file della missione | com'è, col carico fisso di allora e l'interfaccia di serie |
 | `PRZRPLY8` | nodo 75 (0.75) | il carico di missione e l'interfaccia scelti al decollo, in testo | com'è |
 | `PRZRPLY9` | nodo 85 (0.85) | il gradino di conflitto scelto per il volo, come chiave (`guerra_limitata`); al più 64 byte. Dalla 0.92.0, nello stesso campo e senza cambiare formato, dopo la chiave «;avversario=<chiave>» se la qualità della NATO non è di linea (E5, §E5.3.17) | com'è. Un «8» non l'ha, e si rivede a regola `conflitto_085` spenta; uno senza «;avversario=» si rivede di linea |
+| `PRZRPLYA` | nodo 110 (1.6.0) | le azioni dell'interfaccia al posto dei punti della tela, e la versione di cui il volo segue le regole (vuota, salvo in un volo ripreso da un nastro di prima) | com'è. Fino al «9» i punti si traducono con la geometria di allora, `GeometriaNastro640`, coi limiti 640 e 480 fissi (E6, §E6.3.2.1) |
 
 Le righe aggiunte le scrive il lettore (`replay.cpp:378–379`), perché quei voli sono stati volati così.
 
@@ -590,14 +593,14 @@ Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.h
 - **L'impronta non è tutto lo stato.** Il tempo atmosferico, che è una funzione di ora e seme, i filtri della turbolenza
   salvo la raffica w, le posizioni dei voli fuori dai radar non ci sono. Una differenza lì si scopre solo quando arriva
   a una parte contata. L'unione a xor delle parti non è una prova crittografica.
-- **L'impronta dei dati non conta tutto quel che decide il volo.** Mancano `cockpit` (i clic del nastro sono coordinate
-  dello schermo: con un cockpit diverso cadono altrove) e `addestramento`; `mondo`, `carta` e `traffico_aereo` ci sono
+- **L'impronta dei dati non conta tutto quel che decide il volo.** Mancano `cockpit` (dalla 1.6.0 un cockpit spostato
+  non cambia più un nastro: sul nastro ci sono azioni, e i punti di quelli di prima hanno la loro geometria nel codice) e `addestramento`; `mondo`, `carta` e `traffico_aereo` ci sono
   dalla correzione 0.73.1 (`impronta_dati`, `replay.cpp`). Cambiando quelle che mancano il replay non scrive ALTRI DATI. Le impronte di controllo trovano comunque la
   divergenza.
-- **La ripresa da un nastro vecchio (da verificare).** Il nastro nuovo che nasce con `R` porta la versione di oggi.
-  Le regole di compatibilità non si scrivono, e `guerra_forzata`, il terreno di allora e l'uscita vecchia non passano.
-  Nemmeno il passo: ripreso un nastro della finestra di prima della 0.72.7, il volo continua a 16.667 µs, ma il nastro
-  nuovo dice 0.72.7 e si rilegge a 1/60. Un nastro ripreso da un nastro di prima della 0.72.7 potrebbe non essere fedele.
+- **La ripresa da un nastro vecchio.** *Dalla 1.6.0* il nastro nuovo che nasce con `R` porta anche la versione delle regole del nastro d'origine, e
+  con quella le regole di compatibilità, `guerra_forzata`, il terreno di allora e l'uscita vecchia: si rivede fedele dall'inizio. Fino alla 1.5.1 portava solo la versione nuova e divergeva.
+  Vale anche per il passo: ripreso un nastro della finestra di prima della 0.72.7, il volo continua a 16.667 µs, e l'analisi del nastro nuovo, che sa di quale versione segue le regole,
+  prova prima 1/60 e poi quello. Provato con `v0.72.6_finestra.prz` e con altri sette nastri di riferimento, dalla 0.66.0 alla 1.5.1.
 - **Niente compressione del tempo.** L'orologio la prevede (`avanza(dt, compressione)`), il gioco non la usa.
 - **Il volo chiuso col programma non si salva** (volume 1, §15.1).
 - **Discordanze col dossier 09.**

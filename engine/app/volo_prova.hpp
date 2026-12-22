@@ -56,6 +56,9 @@
 #include "danni_mondo.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
+#include "geometria_nastro_640.hpp"
+#include "geometria_schermo.hpp"
+#include "interprete_clic.hpp"
 #include "meteo.hpp"
 #include "termico.hpp"
 #include "grafica/popolamento.hpp"
@@ -1189,13 +1192,14 @@ public:
     // la carta della pagina PIAN: zoom 0 è tutto il tragitto, ogni gradino raddoppia; il destro tenuto la trascina
     static constexpr int PIANO_ZOOM_MAX = 4;
     int zoom_piano() const { return piano_zoom_; }
-    void griglia_piano(double& cx, double& cy, double& scala) const;   // centro e metri per pixel della griglia
+    // centro e metri per punto della griglia; w e h: i punti della carta (per la geometria di un nastro di prima: interprete_clic.hpp)
+    void griglia_piano(double& cx, double& cy, double& scala, int w = PIANO_W, int h = PIANO_H) const;
     Rettangolo area_carta() const override;                            // dov'è sullo schermo, se è lì
     // la carta di controllo F3 (nodo 14): tutto il teatro; la rotella ingrandisce, il destro tenuto sposta, SEGUI tiene l'aereo al centro
     const VistaCarta& carta_controllo() const { return carta_; }
     bool carta_segue() const { return carta_segue_; }
     Rettangolo tasto_segui() const;
-    void zoom_carta_controllo(int verso, int px, int py) { carta_.zoom(verso, px, py); }   // per le istantanee
+    void zoom_carta_controllo(int verso, int px, int py) { carta_.zoom(verso, px, py), carta_640_.imposta(carta_.livello(), carta_.cx(), carta_.cy()); }   // per le istantanee
     // Il limite della zona delle operazioni: 5 km oltre il bordo dei dati, perché una virata larga vicino al bordo non chiuda la missione
     // (il punto 3 dell'ordine è a 9 km dal bordo, e il pilota di prova, virando, ne esce di 1 km). Metri fino al limite, negativi se oltre.
     // L'avviso è a 10 km dal limite; un punto di rotta deve stare almeno 2 km dentro i dati
@@ -1434,6 +1438,10 @@ public:
     const FirmaRadar& firma() const { return firma_; }
     const std::vector<std::array<double, 2>>& scia() const { return scia_; }
     const ComandoBrandeggio& ultimo_brandeggio() const { return ultimo_brandeggio_; }   // quello usato nell'ultimo passo
+    // Che cosa hanno voluto dire il clic e il trascinamento della carta dell'ultimo passo (nodo 110): vanno sul nastro al posto dei punti
+    const AzioneInterfaccia& ultima_azione() const { return azione_; }
+    const AzioneInterfaccia& ultima_azione_carta() const { return azione_carta_; }
+    const GeometriaClic& geometria_clic() const { return geometria_; }   // quella dello schermo di adesso
     // vista, pagine, MFD attivo, scala della carta, ingrandimento come all'inizio: una missione nuova non eredita
     // l'interfaccia di quella prima (i clic del nastro valgono solo a parità di interfaccia)
     void azzera_interfaccia(const InterfacciaDecollo& i = {});   // di serie quella di sempre; dalla 0.75 quella scelta al decollo
@@ -1495,10 +1503,10 @@ private:
     void comandi_interfaccia(ComandiBanco& c);      // clic e tasti: cambia pagina e livello, o diventa un comando
     void premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c);
     void usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiBanco& c);   // nodo 13
-    void punto_in_sorgente(int& x, int& y) const;   // dentro la finestra a 2×: il punto che la finestra sta mostrando
+    // i clic (nodo 110, interprete_clic.hpp): lo stato che l'interprete legge, con la geometria che si usa, e l'azione eseguita
+    StatoInterfaccia stato_interfaccia(const GeometriaClic& g, bool dal_nastro, bool con_le_manette) const;
+    void applica(const AzioneInterfaccia& a, ComandiBanco& c);
     void indietro();
-    // il tasto d'MFD sotto al punto (x, y) della tela, nella vista di adesso, anche dentro la finestra a 2×
-    bool tasto_sotto(int x, int y, int& mfd, int& tasto) const;
     // volo_rotta.cpp
     void ricalcola_tempi(int da);
     int inserisci_punto(int i, double x, double y);
@@ -1512,10 +1520,6 @@ private:
     bool punto_dentro_virata(const Punto& p, double margine) const;   // il cerchio di virata non lo prende
     int verso_rientro() const;                      // 0: c'è spazio; altrimenti da che parte virare ora per restare dentro il limite: +1 a destra, −1 a sinistra
     void zoom_carta_piano(int verso);
-    void trascina_carta_piano(int dx, int dy);
-    int pixel_per_griglia() const;                  // quanti pixel dello schermo vale uno della griglia: 1, 2 nella finestra, 4 a pieno schermo
-    bool punto_in_pagina_piano(int x, int y, double& mx, double& my, double& raggio) const;
-    bool punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const;
     void disegna_aiuto(Tela& t);
     // tutto il cockpit col mouse (nodo 44, volo_comandi.cpp)
     void azzera_comandi();
@@ -1934,7 +1938,6 @@ private:
     };
     std::vector<ViaSicura> vie_sicure_;
     void carica_vie_sicure();
-    bool clic_blocco(int x, int y);
     std::vector<std::vector<std::array<double, 2>>> corridoi_;
     double corridoio_largo_m_ = 15000.0, corridoio_fino_s_ = 1e18;
     int codice_ruote() const;
@@ -2316,7 +2319,7 @@ public:
     void lampo_per_prova(double x, double y, double raggio) { lampo(x, y, aereo_.stato().z, raggio, 1.0, 0.2); }
     bool lista_voce_fatta(int i) const;
     bool spunta(int i) const { return spunte_[static_cast<std::size_t>(i)]; }
-    bool prova_clic_blocco(int x, int y) { return clic_blocco(x, y); }
+    bool prova_clic_blocco(int x, int y);   // per le prove: un clic sinistro lì; dice se è del blocco
     void carta_missione(const CartaDelGiorno& c) { carta_missione_ = c, carta_data_ = true, auth_giorno_ = -2, auth_prepara(); }
     struct LineaCarta {
         std::string nome;
@@ -2541,6 +2544,8 @@ private:
     std::string urto_nome_;
     Brandeggio brandeggio_;
     ComandoBrandeggio ultimo_brandeggio_;
+    AzioneInterfaccia azione_, azione_carta_;
+    GeometriaClic geometria_;
     Torretta torretta_, precedente_;
     std::optional<std::array<double, 3>> punto_;   // punto del terreno su cui la torretta è stabilizzata
     bool comandava_ = false;                        // il brandeggio era comandato al passo prima
@@ -2999,7 +3004,7 @@ private:
     int rotta_rientro_id_ = -1;                     // il punto per cui si è già rientrati
     int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
-    VistaCarta carta_;
+    VistaCarta carta_, carta_640_;   // quella sullo schermo, e la stessa nel riquadro dei nastri fino alla 1.5.1 (nodo 110): le azioni le muovono insieme
     bool carta_segue_ = false, limite_vicino_ = false;
     FoglioCarta foglio_;
     std::vector<Annotazione> annotazioni_;
@@ -3167,6 +3172,7 @@ private:
     struct Ingrandimento {
         std::string zona;
         int livello = 1;
+        float u = 0.0f, v = 0.0f;        // attorno a quale punto della zona, in frazioni 0–1 (nodo 110): i rettangoli vengono da qui e dalla geometria
         Rettangolo sorgente, finestra;   // la parte della tela che si raddoppia e dove va
     };
     Ingrandimento ingr_;

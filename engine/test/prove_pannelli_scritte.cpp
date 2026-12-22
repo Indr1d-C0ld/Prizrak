@@ -423,6 +423,7 @@ TEST_CASE("pannelli scritte: coi nastri di prima (regola pannelli_0831 spenta) i
         const auto clic = [&](int dx, int dy) {
             ComandiBanco q;
             q.clic = {ClicSchermo::Tipo::sinistro, z.x + dx, z.y + dy};
+            q.punti_nastro = true;   // 1.6.0 (nodo 110): la tabella d'allora vale solo per i punti di un nastro; dal vivo si clicca sui pannelli di adesso
             v.passo(q, DT);
         };
         REQUIRE(v.posizione_comando("pot_rid") == 0);

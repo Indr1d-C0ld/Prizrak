@@ -57,6 +57,11 @@ public:
         cx_ = x, cy_ = y;
         limita();
     }
+    // Quell'ingrandimento e quel centro: rimessi da livello(), cx() e cy() danno la stessa carta, al bit (limita() lascia com'è un centro già limitato)
+    void imposta(int livello, double x, double y) {
+        livello_ = std::clamp(livello, 0, LIVELLO_MAX);
+        centra(x, y);
+    }
     // Il livello più alto che mostra tutto il rettangolo dato, e il centro su di lui
     void adatta(double xa, double ya, double xb, double yb) {
         for (livello_ = LIVELLO_MAX; livello_ > 0; --livello_)

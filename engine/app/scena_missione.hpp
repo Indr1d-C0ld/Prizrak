@@ -206,6 +206,11 @@ public:
     // --- replay (nodo 8) ---
     // il nastro del volo: parte dal decollo e, a volo finito, ha l'impronta finale, l'esito e il voto
     const RegistroComandi& registro() const { return registro_; }
+    // Un volo che segue le regole di una versione di prima (un nastro vecchio, che qui si può riprendere): va nell'intestazione del nastro, se non è
+    // questa versione, e chi lo rivede sceglie le regole da lì (nodo 110). Prima di decolla()
+    void segue_le_regole_di(const std::string& versione) { versione_regole_ = versione; }
+    // Solo per le prove: il nastro a punti, com'era fino alla 1.5.1, dal prossimo decollo
+    void registra_a_punti(bool si) { registro_.registra_a_punti(si); }
     std::uint64_t impronta_dati_0730() const { return impronta_dati_0730_; }   // l'impronta dei dati come fino alla 0.73.0 (impronta_dati)
     // Riparte come dopo l'Invio del briefing: stessi dati, interfaccia e difesa del primo decollo (per rigiocare il nastro)
     void decolla();
@@ -534,6 +539,7 @@ private:
     DatiMissione dm_;
     RegolazioniBrandeggio regolazioni_;
     RegistroComandi registro_;
+    std::string versione_regole_;
     std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
     CaricoMissione carico_;                 // il carico del prossimo decollo: il consigliato, cambiato nella schermata del carico
     InterfacciaDecollo interfaccia_;

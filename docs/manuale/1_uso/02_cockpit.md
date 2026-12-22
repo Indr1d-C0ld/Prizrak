@@ -381,7 +381,7 @@ compilazione, con ogni selettore in ogni posizione e ogni spia accesa:
 | `F9`, SENSORI | PRONTA, il calore del sensore e PRONTO dentro la cornice, sotto le loro spie |
 | `F9`, OSSIGENO | **FREDDO** e **CALDO** scritti interi ai due lati della manopola (prima FRED e CALD, sotto la manopola); il nome del quadrante dentro la cornice |
 
-**I nastri di prima.** Un clic sta sul nastro come punto dello schermo. Rivedendo un volo registrato fino alla 0.83.0, ogni
+**I nastri di prima.** Fino alla 1.5.1 un clic stava sul nastro come punto dello schermo; dalla 1.6.0 ci sta il comando (capitolo 15, §15.4). Rivedendo un volo registrato fino alla 0.83.0, ogni
 clic cade sul comando che stava lì allora, anche se il pannello è disegnato com'è adesso: il volo torna uguale (capitolo 15).
 
 Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il replay li rifà uguali.

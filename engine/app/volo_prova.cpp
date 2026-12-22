@@ -339,7 +339,9 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     mod_prizrak_ = modello("prizrak");
     mod_kab_ = modello("kab500l");
     mod_mim_ = modello("mim23b");
+    geometria_ = geometria_schermo(cockpit_);
     carta_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), cockpit_.zona("carta", "carta"));
+    carta_640_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), geometria_nastro_640().zona("carta", "carta"));
     riparti();
 }
 
@@ -3069,6 +3071,7 @@ void VoloProva::azzera_interfaccia(const InterfacciaDecollo& in) {
     piano_elenco_ = false;
     piano_zoom_ = 0;
     carta_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), cockpit_.zona("carta", "carta"));
+    carta_640_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), geometria_nastro_640().zona("carta", "carta"));
     carta_segue_ = false;
     selezionato_ = -1;
     ingr_ = {};
@@ -4714,8 +4717,7 @@ void VoloProva::disegna_fondo_carta() {
 }
 
 Rettangolo VoloProva::tasto_segui() const {
-    const Rettangolo m = cockpit_.zona("carta", "carta_lato");
-    return {m.x + 8, m.y + 74, m.w - 16, 13};
+    return geometria_.segui;
 }
 
 void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& a) {

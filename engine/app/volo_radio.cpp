@@ -435,7 +435,6 @@ void VoloProva::disegna_autenticazione(Tela& t, const Rettangolo& r) const {
 }
 
 namespace {
-constexpr int BLOCCO_X = 372, BLOCCO_Y = 8, BLOCCO_W = 262, BLOCCO_H = 206;
 // La lista: voci vere, da spuntare. Spuntare non cambia niente: chi legge guarda lo stato vero, e la spunta non lo sostituisce (dossier 25 §P5). La forma è un'invenzione nostra
 constexpr const char* VOCI_LISTA[9] = {"CODICE DI MISSIONE SULLE RUOTE (F8)", "CARTA DEL GIORNO LETTA", "IFF SPENTO", "RADIO: CANALE, SOCCORSO, SILENZIO SU", "RADAR E RELYEF: COME DICE L'ORDINE",
                                         "BAIE CHIUSE, TORRETTA COME SERVE", "FLAP SU, CARRELLO SU E BLOCCATO", "LUCI SPENTE", "VIE SICURE GUARDATE SULLA CARTA"};
@@ -460,24 +459,17 @@ bool VoloProva::lista_voce_fatta(int i) const {
     }
 }
 
-bool VoloProva::clic_blocco(int x, int y) {
-    if (!blocco_aperto_ || x < BLOCCO_X || x >= BLOCCO_X + BLOCCO_W || y < BLOCCO_Y || y >= BLOCCO_Y + BLOCCO_H) return false;
-    // i fogli, in alto
-    if (y < BLOCCO_Y + 16) {
-        blocco_foglio_ = std::clamp((x - BLOCCO_X) * 4 / BLOCCO_W, 0, 3);
-        return true;
-    }
-    if (blocco_foglio_ != 1) {
-        const int voce = (y - BLOCCO_Y - 22) / 18;
-        const int base = blocco_foglio_ == 3 ? 18 : blocco_foglio_ == 2 ? 9 : 0;
-        if (voce >= 0 && voce < 9) spunte_[static_cast<std::size_t>(base + voce)] = !spunte_[static_cast<std::size_t>(base + voce)];
-    }
+bool VoloProva::prova_clic_blocco(int x, int y) {
+    AzioneInterfaccia a;
+    if (!clic_sul_blocco(geometria_, stato_interfaccia(geometria_, false, false), x, y, a)) return false;
+    ComandiBanco c;
+    applica(a, c);
     return true;
 }
 
 void VoloProva::disegna_blocco(Tela& t) const {
     if (!blocco_aperto_) return;
-    const int x = BLOCCO_X, y = BLOCCO_Y, w = BLOCCO_W, h = BLOCCO_H;
+    const int x = BLOCCO_APPUNTI.x, y = BLOCCO_APPUNTI.y, w = BLOCCO_APPUNTI.w, h = BLOCCO_APPUNTI.h;
     const auto foglio = static_cast<std::uint8_t>(blocco::NERI + 7), inchiostro = static_cast<std::uint8_t>(blocco::NERI + 1), matita = static_cast<std::uint8_t>(blocco::ROSSI + 3);
     t.rettangolo_pieno(x + 3, y + 3, w, h, blocco::NERI);
     t.rettangolo_pieno(x, y, w, h, foglio);

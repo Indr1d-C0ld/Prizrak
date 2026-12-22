@@ -62,14 +62,14 @@ public:
         if (dichiara_ && !passato_) {
             if (!fuori_ && db < 4000.0 && !v.torretta_fuori()) c.torretta = fuori_ = true;
             if (v.torretta_fuori() && bx_ && !detto_) c.punta = std::array<double, 3>{(*bx_)[0], (*bx_)[1], v.terreno().quota((*bx_)[0], (*bx_)[1])};
-            if (fuori_ && !detto_ && v.torretta_fuori() && db < 3000.0) c.clic = clic_mfd_s(8), detto_ = true, dentro_ = static_cast<int>(passi_) + 30;
+            if (fuori_ && !detto_ && v.torretta_fuori() && db < 3000.0) c.azione = tasto_mfd_s(8), detto_ = true, dentro_ = static_cast<int>(passi_) + 30;
         }
         if (dentro_ >= 0 && static_cast<int>(passi_) == dentro_ && v.torretta_fuori()) c.torretta = true;
         // la pagina FASC dopo la RIC: CART di nuovo, quattro volte la sottopagina fino ai CRITERI, i tre criteri spuntati, la riga su «è lui»
         if (dichiara_) {
             static constexpr int FASC[] = {0, 5, 5, 5, 5, 8, 7, 8, 7, 8, 7};
             const long long f = static_cast<long long>(passi_) - 120;
-            if (f >= 0 && f % 10 == 0 && f / 10 < 11) c.clic = clic_mfd_s(FASC[f / 10]);
+            if (f >= 0 && f % 10 == 0 && f / 10 < 11) c.azione = tasto_mfd_s(FASC[f / 10]);
         }
         // la pagina RIC al primo secondo: STAT, PAG, IR, ELINT, AUTO, poi TV (come --ric della riga di comando)
         static constexpr int TASTI[] = {3, 4, 6, 7};
@@ -80,8 +80,12 @@ public:
         return c;
     }
 
-    // un tasto dell'MFD sinistro col clic, nella vista frontale (come le prove del nodo 107): 0–4 in alto, 5–9 in basso
-    static ClicSchermo clic_mfd_s(int k) { return {ClicSchermo::Tipo::sinistro, 160 + 20 + (k % 5) * 25 + 9, 312 + (k < 5 ? 16 : 152)}; }
+    // un tasto dell'MFD sinistro premuto col mouse: 0–4 in alto, 5–9 in basso. Dalla 1.6.0 (nodo 110) il pilota dice quale tasto, non dov'è sullo schermo
+    static AzioneInterfaccia tasto_mfd_s(int k) {
+        AzioneInterfaccia a;
+        a.tipo = AzioneInterfaccia::Tipo::tasto, a.parte = 0, a.n = k;
+        return a;
+    }
 
 private:
     PilotaProva pilota_;

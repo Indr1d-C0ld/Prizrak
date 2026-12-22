@@ -3,7 +3,8 @@
 *Stato: nel gioco il nastro dei comandi, il file, la vista divina con fasci, bolle di scoperta e lobi della firma, la linea
 temporale, velocità e salti, il cockpit e la vista esterna nel replay, la ripresa del volo da un istante (nodo 8 del motore,
 versione 0.8.1, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Dalla 0.96.0 la striscia della radio
-(§15.4); dalla revisione del 12/12/2026 la scheda della missione letta in memoria dal nastro (§15.1). Riletto contro la 0.104.0.
+(§15.4); dalla revisione del 12/12/2026 la scheda della missione letta in memoria dal nastro (§15.1). Riletto contro la 0.104.0. Dalla 1.6.0 il nastro scrive
+che cosa vuol dire un clic, non dov'era (§15.4, §15.5).
 Riferimenti: visione §5.4 e §10.4, concept 02 §4.5, dossier 06.*
 
 Il replay è il modo per capire perché vi hanno visti, o perché non vi hanno visti. Non è un filmato: è **lo stesso volo
@@ -105,8 +106,13 @@ di secondi); andare avanti è più rapido.
 ## 15.4 Il cockpit nel replay
 
 Con `F1`, `F2`, `F3`, `F5`–`F9` guardate il volo da quella vista, con tutti gli strumenti, gli MFD e le pagine come li teneva il
-pilota. La carta `F3` però mostra sempre tutto il teatro. Guardare altrove non cambia il volo: i clic sul nastro valgono nella vista in cui il pilota li ha fatti, e sul comando che stava lì quando il nastro è stato registrato (alla 0.83.1 alcuni comandi dei pannelli hanno cambiato posto: capitolo 2, §2.9.1). Con `G` seguite
+pilota. La carta `F3` però mostra sempre tutto il teatro. Guardare altrove non cambia il volo: i clic del pilota valgono nella vista in cui li ha fatti. Con `G` seguite
 proprio la vista del pilota, con i suoi cambi e i suoi ingrandimenti.
+
+**Che cosa resta di un clic** (*dalla 1.6.0*). Il nastro scrive **che cosa avete fatto** (quale tasto dell'MFD, quale comando del pannello e in che verso, quale punto della
+carta, in metri), non dove stava il puntatore. Se in una versione futura un pannello cambia posto, il vostro volo si rivede uguale. Un clic che non prende niente non lascia traccia.
+I nastri fino alla 1.5.1 hanno ancora i punti dello schermo: il gioco sa com'era fatto il cockpit di allora, e ogni clic cade sul comando che stava lì
+(alla 0.83.1 alcuni comandi dei pannelli avevano già cambiato posto: capitolo 2, §2.9.1). Non c'è niente da convertire.
 
 **La striscia della radio** (*dalla 0.96.0*, D80, solo disegno). Le ultime frasi sentite alla radio, in alto, stanno ora **sotto** la barra del replay, che è alta 16 punti. Fino alla 0.95 la barra le copriva.
 
@@ -117,6 +123,10 @@ fine, il suo debriefing e il suo voto. Serve per riprovare: tornate 30 secondi p
 
 Il nastro nuovo contiene il volo vecchio fino a quel punto e il vostro da lì in poi, e si salva a fine missione come tutti gli altri.
 Il file da cui siete partiti non cambia.
+
+**Da un nastro vecchio** (*dalla 1.6.0*). Il volo ripreso tiene le regole della versione del nastro da cui viene, anche dopo che avete preso i comandi: è lo stesso mondo, da cima a fondo. I pannelli su cui
+cliccate sono quelli di oggi. Il nastro nuovo ricorda di quale versione sono le regole, e si rivede fedele dall'inizio. Fino alla 1.5.1 non lo ricordava, e un volo ripreso da un nastro di
+un'altra versione, rivisto, divergeva.
 
 ## 15.6 Il nastro è fedele?
 
@@ -161,6 +171,11 @@ doppio. Se non torna con nessuno dei due, il nastro diverge come prima (volume 2
 
 Si scrivono solo i passi in cui i comandi cambiano. Da tastiera sono pochi byte per ogni tasto premuto o lasciato; con una cloche
 analogica, che cambia di continuo, è di più: il volo di prova di 7 minuti, con la cloche che si muove quasi a ogni passo, pesa 345 kB.
+
+Un clic pesa poco di più di prima: da 1 a circa 30 byte, secondo che cosa fa. In compenso quelli a vuoto non pesano niente. «Porta aperta» del pilota di prova, che non clicca, passa da
+388 607 a 388 608 byte.
+
+Un nastro della 1.6.0 non si apre con una versione di prima.
 
 ## 15.8 Che cosa non c'è ancora
 

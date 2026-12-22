@@ -91,13 +91,14 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     c.volo.postbruciatore = c.volo.orizzonte = c.volo.quota = c.volo.cloche_analogica = c.volo.pedaliera_analogica = c.volo.manetta_analogica = true;
     c.volo.dir_x = -1, c.volo.dir_y = 1, c.volo.pedale = -1, c.volo.manetta_dir = 1;
     c.volo.cloche_x = 0.1, c.volo.cloche_y = -0.7, c.volo.pedaliera = 1.0 / 3.0, c.volo.manetta = 0.9;
-    c.clic = {ClicSchermo::Tipo::riduci, 449, 3};
+    // 1.6.0 (nodo 110): sul nastro vanno le azioni, non i punti. Ogni tipo d'azione, e i nastri a punti: test/prove_azioni_110.cpp
+    c.azione.tipo = AzioneInterfaccia::Tipo::piano_clic, c.azione.a = 1234.5, c.azione.b = -0.1, c.azione.c = 312.0;
     c.mfd_tasto = 9;
     c.vista = "console_s";
     c.punta = std::array<double, 3>{1234.5678, -9876.54321, 321.0};
     c.circuito = c.togli_punto = c.pagina_stato = c.canale = c.sportello = true;
     c.carrello = c.flap_giu = c.flap_su = c.aerofreno = c.carrello_emergenza = c.autentica = c.blocco_appunti = c.freni = c.freno_fermo = c.paracadute = c.guida_atterraggio = c.scarico = c.eiezione = true;
-    c.carta_dx = -37, c.carta_dy = 512;
+    c.azione_carta.tipo = AzioneInterfaccia::Tipo::piano_sposta, c.azione_carta.a = -37.0, c.azione_carta.b = 1.0 / 3.0;
     r.aggiungi(RegistroComandi::puliti(c), Brandeggio::quantizza({0.123, -0.456, 1.0 / 16, -1.0 / 16}));
     for (int i = 0; i < 1300; ++i) r.aggiungi(RegistroComandi::puliti({}), {});
     r.controllo(111);

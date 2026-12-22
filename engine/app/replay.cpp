@@ -1,5 +1,9 @@
 #include "replay.hpp"
 
+#include "geometria_nastro_640.hpp"
+#include "grafica/cockpit.hpp"
+#include "vista_carta.hpp"
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -12,7 +16,8 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '9'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', 'A'};     // dalla 1.6.0: le azioni al posto dei punti, e la versione delle regole
+constexpr char MAGIA_9[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '9'};   // i nastri fino alla 1.5.1: uguali, coi punti dello schermo
 constexpr char MAGIA_8[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '8'};   // i nastri fino alla 0.84.3: uguali, senza il gradino di conflitto
 constexpr char MAGIA_7[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '7'};   // i nastri fino alla 0.74: uguali, senza carico e interfaccia
 constexpr char MAGIA_6[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '6'};   // i nastri fino alla 0.69: uguali, senza il file della missione
@@ -24,6 +29,8 @@ constexpr std::size_t MISSIONE_MASSIMA = 1u << 18;
 constexpr std::uint32_t PASSI_MASSIMI = 60u * 3600u * 24u;   // un giorno di volo: oltre, il file è rovinato
 constexpr std::size_t TESTO_MASSIMO = 64;
 constexpr std::uint64_t PUNTI_MASSIMI = 64;
+constexpr double METRI_MASSIMI = 1e8;   // un'azione oltre i centomila chilometri: il file è rovinato
+constexpr int VERSO_VALORE = 3;         // il valore di un comando: 0, 1, 2 per −1, 0, +1; 3 se segue per intero
 
 // i bit di un passo sul nastro: i tasti e quali parti seguono
 enum Bit : std::uint64_t {
@@ -118,6 +125,116 @@ struct Lettura {
     }
 };
 
+// Un'azione dell'interfaccia (nodo 110): il tipo, poi i soli campi che gli servono. I metri in doppia precisione, come i punti del piano di volo
+void scrivi_azione(Scrittura& w, const AzioneInterfaccia& a) {
+    using T = AzioneInterfaccia::Tipo;
+    const auto reale = [&w](double x) { w.fisso(std::bit_cast<std::uint64_t>(x), 8); };
+    const auto frazione = [&w](float x) { w.fisso(std::bit_cast<std::uint32_t>(x), 4); };
+    w.u8(static_cast<std::uint8_t>(a.tipo));
+    switch (a.tipo) {
+        case T::nessuna:
+        case T::indietro:
+        case T::rilascia: break;
+        case T::tasto: w.u8(static_cast<std::uint8_t>(a.parte * 10 + a.n)); break;
+        case T::comando: {
+            w.testo(a.id);
+            w.u8(static_cast<std::uint8_t>(a.parte));
+            const int verso = a.a == -1.0 ? 0 : a.a == 0.0 ? 1 : a.a == 1.0 ? 2 : VERSO_VALORE;
+            w.u8(static_cast<std::uint8_t>(verso));
+            if (verso == VERSO_VALORE) reale(a.a);
+            frazione(a.u), frazione(a.v);
+            break;
+        }
+        case T::ingrandisci: w.testo(a.id), w.u8(static_cast<std::uint8_t>(a.n)), frazione(a.u), frazione(a.v); break;
+        case T::manetta: reale(a.a); break;
+        case T::piano_clic: reale(a.a), reale(a.b), reale(a.c); break;
+        case T::piano_trascina:
+        case T::piano_sposta:
+        case T::carta_mfd: reale(a.a), reale(a.b); break;
+        case T::carta: reale(a.a), reale(a.b), w.u8(static_cast<std::uint8_t>(a.n * 2 + (a.segue ? 1 : 0))); break;
+        case T::blocco_foglio:
+        case T::blocco_spunta: w.u8(static_cast<std::uint8_t>(a.n)); break;
+    }
+}
+
+[[noreturn]] void azione_rovinata(const char* che) { throw std::runtime_error(std::string("replay: ") + che + ", il file è rovinato"); }
+
+AzioneInterfaccia leggi_azione(Lettura& r) {
+    using T = AzioneInterfaccia::Tipo;
+    AzioneInterfaccia a;
+    const int t = r.u8();
+    if (t < 1 || t > AzioneInterfaccia::TIPI) azione_rovinata("un'azione sconosciuta");
+    a.tipo = static_cast<T>(t);
+    const auto metri = [&r] {
+        const double x = r.reale64();
+        if (std::abs(x) > METRI_MASSIMI) azione_rovinata("un'azione fuori dal mondo");
+        return x;
+    };
+    const auto frazione = [&r] {
+        const auto x = static_cast<float>(r.reale32());
+        if (!(x >= 0.0f && x <= 1.0f)) azione_rovinata("un'azione fuori dal suo rettangolo");
+        return x;
+    };
+    const auto fino = [&r](int massimo, const char* che) {
+        const int n = r.u8();
+        if (n > massimo) azione_rovinata(che);
+        return n;
+    };
+    const auto posizione = [&r] {
+        const double x = r.reale64();
+        if (!(x >= 0.0 && x <= 1.0)) azione_rovinata("una manetta oltre la corsa");
+        return x;
+    };
+    switch (a.tipo) {
+        case T::nessuna:
+        case T::indietro:
+        case T::rilascia: break;
+        case T::tasto: {
+            const int k = fino(19, "un tasto dell'MFD che non esiste");
+            a.parte = k / 10, a.n = k % 10;
+            break;
+        }
+        case T::comando: {
+            a.id = r.testo();
+            Cockpit::TipoElemento tipo{};
+            if (!Cockpit::tipo_comando(a.id, tipo)) azione_rovinata("un comando dei pannelli che non esiste");
+            a.parte = fino(15, "un comando dei pannelli che non esiste");
+            const int verso = fino(VERSO_VALORE, "un comando con un valore sbagliato");
+            a.a = verso == VERSO_VALORE ? posizione() : verso - 1.0;
+            a.u = frazione(), a.v = frazione();
+            break;
+        }
+        case T::ingrandisci: {
+            a.id = r.testo();
+            bool nota = false;
+            for (const auto& v : geometria_nastro_640().viste)
+                for (const auto& z : v.zone) nota = nota || (z.id == a.id && z.livello >= 2);
+            if (!nota) azione_rovinata("una zona del cockpit che non esiste");
+            a.n = r.u8();
+            if (a.n != 2 && a.n != 3) azione_rovinata("un ingrandimento che non esiste");
+            a.u = frazione(), a.v = frazione();
+            break;
+        }
+        case T::manetta: a.a = posizione(); break;
+        case T::piano_clic:
+            a.a = metri(), a.b = metri(), a.c = metri();
+            if (a.c < 0.0) azione_rovinata("un raggio negativo");
+            break;
+        case T::piano_trascina:
+        case T::piano_sposta:
+        case T::carta_mfd: a.a = metri(), a.b = metri(); break;
+        case T::carta: {
+            a.a = metri(), a.b = metri();
+            const int k = fino(VistaCarta::LIVELLO_MAX * 2 + 1, "un ingrandimento della carta che non esiste");
+            a.n = k / 2, a.segue = k % 2 != 0;
+            break;
+        }
+        case T::blocco_foglio: a.n = fino(3, "un foglio del blocco che non esiste"); break;
+        case T::blocco_spunta: a.n = fino(26, "una voce del blocco che non esiste"); break;
+    }
+    return a;
+}
+
 // il nome della missione diventa un percorso in data/missioni: solo lettere, cifre, _ e -
 bool nome_valido(const std::string& s) {
     if (s.empty()) return false;
@@ -126,7 +243,7 @@ bool nome_valido(const std::string& s) {
     });
 }
 
-void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
+void scrivi_passo(Scrittura& w, const ComandiBanco& c, bool a_punti) {
     const auto& v = c.volo;
     const ComandoBrandeggio fin = c.brandeggio_finale.value_or(ComandoBrandeggio{});
     std::uint64_t f = 0;
@@ -139,9 +256,9 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(v.dir_x != 0 || v.dir_y != 0 || v.pedale != 0 || v.manetta_dir != 0, B_DIREZIONI);
     se(fin != ComandoBrandeggio{}, B_BRANDEGGIO);
     se(v.cloche_x != 0.0, B_CLOCHE_X), se(v.cloche_y != 0.0, B_CLOCHE_Y), se(v.pedaliera != 0.0, B_PEDALIERA), se(v.manetta != 0.0, B_MANETTA);
-    se(c.clic.tipo != ClicSchermo::Tipo::nessuno, B_CLIC), se(c.mfd_tasto >= 0, B_TASTO), se(!c.vista.empty(), B_VISTA);
+    se(a_punti ? c.clic.tipo != ClicSchermo::Tipo::nessuno : static_cast<bool>(c.azione), B_CLIC), se(c.mfd_tasto >= 0, B_TASTO), se(!c.vista.empty(), B_VISTA);
     se(c.punta.has_value(), B_PUNTA);
-    se(c.circuito, B_CIRCUITO), se(c.togli_punto, B_TOGLI), se(c.pagina_stato, B_STATO), se(c.carta_dx != 0 || c.carta_dy != 0, B_CARTA);
+    se(c.circuito, B_CIRCUITO), se(c.togli_punto, B_TOGLI), se(c.pagina_stato, B_STATO), se(a_punti ? c.carta_dx != 0 || c.carta_dy != 0 : static_cast<bool>(c.azione_carta), B_CARTA);
     se(c.aggancio, B_AGGANCIO);
     se(c.bersaglio > 0, B_BERS_DOPO);
     se(c.bersaglio < 0, B_BERS_PRIMA);
@@ -172,7 +289,8 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     if (f & B_CLOCHE_Y) asse(v.cloche_y);
     if (f & B_PEDALIERA) asse(v.pedaliera);
     if (f & B_MANETTA) asse(v.manetta);
-    if (f & B_CLIC) {
+    if ((f & B_CLIC) && !a_punti) scrivi_azione(w, c.azione);
+    else if (f & B_CLIC) {
         w.u8(static_cast<std::uint8_t>(c.clic.tipo));
         w.zigzag(c.clic.x);
         w.zigzag(c.clic.y);
@@ -181,13 +299,14 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     if (f & B_VISTA) w.testo(c.vista);
     if (f & B_PUNTA)
         for (const double x : *c.punta) w.fisso(std::bit_cast<std::uint64_t>(x), 8);
-    if (f & B_CARTA) {
+    if ((f & B_CARTA) && !a_punti) scrivi_azione(w, c.azione_carta);
+    else if (f & B_CARTA) {
         w.zigzag(c.carta_dx);
         w.zigzag(c.carta_dy);
     }
 }
 
-ComandiBanco leggi_passo(Lettura& r) {
+ComandiBanco leggi_passo(Lettura& r, bool a_punti) {
     ComandiBanco c;
     auto& v = c.volo;
     const std::uint64_t f = r.varint();
@@ -233,12 +352,13 @@ ComandiBanco leggi_passo(Lettura& r) {
     if (f & B_CLOCHE_Y) v.cloche_y = r.reale32();
     if (f & B_PEDALIERA) v.pedaliera = r.reale32();
     if (f & B_MANETTA) v.manetta = r.reale32();
-    if (f & B_CLIC) {
+    if ((f & B_CLIC) && !a_punti) c.azione = leggi_azione(r);
+    else if (f & B_CLIC) {
         const int t = r.u8();
         if (t < 1 || t > 5) throw std::runtime_error("replay: un clic sconosciuto, il file è rovinato");
         c.clic.tipo = static_cast<ClicSchermo::Tipo>(t);
-        c.clic.x = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, LARGHEZZA_TELA));
-        c.clic.y = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, ALTEZZA_TELA));
+        c.clic.x = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, NASTRO_640_W));
+        c.clic.y = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, NASTRO_640_H));
     }
     if (f & B_TASTO) {
         c.mfd_tasto = r.u8();
@@ -250,10 +370,16 @@ ComandiBanco leggi_passo(Lettura& r) {
         for (double& x : a) x = r.reale64();
         c.punta = a;
     }
-    if (f & B_CARTA) {
+    if ((f & B_CARTA) && !a_punti) {
+        c.azione_carta = leggi_azione(r);
+        using T = AzioneInterfaccia::Tipo;
+        if (const T t = c.azione_carta.tipo; t != T::carta && t != T::carta_mfd && t != T::piano_sposta) azione_rovinata("un trascinamento che non è di una carta");
+    } else if (f & B_CARTA) {
         c.carta_dx = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -100000, 100000));
         c.carta_dy = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -100000, 100000));
     }
+    // il punto si legge con la geometria di allora: che cosa vuol dire lo dice il volo, nel passo (VoloProva::comandi_interfaccia)
+    c.punti_nastro = a_punti && (f & (B_CLIC | B_CARTA)) != 0;
     return c;
 }
 
@@ -287,6 +413,14 @@ ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
 void RegistroComandi::aggiungi(ComandiBanco c, const ComandoBrandeggio& finale) {
     c.brandeggio = {};
     c.brandeggio_finale = finale;
+    if (a_punti_) {
+        c.punti_nastro = c.clic.tipo != ClicSchermo::Tipo::nessuno || c.carta_dx != 0 || c.carta_dy != 0;
+        c.azione = c.azione_carta = {};
+    } else {
+        c.punti_nastro = false;
+        c.clic = {};
+        c.carta_dx = c.carta_dy = 0;
+    }
     if (cambi_.empty() || !(cambi_.back().c == c)) cambi_.push_back({passi_, std::move(c)});
     ++passi_;
 }
@@ -306,7 +440,8 @@ const ComandiBanco& RegistroComandi::al_passo(std::uint32_t i) const {
 
 std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     Scrittura w;
-    w.b.insert(w.b.end(), std::begin(MAGIA), std::end(MAGIA));
+    const auto& magia = a_punti_ ? MAGIA_9 : MAGIA;
+    w.b.insert(w.b.end(), std::begin(magia), std::end(magia));
     w.testo(testa.versione);
     w.testo(testa.missione);
     w.fisso(testa.dati, 8);
@@ -336,6 +471,7 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     w.b.insert(w.b.end(), testa.interfaccia.begin(), testa.interfaccia.end());
     w.varint(testa.conflitto.size());
     w.b.insert(w.b.end(), testa.conflitto.begin(), testa.conflitto.end());
+    if (!a_punti_) w.testo(testa.versione_regole);
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -343,7 +479,7 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     for (const Cambio& k : cambi_) {
         w.varint(k.passo - prima);
         prima = k.passo;
-        scrivi_passo(w, k.c);
+        scrivi_passo(w, k.c, a_punti_);
     }
     return std::move(w.b);
 }
@@ -358,7 +494,8 @@ void RegistroComandi::salva(const std::string& percorso) const {
 RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
     Lettura r{byte};
     r.serve(sizeof MAGIA);
-    const bool nono = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool ad_azioni = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool nono = ad_azioni || std::equal(std::begin(MAGIA_9), std::end(MAGIA_9), byte.begin());
     const bool ottavo = nono || std::equal(std::begin(MAGIA_8), std::end(MAGIA_8), byte.begin());
     const bool settimo = ottavo || std::equal(std::begin(MAGIA_7), std::end(MAGIA_7), byte.begin());
     const bool sesto = settimo || std::equal(std::begin(MAGIA_6), std::end(MAGIA_6), byte.begin());
@@ -367,6 +504,7 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
     if (!con_regole && !std::equal(std::begin(MAGIA_3), std::end(MAGIA_3), byte.begin())) throw std::runtime_error("replay: non è un file di replay di questa versione");
     r.p = sizeof MAGIA;
     RegistroComandi o;
+    o.a_punti_ = !ad_azioni;
     o.testa.versione = r.testo();
     o.testa.missione = r.testo();
     if (!nome_valido(o.testa.missione)) throw std::runtime_error("replay: il nome della missione non è valido");
@@ -428,6 +566,12 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
         o.testa.conflitto.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + n));
         r.p += n;
     }
+    if (ad_azioni) {
+        // la versione di cui il volo segue le regole, se è un'altra: solo numeri e punti
+        o.testa.versione_regole = r.testo();
+        for (const char c : o.testa.versione_regole)
+            if (c != '.' && (c < '0' || c > '9')) throw std::runtime_error("replay: la versione delle regole non è valida, il file è rovinato");
+    }
     if (!nuovo) o.testa.regole += "r_traffico_aereo=0\n";
     if (!sesto) o.testa.regole += "r_traffico_militare=0\nr_caccia=0\n";
     const std::uint64_t nc = r.varint();
@@ -442,7 +586,7 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
         const std::uint64_t salto = r.varint();
         passo += salto;
         if ((i == 0) != (salto == 0) || passo >= o.passi_) throw std::runtime_error("replay: i passi dei comandi non tornano");
-        o.cambi_.push_back({static_cast<std::uint32_t>(passo), leggi_passo(r)});
+        o.cambi_.push_back({static_cast<std::uint32_t>(passo), leggi_passo(r, o.a_punti_)});
     }
     if (r.restano() != 0) throw std::runtime_error("replay: ci sono byte in più in fondo al file");
     return o;
@@ -485,7 +629,9 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
 }
 
 // Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
-//   «PRZRPLY9» (come l'«8», e dopo l'interfaccia il gradino di conflitto scelto, varint + byte: la chiave di app/conflitto.hpp; gli «8» non l'hanno e si rivedono a regola conflitto_085 spenta) ·
+//   «PRZRPLYA» (dalla 1.6.0: come il «9», ma il clic e la carta trascinata sono azioni, e dopo il gradino di conflitto c'è la versione di cui il volo segue
+//   le regole, varint + byte, vuota se è quella di chi ha scritto; più bassa solo in un volo ripreso da un nastro di prima) ·
+//   «PRZRPLY9» (i nastri fino alla 1.5.1: come l'«8», e dopo l'interfaccia il gradino di conflitto scelto, varint + byte: la chiave di app/conflitto.hpp; gli «8» non l'hanno e si rivedono a regola conflitto_085 spenta) ·
 //   «PRZRPLY8» (dopo lo stato le regole, varint + byte, il file della missione, varint + byte, vuoto per quelle del gioco, poi il carico e l'interfaccia al decollo,
 //   varint + byte ciascuno, in righe chiave=valore; i «7» non hanno carico e interfaccia: si rivedono col carico fisso e l'interfaccia di serie; i «6» non hanno il file; i «3» non hanno le regole;
 //   i «3» e i «4» si rivedono senza traffico, i «5» senza i militari: l'hanno volato così) · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
@@ -493,7 +639,13 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:
 //     direzioni (u8, 2 bit a testa: x, y, pedale, manetta + 1) · brandeggio (4 zigzag a 1/4096 e 1/65536) · assi (float)
-//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) · carta trascinata (2 zigzag). Il bit 59 è il getto (0.75); il 60 il lancio delle contromisure (0.83); il 61 la leva della sonda (0.90); il 62 lo scatto del ФКП, tenuto (1.1.0); 53–58 dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF
+//     azione del clic (sotto; fino al «9» tipo u8, x, y zigzag, coi limiti fissi 640 e 480) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) ·
+//     azione del trascinamento col destro (solo piano_sposta, carta, carta_mfd; fino al «9» 2 zigzag). Il bit 59 è il getto (0.75); il 60 il lancio delle contromisure (0.83); il 61 la leva della sonda (0.90); il 62 lo scatto del ФКП, tenuto (1.1.0); 53–58 dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF
+//   un'azione (app/azione.hpp): il tipo (u8, 1–13), poi
+//     1 tasto: u8, 10 · MFD + tasto · 2 comando: nome (varint + byte), quale rettangolo (u8), verso (u8: 0 indietro, 1 premuto, 2 avanti, 3 segue la posizione, double), u, v (float)
+//     3 ingrandisci: zona (varint + byte), livello (u8, 2 o 3), u, v (float) · 4 indietro · 5 manetta: posizione (double) · 6 rilascia
+//     7 piano_clic: x, y, raggio (double, metri) · 8 piano_trascina, 9 piano_sposta, 11 carta_mfd: x, y (double, metri)
+//     10 carta: x, y (double, metri), 2 · livello + segue (u8) · 12 blocco_foglio, 13 blocco_spunta: u8
 // Un cambio vale fino al successivo.
 
 }  // namespace prizrak

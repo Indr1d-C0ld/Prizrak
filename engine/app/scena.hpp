@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "azione.hpp"
 #include "grafica/tela.hpp"
 #include "miscelatore.hpp"
 #include "sintesi_radio.hpp"
@@ -88,6 +89,11 @@ struct ComandiBanco {
     bool pausa = false;           // ferma il volo. Non è sul nastro: il nastro non vede i passi fermi
     bool sau_fuori = false;       // scollega il SAU in qualunque modo sia
     int carta_dx = 0, carta_dy = 0;   // la carta della pagina PIAN trascinata, in pixel dello schermo
+    // nodo 110 (1.6.0): in volo il clic e il trascinamento, già tradotti in quel che vogliono dire. Li mettono un nastro dalla 1.6.0 e i piloti di
+    // prova; dal vivo restano vuoti, e li ricava il volo da `clic` e `carta_dx` (interprete_clic.hpp). Se ci sono, valgono loro
+    AzioneInterfaccia azione, azione_carta;
+    // `clic` e `carta_dx` vengono da un nastro fino alla 1.5.1: il punto si legge con la geometria congelata a 640 × 480 (geometria_nastro_640.hpp)
+    bool punti_nastro = false;
     // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
     // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)
     std::optional<ComandoBrandeggio> brandeggio_finale;

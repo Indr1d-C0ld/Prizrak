@@ -66,15 +66,15 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     {
         // Fino alla 0.65 era spianata solo la Sosna: linee di vista e radar di quel volo erano su quel terreno
         int a = 0, b = 0;
-        VoloProva::usa_terreno_di_allora(std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 66);
+        VoloProva::usa_terreno_di_allora(std::sscanf(nastro_.testa.regole_di().c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 66);
         live_ = std::make_unique<ScenaMissione>(d, f, r, testa.testo_missione);
         VoloProva::usa_terreno_di_allora(false);
     }
     // fino alla 0.54 tutte le missioni erano di guerra: quel nastro si rivede com'è stato volato
-    live_->guerra_forzata(versione_prima_di_055(nastro_.testa.versione));
+    live_->guerra_forzata(versione_prima_di_055(nastro_.testa.regole_di()));
     {
         int a = 0, b = 0;
-        if (std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 70) live_->uscita_dei_nastri_vecchi();
+        if (std::sscanf(nastro_.testa.regole_di().c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 70) live_->uscita_dei_nastri_vecchi();
     }
     {
         // dalla 0.73.1 l'impronta conta anche mondo, carta e traffico aereo: un nastro di prima si confronta con quella di allora
@@ -83,13 +83,16 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         dati_diversi_ = (prima ? live_->impronta_dati_0730() : live_->registro().testa.dati) != nastro_.testa.dati;
     }
     versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
+    // Le regole spente qui sotto non stanno nel testo delle regole: le decide la versione. Un volo ripreso da un nastro di prima le conserva, e il suo
+    // nastro lo dice (PRZRPLYA, `versione_regole`): fino alla 1.5.1 portava solo la versione di chi l'aveva scritto, e rivisto divergeva dall'inizio
+    live_->segue_le_regole_di(nastro_.testa.regole_di());
     live_->opzioni_gioco().regole = RegoleVolo::da_testo(nastro_.testa.regole);   // le regole del nastro, non quelle di adesso
     live_->opzioni_gioco().nome_automatico_ricognizione = live_->opzioni_gioco().regole.nome_automatico;   // 1.5.0: in ricognizione la regola del nastro
     // fino alla 0.57 la struttura non si rompeva: il nastro si rivede com'è stato volato
     {
         int a = 0, b = 0;
         int k = 0;
-        const int letti = std::sscanf(nastro_.testa.versione.c_str(), "%d.%d.%d", &a, &b, &k);
+        const int letti = std::sscanf(nastro_.testa.regole_di().c_str(), "%d.%d.%d", &a, &b, &k);
         if (letti >= 2 && a == 0 && b < 58) live_->opzioni_gioco().regole.struttura = 2;
         if (letti >= 2 && a == 0 && (b < 58 || (b == 58 && k < 1))) live_->opzioni_gioco().regole.motori_stadi = false;
         if (letti >= 2 && a == 0 && b < 66) live_->opzioni_gioco().regole.ammaraggio = false;

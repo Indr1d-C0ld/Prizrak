@@ -1382,6 +1382,7 @@ void ScenaMissione::nuova() {
     fase_ = Fase::briefing;
     registro_.svuota();
     registro_.testa.versione = PRIZRAK_VERSIONE;
+    registro_.testa.versione_regole = versione_regole_ == PRIZRAK_VERSIONE ? std::string{} : versione_regole_;
     registro_.testa.missione = nome_missione_;
     registro_.testa.dati = impronta_dati_;
     registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
@@ -1538,6 +1539,8 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             figurine_del_volo();   // solo disegno: non tocca la simulazione
             ComandiBanco nastro = cv;
             nastro.cursore_hud = volo_->brandeggio_al_cursore();   // dove è andato il brandeggio (0.76): il nastro non sa più se veniva dai tasti o dal mouse
+            // 1.6.0 (nodo 110): che cosa ha voluto dire il clic, non dov'era. Lo dice il volo, che l'ha tradotto nel passo; i punti li toglie il registro
+            nastro.azione = volo_->ultima_azione(), nastro.azione_carta = volo_->ultima_azione_carta();
             registro_.aggiungi(nastro, volo_->ultimo_brandeggio());
             if (missione_->finita()) fine_volo();
             if (registro_.passi() % RegistroComandi::PASSI_CONTROLLO == 0) registro_.controllo(impronta());

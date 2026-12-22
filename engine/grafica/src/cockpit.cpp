@@ -1346,7 +1346,7 @@ void striscia_alta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
 }
 
 // I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo). Larghi TASTO_GRANDE nelle loro colonne da 128
-// (erano 80 fino alla 0.83.0); il clic vale su tutta la colonna (Cockpit::tasto_fascia)
+// (erano 80 fino alla 0.83.0); il clic vale su tutta la colonna (GeometriaClic::tasto_fascia)
 constexpr int TASTO_GRANDE = 112;
 void fasce_tasti(Pennello& p, Rettangolo su, Rettangolo giu, const std::array<EtichettaMfd, 10>& tasti, int col) {
     p.riempi(su.x, su.y, su.w, su.h, NERI);
@@ -1397,6 +1397,9 @@ std::int64_t hash_campo(std::int64_t a, std::int64_t b) {
 }
 
 double modulo(double a, double b) { return a - b * std::floor(a / b); }
+
+// gli schermi dentro le loro zone: un MFD tra le righe delle etichette, e i due delle minacce
+constexpr Rettangolo MFD_SCHERMO{16, 39, 128, 90}, MINACCE_SPO15{4, 6, 152, 80}, MINACCE_FIRMA{4, 90, 152, 74};
 
 }  // namespace
 
@@ -1454,6 +1457,7 @@ Cockpit::Cockpit(const std::string& d) {
     luce_ = Colormap::carica(d + "/stile/luce.cmap", LIVELLI_LUCE);
     nebbia_giorno_ = Colormap::carica(d + "/stile/nebbia_giorno.cmap", LIVELLI_NEBBIA);
     nebbia_notte_ = Colormap::carica(d + "/stile/nebbia_notte.cmap", LIVELLI_NEBBIA);
+    prepara_geometria();
 }
 
 const Cockpit::Vista* Cockpit::vista(std::string_view id) const {
@@ -1493,10 +1497,10 @@ std::vector<Cockpit::ZonaDinamica> Cockpit::zone_dinamiche(std::string_view vist
         if (z.id == "hud" || z.id == "immagine" || z.id == "carta") {
             out.push_back({z.id, r});
         } else if (z.id == "mfd_s" || z.id == "mfd_d") {
-            out.push_back({z.id, {r.x + 16, r.y + 39, 128, 90}});   // lo schermo tra le righe delle etichette
+            out.push_back({z.id, {r.x + MFD_SCHERMO.x, r.y + MFD_SCHERMO.y, MFD_SCHERMO.w, MFD_SCHERMO.h}});   // lo schermo tra le righe delle etichette
         } else if (z.id == "minacce") {
-            out.push_back({"spo15", {r.x + 4, r.y + 6, 152, 80}});
-            out.push_back({"firma", {r.x + 4, r.y + 90, 152, 74}});
+            out.push_back({"spo15", {r.x + MINACCE_SPO15.x, r.y + MINACCE_SPO15.y, MINACCE_SPO15.w, MINACCE_SPO15.h}});
+            out.push_back({"firma", {r.x + MINACCE_FIRMA.x, r.y + MINACCE_FIRMA.y, MINACCE_FIRMA.w, MINACCE_FIRMA.h}});
         }
     }
     return out;
@@ -1512,36 +1516,7 @@ Rettangolo Cockpit::interno(std::string_view vista_id, std::string_view zona_id)
     return {0, 0, 0, 0};
 }
 
-int Cockpit::tasto_fascia(const Rettangolo& su, const Rettangolo& giu, int x, int y) {
-    const bool sopra = y >= su.y && y < su.y + su.h, sotto = y >= giu.y && y < giu.y + giu.h;
-    if ((!sopra && !sotto) || x < su.x || x >= su.x + su.w) return -1;
-    const int i = (x - su.x) / 128;   // i tasti sono larghi 80 px nelle loro colonne da 128: conta tutta la colonna
-    return i > 4 ? -1 : (sopra ? i : i + 5);
-}
-
-bool Cockpit::tasto_mfd(std::string_view vista_id, int x, int y, int& mfd_n, int& tasto_n) const {
-    if (vista_id == "sensore") {
-        tasto_n = tasto_fascia(zona(vista_id, "tasti_su"), zona(vista_id, "tasti_giu"), x, y);
-        mfd_n = 1;
-        return tasto_n >= 0;
-    }
-    for (int n = 0; n < 2; ++n) {
-        const Rettangolo z = zona(vista_id, n == 0 ? "mfd_s" : "mfd_d");
-        if (z.w == 0) continue;
-        // il tasto (y+10 e y+146, 18×12) e la sua etichetta sullo schermo (y+28 e y+129, 11 px), con un margine
-        const bool sopra = y >= z.y + 8 && y < z.y + 39, sotto = y >= z.y + 129 && y < z.y + 160;
-        if (!sopra && !sotto) continue;
-        for (int i = 0; i < 5; ++i) {
-            const int bx = z.x + 20 + i * 25;
-            if (x >= bx - 3 && x < bx + 21) {
-                mfd_n = n;
-                tasto_n = sopra ? i : i + 5;
-                return true;
-            }
-        }
-    }
-    return false;
-}
+bool Cockpit::tasto_mfd(std::string_view vista_id, int x, int y, int& mfd_n, int& tasto_n) const { return geometria_.tasto_mfd(vista_id, x, y, mfd_n, tasto_n); }
 
 void Cockpit::disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu, const std::array<EtichettaMfd, 10>& tasti,
                             int colore) const {
@@ -1928,39 +1903,41 @@ int StrumentiVolo::posizione(std::string_view id) const {
 }
 
 Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x, int y, const StrumentiVolo* s, bool tabella_0830) const {
-    const auto dentro = [&](const Rettangolo& r) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; };
-    // i tasti sulle impugnature, che stanno sopra la guida: dove li mette manette()
-    if (const Rettangolo z = zona(vista_id, "manette"); z.w > 0 && s) {
-        struct Tasto {
-            int x, dy, manetta;
-            std::string_view id;
-        };
-        static constexpr Tasto TASTI[6] = {{48, 8, 0, "man_radar"}, {64, 8, 0, "man_freno"}, {48, 24, 0, "man_bengala"}, {64, 24, 0, "man_chaff"}, {92, 8, 1, "man_radio"}, {108, 8, 1, "man_campo"}};
-        for (const Tasto& k : TASTI) {
-            const int gy = s->postbruciatore[k.manetta] ? z.y + 38 : z.y + 160 - arr(70 * std::clamp(s->manetta[k.manetta], 0.0, 1.0));
-            const Rettangolo r{z.x + k.x - 4, gy + k.dy - 4, 8, 8};
-            if (dentro(r)) return {std::string(k.id), 0.0, TipoElemento::pulsante, r};
-        }
+    if (!s) return geometria_.comando_sotto(vista_id, x, y, nullptr, tabella_0830);
+    const GeometriaClic::PosizioneManette m{{s->postbruciatore[0], s->postbruciatore[1]}, {s->manetta[0], s->manetta[1]}};
+    return geometria_.comando_sotto(vista_id, x, y, &m, tabella_0830);
+}
+
+bool Cockpit::tipo_comando(std::string_view id, TipoElemento& tipo) {
+    for (const auto& e : elementi())
+        if (e.id == id) return tipo = e.tipo, true;
+    // quelli che la tabella non ha: i tasti delle manette ci sono con la legenda; restano le spie sotto la firma e i due schermi delle minacce
+    if (id == "rad" || id == "las" || id == "ap") return tipo = TipoElemento::pulsante, true;
+    if (id == "firma" || id == "spo15") return tipo = TipoElemento::strumento, true;
+    return false;
+}
+
+void Cockpit::prepara_geometria() {
+    GeometriaClic g;
+    for (const Vista& v : viste_) {
+        GeometriaClic::Vista q;
+        q.id = v.id;
+        for (const Zona& z : v.zone) q.zone.push_back({z.id, z.r, livello_massimo(v.id, z.id)});
+        q.unita_hud = zona(v.id, "unita_hud");
+        const Sguardo sg = sguardo(v.id);
+        q.sguardo_destra = sg.destra, q.sguardo_giu = sg.giu;
+        g.viste.push_back(std::move(q));
     }
-    for (const auto& e : tabella_0830 ? elementi_0830() : elementi()) {
-        const Rettangolo z = zona(vista_id, e.zona);
-        if (z.w <= 0) continue;
-        const Rettangolo r = e.w > 0 ? Rettangolo{z.x + e.x, z.y + e.y, e.w, e.h} : z;
-        if (!dentro(r)) continue;
-        ComandoPannello c{std::string(e.id), 0.0, e.tipo, r};
-        if (e.id == "manetta") c.valore = std::clamp((z.y + 183 - y) / 70.0, 0.0, 1.0);   // la sommità dell'impugnatura a y+160−70·m, alta 46
-        if (e.tipo == TipoElemento::rotante) c.valore = x < r.x + r.w / 2 ? -1.0 : 1.0;
-        return c;
-    }
-    // sotto la firma le spie a pulsante: RAD, LAS e AP; il resto si legge
-    const Rettangolo f = interno(vista_id, "firma");
-    if (f.w > 0) {
-        for (const auto& [id, dx] : {std::pair<const char*, int>{"rad", 74}, {"las", 99}, {"ap", 124}})
-            if (const Rettangolo r{f.x + dx, f.y + 52, 22, 11}; dentro(r)) return {id, 0.0, TipoElemento::pulsante, r};
-        if (dentro(f)) return {"firma", 0.0, TipoElemento::strumento, f};
-    }
-    if (const Rettangolo k = interno(vista_id, "spo15"); k.w > 0 && dentro(k)) return {"spo15", 0.0, TipoElemento::strumento, k};
-    return {};
+    g.elementi = &elementi();
+    g.elementi_0830 = &elementi_0830();
+    // il tasto (y+10 e y+146, 18×12) e la sua etichetta sullo schermo (y+28 e y+129, 11 px), con un margine
+    g.mfd = {8, 39, 129, 160, 17, 25, 24, MFD_SCHERMO, 128, 90, 128, 66, 5.0};
+    g.colonna_fascia = 128;   // i tasti sono larghi meno, nelle loro colonne da 128
+    // l'impugnatura è alta 46 e ha la sommità a y+160−70·m, o a y+38 col postbruciatore: la mano la prende a metà, a y+183−70·m
+    g.manette = {{{{48, 8, 0, "man_radar"}, {64, 8, 0, "man_freno"}, {48, 24, 0, "man_bengala"}, {64, 24, 0, "man_chaff"}, {92, 8, 1, "man_radio"}, {108, 8, 1, "man_campo"}}}, 8, 38, 160, 70, 183};
+    g.minacce = {MINACCE_SPO15, MINACCE_FIRMA, {{{"rad", 74}, {"las", 99}, {"ap", 124}}}, 52, 22, 11};
+    g.tela_w = LARGHEZZA_TELA, g.tela_h = ALTEZZA_TELA;
+    geometria_ = std::move(g);
 }
 
 int Cockpit::livello_massimo(std::string_view vista_id, std::string_view zona_id) const {
@@ -1983,13 +1960,7 @@ std::string Cockpit::pannello_sotto(std::string_view vista_id, int x, int y) con
     return {};
 }
 
-std::string Cockpit::zona_ingrandibile(std::string_view vista_id, int x, int y) const {
-    if (const Vista* v = vista(vista_id))
-        for (const auto& z : v->zone)
-            if (x >= z.r.x && y >= z.r.y && x < z.r.x + z.r.w && y < z.r.y + z.r.h && livello_massimo(vista_id, z.id) >= 2)
-                return z.id;
-    return {};
-}
+std::string Cockpit::zona_ingrandibile(std::string_view vista_id, int x, int y) const { return geometria_.zona_ingrandibile(vista_id, x, y); }
 
 void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s) const { disegna_vista(t, vista_id, s, nullptr, false); }
 

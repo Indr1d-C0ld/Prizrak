@@ -315,14 +315,14 @@ TEST_CASE("conflitto: il nastro porta il gradino, e un nastro di prima vola in p
         r.completa();
         CHECK_FALSE(r.divergenza());
     }
-    // il formato di prima («PRZRPLY8») si legge ancora: è quello di adesso senza l'ultimo campo
+    // il formato di prima («PRZRPLY8») si legge ancora: è quello di adesso senza gli ultimi due campi (questo volo non ha clic: dalla 1.6.0 quelli sono azioni)
     {
         Volato v = vola("porta_aperta", 700);
         RegistroComandi n = v.m->registro();
         n.testa.conflitto.clear();
         std::vector<std::uint8_t> b = n.in_byte();
-        REQUIRE(b[7] == '9');
-        // toglie il campo vuoto del gradino (un byte, la lunghezza 0), che sta subito prima dei punti di controllo
+        REQUIRE(b[7] == 'A');
+        // toglie il campo vuoto del gradino e quello della versione delle regole (1.6.0): un byte ciascuno, la lunghezza 0, subito prima dei punti di controllo
         const std::vector<std::uint8_t> con = n.in_byte();
         RegistroComandi senza = n;
         senza.testa.conflitto = "x";
@@ -330,7 +330,8 @@ TEST_CASE("conflitto: il nastro porta il gradino, e un nastro di prima vola in p
         REQUIRE(piu.size() == con.size() + 1);
         std::size_t dove = 0;
         while (dove < con.size() && con[dove] == piu[dove]) ++dove;   // il primo byte diverso è la lunghezza del campo
-        b.erase(b.begin() + static_cast<std::ptrdiff_t>(dove));
+        REQUIRE((b[dove] == 0 && b[dove + 1] == 0));
+        b.erase(b.begin() + static_cast<std::ptrdiff_t>(dove), b.begin() + static_cast<std::ptrdiff_t>(dove) + 2);
         b[7] = '8';
         const RegistroComandi vecchio = RegistroComandi::da_byte(b);
         CHECK(vecchio.testa.conflitto.empty());

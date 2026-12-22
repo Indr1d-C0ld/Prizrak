@@ -15,7 +15,6 @@ constexpr int MAX_PUNTI = 24;
 constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0, PASSO_Q = 100.0;
 constexpr double RIT_ARRIVO_M = 3000.0;   // in RIT, a questa distanza dalla base il SAU passa a girarci attorno: PROPOSTA DI GIOCO
 constexpr double R_IPPODROMO_MIN = 2000.0, L_MIN = 4000.0, L_MAX = 40000.0, PASSO_L = 1000.0;
-constexpr Rettangolo PIENO_CARTA{0, 40, 640, 400};   // la pagina CART a pieno schermo
 constexpr double IPPODROMO_AVANTI_M = 4000.0, IPPODROMO_MARGINE_M = 1500.0;
 // il profilo davanti, come lo darebbe il Relyef: portata, angoli e carichi sono STIME, il dossier 02 non li ha. Morbida più lontano e più dolce, dura più vicino e più bassa
 struct RegimeSuolo {
@@ -167,7 +166,7 @@ void VoloProva::diretto_al_selezionato() {
     selezionato_ = -1;
 }
 
-void VoloProva::griglia_piano(double& cx, double& cy, double& scala) const {
+void VoloProva::griglia_piano(double& cx, double& cy, double& scala, int w, int h) const {
     // tutta la rotta, la partenza, l'aereo e il percorso del SAU, sulla parte alta della pagina; con lo zoom, un pezzo di quella zona
     double x0 = partenza_xy_[0], x1 = x0, y0 = partenza_xy_[1], y1 = y0;
     const auto dentro = [&](double x, double y) {
@@ -177,7 +176,7 @@ void VoloProva::griglia_piano(double& cx, double& cy, double& scala) const {
     dentro(aereo_.stato().x, aereo_.stato().y);
     for (const auto& p : tracciato_sau()) dentro(p[0], p[1]);
     cx = (x0 + x1) / 2.0, cy = (y0 + y1) / 2.0;
-    scala = std::max({(x1 - x0) / (PIANO_W - 12.0), (y1 - y0) / (PIANO_H - 12.0), 50.0});
+    scala = std::max({(x1 - x0) / (w - 12.0), (y1 - y0) / (h - 12.0), 50.0});
     if (piano_zoom_ > 0) scala = std::max(scala / static_cast<double>(1 << piano_zoom_), 12.5);
     // ingrandita o spostata, il centro è quello scelto, dentro il teatro
     if (piano_zoom_ > 0 || piano_mosso_) {
@@ -200,29 +199,6 @@ void VoloProva::zoom_carta_piano(int verso) {
         }
     }
     piano_zoom_ = nuovo;
-}
-
-int VoloProva::pixel_per_griglia() const {
-    if (mfd_pieno(0)) return 4;
-    return ingr_.livello == 2 && ingr_.zona == "mfd_s" ? 2 : 1;
-}
-
-void VoloProva::trascina_carta_piano(int dx, int dy) {
-    // la carta segue il mouse: il centro va al contrario
-    if (pagina_[0] == CART) {
-        const double m = mfd_pieno(0) ? carta_km_ * 1000.0 / 640.0 : carta_km_ * 1000.0 / 128.0 / pixel_per_griglia();
-        carta_off_[0] -= dx * m;
-        carta_off_[1] += dy * m;
-        return;
-    }
-    if (pagina_[0] != PIAN || piano_elenco_) return;
-    // prima si riporta il centro dentro i limiti di griglia_piano
-    double cx, cy, scala;
-    griglia_piano(cx, cy, scala);
-    const double m = scala / pixel_per_griglia();
-    piano_cx_ = cx - dx * m;
-    piano_cy_ = cy + dy * m;
-    piano_mosso_ = true;
 }
 
 void VoloProva::sposta_carta(int verso_x, int verso_y) {
@@ -259,7 +235,7 @@ Rettangolo VoloProva::area_carta() const {
     if (vista_ == "carta" && ingr_.livello != 3) return carta_.area();
     const bool cart = pagina_[0] == CART;
     if (!cart && (pagina_[0] != PIAN || piano_elenco_)) return {};
-    if (mfd_pieno(0)) return cart ? PIENO_CARTA : Rettangolo{(640 - 128 * 4) / 2, 40 + (400 - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4};
+    if (mfd_pieno(0)) return cart ? PIENO_PAGINA : Rettangolo{(640 - 128 * 4) / 2, 40 + (400 - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4};
     if (ingr_.livello == 3) return {};
     Rettangolo r;
     for (const auto& z : cockpit_.zone_dinamiche(vista_))
@@ -272,41 +248,6 @@ Rettangolo VoloProva::area_carta() const {
         return {fi.x + (a.x - so.x) * 2, fi.y + (a.y - so.y) * 2, a.w * 2, a.h * 2};
     }
     return a;
-}
-
-bool VoloProva::punto_in_pagina_piano(int x, int y, double& mx, double& my, double& raggio) const {
-    if (pagina_[0] != PIAN || piano_elenco_) return false;
-    // dentro la finestra a 2× vale il punto che la finestra sta mostrando
-    if (ingr_.livello == 2) {
-        const Rettangolo& fi = ingr_.finestra;
-        if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
-            x = ingr_.sorgente.x + (x - fi.x) / 2;
-            y = ingr_.sorgente.y + (y - fi.y) / 2;
-        }
-    }
-    Rettangolo r;
-    if (mfd_pieno(0)) r = {0, 40, 640, 400};
-    else if (ingr_.livello != 3)
-        for (const auto& z : cockpit_.zone_dinamiche(vista_))
-            if (z.id == "mfd_s") r = z.r;
-    if (r.w == 0) return false;
-    const int k = std::max(std::min(r.w / 128, r.h / 90), 1);
-    const int gx = (x - (r.x + (r.w - 128 * k) / 2)) / k, gy = (y - (r.y + (r.h - 90 * k) / 2)) / k;
-    if (x < r.x || y < r.y || gx < 0 || gy < 0 || gx >= PIANO_W || gy >= PIANO_H) return false;
-    double cx, cy, scala;
-    griglia_piano(cx, cy, scala);
-    mx = cx + (gx - PIANO_W / 2.0) * scala;
-    my = cy - (gy - PIANO_H / 2.0) * scala;
-    raggio = 5.0 * scala;
-    return true;
-}
-
-bool VoloProva::punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const {
-    // la carta di controllo (F3), alla scala e al centro di adesso
-    if (vista_ != "carta" || ingr_.livello == 3 || !carta_.contiene(x, y)) return false;
-    carta_.mondo(x + 0.5, y + 0.5, mx, my);
-    raggio = 6.0 * carta_.scala();
-    return true;
 }
 
 void VoloProva::comando_circuito() {

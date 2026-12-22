@@ -18,6 +18,9 @@ public:
 
     struct Intestazione {
         std::string versione;                // del motore che ha scritto il nastro (0.NODO.CORREZIONE)
+        std::string versione_regole;         // dalla 1.6.0 (PRZRPLYA): la versione di cui il volo segue le regole, quando non è quella che ha scritto
+                                             // il nastro: un volo ripreso da un nastro di prima. Vuota: `versione`
+        const std::string& regole_di() const { return versione_regole.empty() ? versione : versione_regole; }
         std::string missione;                // il nome del file in data/missioni, senza estensione
         std::uint64_t dati = 0;              // impronta dei dati della simulazione (impronta_dati)
         std::uint64_t seme = 0;              // il seme della difesa
@@ -39,7 +42,8 @@ public:
     // (tenuto), se no il pulsante di lancio e sgancio (al fronte). `tenuto`: lo stato del passo prima, di chi chiama. Il nastro non lo conosce:
     // tiene i bit 53 e dello sgancio, come sempre
     static void risolvi_grilletto_arma(ComandiBanco& c, bool vpu, bool& tenuto);
-    // Un passo: i comandi puliti e il brandeggio finale che la scena ha usato
+    // Un passo: i comandi puliti e il brandeggio finale che la scena ha usato. I punti dello schermo (`clic`, `carta_dx`, `carta_dy`) non vanno sul
+    // nastro: ci vanno `azione` e `azione_carta`, che chi chiama prende dal volo (nodo 110)
     void aggiungi(ComandiBanco c, const ComandoBrandeggio& finale);
     void controllo(std::uint64_t impronta) { controlli_.push_back(impronta); }
     void svuota();
@@ -54,6 +58,11 @@ public:
     static RegistroComandi da_byte(const std::vector<std::uint8_t>& byte);   // lancia std::runtime_error, con la causa
     static RegistroComandi carica(const std::string& percorso);
 
+    // Un nastro a punti, com'erano fino alla 1.5.1 (PRZRPLY3…9): lo è quello caricato da un file di allora, e si riscrive nel formato «9».
+    // Accenderlo a mano serve alle prove, che registrano lo stesso volo nei due modi
+    bool a_punti() const { return a_punti_; }
+    void registra_a_punti(bool si) { a_punti_ = si; }
+
     // solo per le prove: cambia un comando sul nastro
     void altera(std::uint32_t cambio, const ComandiBanco& c) { cambi_.at(cambio).c = c; }
 
@@ -65,6 +74,7 @@ private:
     std::vector<Cambio> cambi_;
     std::vector<std::uint64_t> controlli_;
     std::uint32_t passi_ = 0;
+    bool a_punti_ = false;
 };
 
 // L'impronta dei dati che decidono la simulazione (aerei, armi, danni, missioni, modelli, radar, scenari, sensori, siti,

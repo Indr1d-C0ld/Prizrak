@@ -25,7 +25,8 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Stato del teatro sul nastro | *nel gioco* | nodo 27 (0.27.0) |
 | Debriefing a sei pagine, telemetria a 1 Hz, tacche e figurine anche nel replay | *nel gioco* | nodo 54 (0.54.0) |
 | Il file della missione sul nastro (`PRZRPLY7`) | *nel gioco* | 0.70.0 |
-| Il carico e l'interfaccia al decollo sul nastro (`PRZRPLY8`); il gradino di conflitto (`PRZRPLY9`, il formato di oggi) | *nel gioco* | 0.75.0; 0.85.0 |
+| Il carico e l'interfaccia al decollo sul nastro (`PRZRPLY8`); il gradino di conflitto (`PRZRPLY9`, fino alla 1.5.1) | *nel gioco* | 0.75.0; 0.85.0 |
+| **Le azioni al posto dei punti dello schermo**, e la versione delle regole di un volo ripreso (`PRZRPLYA`, il formato di oggi; §E6.3.2.1) | *nel gioco* | nodo 110 (1.6.0) |
 | La striscia della radio sotto la barra del replay (D80) | *nel gioco* | 0.96.0 |
 | La scheda della missione letta in memoria dal nastro, conservata alla ripresa (D78); il registro del fascicolo (§E6.3.8) | *nel gioco* | revisione del 12/12/2026, sulla 0.102.1 |
 | Camera libera, camere sui mezzi, segnalibri | *concept* | visione §10.4 |
@@ -90,8 +91,8 @@ varint della lunghezza + byte UTF-8.
 
 | Campo | Codifica | Note |
 |---|---|---|
-| Magia | 8 byte `PRZRPLY7` | si leggono anche `3`–`6` (sotto) |
-| Versione del motore | testo | `0.NODO.CORREZIONE`, ≤ 64 byte |
+| Magia | 8 byte `PRZRPLYA` | si leggono anche `3`–`9` (sotto) |
+| Versione del motore | testo | `1.6.0`, ≤ 64 byte |
 | Missione | testo | nome del file senza estensione; solo `A–Z a–z 0–9 _ -`, ≤ 64 byte |
 | Impronta dei dati | u64 | capitolo E5, §E5.3.9: 14 cartelle dalla 0.73.1, 11 prima |
 | Seme della difesa | u64 | quello dello scenario, 1986 |
@@ -103,6 +104,7 @@ varint della lunghezza + byte UTF-8.
 | Regole | varint + byte, ≤ 4096 | `chiave=valore`; vuoto: quelle vere (E5, §E5.3.7) |
 | File della missione | varint + byte, ≤ 256 KiB | solo per le missioni che non sono in `data/missioni` |
 | Gradino di conflitto (formato 9) | varint + byte, ≤ 64 byte | dopo il carico e l'interfaccia al decollo del formato 8 (due testi, varint + byte, che questa tabella non elencava): la chiave del gradino (E5, §E5.3.10); dalla 0.92.0 seguita da «;avversario=<chiave>» se la qualità della NATO non è di linea, al più 48 byte in tutto (E5, §E5.3.17); vuoto nei nastri di prima |
+| Versione delle regole (formato A) | varint + byte, solo cifre e punti | di quale versione il volo segue le regole; vuota: di quella che ha scritto il nastro. Più bassa solo in un volo ripreso da un nastro di prima (§E6.3.6) |
 | Controlli | varint n, poi n × u64 | n deve essere ⌊passi / 600⌋ |
 | Cambi | varint n (1 ≤ n ≤ passi), poi per cambio: passi dal cambio prima (varint; 0 il primo, > 0 gli altri), bit (varint), parti | |
 
@@ -116,11 +118,11 @@ varint della lunghezza + byte UTF-8.
 | 18 | segue un byte di direzioni: x, y, pedale, manetta, 2 bit ciascuna (valore + 1; 3 è un errore) |
 | 19 | segue il brandeggio finale: 4 zigzag (vel_x, vel_y × 4096; passo_x, passo_y × 65 536) |
 | 20–23 | seguono gli assi diversi da zero: cloche x, cloche y, pedaliera, manetta, `float` a 4 byte |
-| 24 | segue un clic: tipo (u8, 1–5), x, y (zigzag, tagliati alla tela 640 × 480) |
+| 24 | segue l'azione del clic, del trascinamento o della rotella (§E6.3.2.1). Fino al formato 9: il punto, tipo (u8, 1–5), x, y (zigzag, tagliati a −1…640 e −1…480: limiti fissi, della tela di allora) |
 | 25 | segue il tasto dell'MFD (u8, 0–9) |
 | 26 | segue la vista scelta (testo) |
 | 27 | segue un «punta la torretta qui» (3 double) |
-| 28–31 | circuitazione; togli il punto; pagina dello stato; segue la carta trascinata (2 zigzag, ±100 000) |
+| 28–31 | circuitazione; togli il punto; pagina dello stato; segue l'azione della carta trascinata col destro (fino al formato 9: 2 zigzag, ±100 000 punti) |
 | 32–39 | aggancio; bersaglio dopo; prima; asservi allo scelto; segna il punto; canale; sportello; SAU fuori |
 | 40–52 | carrello, flap giù, flap su, aerofreno, carrello d'emergenza, autenticazione, blocco, freni, freno fermo, paracadute, guida all'atterraggio, scarico, eiezione |
 | 53–58 | dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF (capitolo A1, §A1.3.7) |
@@ -146,9 +148,63 @@ rifiuta o resta un nastro leggibile coi campi nei loro intervalli: non si apre m
 | `PRZRPLY6` | 0.69 | uguale al 7, senza il file della missione |
 | `PRZRPLY7` | 0.70 | col file della missione |
 | `PRZRPLY8` | 0.75 | col carico di missione e l'interfaccia al decollo |
-| `PRZRPLY9` | oggi (0.85) | col gradino di conflitto scelto (capitolo E5, §E5.3.10); dalla 0.92.0 nello stesso campo, dopo il gradino, «;avversario=<chiave>» se la qualità della NATO non è di linea (E5, §E5.3.17): il formato non cambia |
+| `PRZRPLYA` | oggi (1.6.0) | con le azioni al posto dei punti, e con la versione delle regole (§E6.3.2.1). Un motore di prima della 1.6.0 lo rifiuta |
+| `PRZRPLY9` | 1.5.1 (dalla 0.85) | col gradino di conflitto scelto (capitolo E5, §E5.3.10); dalla 0.92.0 nello stesso campo, dopo il gradino, «;avversario=<chiave>» se la qualità della NATO non è di linea (E5, §E5.3.17): il formato non cambia |
 
 I formati 1 e 2 (prima del nodo 27) non si leggono più: «non è un file di replay di questa versione».
+
+#### E6.3.2.1 Le azioni, non i punti (*dal nodo 110, 1.6.0*)
+
+**Perché.** Fino alla 1.5.1 un clic stava sul nastro come punto della tela 640 × 480: spostato un pannello, lo stesso punto cadeva su un altro
+comando e il volo cambiava. La tela diventerà 960 × 540 e tutto il cockpit cambierà posto (`docs/14` §2). Dalla 1.6.0 sul nastro va **che cosa
+vuol dire** il clic. La simulazione (`VoloProva::applica`) non riceve più coordinate dello schermo.
+
+**La strada di un clic.**
+
+```
+punto della tela + stato dell'interfaccia + geometria  →  interprete  →  azione  →  applica  →  stato
+                                                                          └→ nastro
+```
+
+- L'**interprete** (`engine/app/interprete_clic.*`) è una funzione senza effetti: legge vista, ingrandimento, pagina, carta, posizioni e le due
+  prese (il punto del piano, la manetta), e dà un'azione, o niente. Lavora **dentro** il passo, dove prima si eseguiva il clic, perché un tasto o un cambio di vista
+  dello stesso passo valgono prima del clic.
+- La **geometria** (`grafica/geometria_clic.hpp`) è l'elenco dei rettangoli. Ce ne sono due: quella dello schermo di oggi (`geometria_schermo`, dal
+  cockpit e da `prizrak.toml`), per chi gioca; e **`GeometriaNastro640`** (`geometria_nastro_640.cpp`), coi numeri della tela 640 × 480 **scritti nel
+  codice**, per i punti dei nastri fino alla 1.5.1. La seconda non si cambia più; per i nastri di prima della 0.83.1 ha anche la tabella dei pannelli di allora.
+- Un clic che non prende niente (fuori dalla tela, sul mondo, su un pannello senza comandi) **non lascia traccia**. Un tasto cliccato è **una** azione sola,
+  anche se cambia pure l'MFD attivo.
+- Un passo ha al più **due** azioni: quella del clic (bit 24) e quella del trascinamento col destro (bit 31, solo le tre delle carte), che vale per prima.
+
+| N. | Azione | Sul nastro dopo il tipo (u8) | Da che cosa nasce |
+|---|---|---|---|
+| 1 | `tasto` | u8: 10 · MFD + tasto | clic su un tasto degli MFD, nella vista, nella finestra a 2× o a pieno schermo |
+| 2 | `comando` | nome, quale rettangolo (u8), verso (u8: 0 indietro, 1 premuto, 2 avanti, 3 segue la posizione 0–1, `double`), u, v (`float`) | clic su un comando o uno strumento di un pannello. u e v, da 0 a 1 dentro il rettangolo, servono solo al cartellino della lettura |
+| 3 | `ingrandisci` | zona, livello (u8, 2 o 3), u, v (`float`) | rotella avanti su una zona: attorno a quale punto si apre la finestra |
+| 4 | `indietro` | — | rotella indietro: un livello in meno |
+| 5 | `manetta` | posizione 0–1 (`double`) | manetta trascinata nella F8 |
+| 6 | `rilascia` | — | tasto lasciato dopo un trascinamento, con un punto o la manetta in mano |
+| 7 | `piano_clic` | x, y, raggio (3 `double`, metri) | clic su una carta: prende il punto entro il raggio, o ne fa uno |
+| 8 | `piano_trascina` | x, y (`double`, metri) | il punto preso segue la mano |
+| 9 | `piano_sposta` | x, y del centro (`double`, metri) | destro sulla pagina PIAN |
+| 10 | `carta` | x, y del centro (`double`, metri), u8: 2 · livello (0–5) + segue | carta F3: rotella, destro, tasto SEGUI |
+| 11 | `carta_mfd` | x, y (`double`, metri) | destro sulla pagina CART: di quanto è scostata dall'aereo |
+| 12 | `blocco_foglio` | u8, 0–3 | linguetta del blocco appunti |
+| 13 | `blocco_spunta` | u8, 0–26 | voce della lista |
+
+Le posizioni sul mondo sono in **metri, in doppia precisione**: è il numero che la simulazione usava già, calcolato dal punto, quindi l'impronta non cambia. Per la carta F3
+c'è il **livello** d'ingrandimento e non i metri per pixel, che sono di una tela; il centro è quello già fermato ai bordi.
+
+**Alla lettura** ogni campo si controlla: tipo da 1 a 13, comando e zona che esistono, posizioni e frazioni fra 0 e 1, metri finiti e sotto 10⁸, livelli e voci nei
+loro intervalli; altrimenti il nastro si rifiuta con la causa.
+
+**I nastri di prima** (formati 3–9) si leggono come sempre, coi punti: li traduce l'interprete con `GeometriaNastro640`, un passo alla volta, con lo stato di
+quel momento. Non si convertono e il file non si tocca. Il cartellino della lettura e il lampo del comando premuto si disegnano dove il comando sta **oggi**: nei nastri di prima della
+0.83.1 possono quindi cadere in un altro punto rispetto ad allora. È solo disegno.
+
+**La grandezza.** Un clic a punti costa 3–5 byte; un'azione da 1 byte (`indietro`) a 25 (`piano_clic`), un comando di solito 15–25. Misure del 22/12/2026, stessi gesti registrati con le due versioni: un volo di
+1401 passi con ogni gesto passa da 3864 a 5523 byte; quattro voli di circa 9000 passi con clic a caso, per lo più a vuoto, da circa 46 000 a circa 18 000; «Porta aperta» del pilota di prova, che non
+clicca, da 388 607 a 388 608 (il campo delle regole, vuoto).
 
 ### E6.3.3 Quanto pesa
 
@@ -278,7 +334,9 @@ quello del nastro, non che il nastro sia autentico: non c'è firma.
 - **Ripresa** (`riprendi`, `:203`): solo se la missione rifatta è ancora in volo. Da lì `ScenaReplay::passo` passa i
   comandi di chi gioca alla missione viva, che li aggiunge al **suo** registro: il registro conteneva già i passi del
   nastro rifatti fin lì, quindi il nastro nuovo è il volo vecchio fino a quel passo e quello nuovo dopo, con controlli
-  e impronta finale propri. Il file d'origine non si tocca.
+  e impronta finale propri. Il file d'origine non si tocca. *Dalla 1.6.0* il nastro nuovo è sempre ad azioni, anche per la parte che viene da un nastro a punti, e porta la
+  **versione delle regole** del nastro d'origine: chi lo rivede spegne le stesse regole (e lo stesso terreno, la stessa guerra, la stessa uscita), e il volo è fedele dall'inizio. Chi riprende clicca sui
+  pannelli di oggi. Fino alla 1.5.1 il nastro ripreso da uno di una versione più bassa portava solo la versione nuova, si rivedeva con tutte le regole accese e divergeva.
 - **Dal debriefing**, `R` apre un `ScenaReplay` sul registro in memoria (`scena_missione.cpp:1022`): non rilegge il
   file.
 
@@ -438,8 +496,14 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 
 In `engine/test/prove_replay.cpp`, salvo dove detto.
 
+- **`prove_azioni_110.cpp`** (*nodo 110, 1.6.0*), sette casi: `GeometriaNastro640` uguale campo per campo al cockpit di oggi; l'interprete (x = 640, y = 480 e −1 sono fuori in
+  ogni vista; ogni punto della finestra a 2× torna nel suo pixel); ogni azione scritta e riletta esatta, il file tagliato in ogni punto e coi byte cambiati; un nastro a punti che
+  resta formato 9 coi limiti fissi; lo stesso volo registrato a punti e ad azioni, tutti e tredici i tipi: stessa impronta, tutti e due fedeli, e dal primo si ricava il secondo byte per byte; **gli
+  stessi due nastri con un cockpit spostato apposta** (MFD, strumenti di volo, carta F3, pompe, luci, radio, manette): stessa impronta; la ripresa da un nastro a punti della 1.5.1 e da uno della 0.83.0,
+  salvata e riletta fedele.
+
 - **«replay: il file conserva ogni comando, esatto»**: un nastro con tutti i campi accesi, assi 0,1, −0,7, 1/3, 0,9,
-  clic, vista, punta, carta (−37, 512), brandeggio quantizzato, poi 1300 passi vuoti: 1303 passi, 3 cambi (due
+  due azioni (un punto sulla carta e la pagina PIAN spostata; fino alla 1.5.1 il clic e la carta −37, 512), vista, punta, brandeggio quantizzato, poi 1300 passi vuoti: 1303 passi, 3 cambi (due
   aggiunte uguali fanno un cambio solo); riletto, ogni campo torna, i comandi a ogni passo sono uguali e `in_byte`
   è identico byte per byte.
 - **«…un file rovinato o malevolo si rifiuta con la causa, mai a metà»**: tagliato in ogni punto si rifiuta; «non è
