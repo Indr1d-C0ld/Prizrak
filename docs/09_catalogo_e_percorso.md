@@ -341,7 +341,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | L5 | Cirri stirati; bordi lisci vicino ai 45° | README 0.73.1, 65 | DA FARE con la rifinitura |
 | L6 | Modelli di tutte le armi e sagome della tavola 1b; FOTAB-250 e AGITAB senza modello | 04 §7, README 0.36.3 | IN PARTE |
 | L7 | Texture, color cycling (volume 2, capitolo G) | manuale | DA VERIFICARE |
-| L8 | **Tela a 960 × 540, 16:9, 256 colori, pixel art estremamente dettagliata e curata** (decisione dell'utente del 22/12/2026; oggi 640 × 480). Tocca ogni schermata; i clic dei nastri sono punti dello schermo (I13) e i nastri vecchi devono restare fedeli | utente, 22/12 | DA FARE; progetto in `docs/14`, sette nodi; il primo, il 110 (1.6.0), è fatto; poi il 111 (1.7.0, una misura sola). Campo visivo deciso dall'utente il 22/12/2026: 76°, focale 614,4 px |
+| L8 | **Tela a 960 × 540, 16:9, 256 colori, pixel art estremamente dettagliata e curata** (decisione dell'utente del 22/12/2026; oggi 640 × 480). Tocca ogni schermata; i clic dei nastri sono punti dello schermo (I13) e i nastri vecchi devono restare fedeli | utente, 22/12 | DA FARE; progetto in `docs/14`, sette nodi; il primo, il 110 (1.6.0), è fatto; il 111 (1.7.0, una misura sola) è in corso. Campo visivo deciso dall'utente il 22/12/2026: 76°, focale 614,4 px |
 
 ### 4.M Audio
 

@@ -1060,6 +1060,58 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > I nastri della 1.6.0 vanno **registrati dopo l'ultimo ritocco**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 111 — Una misura sola (1.7.0)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; 94 nastri di riferimento in `prova_a_mano/nastri_riferimento/` del repo principale, l'ultimo `v1.6.1_pilota.prz`, più `data/regia/porta_aperta.prz`), poi:
+>
+> **Compito:** il secondo nodo del passaggio a 960 × 540 (`docs/14`, voce **L8** di `docs/09`). Le misure della tela sono scritte a mano in molti file, e il campo visivo con due formule che coincidono solo a 640 punti di larghezza. Da qui ogni misura viene da un posto solo, così nel nodo 112 cambiare la tela è cambiare una riga. **La tela resta 640 × 480 e non cambia un pixel.** Versione **1.7.0**. Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps`, da togliere prima della consegna. **Compila per prima cosa il motore com'è e metti da parte quel binario 1.6.1, coi suoi dati**: serve per tutti i confronti. I numeri di riga di `docs/14` valgono per la 1.5.0.
+>
+> **Decisioni da rispettare:**
+> - immagini **identiche byte per byte**, schermata per schermata; nastri vecchi fedeli bit per bit;
+> - campo visivo della tela nuova **deciso dall'utente il 22/12/2026: 76°, focale 614,4 px**. Qui si prepara la costante, **non si applica**: oggi la focale resta quella di 640 × 480;
+> - `GeometriaNastro640` non si tocca: i suoi 640 e 480 sono di allora;
+> - i nomi dei comandi e delle zone sono parte del formato del nastro (1.6.0): non si rinominano;
+> - 128 × 66 della pagina PIAN (`PIANO_W`, `PIANO_H`) entra nello stato del volo: resta.
+>
+> **Da leggere:**
+> - `docs/14` §1 per intero, §3, §8; `docs/07` §6, nodo 110, e la sua consegna in `prova_a_mano/consegne/nodo_110/`;
+> - `engine/grafica/include/grafica/tela.hpp`, `geometria_clic.hpp`, `engine/app/geometria_schermo.hpp`, `interprete_clic.*`;
+> - i file dell'elenco di `docs/14` §1.2 e i rettangoli di `scena_missione.hpp`;
+> - la camera del mondo in `volo_prova.cpp`, `cockpit.cpp` (`sguardo`, vetro dell'HUD), `volo_sensori.cpp` (`centro_vista_casco`).
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) il censimento rifatto sulla 1.6.1: ogni misura scritta a mano che dipende dalla tela (640, 480, 639, 479, 320, 240, i quarti, i bordi, le posizioni con aritmetica), file e funzione, divisa fra «dipende dalla tela», «è di un foglio o di un pannello che tiene la sua misura» e «non c'entra» (per esempio il limite del mouse in `opzioni.cpp`);
+>    - (b) uno strumento ripetibile, `tools/verifica_schermate/`, che disegna **ogni** schermata, pagina e vista con due eseguibili e dice quali punti cambiano. Il tempo di resa stampato in alto si toglie dal confronto fermando l'orologio nello strumento, non nel gioco. Le istantanee vanno in parallelo;
+>    - (c) la copertura: quali schermate lo strumento non raggiunge, e come ci arrivi. **Una schermata non coperta non si modifica.**
+> 1. **La focale unica**: una costante sola in punti, da cui derivano il campo del mondo, il vetro dell'HUD, `sguardo` e la linea di mira del casco. Oggi le due formule danno 512 punti: i risultati devono restare **gli stessi numeri in doppia precisione**, perché la linea del casco entra nella simulazione. Se l'ordine dei conti cambia l'ultima cifra, tieni l'ordine di prima e dillo.
+> 2. **Le disposizioni**: per ogni schermata i suoi rettangoli in un posto solo, derivati dalla tela o dal foglio che li contiene (accanto, non sparsi nelle funzioni di disegno). Le funzioni di disegno usano quei nomi.
+> 3. **I numeri dell'elenco (a)** sostituiti, un file alla volta, col confronto delle immagini dopo ogni file. `cockpit.cpp`, dove i poligoni si fermano alla riga 480, è il caso che a 540 fallirebbe senza alcun errore.
+> 4. **I clic delle schermate a terra** (briefing, opzioni, tavolo, editor, debriefing) usano gli stessi rettangoli del disegno: dove oggi sono due copie, ne resta una.
+> 5. **La controprova:** una compilazione di prova con la tela a 960 × 540, accesa solo da un'opzione di CMake e mai nel gioco consegnato. Deve compilare e disegnare ogni schermata senza uscire dalla memoria né fermarsi. Che sia brutta è previsto. Consegna quelle immagini e l'elenco di ciò che resta fuori posto: è la lista della spesa del nodo 112.
+> 6. **Prove:**
+>    - la focale: il campo, il vetro e `sguardo` coi numeri di prima, esatti;
+>    - ogni rettangolo dentro la tela, e i bottoni che non si sovrappongono;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata;
+>    - i nastri di riferimento tutti fedeli, ognuno in un processo suo, più processi insieme; i `.tav` con gli stessi valori (1.4.0: 40 marche, −0,8652; 1.5.0 e 1.5.1: RIUSCITA, voto 4, 6,3537);
+>    - `tools/verifica_slice/verifica.sh engine/build` con i 43 avvii; le schermate di (b) tutte identiche alla 1.6.1, salvo la scritta della versione dove c'è;
+>    - la suite completa. Le prove lunghe si dividono in fette indipendenti lanciate insieme, senza toglierne nessuna; una prova nuova punta a stare sotto il minuto, salvo che serva più tempo per un risultato affidabile.
+> 7. **Versione e documenti:** versione **1.7.0** in `engine/CMakeLists.txt`; manuale, volume 2 (la focale, le disposizioni, lo strumento); README del motore e della radice (la 1.7.0 in breve, i numeri, il posto nel passaggio a 960 × 540); indici del manuale. Nessun comando nuovo.
+>
+> **Non fare:**
+> - cambiare la tela del gioco, la focale o un solo pixel; la regola `tela_960`; la finestra;
+> - ridisegnare o riordinare una schermata, anche se è brutta: si annota per i nodi dopo;
+> - correggere difetti trovati per strada, se cambiano un'immagine: si riferiscono;
+> - modifiche a `docs/07` §7 e a `docs/09`;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_111_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, l'elenco per il nodo 112, scelte da guardare, non provato, prove vecchie toccate, file, righe per il LEGGIMI;
+> - `nodo_111_tela_960/`: le immagini della controprova;
+> - `v1.7.0_pilota.prz`, **registrato dopo l'ultimo ritocco**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Correzione 1.5.1 — Le piccole incoerenze della ricognizione
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; nastri di riferimento `prova_a_mano/nastri_riferimento/`, gli ultimi `v1.5.0_pilota.prz` e `v1.5.0_occhio_della_rhon.prz` col suo `.tav`), poi:
@@ -2340,3 +2392,6 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 22/12/2026 | **Uniti i tre progetti** delle sottosessioni: `docs/14` (tela 960 × 540, sette nodi), `docs/15` (simmetria NATO e nuove ricognizioni, cinque nodi), `docs/16` (mondo popolato, dieci nodi e sette lotti). Solo documenti, bozzetti e il loro script: niente è provato nel gioco | U/D | docs/09 L8, G11, D12, D13, E1 |
 | 22/12/2026 | **L'utente approva l'ordine dei lavori**: primi tre nodi della tela; fondamenta e strumenti del mondo popolato (`docs/16` A e B); «Chi ci guarda» (`docs/15` A) e le missioni nuove; il resto della tela; i lotti. **Istruzioni del nodo 110 scritte** (§6; versione 1.6.0): il nastro registra l'azione e non il punto dello schermo, formato `PRZRPLYA`, geometria a 640 × 480 congelata per i nastri vecchi, nessun pixel cambiato. Restano da chiedere, quando servono: campo visivo, colonne del pannello, schermi 2560 × 1440 (prima del nodo 112); zona dei lotti e reparti senza posizione; Prizrak fotografato alla base; I-HAWK o Pershing in crisi | U/D | docs/14 §8–9, docs/15 §8, docs/16 §9 |
 | 22/12/2026 | **Nodo 110 unito: Prizrak 1.6.0** (5346c48, tag `v1.6.0`; filtro mai intervenuto). Il nastro (`PRZRPLYA`) scrive tredici tipi d'azione al posto dei punti dello schermo; la simulazione non riceve più coordinate della tela; i formati 3–9 si leggono con `GeometriaNastro640`, scritta nel codice. Trovato e corretto un difetto che il progetto non nominava: un volo ripreso da un nastro di una versione più bassa, rivisto, divergeva (campo nuovo `versione_regole`). Verifica da build pulita dell'orchestratore: 1131 prove su 1131 (tre prove vecchie adattate al formato), impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 94 nastri fedeli su 94 (sette nuovi, cinque registrati con la 1.5.1 coi gesti che nessun nastro copriva), 43 avvii uguali agli attesi, i tavoli della 1.4.0 e della 1.5.x con gli stessi valori; un campione di 38 immagini uguale alla 1.5.1 salvo il tempo di resa e la scritta «altra versione, stesso volo». Dai prossimi nodi: i nomi dei comandi e delle zone fanno parte del formato e non si rinominano; 128 × 66 della pagina PIAN entra nello stato e resta. Non provato a mano, né col tablet. Trovato e non corretto: il tratteggio del circuito del SAU può bloccare il gioco, anche nella 1.5.1 (docs/09 D95) | U/O | docs/09 I13, L8, D95; docs/14 §2 |
+| 22/12/2026 | **L'utente conferma il campo visivo della tela nuova: 76°**, focale 614,4 px (sottosessione della tela, commit a874f58 unito in 3aa1c61). Prima del nodo 112 restano da scegliere le colonne del pannello e gli schermi 2560 × 1440 | U | docs/14 §1.3, §9; docs/09 L8 |
+| 22/12/2026 | **Correzione 1.6.1 unita: Prizrak 1.6.1** (0302ec6, tag `v1.6.1`), scelta dall'utente prima del nodo 111, che vuole immagini identiche. Il tratteggio del percorso del SAU in circuito poteva non finire e bloccare il gioco: riprodotto col nastro `v1.5.1_clic_a_caso_4_blocca_il_disegno.prz` dalla vista «basso» (la 1.5.1 fermata dopo 75 s, la 1.6.1 disegna); in una prova a caso il ciclo vecchio si bloccava su quasi tutte le spezzate. Le frazioni coi decimali in ogni carattere: «½» mancava ovunque, anche nella velocità del replay, e il fascicolo scriveva «21/2 t». Il piede «REGOLE NON STANDARD:» non compare più vuoto. Solo disegno. Verifica da build pulita: 1134 prove su 1134 (nessuna prova vecchia toccata), impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 95 nastri fedeli su 95, 43 avvii uguali agli attesi; 38 immagini uguali alla 1.6.0 salvo quelle scritte e il tempo di resa. Non provato a mano | U/O | docs/09 D94, D95 |
+| 22/12/2026 | **Istruzioni del nodo 111 scritte** (§6; versione 1.7.0): una misura sola, focale unica preparata e non applicata, rettangoli per schermata in un posto solo, uno strumento che confronta ogni schermata, una controprova a 960 × 540 fuori dal gioco. L'utente ha detto di avviarlo dopo la 1.6.1 | U/O | docs/14 §1, §8; docs/09 L8 |
