@@ -309,7 +309,7 @@ A 960 px i difetti di oggi si vedono di più. Nel fondo del bozzetto, disegnato 
 - **NITIDA (2×)**: pixel perfetti, cornice nera larga.
 - **SFUMATA**: tela a 3× (2880 × 1620) ridotta a 2560 × 1440. Riempie tutto; i pixel sono larghi 2 o 3 punti coi bordi appena mescolati. È il comportamento già scritto.
 
-**Proposta**: NITIDA resta di serie, tranne quando la scala intera copre meno del 60 % dell'area di uno schermo largo almeno 2560: lì, **al primo avvio soltanto**, si propone SFUMATA. La scelta dell'utente non si tocca più.
+**Deciso dall'utente il 22/12/2026**: NITIDA resta di serie, tranne quando la scala intera copre meno del 60 % dell'area di uno schermo largo almeno 2560: lì, **al primo avvio soltanto**, si propone SFUMATA. La scelta dell'utente non si tocca più.
 
 **Schermi non 16:9**: bande nere, mai stirare e mai allargare il campo. Un campo legato allo schermo darebbe a chi ha un 21:9 più mondo degli altri, e una geometria diversa. Nelle bande non va messo nulla.
 
@@ -474,9 +474,9 @@ L'ordine conta. Fatto il nodo 1, tutto il resto è solo disegno, salvo il casco.
 | N. | Domanda | Raccomandazione o decisione |
 |---|---|---|
 | **T1** | **Quanto mondo si vede davanti?** 76° (stesso campo verticale di oggi, bersagli più grandi del 20 %), 86° (più largo, HUD identico) o 64° (più stretto) | **DECISO, 22/12/2026: 76°** (focale 614,4 px) |
-| **T2** | **Le due colonne nuove del pannello**: motori e armi sempre in vista con gli MFD come oggi, oppure quattro colonne da 240 px con MFD più grandi, che chiedono di ridisegnare ogni pagina e un'app nuova per il tablet | **Sei colonne**; gli MFD più ricchi arrivano a pieno schermo |
-| **T3** | **A 2560 × 1440**: pixel perfetti con una cornice nera larga, oppure schermo pieno coi bordi dei pixel appena ammorbiditi | **Schermo pieno**, proposto una volta sola; l'altra resta nelle opzioni |
-| **T4** | **Quando**: tutto il passaggio di seguito, prima di simmetria NATO e mondo popolato, oppure subito i nodi 1 e 2 e il resto dopo | **Nodi 1–3 subito**: ogni schermata nuova fatta prima a 640 × 480 si rifarebbe due volte |
+| **T2** | **Le due colonne nuove del pannello**: motori e armi sempre in vista con gli MFD come oggi, oppure quattro colonne da 240 px con MFD più grandi, che chiedono di ridisegnare ogni pagina e un'app nuova per il tablet | **DECISO, 22/12/2026: sei colonne**; gli MFD più ricchi arrivano a pieno schermo |
+| **T3** | **A 2560 × 1440**: pixel perfetti con una cornice nera larga, oppure schermo pieno coi bordi dei pixel appena ammorbiditi | **DECISO, 22/12/2026: schermo pieno**, proposto una volta sola; l'altra resta nelle opzioni |
+| **T4** | **Quando**: tutto il passaggio di seguito, prima di simmetria NATO e mondo popolato, oppure subito i nodi 1 e 2 e il resto dopo | **DECISO, 22/12/2026: nodi 1–3 subito**: ogni schermata nuova fatta prima a 640 × 480 si rifarebbe due volte |
 
 ---
 
