@@ -1345,7 +1345,7 @@ public:
     const std::vector<FotogrammaFkp>& fotogrammi_fkp() const { return fkp_.fotogrammi; }
     int pellicola_fkp() const { return fkp_.rimasti; }          // i fotogrammi che restano
     bool fkp_automatico() const { return fkp_.automatico; }
-    const DatiFkp& dati_fkp() const { return dati_fkp_; }
+    const DatiFkp& dati_fkp() const { return regole_.correzione_151 ? dati_fkp_ : dati_fkp_prima_; }   // 1.5.1: coi nastri di prima, le soglie di prima
     // Il fotogramma che si scatterebbe adesso, senza toccare la pellicola né il nastro: per le prove e le istantanee. Solo disegno e conti
     FotogrammaFkp fotogramma_fkp(ModoFkp modo, bool con_immagine = true);
     void pellicola_per_prova(int n) { fkp_.rimasti = n; }   // solo per le prove: la pellicola quasi finita
@@ -3088,7 +3088,7 @@ private:
         int armi_viste = 0, colpi_visti = 0;
         std::vector<FotogrammaFkp> fotogrammi;
     } fkp_;
-    DatiFkp dati_fkp_;
+    DatiFkp dati_fkp_, dati_fkp_prima_;   // il secondo con le soglie di prima della 1.5.1
     // la resa del ФКП, sua e non quella dello schermo: la resa tiene memorie di disegno (le ombre del rilievo, le nubi) che dipendono da che
     // cosa si è disegnato prima. Questa disegna solo i fotogrammi, e si rifà a ogni partenza: nel volo e nel replay ha la stessa storia
     std::unique_ptr<ResaTerreno> resa_fkp_;

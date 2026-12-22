@@ -362,7 +362,7 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--rientro <n>` | con `--istantanea-debriefing`: dalla 1.4.0 il rientro a quel passo, 1 il rapporto rapido, 2 lo sviluppo, 3 il tavolo, 4 la velina, 5 lo schema; senza, il debriefing come prima |
 | `--tavolo <file.tav>` | con `--istantanea-debriefing` e `--istantanea-tavolo`: dalla 1.4.0 il lavoro del tavolo da quel file (si rifiuta se l'impronta del volo è un'altra) |
 | `--tavolo-foto <r>,<n>`, `--lente <u>,<v>,<x>`, `--interprete` | con `--rientro`: il rullo (0 ФКП, 1 PAN, 2 OBL, 3 IR) e il fotogramma da 1; la lente sul punto (u, v) del fotogramma a x ingrandimenti; l'interprete chiamato |
-| `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` | dalla 1.4.0, senza finestra: rigioca il nastro fino in fondo, legge il lavoro del tavolo (di serie il `.tav` accanto al nastro), disegna il rullo VAL e scrive il valore e ogni marca col suo giudizio |
+| `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` | dalla 1.4.0, senza finestra: rigioca il nastro fino in fondo, legge il lavoro del tavolo (di serie il `.tav` accanto al nastro), disegna il rullo VAL e scrive il valore e ogni marca col suo giudizio; dalla 1.5.1 per una ricognizione l'esito, il voto e il valore sugli EEI, uno per riga (prima stampava il valore del nodo 108, anche 0) |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
 Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.prz` dall'orologio del calcolatore

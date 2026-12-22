@@ -41,6 +41,7 @@ struct ClasseFascicolo {
     std::string nome;                     // del bersaglio: «Batteria I-HAWK di Reiterswiesen»; vuoto, il titolo
     std::string reparto, conta, rapporti, fonte_extra;
     bool mobile = false;
+    bool sito_fisso = false;              // 1.5.1 (regola correzione_151): il sito resta, si muovono solo i suoi velivoli (un aeroporto)
     double raggio_m = 200.0, lato_m = 480.0;
     std::array<std::string, 3> scala{"un oggetto", "una classe", "il tipo"};   // R20: rilevato, riconosciuto, identificato
     std::string sagoma;                   // il modello del tipo (data/modelli, senza «.toml»)
@@ -66,6 +67,9 @@ struct DatiFascicoli {
     std::array<double, 2> coordinate_m{200.0, 500.0}, spostato_m{500.0, 2000.0}, schizzo_m{40.0, 120.0};
     std::array<double, 2> sat_eta_g{3.0, 20.0}, sat_qualita_m{0.5, 2.0}, sat_ora{9.5, 14.0}, sat_nubi{0.0, 0.3};
     double sat_grana = 0.06;
+    // 1.5.1 (regola correzione_151): la foto più leggibile, senza passare la risoluzione della fonte
+    int sat_punti = 384, sat_punti_grande = 768;
+    double sat_grande_m = 600.0, sat_grana_fine = 0.035, sat_terreno = 0.5, sat_bordi_m = 6.0, sat_ombre = 0.8, sat_quantile = 0.004, sat_guadagno = 4.0;
     std::array<double, 2> agente_eta_g{2.0, 10.0};
     std::array<int, 2> carta_edizione{1977, 1983};
     double carta_lato_km = 8.0;
@@ -90,6 +94,12 @@ struct ErroriFasc {
     int schizzo_quanti = 0;                          // e quanti ne disegna (0: il numero giusto, è sbagliato il posto)
 };
 
+// 1.5.1 (regola correzione_151): che cosa può essere arrivato dopo il passaggio del satellite senza che il fascicolo lo sappia (l'errore «non
+// segnato»): i mezzi, i generatori su rimorchio, le difese (mobili) e le costruzioni leggere (tende, baracche, shelter, container, reti). Le opere e
+// gli edifici no: un satellite non può aver mancato per anni un terrapieno, un bunker o un hangar. Dal nome e dalla categoria del modello
+bool costruzione_leggera(const std::string& nome_modello);
+bool segnabile_dopo(const std::string& nome_modello, const std::string& categoria, bool difesa);
+
 // Un numero fra 0 e 1 dal seme e da una chiave: le estrazioni del fascicolo, senza toccare nessun generatore del volo
 double caso_fasc(std::uint64_t seme, std::uint64_t chiave);
 // Gli errori, dalla tabella. `esca_c_e`: nel mondo c'è un'esca dove il fascicolo potrebbe sbagliarsi; `elementi`: le voci dello schema;
@@ -113,6 +123,7 @@ struct ElementoFasc {
     std::vector<std::array<double, 2>> punti;   // dov'è ogni pezzo, rispetto al centro vero (m, est e nord)
     bool difesa = false;
     bool segnato = true;                        // falso: il fascicolo non lo ha (errore «non segnato»)
+    bool assente = false;                       // 1.5.1: al passaggio del satellite non c'era (i velivoli d'un aeroporto): la foto non lo mostra
 };
 
 // Un'immagine in grigi o in classi, w × h, con i metri per punto
@@ -121,9 +132,30 @@ struct ImmagineFasc {
     double m_px = 0.0;
     std::uint8_t lo = 0, hi = 15;   // i grigi fra cui sta quasi tutta l'immagine: per stenderla sugli 8 livelli del fosforo
     std::vector<std::uint8_t> p;
+    bool fine = false;              // 1.5.1: più fitta di dove si stampa: si stampa facendo la media dei punti, non prendendone uno
     bool vuota() const { return p.empty(); }
+    // La media dei grigi nel rettangolo di punti [x0, x1) × [y0, y1), coi bordi tagliati all'immagine; −1 se cade tutto fuori
+    double media(double x0, double y0, double x1, double y1) const;
+    // Il grigio del punto (x, y) d'una stampa di lw × lh punti dell'immagine intera: la media se è `fine`, se no il punto più vicino (com'era)
+    std::uint8_t stampa(int x, int y, int lw, int lh) const;
     std::uint8_t a(int x, int y) const { return p[static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)]; }
 };
+
+// 1.5.1 (regola correzione_151): la foto del satellite. La scena si disegna più fitta della foto (`fitto` punti per punto, sui due lati), e la
+// pellicola la sfoca alla risoluzione dichiarata dalla fonte: due cose più vicine di `qualita_m` restano una macchia, qualunque sia la grandezza
+// della stampa. Il conto è tutto qui, senza il volo, perché si provi da solo
+struct RipresaSatellite {
+    int w = 0, h = 0, fitto = 1;       // la foto, in punti; la scena ne ha w·fitto × h·fitto
+    double m_px = 1.0;                 // metri per punto della foto
+    double qualita_m = 1.0;            // la risoluzione della fonte (0,5–2 m)
+    double terreno = 1.0;              // quanto resta del contrasto fra gli appezzamenti (la mascheratura di stampa); 1: tutto
+    double bordi_m = 0.0;              // di quanto si frastagliano i loro margini
+    std::uint64_t seme = 0;
+    std::vector<float> scena;          // la luminanza col mondo, 0–1
+    std::vector<float> suolo;          // e del solo suolo: dove le due sono uguali è campo, dove no è un oggetto, una strada o un'ombra
+};
+// La luminanza della foto prima di nubi e grana, w × h, fra 0 e 1: il contrasto steso fra i quantili `q` e 1 − q, al più `guadagno_max` volte
+std::vector<double> sviluppa_satellite(const RipresaSatellite& r, double q, double guadagno_max);
 
 // Il fascicolo del bersaglio d'una sortita
 struct FascicoloBersaglio {

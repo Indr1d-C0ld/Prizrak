@@ -221,7 +221,8 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
         const ElementoFasc& e = f.elementi[static_cast<std::size_t>(k)];
         const std::string& c = categorie[e.nome];
         if ((tipo && e.nome == tipo->nome) || k == 0) continue;
-        if (e.difesa || c == "struttura" || c == "generatore" || c == "veicolo") segnabili.push_back(k);
+        // 1.5.1 (regola correzione_151): solo ciò che può essere arrivato da poco; a regola spenta, come prima, anche terrapieni ed edifici
+        if (regole_.correzione_151 ? segnabile_dopo(e.nome, c, e.difesa) : e.difesa || c == "struttura" || c == "generatore" || c == "veicolo") segnabili.push_back(k);
     }
 
     // --- gli errori, dal seme. Un'esca del fascicolo vuole un'esca vera nel mondo, entro 5 km (STIMA)
@@ -232,6 +233,15 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
     if (difesa_)
         for (std::size_t k = 0; k < difesa_->istanze().size(); ++k)
             if (difesa_->esca_istanza(k)) f.esche.push_back({difesa_->istanze()[k].x, difesa_->istanze()[k].y});
+    // 1.5.1 (regola correzione_151): la foto dell'esca al posto del vero vuole un bersaglio che si sposta e un'esca del suo tipo. Un centro, un
+    // impianto o un aeroporto non diventano la batteria gonfiabile lì accanto
+    if (regole_.correzione_151 && !esche.empty()) {
+        std::set<std::string> tipi;
+        if (f.classe.mobile && !f.classe.sito_fisso)
+            for (const std::string& s : f.classe.sagome_esche)
+                if (const std::string fm = dati_ + "/modelli/" + s + ".toml"; std::filesystem::exists(fm)) tipi.insert(Modello::carica(fm).nome);
+        std::erase_if(esche, [&](const Istanza* i) { return !i->modello || !tipi.count(i->modello->nome); });
+    }
     f.errori = estrai_errori(f.seme, f.tensione, dati_fasc_, f.classe.mobile, !esche.empty(), static_cast<int>(f.elementi.size()), segnabili);
     // 1.4.0 (regola tavolo_108): l'assistenza dichiarata «fascicolo senza errori» (docs/05 §12). Le estrazioni si fanno lo stesso, e si buttano
     // 1.5.0 (regola ricognizione_109): il foglio d'una ricognizione fissa l'errore. Il bersaglio al passaggio del satellite stava altrove: il
@@ -247,6 +257,12 @@ void VoloProva::prepara_fascicolo(const RichiestaFascicolo& r) {
         }
     }
     if (regole_.tavolo_108 && regole_.fascicolo_esatto) f.errori = ErroriFasc{};
+    // 1.5.1 (regola correzione_151): un sito fisso non era altrove. Al passaggio mancavano i suoi velivoli: la foto mostra i piazzali vuoti, il centro
+    // e le coordinate restano quelli del sito
+    if (regole_.correzione_151 && f.classe.sito_fisso && f.errori.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)]) {
+        f.errori.spostato_dx = f.errori.spostato_dy = 0.0;
+        for (ElementoFasc& e : f.elementi) e.assente = categorie[e.nome] == "velivolo";
+    }
     if (f.errori.non_segnato >= 0) f.elementi[static_cast<std::size_t>(f.errori.non_segnato)].segnato = false;
     f.rx = f.x, f.ry = f.y;
     if (f.errori.c_e[static_cast<std::size_t>(ErroreFasc::esca)]) {
@@ -342,7 +358,12 @@ ImmagineFasc VoloProva::fasc_satellite() {
         if (dentro && !nuovo.empty() && i.modello->nome == nuovo) return;
         Istanza q = i;
         q.relitto = false, q.resta = 0.45f, q.luce = 1.0f;
-        if (dentro && spostato && (sito || modello_mobile(*i.modello))) {
+        const bool mobile = modello_mobile(*i.modello);
+        // 1.5.1 (regola correzione_151): i velivoli d'un aeroporto al passaggio non c'erano; le opere d'una posizione (terrapieni, bunker, edifici)
+        // restano dove sono quando la batteria è altrove. Non nel foglio d'una ricognizione, dove il posto di prima è la posizione permanente
+        if (regole_.correzione_151 && dentro && spostato && f.classe.sito_fisso) {
+            if (i.modello->categoria == "velivolo") return;
+        } else if (dentro && spostato && (mobile || (sito && (!regole_.correzione_151 || f.classe.fisso.c_e)))) {
             q.x += f.errori.spostato_dx, q.y += f.errori.spostato_dy;
             q.z = terreno_.quota(q.x, q.y);
         }
@@ -362,9 +383,17 @@ ImmagineFasc VoloProva::fasc_satellite() {
     }
     if (f.errori.c_e[static_cast<std::size_t>(ErroreFasc::esca)])
         for (const Istanza& i : esche_istanze_) lista.push_back(i);
+    // 1.5.1 (regola correzione_151): più punti, disegnati fitti e sfocati alla risoluzione della fonte; a regola spenta la foto di prima
+    const bool fine = regole_.correzione_151;
+    const int lato_px = !fine ? SAT_W : f.classe.lato_m > dati_fasc_.sat_grande_m ? dati_fasc_.sat_punti_grande : dati_fasc_.sat_punti;
+    const int fitto = !fine ? 1 : lato_px > 500 ? 2 : 3, N = lato_px * fitto;
+    if (fine) {
+        im.w = im.h = lato_px, im.m_px = f.classe.lato_m / lato_px, im.fine = true;
+        im.p.assign(static_cast<std::size_t>(lato_px) * static_cast<std::size_t>(lato_px), 0);
+    }
     // la camera: a picco sul centro di allora, 20° di campo (la prospettiva quasi non si vede), il nord in alto
     const double alto = f.classe.lato_m / (2.0 * std::tan(10.0 * G));
-    const Camera cam({f.rx, f.ry, terreno_.quota(f.rx, f.ry) + alto}, 0.0, -89.5, 0.0, {0, 0, SAT_W, SAT_H}, 20.0);
+    const Camera cam({f.rx, f.ry, terreno_.quota(f.rx, f.ry) + alto}, 0.0, -89.5, 0.0, {0, 0, N, N}, 20.0);
     // la luce del passaggio: di giorno, col Sole di quell'ora. Lo stato di disegno torna com'era
     const Illuminazione salvata = il_;
     const Luce prima = luce_ora_;
@@ -376,7 +405,7 @@ ImmagineFasc VoloProva::fasc_satellite() {
         il_.sole = {std::sin(a) * std::cos(e), std::cos(a) * std::cos(e), std::sin(e)};
         il_.sole_vero = il_.sole;
     }
-    il_.ombre_modelli = 0.6;
+    il_.ombre_modelli = fine ? dati_fasc_.sat_ombre : 0.6;
     il_.ombre_rilievo = f.pass_sole_el < 20.0;
     il_.nubi.clear(), il_.dinamiche.clear(), il_.torri.clear();
     il_.pioggia_mm = {};
@@ -387,25 +416,41 @@ ImmagineFasc VoloProva::fasc_satellite() {
     if (!resa_fasc_) resa_fasc_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, precalcolo_resa_);
     resa_fasc_->pixel_per_cella = resa_->pixel_per_cella;
     std::swap(resa_, resa_fasc_);
-    Tela t;
+    Tela t(fine ? N : LARGHEZZA_TELA, fine ? N : ALTEZZA_TELA);
     resa_->disegna(t, cam, il_);
+    RipresaSatellite rs;
+    const auto luminanze = [&](std::vector<float>& v) {
+        v.resize(static_cast<std::size_t>(N) * static_cast<std::size_t>(N));
+        for (int y = 0; y < N; ++y)
+            for (int x = 0; x < N; ++x) v[static_cast<std::size_t>(y) * static_cast<std::size_t>(N) + static_cast<std::size_t>(x)] = static_cast<float>(luminanza_[t.at(x, y)]);
+    };
+    if (fine) luminanze(rs.suolo);   // il suolo da solo, prima di strade, ombre e oggetti
     mondo_sul_suolo(t, cam, il_.visibilita, 0.0);
     resa_->disegna_ombre(t, cam, lista);
     resa_->disegna_puntini(t, cam, scena_mondo_.puntini, 0.0);
     resa_->disegna_istanze(t, cam, lista, 0.0);
     std::swap(resa_, resa_fasc_);
     // la pellicola: la luminanza del giorno, l'esposizione automatica (fino a tre volte), le nubi con la loro ombra, la grana. 16 grigi
-    std::vector<double> l(static_cast<std::size_t>(SAT_W) * SAT_H);
+    std::vector<double> l(static_cast<std::size_t>(im.w) * static_cast<std::size_t>(im.h));
     double massimo = 1e-6;
-    for (int y = 0; y < SAT_H; ++y)
-        for (int x = 0; x < SAT_W; ++x) massimo = std::max(massimo, l[static_cast<std::size_t>(y) * SAT_W + static_cast<std::size_t>(x)] = luminanza_[t.at(x, y)]);
+    if (fine) {
+        luminanze(rs.scena);
+        rs.w = im.w, rs.h = im.h, rs.fitto = fitto, rs.m_px = im.m_px, rs.seme = f.seme;
+        rs.terreno = dati_fasc_.sat_terreno, rs.bordi_m = dati_fasc_.sat_bordi_m;
+        for (const FonteFasc& q : f.fonti)
+            if (q.genere == "satellite") rs.qualita_m = q.qualita_m;
+        l = sviluppa_satellite(rs, dati_fasc_.sat_quantile, dati_fasc_.sat_guadagno);
+    } else {
+        for (int y = 0; y < SAT_H; ++y)
+            for (int x = 0; x < SAT_W; ++x) massimo = std::max(massimo, l[static_cast<std::size_t>(y) * SAT_W + static_cast<std::size_t>(x)] = luminanza_[t.at(x, y)]);
+    }
     il_ = salvata;
     cambia_luce(prima);
     sole_el_ = el0, sole_az_ = az0;
-    const double guadagno = std::clamp(0.92 / massimo, 1.0, 3.0);
+    const double guadagno = fine ? 1.0 : std::clamp(0.92 / massimo, 1.0, 3.0), grana = fine ? dati_fasc_.sat_grana_fine : dati_fasc_.sat_grana;
     // le nubi: un rumore a tre ottave dal seme, tagliato alla parte coperta di quel passaggio; l'ombra spostata dal Sole (nube a 1500 m sul
     // terreno, STIMA). Il rumore ha la sua griglia in metri: la stessa nube a ogni scala
-    std::vector<double> nube(static_cast<std::size_t>(SAT_W) * SAT_H, 0.0);
+    std::vector<double> nube(l.size(), 0.0);
     const auto rumore = [&](double xm, double ym) {
         double v = 0.0, peso = 0.0;
         for (int o = 0; o < 3; ++o) {
@@ -427,11 +472,11 @@ ImmagineFasc VoloProva::fasc_satellite() {
     std::vector<double> ombra(nube.size(), 0.0);
     if (f.pass_nubi > 0.01) {
         std::vector<double> tutti;
-        for (int y = 0; y < SAT_H; ++y)
-            for (int x = 0; x < SAT_W; ++x) {
-                const double xm = f.rx + (x - SAT_W / 2.0) * im.m_px, ym = f.ry - (y - SAT_H / 2.0) * im.m_px;
-                nube[static_cast<std::size_t>(y) * SAT_W + static_cast<std::size_t>(x)] = rumore(xm, ym);
-                ombra[static_cast<std::size_t>(y) * SAT_W + static_cast<std::size_t>(x)] = rumore(xm - odx, ym - ody);
+        for (int y = 0; y < im.h; ++y)
+            for (int x = 0; x < im.w; ++x) {
+                const double xm = f.rx + (x - im.w / 2.0) * im.m_px, ym = f.ry - (y - im.h / 2.0) * im.m_px;
+                nube[static_cast<std::size_t>(y) * static_cast<std::size_t>(im.w) + static_cast<std::size_t>(x)] = rumore(xm, ym);
+                ombra[static_cast<std::size_t>(y) * static_cast<std::size_t>(im.w) + static_cast<std::size_t>(x)] = rumore(xm - odx, ym - ody);
             }
         tutti = nube;
         std::sort(tutti.begin(), tutti.end());
@@ -439,13 +484,13 @@ ImmagineFasc VoloProva::fasc_satellite() {
         for (double& q : nube) q = std::clamp((q - soglia) / 0.06, 0.0, 1.0);
         for (double& q : ombra) q = std::clamp((q - soglia) / 0.06, 0.0, 1.0);
     }
-    for (int y = 0; y < SAT_H; ++y)
-        for (int x = 0; x < SAT_W; ++x) {
-            const std::size_t k = static_cast<std::size_t>(y) * SAT_W + static_cast<std::size_t>(x);
+    for (int y = 0; y < im.h; ++y)
+        for (int x = 0; x < im.w; ++x) {
+            const std::size_t k = static_cast<std::size_t>(y) * static_cast<std::size_t>(im.w) + static_cast<std::size_t>(x);
             double v = std::clamp(l[k] * guadagno, 0.0, 1.0);
             v *= 1.0 - 0.45 * ombra[k];
             v = v * (1.0 - nube[k]) + 0.93 * nube[k];
-            v += (caso_fasc(f.seme, 10000 + k) - 0.5) * 2.0 * dati_fasc_.sat_grana;
+            v += (caso_fasc(f.seme, 10000 + k) - 0.5) * 2.0 * grana;
             im.p[k] = static_cast<std::uint8_t>(std::lround(std::clamp(v, 0.0, 1.0) * 15.0));
         }
     // il 2 e il 98 per cento dei grigi
@@ -532,7 +577,7 @@ std::string VoloProva::classe_inseguita() const {
     guarda(istanze_luoghi(), false);
     if (colonne_) guarda(colonne_->istanze(), true);
     if (!m) return "UN OGGETTO";
-    return dati_fkp_.classe(m->nome, m->categoria, marcia && oggetto_->mezzo >= 0).titolo;
+    return dati_fkp().classe(m->nome, m->categoria, marcia && oggetto_->mezzo >= 0).titolo;
 }
 
 void VoloProva::fasc_passo() {
@@ -615,7 +660,7 @@ void VoloProva::fasc_dichiara(Dichiarazione d) {
         if (meglio) {
             q.lettura = meglio->lettura;
             const ClasseFkp* cl = nullptr;
-            for (const ClasseFkp& c : dati_fkp_.classi)
+            for (const ClasseFkp& c : dati_fkp().classi)
                 if (c.nome == meglio->classe) cl = &c;
             q.letto = q.lettura == LetturaFkp::identificato ? maiuscole(meglio->nome) : q.lettura == LetturaFkp::riconosciuto && cl ? cl->titolo : q.lettura == LetturaFkp::rilevato ? std::string("UN OGGETTO") : std::string{};
         }
@@ -757,9 +802,13 @@ void VoloProva::pagina_fasc() {
                     for (int x = 0; x < 128; ++x) {
                         double e = 0.0, n = 0.0;
                         al_mondo(x + 0.5, y + 0.5, e, n);
-                        const int i = static_cast<int>(std::floor(e / im.m_px + im.w / 2.0)), j = static_cast<int>(std::floor(-n / im.m_px + im.h / 2.0));
+                        const double ui = e / im.m_px + im.w / 2.0, uj = -n / im.m_px + im.h / 2.0;
+                        const int i = static_cast<int>(std::floor(ui)), j = static_cast<int>(std::floor(uj));
                         if (i < 0 || j < 0 || i >= im.w || j >= im.h) continue;
-                        const double v = std::clamp((im.a(i, j) - im.lo) * 7.0 / (im.hi - im.lo), 0.0, 7.0);
+                        // 1.5.1: la foto fitta si riduce facendo la media dei punti sotto quello della pagina (da ×4 è uno solo)
+                        const double mezzo = 0.5 / (zoom * im.m_px);
+                        const double grigio = im.fine && mezzo > 0.75 ? im.media(ui - mezzo, uj - mezzo, ui + mezzo, uj + mezzo) : im.a(i, j);
+                        const double v = std::clamp((grigio - im.lo) * 7.0 / (im.hi - im.lo), 0.0, 7.0);
                         int g = static_cast<int>(v);
                         if ((v - g) * 16.0 > BAYER4[y & 3][x & 3]) ++g;
                         t.pixel(x, y, col(g));

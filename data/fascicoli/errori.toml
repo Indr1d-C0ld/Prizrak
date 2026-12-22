@@ -11,6 +11,14 @@
 # Gli errori per livello di tensione (docs/05 §5.3): probabilità che il seme lo scelga, STIMA da tarare. La guerra limitata e la guerra
 # convenzionale stanno nella colonna «guerra». In guerra fredda le esche sono rare (R32, dossier 40 §4.5 [A]: i gonfiabili si schierano solo
 # sotto minaccia)
+#
+# Che cosa può toccare un sito fisso (1.5.1, regola correzione_151; PROPOSTA DI GIOCO sul buon senso d'un satellite che ripassa per anni):
+#  - mobile_spostato: solo le classi mobili. Si spostano i pezzi che si muovono (mezzi, radar, lanciatori, velivoli); i terrapieni, i bunker e gli
+#    edifici restano dove sono. Un aeroporto (sito_fisso) non si sposta: al passaggio mancavano i velivoli;
+#  - esca: solo un bersaglio mobile, e un'esca del suo tipo;
+#  - non_segnato: solo ciò che può essere arrivato da poco: mezzi, generatori su rimorchio, difese mobili, costruzioni leggere (tende, baracche,
+#    shelter, container, reti). Mai terrapieni, bunker, hangar, caserme, radome;
+#  - coordinate e schizzo: qualunque bersaglio. Sono sbagli di chi scrive o di chi disegna, non cambiamenti del mondo.
 [errori.guerra_fredda]
 mobile_spostato = 0.20    # bersaglio mobile spostato (batteria, colonna, velivoli): solo per le classi mobili
 esca = 0.05               # esca al posto del vero, o insieme
@@ -48,6 +56,17 @@ ora_passaggio = [9.5, 14.0]     # ora locale del passaggio utile: di giorno, col
 nubi = [0.0, 0.3]               # la parte dell'ingrandimento coperta da nubi: in Europa centrale molte riprese vanno a vuoto (dossier 18 §4.2 [M]); al
                                 # reggimento arriva una ripresa usabile, con qualche nube (STIMA)
 grana = 0.06                    # l'ampiezza della grana sui 16 grigi, frazione del pieno (PROPOSTA DI GIOCO: «grana evidente», dossier 18 §4.3)
+# 1.5.1 (regola correzione_151): la stampa più leggibile. La risoluzione resta `qualita_m`: la scena si disegna fitta e poi si sfoca con una
+# gaussiana larga a metà altezza quanto la risoluzione della fonte (CALCOLO); i punti in più non portano dettagli in più
+punti = 384                     # punti per lato della stampa: 0,83 m sui 320 m della batteria, sotto la risoluzione tipica (CALCOLO)
+punti_grande = 768              # e per i lati grandi: 1,8 m sui 1400 m dell'aeroporto (CALCOLO)
+grande_m = 600.0                # da questo lato in su la stampa è quella grande (PROPOSTA DI GIOCO)
+grana_fine = 0.035              # la grana della stampa fitta: più punti, più fini, meno ampi (PROPOSTA DI GIOCO, taratura a occhio)
+terreno = 0.5                   # quanto resta del contrasto fra gli appezzamenti, come una mascheratura in stampa (PROPOSTA DI GIOCO)
+bordi_m = 6.0                   # di quanto si frastagliano i margini degli appezzamenti, disegnati dal motore a rettangoli (STIMA)
+ombre = 0.8                     # la forza delle ombre dei modelli, dal Sole del passaggio; prima 0,6 (STIMA)
+quantile = 0.004                # il contrasto si stende fra questo quantile e il suo opposto (PROPOSTA DI GIOCO)
+guadagno_max = 4.0              # al più di tante volte: una foto smorta resta smorta (PROPOSTA DI GIOCO)
 
 [fonti.agente]                  # agenti del GRU e della Stasi: schizzi, descrizioni, orari (dossier 18 §9.1 [M]; dettagli [B])
 nome = "schizzo d'agente"

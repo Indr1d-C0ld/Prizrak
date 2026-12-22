@@ -211,6 +211,9 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 1.5.0: le missioni di ricognizione e «Occhio della Rhön» (regola ricognizione_109). Un nastro di prima non ne ha: il mondo, il giorno e il
         // voto di prima
         if (letti >= 2 && (a < 1 || (a == 1 && b < 5))) live_->opzioni_gioco().regole.ricognizione_109 = false;
+        // 1.5.1: le soglie dei posti comando, gli errori del fascicolo, la foto del satellite e la riga delle difese (regola correzione_151). Il
+        // confronto guarda tutti e tre i numeri: un nastro 1.5.0 è di prima
+        if (letti >= 2 && (a < 1 || (a == 1 && (b < 5 || (b == 5 && k < 1))))) live_->opzioni_gioco().regole.correzione_151 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

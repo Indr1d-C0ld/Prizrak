@@ -120,6 +120,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     segni_civili_ = DatiSegniCivili::carica(d + "/traffico_aereo/segni_civili.toml");
     errore_ = DatiErrore::carica(d + "/scenari/errore_095.toml");   // 0.95
     dati_fkp_ = DatiFkp::carica(d + "/sensori/fkp.toml");            // 1.1.0: il ФКП e la fisica dell'immagine
+    dati_fkp_prima_ = dati_fkp_.prima_della_151();
     dati_rakurs_ = DatiRakurs::carica(d + "/sensori/rakurs.toml");   // 1.2.0: il contenitore «Rakurs»
     dati_fasc_ = DatiFascicoli::carica(d + "/fascicoli");             // 1.3.0: il fascicolo del bersaglio
     if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);

@@ -341,6 +341,7 @@ pagina REG anche.
 **Che cosa vale una foto.** I sovietici non davano gradi alle foto: il manuale del 1957 dà, per ogni classe d'oggetto, la
 **scala** a cui «si decifra senza particolari difficoltà» [A]. Il gioco ne ricava il dettaglio sul terreno che serve per
 riconoscere la classe (CALCOLO), e per identificare il tipo lo divide per 1,6, il rapporto fra i cicli di Johnson (STIMA).
+La tabella non ha la voce «posto comando»: dalla 1.5.1 il gioco usa la riga più vicina, «trincee e fossi» (STIMA).
 La scala da 0 a 9 della pagina FOTO è la NIIRS americana degli anni Settanta ridotta al dettaglio sul terreno: uno strumento
 del gioco per mettere in fila i fotogrammi, non un documento sovietico.
 
@@ -406,6 +407,7 @@ annotata e descrizione su scheda a finestra, dal 1971 [M].
 **Il satellite.** Lo Yantar-4K2 «Kobalt», a pellicola, fu il cavallo da tiro del periodo: 8 lanci l'anno dal 1984 [A], circa due mesi
 in orbita, capsule piccole e modulo principale [B]. A un reggimento arrivavano di norma prodotti derivati, ingrandimenti scelti [B].
 Gli orari dei passaggi si calcolavano giorni prima, da tutte e due le parti, e si copriva quello che si poteva [M].
+Dalla 1.5.1 la foto del gioco è stampata meglio, ma non vede di più: la sfocatura è quella della scala dichiarata (0,5–2 m, STIMA).
 
 **Che cosa è ricostruito.** I nomi d'epoca d'un fascicolo di reggimento («паспорт объекта», «карточка цели», «формуляр цели») **non
 si sono trovati** come documenti della ricognizione aerea sovietica, e il suo formato nemmeno (dossier 40 §6.1). La forma del gioco —

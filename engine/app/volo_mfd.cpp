@@ -1039,7 +1039,7 @@ void VoloProva::pagina_reg() {
             if (f.nastro_s >= 0.0) t.linea_verticale(4 + static_cast<int>(f.nastro_s / NASTRO_MAX_S * 119.0), 11, 13, static_cast<std::uint8_t>(C + 6));
     if (fkp) {
         const std::string modo = fkp_.rimasti <= 0 ? "FINITA" : fkp_.automatico ? "AUT" : "MANO";
-        scrivi(4, 81, "ФКП " + std::to_string(fkp_.rimasti) + "/" + std::to_string(dati_fkp_.fotogrammi) + " " + modo, fkp_.rimasti <= 0 ? 7 : 6);
+        scrivi(4, 81, "ФКП " + std::to_string(fkp_.rimasti) + "/" + std::to_string(dati_fkp().fotogrammi) + " " + modo, fkp_.rimasti <= 0 ? 7 : 6);
     }
     // gli ultimi segni, coi più recenti in fondo
     const std::size_t quanti = fkp ? 5 : 6;

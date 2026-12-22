@@ -177,6 +177,19 @@ ValoreInformazione ScenaMissione::valore_informazione() const {
     return valuta(foto, marche_tavolo(), c, dati_tavolo(), volo_->dati_fkp());
 }
 
+std::string ScenaMissione::riga_valore() const {
+    // 1.5.1: una ricognizione vale sugli EEI (nodo 109) e dà l'esito e il voto; le altre missioni hanno il valore del nodo 108
+    char b[240];
+    if (const auto& g = missione_->giudizio_ricognizione())
+        std::snprintf(b, sizeof b, "ricognizione %s, voto %d, valore %.4f su %.1f (somma %.4f, tempestività %.4f, politico %.2f)", nome_esito(missione_->esito()), missione_->voto(), g->totale,
+                      g->pieno, g->somma, g->tempestivita, g->politico);
+    else {
+        const ValoreInformazione v = valore_informazione();
+        std::snprintf(b, sizeof b, "valore %.4f (somma %.4f, tempestività %.4f, politico %.2f)", v.totale, v.somma, v.tempestivita, v.politico);
+    }
+    return b;
+}
+
 void ScenaMissione::carica_tavolo(const std::string& file) {
     LavoroTavolo l = LavoroTavolo::carica(file);
     if (l.impronta != registro_.testa.impronta_finale && l.impronta != impronta()) throw std::runtime_error("tavolo: " + file + " non è di questo volo (impronta diversa)");
@@ -815,7 +828,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
         const int lato = std::min(rf.w, rf.h);
         for (int y = 0; y < lato; ++y)
             for (int x = 0; x < lato; ++x)
-                t.pixel(rf.x + (rf.w - lato) / 2 + x, rf.y + (rf.h - lato) / 2 + y, static_cast<std::uint8_t>(tinta::FOTO + std::min<int>(fa.satellite.a(x * fa.satellite.w / lato, y * fa.satellite.h / lato), 15)));
+                t.pixel(rf.x + (rf.w - lato) / 2 + x, rf.y + (rf.h - lato) / 2 + y, static_cast<std::uint8_t>(tinta::FOTO + fa.satellite.stampa(x, y, lato, lato)));
         b7_.disegna(t, rf.x + 4, rf.y + 4, "LAMPO: IL SATELLITE DEL FASCICOLO", tinta::MATITA_ROSSA + 1);
     } else {
         stampa_foto_tavolo(t, f, rf, false);
@@ -934,7 +947,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
             const int lato = 84;
             for (int yy = 0; yy < lato; ++yy)
                 for (int xx = 0; xx < lato; ++xx)
-                    t.pixel(x0 + xx, 336 + yy, static_cast<std::uint8_t>(tinta::FOTO + std::min<int>(fa.satellite.a(xx * fa.satellite.w / lato, yy * fa.satellite.h / lato), 15)));
+                    t.pixel(x0 + xx, 336 + yy, static_cast<std::uint8_t>(tinta::FOTO + fa.satellite.stampa(xx, yy, lato, lato)));
             b7_.disegna(t, x0 + lato + 6, 336, "IL FASCICOLO:", tinta::S_GRIGIO);
             b7_.disegna(t, x0 + lato + 6, 346, "SATELLITE", tinta::S_GRIGIO);
         }
@@ -1126,14 +1139,51 @@ void ScenaMissione::foto_valore(Tela& t) {
     const DatiTavolo& d = dati_tavolo();
     const DatiFkp& df = volo_->dati_fkp();
     const TempiRientro tm = tempi_del_rientro();
-    b7_.disegna(t, 12, 26, "IL VALORE DELL'INFORMAZIONE · FUORI DAL VOTO E DALL'ESITO", tinta::S_NERO);
+    // 1.5.1: una ricognizione mostra il suo giudizio sugli EEI (nodo 109), quello che dà l'esito e il voto. Le voci del nodo 108, tutte al livello
+    // «riconoscere», lì possono dare zero e non sono il suo valore
+    const std::optional<GiudizioRicognizione> ric = missione_ ? missione_->giudizio_ricognizione() : std::nullopt;
+    const bool eei = ric && ric->c_e;
+    b7_.disegna(t, 12, 26, eei ? "IL VALORE DELL'INFORMAZIONE · DÀ L'ESITO E IL VOTO" : "IL VALORE DELL'INFORMAZIONE · FUORI DAL VOTO E DALL'ESITO", tinta::S_NERO);
     if (materiale_del_volo()) {
         t.cornice(500, 38, 126, 12, tinta::S_NERO);
         b7_.disegna(t, 563, 40, "0: AL TAVOLO", tinta::S_NERO, Allinea::centro);
     }
     b7_.disegna(t, 12, 38, "STIMA DA TARARE (DOCS/05 PAR. 8.1). NEL VOTO SOLO DALLE MISSIONI DI RICOGNIZIONE", tinta::S_GRIGIO);
     int y = 54;
-    if (!v.c_e) {
+    if (eei) {
+        const GiudizioRicognizione& g = *ric;
+        static constexpr int X[] = {12, 222, 290, 336, 382, 436, 468, 512, 560};
+        static constexpr const char* TESTE[] = {"EEI", "COMPITO", "COPERT.", "QUALITÀ", "GIUSTEZZA", "PESO", "NUOVO", "ESCHE", "VALORE"};
+        for (int k = 0; k < 9; ++k) b7_.disegna(t, X[k], y, TESTE[k], tinta::S_GRIGIO);
+        y += 11;
+        for (const RigaEei& r : g.righe) {
+            if (y > 160) break;
+            b7_.disegna(t, X[0], y, taglia(b7_, maiuscole_t(r.nome), 208), tinta::S_NERO);
+            b7_.disegna(t, X[1], y, nome_compito(r.compito), tinta::S_NERO);
+            b7_.disegna(t, X[2], y, numero(r.copertura, 2), tinta::S_NERO);
+            b7_.disegna(t, X[3], y, numero(r.qualita, 2), tinta::S_NERO);
+            b7_.disegna(t, X[4], y, numero(r.giustezza, 2, true), r.giustezza < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+            b7_.disegna(t, X[5], y, numero(r.peso, 0), tinta::S_NERO);
+            b7_.disegna(t, X[6], y, r.nuovo > 1.0 ? "×" + numero(r.nuovo, 0) : "—", r.nuovo > 1.0 ? tinta::MATITA_BLU + 1 : tinta::S_GRIGIO);
+            b7_.disegna(t, X[7], y, r.esche_viste > 0 ? "×" + numero(r.esche, 2) : "—", r.esche_viste > 0 ? tinta::S_NERO : tinta::S_GRIGIO);
+            b7_.disegna(t, X[8], y, numero(r.valore + 0.0, 2, true), r.valore < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+            b7_.disegna(t, X[0] + 10, y + 9, r.perche, tinta::S_GRIGIO);
+            y += 19;
+        }
+        b7_.disegna(t, X[0], y, "ESCHE E MARCHE SENZA OGGETTO", tinta::MATITA_ROSSA + 1);
+        b7_.disegna(t, X[8], y, numero(g.fuori + 0.0, 2, true), g.fuori < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+        y += 12;
+        t.linea_orizzontale(12, 626, y, tinta::FOGLIO + 8);
+        y += 4;
+        b7_.disegna(t, 12, y, "SOMMA " + numero(g.somma, 2, true) + " × TEMPESTIVITÀ " + numero(g.tempestivita, 2) + " × POLITICO " + numero(g.politico, 1) + " = " + numero(g.totale, 2, true) + " SU " +
+                                  numero(g.pieno, 1) + ", IL " + numero(g.parte * 100.0, 0) + " %", tinta::S_NERO);
+        b10_.disegna(t, 626, y - 2, "VALORE " + numero(g.totale, 2, true), g.totale < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1, Allinea::destra);
+        y += 11;
+        std::string es = maiuscole_t(nome_esito(missione_->esito()));
+        b7_.disegna(t, 12, y, "MISSIONE " + es + ", VOTO " + std::to_string(missione_->voto()) + " · " + nome_visti(g.visti) +
+                                  (g.traccia_massima_s > 0.0 ? " · TRACCIA TENUTA " + numero(g.traccia_s, 0) + " S SU " + numero(g.traccia_massima_s, 0) + " AMMESSI" : std::string{}), tinta::S_NERO);
+        y += 12;
+    } else if (!v.c_e) {
         scrivi(t, 12, y, "Questa missione non ha un bersaglio col suo fascicolo: le marche si giudicano, il valore non si conta.", 12);
         y += 18;
     } else {

@@ -24,6 +24,8 @@ struct ClasseFkp {
     std::vector<std::string> nomi;        // pezzi del nome del modello, in minuscolo, che la danno
     double riconosce_m = 0.67;            // m al suolo per coppia di righe: fin qui si legge la classe
     double identifica_m = 0.31;           // e fin qui il tipo
+    double riconosce_prima_m = 0.0;       // le soglie di prima della 1.5.1 (regola correzione_151 spenta), dove sono cambiate; 0: le stesse
+    double identifica_prima_m = 0.0;
 };
 
 struct DatiFkp {
@@ -49,6 +51,8 @@ struct DatiFkp {
     std::vector<ClasseFkp> classi;        // in ordine: vince la prima che combacia; l'ultima vale per tutto il resto
 
     static DatiFkp carica(const std::string& file);   // senza il file, i valori qui sopra e le classi di serie
+    // Gli stessi dati con le soglie di prima della 1.5.1, per i nastri di prima
+    DatiFkp prima_della_151() const;
     // La classe d'un modello del mondo, dal nome e dalla categoria. `in_marcia`: un mezzo d'una colonna che si muove
     const ClasseFkp& classe(const std::string& nome_modello, const std::string& categoria, bool in_marcia) const;
     bool e_rete(const std::string& nome_modello) const;

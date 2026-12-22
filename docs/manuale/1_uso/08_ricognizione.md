@@ -193,7 +193,8 @@ quello di «Cavalleria a terra» sono scritti a mano; gli altri si fanno dalla c
 colonna, impianto, aeroporto degli elicotteri). Dentro:
 - la **carta** 1:50 000 attorno alle coordinate del bersaglio, con la rotta, la croce e la direzione d'arrivo;
 - la **foto del satellite** a pellicola «Kobalt», con i suoi giorni, l'ora del passaggio e la scala (0,5–2 m), le nubi di quel
-  giorno e la grana; nord in alto;
+  giorno e la grana; nord in alto. *Dalla 1.5.1* è una stampa più fitta e contrastata: si contano i terrapieni e i mezzi. La
+  risoluzione resta quella scritta sotto la foto: due cose più vicine restano una macchia, anche ingrandendo;
 - lo **schizzo d'agente**, coi suoi giorni: i pezzi a matita, numerati;
 - lo **schema**: che cosa c'è (quanti, che cosa, le misure), che cosa conta, le difese note, i rapporti degli equipaggi;
 - le **sagome** del tipo, dall'alto e di fianco, e degli oggetti finti noti;
@@ -205,7 +206,9 @@ differenze sono vere. E il fascicolo **può sbagliare**, come sbagliavano quelli
 bersaglio mobile al passaggio stava altrove, se l'intelligence ha preso un'esca per il vero (solo se un'esca nel mondo c'è), se
 manca una costruzione o una difesa arrivata dopo, se le coordinate sono sbagliate di 200–500 m, se lo schizzo è superato. In
 guerra fredda gli errori sono più rari, in crisi e in guerra più frequenti (volume 2, §E5.3.26). **Il mondo del volo non cambia**:
-cambia solo che cosa dice il fascicolo. Che cosa era sbagliato lo sapete al debriefing.
+cambia solo che cosa dice il fascicolo. *Dalla 1.5.1* gli errori stanno a ciò che un satellite può davvero mancare: arrivano dopo la
+foto solo mezzi, difese mobili e costruzioni leggere (mai un terrapieno o un hangar); se la batteria era altrove, i terrapieni e gli
+edifici sono rimasti dov'erano; un aeroporto non si sposta, ma i suoi elicotteri quel giorno potevano non esserci. Che cosa era sbagliato lo sapete al debriefing.
 
 **Nel briefing** il cartellino **FASCICOLO DEL BERSAGLIO**, in alto accanto a quello del carico, apre il fascicolo sul tavolo:
 cinque pagine (carta; foto e schizzo; schema; sagome; criteri, fonti e luce). Un clic a destra del foglio volta avanti, a sinistra
@@ -358,7 +361,8 @@ Se marcate anche voi lo stesso pezzo, conta la vostra marca.
 ### 8.7.5 Il valore dell'informazione
 
 Al debriefing, pagina FOTO, il settimo rullo **VAL**. **Non entra nel voto né nell'esito delle missioni d'attacco**: è un numero a sé,
-una STIMA da tarare. Dalla 1.5.0, nelle **missioni di ricognizione**, diventa il voto (§8.8).
+una STIMA da tarare. Dalla 1.5.0, nelle **missioni di ricognizione**, diventa il voto (§8.8); dalla 1.5.1 lì il rullo VAL mostra gli
+EEI uno per uno (copertura, qualità, giustezza, peso, nuovo, esche, il perché), la parte del valore pieno, l'esito e il voto.
 
     valore = Σ voci ( copertura × qualità × giustezza × peso × nuovo ) × tempestività × politico
 

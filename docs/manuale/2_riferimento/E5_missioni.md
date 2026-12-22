@@ -2075,6 +2075,17 @@ contraerea (Vulcan, Stinger, Roland, Gepard, Chaparral, Redeye, ZU-23, Shilka, R
 | coordinate sbagliate | 10 % | 10 % | 15 % | le coordinate e la croce della carta 200–500 m più in là; la foto no | STIMA (docs/05 §5.3) |
 | schizzo sbagliato o superato | 30 % | 30 % | 40 % | una voce disegnata 40–120 m più in là, o con un pezzo in più o in meno | STIMA |
 
+**Che cosa può toccare un sito fisso** (dalla 1.5.1, regola `correzione_151`; PROPOSTA DI GIOCO: un satellite ripassa per anni).
+
+| Errore | A regola accesa |
+|---|---|
+| mobile spostato | nella foto si spostano solo i pezzi che si muovono; terrapieni, bunker ed edifici restano dove sono. Una classe `sito_fisso` (l'aeroporto degli elicotteri) non si sposta: centro e coordinate giusti, mancano i velivoli (`ElementoFasc::assente`). Eccezione il fascicolo `[fisso]` di «Occhio della Rhön»: il posto di prima è la posizione permanente, coi suoi terrapieni |
+| esca | solo per una classe mobile, e un'esca d'un modello fra le sue `sagome_esche` |
+| non segnato | `segnabile_dopo`: difese, mezzi, generatori, costruzioni leggere (tende, baracche, shelter, container, reti). Prima anche terrapieni ed edifici: in «Porta aperta» mancavano i sei ferri di cavallo |
+| coordinate, schizzo | come prima: sono sbagli di chi scrive o disegna |
+
+Le probabilità e le estrazioni dal seme non cambiano; cambia l'elenco da cui si pesca la voce non segnata.
+
 **Le fonti.** Il satellite «Kobalt»: 3–20 giorni (docs/05 §5.2, STIMA), scala dell'ingrandimento 0,5–2 m (dossier 18 §4.3; l'originale
 0,3–0,5 m [B], §4.1), passaggio fra le 9:30 e le 14 (STIMA), nubi sullo 0–30 % (STIMA), grana ±6 % (PROPOSTA DI GIOCO). La carta
 1:50 000: edizione 1977–1983 (STIMA), 8 km di lato (PROPOSTA DI GIOCO). L'agente: 2–10 giorni (STIMA). Per «Porta aperta» anche
@@ -2087,6 +2098,15 @@ resa sua (come il ФКП e il «Rakurs»), la luce del giorno col Sole del passa
 terreno, le strade, i puntini; la difesa, le strutture, i corpi del mondo del bersaglio e della foto (i mobili spostati se l'errore
 c'è), le esche solo se il fascicolo le ha prese per il vero. Poi l'esposizione (fino a tre volte), le nubi (un rumore a tre ottave dal
 seme, tagliato alla parte coperta, con l'ombra spostata dal Sole a 1500 m: STIMA) e la grana. Lo stato di disegno torna com'era.
+**La foto dalla 1.5.1** (regola `correzione_151`; a regola spenta quella qui sopra). 384 × 384 punti (0,83 m sui 320 m della batteria),
+768 × 768 per i lati oltre 600 m (1,8 m sull'aeroporto). La scena si disegna a tre punti per punto (due per la grande) su una tela sua,
+letta due volte: col solo suolo e poi con tutto. `sviluppa_satellite`: dal suolo si toglie metà del contrasto fra gli appezzamenti e se ne
+frastagliano i margini (6 m, STIMA), gli oggetti e le ombre restano interi; la media toglie il retino; una **gaussiana larga a metà
+altezza quanto la risoluzione della fonte** sfoca il resto, così la stampa non passa mai il limite vero (d'una riga alternata col
+periodo di mezza risoluzione resta meno dello 0,1 %, di quattro volte il 76–80 %: misura); il contrasto si stende fra i quantili 0,4 % e
+99,6 %, al più quattro volte. Ombre dal Sole del passaggio a 0,8, poi le nubi di prima e la grana a ±3,5 %. Chi stampa più piccolo fa la
+media dei punti. I numeri in `[fonti.satellite]` di `errori.toml`, PROPOSTA DI GIOCO o STIMA uno per uno. **Limiti del motore**: gli
+appezzamenti sono rettangoli e la copertura del suolo è a celle, che negli abitati si vedono ancora; un mezzo resta di pochi punti.
 **La carta**: 160 × 160 celle da 50 m attorno alle coordinate del fascicolo, il suolo e le curve ogni 20 m (la quinta ingrossata).
 **Le sagome**: le facce del modello proiettate dall'alto e di fianco, piene, in 56 × 30.
 
@@ -2226,7 +2246,7 @@ regole dell'intestazione (`r_fascicolo_esatto=1`), come «nome automatico».
 
 **Misure.** «Porta aperta» col pilota di prova: atterraggio 11:27, rapporto 11:47, laboratorio 12:27, sviluppo 52 min, tavolo 13:19,
 comando 13:40; 351 fotogrammi del ФКП; l'interprete (ufficiale: guerra convenzionale) fa 23 marche e scambia per HPI il BCC,
-identificato al limite. Il ФКП a 2–5 km dalla batteria **rileva** quasi tutti i pezzi e ne riconosce pochi: la copertura «riconoscere»
+identificato al limite (dalla 1.5.1, con le soglie nuove, lo riconosce come posto comando e basta). Il ФКП a 2–5 km dalla batteria **rileva** quasi tutti i pezzi e ne riconosce pochi: la copertura «riconoscere»
 resta bassa, e il valore lo dice. Il disegno del tavolo costa circa 4 ms.
 
 ### E5.3.28 Il tipo di missione «ricognizione» e «Occhio della Rhön» (nodo 109)
@@ -2291,6 +2311,10 @@ Per ogni altra missione `MondoMissione` è vuoto: niente cambia.
 **Il fascicolo fissato.** `[fisso]` nel foglio del fascicolo: età e scala del satellite, ora del passaggio, nubi, età dello schizzo, anno
 della carta, lo spostamento del mobile (verso e metri) e le parole dello schizzo. Gli errori dal seme si estraggono e si buttano; resta il
 mobile spostato, con la batteria al passaggio dalla parte opposta al verso. L'assistenza «fascicolo senza errori» toglie anche questo.
+
+**Il valore da leggere** (dalla 1.5.1). `ScenaMissione::riga_valore` dà il giudizio sugli EEI, l'esito e il voto per una ricognizione, la
+formula del nodo 108 per le altre: la usa `--istantanea-tavolo`. Il rullo VAL (`foto_valore`) in ricognizione mostra gli EEI. Il conto
+non è cambiato: fino alla 1.5.0 i due posti leggevano le voci del nodo 108, tutte al livello «riconoscere», che qui possono dare zero.
 
 **Il giorno.** Una ricognizione vola il giorno della `data` del suo foglio (come gli esercizi dalla 0.73.1): il cielo, la Luna e il
 calendario di quella notte.

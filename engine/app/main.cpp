@@ -542,12 +542,15 @@ int istantanea_tavolo(const std::string& dati, const std::string& file, const st
     ScenaMissione& m = r.dal_vivo();
     m.carica_tavolo(tav);
     if (interprete_scelto) m.lavoro_tavolo().interprete = true;
+    m.rigiudica();   // 1.5.1: come in volo, con l'interprete se c'è
     const ValoreInformazione v = m.valore_informazione();
     Tela t;
     m.disegna_valore(t);
     t.salva_bmp(file, m.palette());
-    std::printf("%s: nastro v%s, %s; tavolo %s: %zu marche (%zu del pilota), valore %.4f (somma %.4f, tempestività %.4f, politico %.2f)\n", file.c_str(), r.nastro().testa.versione.c_str(),
-                r.divergenza() ? "DIVERGE" : "fedele", tav.c_str(), v.marche.size(), m.lavoro_tavolo().marche.size(), v.totale, v.somma, v.tempestivita, v.politico);
+    std::printf("%s: nastro v%s, %s; tavolo %s: %zu marche (%zu del pilota), %s\n", file.c_str(), r.nastro().testa.versione.c_str(), r.divergenza() ? "DIVERGE" : "fedele", tav.c_str(),
+                v.marche.size(), m.lavoro_tavolo().marche.size(), m.riga_valore().c_str());
+    if (const auto& g = m.missione().giudizio_ricognizione())   // 1.5.1: gli EEI, uno per riga
+        for (const std::string& riga : g->righe_testo()) std::printf("  %s\n", riga.c_str());
     for (std::size_t k = 0; k < v.marche.size(); ++k)
         std::printf("  marca %zu %s %s %d (%.1f, %.1f): %s, %+.2f%s\n", k + 1, v.marche[k].autore == AutoreMarca::pilota ? "P" : "I", sigla_rullo(v.marche[k].rullo), v.marche[k].fotogramma + 1,
                     v.marche[k].u, v.marche[k].v, nome_giudizio(v.esiti[k].giudizio), v.esiti[k].punti, v.esiti[k].oltre_il_grado ? " (oltre il grado)" : "");

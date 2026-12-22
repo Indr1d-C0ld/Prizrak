@@ -46,6 +46,7 @@ void leggi_classe(const toml::table& q, ClasseFascicolo& c) {
     c.rapporti = q["rapporti"].value_or(c.rapporti);
     c.fonte_extra = q["fonte_extra"].value_or(c.fonte_extra);
     c.mobile = q["mobile"].value_or(c.mobile);
+    c.sito_fisso = q["sito_fisso"].value_or(c.sito_fisso);
     c.raggio_m = q["raggio_m"].value_or(c.raggio_m);
     c.lato_m = q["lato_m"].value_or(c.lato_m);
     coppia(q["scala"], c.scala);
@@ -121,6 +122,16 @@ DatiFascicoli DatiFascicoli::carica(const std::string& cartella) {
         coppia(t["fonti"]["satellite"]["ora_passaggio"], d.sat_ora);
         coppia(t["fonti"]["satellite"]["nubi"], d.sat_nubi);
         d.sat_grana = t["fonti"]["satellite"]["grana"].value_or(d.sat_grana);
+        const auto sat = t["fonti"]["satellite"];   // 1.5.1
+        d.sat_punti = std::clamp(sat["punti"].value_or(d.sat_punti), 64, 1024);
+        d.sat_punti_grande = std::clamp(sat["punti_grande"].value_or(d.sat_punti_grande), 64, 1024);
+        d.sat_grande_m = sat["grande_m"].value_or(d.sat_grande_m);
+        d.sat_grana_fine = sat["grana_fine"].value_or(d.sat_grana_fine);
+        d.sat_terreno = sat["terreno"].value_or(d.sat_terreno);
+        d.sat_bordi_m = sat["bordi_m"].value_or(d.sat_bordi_m);
+        d.sat_ombre = sat["ombre"].value_or(d.sat_ombre);
+        d.sat_quantile = sat["quantile"].value_or(d.sat_quantile);
+        d.sat_guadagno = sat["guadagno_max"].value_or(d.sat_guadagno);
         d.nome_satellite = t["fonti"]["satellite"]["nome"].value_or(d.nome_satellite);
         coppia(t["fonti"]["agente"]["eta_giorni"], d.agente_eta_g);
         d.nome_agente = t["fonti"]["agente"]["nome"].value_or(d.nome_agente);
@@ -157,6 +168,20 @@ ClasseFascicolo DatiFascicoli::foglio(const std::string& cartella, const std::st
         if (c.chiave.empty()) c.chiave = chiave;
     }
     return c;
+}
+
+bool costruzione_leggera(const std::string& nome_modello) {
+    std::string n = nome_modello;
+    for (char& c : n) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c + 32 : c);
+    // «Blocco … prefabbricato della caserma» è un edificio: conta solo la baracca
+    for (const char* k : {"tenda ", "tende", "baracca", "baracche", "shelter", "container", "rete mimetica"})
+        if (n.find(k) != std::string::npos) return n.find("terminal") == std::string::npos && n.find("porta") == std::string::npos && n.find("bunker") == std::string::npos;
+    return false;
+}
+
+bool segnabile_dopo(const std::string& nome_modello, const std::string& categoria, bool difesa) {
+    if (categoria == "struttura") return costruzione_leggera(nome_modello);   // anche una «postazione» scavata è un'opera
+    return difesa || categoria == "veicolo" || categoria == "generatore" || categoria == "mezzo";
 }
 
 double caso_fasc(std::uint64_t seme, std::uint64_t chiave) {
@@ -196,6 +221,89 @@ ErroriFasc estrai_errori(std::uint64_t seme, TensioneFasc t, const DatiFascicoli
         }
     }
     return e;
+}
+
+double ImmagineFasc::media(double x0, double y0, double x1, double y1) const {
+    if (x1 <= 0.0 || y1 <= 0.0 || x0 >= w || y0 >= h) return -1.0;
+    const int a0 = std::max(static_cast<int>(std::floor(x0 + 0.5)), 0), b0 = std::max(static_cast<int>(std::floor(y0 + 0.5)), 0);
+    const int a1 = std::min(std::max(static_cast<int>(std::floor(x1 + 0.5)), a0 + 1), w), b1 = std::min(std::max(static_cast<int>(std::floor(y1 + 0.5)), b0 + 1), h);
+    if (a0 >= a1 || b0 >= b1) return -1.0;
+    int somma = 0;
+    for (int j = b0; j < b1; ++j)
+        for (int i = a0; i < a1; ++i) somma += a(i, j);
+    return static_cast<double>(somma) / ((a1 - a0) * (b1 - b0));
+}
+
+std::uint8_t ImmagineFasc::stampa(int x, int y, int lw, int lh) const {
+    if (!fine || lw >= w) return std::min<std::uint8_t>(a(x * w / lw, y * h / lh), 15);
+    const double v = media(static_cast<double>(x) * w / lw, static_cast<double>(y) * h / lh, static_cast<double>(x + 1) * w / lw, static_cast<double>(y + 1) * h / lh);
+    return static_cast<std::uint8_t>(std::clamp(static_cast<int>(std::lround(v)), 0, 15));
+}
+
+std::vector<double> sviluppa_satellite(const RipresaSatellite& r, double q, double guadagno_max) {
+    const int W = r.w * r.fitto, H = r.h * r.fitto;
+    const auto ind = [W](int x, int y) { return static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(x); };
+    const double m_f = r.m_px / r.fitto;   // metri per punto della scena
+    double medio = 0.0;
+    for (const float v : r.suolo) medio += v;
+    medio /= std::max<double>(static_cast<double>(r.suolo.size()), 1.0);
+    // uno scarto liscio dal seme, su una griglia in punti della scena: i margini degli appezzamenti non sono righe diritte
+    const auto scarto = [&](int x, int y, double passo, std::uint64_t chi) {
+        const double gx = x / passo, gy = y / passo, fx = std::floor(gx), fy = std::floor(gy), u = gx - fx, v = gy - fy;
+        const auto n = [&](double i, double j) { return caso_fasc(r.seme, 0x151000000000ull + chi * 0x1000000ull + static_cast<std::uint64_t>(j) * 4096ull + static_cast<std::uint64_t>(i)) - 0.5; };
+        const double su = u * u * (3.0 - 2.0 * u), sv = v * v * (3.0 - 2.0 * v);
+        const double a = n(fx, fy) + (n(fx + 1, fy) - n(fx, fy)) * su, b = n(fx, fy + 1) + (n(fx + 1, fy + 1) - n(fx, fy + 1)) * su;
+        return a + (b - a) * sv;
+    };
+    // la scena ricomposta e ridotta ai punti della foto. Lo scarto si calcola una volta per punto della foto: è liscio
+    std::vector<double> l(static_cast<std::size_t>(r.w) * static_cast<std::size_t>(r.h), 0.0);
+    const double largo = std::max(28.0 / m_f, 1.0), stretto = std::max(9.0 / m_f, 1.0), ampio = 2.0 * r.bordi_m / m_f;
+    for (int y = 0; y < r.h; ++y)
+        for (int x = 0; x < r.w; ++x) {
+            const int cx = x * r.fitto, cy = y * r.fitto;
+            int dx = 0, dy = 0;
+            if (r.bordi_m > 0.0) {
+                dx = static_cast<int>(std::lround(ampio * (0.7 * scarto(cx, cy, largo, 0) + 0.3 * scarto(cx, cy, stretto, 1))));
+                dy = static_cast<int>(std::lround(ampio * (0.7 * scarto(cx, cy, largo, 2) + 0.3 * scarto(cx, cy, stretto, 3))));
+            }
+            double somma = 0.0;
+            for (int j = 0; j < r.fitto; ++j)
+                for (int i = 0; i < r.fitto; ++i) {
+                    const std::size_t k = ind(cx + i, cy + j);
+                    const double b = r.suolo[ind(std::clamp(cx + i + dx, 0, W - 1), std::clamp(cy + j + dy, 0, H - 1))];
+                    somma += medio + r.terreno * (b - medio) + (static_cast<double>(r.scena[k]) - r.suolo[k]);
+                }
+            l[static_cast<std::size_t>(y) * static_cast<std::size_t>(r.w) + static_cast<std::size_t>(x)] = somma / (r.fitto * r.fitto);
+        }
+    // la risoluzione della fonte: una gaussiana larga a metà altezza quanto `qualita_m`, sulle righe e poi sulle colonne
+    const double sigma = r.qualita_m / 2.3548 / r.m_px;
+    if (sigma > 0.05) {
+        const int raggio = std::max(1, static_cast<int>(std::ceil(3.0 * sigma)));
+        std::vector<double> nucleo(static_cast<std::size_t>(2 * raggio + 1));
+        double tot = 0.0;
+        for (int k = -raggio; k <= raggio; ++k) tot += nucleo[static_cast<std::size_t>(k + raggio)] = std::exp(-0.5 * k * k / (sigma * sigma));
+        std::vector<double> m(l.size());
+        for (int giro = 0; giro < 2; ++giro) {
+            for (int y = 0; y < r.h; ++y)
+                for (int x = 0; x < r.w; ++x) {
+                    double s = 0.0;
+                    for (int k = -raggio; k <= raggio; ++k) {
+                        const int xx = giro == 0 ? std::clamp(x + k, 0, r.w - 1) : x, yy = giro == 0 ? y : std::clamp(y + k, 0, r.h - 1);
+                        s += nucleo[static_cast<std::size_t>(k + raggio)] * l[static_cast<std::size_t>(yy) * static_cast<std::size_t>(r.w) + static_cast<std::size_t>(xx)];
+                    }
+                    m[static_cast<std::size_t>(y) * static_cast<std::size_t>(r.w) + static_cast<std::size_t>(x)] = s / tot;
+                }
+            l.swap(m);
+        }
+    }
+    // il contrasto steso fra i due quantili, attorno a 0,08 e 0,92
+    std::vector<double> ord = l;
+    std::sort(ord.begin(), ord.end());
+    if (ord.empty()) return l;
+    const auto quant = [&](double f) { return ord[static_cast<std::size_t>(std::clamp(f, 0.0, 1.0) * static_cast<double>(ord.size() - 1))]; };
+    const double lo = quant(q), hi = quant(1.0 - q), g = std::clamp(0.84 / std::max(hi - lo, 1e-6), 1.0, guadagno_max), centro = 0.5 * (lo + hi);
+    for (double& v : l) v = std::clamp(0.5 + (v - centro) * g, 0.0, 1.0);
+    return l;
 }
 
 std::uint64_t FascicoloBersaglio::impronta() const {

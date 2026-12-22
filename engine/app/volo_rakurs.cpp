@@ -341,7 +341,7 @@ std::vector<std::uint8_t> VoloProva::rakurs_immagine(const Camera& cam, bool ter
 
 FotogrammaRakurs VoloProva::fotogramma_rakurs(SensoreRakurs s, bool con_immagine, bool con_oggetti) {
     const DatiRakurs& d = dati_rakurs_;
-    const DatiFkp& df = dati_fkp_;
+    const DatiFkp& df = dati_fkp();
     const bool obl = s == SensoreRakurs::obliqua, ir = s == SensoreRakurs::ir;
     const DatiRakurs::Pellicola& p = obl ? d.obliqua : d.panoramica;
     FotogrammaRakurs f;

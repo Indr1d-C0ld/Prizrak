@@ -555,7 +555,7 @@ ValoreInformazione valuta(const std::vector<FotoTavolo>& foto, const std::vector
             }
             r.giustezza = pezzi.empty() ? 0.0 : std::clamp(somma / static_cast<double>(pezzi.size()), -1.0, 1.0);
             const auto& er = fa->errori;
-            r.smentisce = er.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)] || er.c_e[static_cast<std::size_t>(ErroreFasc::coordinate)] || !e.segnato ||
+            r.smentisce = (er.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)] && (e.assente || std::hypot(er.spostato_dx, er.spostato_dy) > 0.0)) || er.c_e[static_cast<std::size_t>(ErroreFasc::coordinate)] || !e.segnato ||
                           (er.c_e[static_cast<std::size_t>(ErroreFasc::schizzo)] && er.schizzo == static_cast<int>(idx));
             r.nuovo = r.smentisce && r.giustezza > 0.0 && r.copertura > 0.0 ? d.nuovo_contro_noto : 1.0;
             r.valore = r.copertura * r.qualita * r.giustezza * r.peso * r.nuovo;

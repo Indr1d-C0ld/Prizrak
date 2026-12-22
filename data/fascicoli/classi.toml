@@ -7,6 +7,7 @@
 # Campi:
 #   titolo         come lo scrive il fascicolo
 #   mobile         se il seme può spostarlo (docs/05 §5.3: «batteria, colonna»; i velivoli a terra anche)
+#   sito_fisso     1.5.1: il sito resta dov'è, si muovono solo i suoi velivoli (un aeroporto)
 #   raggio_m       entro questo raggio dal centro un punto mirato è «il bersaglio» per il giudizio del debriefing, e i pezzi entrano nello schema
 #   lato_m         il lato del ritaglio satellitare (la foto del fascicolo), centrato sul bersaglio com'era al passaggio
 #   scala          i tre gradini del giudizio (R20, dossier 40 §4.2 [A]: «punto di fuoco» → «di mitragliatrice» → «fortino con mitragliatrice»):
@@ -113,6 +114,8 @@ testo = "un recinto con le torrette di guardia"
 [aeroporto_elicotteri]
 titolo = "Aeroporto degli elicotteri"
 mobile = true                       # gli elicotteri partono: i piazzali restano
+sito_fisso = true                   # 1.5.1 (regola correzione_151): l'aeroporto non si sposta. L'errore «mobile spostato» vuol dire che al passaggio
+                                    # gli elicotteri non c'erano: la foto mostra i piazzali vuoti, il centro e le coordinate restano giusti
 raggio_m = 700.0
 lato_m = 1400.0
 scala = ["un mezzo", "un elicottero", "l'AH-1 Cobra"]

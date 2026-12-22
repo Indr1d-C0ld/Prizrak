@@ -384,7 +384,7 @@ del disegno; il terreno fra l'aereo e l'oggetto lo copre (a passi di 25 m). Per 
 
 | Classe | Riconosce (m) | Identifica (m) | Fonte |
 |---|---|---|---|
-| Posto comando | 1,5 | 1,0 | [B] dossier 18 §8.2 |
+| Posto comando | 0,83 | 0,42 | dalla 1.5.1 «trincee e fossi» 1:8000–1:10 000 [A], CALCOLO; usarla per un posto comando è una STIMA (la tabella non ha la voce). Prima 1,5 e 1,0, [B] dossier 18 §8.2 |
 | Opere (trincee, terrapieni) | 0,83 | 0,42 | tabella del 1957, 1:8000–1:10 000 [A], CALCOLO |
 | Radar | 0,58 | 0,26 | «stazioni radar» 1:5000–1:7000 [A], CALCOLO |
 | Rampe | 0,50 | 0,21 | «rampe di missili guidati» 1:4000–1:6000 [A], CALCOLO |
@@ -396,6 +396,11 @@ del disegno; il terreno fra l'aereo e l'oggetto lo copre (a passi di 25 m). Per 
 
 Il CALCOLO della tabella del 1957 (dossier 40 §4.3): la scala a cui la classe «si decifra senza difficoltà» per la
 risoluzione della pellicola dà il capo grosso; il capo fine diviso per 1,6 (6,4 cicli contro 4) dà l'identificazione.
+
+**Perché il posto comando è cambiato** (regola `correzione_151`). Con la tabella NATO il furgone BCC a 0,86 m di dettaglio era
+«identificato» e l'HPI accanto, con le soglie sovietiche, solo «rilevato». Ora la stessa foto dà lo stesso gradino a tutti e due. I
+velivoli restano sulla tabella NATO: la riga sovietica «aeroporti» è dell'impianto, non dell'aereo. Coi nastri prima della 1.5.1 valgono
+le soglie di prima (`riconosce_prima_m`, `identifica_prima_m`).
 
 **In volo il gioco non dice che cosa vale una foto** (decisione C8): la pagina REG conta i fotogrammi, il debriefing li
 giudica. Niente di questo entra nell'impronta: la regola non cambia il volo, cambia ciò che resta.

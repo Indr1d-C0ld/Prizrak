@@ -133,6 +133,13 @@ public:
     // Le righe a matita nel margine dell'ordine: il canale del comando, l'evento del giorno che il pilota sa prima di partire, e quando
     // vola il reparto di copertura. Corte: al più 27 lettere l'una
     std::vector<std::string> righe_evento() const { return righe_evento_; }
+    // 1.5.1 (regola correzione_151): la foto del satellite del fascicolo, quando è anche ciò che il comando sa delle difese: in guerra fredda, col
+    // bersaglio che è una batteria. L'ora del teatro della foto (giorno × 24 + ora) e i suoi giorni; vuoto se sono due informazioni diverse
+    struct FotoFascicolo {
+        double t = 0.0, giorni = 0.0;
+    };
+    std::optional<FotoFascicolo> foto_del_fascicolo() const;   // quella del bersaglio, se c'è un fascicolo
+    bool difese_dal_fascicolo() const;                         // le difese e il bersaglio sono la stessa foto
     std::vector<std::string> righe_difese() const;   // 0.97: a matita sull'ordine, di quando è ciò che si sa delle difese
     int giorno_del_volo() const { return giorno_volo_; }
     // 0.94 (regola civili_094; T5, docs/10 §4.5): il traffico civile che l'orario promette per le ore della sortita e per le aerovie vicine alla
@@ -175,6 +182,7 @@ public:
     double partenza_s() const { return dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]; }
     std::vector<MarcaTavolo> marche_tavolo() const;    // del pilota, e dell'interprete se è chiamato
     ValoreInformazione valore_informazione() const;
+    std::string riga_valore() const;   // 1.5.1: il valore da dire in una riga: gli EEI, l'esito e il voto in ricognizione, se no la formula del nodo 108
     Visti visti_del_volo() const;
     void carica_tavolo(const std::string& file);       // lancia std::runtime_error se non è di questo volo
     void salva_tavolo(const std::string& file) const;

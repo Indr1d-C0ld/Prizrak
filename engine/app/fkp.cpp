@@ -31,7 +31,7 @@ std::vector<std::string> stringhe(const toml::node_view<const toml::node>& n) {
 // Le classi di serie, le stesse di data/sensori/fkp.toml: senza il file il gioco legge come con il file
 std::vector<ClasseFkp> classi_di_serie() {
     return {
-        {"posto_comando", "POSTO COMANDO", {"posto_comando"}, {"bcc", "bunker", "posto comando", "centro di controllo"}, 1.5, 1.0},
+        {"posto_comando", "POSTO COMANDO", {"posto_comando"}, {"bcc", "bunker", "posto comando", "centro di controllo"}, 0.83, 0.42, 1.5, 1.0},
         {"opere", "TRINCEE E TERRAPIENI", {}, {"terrapieno", "trincea"}, 0.83, 0.42},
         {"radar", "STAZIONE RADAR", {"radar"}, {"an/mpq", "an/tps", "radar", "radome"}, 0.58, 0.26},
         {"rampe", "RAMPA DI MISSILI", {"lanciatore"}, {"lanciatore", "rampa"}, 0.50, 0.21},
@@ -94,10 +94,21 @@ DatiFkp DatiFkp::carica(const std::string& file) {
             k.nomi = stringhe((*q)["nomi"]);
             k.riconosce_m = (*q)["riconosce_m"].value_or(k.riconosce_m);
             k.identifica_m = (*q)["identifica_m"].value_or(k.identifica_m);
+            k.riconosce_prima_m = (*q)["riconosce_prima_m"].value_or(0.0);
+            k.identifica_prima_m = (*q)["identifica_prima_m"].value_or(0.0);
             if (k.nome.empty() || k.identifica_m <= 0.0 || k.identifica_m > k.riconosce_m) throw std::runtime_error(file + ": una [[classe]] senza nome o con le soglie al contrario");
             c.push_back(std::move(k));
         }
         if (!c.empty()) d.classi = std::move(c);
+    }
+    return d;
+}
+
+DatiFkp DatiFkp::prima_della_151() const {
+    DatiFkp d = *this;
+    for (ClasseFkp& c : d.classi) {
+        if (c.riconosce_prima_m > 0.0) c.riconosce_m = c.riconosce_prima_m;
+        if (c.identifica_prima_m > 0.0) c.identifica_m = c.identifica_prima_m;
     }
     return d;
 }

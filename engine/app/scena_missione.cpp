@@ -810,14 +810,39 @@ VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
     return v;
 }
 
+std::optional<ScenaMissione::FotoFascicolo> ScenaMissione::foto_del_fascicolo() const {
+    const FascicoloBersaglio& f = volo_->fascicolo_bersaglio();
+    if (!f.c_e) return std::nullopt;
+    for (const FonteFasc& q : f.fonti)
+        if (q.genere == "satellite") return FotoFascicolo{f.pass_giorno * 24.0 + f.pass_ora, q.eta_giorni};
+    return std::nullopt;
+}
+
+bool ScenaMissione::difese_dal_fascicolo() const {
+    const auto& a = volo_->avversario();
+    return volo_->regole().correzione_151 && a.attivo && !a.crisi && volo_->fascicolo_bersaglio().classe.chiave == "batteria_ihawk" && foto_del_fascicolo().has_value();
+}
+
 std::vector<std::string> ScenaMissione::righe_difese() const {
     // 0.97: «DIFESE: ELINT E FOTO DEL 15.10, 31 ORE.»; in crisi «SI SPOSTANO DI NOTTE.»; dopo la scoperta «CI HANNO VISTI IL 16.10.»
     std::vector<std::string> r;
     const auto& a = volo_->avversario();
     if (!a.attivo) return r;
+    // 1.5.1 (regola correzione_151): col fascicolo del bersaglio sullo stesso tavolo. Se il bersaglio è una batteria, in guerra fredda, le due
+    // informazioni sono la stessa foto del satellite: una data sola, quella del fascicolo. Altrimenti (un altro bersaglio, o in crisi, dove le
+    // difese si sanno dall'ELINT) sono due, e le righe lo dicono: le difese del teatro e la foto del bersaglio
+    const auto foto = volo_->regole().correzione_151 ? foto_del_fascicolo() : std::nullopt;
+    if (foto && difese_dal_fascicolo()) {
+        // senza «DEL»: con due cifre di giorni la riga arriva al numero dell'esemplare
+        r.push_back("DIFESE: " + a.fonte + " " + data_teatro(foto->t) + ", " + numero(foto->giorni, 0) + (foto->giorni == 1.0 ? " GIORNO." : " GIORNI."));
+        if (a.scoperti) r.push_back("CI HANNO VISTI IL " + data_teatro(a.scoperti_t) + ".");
+        return r;
+    }
     const int ore = static_cast<int>(std::lround(a.eta_h));
     r.push_back("DIFESE: " + a.fonte + " DEL " + data_teatro(a.info_t) + ", " + (ore < 48 ? std::to_string(ore) + " ORE." : std::to_string((ore + 12) / 24) + " GIORNI."));
-    if (a.crisi) r.push_back("IN CRISI SI SPOSTANO DI NOTTE.");
+    const std::string del_bersaglio = foto ? "BERSAGLIO: FOTO " + data_teatro(foto->t) + ", " + numero(foto->giorni, 0) + " GIORNI." : std::string{};
+    if (a.crisi) r.push_back("IN CRISI SI SPOSTANO DI NOTTE." + (foto ? " " + del_bersaglio : del_bersaglio));   // la stessa riga: il margine è pieno
+    else if (foto) r.push_back(del_bersaglio);
     if (a.scoperti) r.push_back("CI HANNO VISTI IL " + data_teatro(a.scoperti_t) + ".");
     return r;
 }
@@ -1875,7 +1900,12 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
             const Radar& rd = *d->radar()[static_cast<std::size_t>(e.radar)];
             int px, py;
             // al briefing la carta la mette dove la sa l'intelligence; al debriefing dov'era davvero
-            const auto sc = debriefing ? std::array<double, 2>{0.0, 0.0} : volo_->scarto_noto(e.posto, e.batteria);
+            auto sc = debriefing ? std::array<double, 2>{0.0, 0.0} : volo_->scarto_noto(e.posto, e.batteria);
+            // 1.5.1 (regola correzione_151): la batteria del fascicolo ha la data della sua foto; se il foglio della ricognizione dice che da allora
+            // s'è spostata, il segno sta dove la foto l'ha vista (il posto nuovo è il punto B dell'ordine)
+            const FascicoloBersaglio& fb = volo_->fascicolo_bersaglio();
+            const bool del_fascicolo = !debriefing && e.batteria >= 0 && e.posto == dm_.posto && difese_dal_fascicolo();
+            if (del_fascicolo && fb.classe.fisso.c_e) sc = {fb.x - fb.rx, fb.y - fb.ry};
             carta(rd.x() - sc[0], rd.y() - sc[1], px, py);
             if (e.ruolo == "hpi" && e.batteria != hawk) {
                 hawk = e.batteria;
@@ -1889,7 +1919,7 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
                         else if (nomi.libero(px - 7 - w, py - 4, w, 11)) scrivi_chiaro(t, b10i_, px - 7 - w, py - 4, "I-HAWK", tinta::MATITA_BLU);
                         // 0.97 (regola avversario_097): al briefing, la data dell'informazione sotto il nome; al debriefing niente, è dov'era davvero
                         if (const auto& avv = volo_->avversario(); avv.attivo && !debriefing) {
-                            const std::string data = data_teatro(avv.info_t);
+                            const std::string data = data_teatro(del_fascicolo ? foto_del_fascicolo()->t : avv.info_t);
                             if (nomi.libero(px + 7, py + 8, b7_.misura(data), 9)) scrivi_chiaro(t, b7_, px + 7, py + 8, data, tinta::MATITA_BLU);
                             else if (nomi.libero(px - 7 - b7_.misura(data), py + 8, b7_.misura(data), 9)) scrivi_chiaro(t, b7_, px - 7 - b7_.misura(data), py + 8, data, tinta::MATITA_BLU);
                         }

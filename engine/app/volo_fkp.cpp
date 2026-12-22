@@ -58,8 +58,8 @@ bool militare_fkp(const std::string& file) {
 void VoloProva::fkp_riparti() {
     fkp_ = StatoFkp{};
     resa_fkp_.reset();
-    fkp_.rimasti = dati_fkp_.fotogrammi;
-    fkp_.automatico = dati_fkp_.automatico;
+    fkp_.rimasti = dati_fkp().fotogrammi;
+    fkp_.automatico = dati_fkp().automatico;
     fkp_.armi_viste = bombe_lanciate_;
     fkp_.colpi_visti = cannone_.sparati();
 }
@@ -71,7 +71,7 @@ void VoloProva::fkp_passo(const ComandiBanco& c) {
     // un'arma partita in questo passo: la raffica parte ora, o si allunga
     if (bombe_lanciate_ != fkp_.armi_viste || cannone_.sparati() != fkp_.colpi_visti) {
         if (ora > fkp_.raffica_fino_s + eps) fkp_.raffica_s = ora;
-        fkp_.raffica_fino_s = ora + dati_fkp_.raffica_dopo_s;
+        fkp_.raffica_fino_s = ora + dati_fkp().raffica_dopo_s;
         fkp_.armi_viste = bombe_lanciate_, fkp_.colpi_visti = cannone_.sparati();
     }
     // l'automatico: asservita ogni 1,75 s, agganciata ogni secondo; libera o dentro aspetta, e al primo momento buono scatta subito
@@ -84,16 +84,16 @@ void VoloProva::fkp_passo(const ComandiBanco& c) {
     }
     if (ora <= fkp_.raffica_fino_s + eps && ora + eps >= fkp_.raffica_s) {
         fkp_scatta(ModoFkp::raffica);
-        fkp_.raffica_s += 1.0 / dati_fkp_.raffica_hz;
+        fkp_.raffica_s += 1.0 / dati_fkp().raffica_hz;
     } else if (premuto) {
         fkp_scatta(ModoFkp::singolo);
-        fkp_.serie_s = ora + dati_fkp_.serie_s;
+        fkp_.serie_s = ora + dati_fkp().serie_s;
     } else if (c.scatto && ora + eps >= fkp_.serie_s) {
         fkp_scatta(ModoFkp::serie);
-        fkp_.serie_s += dati_fkp_.serie_s;
+        fkp_.serie_s += dati_fkp().serie_s;
     } else if (automatico && ora + eps >= fkp_.auto_s) {
         fkp_scatta(ModoFkp::automatico);
-        fkp_.auto_s = ora + (agganciata ? dati_fkp_.automatico_aggancio_s : dati_fkp_.automatico_s);
+        fkp_.auto_s = ora + (agganciata ? dati_fkp().automatico_aggancio_s : dati_fkp().automatico_s);
     }
 }
 
@@ -146,7 +146,7 @@ std::vector<std::uint8_t> VoloProva::fkp_immagine(int w, int h) {
 }
 
 FotogrammaFkp VoloProva::fotogramma_fkp(ModoFkp modo, bool con_immagine) {
-    const DatiFkp& d = dati_fkp_;
+    const DatiFkp& d = dati_fkp();
     FotogrammaFkp f;
     f.t = static_cast<double>(passi_) / 60.0;
     f.passo = passi_;
@@ -327,7 +327,7 @@ std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& c
         mondo_->corpi_vicini((*centro)[0], (*centro)[1], raggio, corpi);
         for (const auto& k : corpi) {
             if (!k.modello || !k.file) continue;
-            const bool rete = dati_fkp_.e_rete(k.modello->nome);
+            const bool rete = dati_fkp().e_rete(k.modello->nome);
             if (!rete && !militare_fkp(*k.file) && k.modello->categoria != "velivolo") continue;
             PezzoFkp q;
             q.modello = k.modello, q.nome = k.modello->nome, q.x = k.x, q.y = k.y, q.z = k.z, q.rete = rete;

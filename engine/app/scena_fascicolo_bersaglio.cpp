@@ -59,12 +59,12 @@ std::vector<std::string> a_capo_sf(const Carattere& f, const std::string& testo,
     return out;
 }
 
-// un'immagine del fascicolo in grigi (16) sulla rampa delle foto, larga `lato` punti (il punto più vicino: niente filtri)
+// un'immagine del fascicolo in grigi (16) sulla rampa delle foto, larga `lato` punti (il punto più vicino; dalla 1.5.1 la foto fitta del satellite si riduce con la media)
 void stampa_sf(Tela& t, const ImmagineFasc& im, int x0, int y0, int lato) {
     if (im.vuota()) return;
     const int alto = lato * im.h / im.w;
     for (int y = 0; y < alto; ++y)
-        for (int x = 0; x < lato; ++x) t.pixel(x0 + x, y0 + y, static_cast<std::uint8_t>(tinta::FOTO + std::min<int>(im.a(x * im.w / lato, y * im.h / alto), 15)));
+        for (int x = 0; x < lato; ++x) t.pixel(x0 + x, y0 + y, static_cast<std::uint8_t>(tinta::FOTO + im.stampa(x, y, lato, alto)));
 }
 
 // i caratteri del tavolo non hanno il «§»: si scrive «par.»
@@ -397,6 +397,8 @@ void ScenaMissione::foto_identificazione(Tela& t) {
     const std::string giorni = numero(sat ? sat->eta_giorni : 0.0, 0);
     if (e.c_e[static_cast<std::size_t>(ErroreFasc::esca)])
         svelati.push_back("ESCA PRESA PER IL VERO: LA FOTO MOSTRAVA L'ESCA, A " + maiuscole_sf(km_sf(std::hypot(f.rx - f.x, f.ry - f.y))) + " DAL VERO.");
+    else if (e.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)] && std::hypot(e.spostato_dx, e.spostato_dy) <= 0.0)   // 1.5.1: un sito fisso
+        svelati.push_back("VELIVOLI ALTROVE: AL PASSAGGIO DI " + giorni + " GIORNI PRIMA I PIAZZALI ERANO VUOTI.");
     else if (e.c_e[static_cast<std::size_t>(ErroreFasc::mobile_spostato)])
         svelati.push_back("BERSAGLIO SPOSTATO: AL PASSAGGIO DI " + giorni + " GIORNI PRIMA STAVA " + maiuscole_sf(km_sf(std::hypot(e.spostato_dx, e.spostato_dy))) + " PIÙ A " + verso_sf(e.spostato_dx, e.spostato_dy) + ".");
     if (e.c_e[static_cast<std::size_t>(ErroreFasc::non_segnato)] && e.non_segnato >= 0) {

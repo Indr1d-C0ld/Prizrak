@@ -168,8 +168,8 @@ TEST_CASE("fascicolo 1.3.0: il fascicolo di «Porta aperta» dal seme, uguale ne
     int lanciatori = 0;
     for (const ElementoFasc& e : f.elementi) lanciatori += e.nome.find("M192") != std::string::npos ? e.quanti : 0;
     CHECK(lanciatori == 6);
-    CHECK(f.satellite.w == 256);
-    CHECK(f.satellite.p.size() == 256u * 256u);
+    CHECK(f.satellite.w == 384);   // 256 fino alla 1.5.0: la correzione 1.5.1 infittisce la foto (prove_correzione_151.cpp)
+    CHECK(f.satellite.p.size() == 384u * 384u);
     CHECK(f.carta.w == 160);
     CHECK_FALSE(f.sagoma_alto.vuota());
     CHECK_FALSE(f.sagoma_lato.vuota());
