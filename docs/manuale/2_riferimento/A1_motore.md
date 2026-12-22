@@ -277,6 +277,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 1.5.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: le missioni di ricognizione (regola `ricognizione_109`) hanno il loro foglio; il mondo della missione è vuoto per «Porta aperta», e il giudizio della ricognizione sta fuori dall'impronta. Invariata a regola accesa e spenta |
 | 1.5.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: la correzione della ricognizione (regola `correzione_151`) cambia ciò che dice il fascicolo, la sua foto, le letture del ФКП e il briefing, non il volo. Invariata a regola accesa e spenta |
 | 1.6.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: sul nastro vanno le azioni al posto dei punti dello schermo (formato `PRZRPLYA`, nodo 110); la simulazione riceve gli stessi numeri di prima, e il pilota di prova non clicca |
+| 1.6.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: solo disegno (il tratteggio del SAU, le frazioni, il piede del debriefing; `docs/09` D94 e D95) |
 | 0.104.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i piccoli difetti della rilettura (regola `d93_01041`, `docs/09` D93). La sigla dell'SPO-15 e la Beryoza spenta sono disegno e suono; il generatore della sezione A cade con il suo HPI, sotto la stessa KAB. Invariati anche «Cavalleria a terra», il nodo 74 coi danni veri, «Cintura nord» nei due gradini e «Lauda»; il nastro rigiocato come 0.104.0 non diverge |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
@@ -367,7 +368,7 @@ il replay scrive ALTRI DATI (volume 1, §15.6). I tasti (`comandi`) non contano:
 
 `RegoleVolo` (`engine/app/regole.hpp:11–51`, `regole.cpp`) raccoglie quel che il giocatore può cambiare della
 simulazione (volume 1, capitolo 2, §2.10). Di serie sono quelle vere. Valgono dal decollo dopo e, se non sono di serie,
-vanno sul nastro come testo (`in_testo`, `da_testo`). Il debriefing scrive REGOLE NON STANDARD con `differenze()`. Un
+vanno sul nastro come testo (`in_testo`, `da_testo`). Il debriefing scrive REGOLE NON STANDARD con `differenze()`; dalla 1.6.1 (`avviso()`) tace se quella è vuota, come per un nastro di prima, che ha spente solo le regole di compatibilità. Un
 valore che il lettore non capisce, o fuori dal campo, resta di serie.
 
 Accanto ci sono le **regole di compatibilità**. Ogni comportamento nuovo che cambierebbe un volo vecchio si mette

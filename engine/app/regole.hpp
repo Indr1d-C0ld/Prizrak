@@ -121,6 +121,9 @@ struct RegoleVolo {
     static RegoleVolo da_testo(const std::string& testo);  // quel che non capisce o è fuori campo resta di serie
     bool leggi_riga(const std::string& chiave, const std::string& valore);
     std::string differenze() const;                        // per il debriefing: che cosa non è quello vero
+    // La riga del debriefing per chi ha cambiato le regole; vuota se non c'è niente da dire (1.6.1, docs/09 D94): un nastro di prima ha spente solo le regole
+    // di compatibilità, che nessuno ha scelto, e fino alla 1.6.0 mostrava «REGOLE NON STANDARD:» senza niente dopo
+    std::string avviso() const;
 };
 
 struct OpzioniGrafica {

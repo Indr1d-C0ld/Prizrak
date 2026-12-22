@@ -76,7 +76,7 @@ std::uint64_t mescola107(std::uint64_t z, std::uint64_t v) {
 }
 
 std::string maiuscole(std::string s) {
-    for (std::size_t k = s.find("½"); k != std::string::npos; k = s.find("½", k)) s.replace(k, std::string("½").size(), "1/2");   // il fosforo non l'ha
+    s = frazioni_decimali(s);   // il fosforo non le ha; 1.6.1: «2,5 T», dove prima usciva «21/2 T»
     for (std::size_t i = 0; i < s.size(); ++i) {
         const auto c = static_cast<unsigned char>(s[i]);
         if (c >= 'a' && c <= 'z') s[i] = static_cast<char>(c - 32);

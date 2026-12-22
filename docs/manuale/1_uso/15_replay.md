@@ -95,7 +95,7 @@ di secondi); andare avanti è più rapido.
 |---|---|
 | `Spazio` | pausa; a nastro finito, ricomincia |
 | Freccia a destra, a sinistra | evento dopo, evento prima (si arriva 2 s prima, per vederlo accadere) |
-| Freccia su, giù | più veloce, più lento: ¼, ½, 1, 2, 4, 8, 16 |
+| Freccia su, giù | più veloce, più lento: 0,25, 0,5, 1, 2, 4, 8, 16 volte (in alto: «×0,5») |
 | `G` | la carta segue il Prizrak (100 m per pixel), o torna su tutta la zona. Nel cockpit: la vista del pilota |
 | `M`, clic su un radar | sceglie il radar |
 | `F4` | vista divina |

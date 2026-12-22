@@ -295,11 +295,9 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     disegna_linea_tempo(t);
     // chi ha cambiato le regole lo vede scritto: il voto non vale come gli altri
     std::string piede = std::string("SINISTRA E DESTRA: PAGINA · SU E GIÙ: EVENTO · CLIC SULLA LINEA · INVIO: ") + (da_addestramento_ ? "AGLI ESERCIZI" : "NUOVA MISSIONE") + " · R: RIVEDI IL VOLO";
-    if (!volo_->regole().standard()) {
-        const std::string q = "REGOLE NON STANDARD: " + volo_->regole().differenze();
-        piede = q.size() > 100 ? q.substr(0, 99) + "." : q;
-    }
-    b7_.disegna(t, 8, 469, piede, volo_->regole().standard() ? tinta::FOGLIO + 12 : tinta::MATITA_ROSSA);
+    const std::string q = volo_->regole().avviso();
+    if (!q.empty()) piede = q.size() > 100 ? q.substr(0, 99) + "." : q;
+    b7_.disegna(t, 8, 469, piede, q.empty() ? tinta::FOGLIO + 12 : tinta::MATITA_ROSSA);
 }
 
 // 0.89.1 (regola correzione_0891): il richiamo eseguito vale come missione eseguita, e la riga dei tratti dice perché non sono tutti validi:

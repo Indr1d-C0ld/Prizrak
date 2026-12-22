@@ -27,6 +27,24 @@ std::vector<char32_t> decodifica_utf8(std::string_view s) {
     return out;
 }
 
+std::string frazioni_decimali(std::string_view s) {
+    std::string out;
+    out.reserve(s.size() + 4);
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        // ¼ ½ ¾ sono U+00BC, BD, BE: due byte, C2 e l'ultimo
+        const auto b = static_cast<unsigned char>(s[i]);
+        const auto c = i + 1 < s.size() ? static_cast<unsigned char>(s[i + 1]) : 0;
+        if (b == 0xC2 && c >= 0xBC && c <= 0xBE) {
+            if (out.empty() || out.back() < '0' || out.back() > '9') out += '0';
+            out += c == 0xBC ? ",25" : c == 0xBD ? ",5" : ",75";
+            ++i;
+        } else {
+            out += s[i];
+        }
+    }
+    return out;
+}
+
 Carattere Carattere::carica(const std::string& percorso) {
     std::ifstream f(percorso, std::ios::binary);
     if (!f) throw std::runtime_error("impossibile aprire " + percorso);
@@ -80,6 +98,13 @@ const Carattere::Glifo* Carattere::glifo(char32_t c) const {
     return nullptr;
 }
 
+std::vector<char32_t> Carattere::lettere(std::string_view testo) const {
+    std::vector<char32_t> v = decodifica_utf8(testo);
+    for (const char32_t c : v)
+        if (c >= U'¼' && c <= U'¾' && !ha(c)) return decodifica_utf8(frazioni_decimali(testo));
+    return v;
+}
+
 int Carattere::avanzamento(char32_t c) const {
     if (c == U' ') return monospazio_ ? monospazio_ : spazio_;
     if (monospazio_) return monospazio_;
@@ -89,13 +114,13 @@ int Carattere::avanzamento(char32_t c) const {
 
 int Carattere::misura(std::string_view testo) const {
     int w = 0;
-    for (const char32_t c : decodifica_utf8(testo)) w += avanzamento(c);
+    for (const char32_t c : lettere(testo)) w += avanzamento(c);
     return testo.empty() || monospazio_ ? w : w - spaziatura_;
 }
 
 Carattere::Ingombro Carattere::ingombro(std::string_view testo) const {
     int x = 0, x0 = 0, x1 = -1, y0 = 0, y1 = -1;
-    for (const char32_t c : decodifica_utf8(testo)) {
+    for (const char32_t c : lettere(testo)) {
         if (c != U' ')
             if (const Glifo* g = glifo(c)) {
                 const int dx = monospazio_ ? (monospazio_ - g->w) / 2 : 0;
@@ -117,7 +142,7 @@ int Carattere::disegna(Tela& t, int x, int y, std::string_view testo, std::uint8
                        std::optional<std::uint8_t> ombra) const {
     if (a == Allinea::destra) x -= misura(testo);
     else if (a == Allinea::centro) x -= misura(testo) / 2;
-    for (const char32_t c : decodifica_utf8(testo)) {
+    for (const char32_t c : lettere(testo)) {
         if (c != U' ') {
             if (const Glifo* g = glifo(c)) {
                 const int dx = monospazio_ ? (monospazio_ - g->w) / 2 : 0;

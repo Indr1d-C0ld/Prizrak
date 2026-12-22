@@ -71,8 +71,7 @@ void stampa_sf(Tela& t, const ImmagineFasc& im, int x0, int y0, int lato) {
 std::string carta_sf(std::string s) {
     for (std::size_t k = s.find("§"); k != std::string::npos; k = s.find("§", k)) s.replace(k, std::string("§").size(), "par. ");
     for (std::size_t k = s.find("par.  "); k != std::string::npos; k = s.find("par.  ", k)) s.erase(k + 4, 1);
-    for (std::size_t k = s.find("½"); k != std::string::npos; k = s.find("½", k)) s.replace(k, std::string("½").size(), "1/2");
-    return s;
+    return frazioni_decimali(s);   // 1.6.1: «2,5 t», dove prima usciva «21/2 t»
 }
 
 }  // namespace

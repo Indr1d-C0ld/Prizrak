@@ -6,6 +6,7 @@
 #include <cmath>
 #include <numbers>
 
+#include "tratteggio.hpp"
 #include "volo_prova.hpp"
 
 namespace prizrak {
@@ -539,19 +540,10 @@ void VoloProva::disegna_tracciato_sau(Tela& t, const std::function<void(double, 
     for (std::size_t i = 1; i < p.size(); ++i, ax = bx, ay = by) {
         schermo(p[i][0], p[i][1], bx, by);
         const double lungo = std::hypot(bx - ax, by - ay);
-        for (double da = 0.0; da < lungo;) {
-            const double fino = std::min(da + resto, lungo);
-            if (acceso) {
-                t.linea(ax + static_cast<int>(std::lround((bx - ax) * da / lungo)), ay + static_cast<int>(std::lround((by - ay) * da / lungo)),
-                        ax + static_cast<int>(std::lround((bx - ax) * fino / lungo)), ay + static_cast<int>(std::lround((by - ay) * fino / lungo)), colore);
-            }
-            resto -= fino - da;
-            da = fino;
-            if (resto <= 0.0) {
-                acceso = !acceso;
-                resto = acceso ? PIENO : VUOTO;
-            }
-        }
+        avanza_tratteggio(lungo, PIENO, VUOTO, acceso, resto, [&](double da, double fino) {
+            t.linea(ax + static_cast<int>(std::lround((bx - ax) * da / lungo)), ay + static_cast<int>(std::lround((by - ay) * da / lungo)),
+                    ax + static_cast<int>(std::lround((bx - ax) * fino / lungo)), ay + static_cast<int>(std::lround((by - ay) * fino / lungo)), colore);
+        });
     }
     // il punto scelto: un rombo, che non si confonde coi punti di rotta, coi radar, coi missili e con la croce del punto guardato
     int px, py;

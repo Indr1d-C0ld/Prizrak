@@ -42,11 +42,15 @@ private:
     };
     const Glifo* glifo(char32_t c) const;
     int avanzamento(char32_t c) const;
+    std::vector<char32_t> lettere(std::string_view testo) const;   // con le frazioni che il carattere non ha scritte coi decimali
 
     int altezza_ = 0, interlinea_ = 0, spazio_ = 0, spaziatura_ = 0, monospazio_ = 0;
     std::unordered_map<char32_t, Glifo> glifi_;
 };
 
 std::vector<char32_t> decodifica_utf8(std::string_view s);
+
+// Le frazioni ¼ ½ ¾ come decimali, che ogni carattere sa scrivere (1.6.1, docs/09 D94): «2½ t» diventa «2,5 t», «×½» diventa «×0,5»
+std::string frazioni_decimali(std::string_view s);
 
 }  // namespace prizrak

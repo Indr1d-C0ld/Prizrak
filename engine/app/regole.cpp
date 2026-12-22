@@ -115,4 +115,9 @@ std::string RegoleVolo::differenze() const {
     return r;
 }
 
+std::string RegoleVolo::avviso() const {
+    const std::string d = differenze();
+    return d.empty() ? std::string{} : "REGOLE NON STANDARD: " + d;
+}
+
 }  // namespace prizrak
