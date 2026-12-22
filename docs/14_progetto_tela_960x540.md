@@ -11,7 +11,7 @@ Natura di ogni affermazione: **[L]** letta nel codice, **[C]** calcolata, **[M]*
 1. **La griglia del cockpit torna esatta** [C]. 540 = 360 di mondo + 12 di palpebra + 168 di pannello; 960 = 6 colonne da 160. I quattro pannelli di oggi (160 × 168) restano **identici al pixel**, spostati di (+160, +60), e ai lati se ne aggiungono due. Anche il retino coincide, perché 160 e 60 sono multipli di 4.
 2. **I clic vecchi restano fedeli** con una tabella congelata della geometria a 640 × 480, usata solo per i nastri di prima. I nastri nuovi registrano **l'azione e non il punto** (I13), e questo si fa **prima** di cambiare la tela.
 3. **La misura della tela entra nella simulazione in due modi, non in uno**: coi clic, e con la linea di mira del casco (`centro_vista_casco`). Il secondo caso non era nel catalogo.
-4. **Il campo visivo è scritto con formule che coincidono solo a 640 px di larghezza.** Serve una focale sola in pixel; proposta 614,4 px: stesso campo verticale di oggi, 76° in orizzontale invece di 64°.
+4. **Il campo visivo è scritto con formule che coincidono solo a 640 px di larghezza.** Serve una focale sola in pixel, **614,4 px (76°, deciso dall'utente il 22/12/2026)**: stesso campo verticale di oggi, 76° in orizzontale invece di 64°.
 5. **Costo** [M]: il mondo del cockpit frontale costa circa **1,5 volte** quello di oggi, non 1,69 né 1,8.
 6. **Sette nodi**, ognuno giocabile. Il primo (azioni sul nastro) non cambia un pixel.
 
@@ -84,7 +84,7 @@ Cambiando solo la costante, il mondo e la linea del casco andrebbero **in disacc
 | **614,4** | **76,0°** | **32,7°, come oggi** | **288 × 271** | il 20 % di pixel in più su ogni bersaglio; HUD con più aria e gli stessi caratteri |
 | 768 | 64° | 26,4° | 360 × 339 | l'HUD occupa tutto il mondo; è anche la più cara (§6) |
 
-**Proposta: 614,4 px.** Il vetro 288 × 271 copre ±12° in azimut (131 px su 144) e −11,5° in basso (125 px su 135), cioè i limiti del cursore in `aggancio.hpp:79-82`. L'HUD non si ingrandisce come un'immagine: le sue linee nascono da angoli, i caratteri restano 5 × 7.
+**Deciso dall'utente il 22/12/2026: 614,4 px, cioè 76°.** Il vetro 288 × 271 copre ±12° in azimut (131 px su 144) e −11,5° in basso (125 px su 135), cioè i limiti del cursore in `aggancio.hpp:79-82`. L'HUD non si ingrandisce come un'immagine: le sue linee nascono da angoli, i caratteri restano 5 × 7.
 
 ### 1.4 HUD, MFD, caratteri [L]
 
@@ -471,9 +471,9 @@ L'ordine conta. Fatto il nodo 1, tutto il resto è solo disegno, salvo il casco.
 
 ## 9. Le decisioni dell'utente
 
-| N. | Domanda | Raccomandazione |
+| N. | Domanda | Raccomandazione o decisione |
 |---|---|---|
-| **T1** | **Quanto mondo si vede davanti?** 76° (stesso campo verticale di oggi, bersagli più grandi del 20 %), 86° (più largo, HUD identico) o 64° (più stretto) | **76°** |
+| **T1** | **Quanto mondo si vede davanti?** 76° (stesso campo verticale di oggi, bersagli più grandi del 20 %), 86° (più largo, HUD identico) o 64° (più stretto) | **DECISO, 22/12/2026: 76°** (focale 614,4 px) |
 | **T2** | **Le due colonne nuove del pannello**: motori e armi sempre in vista con gli MFD come oggi, oppure quattro colonne da 240 px con MFD più grandi, che chiedono di ridisegnare ogni pagina e un'app nuova per il tablet | **Sei colonne**; gli MFD più ricchi arrivano a pieno schermo |
 | **T3** | **A 2560 × 1440**: pixel perfetti con una cornice nera larga, oppure schermo pieno coi bordi dei pixel appena ammorbiditi | **Schermo pieno**, proposto una volta sola; l'altra resta nelle opzioni |
 | **T4** | **Quando**: tutto il passaggio di seguito, prima di simmetria NATO e mondo popolato, oppure subito i nodi 1 e 2 e il resto dopo | **Nodi 1–3 subito**: ogni schermata nuova fatta prima a 640 × 480 si rifarebbe due volte |
