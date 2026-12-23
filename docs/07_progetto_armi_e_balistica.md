@@ -1175,6 +1175,64 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 > - `nodo_112_schermate/`: ogni vista di volo di giorno, di sera e di notte, più una schermata a terra per tipo;
 > - `v1.8.0_pilota.prz` e un nastro coi comandi delle colonne nuove cliccati, **registrati dopo l'ultimo ritocco**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 117 — Il libretto del pilota (1.9.0)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; 97 nastri di riferimento in `prova_a_mano/nastri_riferimento/` del repo principale, l'ultimo `v1.8.0_colonne_nuove.prz`, più `data/regia/porta_aperta.prz`), poi:
+>
+> **Compito:** il nodo A di `docs/17` (voce **H11** di `docs/09`). Ogni volo finito nel gioco in finestra lascia una riga in un libretto. **Nessuna schermata, nessun obiettivo, nessuna regola in `RegoleVolo`: la simulazione non cambia di un bit e il formato del nastro nemmeno.** Versione **1.9.0**. Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps`, da togliere prima della consegna. Compila per prima cosa il motore com'è e metti da parte quel binario 1.8.0, coi suoi dati, per i confronti.
+>
+> **Decisioni:**
+> - l'utente ha scelto (24/12/2026) il libretto prima del mondo popolato e del resto della tela;
+> - il pilota ha un **nome facoltativo, un libretto per nome** (`docs/17` §8, 7). In questo nodo non c'è schermata: il nome è una chiave di `opzioni.txt`, vuota di serie. Senza nome il file è `replay/libretto.txt`; con un nome, un file suo nella stessa cartella. Dal nome al file si passa per una funzione pura che non esce mai dalla cartella (barre, punti, caratteri non ASCII, nomi lunghi) e non fa cadere due nomi diversi sullo stesso file; il nome com'è scritto sta nella testa del file;
+> - con le regole di volo cambiate la riga si scrive lo stesso, con `regole_std=0` (§8, 3);
+> - per il resto valgono le raccomandazioni di `docs/17` §8. Numero dei gradi, notifica e nascosti non riguardano questo nodo.
+>
+> **Da leggere:** `docs/17` §1, §2, §4.1, §4.2, §7, §9; `scena_missione.cpp` (`fine_volo`, `passo`, `impronta`, `carica_stato`, `salva_stato`); `scena_tavolo.cpp` (`rigiudica`, dove si salva il `.tav`); `scena_replay.cpp` (costruttore, `riprendi`); `giudizio.*`; `missione.hpp`; `opzioni.*`; `main.cpp` attorno a `salva_replay_in` e alla chiusura della finestra; `stato_teatro.cpp` per lo stile del testo.
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice.** Scrivi nella consegna:
+>    - (a) per ogni campo di `docs/17` §4.2, l'accessore verificato nel codice, l'unità, e che cosa vale quando il sistema non è a bordo o la missione non lo usa: **zero o assente**. Un campo che non si riesce a prendere senza leggere testi o toccare la simulazione si lascia assente e si elenca;
+>    - (b) se chiamare `raccogli_fatti`, `prove()` e `analisi_elint()` una volta in più è davvero senza effetti;
+>    - (c) che cosa succede oggi chiudendo la finestra in ogni fase, e se chiudere passando da `fine_volo()` cambia il teatro più di «chiudi il volo» dalla pausa;
+>    - (d) da dove prendere il nome dell'arma di ogni impatto senza entrare nell'impronta;
+>    - (e) tutte le strade che scrivono nella cartella dei replay.
+>    Se un punto tocca impronta, nastri o formato del nastro, **fermati e riferisci**.
+> 1. **`FattiSortita`** e la funzione che la riempie da oggetti `const`. Un campo, un accessore. Niente si legge dai testi degli eventi.
+> 2. **`ContaVolo`**, una volta ogni 60 passi, fuori da `ScenaMissione::impronta()`: legge soltanto, non estrae numeri casuali, si azzera a ogni decollo.
+> 3. **Il file** (`docs/17` §2.3): solo aggiunte, versione del formato e non del gioco, chiave unica, campi e righe sconosciuti conservati, ultima riga tronca saltata e detta, disco pieno o cartella in sola lettura tollerati: il debriefing si apre lo stesso. **Campo assente non è zero.** Un separatore dentro un valore (nome di missione dell'editor, nome del file) non rompe la riga.
+> 4. **`ripreso`**, alzato da `ScenaReplay::riprendi()`.
+> 5. **La rettifica** `V` quando il tavolo luminoso cambia voto o esito.
+> 6. **Il volo chiuso a metà**: chiudere la finestra in volo vale come «chiudi il volo»: `interrotta`, nastro salvato, riga scritta, teatro avanti allo stesso modo. Alla chiusura il gioco non deve bloccarsi né aprire il debriefing. In ogni altra fase la chiusura resta com'è.
+> 7. **I totali**, funzioni pure delle righe: ore (di giorno, di notte, oltre il confine), sortite per genere, esiti, voti, per missione. Servono a `--libretto` e al nodo del quaderno. Nessun totale si salva.
+> 8. **`--libretto`** (e `--libretto <file>`): stampa testa, righe e totali; non apre la finestra e non scrive.
+> 9. **Prove** (`engine/test/prove_libretto_117.cpp`):
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata, con e senza raccolta. **Se cambia, fermati e riferisci**;
+>    - un volo scrive una riga; rivederlo, completarne l'analisi e fotografarlo ne scrivono zero; riprenderlo ne scrive una con `ripreso`;
+>    - la stessa chiave non entra due volte;
+>    - i campi presi dalla traccia coincidono con quelli del SOMMARIO del debriefing;
+>    - file vuoto, tronco, di un formato futuro, con campi ignoti, in sola lettura, con nomi difficili;
+>    - una ricognizione: riga, tavolo, rettifica, totali;
+>    - il file sopravvive a un cambio di versione e a «guerra nuova» (`R` due volte);
+>    - prove, istantanee, pilota di prova e `verifica_slice` non creano il file;
+>    - i nastri di riferimento tutti fedeli, ognuno in un processo suo, più processi insieme; i `.tav` con gli stessi valori (1.4.0: 40 marche, −0,8652; 1.5.0 e 1.5.1: RIUSCITA, voto 4, 6,3537); `tools/verifica_slice/verifica.sh engine/build` coi 43 avvii; la suite completa. Le prove lunghe si dividono in fette indipendenti lanciate insieme, senza toglierne nessuna; una prova nuova punta a stare sotto il minuto. «avversario 0.98: un giorno di guerra convenzionale…» ha un limite di 2 s e può fallire con la macchina sovraccarica: rilanciala da sola e dillo, non toccare il limite.
+> 10. **Misura** il costo di `ContaVolo` per passo, il peso di una riga e il tempo di lettura di mille righe, col carico della macchina scritto accanto.
+> 11. **Versione e documenti:** versione **1.9.0** in `engine/CMakeLists.txt`; manuale, volume 1 (capitolo 15: il volo chiuso ora si salva; dove sta il libretto, che cosa contiene, come si legge con `--libretto`, il nome, come si copia o si cancella) e volume 2 (il formato del file, i campi con la loro fonte); README della radice e del motore, con un'immagine; indici. Le immagini prese dai bozzetti di `docs/17` si dichiarano bozzetti.
+>
+> **Non fare:**
+> - schermate, obiettivi, `.tel`, importazione dei nastri vecchi: sono i nodi dopo;
+> - cambiare il formato del nastro, `teatro.txt` o una regola; aggiungere cartelle a `impronta_dati`;
+> - inviare dati fuori dal computer, o scrivere nel libretto percorsi assoluti o il nome dell'utente del sistema;
+> - lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`; modifiche a `docs/07` §7 e a `docs/09`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_117_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, scelte da guardare, non provato, prove vecchie toccate, misure, file, righe per il LEGGIMI;
+> - `nodo_117_libretto.txt`: un libretto vero d'esempio con una missione, una ricognizione col tavolo e la sua rettifica, un esercizio, un volo ripreso e uno interrotto, e l'uscita di `--libretto`;
+> - `v1.9.0_pilota.prz`, registrato dopo l'ultimo ritocco. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
+**Fine del nodo:** si vola, si chiude, la riga c'è; rivedere il nastro non ne aggiunge; i nastri vecchi restano fedeli.
+
 #### Correzione 1.5.1 — Le piccole incoerenze della ricognizione
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; nastri di riferimento `prova_a_mano/nastri_riferimento/`, gli ultimi `v1.5.0_pilota.prz` e `v1.5.0_occhio_della_rhon.prz` col suo `.tav`), poi:
@@ -2462,3 +2520,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 23/12/2026 | **Nodo 111 unito: Prizrak 1.7.0** (8064759, tag `v1.7.0`; filtro mai intervenuto). La misura della tela è una riga (`MISURA_TELA`, `grafica/tela.hpp`), la focale una costante sola (`FOCALE_MONDO`, lo stesso `double` di prima), i rettangoli delle schermate in `app/disposizioni.hpp`, usati dal disegno e dal clic. Nuovo `tools/verifica_schermate/`: 114 lavori, 16 928 immagini. Controprova a 960 × 540 con AddressSanitizer: ogni schermata disegnata, nessun errore di memoria. Verifica da build pulita dell'orchestratore: 1139 prove su 1139 (una prova vecchia toccata), impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 96 nastri fedeli su 96, i tre `.tav` coi valori di prima, 43 avvii come attesi; confronto rifatto fra 1.6.1 e 1.7.0: 16 849 schermate uguali byte per byte su 16 928, le altre 79 cambiano solo in x 493–633, y 4–11, la scritta sulla versione del nastro. Difetti trovati e lasciati: D96–D98. Non provato a mano | O | consegna in `prova_a_mano/consegne/nodo_111/`; docs/14 §1, §8 |
 | 23/12/2026 | **Istruzioni del nodo 112 scritte** (§6; versione 1.8.0): la tela a 960 × 540, sei colonne, HUD, viste esterne, finestra, immagine su un altro filo, regola `tela_960`; il resto in cornice a (+160, +28). Avviato: l'utente ha approvato l'ordine (primi tre nodi della tela) e deciso 76°, sei colonne e schermo pieno a 1440 | U/O | docs/14; docs/09 L8 |
 | 23/12/2026 | **Nodo 112 unito: Prizrak 1.8.0** (b44ff49, tag `v1.8.0`; filtro mai intervenuto), dopo il sì dell'utente «coi ritocchi». La tela è 960 × 540, 76° con focale 614,4; cockpit a sei colonne (MOTORI e ARMI E SAU nuove), HUD 288 × 271, abitacolo ridisegnato, finestra a scala intera con SFUMATA proposta una volta, filtri su un altro filo, terreno a riquadri; F3, F6, F7, F8, F9, il pieno schermo degli MFD e i fogli a terra in cornice a (+160, +28). Regola `tela_960`, spenta per i nastri di prima. Verifica da build pulita dell'orchestratore, coi ritocchi: 1152 prove su 1153 al primo giro con la macchina a carico 139; quella rimasta è un limite di tempo («avversario 0.98: un giorno di guerra convenzionale…», 2,23 s contro 2) e da sola passa cinque volte su cinque, impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 98 nastri fedeli su 98, i tre `.tav` col testo di prima, 43 avvii come attesi; a terra 9728 schermate su 9765 uguali alla 1.7.0 e le 37 diverse volute; i quattro pannelli di prima identici di giorno, di sera e di notte; coi ritocchi, 19 016 schermate ridisegnate e 2047 diverse, tutte solo nel selettore BAIE. **Ritocchi dopo la consegna**: scritte di BAIE a ±60° e telaio attorno alla sola leva; lo scatto del mouse sui comandi, muto dalla 0.58.1 (D99). Tempi dell'orchestratore, frontale: Rhön 120 m da 30,7 a 16,5 ms, Fulda 150 m da 36,8 a 20,2, Rhön 1500 m da 22,9 a 13,4, con altri lavori sulla macchina: il traguardo di 16,7 manca basso su Fulda (nodo 116). Al tramonto, col Sole vicino allo sguardo, sei colori cambiano di un livello: solo disegno. Non provati: la finestra e lo schermo intero veri, il mouse a mano, il tablet | U/O | consegna in `prova_a_mano/consegne/nodo_112/`; docs/14 §3–6 |
+| 24/12/2026 | **Unito il progetto degli obiettivi, delle statistiche e delle telemetrie** (`docs/17`, cb2fef3; sessione avviata dall'utente dalla scheda): il libretto del pilota, 184 obiettivi in 11 categorie (nessuno premia le distruzioni), 27 spille disegnate, quattro schermate in bozzetto, sei nodi. Solo documento, bozzetti e i due script che li fanno. Soglie non provate in volo. Nasce dal principio che l'utente ha messo fra le regole di tutti i giochi il 23/12/2026: registri, statistiche, telemetrie e obiettivi con icona e notifica | U/D | docs/17; docs/09 H11, N1 |
+| 24/12/2026 | **L'utente sceglie il libretto prima del mondo popolato e del resto della tela.** Istruzioni del nodo **117** scritte (§6; versione **1.9.0**). I nodi 113–116 della tela tengono il numero; le loro versioni slittano di quante minori escono prima. Decisione 7 di `docs/17` §8 come da raccomandazione: nome del pilota facoltativo, un libretto per nome. Chiudere la finestra in volo varrà come «chiudi il volo». Le altre decisioni di `docs/17` §8 si chiedono prima dei nodi che le usano | U/O | docs/17 §7, §8 |

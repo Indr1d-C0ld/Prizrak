@@ -174,10 +174,15 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 
 ## Che cosa viene dopo
 
-Tre progetti sono scritti e il lavoro è cominciato dal primo:
+Quattro progetti sono scritti. La tela è a metà; adesso si lavora al libretto del pilota, il primo passo degli obiettivi:
+- **il libretto, le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): ogni sortita resta registrata; un quaderno con ore, statistiche per missione, arma e avversario, la telemetria di due voli a confronto; 184 obiettivi con la loro spilla, che premiano ombra, negabilità, ricognizione e buon volo, mai il numero di distruzioni;
 - **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0) e la tela larga col cockpit a sei colonne (1.8.0) restano da ricomporre la carta, il sensore, il pannello completo e le console, poi le schermate a terra, senza ingrandire i pixel;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
+
+![Le spille degli obiettivi, bozzetto](docs/immagini/obiettivi/foglio_icone.png)
+
+*Le prime 27 spille degli obiettivi: è un bozzetto, nel gioco non ci sono ancora.*
 
 ## Il motore
 

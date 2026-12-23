@@ -403,6 +403,8 @@ I numeri di nodo e versione sono indicativi e li assegna l'orchestratore. In ogn
 | **6. Dopo il volo** (115, 1.11.0) | tavolo luminoso a 3×, debriefing, vista divina, editor, regia | `scena_tavolo`, `scena_debriefing`, `vista_divina`, `scena_editor`, `regia` | `.tav` vecchi con le marche allo stesso posto | nessuna cornice nel gioco |
 | **7. La mano del disegnatore** (116, 1.12.0, forse due) | vernice e ghiere, trame vicine, chiome, edifici, modelli; pagine MFD a griglia doppia (L5, L6, L7) | `cockpit`, `resa_terreno`, `resa_modelli`, `data/modelli` | la simulazione non legge le trame; tempi | l'utente guarda e approva |
 
+**Le versioni dal nodo 113 in poi slittano**: la 1.9.0 è del nodo 117, il libretto (`docs/17`), scelto dall'utente il 24/12/2026. I numeri dei nodi restano.
+
 L'ordine conta. Fatto il nodo 1, tutto il resto è solo disegno, salvo il casco. Fatto il nodo 2, il cambio della costante è una riga e il confronto delle immagini dice subito che cosa manca. Se si può fare una cosa sola, si fa il nodo 1.
 
 ### 8.1 Bozza di istruzioni per il primo nodo

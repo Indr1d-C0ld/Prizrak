@@ -646,7 +646,7 @@ anche appendice A, mascherina e scheda dei comandi, per `L` e i tasti del quader
 
 ## 7. Bozza di istruzioni per il primo nodo
 
-`NNN` e `1.X.0` li mette l'orchestratore.
+Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il libretto del pilota (1.9.0)».
 
 #### Nodo NNN — Il libretto del pilota (1.X.0)
 

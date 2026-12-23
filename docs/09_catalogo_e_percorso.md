@@ -313,7 +313,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | H8 | Eventi in Lua isolato | V §15 | DA DECIDERE se serve ancora |
 | H9 | Difficoltà e regole di partita | README 45, 47 | DA VERIFICARE |
 | H10 | Enciclopedia interna, libretto di riconoscimento in volo, museo | mem, 04 §3.4 | DA FARE; licenze delle immagini storiche |
-| H11 | Achievement e statistiche cumulative | V §2.9 | DA FARE; dossier da scrivere |
+| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). Il nodo A è il 117 (1.9.0). B e C possono andare prima del 113, D ed E dopo il 115 |
 | H12 | Addestramento: direttore dei voli che parla | 06 nodo 71 | DA FARE |
 
 ### 4.I Interfaccia, cockpit, carta
@@ -362,7 +362,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| N1 | Replay: camera libera, camere sui mezzi, segnalibri, statistiche dal nastro; il volo interrotto chiudendo non si salva | README 8, manuale 15.8 | DA FARE |
+| N1 | Replay: camera libera, camere sui mezzi, segnalibri, statistiche dal nastro; il volo interrotto chiudendo non si salva | README 8, manuale 15.8 | DA FARE; il volo chiuso a metà col nodo 117 (1.9.0), le statistiche nel quaderno di `docs/17` |
 | N2 | Pagina REG: riavvolgi e riascolto; REG nel replay | 02 §4.3, manuale | DA FARE |
 | N3 | Il pilota di riferimento è una sola estrazione: un eco falso può cambiare l'esito | README 50 | limite dichiarato |
 | N4 | Collaudo del modello di volo sui casi pubblici della NASA | V §9 | DA VERIFICARE |
