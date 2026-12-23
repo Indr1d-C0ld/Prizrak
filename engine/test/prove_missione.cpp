@@ -192,8 +192,8 @@ TEST_CASE("volo: la vista esterna col modello del Prizrak, tutti i lati") {
     v.disegna(t, 0.5, {});
     // il Prizrak è al centro dell'inquadratura da dietro: lì non c'è né cielo né terreno vuoto, c'è il modello
     int scuri = 0;
-    for (int y = 200; y < 300; ++y)
-        for (int x = 260; x < 380; ++x) {
+    for (int y = ALTEZZA_TELA / 2 - 40; y < ALTEZZA_TELA / 2 + 60; ++y)
+        for (int x = LARGHEZZA_TELA / 2 - 60; x < LARGHEZZA_TELA / 2 + 60; ++x) {
             const auto px = v.palette().rgb(t.at(x, y));
             if (px[0] < 110 && px[1] < 110 && px[2] < 120 && std::abs(px[0] - px[1]) < 25) ++scuri;   // il grigio della vernice
         }
@@ -203,8 +203,8 @@ TEST_CASE("volo: la vista esterna col modello del Prizrak, tutti i lati") {
     auto fotografa = [&] {
         v.disegna(t, 0.5, {});
         std::vector<std::uint8_t> im;
-        for (int y = 20; y < 460; ++y)   // senza le scritte, in alto e in basso
-            for (int x = 0; x < 640; ++x) im.push_back(t.at(x, y));
+        for (int y = 20; y < ALTEZZA_TELA - 20; ++y)   // senza le scritte, in alto e in basso
+            for (int x = 0; x < LARGHEZZA_TELA; ++x) im.push_back(t.at(x, y));
         immagini.push_back(std::move(im));
     };
     fotografa();
@@ -713,7 +713,7 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
         REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
         CHECK(m.aiuti());
         // dalla riga in fondo alla scheda; Esc qui non esce dal gioco
-        m.passo(clic(320, 456), 1.0 / 60.0);
+        m.passo(clic(mezzo_x(ordini::OPZIONI), mezzo_y(ordini::OPZIONI)), 1.0 / 60.0);
         REQUIRE(m.fase() == ScenaMissione::Fase::opzioni);
         CHECK(m.ingrandita());
         PaginaOpzioni& g = *m.pagina_opzioni();
@@ -727,7 +727,7 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
         for (std::size_t i = 0; i < g.voci().size(); ++i) {
             CHECK_FALSE(g.voci()[i].descrizione.empty());
             CHECK(g.voci()[i].r.x + g.voci()[i].r.w <= PaginaOpzioni::PROVA.x);
-            CHECK(g.voci()[i].r.y + g.voci()[i].r.h <= 396);
+            CHECK(g.voci()[i].r.y + g.voci()[i].r.h <= TAVOLA.y + 396);
             if (i > 0 && g.voci()[i].scheda == g.voci()[i - 1].scheda) CHECK(g.voci()[i].r.y >= g.voci()[i - 1].r.y + g.voci()[i - 1].r.h);
         }
         // i cartellini
@@ -797,7 +797,7 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
         CHECK_FALSE(dopo.opzioni()->uscita_nitida);
         CHECK(dopo.volo().regolazioni_brandeggio().fondo_scala == doctest::Approx(0.75));
         // VALORI DI SERIE riporta tutto com'era
-        dopo.passo(clic(320, 456), 1.0 / 60.0);
+        dopo.passo(clic(mezzo_x(ordini::OPZIONI), mezzo_y(ordini::OPZIONI)), 1.0 / 60.0);
         dopo.passo(clic(PaginaOpzioni::SERIE.x + 5, PaginaOpzioni::SERIE.y + 5), 1.0 / 60.0);
         CHECK(dopo.aiuti());
         CHECK(dopo.opzioni()->uscita_nitida);
@@ -2428,15 +2428,15 @@ TEST_CASE("briefing: la legenda è quella di F3, e un clic sulla foto la ingrand
     m.passo(c, 1.0 / 60.0);
     m.disegna(dopo, 0.0, {});
     int diversi = 0;
-    for (int y = 322; y < 480; ++y)
-        for (int x = 450; x < 500; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
+    for (int y = TAVOLA.y + 322; y < fondo(TAVOLA); ++y)
+        for (int x = TAVOLA.x + 450; x < TAVOLA.x + 500; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
     CHECK(diversi > 100);
     CHECK(m.volo().rotta().size() == piano);
     m.passo(c, 1.0 / 60.0);
     m.disegna(dopo, 0.0, {});
     diversi = 0;
-    for (int y = 0; y < 480; ++y)
-        for (int x = 0; x < 640; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
+    for (int y = 0; y < ALTEZZA_TELA; ++y)
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
     CHECK(diversi == 0);
 }
 

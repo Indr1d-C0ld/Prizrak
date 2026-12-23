@@ -361,10 +361,10 @@ TEST_CASE("riordino dell'HUD: le zone sono fisse, stanno nel vetro e non si tocc
                 CHECK_FALSE(urta(tutte[i].second, tutte[j].second));
             }
         }
-        // il centro tiene l'asse del vetro e arriva dai nastri; il canale, sotto, è largo più della fascia di ВС (3° a 512 punti di focale: 27 punti)
+        // il centro tiene l'asse del vetro e arriva dai nastri; il canale, sotto, è largo più della fascia di ВС (3° a 614,4 punti di focale: 32 punti)
         CHECK(z.centro.x <= g.x + VoloProva::NASTRO_VEL_X + 4);
         CHECK(z.centro.x + z.centro.w >= g.x + g.w - VoloProva::NASTRO_QUOTA_DA_DESTRA - 4);
-        CHECK(z.canale.w >= 27 + 8);
+        CHECK(z.canale.w >= 32 + 8);
         CHECK(z.canale.x + z.canale.w / 2 == g.x + g.w / 2);
         CHECK(z.canale.y == z.centro.y + z.centro.h);
         // sedici lettere per colonna, dieci negli angoli
@@ -624,9 +624,9 @@ TEST_CASE("unità dell'HUD: i quattro comandi esistono, stanno sulla faccia dell
         CHECK(u.y >= vetro.y + vetro.h);              // sotto il vetro
         CHECK(u.y + u.h <= mondo.y + mondo.h);        // sopra la palpebra (o la striscia)
         if (const Rettangolo pal = cabina.zona(vista, "palpebra"); pal.w > 0) CHECK_FALSE(urta(u, pal));
-        // la faccia sta dentro il trapezio dell'unità: fra x 252 e 388 in alto, 34 punti sopra il fondo del mondo
-        CHECK(u.x >= 252);
-        CHECK(u.x + u.w <= 388);
+        // la faccia sta dentro il trapezio dell'unità: fra 68 punti a sinistra e a destra dell'asse in alto, 34 punti sopra il fondo del mondo
+        CHECK(u.x >= mezzo_x(mondo) - 68);
+        CHECK(u.x + u.w <= mezzo_x(mondo) + 68);
         CHECK(u.y >= mondo.y + mondo.h - 34);
         std::vector<Rettangolo> r;
         for (const auto& e : miei) r.push_back({u.x + e.x, u.y + e.y, e.w, e.h});

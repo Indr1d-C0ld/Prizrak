@@ -126,7 +126,7 @@ TEST_CASE("volo: le viste del cockpit si scelgono e si disegnano, gli strumenti 
         // il mouse a sfera afferra la torretta dove la vista la mostra
         const Rettangolo a = v.area_torretta();
         if (id == "frontale" || id == "basso") CHECK(a.w == 128);
-        if (id == "sensore") CHECK(a.w == 640);
+        if (id == "sensore") CHECK(a.w == TAVOLA.w);
         if (id == "carta" || id == "alta") CHECK(a.w == 0);
     }
     const StrumentiVolo s = v.strumenti();
@@ -378,7 +378,7 @@ TEST_CASE("nubi: la torre del temporale sta dove il radar meteo vede la cella, e
     // la cella è davanti, 14 km a ovest: cambiano molti pixel sopra l'orizzonte, nel mezzo dell'immagine
     int cambiati = 0;
     for (int y = 40; y < 200; ++y)
-        for (int x = 220; x < 420; ++x) cambiati += senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != con[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
+        for (int x = LARGHEZZA_TELA / 2 - 100; x < LARGHEZZA_TELA / 2 + 100; ++x) cambiati += senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != con[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
     MESSAGE("pixel cambiati dalla torre: " << cambiati);
     CHECK(cambiati > 3000);
     // girati a est, la cella è alle spalle: davanti non c'è
@@ -387,7 +387,7 @@ TEST_CASE("nubi: la torre del temporale sta dove il radar meteo vede la cella, e
     (void)d1, (void)d2;
     int alle_spalle = 0;
     for (int y = 40; y < 200; ++y)
-        for (int x = 220; x < 420; ++x) alle_spalle += est_senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != est_con[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
+        for (int x = LARGHEZZA_TELA / 2 - 100; x < LARGHEZZA_TELA / 2 + 100; ++x) alle_spalle += est_senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != est_con[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
     MESSAGE("pixel cambiati con la cella alle spalle: " << alle_spalle);
     CHECK(alle_spalle < cambiati / 10);
     // la pioggia dello strato, con le stesse nubi: il velo sotto la base è tutta la differenza

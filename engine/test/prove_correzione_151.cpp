@@ -335,7 +335,7 @@ TEST_CASE("correzione 1.5.1, le istantanee per la consegna (solo con PRIZRAK_FOT
             m.passo(c, DT_C);
             for (int i = 0; i < 60; ++i) m.passo({}, DT_C);
             ComandiBanco z;
-            z.clic = {ClicSchermo::Tipo::ingrandisci, 240, 392};
+            z.clic = {ClicSchermo::Tipo::ingrandisci, 400, 452};
             m.passo(z, DT_C);
             m.passo(z, DT_C);
             for (const int k : {0, 5}) {   // CART di nuovo: il fascicolo; PAG: la FOTO

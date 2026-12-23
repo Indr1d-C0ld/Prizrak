@@ -2,7 +2,7 @@
 
 **Un simulatore di volo della Guerra fredda, dal lato sovietico. Fulda, autunno 1986.**
 
-*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth. Version 1.5.0 makes reconnaissance a mission type: essential elements of information with their tasks and weights, a score and an outcome taken from the value of the intelligence and from whether NATO saw you, the identification declared by the pilot, and the first real reconnaissance mission, «Occhio della Rhön», where a moved I-HAWK battery with two cold decoys must be found by night without the control centre holding a track for more than 30 seconds. Version 1.5.1 is a correction: a sharper satellite print that never beats its source resolution, believable folder errors, one date for one photograph. Version 1.7.0 changes nothing on screen either: canvas size, focal length and every layout rectangle now come from one place, so the move to 960×540 (76° field of view, six cockpit columns) becomes a one-line switch plus the redrawing. Version 1.6.1 is a correction: the dashed autopilot track on the map could freeze the game, and now always ends; fractions print as decimals; the debriefing footer speaks of non-standard rules only when someone chose them. Version 1.6.0 changes nothing on screen: replay tapes now store what a click means rather than where it landed, which clears the way for a 960×540 canvas while every older tape still replays bit for bit. Version 1.4.0 brings the film home: a quick crew report, the development time jump, a light table with film strips per sensor, magnifiers that show grain rather than invented detail, a flicker comparison with the target folder and interpreter marks (detected, recognised, identified), an optional regimental photo interpreter who makes the classic mistakes, the overlay and the reconnaissance sketch of Soviet manuals, and a value of the intelligence shown item by item, kept outside the scoring of strike missions.*
+*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth. Version 1.5.0 makes reconnaissance a mission type: essential elements of information with their tasks and weights, a score and an outcome taken from the value of the intelligence and from whether NATO saw you, the identification declared by the pilot, and the first real reconnaissance mission, «Occhio della Rhön», where a moved I-HAWK battery with two cold decoys must be found by night without the control centre holding a track for more than 30 seconds. Version 1.5.1 is a correction: a sharper satellite print that never beats its source resolution, believable folder errors, one date for one photograph. Version 1.8.0 is the wide canvas: 960×540 at 16:9, still 256 colours, a 76° field of view, a six-column cockpit with engines and weapons always in sight, a redrawn canopy, a finer HUD, integer window scaling with an optional full-screen output, and the final image filters on their own thread; every older tape still replays bit for bit. Version 1.7.0 changes nothing on screen either: canvas size, focal length and every layout rectangle now come from one place, so the move to 960×540 (76° field of view, six cockpit columns) becomes a one-line switch plus the redrawing. Version 1.6.1 is a correction: the dashed autopilot track on the map could freeze the game, and now always ends; fractions print as decimals; the debriefing footer speaks of non-standard rules only when someone chose them. Version 1.6.0 changes nothing on screen: replay tapes now store what a click means rather than where it landed, which clears the way for a 960×540 canvas while every older tape still replays bit for bit. Version 1.4.0 brings the film home: a quick crew report, the development time jump, a light table with film strips per sensor, magnifiers that show grain rather than invented detail, a flicker comparison with the target folder and interpreter marks (detected, recognised, identified), an optional regimental photo interpreter who makes the classic mistakes, the overlay and the reconnaissance sketch of Soviet manuals, and a value of the intelligence shown item by item, kept outside the scoring of strike missions.*
 
 ![Il briefing di «Cavalleria a terra»](docs/immagini/briefing_cavalleria_a_terra.png)
 
@@ -21,18 +21,36 @@ Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato p
 | ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
 | Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
 
+## La versione 1.8.0: la tela larga
+
+Lo schermo passa da 640 × 480 a **960 × 540**, in 16:9, sempre a 256 colori. Il volo non cambia di un bit.
+
+![Il cockpit a sei colonne, di giorno](docs/immagini/tela_960/cabina_frontale_giorno.png)
+
+- **Si vede di più.** 76° di traverso invece di 64°, nel frontale, nella vista alta e di lato (75° da fuori). Le cose lontane sono anche un poco più grandi: la focale passa da 512 a 614 punti.
+- **Sei colonne di strumenti.** Le quattro di prima, identiche punto per punto, e due nuove: **MOTORI** (giri, gas, fuoco, postbruciatore, i cinque serbatoi, idraulica, olio) e **ARMI E SAU** (la sagoma con le stazioni, le baie, i modi dell'autopilota, il canale della radio, l'ora). Mostrano e comandano soltanto quel che il gioco aveva già.
+- **L'abitacolo è ridisegnato**: montanti a tubo coi bulloni e il riflesso, il davanzale, l'unità dell'HUD con la manopola zigrinata. Passano tutti fuori dal vetro dell'HUD, che copre gli stessi gradi con quasi una volta e mezza i punti.
+- **La finestra** si apre alla scala intera più grande che entra. Dove i pixel interi riempiono poco lo schermo (2560 × 1440) il gioco chiede una volta sola se lo vuoi pieno. Mai stirato: su uno schermo d'altra forma ci sono bande nere.
+- **I comandi si sentono.** Il mouse fa scattare pulsanti, leve, manopole e tasti degli MFD, ognuno col suo suono; prima erano muti.
+- **Bordi lisci e tubi d'epoca** si calcolano mentre il gioco disegna l'immagine dopo.
+- **Più svelto, con il 69 % di punti in più**: un fotogramma costa circa il 60 % del tempo della 1.7.0 (17,7 ms invece di 32,7 bassi su Fulda, sulla macchina di sviluppo).
+- **I nastri di prima restano fedeli**, e gli MFD sul tablet ricevono gli stessi byte: l'app non cambia.
+
+| | |
+|---|---|
+| ![La vista alta di sera](docs/immagini/tela_960/cabina_alta_sera.png) | ![Il cockpit di notte](docs/immagini/tela_960/cabina_frontale_notte.png) |
+| La vista alta, di sera: la striscia coi tre display | Di notte, coi quadranti all'ultravioletto |
+
+La carta, il sensore, il pannello completo, le console e i fogli a terra sono ancora quelli di prima, in cornice in mezzo allo schermo: si ricompongono nei passi dopo.
+
 ## La versione 1.7.0: una misura sola
 
 Il secondo passo verso la tela a 960 × 540. Anche questo non si vede: nessun comando nuovo, nessun pixel cambiato, lo stesso volo.
 - **La misura della tela è una riga del codice.** Prima 640 e 480 erano scritti a mano in una ventina di file. Ora ogni schermata ha i suoi rettangoli in un posto solo, che vengono dalla tela o dal foglio che li contiene.
 - **Il disegno e il clic usano gli stessi rettangoli.** Nel debriefing e sul tavolo luminoso erano scritti due volte.
-- **Una focale sola** per il mondo, l'HUD e la mira del casco: 512 punti oggi, 614,4 per la tela nuova, dove si vedranno 76° di traverso invece di 64°. Il numero nuovo è pronto, non ancora applicato.
+- **Una focale sola** per il mondo, l'HUD e la mira del casco.
 - **Uno strumento che guarda tutto il gioco**, `tools/verifica_schermate/`: disegna 16 928 immagini, ogni schermata, pagina e vista, con due versioni, e dice quali punti cambiano. Fra la 1.6.1 e la 1.7.0 cambia solo la scritta che dice da quale versione viene un nastro.
-- **Una controprova a 960 × 540**, fuori dal gioco: il motore disegna già ogni schermata sulla tela nuova senza errori di memoria. I fogli a terra stanno in mezzo al tavolo di legno, com'erano; la cabina è il lavoro del passo dopo.
-
-![Il briefing di oggi sulla tela di prova a 960 × 540](docs/immagini/tela_960/controprova_briefing.png)
-
-*La controprova: il briefing della 1.7.0 disegnato dal motore su una tela di 960 × 540. Il gioco è ancora a 640 × 480.*
+- **Una controprova a 960 × 540**, fuori dal gioco: il motore disegnava già ogni schermata sulla tela nuova senza errori di memoria.
 
 ## La versione 1.6.1: un blocco del gioco e due scritte
 
@@ -156,22 +174,18 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 
 ## Che cosa viene dopo
 
-Tre progetti sono scritti e il lavoro è cominciato dal primo. Di quanto segue sono nel gioco solo i primi due passi della tela:
-- **la tela a 960 × 540** in 16:9, sempre a 256 colori ([docs/14](docs/14_progetto_tela_960x540.md)): il cockpit passa a sei colonne (motori e armi sempre in vista), si vedono 76° di traverso invece di 64°, e ogni schermata si ricompone, senza ingrandire i pixel. Il primo passo, fatto con la 1.6.0, fa registrare ai nastri le azioni invece dei punti dello schermo: da qui i pannelli si possono spostare senza rompere i voli registrati. Il secondo, con la 1.7.0, fa venire ogni misura da un posto solo. Il gioco è ancora a 640 × 480: il terzo passo gli cambia la tela e il cockpit;
+Tre progetti sono scritti e il lavoro è cominciato dal primo:
+- **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0) e la tela larga col cockpit a sei colonne (1.8.0) restano da ricomporre la carta, il sensore, il pannello completo e le console, poi le schermate a terra, senza ingrandire i pixel;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
 
-![Bozzetto del cockpit a 960 × 540](docs/immagini/tela_960/bozzetto_cockpit.png)
-
-*Un bozzetto, non un'istantanea del gioco.*
-
 ## Il motore
 
-- **C++20 e SDL3**, resa in software su una tela a 256 colori, 640 × 480.
+- **C++20 e SDL3**, resa in software su una tela a 256 colori, 960 × 540, col disegno dell'immagine finita su un altro filo.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.7.0) e una novantina di nastri di riferimento (96 alla 1.7.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1139 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.8.0) e un centinaio di nastri di riferimento (98 alla 1.8.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1153 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
@@ -210,7 +224,7 @@ La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): q
 
 Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
 - ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
-- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108, `v1.5.0` il nodo 109, `v1.6.0` il nodo 110, `v1.7.0` il nodo 111), e una correzione cambia la terza cifra (`v1.5.1`);
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108, `v1.5.0` il nodo 109, `v1.6.0` il nodo 110, `v1.7.0` il nodo 111, `v1.8.0` il nodo 112), e una correzione cambia la terza cifra (`v1.5.1`);
 - le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
 
 Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.

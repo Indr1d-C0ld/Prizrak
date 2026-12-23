@@ -696,11 +696,13 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
 
     // i blocchi nel campo, dal più vicino: a riempire il tetto sono loro
     vicini_.clear();
+    const double oltre = visibilita + RAGGIO_BLOCCO + 1.0;   // uno scarto svelto, senza radici, un metro più largo di quello vero qui sotto
     for (int r = 0; r < br_; ++r)
         for (int c = 0; c < bc_; ++c) {
             const Blocco& b = blocchi_[static_cast<std::size_t>(r) * bc_ + c];
             if (b.celle.empty() && b.punti.empty() && b.strade.empty()) continue;
             const double x = x0_ + (c + 0.5) * LATO_BLOCCO * lato_, y = y0_ - (r + 0.5) * LATO_BLOCCO * lato_;
+            if ((x - cp.x) * (x - cp.x) + (y - cp.y) * (y - cp.y) > oltre * oltre) continue;
             const double dd = std::hypot(x - cp.x, y - cp.y) - RAGGIO_BLOCCO;
             if (dd > visibilita) continue;
             // quanto si vede di più alto lì: una casa, l'oggetto più alto del blocco, o una strada

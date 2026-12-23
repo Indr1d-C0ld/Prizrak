@@ -18,8 +18,12 @@ namespace prizrak {
 namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
-constexpr int NASTRO_PX = 37;            // mezza altezza dei nastri (44 fino alla 0.80.0: sotto ora cominciano le righe basse, 0.80.1)
+constexpr int NASTRO_PX = 59;            // mezza altezza dei nastri: dai valori del volo alle righe basse. Fino alla 1.7.0 erano 37, col vetro alto 226
 constexpr double NASTRO_SCALA = 0.5;     // pixel per unità: 100 km/h, o 100 m, ogni 50 pixel
+constexpr double PRUA_PX = 4.0;           // punti per grado della fascia delle prue (3 fino alla 1.7.0)
+// La scala di beccheggio va da 1,5° a 4° per parte: 43 punti dall'asse, dove cominciano le colonne delle scritte. Fino alla 1.7.0 erano 5° a 512 punti di
+// focale, 45 punti, e le righe basse le stavano sopra
+constexpr double SCALA_BUCO = 1.5, SCALA_LARGA = 4.0, ORIZZONTE_LARGO = 14.0;
 
 // la manetta in percentuale e il postbruciatore, per l'HUD e i valori
 std::string manetta_testo(const Aereo& a) {
@@ -88,8 +92,8 @@ std::vector<std::string> VoloProva::righe_avviso_hud(const std::string& s) const
 
 VoloProva::ZoneHud VoloProva::zone_hud(const Rettangolo& r) {
     // Le zone fisse dell'HUD (0.80.1), dai bordi del vetro. Le righe basse cominciano a 75 punti dal fondo, un punto sotto la fine dei nastri, e
-    // sono otto, a nove punti l'una dall'altra; le colonne sono larghe sedici lettere e lasciano in mezzo un canale di 40 punti, dove passano la
-    // fascia di ВС (27 punti) e il cursore
+    // sono otto, a nove punti l'una dall'altra; le colonne sono larghe sedici lettere e lasciano in mezzo un canale di 86 punti, dove passano
+    // la scala di beccheggio, la fascia di ВС (32 punti) e il cursore
     ZoneHud z;
     const int y0 = r.y + r.h - 75;
     z.modo = {r.x + 3, r.y + 3, 62, 33};
@@ -591,7 +595,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     const int base = static_cast<int>(std::floor(a.becc / 5.0)) * 5;
     for (int pe = base - 15; pe <= base + 20; pe += 5) {
         if (pe < -85 || pe > 85) continue;
-        const double largo = pe == 0 ? 14.0 : 5.0, buco = 1.5;
+        const double largo = pe == 0 ? ORIZZONTE_LARGO : SCALA_LARGA, buco = SCALA_BUCO;
         for (const int lato : {-1, 1}) {
             int x0, y0, x1, y1;
             if (!proietta(a.prua + lato * buco, pe, x0, y0) || !proietta(a.prua + lato * largo, pe, x1, y1)) continue;
@@ -645,9 +649,9 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // tacche e, sotto, i segni fermi al bordo a 17°: le scritte non ci entrano
     const int py = r.y + 4, centro = r.x + r.w / 2;
     const double prua = std::fmod(a.prua + 360.0, 360.0);
-    fascia_prue_ = {centro - 54, py, 109, 30};
+    fascia_prue_ = {centro - 71, py, 143, 30};
     for (int g = static_cast<int>(std::ceil((prua - 15.0) / 5.0)) * 5; g <= prua + 15; g += 5) {
-        const int x = centro + static_cast<int>(std::lround((g - prua) * 3.0));
+        const int x = centro + static_cast<int>(std::lround((g - prua) * PRUA_PX));
         t.linea_verticale(x, py + 10, py + (g % 10 == 0 ? 14 : 12), verde);
         if (g % 10 != 0) continue;
         const std::string n = numero(std::fmod(g / 10.0 + 36.0, 36.0), 0);
@@ -656,7 +660,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     }
     t.linea_verticale(centro, py + 16, py + 19, verde);
     auto sul_nastro = [&](double ril) {
-        return centro + static_cast<int>(std::lround(std::clamp(std::remainder(ril - prua, 360.0), -17.0, 17.0) * 3.0));
+        return centro + static_cast<int>(std::lround(std::clamp(std::remainder(ril - prua, 360.0), -17.0, 17.0) * PRUA_PX));
     };
     // l'inclinazione: le tacche su un arco, col cappelletto che dice da che parte si è inclinati
     {

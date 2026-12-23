@@ -5,6 +5,7 @@
 #include <string>
 
 #include "autenticazione.hpp"
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "scena_missione.hpp"
 #include "volo_prova.hpp"
@@ -131,11 +132,11 @@ TEST_CASE("autenticazione: nel volo. Il lampo legge le ruote, emette, e vicino a
     CHECK(m.volo().autenticazione().carta().codice_missione == cod);
     // il blocco: i clic lì sopra sono suoi
     CHECK_FALSE(m.volo().blocco_aperto());
-    CHECK_FALSE(m.volo().prova_clic_blocco(400, 60));
+    CHECK_FALSE(m.volo().prova_clic_blocco(BLOCCO_APPUNTI.x + 28, 60));
     m.volo().cambia_blocco();
     CHECK(m.volo().blocco_aperto());
     CHECK_FALSE(m.volo().spunta(1));
-    CHECK(m.volo().prova_clic_blocco(400, 8 + 22 + 18 + 2));
+    CHECK(m.volo().prova_clic_blocco(BLOCCO_APPUNTI.x + 28, BLOCCO_APPUNTI.y + 22 + 18 + 2));
     CHECK(m.volo().spunta(1));
     CHECK_FALSE(m.volo().prova_clic_blocco(100, 60));
     // spuntare non cambia lo stato vero: la voce del codice resta falsa finché le ruote non sono giuste

@@ -920,7 +920,7 @@ int main(int argc, char** argv) {
             }
         }
         RegolazioniBrandeggio regolazioni = comandi.brandeggio;
-        Finestra finestra(std::string("Prizrak ") + PRIZRAK_VERSIONE + " — scene di prova del motore", 2);
+        Finestra finestra(std::string("Prizrak ") + PRIZRAK_VERSIONE + " — scene di prova del motore");
         Ingressi ingressi(finestra, std::move(comandi));
         struct Servizi final : ServiziIngressi {
             Ingressi& i;
@@ -967,6 +967,7 @@ int main(int argc, char** argv) {
                 m->rientro_al_tavolo(true);   // 1.4.0: nel gioco, a volo finito, il rientro e il tavolo luminoso
                 m->usa_comandi(&servizi, ingressi.comandi(), comandi_serie);
                 m->apri_scelta();
+                if (const MisuraSchermo s = finestra.schermo(); conviene_sfumata(s.w, s.h)) m->proponi_sfumata(s.w, s.h);
                 return m;
             }
             return std::make_unique<VoloProva>(dati, regolazioni);

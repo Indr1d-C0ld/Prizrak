@@ -92,7 +92,7 @@ bool dentro(Rettangolo a, Rettangolo b) {   // a dentro b
 
 // Il rettangolo che contiene i pixel diversi tra due tele; w = 0 se sono uguali
 Rettangolo differenza(const Tela& a, const Tela& b) {
-    int x0 = 640, y0 = 480, x1 = -1, y1 = -1;
+    int x0 = LARGHEZZA_TELA, y0 = ALTEZZA_TELA, x1 = -1, y1 = -1;
     for (int y = 0; y < a.altezza(); ++y)
         for (int x = 0; x < a.larghezza(); ++x)
             if (a.at(x, y) != b.at(x, y)) x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
@@ -122,7 +122,7 @@ TEST_CASE("cockpit: le viste e le zone coincidono col telaio") {
         }
     }
     CHECK(c.tasto("basso") == "F7");
-    CHECK(uguali(c.zona("frontale", "mondo"), {0, 0, 640, 300}));
+    CHECK(uguali(c.zona("frontale", "mondo"), {0, 0, 960, 360}));
     CHECK(c.zona("frontale", "inesistente").w == 0);
     CHECK(c.zona("inesistente", "mondo").w == 0);
 }
@@ -146,8 +146,8 @@ TEST_CASE("cockpit: le zone dinamiche stanno nelle zone del telaio") {
         CHECK(ids == attese.at(vista));
     }
     // l'MFD: schermo 128×90 tra le righe delle etichette; minacce: SPO-15 sopra, firma sotto
-    CHECK(uguali(c.interno("frontale", "mfd_s"), {176, 351, 128, 90}));
-    CHECK(uguali(c.interno("basso", "mfd_d"), {336, 113, 128, 90}));
+    CHECK(uguali(c.interno("frontale", "mfd_s"), {336, 411, 128, 90}));
+    CHECK(uguali(c.interno("basso", "mfd_d"), {496, 141, 128, 90}));
     CHECK(dentro(c.interno("frontale", "spo15"), c.interno("frontale", "minacce")));
     CHECK(dentro(c.interno("frontale", "firma"), c.interno("frontale", "minacce")));
     CHECK(c.interno("console_s", "hud").w == 0);
@@ -171,10 +171,10 @@ TEST_CASE("cockpit: disegna non scrive dentro le zone dinamiche") {
             // e fuori dalle zone dinamiche e dal mondo disegna davvero
             int disegnati = 0;
             const Rettangolo m = c.zona(vista, "mondo");
-            for (int y = m.y + m.h; y < 480; ++y)
-                for (int x = 0; x < 640; ++x) disegnati += t.at(x, y) != blocco::RISERVATI + 2;
+            for (int y = m.y + m.h; y < ALTEZZA_TELA; ++y)
+                for (int x = 0; x < LARGHEZZA_TELA; ++x) disegnati += t.at(x, y) != blocco::RISERVATI + 2;
             CHECK(disegnati > 4000);
-            CHECK(t.ritaglio().w == 640);   // il ritaglio torna com'era
+            CHECK(t.ritaglio().w == LARGHEZZA_TELA);   // il ritaglio torna com'era
         }
 }
 
@@ -188,31 +188,31 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
         Rettangolo dove;   // la differenza deve stare tutta qui
     };
     const Prova prove[] = {
-        {"velocità", "frontale", [](StrumentiVolo& s) { s.velocita_kmh = 400; }, {4, 412, 49, 49}},
-        {"quota", "frontale", [](StrumentiVolo& s) { s.quota_m = 1720; }, {56, 412, 49, 49}},
-        {"quota radar", "frontale", [](StrumentiVolo& s) { s.quota_radar_m = 480; }, {108, 412, 49, 49}},
-        {"rollio", "frontale", [](StrumentiVolo& s) { s.kpp_rollio_deg = -35; }, {41, 317, 79, 79}},
-        {"beccheggio", "frontale", [](StrumentiVolo& s) { s.kpp_becc_deg = 8; }, {46, 322, 69, 69}},
-        {"variometro", "frontale", [](StrumentiVolo& s) { s.variometro_ms = 40; }, {125, 349, 31, 31}},
-        {"accelerometro", "frontale", [](StrumentiVolo& s) { s.nz = 5; }, {5, 349, 31, 31}},
-        {"Mach", "frontale", [](StrumentiVolo& s) { s.mach = 1.31; }, {4, 327, 32, 11}},
-        {"Ekran", "frontale", [](StrumentiVolo& s) { s.ekran = "GENERATORE 1"; }, {4, 302, 250, 9}},
-        {"spia pericolo", "frontale", [](StrumentiVolo& s) { s.spia_pericolo = true; }, {262, 302, 56, 9}},
-        {"pagina dell'MFD", "frontale", [](StrumentiVolo& s) { s.mfd_acceso[0] = 3; }, {176, 340, 128, 11}},
-        {"giri", "basso", [](StrumentiVolo& s) { s.giri[1] = 40; }, {166, 266, 62, 62}},   // 0.83.1: i due quadranti quattro punti più su
-        {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, {228, 266, 62, 62}},
-        {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {6, 344, 148, 43}},   // 0.83.1: il gruppo CARRELLO è sei punti più giù
-        {"orologio", "basso", [](StrumentiVolo& s) { s.ore = 9; s.minuti = 5; }, {497, 329, 47, 47}},
-        {"bussola", "basso", [](StrumentiVolo& s) { s.bussola_deg = 92; }, {561, 339, 62, 24}},
-        {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {100, 278, 21, 21}},   // 0.83.1: la manopola a 110, 46
-        {"sportello", "basso", [](StrumentiVolo& s) { s.sportello_modo = 2; }, {44, 311, 104, 11}},   // 0.83.1: le tre spie in riga
-        {"manette", "console_s", [](StrumentiVolo& s) { s.manetta[0] = 0.2; }, {40, 140, 150, 300}},
-        {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, {40, 140, 150, 300}},
-        {"cartucce", "console_s", [](StrumentiVolo& s) { s.ppr = 6; }, {318, 276, 72, 12}},
-        {"SPO-15 nella striscia", "sensore", [](StrumentiVolo& s) { s.spo_rilevamento_deg = -80; }, {460, 412, 180, 28}},
-        {"quadrante del punto", "frontale", [](StrumentiVolo& s) { s.punto = "PI +0:12"; }, {196, 302, 58, 9}},
+        {"velocità", "frontale", [](StrumentiVolo& s) { s.velocita_kmh = 400; }, {164, 472, 49, 49}},
+        {"quota", "frontale", [](StrumentiVolo& s) { s.quota_m = 1720; }, {216, 472, 49, 49}},
+        {"quota radar", "frontale", [](StrumentiVolo& s) { s.quota_radar_m = 480; }, {268, 472, 49, 49}},
+        {"rollio", "frontale", [](StrumentiVolo& s) { s.kpp_rollio_deg = -35; }, {201, 377, 79, 79}},
+        {"beccheggio", "frontale", [](StrumentiVolo& s) { s.kpp_becc_deg = 8; }, {206, 382, 69, 69}},
+        {"variometro", "frontale", [](StrumentiVolo& s) { s.variometro_ms = 40; }, {285, 409, 31, 31}},
+        {"accelerometro", "frontale", [](StrumentiVolo& s) { s.nz = 5; }, {165, 409, 31, 31}},
+        {"Mach", "frontale", [](StrumentiVolo& s) { s.mach = 1.31; }, {164, 387, 32, 11}},
+        {"Ekran", "frontale", [](StrumentiVolo& s) { s.ekran = "GENERATORE 1"; }, {4, 362, 250, 9}},
+        {"spia pericolo", "frontale", [](StrumentiVolo& s) { s.spia_pericolo = true; }, {422, 362, 56, 9}},
+        {"pagina dell'MFD", "frontale", [](StrumentiVolo& s) { s.mfd_acceso[0] = 3; }, {336, 400, 128, 11}},
+        {"giri", "basso", [](StrumentiVolo& s) { s.giri[1] = 40; }, {326, 294, 62, 62}},   // 0.83.1: i due quadranti quattro punti più su
+        {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, {388, 294, 62, 62}},
+        {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {166, 372, 148, 43}},   // 0.83.1: il gruppo CARRELLO è sei punti più giù
+        {"orologio", "basso", [](StrumentiVolo& s) { s.ore = 9; s.minuti = 5; }, {657, 357, 47, 47}},
+        {"bussola", "basso", [](StrumentiVolo& s) { s.bussola_deg = 92; }, {721, 367, 62, 24}},
+        {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {260, 306, 21, 21}},   // 0.83.1: la manopola a 110, 46
+        {"sportello", "basso", [](StrumentiVolo& s) { s.sportello_modo = 2; }, {204, 339, 104, 11}},   // 0.83.1: le tre spie in riga
+        {"manette", "console_s", [](StrumentiVolo& s) { s.manetta[0] = 0.2; }, {200, 168, 150, 300}},
+        {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, {200, 168, 150, 300}},
+        {"cartucce", "console_s", [](StrumentiVolo& s) { s.ppr = 6; }, {478, 304, 72, 12}},
+        {"SPO-15 nella striscia", "sensore", [](StrumentiVolo& s) { s.spo_rilevamento_deg = -80; }, {620, 440, 180, 28}},
+        {"quadrante del punto", "frontale", [](StrumentiVolo& s) { s.punto = "PI +0:12"; }, {336, 362, 58, 9}},
         {"arma nella striscia", "carta", [](StrumentiVolo& s) { s.arma_scelta = 1; s.armi_rimaste[1] = 0; },
-         {0, 460, 400, 20}},
+         {160, 488, 400, 20}},
     };
     for (const auto& p : prove) {
         CAPTURE(p.nome);
@@ -228,10 +228,10 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
     std::fill(s.serbatoi_kg, s.serbatoi_kg + 5, 0.0);
     const Tela a = disegnata(c, "basso", base), b = disegnata(c, "basso", s);
     int cambiati = 0;
-    for (int y = 266; y < 336; ++y)
-        for (int x = 310; x < 430; ++x) cambiati += a.at(x, y) != b.at(x, y);
+    for (int y = 294; y < 364; ++y)
+        for (int x = 470; x < 590; ++x) cambiati += a.at(x, y) != b.at(x, y);
     CHECK(cambiati > 200);
-    CHECK(differenza(a, b).y < 74);   // il contatore della palpebra
+    CHECK(differenza(a, b).y < 74 + 28);   // il contatore della palpebra
 }
 
 TEST_CASE("cockpit: le istantanee di ogni vista, di giorno e di notte") {
@@ -252,6 +252,6 @@ TEST_CASE("cockpit: le istantanee di ogni vista, di giorno e di notte") {
                 if (z.id != "hud") t.rettangolo_pieno(z.r.x, z.r.y, z.r.w, z.r.h, blocco::NERI);
             const auto f = cartella / ("cockpit_" + vista + (n ? "_notte" : "") + ".bmp");
             t.salva_bmp(f.string(), n ? notte : giorno);
-            CHECK(std::filesystem::file_size(f) == 14 + 40 + 1024 + 640 * 480);
+            CHECK(std::filesystem::file_size(f) == 14 + 40 + 1024 + LARGHEZZA_TELA * ALTEZZA_TELA);
         }
 }

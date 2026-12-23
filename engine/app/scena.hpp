@@ -145,6 +145,8 @@ public:
     virtual bool chiede_uscita() const { return false; }   // dal menù di pausa
     virtual bool in_cattura() const { return false; }      // la pagina aspetta un tasto da assegnare
     virtual void file_ricevuto(const std::string&) {}      // un file trascinato sulla finestra
+    // 1.8.0: su uno schermo dove i pixel interi coprono poco, chiedere una volta se riempirlo (grafica/schermo.hpp). Chi non ha opzioni non chiede
+    virtual void proponi_sfumata(int /*w*/, int /*h*/) {}
     virtual void cambia_uscita() {}   // F10 con le opzioni: così resta anche per la prossima volta
     virtual void cambia_musica() {}   // Alt+M con le opzioni: anche questo resta
     virtual const char* brano() const { return nullptr; }   // la musica che ci vuole adesso: tema, briefing, furtivo, azione, vittoria, sconfitta

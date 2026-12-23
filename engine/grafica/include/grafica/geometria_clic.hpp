@@ -27,6 +27,7 @@ struct ElementoPannello {
     int x, y, w, h;   // relativi alla zona; w 0: tutta la zona
     TipoElementoPannello tipo = TipoElementoPannello::strumento;
     int posizioni = 0, iniziale = 0;
+    int zona_w = 0;   // 1.8.0: la riga vale solo se la zona è larga così (la palpebra del frontale e quella di F7); 0: sempre
 };
 
 // Il comando sotto un punto; id vuoto se non ce n'è. La «manetta» ha nel valore la posizione, 0–1; un rotante ha −1 o +1: da quale parte del centro è il clic

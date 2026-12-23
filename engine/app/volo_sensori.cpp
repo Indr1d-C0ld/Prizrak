@@ -38,6 +38,10 @@ bool VoloProva::irst_acceso() const { return regole_.sensori_078 && sensori_dati
 bool VoloProva::vista_di_cabina() const { return vista_ == "frontale" || vista_ == "alta" || vista_ == "fianco_s" || vista_ == "fianco_d"; }
 
 std::array<double, 2> VoloProva::centro_vista_casco() const {
+    // Qui lo schermo entra nella simulazione, e solo qui: l'anello parte dal centro della vista. Un nastro prima della 1.8.0 lo ha volato con le
+    // viste della tela 640 × 480 (regola tela_960)
+    if (!regole_.tela_960)
+        if (const auto* v = geometria_nastro_640().vista(vista_)) return {v->sguardo_destra, -v->sguardo_giu};
     const auto [destra, giu] = cockpit_.sguardo(vista_);
     return {destra, -giu};
 }

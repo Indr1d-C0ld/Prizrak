@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "difesa.hpp"
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/tela.hpp"
 #include "luoghi.hpp"
@@ -212,8 +213,8 @@ TEST_CASE("0.88.1 (D66, D68): il foglio degli ordini tiene la riga delle opzioni
         Tela t;
         m.disegna(t, 0.0, {});
         CHECK(22 + FOGLIO_H >= 464);
-        for (const int y : {454, 458, 461, 463}) CHECK(t.at(60, y) == tinta::FOGLIO + 13);
-        CHECK(t.at(60, 470) != tinta::FOGLIO + 13);   // e sotto è ancora il tavolo
+        for (const int y : {454, 458, 461, 463}) CHECK(t.at(TAVOLA.x + 60, TAVOLA.y + y) == tinta::FOGLIO + 13);
+        CHECK(t.at(TAVOLA.x + 60, TAVOLA.y + 470) != tinta::FOGLIO + 13);   // e sotto è ancora il tavolo
     }
     // quattro punti in fila a 8 punti l'uno dall'altro, come P3, P2, P1 ed E di «Misura» sulla pagina CART: nessuna sigla sopra un'altra
     {

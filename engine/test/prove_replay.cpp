@@ -5,6 +5,7 @@
 #include <numbers>
 #include <sstream>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/tela.hpp"
 #include "nucleo/orologio.hpp"
@@ -67,7 +68,7 @@ ComandiBanco comandi_breve(int i) {
     if (i == 40) c.ingrandisci = true;
     if (i == 70) c.vista = "alta";
     if (i == 80) c.vista = "frontale";
-    if (i == 90) c.clic = {ClicSchermo::Tipo::sinistro, 449, 464};
+    if (i == 90) c.clic = {ClicSchermo::Tipo::sinistro, 609, 524};
     if (i == 500) c.laser = true;
     if (i == 600) c.baie = true;
     return c;
@@ -361,7 +362,7 @@ TEST_CASE("replay: pausa, velocità, eventi, clic sulla linea temporale, Esc") {
     CHECK(r.tempo() < atteso);
     // il clic sulla linea temporale: a metà, metà del volo
     c = {};
-    c.clic = {ClicSchermo::Tipo::sinistro, 56 + 576 / 2, 430};
+    c.clic = {ClicSchermo::Tipo::sinistro, mezzo_x(divina::STRISCE), divina::STRISCE.y + 14};
     r.passo(c, DT);
     r.completa();
     CHECK(r.tempo() == doctest::Approx(r.durata() / 2.0).epsilon(0.01));
@@ -369,7 +370,7 @@ TEST_CASE("replay: pausa, velocità, eventi, clic sulla linea temporale, Esc") {
     Tela t;
     r.disegna(t, 1.0, {});
     c = {};
-    c.clic = {ClicSchermo::Tipo::sinistro, 500, 16 + 14 + 46 * 2 + 10};
+    c.clic = {ClicSchermo::Tipo::sinistro, divina::PANNELLO.x + 52, divina::PANNELLO.y + 14 + 46 * 2 + 10};
     r.passo(c, DT);
     CHECK(r.radar_scelto() == 2);
     c = {};
@@ -746,8 +747,8 @@ TEST_CASE("replay: la vista divina disegna fasci, bolle, lobi e linea temporale"
     r.pausa(true);
     r.disegna(t, 1.0, {});
     int ambra = 0, verdi = 0, turchese = 0;
-    for (int y = 16; y < 384; ++y)
-        for (int x = 0; x < 448; ++x) {
+    for (int y = divina::CARTA.y; y < fondo(divina::CARTA); ++y)
+        for (int x = divina::CARTA.x; x < destra(divina::CARTA); ++x) {
             const int c = t.at(x, y);
             if (c >= blocco::AMBRA + 2 && c <= blocco::AMBRA + 5) ++ambra;   // retino e contorni
             if (c == blocco::HUD + 6) ++verdi;                              // i fasci
@@ -758,8 +759,8 @@ TEST_CASE("replay: la vista divina disegna fasci, bolle, lobi e linea temporale"
     CHECK(turchese > 40);
     // pannello e linea temporale non sono vuoti
     int pieni = 0;
-    for (int x = 56; x < 632; ++x)
-        for (int y = 416; y < 460; ++y) pieni += t.at(x, y) != blocco::NERI && t.at(x, y) != blocco::NERI + 1;
+    for (int x = divina::STRISCE.x; x < destra(divina::STRISCE); ++x)
+        for (int y = divina::STRISCE.y; y < fondo(divina::STRISCE); ++y) pieni += t.at(x, y) != blocco::NERI && t.at(x, y) != blocco::NERI + 1;
     CHECK(pieni > 100);
     // la scena di prima non cambia solo perché si è disegnato
     const std::uint64_t h = r.impronta();
@@ -851,8 +852,8 @@ TEST_CASE("opzioni estese: ogni voce di ogni scheda si cambia e torna, sta sul f
     for (const auto& v : g.voci()) {
         CAPTURE(v.nome);
         CHECK_FALSE(v.descrizione.empty());
-        CHECK(v.r.y + v.r.h <= 396);
-        CHECK(v.r.y >= 72);
+        CHECK(v.r.y + v.r.h <= TAVOLA.y + 396);
+        CHECK(v.r.y >= TAVOLA.y + 72);
         ++quante;
         if (v.scheda == PaginaOpzioni::joystick) continue;   // vogliono un dispositivo: hanno la loro prova
         const Opzioni prima = o;

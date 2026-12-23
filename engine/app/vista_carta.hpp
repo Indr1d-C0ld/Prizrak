@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "disposizioni.hpp"
 #include "grafica/tela.hpp"
 
 namespace prizrak {
@@ -32,8 +33,10 @@ public:
         y = cy_ - (py - (r_.y + r_.h / 2.0)) * scala();
     }
     void schermo(double x, double y, int& px, int& py) const {
-        px = static_cast<int>(std::lround(r_.x + r_.w / 2.0 + (x - cx_) / scala()));
-        py = static_cast<int>(std::lround(r_.y + r_.h / 2.0 - (y - cy_) / scala()));
+        // si arrotonda in coordinate della TAVOLA: una cima o un segno a matita stanno su un mezzo punto esatto, e l'arrotondamento deve
+        // cadere dalla stessa parte dovunque stia il foglio sulla tela (1.8.0)
+        px = TAVOLA.x + static_cast<int>(std::lround(r_.x - TAVOLA.x + r_.w / 2.0 + (x - cx_) / scala()));
+        py = TAVOLA.y + static_cast<int>(std::lround(r_.y - TAVOLA.y + r_.h / 2.0 - (y - cy_) / scala()));
     }
 
     // un gradino di zoom, tenendo fermo sullo schermo il punto (px, py)

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "geometria_nastro_640.hpp"
 #include "doctest.h"
 #include "grafica/cockpit.hpp"
 #include "grafica/palette.hpp"
@@ -293,7 +294,7 @@ TEST_CASE("pannelli scritte: una parola ha una sola abbreviazione, e le forme sc
         {"AUT", "automatico"}, {"AUT.", "autenticazione"}, {"BARIC.", "baricentro"}, {"BATT.", "batteria"}, {"CAN", "cannone"},
         {"CARR.", "carrello"}, {"CHI", "chiuso"}, {"DEB", "debole"}, {"DIST.", "disturbo"}, {"EM.", "emergenza"}, {"FOR", "forte"},
         {"FORMAZ.", "formazione"}, {"GEN", "generatore"}, {"IDRAUL.", "idraulica"}, {"INSER.", "inserito"}, {"LAR", "largo"},
-        {"LOCALIZZ.", "localizzatore"}, {"MAN", "manuale"}, {"MAX", "massimo"}, {"MIN", "minimo"}, {"MOT", "motore"}, {"NAV", "navigazione"}, {"NAVIG.", "luci di navigazione"},
+        {"LOCALIZZ.", "localizzatore"}, {"MAN", "manuale"}, {"MAX", "massimo"}, {"MIN", "minimo"}, {"MOT", "motore"}, {"ORIZZ.", "orizzonte"}, {"NAV", "navigazione"}, {"NAVIG.", "luci di navigazione"},
         {"PARAC.", "paracadute"}, {"PC", "postbruciatore"}, {"PRESSUR.", "pressurizzazione"}, {"PROGR.", "programma"}, {"PUL", "pulsante"},
         {"REG.", "registratore"}, {"RIT", "ritorno"}, {"SEQ.", "sequenza"}, {"SPE", "spento"}, {"SPORT.", "sportello"}, {"STAZ.", "stazione"},
         {"STR", "stretto"}, {"VAR", "variometro"}, {"RAFFR.", "raffreddamento"}, {"ING", "inganno"}, {"CORR", "correzione"}, {"PR-", "precedente"}, {"PR+", "prossimo"}};
@@ -337,8 +338,11 @@ TEST_CASE("pannelli scritte: una parola ha una sola abbreviazione, e le forme sc
 TEST_CASE("pannelli scritte: la tabella dei comandi segue il disegno, e quella d'allora resta per i nastri di prima") {
     const Cockpit c(DATI);
     using T = Cockpit::TipoElemento;
-    // le due tabelle hanno gli stessi comandi, nello stesso ordine, dello stesso tipo: cambia solo dove stanno
-    const auto& ora = Cockpit::elementi();
+    // le due tabelle hanno gli stessi comandi, nello stesso ordine, dello stesso tipo: cambia solo dove stanno. Le due colonne della 1.8.0 e la palpebra
+    // larga 960 sono in più: si tolgono dal confronto
+    std::vector<Cockpit::ElementoPannello> ora;
+    for (const auto& e : Cockpit::elementi())
+        if (e.zona != "quadro_motori" && e.zona != "quadro_armi" && e.zona_w != LARGHEZZA_TELA) ora.push_back(e);
     const auto& allora = Cockpit::elementi_0830();
     REQUIRE(ora.size() == allora.size());
     int spostati = 0;
@@ -354,12 +358,13 @@ TEST_CASE("pannelli scritte: la tabella dei comandi segue il disegno, e quella d
         spostati += ora[i].x != allora[i].x || ora[i].y != allora[i].y || ora[i].w != allora[i].w || ora[i].h != allora[i].h;
     }
     CHECK(spostati > 20);
+    ora = Cockpit::elementi();
     // un comando non ne copre un altro: i rettangoli dei comandi che si muovono non si sovrappongono (le legende e i tasti della cloche a parte,
     // che stanno dentro il rettangolo di chi li porta e vengono prima nella tabella)
     for (std::size_t i = 0; i < ora.size(); ++i)
         for (std::size_t j = i + 1; j < ora.size(); ++j) {
             const auto &a = ora[i], &b = ora[j];
-            if (a.zona != b.zona || a.w <= 0 || b.w <= 0 || a.id == b.id || a.zona == "cloche" || b.id == "manetta") continue;
+            if (a.zona != b.zona || a.zona_w != b.zona_w || a.w <= 0 || b.w <= 0 || a.id == b.id || a.zona == "cloche" || b.id == "manetta") continue;
             CAPTURE(a.id);
             CAPTURE(b.id);
             CHECK(comuni({a.x, a.y, a.w, a.h}, {b.x, b.y, b.w, b.h}) == 0);
@@ -419,7 +424,7 @@ TEST_CASE("pannelli scritte: coi nastri di prima (regola pannelli_0831 spenta) i
         ComandiBanco cv;
         cv.vista = "console_d";
         v.passo(cv, DT);
-        const Rettangolo z = v.cockpit().zona("console_d", "radar_pannello");
+        const Rettangolo z = geometria_nastro_640().zona("console_d", "radar_pannello");   // un punto d'allora sta sulla tela d'allora
         const auto clic = [&](int dx, int dy) {
             ComandiBanco q;
             q.clic = {ClicSchermo::Tipo::sinistro, z.x + dx, z.y + dy};

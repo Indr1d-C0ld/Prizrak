@@ -1,7 +1,9 @@
+#include <set>
 #include <algorithm>
 #include <cmath>
 #include <numbers>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/modello.hpp"
 #include "grafica/tela.hpp"
@@ -81,61 +83,60 @@ TEST_CASE("calotta: nel frontale è simmetrica, ha il davanzale dove lo dice la 
     // specchiata, a meno di un pixel: il centro dello schermo cade fra due pixel
     int diversi = 0;
     for (int y = m.y; y < m.y + m.h; ++y)
-        for (int x = 2; x < 638; ++x)
+        for (int x = 2; x < LARGHEZZA_TELA - 2; ++x)
             if (t.at(x, y) != VUOTO) {
                 bool c_e = false;
-                for (int k = -2; k <= 2; ++k) c_e = c_e || t.at(639 - x + k, y) != VUOTO;
+                for (int k = -2; k <= 2; ++k) c_e = c_e || t.at(LARGHEZZA_TELA - 1 - x + k, y) != VUOTO;
                 diversi += !c_e;
             }
     CHECK(diversi == 0);
     // l'apice del davanzale: 2,5 m davanti all'occhio e 46 cm più in basso
     const auto o = c.calotta();
-    const double f = 320.0 / std::tan(32.0 * std::numbers::pi / 180.0);
-    const int apice = 150 + static_cast<int>(std::lround(f * (o.occhio[2] - o.avanti[2]) / (o.avanti[0] - o.occhio[0])));
-    CHECK(t.at(320, apice + 6) != VUOTO);
-    CHECK(t.at(300, apice - 6) == VUOTO);
-    // niente arco trasversale: la riga in cima è vetro, salvo le giunzioni
+    const int apice = mezzo_y(m) + static_cast<int>(std::lround(FOCALE_MONDO * (o.occhio[2] - o.avanti[2]) / (o.avanti[0] - o.occhio[0])));
+    CHECK(t.at(480, apice + 6) != VUOTO);
+    CHECK(t.at(460, apice - 6) == VUOTO);
+    // niente arco trasversale: la riga in cima è vetro, salvo i due montanti (fino alla 1.7.0 vi arrivavano due giunzioni sottili)
     int coperti = 0;
-    for (int x = 0; x < 640; ++x) coperti += t.at(x, 1) != VUOTO;
-    CHECK(coperti < 12);
+    for (int x = 0; x < LARGHEZZA_TELA; ++x) coperti += t.at(x, 1) != VUOTO;
+    CHECK(coperti < 40);
 }
 
-TEST_CASE("calotta: i montanti sono fasce scure col bordo chiaro, più spesse in basso, e il vetro tinge il mondo senza coprirlo") {
+TEST_CASE("calotta: i montanti sono tubi verniciati con almeno quattro gradini di rampa, più spessi in basso e fuori dal vetro dell'HUD; il vetro tinge il mondo senza coprirlo") {
     const Cockpit c(DATI);
     Tela t;
     t.riempi(VUOTO);
     c.disegna_vetro(t, "frontale");
-    const Rettangolo m = c.zona("frontale", "mondo");
-    // quanti pixel di telaio ha il montante sinistro in una riga, e se ci sono il colore della fascia e quello del bordo
-    auto riga = [&](int y, int& scuri, int& chiari) {
-        scuri = chiari = 0;
-        for (int x = 0; x < 320 - 4; ++x) {
-            scuri += t.at(x, y) == blocco::NERI + 1;
-            chiari += t.at(x, y) == blocco::SUKHOI + 5;
-        }
-    };
-    // sopra il davanzale: si scende dalla cima dello schermo fin dove il montante c'è ancora
-    int scuri_alto = 0, chiari_alto = 0, scuri_basso = 0, chiari_basso = 0;
-    riga(m.y + 8, scuri_alto, chiari_alto);
-    riga(m.y + 200, scuri_basso, chiari_basso);
-    CHECK(chiari_alto > 0);
-    CHECK(chiari_basso > 0);
-    // il bordo è attaccato alla fascia, dai due lati dello schermo: nessun pixel di vetro fra i due
-    for (int y : {m.y + 8, m.y + 100, m.y + 200}) {
-        CAPTURE(y);
-        for (const int verso : {1, -1}) {
-            int x = verso > 0 ? 0 : 639, ultimo = -1, buchi = 0, visti = 0;
-            for (int i = 0; i < 316; ++i, x += verso) {
-                const bool telaio = t.at(x, y) == blocco::NERI + 1 || t.at(x, y) == blocco::SUKHOI + 5;
-                if (telaio && ultimo >= 0 && i - ultimo > 1 && i - ultimo < 5) ++buchi;
-                if (telaio) ultimo = i, ++visti;
+    const Rettangolo m = c.zona("frontale", "mondo"), hud = c.zona("frontale", "hud");
+    // 1.8.0: il montante di una riga, da sinistra: dove comincia, quanto è largo, quanti colori ha
+    struct Fascia { int x = -1, largo = 0; std::set<int> colori; };
+    const auto fascia = [&](int y, bool destro) {
+        Fascia q;
+        for (int i = 0; i < LARGHEZZA_TELA / 2; ++i) {
+            const int x = destro ? LARGHEZZA_TELA - 1 - i : i;
+            if (t.at(x, y) == VUOTO) {
+                if (q.largo) break;
+                continue;
             }
-            CHECK(visti > 0);
-            CHECK(buchi == 0);
+            if (!q.largo) q.x = x;
+            ++q.largo, q.colori.insert(t.at(x, y));
         }
-    }
-    CHECK(scuri_alto > 0);
-    CHECK(scuri_basso > scuri_alto + 2);
+        return q;
+    };
+    for (const bool destro : {false, true})
+        for (const int y : {m.y + 8, m.y + 100, m.y + 200, m.y + 280}) {
+            CAPTURE(y);
+            const Fascia q = fascia(y, destro);
+            REQUIRE(q.largo > 0);
+            CHECK(q.largo < 40);
+            // un tubo, non una striscia: almeno quattro gradini della vernice (docs/14 §4)
+            CHECK(std::count_if(q.colori.begin(), q.colori.end(), [](int k) { return k >= blocco::SUKHOI && k < blocco::SUKHOI + 8; }) >= 4);
+        }
+    CHECK(fascia(m.y + 280, false).largo > fascia(m.y + 8, false).largo + 2);
+    // fuori dal vetro dell'HUD: fino alla 1.7.0 ne tagliavano gli angoli alti, dove stanno il modo e l'arma. Dentro si vede solo il muso, in basso
+    int sul_vetro = 0;
+    for (int y = hud.y; y < hud.y + hud.h - 30; ++y)
+        for (int x = hud.x; x < hud.x + hud.w; ++x) sul_vetro += t.at(x, y) != VUOTO;
+    CHECK(sul_vetro == 0);
 
     // la tinta: senza tabella di luce niente; con la tabella ogni pixel è quello di prima o la sua versione più scura, mai un colore fisso
     const auto luce = Colormap::carica(DATI + "/stile/luce.cmap", LIVELLI_LUCE);
@@ -147,11 +148,11 @@ TEST_CASE("calotta: i montanti sono fasce scure col bordo chiaro, più spesse in
     c.disegna_vetro(tinta, "frontale", &luce);
     int tinti_centro = 0, tinti_lato = 0, area_centro = 0, area_lato = 0, estranei = 0;
     for (int y = m.y + 10; y < m.y + 120; ++y)
-        for (int x = 0; x < 640; ++x) {
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) {
             if (chiara.at(x, y) != mondo) continue;   // il telaio
             const bool cambiato = tinta.at(x, y) != mondo;
             estranei += cambiato && tinta.at(x, y) != luce(22, mondo) && tinta.at(x, y) != luce(20, mondo) && tinta.at(x, y) != luce(18, mondo);
-            if (x > 280 && x < 360) area_centro++, tinti_centro += cambiato;
+            if (x > 440 && x < 520) area_centro++, tinti_centro += cambiato;
             if (x < 40) area_lato++, tinti_lato += cambiato;
         }
     CHECK(estranei == 0);
@@ -167,7 +168,7 @@ TEST_CASE("calotta: i montanti sono fasce scure col bordo chiaro, più spesse in
     cielo.riempi(azzurro);
     c.disegna_vetro(cielo, "frontale", &luce);
     int scuriti = 0;
-    for (int x = 280; x < 360; ++x)
+    for (int x = 440; x < 520; ++x)
         for (int y = m.y + 10; y < m.y + 120; ++y) scuriti += cielo.at(x, y) >= blocco::CIELO && cielo.at(x, y) < azzurro;
     CHECK(scuriti > 0);
 }
@@ -185,11 +186,11 @@ TEST_CASE("viste laterali: guardano di lato, sono speculari e lo stesso tasto ri
     const Rettangolo m = c.zona("fianco_s", "mondo");
     int diversi = 0, davanzale = 0;
     for (int y = m.y; y < m.y + m.h; ++y)
-        for (int x = 2; x < 638; ++x)
+        for (int x = 2; x < LARGHEZZA_TELA - 2; ++x)
             if (a.at(x, y) != VUOTO) {
                 ++davanzale;
                 bool c_e = false;
-                for (int k = -2; k <= 2; ++k) c_e = c_e || b.at(639 - x + k, y) != VUOTO;
+                for (int k = -2; k <= 2; ++k) c_e = c_e || b.at(LARGHEZZA_TELA - 1 - x + k, y) != VUOTO;
                 diversi += !c_e;
             }
     CHECK(diversi == 0);
@@ -205,7 +206,7 @@ TEST_CASE("viste laterali: guardano di lato, sono speculari e lo stesso tasto ri
     f.v.passo(vista("fianco_s"), DT);
     Tela t;
     f.v.disegna(t, 0.0, {});
-    CHECK(t.at(320, 300) != VUOTO);
+    CHECK(t.at(480, 300) != VUOTO);
 }
 
 TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
@@ -337,14 +338,14 @@ TEST_CASE("cockpit col mouse: ogni parte di ogni vista risponde, dice che cos'è
         v.passo(vista(vi.c_str()), DT);
         for (const auto& e : Cockpit::elementi()) {
             const Rettangolo z = c.zona(vi, e.zona);
-            if (z.w <= 0) continue;
+            if (z.w <= 0 || (e.zona_w > 0 && e.zona_w != z.w)) continue;   // le due palpebre, larga e in cornice, hanno le loro righe
             CAPTURE(vi);
             CAPTURE(e.id);
             const int px = e.w > 0 ? z.x + e.x + e.w / 2 : z.x + z.w / 2, py = e.w > 0 ? z.y + e.y + e.h / 2 : z.y + z.h / 2;
             CHECK(px >= 0);
             CHECK(py >= 0);
-            CHECK(px < 640);
-            CHECK(py < 480);
+            CHECK(px < LARGHEZZA_TELA);
+            CHECK(py < ALTEZZA_TELA);
             // al centro c'è lui, e dice che cosa fa, o che cosa segna
             const auto q = c.comando_sotto(vi, px, py);
             CHECK(q.id == e.id);
@@ -357,7 +358,7 @@ TEST_CASE("cockpit col mouse: ogni parte di ogni vista risponde, dice che cos'è
             ++provati;
         }
     }
-    CHECK(provati > 130);
+    CHECK(provati > 160);
 }
 
 TEST_CASE("cockpit col mouse: chi non ha un sistema dietro si muove e resta dov'è, e il volo non cambia") {

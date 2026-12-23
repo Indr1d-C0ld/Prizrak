@@ -105,6 +105,28 @@ struct ResaTerreno::Vertice {
     double luce, dist, wx, wy; // livello di luce, distanza, coordinate del mondo
 };
 
+// I blocchi che si vedono in questo disegno, coi vertici già in camera e sullo schermo: si calcolano una volta e li leggono tutti i riquadri (1.8.0).
+// Un lotto è una riga di blocchi; l'ordine è quello di sempre, da nord a sud e da ovest a est
+struct ResaTerreno::Rete {
+    struct Blocco {
+        V3 spigoli[8];               // la scatola, in camera
+        int nx = 0, ny = 0;          // vertici per lato
+        std::size_t da = 0;          // i suoi vertici: la griglia nx × ny, poi le gonne dei quattro bordi (su, giù, sinistra, destra)
+        bool davanti = false;        // tutti oltre il piano vicino: allora vale il riquadro sullo schermo
+        int x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    };
+    struct Punto {
+        double x, y;                 // sullo schermo
+    };
+    struct Lotto {
+        std::vector<Blocco> blocchi;
+        std::vector<Vertice> vertici;
+        std::vector<Punto> punti;
+    };
+    std::vector<Lotto> lotti;
+    int usati = 0;
+};
+
 ResaTerreno::ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia, std::shared_ptr<const Precalcolo> precalcolo)
     : t_(t), luce_(luce), nebbia_(nebbia), pre_(precalcolo ? std::move(precalcolo) : precalcola(t)) {}
 
@@ -157,9 +179,17 @@ std::shared_ptr<const ResaTerreno::Precalcolo> ResaTerreno::precalcola(const Ter
     return pre;
 }
 
+// Dopo il terreno e solo dove non c'è (1.8.0): il cielo costa una radice e un arcoseno per punto
 void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    const auto terra = [&](int py) { return zbuf_.data() + static_cast<std::size_t>(py) * tela.larghezza(); };   // zero: nessun triangolo
     if (il_.termico) {
-        for (int py = v.y; py < v.y + v.h; ++py) std::fill_n(tela.riga(py) + v.x, v.w, ResaTermica::indice(il_.termico->cielo));
+        const std::uint8_t freddo = ResaTermica::indice(il_.termico->cielo);
+        for (int py = v.y; py < v.y + v.h; ++py) {
+            const float* zr = terra(py);
+            std::uint8_t* riga = tela.riga(py);
+            for (int px = v.x; px < v.x + v.w; ++px)
+                if (!(zr[px] > 0.0f)) riga[px] = freddo;
+        }
         return;
     }
     const double f = cam.focale();
@@ -168,8 +198,10 @@ void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo&
     const double vh = std::max(std::hypot(vs.x, vs.y), 1e-6);
     for (int py = v.y; py < v.y + v.h; ++py) {
         std::uint8_t* riga = tela.riga(py);
+        const float* zr = terra(py);
         const double sv = (cam.cy() - (py + 0.5)) / f;
         for (int px = v.x; px < v.x + v.w; ++px) {
+            if (zr[px] > 0.0f) continue;
             const double su = (px + 0.5 - cam.cx()) / f;
             const double dz = cam.avanti().z + cam.destra().z * su + cam.su().z * sv;
             const double elev = std::asin(std::clamp(dz / std::sqrt(1.0 + su * su + sv * sv), -1.0, 1.0)) * 180.0 / std::numbers::pi;
@@ -869,12 +901,16 @@ void ResaTerreno::rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Ba
     const double area = (b.sx - a.sx) * (c.sy - a.sy) - (c.sx - a.sx) * (b.sy - a.sy);
     if (std::abs(area) < 1e-9) return;
     const Rettangolo& vv = b_.r;
-    const int x0 = std::max(static_cast<int>(std::floor(std::min({a.sx, b.sx, c.sx}))), vv.x);
+    const int sinistra = static_cast<int>(std::floor(std::min({a.sx, b.sx, c.sx}))), alto = static_cast<int>(std::floor(std::min({a.sy, b.sy, c.sy})));
+    const int x0 = std::max(sinistra, vv.x);
     const int x1 = std::min(static_cast<int>(std::ceil(std::max({a.sx, b.sx, c.sx}))), vv.x + vv.w);
-    const int y0 = std::max(static_cast<int>(std::floor(std::min({a.sy, b.sy, c.sy}))), vv.y);
+    const int y0 = std::max(alto, vv.y);
     const int y1 = std::min(static_cast<int>(std::ceil(std::max({a.sy, b.sy, c.sy}))), vv.y + vv.h);
     if (x0 >= x1 || y0 >= y1) return;
-    ++b_.triangoli;
+    // un triangolo a cavallo di più riquadri della stessa fascia si conta una volta sola
+    if ((sinistra >= vv.x || vv.x == b_.fascia.x) && (alto >= vv.y || vv.y == b_.fascia.y)) ++b_.triangoli;
+    // i pesi si sommano punto dopo punto dal bordo della fascia, non da quello del riquadro: così gli arrotondamenti non dipendono da come è divisa
+    const int inizio = std::max(sinistra, b_.fascia.x);
     // coordinate baricentriche lineari nello schermo: l = A x + B y + C
     const double k = 1.0 / area;
     const double A0 = (b.sy - c.sy) * k, B0 = (c.sx - b.sx) * k, C0 = (b.sx * c.sy - c.sx * b.sy) * k;
@@ -884,7 +920,8 @@ void ResaTerreno::rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Ba
     const int nc = t_.colonne(), nr = t_.righe();
     for (int py = y0; py < y1; ++py) {
         const double pcy = py + 0.5;
-        double l0 = A0 * (x0 + 0.5) + B0 * pcy + C0, l1 = A1 * (x0 + 0.5) + B1 * pcy + C1;
+        double l0 = A0 * (inizio + 0.5) + B0 * pcy + C0, l1 = A1 * (inizio + 0.5) + B1 * pcy + C1;
+        for (int px = inizio; px < x0; ++px) l0 += A0, l1 += A1;
         std::uint8_t* riga = tela.riga(py);
         float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
         const int* bayer = BAYER4[py & 3];
@@ -981,17 +1018,31 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
     // con l'aereo inclinato oltre 45° il terreno attraversa la vista in verticale: fasce verticali, così ognuna
     // vede una parte del terreno e non tutto
     const bool verticali = std::abs(cam.destra().z) > std::abs(cam.su().z);
-    std::vector<Banda> fasce(static_cast<std::size_t>(n));
+    // Il terreno lontano sta tutto nelle due o tre fasce dell'orizzonte: da sole duravano quanto tutto il disegno. Dalla 1.8.0 ogni fascia è divisa
+    // per il lungo in riquadri da 160 punti, e i vertici si calcolano una volta per tutti. I pixel sono gli stessi, uno per uno
+    const int m = std::clamp((verticali ? vv.h : vv.w) / 160, 1, riquadri_massimi);
+    std::vector<Banda> fasce(static_cast<std::size_t>(n) * m);
     for (int i = 0; i < n; ++i) {
-        if (verticali) {
-            const int x0 = vv.x + vv.w * i / n, x1 = vv.x + vv.w * (i + 1) / n;
-            fasce[static_cast<std::size_t>(i)].r = {x0, vv.y, x1 - x0, vv.h};
-        } else {
-            const int y0 = vv.y + vv.h * i / n, y1 = vv.y + vv.h * (i + 1) / n;
-            fasce[static_cast<std::size_t>(i)].r = {vv.x, y0, vv.w, y1 - y0};
+        const int x0 = vv.x + vv.w * i / n, x1 = vv.x + vv.w * (i + 1) / n, y0 = vv.y + vv.h * i / n, y1 = vv.y + vv.h * (i + 1) / n;
+        const Rettangolo fascia = verticali ? Rettangolo{x0, vv.y, x1 - x0, vv.h} : Rettangolo{vv.x, y0, vv.w, y1 - y0};
+        for (int k = 0; k < m; ++k) {
+            const int da = (verticali ? vv.h : vv.w) * k / m, a = (verticali ? vv.h : vv.w) * (k + 1) / m;
+            Banda& b = fasce[static_cast<std::size_t>(i) * m + k];
+            b.fascia = fascia;
+            b.r = verticali ? Rettangolo{x0, vv.y + da, x1 - x0, a - da} : Rettangolo{vv.x + da, y0, a - da, y1 - y0};
         }
     }
-    squadra_disegno().esegui(n, [&](int i) { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)]); });
+    static thread_local Rete memoria;   // resta fra un disegno e l'altro: niente da allocare di nuovo
+    Rete& rete = memoria;
+    prepara_rete(cam, rete);
+    squadra_disegno().esegui(n * m, [&](int i) { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)], rete); });
+    squadra_disegno().esegui(n, [&](int i) {
+        const Rettangolo& r = fasce[static_cast<std::size_t>(i) * m].fascia;
+        disegna_oltre(tela, cam, r);
+        if (il_.pioggia_mm) disegna_pioggia(tela, cam, r);
+        if (!il_.torri.empty()) disegna_torri(tela, cam, r);
+        if (!il_.nubi.empty()) disegna_nubi(tela, cam, r);
+    });
     if (!il_.termico && (il_.stelle || il_.luna_su || il_.sole_disco)) disegna_astri(tela, cam);
     stat_ = {};
     for (const auto& b : fasce) {
@@ -1000,18 +1051,16 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
     }
 }
 
-void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) const {
-    disegna_cielo(tela, cam, banda.r);
+void ResaTerreno::prepara_rete(const Camera& cam, Rete& rete) const {
     const double f = cam.focale();
-    // i quattro piani della fascia per l'origine della camera, con 2 pixel di margine
-    const double xs = (banda.r.x - 2.0 - cam.cx()) / f, xd = (banda.r.x + banda.r.w + 2.0 - cam.cx()) / f;
-    const double ya = (cam.cy() - banda.r.y + 2.0) / f, yb = (cam.cy() - banda.r.y - banda.r.h - 2.0) / f;
+    const Rettangolo& vv = cam.vista();
+    // i quattro piani della vista per l'origine della camera, con 2 pixel di margine
+    const double xs = (vv.x - 2.0 - cam.cx()) / f, xd = (vv.x + vv.w + 2.0 - cam.cx()) / f;
+    const double ya = (cam.cy() - vv.y + 2.0) / f, yb = (cam.cy() - vv.y - vv.h - 2.0) / f;
     const double lontano = std::min(il_.visibilita * 1.05, 90000.0);
     const V3 cp = cam.pos();
     const int nc = t_.colonne(), nr = t_.righe();
     const double lato = t_.lato();
-    std::vector<Vertice> griglia;
-    std::vector<int> col, rig;
 
     auto vertice = [&](int c, int r, double abbassa) {
         const std::size_t i = static_cast<std::size_t>(r) * nc + c;
@@ -1033,30 +1082,41 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
     const auto blocco_di = [&](double celle, int n) { return std::clamp(static_cast<int>(std::floor(celle)) / BLOCCO * BLOCCO, 0, std::max(n - 2, 0) / BLOCCO * BLOCCO); };
     const int r_da = blocco_di((t_.y(0) - (cp.y + lontano)) / lato - 1.0, nr), r_a = blocco_di((t_.y(0) - (cp.y - lontano)) / lato + 1.0, nr);
     const int c_da = blocco_di((cp.x - lontano - t_.x(0)) / lato - 1.0, nc), c_a = blocco_di((cp.x + lontano - t_.x(0)) / lato + 1.0, nc);
-    for (int r0 = r_da; r0 <= r_a && r0 < nr - 1; r0 += BLOCCO) {
+    rete.usati = (r_a - r_da) / BLOCCO + 1;
+    if (rete.lotti.size() < static_cast<std::size_t>(rete.usati)) rete.lotti.resize(static_cast<std::size_t>(rete.usati));
+    squadra_disegno().esegui(rete.usati, [&](int quale) {
+        Rete::Lotto& lotto = rete.lotti[static_cast<std::size_t>(quale)];
+        lotto.blocchi.clear();
+        lotto.vertici.clear();
+        lotto.punti.clear();
+        const int r0 = r_da + quale * BLOCCO;
+        if (r0 >= nr - 1) return;
         const int r1 = std::min(r0 + BLOCCO, nr - 1);
+        std::vector<int> col, rig;
         for (int c0 = c_da; c0 <= c_a && c0 < nc - 1; c0 += BLOCCO) {
             const int c1 = std::min(c0 + BLOCCO, nc - 1);
-            // scatola del blocco e scarto fuori dalla fascia (un blocco tutto oltre un piano è fuori)
+            // scatola del blocco, e scarto fuori dalla vista. Fuori da un piano della vista vuol dire fuori anche dallo stesso piano di ogni fascia solo
+            // davanti all'occhio: un blocco a cavallo dell'occhio lo giudica ogni fascia da sé
             const auto& [zmin, zmax] = pre_->scatole[static_cast<std::size_t>(r0 / BLOCCO) * pre_->blocchi_c + c0 / BLOCCO];
             const double xa = t_.x(c0), xb = t_.x(c1), y_a = t_.y(r1), y_b = t_.y(r0);
-            int dentro_vicino = 0, fuori[4] = {0, 0, 0, 0};
+            Rete::Blocco b;
+            int dentro_vicino = 0, davanti = 0, fuori[4] = {0, 0, 0, 0};
             for (int k = 0; k < 8; ++k) {
-                const V3 q = cam.in_camera({k & 1 ? xb : xa, k & 2 ? y_b : y_a, k & 4 ? zmax : zmin});
+                const V3 q = b.spigoli[k] = cam.in_camera({k & 1 ? xb : xa, k & 2 ? y_b : y_a, k & 4 ? zmax : zmin});
                 dentro_vicino += q.z >= VICINO;
+                davanti += q.z > 0.0;
                 fuori[0] += q.x > q.z * xd;
                 fuori[1] += q.x < q.z * xs;
                 fuori[2] += q.y > q.z * ya;
                 fuori[3] += q.y < q.z * yb;
             }
-            if (!dentro_vicino || fuori[0] == 8 || fuori[1] == 8 || fuori[2] == 8 || fuori[3] == 8) continue;
+            if (!dentro_vicino || (davanti == 8 && (fuori[0] == 8 || fuori[1] == 8 || fuori[2] == 8 || fuori[3] == 8))) continue;
             const double dx = std::max({xa - cp.x, 0.0, cp.x - xb}), dy = std::max({y_a - cp.y, 0.0, cp.y - y_b});
             const double dz = std::max({zmin - cp.z, 0.0, cp.z - zmax});
             const double d = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
             if (d > lontano) continue;
             int s = 1;
             while (s < PASSO_MASSIMO && f * lato * (2 * s) / d <= pixel_per_cella) s *= 2;
-            ++banda.blocchi;
 
             col.clear();
             rig.clear();
@@ -1064,42 +1124,99 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
             col.push_back(c1);
             for (int r = r0; r < r1; r += s) rig.push_back(r);
             rig.push_back(r1);
-            const int nx = static_cast<int>(col.size()), ny = static_cast<int>(rig.size());
-            griglia.resize(static_cast<std::size_t>(nx) * ny);
-            for (int j = 0; j < ny; ++j)
-                for (int i = 0; i < nx; ++i) griglia[static_cast<std::size_t>(j) * nx + i] = vertice(col[i], rig[j], 0.0);
-            auto G = [&](int i, int j) -> const Vertice& { return griglia[static_cast<std::size_t>(j) * nx + i]; };
-            for (int j = 0; j + 1 < ny; ++j)
-                for (int i = 0; i + 1 < nx; ++i) {
-                    triangolo(tela, cam, G(i, j), G(i + 1, j), G(i + 1, j + 1), banda);
-                    triangolo(tela, cam, G(i, j), G(i + 1, j + 1), G(i, j + 1), banda);
-                }
+            b.nx = static_cast<int>(col.size()), b.ny = static_cast<int>(rig.size());
+            b.da = lotto.vertici.size();
+            for (int j = 0; j < b.ny; ++j)
+                for (int i = 0; i < b.nx; ++i) lotto.vertici.push_back(vertice(col[static_cast<std::size_t>(i)], rig[static_cast<std::size_t>(j)], 0.0));
             // gonne lungo i quattro bordi: coprono le crepe verso i blocchi con un altro passo
             const double gonna = lato * s * 0.6 + 10.0;
-            auto bordo = [&](int i0, int j0, int di, int dj, int m) {
+            for (const int r : {rig.front(), rig.back()})
+                for (const int c : col) lotto.vertici.push_back(vertice(c, r, gonna));
+            for (const int c : {col.front(), col.back()})
+                for (const int r : rig) lotto.vertici.push_back(vertice(c, r, gonna));
+            // dove cadono sullo schermo: gli stessi conti di rasterizza()
+            b.davanti = true;
+            double x_min = 1e9, x_max = -1e9, y_min = 1e9, y_max = -1e9;
+            for (std::size_t i = b.da; i < lotto.vertici.size(); ++i) {
+                const Vertice& v = lotto.vertici[i];
+                if (v.z < VICINO) {
+                    b.davanti = false;
+                    lotto.punti.push_back({0.0, 0.0});
+                    continue;
+                }
+                const double iw = 1.0 / v.z;
+                const Rete::Punto p{cam.cx() + f * v.x * iw, cam.cy() - f * v.y * iw};
+                lotto.punti.push_back(p);
+                x_min = std::min(x_min, p.x), x_max = std::max(x_max, p.x), y_min = std::min(y_min, p.y), y_max = std::max(y_max, p.y);
+            }
+            const auto intero = [](double q) { return static_cast<int>(std::clamp(q, -1e6, 1e6)); };
+            b.x0 = intero(std::floor(x_min)), b.x1 = intero(std::ceil(x_max)), b.y0 = intero(std::floor(y_min)), b.y1 = intero(std::ceil(y_max));
+            lotto.blocchi.push_back(b);
+        }
+    });
+}
+
+void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda, const Rete& rete) const {
+    const double f = cam.focale();
+    // i quattro piani della fascia per l'origine della camera, con 2 pixel di margine
+    const Rettangolo &fa = banda.fascia, &q = banda.r;
+    const double xs = (fa.x - 2.0 - cam.cx()) / f, xd = (fa.x + fa.w + 2.0 - cam.cx()) / f;
+    const double ya = (cam.cy() - fa.y + 2.0) / f, yb = (cam.cy() - fa.y - fa.h - 2.0) / f;
+    const double qx0 = q.x, qx1 = q.x + q.w, qy0 = q.y, qy1 = q.y + q.h;
+    for (int l = 0; l < rete.usati; ++l) {
+        const Rete::Lotto& lotto = rete.lotti[static_cast<std::size_t>(l)];
+        for (const Rete::Blocco& b : lotto.blocchi) {
+            // scarto fuori dalla fascia (un blocco tutto oltre un piano è fuori), poi, per i blocchi tutti davanti, fuori dal riquadro
+            int fuori[4] = {0, 0, 0, 0};
+            for (const V3& p : b.spigoli) {
+                fuori[0] += p.x > p.z * xd;
+                fuori[1] += p.x < p.z * xs;
+                fuori[2] += p.y > p.z * ya;
+                fuori[3] += p.y < p.z * yb;
+            }
+            if (fuori[0] == 8 || fuori[1] == 8 || fuori[2] == 8 || fuori[3] == 8) continue;
+            ++banda.blocchi;
+            if (b.davanti && (b.x1 <= q.x || b.x0 >= q.x + q.w || b.y1 <= q.y || b.y0 >= q.y + q.h)) continue;
+            const Vertice* v = lotto.vertici.data() + b.da;
+            const Rete::Punto* p = lotto.punti.data() + b.da;
+            const int nx = b.nx, ny = b.ny;
+            // quattro vertici che cadono tutti fuori dal riquadro, dalla stessa parte: niente da disegnare
+            const auto lontani = [&](int i, int j, int k, int m) {
+                if (!b.davanti) return false;
+                const Rete::Punto &a = p[i], &e = p[j], &g = p[k], &h = p[m];
+                return (a.x < qx0 && e.x < qx0 && g.x < qx0 && h.x < qx0) || (a.x > qx1 && e.x > qx1 && g.x > qx1 && h.x > qx1) ||
+                       (a.y < qy0 && e.y < qy0 && g.y < qy0 && h.y < qy0) || (a.y > qy1 && e.y > qy1 && g.y > qy1 && h.y > qy1);
+            };
+            for (int j = 0; j + 1 < ny; ++j)
+                for (int i = 0; i + 1 < nx; ++i) {
+                    const int no = j * nx + i, ne = no + 1, so = no + nx, se = so + 1;
+                    if (lontani(no, ne, so, se)) continue;
+                    triangolo(tela, cam, v[no], v[ne], v[se], banda);
+                    triangolo(tela, cam, v[no], v[se], v[so], banda);
+                }
+            const auto bordo = [&](int primo, int passo, int m, int gonna) {
                 for (int k = 0; k + 1 < m; ++k) {
-                    const int ia = i0 + di * k, ja = j0 + dj * k, ib = ia + di, jb = ja + dj;
-                    const Vertice pb = vertice(col[ia], rig[ja], gonna), qb = vertice(col[ib], rig[jb], gonna);
-                    triangolo(tela, cam, G(ia, ja), G(ib, jb), qb, banda);
-                    triangolo(tela, cam, G(ia, ja), qb, pb, banda);
+                    const int a = primo + passo * k, e = a + passo, ga = gonna + k, ge = ga + 1;
+                    if (lontani(a, e, ga, ge)) continue;
+                    triangolo(tela, cam, v[a], v[e], v[ge], banda);
+                    triangolo(tela, cam, v[a], v[ge], v[ga], banda);
                 }
             };
-            bordo(0, 0, 1, 0, nx);
-            bordo(0, ny - 1, 1, 0, nx);
-            bordo(0, 0, 0, 1, ny);
-            bordo(nx - 1, 0, 0, 1, ny);
+            const int g = nx * ny;
+            bordo(0, 1, nx, g);
+            bordo((ny - 1) * nx, 1, nx, g + nx);
+            bordo(0, nx, ny, g + 2 * nx);
+            bordo(nx - 1, nx, ny, g + 2 * nx + ny);
         }
     }
-    disegna_oltre(tela, cam, banda.r);
-    if (il_.pioggia_mm) disegna_pioggia(tela, cam, banda.r);
-    if (!il_.torri.empty()) disegna_torri(tela, cam, banda.r);
-    if (!il_.nubi.empty()) disegna_nubi(tela, cam, banda.r);
+    disegna_cielo(tela, cam, banda.r);
 }
 
 void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo) {
     triangoli_.clear();
-    // i triangoli di ogni istanza: tanti blocchi di istanze quanti thread, ognuno con la sua lista, poi in fila nell'ordine di sempre (0.72.3)
-    const int n = istanze.size() < 64 ? 1 : std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime);
+    // i triangoli di ogni istanza: più blocchi di istanze che thread (dalla 1.8.0 quattro volte: le vicine costano molto più delle lontane), ognuno con
+    // la sua lista, poi in fila nell'ordine di sempre (0.72.3)
+    const int n = istanze.size() < 64 ? 1 : std::min(4 * std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime), static_cast<int>(istanze.size() / 16));
     if (n == 1) {
         triangoli_istanze(cam, istanze, 0, istanze.size(), tempo, triangoli_);
     } else {
@@ -1272,7 +1389,8 @@ void ResaTerreno::rasterizza_triangoli(Tela& tela, const Rettangolo& vv) {
         }
     };
     // pochi triangoli: aprire i thread costerebbe più del lavoro. STIMA misurata a occhio
-    const int n = triangoli_.size() < 400 ? 1 : std::clamp(vv.h / 24, 1, std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime));
+    // Dalla 1.8.0 fasce sottili, otto righe: le città lontane stanno tutte in poche righe attorno all'orizzonte
+    const int n = triangoli_.size() < 400 ? 1 : std::clamp(vv.h / 8, 1, 4 * std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime));
     if (n == 1) {
         fascia(vv.y, vv.y + vv.h);
         return;

@@ -3,8 +3,9 @@
 // Li usano tutti e due, chi disegna e chi legge il clic. Nel cockpit la disposizione è in data/cockpit/prizrak.toml, e i clic in geometria_clic.hpp.
 //
 // Le schermate a terra (ordini, briefing, carico, opzioni, partita veloce, editor, addestramento, debriefing, tavolo luminoso, fascicolo) sono
-// composte su una TAVOLA di 640 × 480, che sta in mezzo alla tela. Oggi la riempie. Sulla tela più grande restano com'erano, intere e coi loro clic,
-// finché il loro nodo non le ricompone: allora il foglio si ricava dalla TELA, e questa misura sparisce da sé.
+// composte su una TAVOLA di 640 × 480, che sta in mezzo alla tela: (+160, +28). Dalla 1.8.0 la tela è più grande, e loro restano com'erano, intere e coi
+// loro clic, finché il loro nodo non le ricompone: allora il foglio si ricava dalla TELA, e questa misura sparisce da sé. Lo stesso vale in volo per
+// F3, F6, F7, F8, F9 e un MFD a pieno schermo: il loro riquadro sta in data/cockpit/prizrak.toml ed è la stessa tavola.
 
 #include "grafica/tela.hpp"
 
@@ -26,18 +27,19 @@ inline constexpr Rettangolo TAVOLA = in(TELA, (TELA.w - TAVOLA_W) / 2 / 4 * 4, (
 
 // --- in volo ---
 
-// un MFD a pieno schermo: i tasti in due fasce sopra e sotto, la pagina in mezzo
+// un MFD a pieno schermo: i tasti in due fasce sopra e sotto, la pagina in mezzo. In cornice fino al nodo 113
 inline constexpr int PIENO_FASCIA = 40;
-inline constexpr Rettangolo PIENO_SU{0, 0, TELA.w, PIENO_FASCIA}, PIENO_GIU{0, TELA.h - PIENO_FASCIA, TELA.w, PIENO_FASCIA},
-    PIENO_PAGINA{0, PIENO_FASCIA, TELA.w, TELA.h - 2 * PIENO_FASCIA};
+inline constexpr Rettangolo PIENO_SU = in(TAVOLA, 0, 0, TAVOLA_W, PIENO_FASCIA), PIENO_GIU = in(TAVOLA, 0, TAVOLA_H - PIENO_FASCIA, TAVOLA_W, PIENO_FASCIA),
+    PIENO_PAGINA = in(TAVOLA, 0, PIENO_FASCIA, TAVOLA_W, TAVOLA_H - 2 * PIENO_FASCIA);
 // il blocco appunti in cabina: in alto a destra
 inline constexpr Rettangolo BLOCCO_APPUNTI = in(TELA, TELA.w - 268, 8, 262, 206);
 // lo schianto: la scritta sul mondo (in una vista senza mondo, un po' sopra la metà)
-inline constexpr int SCHIANTO_W = 400, SCHIANTO_H = 32, SCHIANTO_Y = TELA.h / 2 - 20;
-// la striscia del compito (esercizi e tratti da volare): cresce verso l'alto da questa riga, sotto l'HUD e sopra il cruscotto
-inline constexpr int STRISCIA_COMPITO_FONDO = TELA.h - 184, STRISCIA_COMPITO_W = TELA.w - 4;
-// il punto della carta F3 su cui stringono i comandi di prova (--carta, la regia): in mezzo, sopra la striscia
-inline constexpr int CARTA_PROVA_X = TELA.w / 2, CARTA_PROVA_Y = (TELA.h - 40) / 2;
+inline constexpr int SCHIANTO_W = 400, SCHIANTO_H = 32, SCHIANTO_Y = mezzo_y(TAVOLA) - 20;
+// la striscia del compito (esercizi e tratti da volare): cresce verso l'alto, sotto l'HUD e sopra il cruscotto; finisce tanto sopra la palpebra del frontale.
+// Nelle viste in cornice, a tanto dalla cima del riquadro
+inline constexpr int STRISCIA_COMPITO_SOPRA = 4, STRISCIA_COMPITO_CORNICE = 296;
+// il punto della carta F3 su cui stringono i comandi di prova (--carta, la regia): in mezzo al suo riquadro, sopra la striscia
+inline constexpr int CARTA_PROVA_X = TAVOLA.x + TAVOLA_W / 2, CARTA_PROVA_Y = TAVOLA.y + (TAVOLA_H - 40) / 2;
 
 // --- il replay: la vista divina ---
 
@@ -200,6 +202,13 @@ inline constexpr Rettangolo COLONNA = in(TAVOLA, 448, 40, 182, 300);
 inline constexpr int X_BRANDEGGIO = TAVOLA.x + 416, Y_BRANDEGGIO = TAVOLA.y + 58;   // lo zero dei gradi: cresce verso destra, dove l'azimut è negativo
 inline constexpr int Y_PALETTE = fondo(SFERA) + 14;
 }  // namespace foglio_banco
+
+// La proposta di riempire lo schermo (1.8.0): un biglietto sopra il foglio degli ordini
+namespace proposta_schermo {
+inline constexpr Rettangolo FOGLIO = in(TAVOLA, 80, 104, 480, 264);
+inline constexpr Rettangolo RIEMPI = in(FOGLIO, 24, 68, 208, 164), LASCIA = in(FOGLIO, 248, 68, 208, 164);
+inline constexpr int SCHERMO_W = 176, SCHERMO_H = 104;   // il posto del disegnino, dentro il suo riquadro
+}  // namespace proposta_schermo
 
 // il menu di pausa: in mezzo alla tela, sopra il volo
 namespace pausa {

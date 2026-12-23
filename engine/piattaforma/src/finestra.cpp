@@ -13,13 +13,37 @@ namespace prizrak {
 
 namespace {
 [[noreturn]] void errore_sdl(const char* cosa) { throw std::runtime_error(std::string(cosa) + ": " + SDL_GetError()); }
+
+constexpr int TITOLO_STIMA = 32;   // STIMA: il titolo della finestra, finché il sistema non dice il suo
+
+// Quante volte la tela sta nell'uscita: a multipli interi, o arrotondata in su per la sfumata
+int scala_uscita(SDL_Renderer* r, bool nitida) {
+    int w = 0, h = 0;
+    SDL_GetCurrentRenderOutputSize(r, &w, &h);
+    const double scala = std::min(w / static_cast<double>(LARGHEZZA_TELA), h / static_cast<double>(ALTEZZA_TELA));
+    return nitida ? std::max(static_cast<int>(scala), 1) : static_cast<int>(std::ceil(scala));
+}
+
+MisuraSchermo misura(SDL_DisplayID id, SDL_Window* f) {
+    MisuraSchermo m;
+    if (const SDL_DisplayMode* q = SDL_GetCurrentDisplayMode(id)) {
+        const float d = q->pixel_density > 0.0f ? q->pixel_density : 1.0f;
+        m.w = static_cast<int>(std::lround(static_cast<float>(q->w) * d)), m.h = static_cast<int>(std::lround(static_cast<float>(q->h) * d));
+        m.utile_w = q->w, m.utile_h = q->h;
+    }
+    if (SDL_Rect u; SDL_GetDisplayUsableBounds(id, &u) && u.w > 0 && u.h > 0) m.utile_w = u.w, m.utile_h = u.h;
+    int su = 0, sx = 0, giu = 0, dx = 0;
+    if (f && SDL_GetWindowBordersSize(f, &su, &sx, &giu, &dx) && su > 0) m.bordo_w = sx + dx, m.bordo_h = su + giu;
+    else m.bordo_h = TITOLO_STIMA;
+    return m;
+}
 }  // namespace
 
-Finestra::Finestra(const std::string& titolo, int scala_iniziale)
+Finestra::Finestra(const std::string& titolo, int scala)
     : argb_(static_cast<std::size_t>(LARGHEZZA_TELA) * ALTEZZA_TELA) {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD)) errore_sdl("SDL_Init");
-    finestra_ = SDL_CreateWindow(titolo.c_str(), LARGHEZZA_TELA * scala_iniziale, ALTEZZA_TELA * scala_iniziale,
-                                 SDL_WINDOW_RESIZABLE);
+    const int k = scala_finestra(scala, misura(SDL_GetPrimaryDisplay(), nullptr));
+    finestra_ = SDL_CreateWindow(titolo.c_str(), LARGHEZZA_TELA * k, ALTEZZA_TELA * k, SDL_WINDOW_RESIZABLE);
     if (!finestra_) errore_sdl("SDL_CreateWindow");
     renderer_ = SDL_CreateRenderer(finestra_, nullptr);
     if (!renderer_) errore_sdl("SDL_CreateRenderer");
@@ -34,12 +58,44 @@ Finestra::Finestra(const std::string& titolo, int scala_iniziale)
 }
 
 Finestra::~Finestra() {
+    try {
+        svuota();
+    } catch (const std::exception& e) {
+        SDL_Log("prizrak: l'ultima immagine: %s", e.what());
+    }
     if (filtrata_) SDL_DestroyTexture(filtrata_);
     if (intermedia_) SDL_DestroyTexture(intermedia_);
     if (trama_) SDL_DestroyTexture(trama_);
     if (renderer_) SDL_DestroyRenderer(renderer_);
     if (finestra_) SDL_DestroyWindow(finestra_);
     SDL_Quit();
+}
+
+bool Finestra::carica(const Immagine& im) {
+    const int k = im.larghezza() / LARGHEZZA_TELA;
+    if (!filtrata_ || k != k_filtrata_) {
+        if (filtrata_) SDL_DestroyTexture(filtrata_);
+        filtrata_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, im.larghezza(), im.altezza());
+        k_filtrata_ = k;
+    }
+    return filtrata_ && SDL_UpdateTexture(filtrata_, nullptr, im.pixel(), im.larghezza() * 4);
+}
+
+void Finestra::mostra_filtrata() {
+    SDL_SetTextureScaleMode(filtrata_, nitida_ && k_filtrata_ == scala_uscita(renderer_, true) ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
+    SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+    SDL_RenderClear(renderer_);
+    SDL_RenderTexture(renderer_, filtrata_, nullptr, nullptr);
+    SDL_RenderPresent(renderer_);
+}
+
+void Finestra::svuota() {
+    if (const Immagine* im = filo_.prendi(); im && carica(*im)) mostra_filtrata();
+}
+
+MisuraSchermo Finestra::schermo() const {
+    const SDL_DisplayID id = SDL_GetDisplayForWindow(finestra_);
+    return misura(id ? id : SDL_GetPrimaryDisplay(), finestra_);
 }
 
 void Finestra::cambia_uscita() {
@@ -73,30 +129,17 @@ void Finestra::presenta(const Tela& t, const Palette& p) {
             lut[i] = (c & 0xFF000000u) | (static_cast<std::uint32_t>(lut_gamma_[(c >> 16) & 255u]) << 16) | (static_cast<std::uint32_t>(lut_gamma_[(c >> 8) & 255u]) << 8) | lut_gamma_[c & 255u];
         }
     }
-    const std::uint8_t* src = t.dati();
-    if (!opz_immagine_.neutra()) {
+    const bool filtra = !opz_immagine_.neutra();
+    // il fotogramma della volta prima, finito mentre si disegnava questo; poi si consegna questo, che si elabora già mentre si aspetta il monitor
+    const Immagine* pronta = filo_.prendi();
+    const bool c_e = pronta && carica(*pronta);
+    if (filtra) {
         // la finestra sta a s volte la tela: si lavora almeno a 2, e fino a 4 (oltre, i bordi non guadagnano e il lavoro è tanto); il resto lo fa il lineare
-        int w = 0, h = 0;
-        SDL_GetCurrentRenderOutputSize(renderer_, &w, &h);
-        const double scala = std::min(w / static_cast<double>(LARGHEZZA_TELA), h / static_cast<double>(ALTEZZA_TELA));
-        const int s = nitida_ ? std::max(static_cast<int>(scala), 1) : static_cast<int>(std::ceil(scala));
-        const int k = std::clamp(s, 2, 4);
-        immagine_.elabora(src, lut, opz_immagine_, k);
-        if (!filtrata_ || k != k_filtrata_) {
-            if (filtrata_) SDL_DestroyTexture(filtrata_);
-            filtrata_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, LARGHEZZA_TELA * k, ALTEZZA_TELA * k);
-            k_filtrata_ = k;
-        }
-        if (filtrata_) {
-            SDL_SetTextureScaleMode(filtrata_, nitida_ && k == s ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR);
-            SDL_UpdateTexture(filtrata_, nullptr, immagine_.pixel(), immagine_.larghezza() * 4);
-            SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
-            SDL_RenderClear(renderer_);
-            SDL_RenderTexture(renderer_, filtrata_, nullptr, nullptr);
-            SDL_RenderPresent(renderer_);
-            return;
-        }
+        filo_.consegna(t.dati(), lut, opz_immagine_, std::clamp(scala_uscita(renderer_, nitida_), 2, 4));
     }
+    if (c_e) mostra_filtrata();
+    if (filtra) return;
+    const std::uint8_t* src = t.dati();
     for (std::size_t i = 0; i < argb_.size(); ++i) argb_[i] = lut[src[i]];
     SDL_UpdateTexture(trama_, nullptr, argb_.data(), LARGHEZZA_TELA * 4);
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
@@ -132,7 +175,8 @@ void Finestra::imposta(int scala, bool schermo_intero, bool vsync, double gamma)
         intero_ = schermo_intero ? 1 : 0;
     }
     if (scala != scala_ && !schermo_intero) {
-        SDL_SetWindowSize(finestra_, LARGHEZZA_TELA * scala, ALTEZZA_TELA * scala);
+        const int k = scala_finestra(scala, schermo());   // mai più grande dell'area utile
+        SDL_SetWindowSize(finestra_, LARGHEZZA_TELA * k, ALTEZZA_TELA * k);
         scala_ = scala;
     }
     if (vsync != (vsync_ == 1)) {

@@ -20,6 +20,13 @@ bool dentro(const ClicSchermo& c, const Rettangolo& r) { return c.x >= r.x && c.
 constexpr const char* NOMI_ORA[4] = {"ALBA", "GIORNO", "TRAMONTO", "NOTTE"};
 constexpr int ORE_LIBERO[4] = {7, 11, 17, 22};   // il 17 ottobre il Sole sorge alle 6:50 e tramonta alle 17:15 (ora dell'Europa centrale)
 
+// Dove può stare la striscia del compito: la riga in fondo e quanto può essere larga. Nel cockpit finisce sopra la palpebra del frontale; nelle viste in
+// cornice (F3, F6, F7, F8, F9) resta dov'era nel loro riquadro
+Rettangolo posto_compito(const Cockpit& c, const std::string& vista) {
+    if (const Rettangolo r = c.riquadro(vista); r.w < TELA.w) return {r.x + 2, r.y, r.w - 4, STRISCIA_COMPITO_CORNICE};
+    return {TELA.x + 2, TELA.y, TELA.w - 4, c.zona("frontale", "palpebra").y - STRISCIA_COMPITO_SOPRA};
+}
+
 std::string soglie(const MisuraEsercizio& m) {
     const auto n = [&](double x) {
         char b[16];
@@ -232,7 +239,8 @@ void ScenaMissione::disegna_striscia_compiti(Tela& t) {
     }
     std::string letture;
     for (const auto& l : e.letture()) letture += (letture.empty() ? "" : "   ") + l;
-    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, STRISCIA_COMPITO_W), h = letture.empty() ? 14 : 24, y = STRISCIA_COMPITO_FONDO - h, xm = mezzo_x(TELA);
+    const Rettangolo posto = posto_compito(volo_->cockpit(), volo_->vista());
+    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, posto.w), h = letture.empty() ? 14 : 24, y = fondo(posto) - h, xm = mezzo_x(posto);
     t.rettangolo_pieno(xm - w / 2, y, w, h, blocco::NERI);
     t.cornice(xm - w / 2, y, w, h, blocco::AMBRA + 4);
     b7_.disegna(t, xm, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);
@@ -246,7 +254,8 @@ void ScenaMissione::disegna_striscia_esercizio(Tela& t) {
     std::string letture;
     for (const auto& l : e.letture()) letture += (letture.empty() ? "" : "   ") + l;
     // sotto l'HUD, sopra il cruscotto: dove nel cockpit c'è il muso, e non copre né gli strumenti né le scritte in alto
-    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, STRISCIA_COMPITO_W), h = letture.empty() ? 14 : 24, y = STRISCIA_COMPITO_FONDO - h, xm = mezzo_x(TELA);
+    const Rettangolo posto = posto_compito(volo_->cockpit(), volo_->vista());
+    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, posto.w), h = letture.empty() ? 14 : 24, y = fondo(posto) - h, xm = mezzo_x(posto);
     t.rettangolo_pieno(xm - w / 2, y, w, h, blocco::NERI);
     t.cornice(xm - w / 2, y, w, h, blocco::AMBRA + 4);
     b7_.disegna(t, xm, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);

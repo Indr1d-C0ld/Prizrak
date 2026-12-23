@@ -385,8 +385,8 @@ TEST_CASE("avversario 0.98: l'istantanea (con PRIZRAK_FOTO_098): un giorno di gu
     const Carattere b7 = Carattere::carica(DATI_G + "/stile/caratteri/gost_b7.fnt");
     const ScenaMissione m(DATI_G, DATI_G + "/missioni/porta_aperta.toml");
     Tela t;
-    for (int y = 0; y < 480; ++y)
-        for (int x = 0; x < 640; ++x) t.pixel(x, y, tinta::FOGLIO + 13);
+    for (int y = 0; y < ALTEZZA_TELA; ++y)
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) t.pixel(x, y, tinta::FOGLIO + 13);
     std::array<double, 2> o{}, n{};
     terreno_g().metri(49.4, 6.0, o[0], o[1]);
     terreno_g().metri(52.2, 13.8, n[0], n[1]);
@@ -417,7 +417,7 @@ TEST_CASE("avversario 0.98: l'istantanea (con PRIZRAK_FOTO_098): un giorno di gu
         terreno_g().metri(50.810, 10.840, qx, qy);
         sch(qx, qy, sx, sy);
         t.cornice(sx - 3, sy - 3, 7, 7, tinta::S_NERO);
-        t.imposta_ritaglio({0, 0, 640, 480});
+        t.imposta_ritaglio(TELA);
         t.cornice(x0, 30, 312, 432, tinta::S_NERO);
         b7.disegna(t, x0 + 4, 4, titolo, tinta::S_NERO);
         b7.disegna(t, x0 + 4, 13, riga, tinta::MATITA_BLU);

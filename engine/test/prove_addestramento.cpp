@@ -1,5 +1,6 @@
 // L'addestramento (nodo 71): gli esercizi si leggono e si riscrivono uguali, il giudice chiude le fasi e dà i voti dalle soglie, il finale fino a
 // fermarsi ha il voto delle misure, il volo libero non ne ha, e niente di tutto questo tocca il teatro della guerra. Il nastro di un esercizio è fedele.
+#include "disposizioni.hpp"
 #include "doctest.h"
 
 #include <cmath>
@@ -460,7 +461,7 @@ TEST_CASE("addestramento: sedici righe stanno nel foglio, e le frecce le scorron
     const int n = static_cast<int>(m.esercizi().size());
     REQUIRE(n >= 16);
     const Rettangolo u = m.riga_esercizio(n - 1);
-    CHECK(u.y + u.h <= 422);
+    CHECK(u.y + u.h <= TAVOLA.y + 422);
     ComandiBanco giu;
     giu.volo.dir_y = 1;
     for (int i = 0; i < 20; ++i) {

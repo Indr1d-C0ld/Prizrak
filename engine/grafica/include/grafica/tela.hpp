@@ -14,15 +14,12 @@ struct MisuraTela {
     int w, h;
     double focale;
 };
-// La tela di oggi: 64° sui suoi 640 punti, cioè 320 / tan 32° = 512,107. Il numero è scritto in esadecimale perché è quello, fino all'ultima cifra
+// La tela fino alla 1.7.0: 64° sui suoi 640 punti, cioè 320 / tan 32° = 512,107. Il numero è scritto in esadecimale perché è quello, fino all'ultima
+// cifra. Resta per le prove e per i nastri di allora (geometria_nastro_640.hpp)
 inline constexpr MisuraTela TELA_640{640, 480, 0x1.000db3ca8e8a3p+9};
-// La tela nuova (docs/14, decisione dell'utente del 22/12/2026): 76° sui suoi 960 punti. Preparata, non ancora applicata: tocca al nodo 112
+// La tela di oggi (nodo 112; docs/14, decisione dell'utente del 22/12/2026): 16:9, 76° sui suoi 960 punti
 inline constexpr MisuraTela TELA_960{960, 540, 614.4};
-#ifdef PRIZRAK_TELA_DI_PROVA
-inline constexpr MisuraTela MISURA_TELA = TELA_960;   // la controprova: solo con l'opzione di CMake, mai nel gioco che si consegna
-#else
-inline constexpr MisuraTela MISURA_TELA = TELA_640;   // la riga che cambia
-#endif
+inline constexpr MisuraTela MISURA_TELA = TELA_960;
 inline constexpr int LARGHEZZA_TELA = MISURA_TELA.w;
 inline constexpr int ALTEZZA_TELA = MISURA_TELA.h;
 inline constexpr double FOCALE_MONDO = MISURA_TELA.focale;

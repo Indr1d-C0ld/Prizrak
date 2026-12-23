@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/camera.hpp"
 #include "grafica/palette.hpp"
@@ -122,10 +123,10 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
     CHECK(pixel_vuoti(t, r, vuoto) == 0);
 
     // la rotella: la carta, non le zone del cockpit
-    v.passo(rotella(100, 100, true), DT);
+    v.passo(rotella(r.x + 100, r.y + 100, true), DT);
     CHECK(v.carta_controllo().livello() == 1);
     CHECK(v.livello_ingrandimento() == 1);
-    for (int i = 1; i < VistaCarta::LIVELLO_MAX; ++i) v.passo(rotella(100, 100, true), DT);
+    for (int i = 1; i < VistaCarta::LIVELLO_MAX; ++i) v.passo(rotella(r.x + 100, r.y + 100, true), DT);
     CHECK(v.carta_controllo().livello() == VistaCarta::LIVELLO_MAX);
     v.disegna(t, 1.0, {});
     CHECK(pixel_vuoti(t, r, vuoto) == 0);
@@ -140,11 +141,11 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
 
     // il clic mette il punto proprio lì, a carta ingrandita e spostata
     double mx, my;
-    v.carta_controllo().mondo(300.5, 200.5, mx, my);
+    v.carta_controllo().mondo(r.x + 300.5, r.y + 200.5, mx, my);
     v.passo(trascina(-300, -300), DT);   // via dal bordo: sul bordo il punto si rifiuta
-    v.carta_controllo().mondo(300.5, 200.5, mx, my);
+    v.carta_controllo().mondo(r.x + 300.5, r.y + 200.5, mx, my);
     const std::size_t n = v.rotta().size();
-    v.passo(clic(300, 200), DT);
+    v.passo(clic(r.x + 300, r.y + 200), DT);
     if (n > 0) {
         REQUIRE(v.rotta().size() == n + 1);
         bool trovato = false;
@@ -166,7 +167,7 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
 
     // fuori dalla carta la rotella non la tocca, e lontano da F3 il destro torna la leva
     const int livello = v.carta_controllo().livello();
-    v.passo(rotella(500, 200, true), DT);
+    v.passo(rotella(r.x + 500, r.y + 200, true), DT);
     CHECK(v.carta_controllo().livello() == livello);
     v.passo(vista("frontale"), DT);
     v.scegli_pagina(0, VoloProva::NAV);
@@ -182,12 +183,12 @@ TEST_CASE("carta F3: zoom, spostamento e clic stanno sul nastro: il volo si rif�
     m.passo(go, DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     m.passo(vista("carta"), DT);
-    m.passo(rotella(216, 220, true), DT);
-    m.passo(rotella(216, 220, true), DT);
+    m.passo(rotella(TAVOLA.x + 216, TAVOLA.y + 220, true), DT);
+    m.passo(rotella(TAVOLA.x + 216, TAVOLA.y + 220, true), DT);
     m.passo(trascina(30, -10), DT);
     double mx, my;
-    m.volo().carta_controllo().mondo(200.5, 150.5, mx, my);
-    m.passo(clic(200, 150), DT);
+    m.volo().carta_controllo().mondo(TAVOLA.x + 200.5, TAVOLA.y + 150.5, mx, my);
+    m.passo(clic(TAVOLA.x + 200, TAVOLA.y + 150), DT);
     const std::size_t punti = m.volo().rotta().size();
     REQUIRE(punti == 6);
     for (int i = 0; i < 30; ++i) m.passo(ComandiBanco{}, DT);
@@ -416,8 +417,8 @@ TEST_CASE("resa: oltre il bordo dei dati il suolo continua, e dove il terreno c'
     // subito sotto l'orizzonte e più in basso, sotto l'aereo: niente cielo
     const auto cielo = [](std::uint8_t k) { return k >= blocco::CIELO && k < blocco::CIELO + 16; };
     int di_cielo = 0, totale = 0;
-    for (int y = 330; y < 450; y += 3)
-        for (int x = 20; x < 620; x += 5) {
+    for (int y = ALTEZZA_TELA / 2 + 60; y < ALTEZZA_TELA - 30; y += 3)
+        for (int x = 20; x < LARGHEZZA_TELA - 20; x += 5) {
             di_cielo += cielo(t.at(x, y));
             ++totale;
         }
@@ -451,7 +452,7 @@ TEST_CASE("quadrante del punto: il prossimo punto e lo scarto sul piano, sulla p
 
     // l'aiuto, col puntatore fermo lì
     const Rettangolo pa = v.cockpit().zona(v.vista(), "palpebra");
-    v.puntatore({Cockpit::QUADRANTE_PUNTO.x + 5, pa.y + 4, 10.0});
+    v.puntatore({Cockpit::quadrante_punto(pa).x + 5, pa.y + 4, 10.0});
     CHECK(v.aiuto_al_puntatore().find("SCARTO SUL PIANO") != std::string::npos);
 }
 
@@ -676,22 +677,22 @@ TEST_CASE("carta di lavoro: la matita scrive senza toccare la rotta, un tocco ca
     const auto rotta = m.volo().rotta();
     clic(b.x + 5, b.y + 5);
     REQUIRE(m.forma_matita() == 1);
-    clic(400, 100);
+    clic(TAVOLA.x + 400, TAVOLA.y + 100);
     REQUIRE(m.volo().annotazioni().size() == 1);
     CHECK(m.volo().annotazioni()[0].numero == 1);
     CHECK(m.volo().annotazioni()[0].genere == Annotazione::Genere::croce);
     // un tocco sulla stessa la toglie
-    clic(400, 100);
+    clic(TAVOLA.x + 400, TAVOLA.y + 100);
     CHECK(m.volo().annotazioni().empty());
     // il tratto vuole due clic
     clic(b.x + 5, b.y + 5);
     clic(b.x + 5, b.y + 5);
     clic(b.x + 5, b.y + 5);
     REQUIRE(m.forma_matita() == 4);
-    clic(400, 100);
+    clic(TAVOLA.x + 400, TAVOLA.y + 100);
     CHECK(m.volo().annotazioni().empty());
     CHECK(m.volo().tratto_aperto());
-    clic(450, 160);
+    clic(TAVOLA.x + 450, TAVOLA.y + 160);
     REQUIRE(m.volo().annotazioni().size() == 1);
     CHECK_FALSE(m.volo().tratto_aperto());
     // la rotta non si è mossa

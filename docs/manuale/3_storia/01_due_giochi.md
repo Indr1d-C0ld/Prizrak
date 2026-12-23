@@ -81,7 +81,7 @@ dell'epoca, che sensazione davano (visione §1). Ne restano, ripensati (visione 
   (capitolo 3);
 - **l'indicatore di firma** nel cockpit, erede di quello dell'F-19, ma che dice la firma radar per settore, in banda X, e
   quella che vede il radar più vicino (volume 1, capitolo 6, §6.5);
-- **l'estetica** del PC di fine anni '80 e primi '90, portata al massimo dell'SVGA del 1995 e non oltre: 640 × 480 a 256
+- **l'estetica** del PC di fine anni '80 e primi '90, portata al massimo dell'SVGA del 1995 e non oltre: dalla 1.8.0 960 × 540, prima 640 × 480, a 256
   colori, dove gli originali stavano a 320 × 200 (visione §13);
 - **tre dei quattro teatri** di F-19, visti dall'altra parte: il nord, il Golfo, l'Europa centrale (capitolo 6).
 

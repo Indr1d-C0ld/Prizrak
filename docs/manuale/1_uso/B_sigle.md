@@ -37,9 +37,9 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ANT**, **ORA** | Antiorario e orario: il verso del cerchio | MFD SAU | 3 |
 | **AP** | Autopilota: la spia accesa col SAU inserito, e il pulsante che lo scollega | SPO, pann. | 3 |
 | **APP**, **LAN** | Sulla pagina AVI: gli apparati o le lancette (Pitot, statica, giroscopio, accelerometro, bussola) | MFD STAT | 3 |
-| **APR**, **CHI** | Aperto e chiuso: baie e sportello. Fino alla 0.83.0 lo sportello aveva APE | pann. `F7` | 9 |
+| **APR**, **CHI** | Aperto e chiuso: baie e sportello. Fino alla 0.83.0 lo sportello aveva APE | pann. `F1`, `F7` | 9 |
 | **ARK** | Il radiogoniometro automatico sui radiofari | MFD NAV | 4 |
-| **ARM.**, **INSER.** | L'armamento inserito | pann. `F7` | 9 |
+| **ARM.**, **INSER.** | L'armamento inserito | pann. `F1`, `F7` | 9 |
 | **ARR**, **MIN**, **MAX**, **PC** | Le posizioni della manetta: arresto, minimo, massimo, postbruciatore | pann. `F8` | 3 |
 | **ASC**, **TRASM**, **GUARDIA** | Dalla 0.84.3, le posizioni della leva SOCCORSO: ascolto del 121,5, e ascolto e trasmissione (la terza è SPE, spento). GUARDIA, sotto la leva, è l'ascolto di guardia sulla frequenza d'emergenza. Fino alla 0.84.2 sotto la leva c'era ASCOLTO | pann. `F8` | 2, 12 |
 | **ASSERV**, **SERV**, **VAI** | Asservimento: la torretta va dove dice la lista | MFD TV, BERS | 7 |
@@ -49,8 +49,9 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **AVI** | La pagina degli apparati dell'avionica | MFD STAT | 3 |
 | **B1**, **B2**, **L**, **L1**, **L2**, **CAN** | Le stazioni: le baie principali 1 e 2, le due laterali (L, cioè L1 e L2 insieme) e il cannone. Dalla 0.76 il selettore sceglie l'arma; i missili delle laterali si lanciano dalla 0.81 (§9.17), il cannone spara dalla 0.79 | pann. `F7`, MFD ARMA | 9 |
 | **BAIA** | Apre o chiude le baie | MFD ARMA | 9 |
-| **BARIC.** | La spia del baricentro: accesa, il carburante lo tiene dove deve stare | pann. `F7`, `F8` | 2 |
+| **BARIC.** | La spia del baricentro: accesa, il carburante lo tiene dove deve stare | pann. `F1`, `F7`, `F8` | 2 |
 | **BATT.** | La batteria | pann. `F9` | 2 |
+| **POMPE**, **GEN**, **BATT.** (spie) | Dalla 1.8.0, sul quadro MOTORI, verdi quando va tutto bene: le quattro pompe accese, i due generatori e la batteria inseriti. Gli interruttori sono in `F8` e `F9` | `F1`, MOTORI | 2 (§2.3.0) |
 | **BC**, **NC** | Bianco-caldo e nero-caldo: la polarità del termico | MFD TV | 7 |
 | **BER**, **BERS** | La lista dei bersagli | MFD | 7 |
 | **BL** | Bassa luminosità, il canale della torretta per la notte | MFD TV, pann. | 7, 11 |
@@ -69,6 +70,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **CEN**, **SPO** | Sulle carte: centra o sposta | MFD CART, PIAN | 4 |
 | **CIR**, **IPP** | Il SAU in cerchio o in ippodromo | MFD SAU | 3, 4 |
 | **CONF** | La pagina della configurazione: flap, carrello, aerofreno | MFD | 3 |
+| **CARR.**, **FLAP**, **FRENO** (spie) | Dalla 1.8.0, sul quadro ARMI E SAU: il carrello, una luce per gamba; i flap fuori; l'aerofreno aperto. Si leggono e basta | `F1`, ARMI E SAU | 2 (§2.3.0), 3 |
 | **CORR** | Apre la pagina NAV | pann. `F9` | 4 |
 | **CW** | Sullo SPO-15, un radar a onda continua | SPO | 6 |
 | **D** | La distanza in km: dall'obiettivo nel riquadro dell'HUD; dal punto del cercatore, o dal radar agganciato, contro i limiti di lancio (`D 4.8 / 3-12 KM`, `D 30 / MAX 70 KM`) | HUD, MFD ARMA, TV | 3, 9 |
@@ -120,6 +122,8 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **NAV**, **ATT**, **RIT** | Il modo del calcolatore: al prossimo punto, come NAV, alla base | pann. `F9` | 4 |
 | **NAV**, **RAD** | Sulla pagina NAV: navigazione o radio | MFD NAV | 4 |
 | **O2 ×10 BAR** | La pressione dell'ossigeno | pann. `F9` | 3 |
+| **OLIO** | Dalla 1.8.0, quanto olio resta ai due motori; nel rosso i cuscinetti scaldano | `F1`, MOTORI | 2 (§2.3.0), 3 |
+| **ORIZZ.**, **QUOTA**, **ROTTA**, **SUOLO** | Dalla 1.8.0, i tasti del SAU sul quadro ARMI E SAU: ritorno all'orizzonte, quota, rotta, inseguimento del terreno | `F1`, ARMI E SAU | 2 (§2.3.0), 3 |
 | **OK**, **NO** | Sulla pagina LASER: il codice dell'arma è, o non è, quello del laser. Sulla pagina ARMA, `NO` accanto alla banda: la testa della Kh-58 non la copre | MFD LASER, ARMA | 7, 9 |
 | **OVE**, **EST**, **NOR**, **SUD**, **FIN** | Spostando la carta: un quarto a ovest, est, nord, sud; FIN la lascia dov'è | MFD CART, PIAN | 4 |
 | **P1 … P4** | Le pompe dei serbatoi T0–T3 | pann. `F8` | 2 |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Il video promozionale: il motore gira la regia (main --regia), qui si monta. 4:3 in un 16:9 a 1920×1080, un riquadro in inglese per ogni inquadratura, la musica del tema.
+"""Il video promozionale: il motore gira la regia (main --regia), qui si monta. 16:9 a 1920×1080, la tela due volte (dalla 1.8.0), un riquadro in inglese per ogni inquadratura, la musica del tema.
 Uso: python3 -I tools/video/monta.py [regia.toml] [uscita.mp4] [mt32|sb]
 I riquadri sono sottotitoli ASS bruciati nell'immagine; la musica gira ad anello e sfuma alla fine. Nessun file scaricato: solo ffmpeg del sistema."""
 import os, subprocess, sys, tempfile
@@ -17,9 +17,9 @@ def ass(righe, durata):
     t = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080", "WrapStyle: 0", "",
          "[V4+ Styles]",
          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-         # il riquadro: fondo nero al 75%, a sinistra in basso dentro l'immagine 4:3
-         "Style: Titolo,Liberation Sans Narrow,40,&H0000C8FF,&H000000FF,&H00000000,&H40000000,1,0,0,0,100,100,1,0,3,14,0,1,270,270,150,1",
-         "Style: Testo,Liberation Sans Narrow,32,&H00FFFFFF,&H000000FF,&H00000000,&H40000000,0,0,0,0,100,100,0,0,3,14,0,1,270,270,70,1",
+         # il riquadro: fondo nero al 75%, a sinistra in basso dentro l'immagine
+         "Style: Titolo,Liberation Sans Narrow,40,&H0000C8FF,&H000000FF,&H00000000,&H40000000,1,0,0,0,100,100,1,0,3,14,0,1,50,50,150,1",
+         "Style: Testo,Liberation Sans Narrow,32,&H00FFFFFF,&H000000FF,&H00000000,&H40000000,0,0,0,0,100,100,0,0,3,14,0,1,50,50,70,1",
          "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     for _, a, b, didascalia in righe:
         if not didascalia:
@@ -48,7 +48,7 @@ def main():
         sotto = os.path.join(d, "riquadri.ass")
         open(sotto, "w").write(ass(righe, durata))
         musica = os.path.join(R, "data", "musica", scheda, "tema.wav")
-        filtro = f"[0:v]scale=1440:1080:flags=lanczos,pad=1920:1080:240:0:black,subtitles={sotto}[v];[1:a]afade=t=in:d=1.5,afade=t=out:st={durata - 4:.2f}:d=4[a]"
+        filtro = f"[0:v]subtitles={sotto}[v];[1:a]afade=t=in:d=1.5,afade=t=out:st={durata - 4:.2f}:d=4[a]"
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", grezzo, "-stream_loop", "-1", "-i", musica, "-filter_complex", filtro, "-map", "[v]", "-map", "[a]",
                         "-t", f"{durata:.2f}", "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-tune", "animation", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", uscita], check=True)
         # e una copia leggera, da mandare

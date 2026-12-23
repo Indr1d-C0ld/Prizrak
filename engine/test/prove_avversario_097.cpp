@@ -441,8 +441,8 @@ TEST_CASE("avversario 0.97: le istantanee (con PRIZRAK_FOTO_097): un giorno di g
     const Carattere b7 = Carattere::carica(DATI_A + "/stile/caratteri/gost_b7.fnt");
     const ScenaMissione m(DATI_A, DATI_A + "/missioni/misura.toml");
     Tela t;
-    for (int y = 0; y < 480; ++y)
-        for (int x = 0; x < 640; ++x) t.pixel(x, y, tinta::FOGLIO + 13);
+    for (int y = 0; y < ALTEZZA_TELA; ++y)
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) t.pixel(x, y, tinta::FOGLIO + 13);
     // il riquadro: da 49,9 a 51,9 N, da 8,2 a 12,4 E; i voli militari in aria fra le 8 e le 18
     std::array<double, 2> o{}, n{};
     terreno_a().metri(49.9, 8.2, o[0], o[1]);
@@ -475,7 +475,7 @@ TEST_CASE("avversario 0.97: le istantanee (con PRIZRAK_FOTO_097): un giorno di g
             t.linea(ax, ay, bx, by, tinta::S_NERO);
             t.linea(ax + 1, ay, bx + 1, by, tinta::S_NERO);
         }
-        t.imposta_ritaglio({0, 0, 640, 480});
+        t.imposta_ritaglio(TELA);
         t.cornice(x0, 30, 312, 432, tinta::S_NERO);
         b7.disegna(t, x0 + 4, 4, titolo, tinta::S_NERO);
         const auto conta = [&](const char* k) { return quanti.count(k) ? quanti.at(k) : 0; };
@@ -497,8 +497,8 @@ TEST_CASE("avversario 0.97: le istantanee (con PRIZRAK_FOTO_097): un giorno di g
     const auto& avv = c->volo().avversario();
     REQUIRE(avv.crisi);
     Tela u;
-    for (int y = 0; y < 480; ++y)
-        for (int x = 0; x < 640; ++x) u.pixel(x, y, tinta::FOGLIO + 13);
+    for (int y = 0; y < ALTEZZA_TELA; ++y)
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) u.pixel(x, y, tinta::FOGLIO + 13);
     std::array<double, 2> o2{}, n2{};
     terreno_a().metri(49.6, 8.6, o2[0], o2[1]);
     terreno_a().metri(51.5, 10.6, n2[0], n2[1]);

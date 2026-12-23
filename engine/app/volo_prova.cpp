@@ -5282,7 +5282,9 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     }
     da[2] = std::max(da[2], terreno_.quota(da[0], da[1]) + 2.0);
     const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
-    const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, 60.0);
+    // Il campo verticale è quello di sempre: 60° su 4:3, 75,2° su 16:9. L'immagine più larga mostra più mondo ai lati e non taglia sopra e sotto
+    const double campo = 2.0 * std::atan(std::tan(30.0 * G) * 0.75 * r.w / r.h) / G;
+    const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, campo);
     luci_della_scena();
     resa_->disegna(t, cam, il_);
     mondo_sul_suolo(t, cam, il_.visibilita, 0.0);
@@ -6051,13 +6053,20 @@ void VoloProva::visiera_appannata_disegna(Tela& t, const Rettangolo& m) const {
 void VoloProva::bordo_casco(Tela& t, const Rettangolo& m) const {
     // Il bordo del casco: agli angoli alti del campo, sfocato, a retino. Chi guarda lo vede senza farci caso. La maschera sta sotto, nascosta dal cruscotto
     const double cx = m.x + m.w / 2.0, cy = m.y + m.h * 0.62, ax = m.w * 0.60, ay = m.h * 0.72;
-    for (int y = m.y; y < m.y + m.h / 2; ++y)
-        for (int x = m.x; x < m.x + m.w; ++x) {
-            const double ex = (x - cx) / ax, ey = (y - cy) / ay, e = ex * ex + ey * ey;
-            if (e < 1.0) continue;
+    for (int y = m.y; y < m.y + m.h / 2; ++y) {
+        const double ey = (y - cy) / ay;
+        // falso: siamo dentro il campo libero, e da lì verso il mezzo lo si è sempre
+        const auto punto = [&](int x) {
+            const double ex = (x - cx) / ax, e = ex * ex + ey * ey;
+            if (e < 1.0) return false;
             const int passo = e > 1.25 ? 1 : e > 1.1 ? 2 : 4;
             if (((x + y) % passo == 0) && (passo < 4 || (y & 1) == 0)) t.pixel(x, y, blocco::NERI);
-        }
+            return true;
+        };
+        int x = m.x;
+        while (x < m.x + m.w && punto(x)) ++x;
+        for (int d = m.x + m.w - 1; d > x && punto(d); --d) {}
+    }
 }
 
 void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
@@ -6132,7 +6141,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     if (ingr_.livello == 3) {
         if (copia_mfd_) copia_pannelli(t, s, a, az, el);
         disegna_mfd_pieno(t, a, az, el, s);
-        disegna_striscia_radio(t, 4, 4 + testata_px_, LARGHEZZA_TELA - 8);
+        disegna_striscia_radio(t, TAVOLA.x + 4, std::max(TAVOLA.y, testata_px_) + 4, TAVOLA_W - 8);
         disegna_aiuto(t);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
@@ -6145,6 +6154,9 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     }
     // 1. il mondo nella zona «mondo» della vista (o la carta, o l'immagine del sensore)
     t.riempi(blocco::NERI);
+    // le viste non ancora ricomposte per la tela larga stanno nel loro riquadro; attorno c'è la parete della cabina (1.8.0)
+    const Rettangolo riquadro = cockpit_.riquadro(vista_);
+    if (riquadro.w < t.larghezza()) cockpit_.disegna_cornice(t, riquadro);
     const Rettangolo mondo = cockpit_.zona(vista_, "mondo");
     std::optional<Camera> cam;
     if (mondo.w > 0) {
@@ -6168,11 +6180,11 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     cockpit_.disegna(t, vista_, s);
     // di notte le scale le fa brillare l'ultravioletto: spento, gli strumenti non si leggono. Gli schermi hanno la luce loro, e si disegnano dopo
     if (notte_ && uv_ == 0) {
-        const int da = mondo.w > 0 ? mondo.y + mondo.h : 0;
-        for (int y = da; y < t.altezza(); ++y) {
+        for (int y = 0; y < t.altezza(); ++y) {
             std::uint8_t* riga = t.riga(y);
+            const bool fuori = y >= mondo.y && y < mondo.y + mondo.h;   // il mondo resta com'è: ci passa sopra solo la cabina attorno
             for (int x = 0; x < t.larghezza(); ++x)
-                if (BAYER4[y & 3][x & 3] < 14) riga[x] = static_cast<std::uint8_t>(blocco::NERI);
+                if (BAYER4[y & 3][x & 3] < 14 && !(fuori && x >= mondo.x && x < mondo.x + mondo.w)) riga[x] = static_cast<std::uint8_t>(blocco::NERI);
         }
     }
     // 3. le zone dinamiche
@@ -6189,7 +6201,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
         else if (z.id == "carta") {
             disegna_carta(t, z.r, a);
             // la legenda è sullo stesso foglio
-            if (notte_) carta_al_buio(t, {z.r.x, z.r.y, LARGHEZZA_TELA - z.r.x, z.r.h});
+            if (notte_) carta_al_buio(t, {z.r.x, z.r.y, destra(riquadro) - z.r.x, z.r.h});
         }
     }
     if (copia_mfd_) copia_pannelli(t, s, a, az, el);
@@ -6199,7 +6211,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     if (ingr_.livello == 2) disegna_ingrandimento(t);
     disegna_blocco(t);
     if (mondo.w > 0) disegna_striscia_radio(t, mondo.x + 4, std::max(mondo.y + (grafica_.fps ? 14 : 4), testata_px_ + 4), mondo.w - 8);
-    else disegna_striscia_radio(t, 4, 4 + testata_px_, LARGHEZZA_TELA - 8);
+    else disegna_striscia_radio(t, riquadro.x + 4, std::max(riquadro.y, testata_px_) + 4, riquadro.w - 8);
     disegna_aiuto(t);
     vista_stretta(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;

@@ -156,7 +156,7 @@ I formati 1 e 2 (prima del nodo 27) non si leggono più: «non è un file di rep
 #### E6.3.2.1 Le azioni, non i punti (*dal nodo 110, 1.6.0*)
 
 **Perché.** Fino alla 1.5.1 un clic stava sul nastro come punto della tela 640 × 480: spostato un pannello, lo stesso punto cadeva su un altro
-comando e il volo cambiava. La tela diventerà 960 × 540 e tutto il cockpit cambierà posto (`docs/14` §2). Dalla 1.6.0 sul nastro va **che cosa
+comando e il volo cambiava. Dalla 1.8.0 la tela è 960 × 540 e tutto il cockpit ha cambiato posto (`docs/14` §2): i nastri di prima restano fedeli. Dalla 1.6.0 sul nastro va **che cosa
 vuol dire** il clic. La simulazione (`VoloProva::applica`) non riceve più coordinate dello schermo.
 
 **La strada di un clic.**
@@ -171,7 +171,7 @@ punto della tela + stato dell'interfaccia + geometria  →  interprete  →  azi
   dello stesso passo valgono prima del clic.
 - La **geometria** (`grafica/geometria_clic.hpp`) è l'elenco dei rettangoli. Ce ne sono due: quella dello schermo di oggi (`geometria_schermo`, dal
   cockpit e da `prizrak.toml`), per chi gioca; e **`GeometriaNastro640`** (`geometria_nastro_640.cpp`), coi numeri della tela 640 × 480 **scritti nel
-  codice**, per i punti dei nastri fino alla 1.5.1. La seconda non si cambia più; per i nastri di prima della 0.83.1 ha anche la tabella dei pannelli di allora.
+  codice**, per i punti dei nastri fino alla 1.5.1 e, dalla 1.8.0, per gli angoli di mira del casco dei nastri fino alla 1.7.0 (regola `tela_960`). La seconda non si cambia più, e una prova ne tiene l'impronta; per i nastri di prima della 0.83.1 ha anche la tabella dei pannelli di allora.
 - Un clic che non prende niente (fuori dalla tela, sul mondo, su un pannello senza comandi) **non lascia traccia**. Un tasto cliccato è **una** azione sola,
   anche se cambia pure l'MFD attivo.
 - Un passo ha al più **due** azioni: quella del clic (bit 24) e quella del trascinamento col destro (bit 31, solo le tre delle carte), che vale per prima.
@@ -496,7 +496,7 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 
 In `engine/test/prove_replay.cpp`, salvo dove detto.
 
-- **`prove_azioni_110.cpp`** (*nodo 110, 1.6.0*), sette casi: `GeometriaNastro640` uguale campo per campo al cockpit di oggi; l'interprete (x = 640, y = 480 e −1 sono fuori in
+- **`prove_azioni_110.cpp`** (*nodo 110, 1.6.0*), sette casi: l'impronta di `GeometriaNastro640` è quella presa dalla 1.7.0, e ogni comando di allora c'è ancora con lo stesso nome (fino alla 1.7.0 si confrontava col cockpit di oggi, che dalla 1.8.0 è un altro); l'interprete (x = 640, y = 480 e −1 sono fuori in
   ogni vista; ogni punto della finestra a 2× torna nel suo pixel); ogni azione scritta e riletta esatta, il file tagliato in ogni punto e coi byte cambiati; un nastro a punti che
   resta formato 9 coi limiti fissi; lo stesso volo registrato a punti e ad azioni, tutti e tredici i tipi: stessa impronta, tutti e due fedeli, e dal primo si ricava il secondo byte per byte; **gli
   stessi due nastri con un cockpit spostato apposta** (MFD, strumenti di volo, carta F3, pompe, luci, radio, manette): stessa impronta; la ripresa da un nastro a punti della 1.5.1 e da uno della 0.83.0,

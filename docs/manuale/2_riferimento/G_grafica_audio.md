@@ -22,7 +22,7 @@ che cosa facevano gli originali; qui si descrive soltanto il nostro modello.
 
 ## G.1 Cosa simula
 
-Un'immagine e un suono «d'epoca» prodotti da un motore moderno: tutto si disegna in software su una tela di 640×480 pixel
+Un'immagine e un suono «d'epoca» prodotti da un motore moderno: tutto si disegna in software su una tela di 960×540 pixel
 a 256 colori indicizzati, con poligoni a facce piatte, luce e foschia ottenute da tabelle (colormap) e mezzi toni a
 retino ordinato, come si faceva nel 1995; il computer di oggi serve a farlo a ritmo pieno, non a cambiare l'aspetto.
 L'audio mescola suoni campionati di licenza libera, una musica scritta e sintetizzata per il gioco in due «schede»
@@ -60,10 +60,10 @@ fuoco).
 
 ### G.3.1 La tela e la presentazione
 
-Tutto il gioco disegna su una sola tela `Tela` di **640×480 byte**, uno per pixel, ciascuno un indice di palette
+Tutto il gioco disegna su una sola tela `Tela` di **960×540 byte** (640×480 fino alla 1.7.0), uno per pixel, ciascuno un indice di palette
 (`grafica/tela.hpp`; dalla 1.7.0 la misura è scritta solo lì, §G.3.1.1). La tela ha un rettangolo di ritaglio e le primitive d'epoca: rettangoli pieni, cornici, linee
 orizzontali e verticali, linee di Bresenham (`tela.cpp:52`). Un'istantanea si salva come BMP a 8 bit con la sua palette
-(intestazione 14 + 40 byte, palette 1024 byte, righe dal basso; file di 14 + 40 + 1024 + 640·480 = 308 278 byte,
+(intestazione 14 + 40 byte, palette 1024 byte, righe dal basso; file di 14 + 40 + 1024 + 960·540 = 519 478 byte,
 `tela.cpp:65`).
 
 I colori diventano RGB solo alla presentazione (`piattaforma/finestra.cpp`): la palette dà una tabella di 256 colori
@@ -75,22 +75,43 @@ con γ fra 0,7 e 1,8 (opzione LUMINOSITÀ; a 1 i colori del gioco). L'uscita **n
 interi senza filtri; l'uscita **sharp bilinear** (`F10`) porta la tela al multiplo intero che copre la finestra e poi
 sfuma linearmente fino alla misura della finestra. Se l'opzione immagine non è neutra, la tela passa prima da
 `Immagine::elabora` (§G.3.13) a k volte la sua misura, con k = clamp(s, 2, 4), s la scala della finestra
-(`finestra.cpp:83`).
+(`Finestra::presenta`), dalla 1.8.0 su un altro filo.
+
+**La scala della finestra** (*1.8.0*, `grafica/schermo.hpp`: conti senza SDL, provati su tutti gli schermi della tabella). Con S = (w, h) la misura dello schermo e U la sua area utile, tolti pannello del sistema, titolo e bordi:
+
+    k(w, h) = max(1; min(⌊w/960⌋; ⌊h/540⌋))            la scala intera
+    uso(S)  = min(w; 960k) · min(h; 540k) / (w·h)      quanta parte dello schermo copre
+    finestra: k(U) con LA PIÙ GRANDE (scelta 0), se no min(scelta; k(U)), al più 6
+    si propone SFUMATA se w ≥ 2560 e uso(S) < 0,60, una volta sola
+
+| Schermo | k | uso | Si propone? |
+|---|---|---|---|
+| 1280 × 720 | 1 | 56 % | no: è stretto |
+| 1920 × 1080 | 2 | 100 % | no |
+| 1920 × 1200 | 2 | 90 % | no |
+| 2560 × 1440 | 2 | 56 % | **sì** |
+| 2560 × 1600 | 2 | 51 % | **sì** |
+| 3440 × 1440 | 2 | 42 % | **sì** |
+| 3840 × 2160 | 4 | 100 % | no |
+| 5120 × 2880 | 5 | 88 % | no |
+
+Il titolo della finestra, finché il sistema non dice il suo, conta 32 punti (STIMA). La domanda sta sul foglio degli ordini (`scena_missione_schermo.cpp`); la risposta si salva in `opzioni.txt` (`sfumata_chiesta=1`).
+La chiave vecchia `scala_finestra` contava volte 640 × 480: si legge e si riscrive com'era, per chi torna indietro, e la scelta nuova sta in `scala_finestra_960`.
 
 #### G.3.1.1 Una misura sola: la tela, la focale, le disposizioni (*dal nodo 111, 1.7.0*)
 
-**Perché.** La tela diventerà 960 × 540 (`docs/14`). Fino alla 1.6.1 i suoi 640 e 480 erano scritti a mano in una ventina di file, col campo
-visivo in due formule che coincidono solo a 640 punti di larghezza. Ora la misura è una riga, e tutto il resto ne viene. Il gioco è ancora a 640 × 480 e **non è cambiato un pixel**.
+**Perché.** Fino alla 1.6.1 i 640 e 480 della tela erano scritti a mano in una ventina di file, col campo visivo in due formule che coincidono solo a 640 punti di larghezza. Dalla 1.7.0 la misura
+è una riga, e tutto il resto ne viene. Dalla **1.8.0** (nodo 112) quella riga dice **960 × 540**.
 
 **La misura** (`grafica/tela.hpp`). `MisuraTela` tiene larghezza, altezza e focale:
 
 | Costante | Larghezza | Altezza | Focale | Campo di traverso | |
 |---|---|---|---|---|---|
-| `TELA_640` | 640 | 480 | 512,107 punti (320 / tan 32°, `0x1.000db3ca8e8a3p+9`) | 64° | quella del gioco |
-| `TELA_960` | 960 | 540 | 614,4 punti | 76° | decisa il 22/12/2026, **preparata e non applicata** |
+| `TELA_960` | 960 | 540 | 614,4 punti | 76° | **quella del gioco** dalla 1.8.0, decisa il 22/12/2026 |
+| `TELA_640` | 640 | 480 | 512,107 punti (320 / tan 32°, `0x1.000db3ca8e8a3p+9`) | 64° | quella fino alla 1.7.0: resta per le prove |
 
-`MISURA_TELA` dice quale vale. Da lì `LARGHEZZA_TELA`, `ALTEZZA_TELA` e `FOCALE_MONDO` (§G.3.6). La focale è scritta in esadecimale perché entra nella simulazione, dalla linea di mira del casco:
-deve essere lo stesso `double` di prima, fino all'ultima cifra.
+`MISURA_TELA` dice quale vale. Da lì `LARGHEZZA_TELA`, `ALTEZZA_TELA` e `FOCALE_MONDO` (§G.3.6). La focale entra nella simulazione in un punto solo, la linea di mira del casco: per i nastri di prima quella linea ha gli
+angoli di allora, scritti nel codice (regola `tela_960`, capitolo A1, §A1.3.8).
 
 **Le disposizioni** (`app/disposizioni.hpp`). Per ogni schermata i suoi rettangoli, in un posto solo, coi nomi che usano sia il disegno sia il clic:
 
@@ -99,11 +120,13 @@ deve essere lo stesso `double` di prima, fino all'ultima cifra.
   alla tela. Oggi coincide con la tela. Su una più grande la tavola si sposta a multipli di quattro punti, perché i retini 4 × 4 cadano negli stessi posti, e il legno riempie il resto;
 - ogni foglio sta nella tavola, ogni riquadro nel suo foglio: `in(FOGLIO, x, y, w, h)`. Per spostare una schermata si sposta il foglio.
 
-I pannelli del cockpit restano in `data/cockpit/prizrak.toml` (§G.3.12): sono dati, e li cambia il nodo 112.
+I pannelli del cockpit restano in `data/cockpit/prizrak.toml` (§G.3.12): sono dati.
 
-**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli, e `GeometriaNastro640`, che è quella dei nastri di allora (capitolo E6, §E6.3.2.1).
+**In cornice** (*1.8.0*). Le viste non ancora ricomposte (`F3`, `F6`, `F7`, `F8`, `F9`) hanno nel file dati un `riquadro`: sono quelle di 640 × 480 spostate di (+160, +28), come la `TAVOLA`, e il pieno schermo dell'MFD
+con loro. Attorno `Cockpit::fondo_cabina` disegna una lamiera scura con la cornice del riquadro, una volta sola. Lo spostamento è multiplo di 4 nei due versi, quindi i retini cadono negli stessi posti e i punti dentro
+il riquadro sono quelli di prima; cambia solo la striscia di mondo di `F7`, `F8` e `F9`, che usa la focale nuova.
 
-**La controprova.** `-DPRIZRAK_TELA_DI_PROVA=ON` compila con `TELA_960`. Serve solo a vedere che cosa resta fuori posto: è spenta di serie e non si consegna.
+**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli, i riquadri delle viste in cornice, e `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
 
 #### G.3.1.2 Lo strumento delle schermate (`tools/verifica_schermate/`)
 
@@ -277,13 +300,13 @@ beccheggio θ e rollio φ:
     f = (w/2) / tan(campo/2)              focale in pixel
     punto p: q = ((p−o)·destra, (p−o)·su, (p−o)·avanti);  x_s = cx + f q_x/q_z,  y_s = cy − f q_y/q_z
 
-con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. Il campo della vista larga 640 è 64°:
-f = 320/tan 32° ≈ **512 px** (CALCOLO), circa 8,9 px per grado al centro. Gli esempi di questo capitolo usano f = 512.
+con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. *Dalla 1.8.0* f = **614,4 px** (scelta di progetto, `docs/14` §3), 10,7 px per grado al centro: la vista larga 960 ha 2·atan(480/614,4) = 76°, quelle
+larghe 640 in cornice 55°. Fino alla 1.7.0 la vista larga 640 aveva 64°: f = 320/tan 32° ≈ **512 px**, circa 8,9 px per grado. Gli esempi più vecchi di questo capitolo usano f = 512.
 
 **Una focale sola** (*dalla 1.7.0*). `FOCALE_MONDO` (`grafica/tela.hpp`) vale per ogni vista di cabina, e la usano in quattro: la camera del mondo (`Focale`, `volo_prova.cpp`), il vetro della calotta
 (`cockpit.cpp`), lo sguardo della vista con l'HUD (`Cockpit::sguardo`) e la linea di mira del casco, che ne viene. Una zona del mondo più larga vede di più, non più grande. Fino alla 1.6.1 le formule erano due:
-il campo proporzionale alla larghezza (64° · w/640) per il mondo, 64° fissi per lo sguardo. Danno lo stesso numero solo quando la vista è larga 640, com'è in ogni vista di cabina.
-La vista esterna, la torretta e la foto del satellite hanno il loro campo in gradi.
+il campo proporzionale alla larghezza (64° · w/640) per il mondo, 64° fissi per lo sguardo. Danno lo stesso numero solo quando la vista è larga 640, com'era allora ogni vista di cabina.
+La vista esterna, la torretta e la foto del satellite hanno il loro campo in gradi. L'esterna (*1.8.0*) ha 2·atan(tan 30° · 0,75 · w/h) = 75,2° di traverso: in altezza mostra quanto prima, 46,8°, e di lato di più.
 
 **Ordine di disegno di un fotogramma del volo** (`volo_prova.cpp:4143-4168`, `cockpit.hpp:6-12`):
 
@@ -301,8 +324,8 @@ La vista esterna, la torretta e la foto del satellite hanno il loro campo in gra
 
 | Parte | Dove si disegna | Punti | Natura |
 |---|---|---|---|
-| Lastra | è la zona `hud` della vista (`data/cockpit/prizrak.toml`): 240 × 226, a (200, 36) nel frontale e (200, 60) nella vista alta; in F7 quella del frontale spostata di −118 righe | con f = 512: ±13,2° di lato, ±12,4° in altezza | il campo dell'HUD, invariato |
-| Tinta | `disegna_vetro`, dentro la lastra, dopo la calotta | i 6 punti su 16 del retino del parabrezza (gli stessi, specchiati sull'asse) scendono al livello di luce 22 un'altra volta; il cielo sale di un gradino verso lo zenit | PROPOSTA DI GIOCO |
+| Lastra | è la zona `hud` della vista (`data/cockpit/prizrak.toml`): 288 × 271, a (336, 44) nel frontale e (336, 60) nella vista alta; in F7 quella del frontale, spostata con la sua striscia di mondo. Fino alla 1.7.0 240 × 226 | con f = 614,4: ±13,2° di lato, ±12,4° in altezza | il campo dell'HUD, invariato |
+| Tinta | `disegna_vetro`, dentro la lastra, dopo la calotta | i 6 punti su 16 del retino del parabrezza (gli stessi; fino alla 1.7.0 specchiati sull'asse, e in mezzo si vedeva la giunta) scendono al livello di luce 22 un'altra volta; il cielo sale di un gradino verso lo zenit | PROPOSTA DI GIOCO |
 | Bordo alto | `Cockpit::disegna`, fuori dalla lastra | 2 righe: il filo della lastra (SUKHOI + 5) e sopra lo spessore (NERI + 2), un punto più corto per parte: gli angoli restano smussati | PROPOSTA DI GIOCO |
 | Montanti | idem | 1 colonna per tutta l'altezza (NERI + 3), una seconda nei due terzi bassi (NERI + 1) | PROPOSTA DI GIOCO |
 | Traversa e bracci | idem, sotto la lastra | 2 righe di traversa, poi due bracci fino agli angoli alti dell'unità di proiezione | PROPOSTA DI GIOCO |
@@ -313,7 +336,7 @@ vetro vuoto. Forma e misure del combinatore dell'ILS-31 non si sono trovate in f
 tutto il disegno è PROPOSTA DI GIOCO. Costo misurato: il cockpit frontale (calotta, vetro e pannelli) passa da 1,58 a
 1,72 ms, su un fotogramma che ne dura più di venti. Prove in `prove_aggancio.cpp` («vetro dell'HUD: …»).
 
-**Visibilità.** Uno z-buffer a virgola mobile di 640×480 tiene 1/w = 1/q_z (`resa_terreno.hpp:171`): un pixel si scrive
+**Visibilità.** Uno z-buffer a virgola mobile grande quanto la tela tiene 1/w = 1/q_z (`resa_terreno.hpp:171`): un pixel si scrive
 se il suo 1/w è maggiore. È lo schema ibrido del dossier 10 §2.4: terreno e oggetti nello z-buffer, trasparenze a retino
 senza ordinamento, cockpit e HUD sopra senza profondità; solo le particelle si ordinano (algoritmo del pittore).
 
@@ -325,12 +348,24 @@ e a 0,5 m per i modelli (`resa_terreno.cpp:1218`): si vola bassi senza buchi.
 **correzione prospettica** per pixel. Un pixel appartiene al triangolo se i tre λ sono ≥ 0, campionato al centro
 (x + 0,5, y + 0,5) (`resa_terreno.cpp:859-927`).
 
-**Parallelismo.** La vista si divide in n fasce orizzontali, n = clamp(max(w, h)/24, 1, min(thread, 20)), ognuna col suo
-frustum, che scrivono righe disgiunte della tela e dello z-buffer; con il rollio oltre 45° (|destra_z| > |su_z|) le fasce
-diventano verticali (`resa_terreno.cpp:980-994`). I modelli si preparano a blocchi di istanze in parallelo (da 64 istanze
-in su) e si rasterizzano a fasce di righe (da 400 triangoli in su), sempre nello stesso ordine: l'immagine è identica a
-quella disegnata uno per uno (0.72.3, `resa_terreno.cpp:1099-1281`). I lavori vanno a una **squadra** di thread fissa
-(`grafica/squadra.hpp`), con thread − 1 operai più chi chiama.
+**Parallelismo.** Tre passi, ognuno in parallelo (`ResaTerreno::disegna`, riscritto nella 1.8.0 senza cambiare un pixel):
+
+1. `prepara_rete`: per ogni riga di blocchi, quali si vedono, e i loro vertici già in camera, illuminati e proiettati, gonne
+   comprese. Si calcolano **una volta sola**; prima ogni fascia rifaceva i suoi.
+2. `disegna_banda`: la vista si divide in n fasce orizzontali, n = clamp(max(w, h)/24, 1, min(thread, 20)), e ogni fascia in
+   riquadri larghi 160 punti: il terreno lontano sta tutto nelle due o tre fasce dell'orizzonte, che da sole duravano quanto
+   l'intero disegno. Righe e punti disgiunti della tela e dello z-buffer; il cielo si calcola alla fine, solo dove nessun
+   triangolo è passato. Con il rollio oltre 45° (|destra_z| > |su_z|) fasce e riquadri si scambiano.
+3. Montagne oltre il bordo, pioggia, torri dei temporali e nubi, a fasce intere.
+
+I pesi di un triangolo si sommano sempre dal bordo della **fascia**, non da quello del riquadro, e una fascia scarta gli stessi
+blocchi di prima: così gli arrotondamenti e le gonne non dipendono da come è diviso il lavoro. I modelli si preparano a
+blocchi di istanze in parallelo (da 64 istanze in su) e si rasterizzano a fasce di otto righe (da 400 triangoli in su), sempre
+nello stesso ordine: l'immagine è identica a quella disegnata in un filo solo. I lavori vanno a una **squadra** di
+thread fissa (`grafica/squadra.hpp`), con thread − 1 operai più chi chiama.
+
+**Le parti ferme della cabina** (1.8.0, `Cockpit::prepara_vetri`): montanti, davanzale, fianco e ciglio di ogni vista sono fermi
+rispetto all'aereo. Si disegnano una volta sola, all'avvio, e a ogni fotogramma si copiano a tratti di riga; resta da calcolare la tinta dei vetri, che dipende dal mondo dietro.
 
 ### G.3.7 Il terreno
 
@@ -524,8 +559,26 @@ Le zone vengono da `data/cockpit/prizrak.toml` (telaio, `docs/03_telaio_cockpit.
 sposta il pannello. Le primitive sono quelle d'epoca (`cockpit.cpp:63-186`): smusso con la luce dall'alto a sinistra
 (bordo chiaro sopra e a sinistra, scuro sotto e a destra), viti a testa piatta di 3 × 3 px, cerchi col punto medio,
 riempimenti a scansione con la regola pari-dispari ai centri dei pixel, tratteggi. Ogni colore è un indice dei blocchi
-del cockpit; il cockpit non scrive mai nelle zone dinamiche (prova in §G.7). Costa circa **0,2 ms** a fotogramma
-(misura della 0.72.3).
+del cockpit; il cockpit non scrive mai nelle zone dinamiche (prova in §G.7). Costava circa **0,2 ms** a fotogramma
+(misura della 0.72.3, a 640 × 480).
+
+**Le due colonne nuove, l'abitacolo e la striscia larga** (*1.8.0*, `quadro_motori`, `quadro_armi`, `abitacolo`, `striscia_alta`). Seguono le regole di `docs/14` §4: ogni materiale ha almeno quattro gradini della sua
+rampa, la luce viene dall'alto a sinistra, ghiere, viti, usura e ombre sono disegnate, niente superfici di un colore solo. Le parti ferme (vernice, ghiere, tacche, lamiera) si disegnano **una volta** su tele a parte
+(`fondo_motori_`, `fondo_armi_`, `fondo_striscia_`, `fondo_cabina_`) e a ogni fotogramma si copiano; sopra vanno lancette, spie e cifre. I colori sono indici dei blocchi del cockpit, quindi la notte è la stessa
+palette notturna. I quattro pannelli di mezzo sono quelli di prima, punto per punto: li confronta una prova con l'impronta presa dalla 1.7.0 (§G.7). Da dove viene ogni valore:
+
+| Pezzo | Valore | Comando |
+|---|---|---|
+| giri, gas, idraulica | gli stessi campi degli strumenti di `F7` | lettura |
+| OLIO | `Sistemi::olio(i)`, 0–1: quanto ne resta. Rosso sotto 0,25, dove i cuscinetti cominciano a scaldare | lettura |
+| FUOCO, PC | incendio del motore; `postbruciatore[i]` | FUOCO: `est1`, `est2` |
+| T0–T3, ALI, TOT | i cinque serbatoi e il totale | lettura |
+| POMPE, BARIC., GEN, BATT. | pompe spente, baricentro nei limiti, generatori, batteria | lettura |
+| sagoma | armi rimaste per stazione, stazione scelta | `staz` |
+| INSER., BAIE | armamento, modo delle baie | `inserito`, `baie` |
+| ORIZZ., QUOTA, ROTTA, SUOLO | `Aereo::modo_sau`, l'inseguimento del terreno | `cl_orizzonte`, e i tre nomi nuovi `sau_quota`, `sau_rotta`, `sau_suolo`: la stessa strada dei tasti della pagina SAU |
+| CANALE, ORA | canale della radio, ora di bordo | `canale`, `orologio` |
+| CARR., FLAP, FRENO | gambe, tacca dei flap, aerofreno | lettura |
 
 **Il vetro** (`disegna_vetro`). La calotta è quella del modello (`[calotta]`, `cockpit.hpp:156-159`), proiettata con la
 camera della vista. I pannelli di vetro tingono il mondo a retino, senza coprirlo: un pixel passa al livello di luce
@@ -545,7 +598,8 @@ accesi, a retino 2/16 sui pixel con luminanza < 0,18.
 **L'HUD** (`volo_hud.cpp`) si disegna su uno strato a parte e poi si posa sul mondo: i tratti sono `HUD + 6` e
 `HUD + 7` del fosforo verde nel carattere `fosforo_5x7` e a linee, e attorno a ogni tratto il mondo si scurisce verso un
 verde cupo (10, 50, 20), del 45% sui quattro vicini e del 18% in diagonale, con una tabella indice → indice calcolata sulla
-palette (`volo_hud.cpp:970-1018`). Dalla 0.73.1 la tabella si rifà ogni volta che la palette cambia (`alone_palette_`,
+palette (`volo_hud.cpp:970-1018`). Dalla 1.8.0 il vetro è 288 × 271: i nastri sono alti 118 punti (74 prima), la fascia delle prue ha 4 punti per grado (3 prima) e i tratti della scala di beccheggio si fermano a 4° dall'asse (5° prima), così non arrivano
+mai alle colonne di scritte. I caratteri sono gli stessi. Dalla 0.73.1 la tabella si rifà ogni volta che la palette cambia (`alone_palette_`,
 `Palette::operator==`): fra giorno, crepuscolo e notte e in ogni mescolanza del crepuscolo; prima restava quella del primo
 fotogramma. È solo disegno, fuori dalla regola `correzioni_0731`. Di notte è più tenue perché la palette notturna ridefinisce il blocco
 (per esempio `HUD + 6`: (161, 236, 100) di giorno, (87, 149, 53) di notte).
@@ -553,12 +607,23 @@ fotogramma. È solo disegno, fuori dalla regola `correzioni_0731`. Di notte è p
 **Gli MFD** (`volo_mfd.cpp`). Ogni pagina si disegna su una griglia di **128 × 90** pixel in `fosforo_5x7`, tutta in una
 sola rampa: verde (48–55) per l'MFD sinistro, ambra (56–63) per il destro. Il fondo è il gradino 0, scritte e tratti
 stanno sui gradini più alti, le cose tenui (la carta sotto CART, i tasti che non funzionano ancora) su quelli bassi. Nell'ingrandimento a 2× i pixel si raddoppiano senza filtri; a pieno schermo la pagina è ×4, 512 × 360 px da
-(64, 46). La carta a fosforo sotto la pagina CART si rifà solo quando cambia la scala.
+(64, 46) dentro il riquadro in cornice. La carta a fosforo sotto la pagina CART si rifà solo quando cambia la scala.
 
 ### G.3.13 L'immagine finita: bordi lisci e tubi d'epoca
 
 `Immagine` (`grafica/immagine.*`, nodo 65) lavora **dopo** la tela e prima dello schermo, sui colori RGB: non tocca gli
 indici, quindi né la simulazione né i nastri. Il lavoro si divide per righe su al più 5 thread.
+
+**Su un altro filo** (*1.8.0*, `grafica/filo_immagine.*`). Fino alla 1.7.0 il gioco aspettava l'immagine finita prima di disegnare il fotogramma dopo; a 960 × 540 i punti sono 1,7 volte quelli di prima. Ora `FiloImmagine`
+riceve una **copia** della tela, dei 256 colori e delle opzioni, e torna subito: il gioco disegna il fotogramma n + 1 mentre l'altro filo finisce il fotogramma n.
+
+    presenta(n):  prendi l'immagine di n − 1 (se c'è, aspettando che finisca) → consegna n → mostra n − 1
+
+- **Un fotogramma di ritardo**, solo quando un filtro è acceso. Coi pixel nudi (SCALETTATURA su ANNI 90 e nessun tubo) la tela va diritta allo schermo, come prima.
+- **Nessun fotogramma si perde**: ogni consegna si prende, in ordine. Spegnendo i filtri si mostra prima quello in viaggio, poi il primo diretto; la chiusura aspetta e mostra l'ultimo. Le istantanee vengono dalla tela, non da qui.
+- **La simulazione non ne sa niente**: il filo non vede né la scena né SDL. Un errore dell'altro filo esce dalla `prendi` di chi chiama.
+- Lo stesso lavoro dà gli stessi punti sul filo solo o sull'altro (prova in §G.7). ThreadSanitizer: 78 fotogrammi con cambi di opzioni, di misura e sei chiusure a metà, nessuna segnalazione (23/12/2026).
+- Rifacendo la divisione per righe si è tolto un possibile blocco, che c'era anche prima: due contatori azzerati in due tempi potevano far perdere una fetta e aspettarla per sempre.
 
 **Bordi lisci** (di serie). Due colori sono «diversi» se la somma delle differenze dei tre canali è ≥ 18
 (`SOGLIA_DIVERSI`, `immagine.cpp:22`): sotto, due gradini vicini della stessa rampa non fanno un bordo. Per ogni tratto
@@ -779,12 +844,12 @@ prova, un nastro, le opzioni, un cartello), quindi ciò che si vede è il motore
 - **bande da cinema** nere di 56 px sopra e sotto, se la regia lo chiede;
 - **dissolvenza a retino**: nei primi e negli ultimi 0,6 s di ogni inquadratura i pixel con B < (1 − luce) · 16 diventano
   neri, con luce = min(t/0,6, (T − t)/0,6);
-- **titolo** in `stampino24` al centro (y 230, o 210 col sottotitolo in `gost_b10`), intestazione in `gost_b10`, testo
+- **titolo** in `stampino24` al centro (y 260, o 240 col sottotitolo in `gost_b10`), intestazione in `gost_b10`, testo
   battuto in `macchina` a **22 caratteri al secondo** dopo 0,4 s, tutti con l'ombra di 1 px;
 - la palette di base è quella del giorno; un'inquadratura può imporre un tubo d'epoca.
 
 Dal vivo l'intro si salta con un tasto; con `--regia <toml> <video> <tempi> [k]` la stessa regia si registra a
-30 fotogrammi al secondo in ffmpeg, e `tools/video/monta.py` fa il 16:9 a 1920 × 1080 con riquadri e musica.
+30 fotogrammi al secondo in ffmpeg, e `tools/video/monta.py` monta il video a 1920 × 1080 (la tela due volte, senza bande dalla 1.8.0) con riquadri e musica.
 
 ## G.4 Parametri
 
@@ -794,7 +859,7 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
 |---|---|---|---|---|
-| Tela | 640 × 480, 8 bit | px | `tela.hpp`, `TELA_640`; visione §2.11, dossier 10 §2.11 | [A] scelta di progetto |
+| Tela | 960 × 540, 8 bit (640 × 480 fino alla 1.7.0) | px | `tela.hpp`, `TELA_960`; `docs/14` | scelta di progetto (22/12/2026) |
 | Livelli di luce; luce piena | 32; 24 | — | `palette.hpp:64`; dossier 10 §2.2 (*Doom*: 32 livelli [M]) | STIMA |
 | Schiarimento massimo | 31/24 ≈ 1,29 | — | `palette.py:214` | CALCOLO |
 | Livelli di nebbia | 16 | — | `palette.hpp:64` | STIMA |
@@ -802,8 +867,11 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Cielo, zenit → orizzonte, giorno | (52,92,156) → (196,208,222) | RGB | `palette.py:110` | STIMA |
 | Retino | Bayer 4 × 4 ancorato allo schermo | — | `resa_terreno.cpp:20`; dossier 10 §2.3 [A] | [A] |
 | Passaggio notte–crepuscolo; crepuscolo–giorno | −9° … −5°; 5° … 7° di Sole | ° | `volo_prova.cpp:654-655` | STIMA |
-| Campo della vista larga 640 | 64 | ° | `tela.hpp`, `TELA_640` | STIMA |
-| Focale, una per ogni vista di cabina | 512,107 | px | `tela.hpp`, `FOCALE_MONDO`: 320 / tan 32° | CALCOLO |
+| Focale, una per ogni vista di cabina | 614,4 (512,107 fino alla 1.7.0) | px | `tela.hpp`, `FOCALE_MONDO`; `docs/14` §3 | scelta di progetto |
+| Campo di traverso: vista larga 960; vista in cornice, larga 640 | 76; 55 | ° | 2·atan(w / 2f) | CALCOLO |
+| Vista esterna, campo di traverso | 75,2 | ° | `volo_prova.cpp`, `disegna_esterna` | CALCOLO: la stessa altezza di prima |
+| Schermo da cui si propone SFUMATA; parte coperta | 2560; < 60 % | px; — | `schermo.hpp` | scelta dell'utente |
+| Titolo della finestra, prima di saperlo | 32 | px | `finestra.cpp`, `TITOLO_STIMA` | STIMA |
 | Piano vicino: terreno, modelli | 1; 0,5 | m | `resa_terreno.cpp:19, 1218` | STIMA |
 | Blocco del terreno; passo massimo | 32 celle; 16 celle | — | `resa_terreno.cpp:17-18` | STIMA |
 | Pixel per cella (dettaglio terreno) | 10 (opzioni 5, 7, 10, 14, 20) | px | `resa_terreno.hpp:146`; `opzioni.cpp:258` | STIMA |
@@ -821,7 +889,7 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Raggio di Sole e Luna | 0,27°; 0,26° (minimo 3 px) | ° | `resa_terreno.cpp:777, 789` | [A] astronomia |
 | Trasmissione del tettuccio | 0,75 | — | `luce.toml [canopy]` | STIMA [B] |
 | Soglia dei colori «diversi» (bordi lisci) | 18 | somma RGB | `immagine.cpp:22` | STIMA |
-| Ingrandimento dell'immagine | 2–4 | × | `finestra.cpp:83` | STIMA |
+| Ingrandimento dell'immagine | 2–4 | × | `Finestra::presenta` | STIMA |
 | Passo della simulazione | 1/60 esatto, contato in 16 667 µs interi | s | `orologio.hpp:16`, `:36` | scelta di progetto |
 | Tempo reale massimo per fotogramma; passi massimi | 0,25 s; 600 | — | `orologio.hpp:16, 22` | STIMA |
 | Effetti: frequenza, canali | 44 100; 2 | Hz; — | `miscelatore.hpp:28` | qualità SB16 (dossier 10 §6.1 [A]) |
@@ -962,16 +1030,20 @@ Da `engine/test/`. Dove un sottomodello non ha prove, è detto in fondo.
 **Cockpit e vetro** (`prove_cockpit.cpp`, `prove_pannelli.cpp`, `prove_mfd.cpp`)
 - «cockpit: disegna non scrive dentro le zone dinamiche»: su una tela riempita di `RISERVATI + 2`, in ogni vista, di
   giorno e di notte, nessun pixel delle zone dinamiche cambia; fuori dal mondo ne cambiano più di 4000.
+- «tela 112: …» (`prove_tela_112.cpp`, *1.8.0*): i quattro pannelli di mezzo e il pacchetto del tablet hanno l'impronta presa **dalla 1.7.0** con lo stesso codice, alle 11, alle 17 e
+  alle 23, con ogni pagina degli MFD; ogni pezzo delle colonne nuove risponde al puntatore, ha il cartellino e sta nel suo pannello; un clic su ognuno fa la stessa cosa del comando che c'era già, e
+  rivisto dal nastro dà lo stesso volo; le zone di ogni vista stanno nella tela e non si toccano; gli angoli del casco dei nastri di prima sono quelli della 1.7.0 bit per bit; la scala della finestra e la domanda su SFUMATA
+  su tutti gli schermi della tabella; un `opzioni.txt` vecchio; lo scatto dei comandi premuti col mouse, e il silenzio di strumenti e manette; il filo dell'immagine, uguale e in ordine, e la chiusura con un fotogramma in mano.
 - «cockpit: gli strumenti seguono i valori»: ogni strumento cambia solo nel suo rettangolo, per esempio velocità a
-  400 km/h in (4, 412, 49, 49), Ekran «GENERATORE 1» in (4, 302, 250, 9), carburante a 2100 kg: più di 200 pixel nei
+  400 km/h in (164, 472, 49, 49), Ekran «GENERATORE 1» sulla palpebra, carburante a 2100 kg: più di 200 pixel nei
   serbatoi.
-- «cockpit: le istantanee di ogni vista, di giorno e di notte»: ogni BMP misura 14 + 40 + 1024 + 640 · 480 byte.
-- «calotta: i montanti sono fasce scure col bordo chiaro, più spesse in basso, e il vetro tinge il mondo senza
+- «cockpit: le istantanee di ogni vista, di giorno e di notte»: ogni BMP misura 14 + 40 + 1024 + 960 · 540 byte.
+- «calotta: i montanti sono tubi verniciati, fuori dal vetro dell'HUD, e il vetro tinge il mondo senza
   coprirlo»: ogni pixel tinto è `luce[22]`, `luce[20]` o `luce[18]` del colore di sotto, mai un colore fisso; davanti,
   dov'è l'HUD, la frazione tinta è minore che di lato; il cielo scurisce salendo nella sua rampa.
 - «mfd: ogni pagina si disegna nell'MFD e, uguale ×4, a pieno schermo»: ogni pixel dell'MFD destro sta in 56–63
   (ambra), del sinistro in 48–55 (verde), con più di 100 pixel accesi; a pieno schermo il pixel (x, y) della pagina è
-  uguale a (64 + 4x + k, 46 + 4y + k) per k = 0 e 3: zero errori.
+  uguale a (64 + 4x + k, 46 + 4y + k) del riquadro in cornice per k = 0 e 3: zero errori.
 - «ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indietro»: la finestra dell'MFD destro è 320 × 336 in
   (240, 144) e ogni suo pixel è uguale all'originale raddoppiato.
 

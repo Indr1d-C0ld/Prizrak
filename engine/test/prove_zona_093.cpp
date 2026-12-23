@@ -479,8 +479,8 @@ TEST_CASE("cielo civile per gradino: l'istantanea dei due gradini") {
     const Carattere b7 = Carattere::carica(DATI + "/stile/caratteri/gost_b7.fnt");
     const ScenaMissione m(DATI, DATI + "/missioni/cintura_nord.toml");
     Tela t;
-    for (int y = 0; y < 480; ++y)
-        for (int x = 0; x < 640; ++x) t.pixel(x, y, tinta::FOGLIO + 13);
+    for (int y = 0; y < ALTEZZA_TELA; ++y)
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) t.pixel(x, y, tinta::FOGLIO + 13);
     // il riquadro: da 48,9 a 52,3 N, da 7,3 a 12,6 E
     const auto o = punto(48.9, 7.3), n = punto(52.3, 12.6);
     const double scala = std::max((n[0] - o[0]) / 310.0, (n[1] - o[1]) / 430.0);
@@ -514,7 +514,7 @@ TEST_CASE("cielo civile per gradino: l'istantanea dei due gradini") {
                 sch(q[0], q[1], bx, by);
                 for (int k = -1; k <= 1; ++k) t.linea(ax + k, ay, bx + k, by, tinta::MATITA_ROSSA);
             }
-        t.imposta_ritaglio({0, 0, 640, 480});
+        t.imposta_ritaglio(TELA);
         t.cornice(x0, 30, 312, 432, tinta::S_NERO);
         b7.disegna(t, x0 + 4, 8, titolo, tinta::S_NERO);
         b7.disegna(t, x0 + 4, 18, std::to_string(voli) + " VOLI CIVILI FRA LE 06 E LE 22 (17 OTTOBRE 1986)", tinta::GRAFITE);

@@ -52,6 +52,7 @@ bool VoloProva::mfd_pieno(int mfd) const { return ingr_.livello == 3 && ingr_.zo
 void VoloProva::disegna_mfd_pieno(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s) {
     const int n = mfd_pieno(0) ? 0 : 1;
     t.riempi(blocco::NERI);
+    cockpit_.disegna_cornice(t, TAVOLA);
     cockpit_.disegna_fasce(t, PIENO_SU, PIENO_GIU, s.tasti_mfd[n], n == 0 ? blocco::HUD : blocco::AMBRA);
     if (n == 1 && pagina_[1] == TV) disegna_torretta(t, PIENO_PAGINA, a, az, el);
     else if (n == 0 && pagina_[0] == CART) disegna_mfd_carta(t, PIENO_PAGINA, a);
@@ -396,6 +397,7 @@ void VoloProva::applica(const AzioneInterfaccia& a, ComandiBanco& c) {
         case Azione::nessuna: return;
         case Azione::tasto:
             mfd_attivo_ = a.parte;
+            suono("click_tasto", 0.5);   // lo stesso scatto del tasto premuto dalla tastiera
             premi_tasto_mfd(a.parte, a.n, c);
             return;
         case Azione::comando: {
@@ -1802,7 +1804,7 @@ void VoloProva::disegna_ingrandimento(Tela& t) {
     if (fi.x > 0 || fi.y > 0) t.cornice(std::max(fi.x - 1, 0), std::max(fi.y - 1, 0), std::min(fi.w + 2, LARGHEZZA_TELA), std::min(fi.h + 2, ALTEZZA_TELA), blocco::NERI);
     static const std::map<std::string, const char*, std::less<>> NOMI = {
         {"mfd_s", "MFD SINISTRO"}, {"mfd_d", "MFD DESTRO"}, {"volo", "STRUMENTI DI VOLO"}, {"minacce", "MINACCE E FIRMA"},
-        {"palpebra", "PALPEBRA"}, {"motori", "MOTORI E CARBURANTE"}, {"armi", "ARMAMENTO"}, {"riserva", "STRUMENTI DI RISERVA"}};
+        {"palpebra", "PALPEBRA"}, {"motori", "MOTORI E CARBURANTE"}, {"armi", "ARMAMENTO"}, {"riserva", "STRUMENTI DI RISERVA"}, {"quadro_motori", "MOTORI"}, {"quadro_armi", "ARMI E SAU"}};
     const auto it = NOMI.find(ingr_.zona);
     const std::string testo = std::string(it != NOMI.end() ? it->second : "CONSOLE") + " ×2 · ESC TORNA";
     const int w = b7_.misura(testo) + 6, y = fi.y >= 11 ? fi.y - 11 : fi.y + fi.h;

@@ -2,14 +2,17 @@
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <limits>
 #include <set>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "geometria_nastro_640.hpp"
 #include "geometria_schermo.hpp"
@@ -79,10 +82,12 @@ std::vector<AzioneInterfaccia> una_per_tipo() {
     return v;
 }
 
-// Chi vola coi gesti di una mano sul mouse. I punti si cercano nella geometria dello schermo del volo
+// Chi vola coi gesti di una mano sul mouse. Con le azioni i punti si cercano nella geometria dello schermo; a punti è un pilota della 1.5.1: clicca
+// sulla tela 640 × 480, e i suoi punti valgono con la geometria congelata (dalla 1.8.0 lo schermo è un altro)
 struct Volo {
     ScenaMissione m;
-    explicit Volo(bool a_punti, const std::string& dati = DATI) : m(dati, DATI + "/missioni/porta_aperta.toml") {
+    bool punti;
+    explicit Volo(bool a_punti, const std::string& dati = DATI) : m(dati, DATI + "/missioni/porta_aperta.toml"), punti(a_punti) {
         auto& r = m.opzioni_gioco().regole;
         r.partenza_in_volo = true, r.danni = 2, r.fisiologia = 2, r.guasti_avionica = false, r.imprevisti = 0;
         m.registra_a_punti(a_punti);
@@ -94,7 +99,9 @@ struct Volo {
         passo(c, 20);
     }
     VoloProva& v() { return m.volo(); }
-    void passo(const ComandiBanco& c, int dopo = 3) {
+    const GeometriaClic& geo() { return punti ? geometria_nastro_640() : v().geometria_clic(); }
+    void passo(ComandiBanco c, int dopo = 3) {
+        c.punti_nastro = punti && (c.clic.tipo != C::nessuno || c.carta_dx != 0 || c.carta_dy != 0);
         m.passo(c, DT);
         for (int i = 0; i < dopo; ++i) m.passo({}, DT);
     }
@@ -113,14 +120,23 @@ struct Volo {
         c.vista = id;
         passo(c);
     }
-    Rettangolo zona(const char* z) { return v().cockpit().zona(v().vista(), z); }
+    Rettangolo zona(const char* z) { return geo().zona(v().vista(), z); }
+    // rotella avanti su quel punto di una zona: la finestra a 2× dov'è per chi clicca
+    Rettangolo ingrandisci(const char* z, int x, int y) {
+        clic(C::ingrandisci, x, y);
+        const Rettangolo r = zona(z);
+        Rettangolo so{}, fi{};
+        REQUIRE(geo().finestra(v().vista(), z, (x - r.x + 0.5) / r.w, (y - r.y + 0.5) / r.h, so, fi));
+        if (!punti) CHECK(uguali(fi, v().finestra_ingrandita()));
+        return fi;
+    }
     void tasto(int mfd, int k) {
         const Rettangolo r = zona(mfd ? "mfd_d" : "mfd_s");
         clic(C::sinistro, r.x + 20 + (k % 5) * 25 + 9, r.y + (k < 5 ? 16 : 152));
     }
     // il centro di quel comando; lato −1 o +1: a sinistra o a destra del centro, per un rotante
     void comando(const char* id, int lato = 0) {
-        const Rettangolo r = v().geometria_clic().rettangolo_comando(v().vista(), id, 0, nullptr);
+        const Rettangolo r = geo().rettangolo_comando(v().vista(), id, 0, nullptr);
         REQUIRE_MESSAGE(r.w > 0, id);
         clic(C::sinistro, r.x + r.w / 2 + lato * r.w / 4, r.y + r.h / 2);
     }
@@ -141,37 +157,38 @@ void ogni_gesto(Volo& q) {
     q.clic(C::sinistro, s.x + 86, s.y + 70), q.clic(C::sinistro, s.x + 86, s.y + 70);   // la pagina PIAN: un punto nuovo, poi preso
     q.clic(C::trascina, s.x + 90, s.y + 66, 0), q.clic(C::trascina, s.x + 97, s.y + 60, 0), q.clic(C::rilascia, s.x + 97, s.y + 60);
     q.destro(5, -3);
-    q.clic(C::ingrandisci, s.x + 80, s.y + 80);
+    const Rettangolo f = q.ingrandisci("mfd_s", s.x + 80, s.y + 80);
     REQUIRE(q.v().livello_ingrandimento() == 2);
-    const Rettangolo f = q.v().finestra_ingrandita();
     q.destro(-14, 9);
     q.clic(C::sinistro, f.x + f.w / 2 + 31, f.y + f.h / 2 - 20);
     q.clic(C::ingrandisci, f.x + f.w / 2, f.y + f.h / 2);
     REQUIRE(q.v().livello_ingrandimento() == 3);
     q.destro(23, -31);
-    q.clic(C::sinistro, 300, 150);
-    q.clic(C::sinistro, 30, 20);   // CART, dalla fascia in alto
+    const Rettangolo pieno = q.geo().pieno_su;
+    q.clic(C::sinistro, pieno.x + 300, pieno.y + 150);
+    q.clic(C::sinistro, pieno.x + 30, pieno.y + 20);   // CART, dalla fascia in alto
     q.destro(-40, 17);
     q.clic(C::riduci, 3, 3), q.clic(C::riduci, 3, 3), q.clic(C::riduci, 3, 3);
     // gli strumenti si leggono; anche nella finestra
     q.comando("kpp"), q.comando("ekran"), q.comando("hud_lum", -1), q.comando("hud_setka");
     const Rettangolo p = q.zona("palpebra");
-    q.clic(C::ingrandisci, p.x + 611, p.y + 5);
-    const Rettangolo fp = q.v().finestra_ingrandita();
+    const Rettangolo fp = q.ingrandisci("palpebra", p.x + p.w - 29, p.y + 5);
     q.clic(C::sinistro, fp.x + fp.w - 41, fp.y + 9, 6);
     q.clic(C::riduci, 3, 3);
     // fuori dallo schermo e nel vuoto: niente
-    q.clic(C::sinistro, 640, 400), q.clic(C::sinistro, -1, -1), q.clic(C::ingrandisci, 640, 480), q.clic(C::sinistro, 20, 20), q.clic(C::trascina, 30, 30), q.clic(C::rilascia, 30, 30);
+    const int tw = q.geo().tela_w, th = q.geo().tela_h;
+    q.clic(C::sinistro, tw, 400), q.clic(C::sinistro, -1, -1), q.clic(C::ingrandisci, tw, th), q.clic(C::sinistro, 20, 20), q.clic(C::trascina, 30, 30), q.clic(C::rilascia, 30, 30);
     // il blocco appunti, aperto e cliccato nello stesso passo
+    const Rettangolo bl = q.geo().blocco.r;
     ComandiBanco c;
-    c.blocco_appunti = true, c.clic = {C::sinistro, BLOCCO_APPUNTI.x + 10, BLOCCO_APPUNTI.y + 60};
+    c.blocco_appunti = true, c.clic = {C::sinistro, bl.x + 10, bl.y + 60};
     q.passo(c);
-    for (const int x : {80, 150, 250}) q.clic(C::sinistro, BLOCCO_APPUNTI.x + x, BLOCCO_APPUNTI.y + 4), q.clic(C::sinistro, BLOCCO_APPUNTI.x + 40, BLOCCO_APPUNTI.y + 62);
+    for (const int x : {80, 150, 250}) q.clic(C::sinistro, bl.x + x, bl.y + 4), q.clic(C::sinistro, bl.x + 40, bl.y + 62);
     c.clic = {};
     q.passo(c);
     // la carta F3: rotella, destro, SEGUI, il piano
     q.vista("carta");
-    const Rettangolo k = q.zona("carta"), segui = q.v().tasto_segui();
+    const Rettangolo k = q.zona("carta"), segui = q.geo().segui;
     q.clic(C::ingrandisci, k.x + 200, k.y + 150), q.clic(C::ingrandisci, k.x + 90, k.y + 301), q.destro(31, -44);
     q.clic(C::sinistro, segui.x + 5, segui.y + 5), q.clic(C::ingrandisci, k.x + 100, k.y + 100), q.clic(C::sinistro, segui.x + 5, segui.y + 5);
     q.clic(C::riduci, k.x + 100, k.y + 100), q.clic(C::sinistro, k.x + 233, k.y + 201), q.clic(C::sinistro, k.x + 233, k.y + 201);
@@ -232,10 +249,10 @@ struct DatiSpostati {
             REQUIRE_MESSAGE(p != std::string::npos, a);
             t.replace(p, a.size(), b);
         };
-        metti("[\"mfd_s\", 160, 312,", "[\"mfd_s\", 0, 312,"), metti("[\"volo\", 0, 312,", "[\"volo\", 160, 312,");
-        metti("[\"carta\", 0, 0,", "[\"carta\", 208, 0,"), metti("[\"carta_lato\", 432, 0,", "[\"carta_lato\", 0, 0,");
-        metti("[\"carburante_pompe\", 420, 140,", "[\"carburante_pompe\", 420, 250,"), metti("[\"luci\", 420, 250,", "[\"luci\", 420, 140,");
-        metti("[\"radio\", 210, 360,", "[\"radio\", 225, 352,"), metti("[\"manette\", 40, 140,", "[\"manette\", 20, 150,");
+        metti("[\"mfd_s\", 320, 372,", "[\"mfd_s\", 160, 372,"), metti("[\"volo\", 160, 372,", "[\"volo\", 320, 372,");
+        metti("[\"carta\", 160, 28,", "[\"carta\", 368, 28,"), metti("[\"carta_lato\", 592, 28,", "[\"carta_lato\", 160, 28,");
+        metti("[\"carburante_pompe\", 580, 168,", "[\"carburante_pompe\", 580, 278,"), metti("[\"luci\", 580, 278,", "[\"luci\", 580, 168,");
+        metti("[\"radio\", 370, 388,", "[\"radio\", 385, 380,"), metti("[\"manette\", 200, 168,", "[\"manette\", 180, 178,");
         std::ofstream(d / "cockpit" / "prizrak.toml", std::ios::binary) << t;
     }
     ~DatiSpostati() {
@@ -272,6 +289,8 @@ const Coppia& coppia() {
     return K;
 }
 
+constexpr std::uint64_t IMPRONTA_NASTRO_640 = 13383135899730110132ull;
+
 void rigioca(ScenaReplay& r) {
     r.completa();
     r.salta(r.durata());
@@ -280,54 +299,47 @@ void rigioca(ScenaReplay& r) {
 
 }  // namespace
 
-TEST_CASE("azioni 110: la geometria congelata a 640 × 480 è quella dello schermo di oggi") {
-    // quando un pannello si sposterà, si toglierà questo confronto: i numeri della congelata non si toccano
+TEST_CASE("azioni 110: la geometria congelata a 640 × 480 è quella della 1.7.0, cifra per cifra") {
+    // Fino alla 1.7.0 si confrontava con lo schermo: dalla 1.8.0 lo schermo è un altro, e la congelata si confronta con la sua impronta, presa dalla
+    // 1.7.0 (nodo 112). Se questo numero cambia, un nastro vecchio non è più fedele: non è un valore da aggiornare
     const Cockpit cockpit(DATI);
     const GeometriaClic oggi = geometria_schermo(cockpit);
     const GeometriaClic& g = geometria_nastro_640();
-    REQUIRE(g.viste.size() == oggi.viste.size());
+    std::uint64_t h = 14695981039346656037ull;
+    const auto byte = [&](unsigned char c) { h = (h ^ c) * 1099511628211ull; };
+    const auto testo = [&](std::string_view s) { for (const char c : s) byte(static_cast<unsigned char>(c)); byte(0); };
+    const auto num = [&](double v) { unsigned char b[sizeof v]; std::memcpy(b, &v, sizeof v); for (const unsigned char c : b) byte(c); };
+    const auto rett = [&](const Rettangolo& r) { num(r.x), num(r.y), num(r.w), num(r.h); };
     REQUIRE(g.viste.size() == 9);
-    for (std::size_t i = 0; i < g.viste.size(); ++i) {
-        const auto &a = g.viste[i], &b = oggi.viste[i];
-        CAPTURE(b.id);
-        CHECK(a.id == b.id);
-        CHECK(uguali(a.unita_hud, b.unita_hud));
-        CHECK(a.sguardo_destra == b.sguardo_destra);
-        CHECK(a.sguardo_giu == b.sguardo_giu);
-        REQUIRE(a.zone.size() == b.zone.size());
-        for (std::size_t k = 0; k < a.zone.size(); ++k) {
-            CAPTURE(b.zone[k].id);
-            CHECK(a.zone[k].id == b.zone[k].id);
-            CHECK(uguali(a.zone[k].r, b.zone[k].r));
-            CHECK(a.zone[k].livello == b.zone[k].livello);
-        }
+    for (const auto& v : g.viste) {
+        testo(v.id), rett(v.unita_hud), num(v.sguardo_destra), num(v.sguardo_giu);
+        for (const auto& z : v.zone) testo(z.id), rett(z.r), num(z.livello);
     }
+    for (const auto* t : {g.elementi, g.elementi_0830})
+        for (const auto& e : *t) testo(e.zona), testo(e.id), num(e.x), num(e.y), num(e.w), num(e.h), num(static_cast<int>(e.tipo)), num(e.posizioni), num(e.iniziale);
+    const auto& m = g.mfd;
+    const auto numeri = [&](auto... v) { (num(v), ...); };
+    numeri(m.su0, m.su1, m.giu0, m.giu1, m.x0, m.passo, m.largo, m.griglia_w, m.griglia_h, m.piano_w, m.piano_h, m.raggio_piano, g.colonna_fascia, g.tela_w, g.tela_h, g.raggio_carta);
+    numeri(g.manette.tasto, g.manette.pc_y, g.manette.minimo_y, g.manette.corsa, g.manette.presa_y, g.minacce.spie_y, g.minacce.spie_w, g.minacce.spie_h);
+    numeri(g.blocco.testa, g.blocco.fogli, g.blocco.voci_y, g.blocco.voce_h, g.blocco.voci);
+    for (const auto& q : g.manette.tasti) numeri(q.x, q.dy, q.manetta), testo(q.id);
+    for (const auto& q : g.minacce.spie) testo(q.id), num(q.x);
+    for (const Rettangolo& r : {m.schermo, g.pieno_su, g.pieno_giu, g.pieno_pagina, g.segui, g.blocco.r, g.minacce.spo15, g.minacce.firma}) rett(r);
+    CHECK(h == IMPRONTA_NASTRO_640);
     CHECK(g.elementi != oggi.elementi);   // una copia, non la stessa tabella
     CHECK(g.elementi_0830 == &Cockpit::elementi_0830());
-    REQUIRE(g.elementi->size() == oggi.elementi->size());
-    for (std::size_t i = 0; i < g.elementi->size(); ++i) {
-        const auto &a = (*g.elementi)[i], &b = (*oggi.elementi)[i];
-        CAPTURE(std::string(b.id));
-        CHECK((a.zona == b.zona && a.id == b.id && a.x == b.x && a.y == b.y && a.w == b.w && a.h == b.h && a.tipo == b.tipo && a.posizioni == b.posizioni && a.iniziale == b.iniziale));
-    }
-    const auto &m = g.mfd, &n = oggi.mfd;
+    CHECK((g.tela_w == NASTRO_640_W && g.tela_h == NASTRO_640_H));
+    // dentro i loro pannelli gli MFD di oggi sono quelli di allora: lo stesso clic, spostato, preme lo stesso tasto
+    const auto& n = oggi.mfd;
     CHECK((m.su0 == n.su0 && m.su1 == n.su1 && m.giu0 == n.giu0 && m.giu1 == n.giu1 && m.x0 == n.x0 && m.passo == n.passo && m.largo == n.largo && uguali(m.schermo, n.schermo)));
-    CHECK((m.griglia_w == n.griglia_w && m.griglia_h == n.griglia_h && m.piano_w == n.piano_w && m.piano_h == n.piano_h && m.raggio_piano == n.raggio_piano));
     CHECK((m.piano_w == VoloProva::PIANO_W && m.piano_h == VoloProva::PIANO_H));
-    CHECK(g.colonna_fascia == oggi.colonna_fascia);
-    for (std::size_t i = 0; i < g.manette.tasti.size(); ++i) {
-        const auto &a = g.manette.tasti[i], &b = oggi.manette.tasti[i];
-        CHECK((a.x == b.x && a.dy == b.dy && a.manetta == b.manetta && a.id == b.id));
+    // ogni comando di allora c'è ancora, collo stesso nome e tipo: i nomi sono il formato del nastro, si aggiungono e non si cambiano
+    for (const auto& e : *g.elementi) {
+        CAPTURE(std::string(e.id));
+        CHECK(std::any_of(oggi.elementi->begin(), oggi.elementi->end(), [&](const auto& q) { return q.id == e.id && q.tipo == e.tipo && q.posizioni == e.posizioni && q.iniziale == e.iniziale; }));
     }
-    CHECK((g.manette.tasto == oggi.manette.tasto && g.manette.pc_y == oggi.manette.pc_y && g.manette.minimo_y == oggi.manette.minimo_y && g.manette.corsa == oggi.manette.corsa && g.manette.presa_y == oggi.manette.presa_y));
-    CHECK((uguali(g.minacce.spo15, oggi.minacce.spo15) && uguali(g.minacce.firma, oggi.minacce.firma) && g.minacce.spie_y == oggi.minacce.spie_y && g.minacce.spie_w == oggi.minacce.spie_w && g.minacce.spie_h == oggi.minacce.spie_h));
-    for (std::size_t i = 0; i < 3; ++i) CHECK((g.minacce.spie[i].id == oggi.minacce.spie[i].id && g.minacce.spie[i].x == oggi.minacce.spie[i].x));
-    CHECK((g.tela_w == oggi.tela_w && g.tela_h == oggi.tela_h && g.tela_w == NASTRO_640_W && g.tela_h == NASTRO_640_H));
-    CHECK((uguali(g.pieno_su, oggi.pieno_su) && uguali(g.pieno_giu, oggi.pieno_giu) && uguali(g.pieno_pagina, oggi.pieno_pagina)));
-    CHECK((uguali(g.segui, oggi.segui) && g.raggio_carta == oggi.raggio_carta && uguali(g.blocco.r, oggi.blocco.r)));
-    CHECK((g.blocco.testa == oggi.blocco.testa && g.blocco.fogli == oggi.blocco.fogli && g.blocco.voci_y == oggi.blocco.voci_y && g.blocco.voce_h == oggi.blocco.voce_h && g.blocco.voci == oggi.blocco.voci));
     // il tipo di un comando viene dal nome: ogni nome ne ha uno solo, uguale nelle due tabelle
-    for (const auto* t : {g.elementi, g.elementi_0830})
+    for (const auto* t : {g.elementi, g.elementi_0830, oggi.elementi})
         for (const auto& e : *t) {
             CAPTURE(std::string(e.id));
             TipoElementoPannello tipo{};
@@ -347,10 +359,10 @@ TEST_CASE("azioni 110: l'interprete. Fuori dallo schermo non c'è niente, e un p
             s.vista = v.id, s.carta = &carta, s.pagina = StatoInterfaccia::PaginaCarta::piano, s.punto_preso = true;
             for (const C t : {C::sinistro, C::ingrandisci, C::trascina}) {
                 int prese = 0;
-                for (int y = -1; y <= 480; ++y)
-                    for (const int x : {640, -1}) prese += azione_del_clic(*g, s, {t, x, y}) ? 1 : 0;
-                for (int x = -1; x <= 640; ++x)
-                    for (const int y : {480, -1}) prese += azione_del_clic(*g, s, {t, x, y}) ? 1 : 0;
+                for (int y = -1; y <= g->tela_h; ++y)
+                    for (const int x : {g->tela_w, -1}) prese += azione_del_clic(*g, s, {t, x, y}) ? 1 : 0;
+                for (int x = -1; x <= g->tela_w; ++x)
+                    for (const int y : {g->tela_h, -1}) prese += azione_del_clic(*g, s, {t, x, y}) ? 1 : 0;
                 CHECK(prese == 0);
             }
             // la finestra a 2×: dalla frazione torna lo stesso pixel della zona
@@ -495,8 +507,18 @@ TEST_CASE("azioni 110: lo stesso volo come punti e come azioni ha la stessa impr
         CHECK_FALSE(r.divergenza());
         CHECK(r.impronta() == k.impronta_azioni);
         CHECK(interfaccia(r.dal_vivo().volo()) == k.fine_azioni);
-        // chi rivede un nastro a punti ne riscrive uno ad azioni: lo stesso che si sarebbe registrato
-        CHECK(r.dal_vivo().registro().in_byte() == k.azioni.in_byte());
+        // chi rivede un nastro a punti ne riscrive uno ad azioni: le stesse che si sarebbero registrate. Il posto dentro il rettangolo (u, v) serve solo
+        // al cartellino e alla finestra; dalla 1.8.0 la palpebra e l'unità dell'HUD sono larghe un'altra misura, e lì è un'altra frazione
+        const RegistroComandi& riscritto = r.dal_vivo().registro();
+        REQUIRE(riscritto.passi() == k.azioni.passi());
+        const auto senza_posto = [](AzioneInterfaccia a) { return a.u = a.v = 0.0f, a; };
+        int diverse = 0;
+        for (std::uint32_t i = 0; i < riscritto.passi(); ++i) {
+            const auto &a = riscritto.al_passo(i), &b = k.azioni.al_passo(i);
+            diverse += !(senza_posto(a.azione) == senza_posto(b.azione) && a.azione_carta == b.azione_carta);
+        }
+        CHECK(diverse == 0);
+        if (n == &k.azioni) CHECK(riscritto.in_byte() == k.azioni.in_byte());
     }
 }
 
@@ -508,7 +530,7 @@ TEST_CASE("azioni 110: con un pannello spostato apposta i due nastri si rigiocan
         // la geometria di prova è davvero un'altra
         const GeometriaClic g = geometria_schermo(Cockpit(d));
         CHECK_FALSE(uguali(g.zona("frontale", "mfd_s"), geometria_nastro_640().zona("frontale", "mfd_s")));
-        CHECK(g.segui.x == 8);
+        CHECK(g.segui.x == TAVOLA.x + 8);
     }
     for (const RegistroComandi* n : {&k.azioni, &k.punti}) {
         CAPTURE(n->a_punti());
@@ -524,7 +546,7 @@ TEST_CASE("azioni 110: con un pannello spostato apposta i due nastri si rigiocan
     Volo q(false, d);
     q.vista("carta");
     const Rettangolo s = q.v().tasto_segui();
-    q.clic(C::sinistro, 440 + 5, 74 + 5);   // dov'era: adesso è carta, e il clic è un punto del piano
+    q.clic(C::sinistro, TAVOLA.x + 440 + 5, TAVOLA.y + 74 + 5);   // dov'era: adesso è carta, e il clic è un punto del piano
     CHECK_FALSE(q.v().carta_segue());
     q.clic(C::sinistro, s.x + 5, s.y + 5);
     CHECK(q.v().carta_segue());

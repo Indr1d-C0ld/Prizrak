@@ -58,6 +58,18 @@ int tab(int rampa, int gradino) {
     return BASE[rampa] + arr(gradino * (GRADINI[rampa] - 1) / 15.0);
 }
 
+std::int64_t hash_campo(std::int64_t a, std::int64_t b) {
+    const auto mul = [](std::int64_t x, std::int64_t k) {
+        return static_cast<std::int64_t>(static_cast<std::uint64_t>(x) * static_cast<std::uint64_t>(k));
+    };
+    const std::int64_t h = mul(a, 73856093) ^ mul(b, 19349663);
+    return mul(h ^ (h >> 13), 1274126177) & 0x7fffffff;
+}
+
+// un numero fra 0 e 1 che viene solo dal punto e dal seme
+double grana(int x, int y, int seme) { return static_cast<double>(hash_campo(x + seme * 7919 + 13, y + seme * 104729 + 7) % 100000) / 100000.0; }
+bool retino(int x, int y, double f) { return BAYER4[y & 3][x & 3] < f * 16.0; }
+
 struct Fonti {
     const Carattere &b7, &b10, &cifre5, &fos;
 };
@@ -119,9 +131,46 @@ public:
     }
     // Riempimento a scansione, regola pari-dispari, centri dei pixel
     // Vetro colorato su quello che c'è già: dentro il poligono e dentro `r`, i pixel della matrice di Bayer sotto `soglia` (0–16) passano al livello di luce `livello`.
-    // Il cielo la tabella di luce non lo tocca: lì si sale di `cielo` gradini verso lo zenit, più scuro. La matrice è specchiata attorno a `asse`, così il disegno
-    // resta simmetrico
-    void tinta(const Punti& p, const Colormap& luce, int livello, int cielo, int soglia, int asse, const Rettangolo& r) {
+    // Il cielo la tabella di luce non lo tocca: lì si sale di `cielo` gradini verso lo zenit, più scuro. La matrice è quella dello schermo, la stessa delle
+    // sfumature del cielo: fino alla 1.7.0 era specchiata attorno all'asse, e nelle due metà del parabrezza cadeva in fasi diverse (una giunta in mezzo)
+    void tinta(const Punti& p, const Colormap& luce, int livello, int cielo, int soglia, const Rettangolo& r) {
+        double ymin = p[0].second, ymax = p[0].second;
+        for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
+        std::vector<double> xs;
+        for (int yy = std::max(static_cast<int>(std::floor(ymin)), r.y); yy <= std::min(static_cast<int>(std::ceil(ymax)), r.y + r.h - 1); ++yy) {
+            const double yc = yy + 0.5;
+            xs.clear();
+            for (std::size_t i = 0; i < p.size(); ++i) {
+                const auto& [xa, ya] = p[i];
+                const auto& [xb, yb] = p[(i + 1) % p.size()];
+                if ((ya <= yc && yc < yb) || (yb <= yc && yc < ya)) xs.push_back(xa + (yc - ya) * (xb - xa) / (yb - ya));
+            }
+            std::sort(xs.begin(), xs.end());
+            for (std::size_t i = 0; i + 1 < xs.size(); i += 2) {
+                const double da = std::max(std::ceil(xs[i] - 0.5), static_cast<double>(r.x)), a = std::min(std::floor(xs[i + 1] - 0.5), r.x + r.w - 1.0);
+                if (a >= da) tinta_rettangolo({static_cast<int>(da), yy, static_cast<int>(a - da) + 1, 1}, luce, livello, cielo, soglia, r);
+            }
+        }
+    }
+
+    // La stessa tinta su un rettangolo, riga per riga senza passare dal poligono: per il vetro dell'HUD, che è a ogni fotogramma (0.78.1)
+    void tinta_rettangolo(const Rettangolo& v, const Colormap& luce, int livello, int cielo, int soglia, const Rettangolo& r) {
+        const int x0 = std::max({v.x, r.x, 0}), x1 = std::min({v.x + v.w, r.x + r.w, t_.larghezza()});
+        const int y0 = std::max({v.y, r.y, 0}), y1 = std::min({v.y + v.h, r.y + r.h, t_.altezza()});
+        for (int yy = y0; yy < y1; ++yy) {
+            std::uint8_t* riga = t_.riga(yy);
+            const auto& bayer = BAYER4[yy & 3];
+            for (int xx = x0; xx < x1; ++xx) {
+                if (bayer[xx & 3] >= soglia) continue;
+                const std::uint8_t q = riga[xx];
+                riga[xx] = q >= blocco::CIELO && q < blocco::CIELO + 16 ? u8(std::max<int>(q - cielo, blocco::CIELO)) : luce(livello, q);
+            }
+        }
+    }
+
+    // Un poligono riempito punto per punto da una funzione del punto, dentro `r`: colore(x, y)
+    template <class C>
+    void poligono_a_punti(const Punti& p, const Rettangolo& r, const C& colore) {
         double ymin = p[0].second, ymax = p[0].second;
         for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
         std::vector<double> xs;
@@ -135,29 +184,8 @@ public:
             }
             std::sort(xs.begin(), xs.end());
             for (std::size_t i = 0; i + 1 < xs.size(); i += 2)
-                for (int xx = std::max(static_cast<int>(std::ceil(xs[i] - 0.5)), r.x); xx <= std::min(static_cast<int>(std::floor(xs[i + 1] - 0.5)), r.x + r.w - 1); ++xx) {
-                    const int mx = xx < asse ? asse - 1 - xx : xx - asse;
-                    if (BAYER4[yy & 3][mx & 3] >= soglia) continue;
-                    const std::uint8_t q = t_.at(xx, yy);
-                    const bool sopra = q >= blocco::CIELO && q < blocco::CIELO + 16;
-                    t_.pixel(xx, yy, sopra ? u8(std::max<int>(q - cielo, blocco::CIELO)) : luce(livello, q));
-                }
-        }
-    }
-
-    // La stessa tinta su un rettangolo, riga per riga senza passare dal poligono: per il vetro dell'HUD, che è a ogni fotogramma (0.78.1)
-    void tinta_rettangolo(const Rettangolo& v, const Colormap& luce, int livello, int cielo, int soglia, int asse, const Rettangolo& r) {
-        const int x0 = std::max({v.x, r.x, 0}), x1 = std::min({v.x + v.w, r.x + r.w, t_.larghezza()});
-        const int y0 = std::max({v.y, r.y, 0}), y1 = std::min({v.y + v.h, r.y + r.h, t_.altezza()});
-        for (int yy = y0; yy < y1; ++yy) {
-            std::uint8_t* riga = t_.riga(yy);
-            const auto& bayer = BAYER4[yy & 3];
-            for (int xx = x0; xx < x1; ++xx) {
-                const int mx = xx < asse ? asse - 1 - xx : xx - asse;
-                if (bayer[mx & 3] >= soglia) continue;
-                const std::uint8_t q = riga[xx];
-                riga[xx] = q >= blocco::CIELO && q < blocco::CIELO + 16 ? u8(std::max<int>(q - cielo, blocco::CIELO)) : luce(livello, q);
-            }
+                for (int xx = std::max(static_cast<int>(std::ceil(xs[i] - 0.5)), r.x); xx <= std::min(static_cast<int>(std::floor(xs[i + 1] - 0.5)), r.x + r.w - 1); ++xx)
+                    t_.pixel(xx, yy, u8(colore(xx, yy)));
         }
     }
 
@@ -553,12 +581,16 @@ void orologio(Pennello& p, int cx, int cy, int r, double ore, double minuti) {
     p.disco(cx, cy, 1, NERI + 4);
 }
 
-// --- tettuccio (tavola3_cockpit.py) ---
+// --- tettuccio (tavola3_cockpit.py; dalla 1.8.0 docs/14 §3.1 e §4) ---
 
 // La calotta vista dall'occhio del pilota: i vertici del tettuccio del modello (senza montanti trasversali, dossier 01 §7.8) proiettati con
 // la camera della vista, che è fissa rispetto all'aereo, quindi un disegno fermo come nei simulatori dell'epoca. Sotto il davanzale, il
-// fianco della cabina; il davanzale ha spessore, mentre fra le facce di vetro c'è solo la giunzione.
-void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, double destra, double giu, const Colormap* luce) {
+// fianco della cabina; il davanzale ha spessore.
+// 1.8.0: i montanti sono tubi con la loro luce, i rivetti e la guarnizione dalla parte del vetro. In cima non si toccano: il modello li fa finire
+// in un punto solo, e da lì tagliavano gli angoli del vetro dell'HUD; `arco` è la mezza larghezza dell'archetto che li tiene (STIMA). Il
+// parabrezza è una lastra sola, senza la giunzione in mezzo.
+// Con `luce` mette soltanto la tinta dei vetri, che dipende dal mondo dietro; senza, soltanto le parti piene, che non cambiano mai (Cockpit::prepara_vetri)
+void disegna_calotta(Pennello& p, Tela& t, const Cockpit::Calotta& k, Rettangolo m, double destra, double giu, const Colormap* luce) {
     using P3 = std::array<double, 3>;
     const P3 &occhio = k.occhio, &avanti = k.avanti, &cima = k.cima, &dietro = k.dietro, &fianco = k.fianco, &coda = k.coda;
     const double cd = std::cos(rad(destra)), sd = std::sin(rad(destra)), cg = std::cos(rad(giu)), sg = std::sin(rad(giu));
@@ -572,8 +604,8 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
     };
     const auto schermo = [&](const P3& q) { return std::pair<double, double>{cx + f * q[0] / q[2], cy - f * q[1] / q[2]}; };
     const auto piega = [](P3 q, double lato) { return P3{q[0], q[1] * lato, q[2]}; };
-    // una faccia, ritagliata sul piano vicino
-    const auto faccia = [&](std::initializer_list<P3> vertici, int colore) {
+    // una faccia sullo schermo, ritagliata sul piano vicino
+    const auto proietta = [&](std::initializer_list<P3> vertici) {
         std::vector<P3> c;
         for (const auto& q : vertici) c.push_back(camera(q));
         Punti poli;
@@ -582,31 +614,18 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
             const P3& w = c[(i + 1) % c.size()];
             if (u[2] >= VICINO) poli.push_back(schermo(u));
             if ((u[2] >= VICINO) != (w[2] >= VICINO)) {
-                const double t = (VICINO - u[2]) / (w[2] - u[2]);
-                poli.push_back(schermo({u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t, VICINO}));
+                const double q = (VICINO - u[2]) / (w[2] - u[2]);
+                poli.push_back(schermo({u[0] + (w[0] - u[0]) * q, u[1] + (w[1] - u[1]) * q, VICINO}));
             }
         }
-        if (poli.size() >= 3) p.poligono(poli, colore);
+        return poli;
     };
-    const auto basso = [](P3 q) { return P3{q[0], q[1], q[2] - 1.2}; };
-    for (const double lato : {-1.0, 1.0}) {
-        const P3 fi = piega(fianco, lato), co = piega(coda, lato);
-        // il fianco della cabina sotto il davanzale, poi il davanzale: la sua faccia alta, verso l'interno
-        faccia({avanti, fi, basso(fi), basso(avanti)}, SUKHOI);
-        faccia({fi, co, basso(co), basso(fi)}, SUKHOI);
-        const P3 dentro{fi[0] - 0.05, fi[1] * 0.86, fi[2] + 0.03}, c_dentro{co[0] + 0.05, co[1] * 0.7, co[2] + 0.03};
-        const P3 a_dentro{avanti[0] - 0.15, 0.0, avanti[2] + 0.03};
-        faccia({avanti, fi, dentro, a_dentro}, SUKHOI + 1);
-        faccia({fi, co, c_dentro, dentro}, SUKHOI + 1);
-    }
-    // Un montante fra due facce di vetro: una fascia scura con il bordo chiaro dalla parte della cabina, che si assottiglia salendo. Il modello ha solo le facce,
-    // quindi lo spessore è in pixel, non in metri: visto da qui, il montante vero è un telaio di pochi centimetri che si avvicina all'occhio
     const auto clip = [&](const P3& a, const P3& b, double& xa, double& ya, double& xb, double& yb) {
         P3 u = camera(a), w = camera(b);
         if (u[2] < VICINO && w[2] < VICINO) return false;
         const auto taglia = [&](P3& q, const P3& o) {
-            const double t = (VICINO - q[2]) / (o[2] - q[2]);
-            q = {q[0] + (o[0] - q[0]) * t, q[1] + (o[1] - q[1]) * t, VICINO};
+            const double s = (VICINO - q[2]) / (o[2] - q[2]);
+            q = {q[0] + (o[0] - q[0]) * s, q[1] + (o[1] - q[1]) * s, VICINO};
         };
         if (u[2] < VICINO) taglia(u, w);
         else if (w[2] < VICINO) taglia(w, u);
@@ -614,67 +633,155 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
         std::tie(xb, yb) = schermo(w);
         return true;
     };
-    const auto montante = [&](const P3& a, const P3& b, double spessore_basso, double spessore_alto, double verso_cabina) {
-        double xa, ya, xb, yb;
-        if (!clip(a, b, xa, ya, xb, yb)) return;
-        const double n = std::max(std::hypot(xb - xa, yb - ya), 1.0), ox = -(yb - ya) / n, oy = (xb - xa) / n;
-        // lo spessore cala fra il punto basso e il bordo alto dello schermo, anche se il vertice è molto più su
-        const double t_alto = std::abs(yb - ya) > 1.0 ? std::clamp((m.y - ya) / (yb - ya), 0.0, 1.0) : 1.0;
-        const double xc = xa + (xb - xa) * t_alto, yc = ya + (yb - ya) * t_alto;
-        const auto lato = [&](double d0, double d1) { return Punti{{xa + ox * d0, ya + oy * d0}, {xc + ox * d1, yc + oy * d1}}; };
-        const double s0 = spessore_basso / 2.0, s1 = spessore_alto / 2.0;
-        const Punti l1 = lato(-s0, -s1), l2 = lato(s0, s1);
-        p.poligono({l1[0], l1[1], l2[1], l2[0]}, NERI + 1);
-        // il bordo è una striscia riempita come la fascia, non una linea: così è uguale dalle due parti dello schermo
-        const double v = verso_cabina > 0.0 ? 1.0 : -1.0;
-        const Punti b1 = lato(v * s0, v * s1), b2 = lato(v * (s0 - 1.3), v * (s1 - 1.3));
-        p.poligono({b1[0], b1[1], b2[1], b2[0]}, SUKHOI + 5);
-    };
-    // una giunzione fra due facce di vetro, un filo; col passo > 1 a tratti, perché il centro del vetro resti libero
-    const auto giunzione = [&](const P3& a, const P3& b, int colore, int passo) {
-        double xa, ya, xb, yb;
-        if (!clip(a, b, xa, ya, xb, yb)) return;
-        if (passo <= 1) {
-            p.linea(xa, ya, xb, yb, colore);
-            return;
-        }
-        const double n = std::max(std::abs(xb - xa), std::abs(yb - ya));
-        if (n < 1.0) return;
-        for (int i = 0; i <= static_cast<int>(n); ++i)
-            if (i % passo == 0) p.punto(arr(xa + (xb - xa) * i / n), arr(ya + (yb - ya) * i / n), colore);
-    };
+
     // La tinta dei pannelli di vetro, a retino sul mondo: si fa sentire di lato e dietro, dove il vetro si vede di taglio; davanti, dov'è l'HUD, appena
     const auto vetro = [&](std::initializer_list<P3> vertici, int livello, int cielo, int soglia) {
-        if (!luce) return;
-        std::vector<P3> c;
-        for (const auto& q : vertici) c.push_back(camera(q));
-        Punti poli;
-        for (std::size_t i = 0; i < c.size(); ++i) {
-            const P3& u = c[i];
-            const P3& w = c[(i + 1) % c.size()];
-            if (u[2] >= VICINO) poli.push_back(schermo(u));
-            if ((u[2] >= VICINO) != (w[2] >= VICINO)) {
-                const double t = (VICINO - u[2]) / (w[2] - u[2]);
-                poli.push_back(schermo({u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t, VICINO}));
-            }
+        if (const Punti poli = proietta(vertici); poli.size() >= 3) p.tinta(poli, *luce, livello, cielo, soglia, m);
+    };
+    if (luce) {
+        for (const double lato : {-1.0, 1.0}) {
+            const P3 fi = piega(fianco, lato), co = piega(coda, lato), ci{cima[0], k.arco * lato, cima[2]};
+            vetro({avanti, fi, ci, cima}, 22, 1, 6);
+            vetro({fi, co, ci}, 20, 2, 8);
+            vetro({co, dietro, cima, ci}, 18, 3, 12);
         }
-        if (poli.size() >= 3) p.tinta(poli, *luce, livello, cielo, soglia, m.x + m.w / 2, m);
+        return;
+    }
+
+    // Il fianco della cabina sotto il davanzale: rivestimento scuro, più chiaro sotto il bordo dove arriva la luce, con le cuciture dei pannelli
+    const auto basso = [](P3 q) { return P3{q[0], q[1], q[2] - 1.2}; };
+    // l'altezza del davanzale su una colonna dello schermo, dal segmento a–b
+    const auto riempi = [&](const Punti& poli, const auto& colore) {
+        if (poli.size() >= 3) p.poligono_a_punti(poli, m, colore);
     };
     for (const double lato : {-1.0, 1.0}) {
         const P3 fi = piega(fianco, lato), co = piega(coda, lato);
-        vetro({avanti, fi, cima}, 22, 1, 6);
-        vetro({fi, co, cima}, 20, 2, 8);
-        vetro({co, dietro, cima}, 18, 3, 12);
+        for (const auto& [a, b] : {std::pair{avanti, fi}, std::pair{fi, co}}) {
+            double xa, ya, xb, yb;
+            if (!clip(a, b, xa, ya, xb, yb)) continue;
+            const double pend = std::abs(xb - xa) > 1e-6 ? (yb - ya) / (xb - xa) : 0.0;
+            riempi(proietta({a, b, basso(b), basso(a)}), [&, xa, ya, pend](int x, int y) {
+                const double sotto = y - (ya + (x - xa) * pend);
+                const double g = std::max(0.0, 1.9 - sotto * 0.030);
+                int c = retino(x, y, g - std::floor(g)) ? static_cast<int>(g) + 1 : static_cast<int>(g);
+                if (const double q = grana(x, y, 61); q < 0.012) ++c;
+                else if (q > 0.988) --c;
+                return c <= 0 ? (c < 0 ? NERI + 1 : static_cast<int>(SUKHOI)) : SUKHOI + std::min(c, 2);
+            });
+        }
     }
-    giunzione(avanti, cima, SUKHOI + 1, 2);
-    giunzione(cima, dietro, SUKHOI + 1, 2);
+    // Il davanzale: la sua faccia alta, verso l'interno, con la guarnizione del vetro sul bordo di fuori e il labbro in ombra su quello di dentro
     for (const double lato : {-1.0, 1.0}) {
         const P3 fi = piega(fianco, lato), co = piega(coda, lato);
-        montante(co, cima, 4.0, 2.0, lato);
-        montante(fi, cima, 8.0, 3.0, -lato);
-        giunzione(avanti, fi, SUKHOI + 3, 1);
-        giunzione(fi, co, SUKHOI + 3, 1);
+        const P3 dentro{fi[0] - 0.05, fi[1] * 0.86, fi[2] + 0.03}, c_dentro{co[0] + 0.05, co[1] * 0.7, co[2] + 0.03};
+        const P3 a_dentro{avanti[0] - 0.15, 0.0, avanti[2] + 0.03};
+        const auto lamiera = [&](int x, int y) {
+            const double q = grana(x, y, 67);
+            return SUKHOI + (q < 0.02 ? 3 : q > 0.985 ? 1 : retino(x, y, 0.38) ? 1 : 2);
+        };
+        riempi(proietta({avanti, fi, dentro, a_dentro}), lamiera);
+        riempi(proietta({fi, co, c_dentro, dentro}), lamiera);
+        const auto filo = [&](const P3& a, const P3& b, int su, int colore) {
+            double xa, ya, xb, yb;
+            if (clip(a, b, xa, ya, xb, yb)) p.linea(xa, ya + su, xb, yb + su, colore);
+        };
+        for (const auto& [a, b, da, db] : {std::tuple{avanti, fi, a_dentro, dentro}, std::tuple{fi, co, dentro, c_dentro}}) {
+            filo(a, b, -1, NERI), filo(a, b, 0, SUKHOI + 5), filo(a, b, 1, SUKHOI + 3);
+            filo(da, db, 0, SUKHOI), filo(da, db, 1, NERI);
+        }
     }
+
+    // Un montante: un tubo verniciato, in luce a sinistra e in alto, con la guarnizione nera ai due lati, il filo di luce e un rivetto ogni 22 punti.
+    // Il modello ha solo le facce, quindi lo spessore è in punti, non in metri: è un telaio di pochi centimetri che si avvicina all'occhio
+    const auto montante = [&](const P3& a, const P3& b, double spesso_basso, double spesso_alto, double piede, int seme) {
+        double xa, ya, xb, yb;
+        if (!clip(a, b, xa, ya, xb, yb)) return;
+        const bool dritto = std::abs(yb - ya) >= std::abs(xb - xa);   // si scorre lungo il lato più lungo: a righe, o a colonne
+        if (!dritto) std::swap(xa, ya), std::swap(xb, yb);
+        if (ya < yb) std::swap(xa, xb), std::swap(ya, yb), std::swap(spesso_basso, spesso_alto);
+        const double lung = ya - yb;
+        if (lung < 1.0) return;
+        ya += std::min(piede, lung), xa -= (xb - xa) / lung * std::min(piede, lung);   // il piede: scende dentro il davanzale
+        const double pend = (xb - xa) / lung, obliquo = std::hypot(1.0, pend);
+        // lo spessore cala fra il punto basso e il bordo alto dello schermo, anche se il vertice è molto più su
+        const int fine = dritto ? m.y : m.x, inizio = dritto ? m.y + m.h : m.x + m.w;
+        const double corsa = std::max(1.0, std::min(lung, ya - fine));
+        for (int s = std::max(fine, static_cast<int>(std::ceil(yb))); s <= std::min(inizio - 1, static_cast<int>(std::floor(ya))); ++s) {
+            const double d = ya - s, centro = xa + pend * d, mezzo = (spesso_basso + (spesso_alto - spesso_basso) * std::min(d / corsa, 1.0)) / 2.0 * obliquo;
+            const int i0 = static_cast<int>(std::ceil(centro - mezzo - 2.5)), i1 = static_cast<int>(std::floor(centro + mezzo + 2.5));
+            for (int i = i0; i <= i1; ++i) {
+                const int x = dritto ? i : s, y = dritto ? s : i;
+                if (x < m.x || x >= m.x + m.w || y < m.y || y >= m.y + m.h) continue;
+                const double fuori = std::abs(i - centro) - mezzo;
+                int c;
+                if (fuori > 0.0) {
+                    c = fuori > 1.5 ? NERI + 1 : NERI;
+                } else {
+                    const double u = (i - centro) / mezzo;                 // da -1, il fianco in luce, a +1
+                    const double g = 3.3 - 2.3 * std::abs(u + 0.42) - 0.9 * std::max(0.0, u);
+                    const int q = static_cast<int>(std::max(g, 0.0));
+                    c = SUKHOI + std::clamp(q + (retino(x, y, g - q) ? 1 : 0), 0, 4);
+                    if (std::abs(u + 0.42) * mezzo < 0.5 && grana(s / 5, 5, seme) < 0.80) c = SUKHOI + 5;   // il filo di luce, interrotto
+                    if (grana(x, y, seme) > 0.992) c = SUKHOI + (u < 0.0 ? 1 : 0);
+                }
+                t.pixel(x, y, u8(c));
+            }
+            if (static_cast<int>(d) % 22 == 9 && mezzo > 3.0) {
+                const int i = arr(centro + mezzo * 0.25);
+                const int x = dritto ? i : s, y = dritto ? s : i;
+                p.punto(x, y, SUKHOI + 5), p.punto(x + 1, y, SUKHOI + 3), p.punto(x + 1, y + 1, NERI), p.punto(x, y + 1, SUKHOI);
+            }
+        }
+    };
+    for (const double lato : {-1.0, 1.0}) {
+        const P3 fi = piega(fianco, lato), co = piega(coda, lato), ci{cima[0], k.arco * lato, cima[2]};
+        montante(co, ci, 12.0, 7.0, 0.0, 71);
+        montante(fi, ci, 22.0, 12.0, 14.0, 73);
+    }
+}
+
+// Il ciglio antiriflesso sopra il pannello, davanti al parabrezza: pelle nera opaca su una costola, cucita, con le grinze. Sta in coordinate
+// dell'asse dell'HUD, perché è fermo rispetto all'aereo: `cx` è l'asse, `cresta` la riga della cresta (sotto il vetro dell'HUD), `fondo` dove finisce
+int riga_ciglio(int d, int cresta) {
+    // piatta entro 70 punti dall'asse, dove sta l'unità dell'HUD, poi scende verso i fianchi
+    const double q = std::max(0, d - 70) / 290.0;
+    return cresta + arr(d < 360 ? 26.0 * std::pow(q, 1.25) : 26.0 + (d - 360) * 0.05);
+}
+void ciglio(Tela& t, const Rettangolo& m, int cx, int cresta) {
+    const int fondo = m.y + m.h, alto = fondo - cresta;
+    for (int x = m.x; x < m.x + m.w; ++x) {
+        const int d = x < cx ? cx - 1 - x : x - cx, y0 = riga_ciglio(d, cresta);
+        for (int y = std::max(y0, m.y); y < fondo; ++y) {
+            const int s = y - y0;
+            // la cresta prende la luce del parabrezza; sotto cala in fretta, e risale appena verso il bordo del pannello
+            double g = s == 0 ? 3.4 : s == 1 ? 2.8 : std::max(0.55, 2.5 - s * 0.15);
+            if (s > 14) g += 0.35 * std::sin((s - 14) * 3.14159 / std::max(20, alto));
+            // le pieghe della pelle, larghe e basse, lungo il ciglio
+            g += 0.30 * std::sin(x * 0.045 + 1.7 * std::sin(x * 0.011) + s * 0.10) * std::min(1.0, s / 6.0);
+            const int q = static_cast<int>(std::max(g, 0.0));
+            int c = q + (retino(x, y, g - q) ? 1 : 0);
+            if (s > 2) {
+                const double r = grana(x, y, 83);
+                if (r < 0.020) ++c;
+                else if (r > 0.985) c = std::max(c - 1, 0);
+            }
+            t.pixel(x, y, u8(NERI + std::clamp(c, 0, s < 2 ? 4 : 3)));
+        }
+        // la cucitura doppia sotto la cresta: tre punti di filo ogni sette
+        if (d > 74 && d % 7 < 3 && y0 + 6 < fondo) {
+            t.pixel(x, y0 + 5, u8(NERI + 4));
+            t.pixel(x, y0 + 6, u8(NERI));
+        }
+    }
+    // le costole che tengono la pelle: una ogni 120 punti, un solco scuro col bordo in luce che segue la fuga verso il parabrezza
+    for (const int lato : {-1, 1})
+        for (int d0 = 118; d0 < m.w / 2 + 60; d0 += 118)
+            for (int s = 9; cresta + s < fondo + 30; ++s) {
+                const int d = d0 + s * d0 / 420, x = lato < 0 ? cx - 1 - d : cx + d, y = riga_ciglio(d0, cresta) + s;
+                if (y >= fondo || x < m.x + 1 || x >= m.x + m.w - 1) continue;
+                t.pixel(x, y, u8(NERI));
+                t.pixel(x + 1, y, u8(NERI + (s % 9 == 4 ? 4 : 3)));
+            }
 }
 
 // L'unità dell'HUD sul bordo basso del fuori e, dalla 0.78.1 (catalogo I10), il vetro combinatore disegnato: una lastra inclinata verso il
@@ -689,7 +796,13 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
 // `dy`: spostamento verticale dell'unità (lo sguardo in basso di F7)
 constexpr int VETRO_MONTANTE = 2, VETRO_BORDO_ALTO = 2, VETRO_TRAVERSA = 2;   // punti di telaio fuori dal campo, per parte (PROPOSTA DI GIOCO)
 constexpr int VETRO_HUD_LUCE = 22, VETRO_HUD_CIELO = 1, VETRO_HUD_RETINO = 6;   // la tinta: livello di luce, gradini di cielo, punti su 16 (come il parabrezza)
-constexpr int FUORI_BASSO_RIGA = 118;                                           // la prima riga del frontale che si vede guardando in basso (F7)
+// Il bordo zigrinato di una manopola già disegnata: un dente sì e uno no, in luce dalla parte della luce
+void zigrino(Pennello& p, int x, int y, int r) {
+    for (int g = 0; g < 360; g += 15) {
+        const double a = rad(g), l = -std::sin(a) * 0.62 + std::cos(a) * 0.78;
+        p.punto(x + arr(std::sin(a) * r), y - arr(std::cos(a) * r), g % 30 ? NERI : l > 0.35 ? NERI + 5 : l > -0.35 ? NERI + 3 : NERI + 2);
+    }
+}
 // 0.80.1: la faccia dell'unità verso il pilota porta i comandi dell'HUD (`f`: dove, Cockpit::zona(vista, "unita_hud"); vuota: non si disegnano).
 // Che cosa portasse davvero il frontale dell'ILS-31 non si è trovato in fonte pubblica (una ricerca in rete, il 10/11/2026): la scelta e la
 // disposizione sono PROPOSTA DI GIOCO. Da sinistra: la manopola della luminosità (ЯРК, quattro posizioni), l'interruttore della griglia (СЕТ),
@@ -702,13 +815,18 @@ void comandi_unita_hud(Pennello& p, const Rettangolo& f, const StrumentiVolo& s)
     etichetta(x + 16, "ЯРК");
     p.disco(x + 16, y + 19, 7, NERI + 2);
     p.cerchio(x + 16, y + 19, 7, NERI + 4);
+    zigrino(p, x + 16, y + 19, 7);
+    p.linea(x + 13, y + 14, x + 18, y + 14, NERI + 3);
     const double an = rad(-120.0 + 80.0 * std::clamp(s.posizione("hud_lum"), 0, 3));
     p.linea(x + 16, y + 19, x + 16 + 6.0 * std::sin(an), y + 19 - 6.0 * std::cos(an), CREMA);
     // i due interruttori a levetta: su è inserito (la griglia) e notte (il filtro)
     const auto levetta = [&](int cx, bool su) {
         p.riempi(cx - 3, y + 12, 7, 15, NERI);
-        p.cornice(cx - 3, y + 12, 7, 15, NERI + 4);
-        p.riempi(cx - 1, su ? y + 13 : y + 20, 3, 6, CREMA);
+        p.smusso(cx - 3, y + 12, 7, 15, NERI + 2, NERI + 5);   // un incavo: in ombra sopra, in luce sotto
+        const int yl = su ? y + 13 : y + 20;
+        p.riempi(cx - 1, yl, 3, 6, CREMA);
+        p.linea(cx + 1, yl + 1, cx + 1, yl + 5, NERI + 5);
+        p.linea(cx - 1, yl + 5, cx + 1, yl + 5, NERI + 4);
     };
     etichetta(x + 46, "СЕТ");
     levetta(x + 46, s.hud_griglia);
@@ -728,7 +846,17 @@ void unita_hud(Pennello& p, int cx, int base, int dy, const Rettangolo& v, const
     const auto Y = [dy](double y) { return y + dy; };
     const double b = base;
     p.poligono({{cx - 76, Y(b)}, {cx - 68, Y(b - 34)}, {cx + 68, Y(b - 34)}, {cx + 76, Y(b)}}, NERI + 1);
-    p.linea(cx - 68, Y(b - 34), cx + 68, Y(b - 34), NERI + 3);
+    // una scatola di lamiera nera: il bordo di sopra doppio in luce, il fianco sinistro chiaro, il destro in ombra, una vite per angolo
+    for (int k = 0; k < 34; ++k) {
+        const int xs = arr(cx - 68 - k * 8.0 / 34.0), xd = arr(cx + 68 + k * 8.0 / 34.0), y = arr(Y(b - 34 + k));
+        p.punto(xs, y, NERI + 4), p.punto(xs + 1, y, NERI + 2);
+        p.punto(xd, y, NERI), p.punto(xd - 1, y, NERI);
+        p.punto(xs - 1, y, NERI), p.punto(xd + 1, y, NERI);
+    }
+    p.linea(cx - 68, Y(b - 34), cx + 68, Y(b - 34), SUKHOI + 4);
+    p.linea(cx - 67, Y(b - 33), cx + 67, Y(b - 33), NERI + 3);
+    if (strumenti)
+        for (const auto& [vx, vy] : std::initializer_list<std::pair<int, int>>{{-71, 7}, {69, 7}}) p.vite(cx + vx, arr(Y(b - vy)), NERI + 4, NERI, NERI + 2);
     if (strumenti) comandi_unita_hud(p, faccia, *strumenti);
     if (v.w <= 0) return;
     const int x0 = v.x, x1 = v.x + v.w - 1, y0 = v.y, y1 = v.y + v.h - 1;
@@ -760,22 +888,41 @@ std::string testo_ekran(const StrumentiVolo& s) { return s.ekran.empty() ? "NESS
 
 // Palpebra: Ekran, spie generali sotto l'unità dell'HUD, contatori di carburante e cartucce
 // z: la zona della palpebra o della striscia che la porta in testa; l'Ekran sta a sinistra, i contatori a destra, le spie in mezzo sotto l'unità dell'HUD
+// Su tutta la tela (1.8.0) l'Ekran è più lungo, e un guasto si legge intero; gli altri restano com'erano, e fra loro ci sono le feritoie dell'aria
+constexpr int PALPEBRA_LARGA = 960, EKRAN_W = 186, EKRAN_LARGO_W = 326;
+void feritoie(Pennello& p, int x0, int x1, int y0) {
+    for (int x = x0; x + 14 <= x1; x += 18) {
+        p.linea(x, y0 + 4, x + 13, y0 + 4, NERI);
+        p.linea(x, y0 + 5, x + 13, y0 + 5, NERI);
+        p.linea(x + 1, y0 + 6, x + 13, y0 + 6, NERI + 3);
+        p.linea(x, y0 + 8, x + 13, y0 + 8, NERI);
+        p.linea(x + 1, y0 + 9, x + 13, y0 + 9, NERI + 2);
+    }
+}
 void palpebra(Pennello& p, const Rettangolo& z, const StrumentiVolo& s) {
-    const int x0 = z.x, y0 = z.y, cx = z.x + z.w / 2, xc = z.x + z.w - 250;
+    const bool larga = z.w >= PALPEBRA_LARGA;
+    const int x0 = z.x, y0 = z.y, cx = z.x + z.w / 2, xc = z.x + z.w - 250, we = larga ? EKRAN_LARGO_W : EKRAN_W;
     p.riempi(x0, y0, z.w, 12, NERI + 1);
     p.linea(x0, y0, x0 + z.w - 1, y0, NERI + 3);
-    p.riempi(x0 + 4, y0 + 2, 186, 9, NERI);
-    const int ie = p.registra(Genere::comando, {x0 + 4, y0 + 2, 186, 9}, "display");
-    p.ritaglia(x0 + 4, y0 + 2, x0 + 190, y0 + 11);
+    if (larga) {
+        // il bordo di gomma: in luce sopra, in ombra sotto
+        p.linea(x0, y0 + 1, x0 + z.w - 1, y0 + 1, NERI + 2);
+        p.linea(x0, y0 + 11, x0 + z.w - 1, y0 + 11, NERI);
+        feritoie(p, x0 + 400, cx - 62, y0);
+        feritoie(p, cx + 72, xc - 6, y0);
+    }
+    p.riempi(x0 + 4, y0 + 2, we, 9, NERI);
+    const int ie = p.registra(Genere::comando, {x0 + 4, y0 + 2, we, 9}, "display");
+    p.ritaglia(x0 + 4, y0 + 2, x0 + 4 + we, y0 + 11);
     p.scrivi(p.f.fos, x0 + 6, y0 + 3, "EKRAN", AMBRA + 3, Allinea::sinistra, -1, Genere::lettura, ie);
     p.scrivi(p.f.fos, x0 + 46, y0 + 3, testo_ekran(s), AMBRA + (s.ekran.empty() ? 6 : 7), Allinea::sinistra, -1, Genere::lettura, ie);
     p.senza_ritaglio();
     // il quadrante del punto di rotta (nodo 14): il prossimo punto e quanto si è in ritardo o in anticipo sul piano
-    const Rettangolo q = Cockpit::QUADRANTE_PUNTO;
-    p.riempi(x0 + q.x, y0 + q.y, q.w, q.h, NERI);
-    const int iq = p.registra(Genere::comando, {x0 + q.x, y0 + q.y, q.w, q.h}, "display");
-    p.ritaglia(x0 + q.x, y0 + q.y, x0 + q.x + q.w, y0 + q.y + q.h);
-    p.scrivi(p.f.fos, x0 + q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6), Allinea::sinistra, -1, Genere::lettura, iq);
+    const Rettangolo q = Cockpit::quadrante_punto(z);
+    p.riempi(q.x, q.y, q.w, q.h, NERI);
+    const int iq = p.registra(Genere::comando, {q.x, q.y, q.w, q.h}, "display");
+    p.ritaglia(q.x, q.y, q.x + q.w, q.y + q.h);
+    p.scrivi(p.f.fos, q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6), Allinea::sinistra, -1, Genere::lettura, iq);
     p.senza_ritaglio();
     const auto lampada = [&](int x, int w, int colore, bool acceso, std::string_view testo) {
         p.riempi(x, y0 + 2, w, 9, spia(colore, acceso ? ACCESO : SPENTO));
@@ -916,6 +1063,9 @@ void pannello_armi(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     sotto(p, x + 134, rc, "GETTO");
 }
 
+// Le capacità dei serbatoi, come nel pannello di F7: 9300 kg in tutto (dossier 09 §5)
+constexpr std::array<double, 5> CAPACITA_SERBATOI{2000, 1800, 2100, 2200, 1200};
+
 void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     const int x = z.x, y = z.y, w = z.w, h = z.h;
     pannello(p, x, y, w, h);
@@ -935,11 +1085,10 @@ void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     gruppo(p, x + 138, y + 10, 176, 134, "CARBURANTE");
     // capacità: 9300 kg in tutto (dossier 09 §5)
     static constexpr std::string_view NOMI[5] = {"T0", "T1", "T2", "T3", "ALI"};
-    static constexpr double CAPACITA[5] = {2000, 1800, 2100, 2200, 1200};
     double somma = 0.0;
     for (const double kg : s.serbatoi_kg) somma += kg;
     for (int i = 0; i < 5; ++i) {
-        const double cap = CAPACITA[i];
+        const double cap = CAPACITA_SERBATOI[static_cast<std::size_t>(i)];
         const double kg = somma > 0.0 ? s.serbatoi_kg[i] : cap * s.carburante_kg / 9300.0;
         const int bx = x + 150 + i * 24;
         p.riempi(bx, y + 24, 14, 70, NERI);
@@ -958,6 +1107,534 @@ void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
         spia_sotto(p, x + 288, Riga{y + 116, y + 116, y + 122}, GIALLO, s.sczepka, "СЦЕПКА");
         if (s.travaso_kg > 0.0) scritta(p, x + 206, y + 135, "TRAVASO +" + intero(s.travaso_kg) + " KG", Allinea::centro);
     }
+}
+
+// Un display nel suo incavo (l'ha già fatto il fondo del quadro): la scritta sta in mezzo
+void display_quadro(Pennello& p, const Rettangolo& r, std::string_view testo, int colore) {
+    const int io = p.registra(Genere::comando, r, "display");
+    p.scrivi(p.f.fos, r.x + r.w / 2, r.y + (r.h - 7) / 2, testo, colore, Allinea::centro, -1, Genere::lettura, io);
+}
+// La leva protetta: la stessa corsa di leva(), col coperchio in lamiera piegata. Aperto, sta ribaltato sopra la leva, sotto la didascalia (regola 7)
+void leva_quadro(Pennello& p, int x, const Riga& r, bool su, std::string_view alto, std::string_view basso) {
+    const int y = r.y;
+    const auto lamiera = [&](int yy, int h) {
+        p.riempi(x - 6, yy, 13, h, ROSSI + 2);
+        p.linea(x - 6, yy, x + 6, yy, ROSSI + 3), p.linea(x - 6, yy, x - 6, yy + h - 1, ROSSI + 3);
+        p.linea(x - 6, yy + h - 1, x + 6, yy + h - 1, ROSSI), p.linea(x + 6, yy, x + 6, yy + h - 1, ROSSI);
+        p.linea(x + 5, yy + 1, x + 5, yy + h - 2, ROSSI + 1);
+    };
+    if (!su) {
+        lamiera(y - 11, 23);
+        // le nervature del coperchio e la cerniera
+        for (int k = 0; k < 4; ++k) p.linea(x - 3, y - 6 + k * 4, x + 3, y - 6 + k * 4, ROSSI + 1), p.linea(x - 3, y - 5 + k * 4, x + 3, y - 5 + k * 4, ROSSI + 3);
+        p.linea(x - 5, y - 12, x + 5, y - 12, NERI + 3);
+    } else {
+        lamiera(y - 18, 5);   // un punto sotto l'ombra della didascalia
+        p.disco(x, y, 5, NERI);
+        p.disco(x, y, 4, NERI + 2);
+        for (int g = 0; g < 360; g += 15) {
+            const double a = rad(g), l = -std::sin(a) * 0.62 + std::cos(a) * 0.78;
+            p.punto(x + arr(std::sin(a) * 4.4), y - arr(std::cos(a) * 4.4), l > 0.4 ? NERI + 5 : l > -0.3 ? NERI + 3 : NERI + 1);
+        }
+        p.riempi(x - 1, y - 9, 3, 10, NERI + 5);
+        p.linea(x - 1, y - 9, x - 1, y, NERI + 6), p.linea(x + 1, y - 8, x + 1, y, NERI + 3);
+        p.disco(x, y - 9, 2, NERI + 6);
+        p.punto(x - 1, y - 10, NERI + 7), p.punto(x, y - 10, NERI + 7);
+        p.punto(x + 1, y - 7, NERI + 4);
+    }
+    if (!alto.empty()) sopra(p, x, r, alto);
+    if (!basso.empty()) sotto(p, x, r, basso);
+}
+// Una manopolina zigrinata con l'indice
+void manopola(Pennello& p, int x, int y, int r, double gradi) {
+    p.disco(x + 1, y + 2, r, SUKHOI);
+    p.disco(x, y, r, NERI + 1);
+    p.disco(x, y, r - 2, NERI + 2);
+    p.linea(x - r / 2, y - r + 3, x + r / 2 - 1, y - r + 3, NERI + 3);
+    zigrino(p, x, y, r);
+    const double a = rad(gradi);
+    p.linea(x + std::sin(a), y - std::cos(a), x + std::sin(a) * (r - 1), y - std::cos(a) * (r - 1), NERI + 7);
+}
+
+// --- i materiali delle parti nuove (nodo 112; docs/14 §4) ---
+//
+// Vernice, ghiere, vetri, incavi e lampade delle due colonne nuove, dell'abitacolo e della cornice. Ogni materiale usa almeno quattro gradini della
+// sua rampa; la luce viene dall'alto a sinistra; il retino passa solo fra gradini vicini, sulla matrice di Bayer ferma sullo schermo. L'usura esce da
+// un seme fisso: è uguale a ogni avvio, e sotto le scritte non c'è (Cockpit::prepara_fondi la toglie). I gradini chiari dei neri (5–7) di notte
+// brillano come le scritte: qui non si usano per il metallo.
+
+// La vernice di un pannello, su fondo base + 2: la luce che entra da sopra a sinistra, l'ombra della palpebra sulle prime dieci righe, il basso più scuro,
+// la grana (un punto su cento per parte), i graffi, chiari sopra e scuri sotto, e i bordi consumati
+void vernice(Tela& t, const Rettangolo& r, int base, int seme, bool palpebra_sopra = true) {
+    for (int y = 0; y < r.h; ++y)
+        for (int x = 0; x < r.w; ++x) {
+            const int X = r.x + x, Y = r.y + y;
+            int c = base + 2;
+            const double sopra = palpebra_sopra && y < 10 ? 0.75 * (1.0 - y / 10.0) : 0.0;
+            const double sotto = 0.30 * std::max(0.0, (y - r.h * 0.55) / (r.h * 0.45));
+            const double luce = palpebra_sopra && y < 12 ? 0.0 : 0.16 * std::max(0.0, 1.0 - std::hypot(x / (r.w * 0.55), (y - 12) / (r.h * 0.45)));
+            if (retino(X, Y, sopra + sotto)) c = base + 1;
+            else if (retino(X + 2, Y + 1, luce)) c = base + 3;
+            const double g = grana(x, y, seme);
+            if (g < 0.011) c = base + 3;
+            else if (g > 0.989) c = base + 1;
+            t.pixel(X, Y, u8(c));
+        }
+    const auto a_caso = [&](int k, int da, int a) { return da + static_cast<int>(grana(k, 31, seme + 5) * (a - da)); };
+    for (int k = 0; k < 10; ++k) {
+        const int gx = a_caso(3 * k, 5, r.w - 15), gy = a_caso(3 * k + 1, 12, r.h - 6), n = a_caso(3 * k + 2, 3, 11), giu = k % 3 == 0 ? 2 : 4;
+        for (int i = 0; i < n; ++i) {
+            t.pixel(r.x + gx + i, r.y + gy + i / giu, u8(base + 4));
+            t.pixel(r.x + gx + i, r.y + gy + i / giu + 1, u8(base + 1));
+        }
+    }
+}
+// Il bordo di un pannello: filo chiaro sopra e a sinistra, scuro sotto e a destra, coi tratti dove la vernice è andata via
+void bordo_pannello(Tela& t, const Rettangolo& r, int base, int seme) {
+    for (int x = 0; x < r.w; ++x) {
+        t.pixel(r.x + x, r.y, u8(base + (grana(x / 3, 1, seme) < 0.16 ? 6 : 4)));
+        t.pixel(r.x + x, r.y + r.h - 1, u8(base));
+        if (x > 0 && x < r.w - 1 && grana(x / 4, 2, seme) < 0.07) t.pixel(r.x + x, r.y + r.h - 2, u8(base + 4));
+    }
+    for (int y = 0; y < r.h; ++y) {
+        t.pixel(r.x, r.y + y, u8(base + (grana(y / 3, 3, seme) < 0.14 ? 6 : 4)));
+        t.pixel(r.x + r.w - 1, r.y + y, u8(base));
+    }
+}
+// Un incavo nel pannello, col vetro o lo schermo in fondo: il labbro è in ombra dove la luce non arriva, in luce dalla parte opposta
+void incavo(Tela& t, const Rettangolo& r, int base) {
+    const auto o = [&](int x0, int x1, int y, int c) { t.linea_orizzontale(x0, x1, y, u8(c)); };
+    const auto v = [&](int x, int y0, int y1, int c) { t.linea_verticale(x, y0, y1, u8(c)); };
+    const int x0 = r.x, y0 = r.y, x1 = r.x + r.w - 1, y1 = r.y + r.h - 1;
+    t.rettangolo_pieno(x0, y0, r.w, r.h, u8(NERI));
+    o(x0 - 2, x1 + 1, y0 - 2, base + 1), v(x0 - 2, y0 - 2, y1 + 1, base + 1);
+    o(x0 - 1, x1 + 2, y1 + 2, base + 4), v(x1 + 2, y0 - 1, y1 + 2, base + 4);
+    o(x0 - 1, x1 + 1, y0 - 1, NERI + 1), v(x0 - 1, y0 - 1, y1 + 1, NERI + 1);
+    o(x0, x1 + 1, y1 + 1, NERI + 3), v(x1 + 1, y0, y1 + 1, NERI + 3);
+}
+// La ghiera di uno strumento: un anello smaltato a cinque gradini, che fuori prende la luce e dentro la perde, il quadrante nero e quattro viti
+void ghiera(Pennello& p, Tela& t, int cx, int cy, int r) {
+    // la sua ombra sul pannello, in basso a destra
+    for (int y = -r - 6; y <= r + 7; ++y)
+        for (int x = -r - 6; x <= r + 7; ++x) {
+            const double d = std::hypot(x - 1.5, y - 2.0);
+            if (d < r + 5.2 && std::hypot(x, y) > r + 4.4) {
+                const int q = t.at(cx + x, cy + y);
+                if (q > SUKHOI && q <= SUKHOI + 7) t.pixel(cx + x, cy + y, u8(std::max(q - (d < r + 4.0 ? 2 : 1), static_cast<int>(SUKHOI))));
+            }
+        }
+    for (int y = -r - 5; y <= r + 5; ++y)
+        for (int x = -r - 5; x <= r + 5; ++x) {
+            const double d = std::hypot(x, y);
+            if (d > r + 4.5) continue;
+            const double luce = d > 0.0 ? (-x * 0.62 - y * 0.78) / d : 0.0;   // +1 dalla parte della luce
+            int c = NERI;
+            if (d > r + 3.4) c = luce > 0.55 ? NERI + 4 : luce > 0.05 ? NERI + 3 : luce > -0.5 ? NERI + 2 : NERI + 1;
+            else if (d > r + 1.5) c = luce > 0.8 ? NERI + 3 : luce > -0.2 ? NERI + 2 : NERI + 1;
+            else if (d > r + 0.5) c = luce > 0.3 ? NERI : luce > -0.55 ? NERI + 1 : NERI + 3;
+            t.pixel(cx + x, cy + y, u8(c));
+        }
+    // il lampo sullo smalto
+    const double a = rad(-38);
+    for (int k = -3; k <= 3; ++k) t.pixel(cx + arr(std::sin(a + k * 0.055) * (r + 3.7)), cy - arr(std::cos(a + k * 0.055) * (r + 3.7)), u8(std::abs(k) < 2 ? SUKHOI + 7 : SUKHOI + 5));
+    for (const int sx : {-1, 1})
+        for (const int sy : {-1, 1}) {
+            const int d = arr((r + 6) * 0.76);
+            p.vite(cx + sx * d - 1, cy + sy * d - 1, SUKHOI + 6, SUKHOI, SUKHOI + 2);
+        }
+}
+// Le tacche della scala, ferme: le maggiori lunghe e, da un raggio di 16 in su, doppie alla base
+void tacche(Pennello& p, int cx, int cy, int r, double vmin, double vmax, double a0, double a1, double maggiori, double minori) {
+    for (int i = 0;; ++i) {
+        const double v = vmin + i * minori;
+        if (v > vmax + 1e-6) break;
+        const double a = rad(a0 + (v - vmin) / (vmax - vmin) * (a1 - a0));
+        const bool lunga = std::abs(std::remainder(v - vmin, maggiori)) < 1e-6;
+        const double dentro = r - (lunga ? (r >= 16 ? 5.0 : 4.0) : 2.0);
+        p.linea(cx + std::sin(a) * (r - 0.6), cy - std::cos(a) * (r - 0.6), cx + std::sin(a) * dentro, cy - std::cos(a) * dentro, lunga ? NERI + 7 : NERI + 6);
+    }
+}
+// Il vetro: due fasce diagonali di riflesso, un gradino in più a retino rado (al più 3 punti su 16), solo sui neri e fuori dalle cifre
+void riflesso(Tela& t, const Rettangolo& r, double forza = 0.19, int cx = 0, int cy = 0, int raggio = 0) {
+    for (int y = 0; y < r.h; ++y)
+        for (int x = 0; x < r.w; ++x) {
+            const int X = r.x + x, Y = r.y + y;
+            if (raggio > 0 && std::hypot(X - cx, Y - cy) > raggio) continue;
+            const double d = x + y * 0.7;
+            const double f = d > r.w * 0.20 && d < r.w * 0.46 ? forza : d > r.w * 0.56 && d < r.w * 0.64 ? forza * 0.6 : 0.0;
+            const int q = t.at(X, Y);
+            if (q >= NERI && q < NERI + 3 && retino(X, Y, f)) t.pixel(X, Y, u8(q + 1));
+        }
+}
+// Una targhetta nera avvitata, col titolo inciso: il nome della colonna
+Rettangolo targhetta(Pennello& p, Tela& t, int cx, int y, int w) {
+    const Rettangolo r{cx - w / 2, y, w, 11};
+    t.rettangolo_pieno(r.x, r.y, r.w, r.h, u8(NERI + 1));
+    p.smusso(r.x, r.y, r.w, r.h, NERI + 4, NERI);
+    p.linea(r.x, r.y + r.h, r.x + r.w, r.y + r.h, SUKHOI);
+    p.linea(r.x + r.w, r.y + 1, r.x + r.w, r.y + r.h, SUKHOI + 1);
+    for (const int x : {r.x + 3, r.x + r.w - 4}) {
+        p.punto(x, r.y + 5, SUKHOI + 5);
+        p.punto(x + 1, r.y + 6, NERI);
+    }
+    return r;
+}
+// Una scanalatura orizzontale fra due gruppi di comandi
+void solco(Pennello& p, int x0, int x1, int y) {
+    p.linea(x0, y, x1, y, SUKHOI);
+    p.linea(x0 + 1, y + 1, x1 + 1, y + 1, SUKHOI + 4);
+}
+
+// Una lampada tonda col suo anello: la gemma ha un punto di luce anche da spenta; accesa, un alone attorno al centro
+void gemma(Pennello& p, int cx, int cy, int r, int colore, bool acceso) {
+    p.disco(cx, cy, r + 1, NERI + 1);
+    for (int g = 0; g < 360; g += 12) {
+        const double a = rad(g), luce = -std::sin(a) * 0.62 + std::cos(a) * 0.78;
+        p.punto(cx + arr(std::sin(a) * (r + 1.4)), cy - arr(std::cos(a) * (r + 1.4)), luce > 0.5 ? NERI + 4 : luce > -0.2 ? NERI + 3 : NERI);
+    }
+    p.disco(cx, cy, r, spia(colore, acceso ? ACCESO : SPENTO));
+    if (acceso) {
+        p.disco(cx, cy, r / 2, spia(colore, ALONE));
+        p.linea(cx - r / 2, cy + r, cx + r / 2, cy + r, spia(colore, 1));
+        p.linea(cx + r, cy - r / 2, cx + r, cy + r / 2, spia(colore, 1));
+    } else {
+        p.punto(cx - r / 2, cy - r / 2, spia(colore, 1));
+        p.punto(cx - r / 2 + 1, cy - r / 2, spia(colore, 1));
+        p.punto(cx - r / 2, cy - r / 2 + 1, spia(colore, 1));
+    }
+}
+// Una lampada rettangolare con la scritta: sotto la scritta il colore è uno solo, il rilievo sta nelle righe di bordo
+void lampada_scritta(Pennello& p, int x, int y, int w, int h, int colore, bool acceso, std::string_view testo) {
+    p.cornice(x - 1, y - 1, w + 2, h + 2, NERI);
+    p.riempi(x, y, w, h, spia(colore, acceso ? ACCESO : SPENTO));
+    p.linea(x, y, x + w - 1, y, acceso ? spia(colore, ALONE) : NERI + 2);
+    p.linea(x, y + h - 1, x + w - 1, y + h - 1, acceso ? spia(colore, 1) : NERI + 1);
+    p.linea(x + 1, y + h + 1, x + w + 1, y + h + 1, SUKHOI + 4);
+    const int io = p.registra(Genere::comando, {x, y, w, h}, "lampada");
+    p.scrivi(p.f.b7, x + w / 2, y + (h - 7) / 2, testo, acceso ? NERI : NERI + 5, Allinea::centro, -1, Genere::lettura, io);
+}
+// Un tasto luminoso: sporge dal pannello, e acceso è verde
+void tasto_luminoso(Pennello& p, int x, int y, int w, int h, std::string_view testo, bool acceso) {
+    p.cornice(x - 1, y - 1, w + 2, h + 2, NERI);
+    p.linea(x, y + h + 1, x + w + 1, y + h + 1, SUKHOI);
+    p.riempi(x, y, w, h, acceso ? spia(VERDE, ACCESO) : NERI + 2);
+    p.linea(x, y, x + w - 1, y, acceso ? spia(VERDE, ALONE) : NERI + 4);
+    p.linea(x, y, x, y + h - 1, acceso ? spia(VERDE, ALONE) : NERI + 4);
+    for (const int k : {1, 2}) p.linea(x + k, y + h - k, x + w - 1, y + h - k, acceso ? spia(VERDE, 1) : k == 1 ? NERI : NERI + 1);
+    p.linea(x + w - 1, y + 1, x + w - 1, y + h - 1, acceso ? spia(VERDE, 1) : NERI);
+    const int io = p.registra(Genere::comando, {x, y, w, h}, "pulsante");
+    p.scrivi(p.f.b7, x + w / 2, y + (h - 1 - 7) / 2, testo, acceso ? NERI : CREMA, Allinea::centro, -1, Genere::lettura, io);
+}
+// Una lancetta affusolata, larga alla radice, con la coda
+void lancetta(Pennello& p, int cx, int cy, double lunga, double gradi, int c, int c_ombra) {
+    const double a = rad(gradi), s = std::sin(a), k = std::cos(a);
+    p.linea(cx + 1 - s * 3.0, cy + 1 + k * 3.0, cx + 1 + s * lunga, cy + 1 - k * lunga, c_ombra);
+    p.linea(cx - s * 4.0, cy + k * 4.0, cx + s * lunga, cy - k * lunga, c);
+    const double ox = k * 0.8, oy = s * 0.8;
+    p.linea(cx + ox - s * 2.0, cy + oy + k * 2.0, cx + ox + s * lunga * 0.55, cy + oy - k * lunga * 0.55, c);
+}
+void mozzo(Pennello& p, int cx, int cy) {
+    p.disco(cx, cy, 2, NERI + 3);
+    p.punto(cx - 1, cy - 1, SUKHOI + 7);
+    p.punto(cx, cy - 1, SUKHOI + 5);
+    p.punto(cx + 1, cy + 2, NERI + 1);
+    p.punto(cx + 2, cy + 1, NERI + 1);
+}
+
+// --- le due colonne nuove del pannello frontale (nodo 112; docs/14 §3.1) ---
+//
+// Nessun apparato inventato: ogni strumento legge un valore che la simulazione ha già, e ogni comando è uno che c'era (F7, F8, F9 o la pagina SAU).
+// Le grandezze coincidono con quelle dei pannelli `motori` e `armi` di F7, e le parole hanno le stesse abbreviazioni.
+namespace qm {   // il quadro dei motori: relativo alla sua zona
+constexpr int GIRI_X = 31, GAS_X = 129, CY = 45, R = 21, TITOLI_Y = 73;
+constexpr int LAMPADA_X[2] = {67, 93}, FUOCO_Y = 36, PC_Y = 56, NUMERI_Y = 65;
+constexpr int BARRA_X = 9, PASSO = 15, BARRA_Y = 86, BARRA_W = 10, BARRA_H = 40, NOMI_Y = 129;
+constexpr int IDR_X = 105, OLIO_X = 140, PICCOLI_Y = 101, PICCOLO_R = 11, PICCOLI_TITOLI_Y = 119;
+constexpr Rettangolo TOTALE{8, 144, 74, 12};
+constexpr int SPIA_X[2] = {88, 123}, SPIA_Y[2] = {132, 147}, SPIA_W = 33, SPIA_H = 11;
+constexpr double SCALA_DA = -135.0, SCALA_A = 135.0;
+}  // namespace qm
+namespace qa {   // il quadro delle armi e del SAU
+constexpr Rettangolo SCHERMO{7, 19, 90, 81};
+constexpr int SAGOMA_X = 30, SAGOMA_Y = 30;   // relativi alla zona
+constexpr int LEVA_X = 129, BAIE_Y = 85;
+constexpr Riga LEVA{38, 11, 52}, BAIE{BAIE_Y, BAIE_Y, 98};
+constexpr int SAU_X = 6, SAU_PASSO = 37, SAU_W = 36, SAU_Y = 112, SAU_H = 14;
+constexpr Rettangolo CANALE{44, 132, 18, 12}, ORA{115, 132, 38, 12};
+constexpr int MANOPOLA_X = 75, MANOPOLA_Y = 138;
+constexpr int SPIE_Y = 155;
+}  // namespace qa
+
+// La pianta del Prizrak dal suo modello, coi gradini di luce delle facce: la fa tools/stile/sagoma_quadro.py. 3,14 punti per metro
+constexpr int SAGOMA_QW = 45, SAGOMA_QH = 69;
+constexpr std::string_view SAGOMA_QUADRO[SAGOMA_QH] = {
+    ".............................................",
+    "......................5......................",
+    "......................5......................",
+    "......................5......................",
+    ".....................545.....................",
+    ".....................545.....................",
+    ".....................545.....................",
+    ".....................545.....................",
+    "....................54415....................",
+    "....................54415....................",
+    "....................54415....................",
+    "....................54415....................",
+    "....................54415....................",
+    "...................5443115...................",
+    "...................5443115...................",
+    "...................5443115...................",
+    "...................5443115...................",
+    "...................5443115...................",
+    "...................5441115...................",
+    "..................544411115..................",
+    "..................544411115..................",
+    "..................544411115..................",
+    "................5.544411115.5................",
+    "...............55.544411115.55...............",
+    "...............55.544311115.55...............",
+    "...............545444333111515...............",
+    "...............544444333111115...............",
+    "...............544443333111115...............",
+    "...............544443333111115...............",
+    "...............544443333111115...............",
+    "...............544443333111125...............",
+    "...............534443333111135...............",
+    "..............53344433331111335..............",
+    "..............53344433331111335..............",
+    ".............5333444333311113335.............",
+    "............543334443333111133325............",
+    "...........54333344433333111333225...........",
+    "..........5343333444333331113333235..........",
+    ".........533433334443333311133332335.........",
+    "........54334333344433333111333323335........",
+    ".......5433343333444333331113333233325.......",
+    "......543333333334442222211133332333325......",
+    ".....54433333333344422222111333333333225.....",
+    ".....54333333333344422222111333333333325.....",
+    "....5433333333333444222221113333333333325....",
+    "...544333333333334442222211122333333333225...",
+    "..54433333333333334432221111222223333333225..",
+    ".5443333333322333344322211112222222223333235.",
+    "544433322222223333443222111122222222222222335",
+    "533222222222223334443222111122222222222222225",
+    "522222222222223334443222111122222222222222115",
+    "552222222222223334443222111122222222222221155",
+    "..52222222222233344432221111222222222211115..",
+    "...552222222223334443222111122222221111155...",
+    ".....55333333333331432221111222222222255.....",
+    ".......5533333333114322211412222222255.......",
+    ".........533333331143222114422222225.........",
+    "..........5533331113322211442222255..........",
+    "............553311133222114431255............",
+    "..............51111442221144435..............",
+    "...............511114222114445...............",
+    "..............51111131111144445..............",
+    "..............51111131111144445..............",
+    "..............51111141111144445..............",
+    "..............51111141111144445..............",
+    "..............55555141111155555..............",
+    "...................5311115...................",
+    "...................5355515...................",
+    "...................55...55...................",
+};
+
+void fondo_quadro_motori(Pennello& p, Tela& t) {
+    using namespace qm;
+    vernice(t, {0, 0, 160, 168}, SUKHOI, 1);
+    bordo_pannello(t, {0, 0, 160, 168}, SUKHOI, 1);
+    for (const auto& [vx, vy] : std::initializer_list<std::pair<int, int>>{{3, 3}, {154, 3}, {3, 162}, {154, 162}}) p.vite(vx, vy, SUKHOI + 6, SUKHOI, SUKHOI + 1);
+    targhetta(p, t, 80, 4, 52);
+    for (const int cx : {GIRI_X, GAS_X}) ghiera(p, t, cx, CY, R);
+    tacche(p, GIRI_X, CY, R, 0, 110, SCALA_DA, SCALA_A, 20, 10);
+    tacche(p, GAS_X, CY, R, 300, 900, SCALA_DA, SCALA_A, 200, 50);
+    for (const int cx : {GIRI_X, GAS_X}) riflesso(t, {cx - R, CY - R, 2 * R + 1, 2 * R + 1}, 0.19, cx, CY, R - 1);
+    solco(p, 6, 152, 82);
+    // i serbatoi: cinque vetri a livello, con le tacche a ogni quarto
+    for (int i = 0; i < 5; ++i) {
+        const int x = BARRA_X + i * PASSO;
+        incavo(t, {x, BARRA_Y, BARRA_W, BARRA_H}, SUKHOI);
+        for (int k = 0; k <= 4; ++k) p.linea(x + BARRA_W + 1, BARRA_Y + k * (BARRA_H - 1) / 4, x + BARRA_W + (k % 2 == 0 ? 2 : 1), BARRA_Y + k * (BARRA_H - 1) / 4, CREMA);
+    }
+    for (const int cx : {IDR_X, OLIO_X}) ghiera(p, t, cx, PICCOLI_Y, PICCOLO_R);
+    tacche(p, IDR_X, PICCOLI_Y, PICCOLO_R, 0, 300, SCALA_DA, SCALA_A, 100, 50);
+    tacche(p, OLIO_X, PICCOLI_Y, PICCOLO_R, 0, 1, SCALA_DA, SCALA_A, 0.5, 0.125);
+    // sotto un quarto d'olio la pressione cala e i cuscinetti scaldano (SistemiAereo::olio_basso): l'arco rosso
+    for (double g = SCALA_DA; g <= SCALA_DA + 0.25 * (SCALA_A - SCALA_DA); g += 4.0) p.punto(OLIO_X + arr(std::sin(rad(g)) * (PICCOLO_R - 1.0)), PICCOLI_Y - arr(std::cos(rad(g)) * (PICCOLO_R - 1.0)), spia(ROSSO, ACCESO));
+    for (const int cx : {IDR_X, OLIO_X}) riflesso(t, {cx - PICCOLO_R, PICCOLI_Y - PICCOLO_R, 2 * PICCOLO_R + 1, 2 * PICCOLO_R + 1}, 0.19, cx, PICCOLI_Y, PICCOLO_R - 1);
+    incavo(t, TOTALE, SUKHOI);
+}
+
+void fondo_quadro_armi(Pennello& p, Tela& t) {
+    using namespace qa;
+    vernice(t, {0, 0, 160, 168}, SUKHOI, 2);
+    bordo_pannello(t, {0, 0, 160, 168}, SUKHOI, 2);
+    for (const auto& [vx, vy] : std::initializer_list<std::pair<int, int>>{{3, 3}, {154, 3}, {3, 162}, {154, 162}}) p.vite(vx, vy, SUKHOI + 6, SUKHOI, SUKHOI + 1);
+    targhetta(p, t, 52, 4, 66);
+    incavo(t, SCHERMO, SUKHOI);
+    riflesso(t, SCHERMO, 0.17);
+    // la pianta: le facce in luce nei gradini bassi del fosforo, il contorno più acceso
+    for (int y = 0; y < SAGOMA_QH; ++y)
+        for (int x = 0; x < SAGOMA_QW; ++x) {
+            const char c = SAGOMA_QUADRO[y][static_cast<std::size_t>(x)];
+            if (c == '.') continue;
+            constexpr int TINTA[6] = {0, 0, 1, 1, 2, 4};
+            const int k = c - '0', X = SAGOMA_X + x, Y = SAGOMA_Y + y;
+            t.pixel(X, Y, u8(HUD + TINTA[k] + (k == 1 && retino(X, Y, 0.35) ? 1 : k == 3 && retino(X, Y, 0.35) ? 1 : 0)));
+        }
+    // il telaio attorno alla leva protetta: una piastra riportata. Il selettore delle baie sta sotto, sulla lamiera: le sue scritte vogliono 57 punti
+    const Rettangolo pi{102, 8, 54, 54};
+    p.linea(pi.x, pi.y, pi.x + pi.w - 1, pi.y, SUKHOI + 4);
+    p.linea(pi.x, pi.y, pi.x, pi.y + pi.h - 1, SUKHOI + 4);
+    p.linea(pi.x, pi.y + pi.h - 1, pi.x + pi.w - 1, pi.y + pi.h - 1, SUKHOI);
+    p.linea(pi.x + pi.w - 1, pi.y, pi.x + pi.w - 1, pi.y + pi.h - 1, SUKHOI);
+    solco(p, 6, 152, 129);
+    solco(p, 6, 152, 147);
+    incavo(t, CANALE, SUKHOI);
+    incavo(t, ORA, SUKHOI);
+}
+
+// I pannelli nuovi si disegnano sopra il loro fondo, già pronto
+void posa_fondo(Tela& t, const Rettangolo& z, const Tela& fondo) {
+    for (int y = 0; y < std::min(z.h, fondo.altezza()); ++y) std::copy_n(fondo.dati() + static_cast<std::ptrdiff_t>(y) * fondo.larghezza(), std::min(z.w, fondo.larghezza()), t.riga(z.y + y) + z.x);
+}
+
+// Le cifre della scala e le due lancette, numerate dal loro colore: 1 bianca, 2 arancio
+void quadrante_quadro(Pennello& p, int cx, int cy, int r, double v1, double v2, double vmin, double vmax, const std::vector<Etichetta>& etichette) {
+    const auto gradi = [&](double v) { return qm::SCALA_DA + (std::clamp(v, vmin, vmax) - vmin) / (vmax - vmin) * (qm::SCALA_A - qm::SCALA_DA); };
+    ++p.interne;
+    for (const auto& e : etichette) {
+        const double a = rad(gradi(e.valore));
+        p.scrivi(p.f.cifre5, arr(cx + std::sin(a) * (r - 10)), arr(cy - std::cos(a) * (r - 10)) - 2, e.testo, NERI + 7, Allinea::centro);
+    }
+    if (r >= 16) {
+        p.scrivi(p.f.cifre5, cx - 4, cy + r - 8, "1", NERI + 7, Allinea::centro);
+        p.scrivi(p.f.cifre5, cx + 4, cy + r - 8, "2", ARANCIO, Allinea::centro);
+    }
+    --p.interne;
+    const double lunga = r >= 16 ? r - 5.0 : r - 3.0;
+    lancetta(p, cx, cy, lunga - (r >= 16 ? 2.0 : 1.0), gradi(v2), ARANCIO, NERI + 1);
+    lancetta(p, cx, cy, lunga, gradi(v1), NERI + 7, NERI + 1);
+    mozzo(p, cx, cy);
+}
+
+void quadro_motori(Pennello& p, Tela& t, const Rettangolo& z, const StrumentiVolo& s, const Tela& fondo) {
+    using namespace qm;
+    const int x = z.x, y = z.y;
+    posa_fondo(t, z, fondo);
+    p.scrivi(p.f.b7, x + 80, y + 6, "MOTORI", CREMA, Allinea::centro, -1, Genere::titolo);
+    quadrante_quadro(p, x + GIRI_X, y + CY, R, s.giri[0], s.giri[1], 0, 110, {{0, "0"}, {40, "4"}, {80, "8"}, {100, "10"}});
+    quadrante_quadro(p, x + GAS_X, y + CY, R, s.temperatura_gas[0], s.temperatura_gas[1], 300, 900, {{300, "3"}, {500, "5"}, {700, "7"}, {900, "9"}});
+    didascalia(p, x + GIRI_X, y + TITOLI_Y, "GIRI %", +1);
+    didascalia(p, x + GAS_X, y + TITOLI_Y, "T GAS ×100", +1);
+    // le lampade del fuoco, che premute scaricano l'estintore, e quelle del postbruciatore
+    didascalia(p, x + 80, y + 19, "FUOCO", -1);
+    scritta(p, x + 80, y + PC_Y - 3, "PC");
+    static constexpr std::string_view NUMERI[2] = {"1", "2"};
+    for (std::size_t i = 0; i < 2; ++i) {
+        gemma(p, x + LAMPADA_X[i], y + FUOCO_Y, 5, ROSSO, s.fuoco_motore[i]);
+        gemma(p, x + LAMPADA_X[i], y + PC_Y, 4, GIALLO, s.postbruciatore[i]);
+        didascalia(p, x + LAMPADA_X[i], y + NUMERI_Y, NUMERI[i], +1);
+    }
+    // i serbatoi: gli stessi numeri del pannello di F7
+    static constexpr std::string_view NOMI[5] = {"T0", "T1", "T2", "T3", "ALI"};
+    double somma = 0.0;
+    for (const double kg : s.serbatoi_kg) somma += kg;
+    for (std::size_t i = 0; i < 5; ++i) {
+        const double kg = somma > 0.0 ? s.serbatoi_kg[i] : CAPACITA_SERBATOI[i] * s.carburante_kg / 9300.0;
+        const int bx = x + BARRA_X + static_cast<int>(i) * PASSO, by = y + BARRA_Y, hh = arr(BARRA_H * std::clamp(kg / CAPACITA_SERBATOI[i], 0.0, 1.0));
+        if (hh > 0) {
+            // il liquido fa cilindro: in luce a sinistra, in ombra a destra, e il pelo più chiaro
+            p.riempi(bx, by + BARRA_H - hh, BARRA_W, hh, AMBRA + 4);
+            p.riempi(bx + 1, by + BARRA_H - hh, 3, hh, AMBRA + 5);
+            p.riempi(bx + 7, by + BARRA_H - hh, 2, hh, AMBRA + 3);
+            p.riempi(bx + 9, by + BARRA_H - hh, 1, hh, AMBRA + 2);
+            p.linea(bx, by + BARRA_H - hh, bx + BARRA_W - 1, by + BARRA_H - hh, AMBRA + 7);
+            if (hh > 1) p.linea(bx + 1, by + BARRA_H - hh + 1, bx + 5, by + BARRA_H - hh + 1, AMBRA + 6);
+        }
+        didascalia(p, bx + BARRA_W / 2, y + NOMI_Y, NOMI[i], +1);
+    }
+    display_quadro(p, {x + TOTALE.x, y + TOTALE.y, TOTALE.w, TOTALE.h}, "TOT " + intero(s.carburante_kg) + " KG", AMBRA + 6);
+    // idraulica, uno per motore, e il livello dell'olio
+    quadrante_quadro(p, x + IDR_X, y + PICCOLI_Y, PICCOLO_R, s.idraulica_bar[0], s.idraulica_bar[1], 0, 300, {});
+    quadrante_quadro(p, x + OLIO_X, y + PICCOLI_Y, PICCOLO_R, s.olio[0], s.olio[1], 0, 1, {});
+    didascalia(p, x + IDR_X, y + PICCOLI_TITOLI_Y, "IDRAUL.", +1);
+    didascalia(p, x + OLIO_X, y + PICCOLI_TITOLI_Y, "OLIO", +1);
+    const bool pompe = !s.pompa_spenta[0] && !s.pompa_spenta[1] && !s.pompa_spenta[2] && !s.pompa_spenta[3];
+    const auto lampada = [&](int c, int r, std::string_view testo, bool acceso) { lampada_scritta(p, x + SPIA_X[c], y + SPIA_Y[r], SPIA_W, SPIA_H, VERDE, acceso, testo); };
+    lampada(0, 0, "POMPE", pompe);
+    lampada(1, 0, "BARIC.", s.baricentro_ok);
+    lampada(0, 1, "GEN", s.generatore[0] && s.generatore[1]);
+    lampada(1, 1, "BATT.", s.batteria);
+}
+
+void quadro_armi(Pennello& p, Tela& t, const Rettangolo& z, const StrumentiVolo& s, const Tela& fondo) {
+    using namespace qa;
+    const int x = z.x, y = z.y;
+    posa_fondo(t, z, fondo);
+    p.scrivi(p.f.b7, x + 52, y + 6, "ARMI E SAU", CREMA, Allinea::centro, -1, Genere::titolo);
+    // lo schermo: l'arma scelta, la pianta con le quattro baie, e quante ne restano
+    const Rettangolo sc{x + SCHERMO.x, y + SCHERMO.y, SCHERMO.w, SCHERMO.h};
+    const int io = p.registra(Genere::comando, sc, "display");
+    const int posto = s.posizioni ? s.posizione("staz") : stazione_selettore(s.arma_scelta);   // B1, B2, laterali, cannone
+    const auto fos = [&](int X, int Y, std::string_view testo, int c, Allinea a = Allinea::sinistra) { p.scrivi(p.f.fos, X, Y, testo, c, a, -1, Genere::lettura, io); };
+    fos(sc.x + 3, sc.y + 3, s.arma_nome.empty() ? "VUOTA" : s.arma_nome, s.armamento_inserito ? HUD + 7 : HUD + 4);
+    // le baie di data/aerei/prizrak/baie.toml: 5 m le principali, 3,1 le laterali. Il centro della pianta è fra due punti: a destra si parte dopo l'asse
+    const int ax = x + SAGOMA_X + SAGOMA_QW / 2, sy = y + SAGOMA_Y;
+    static constexpr std::string_view NOMI[4] = {"B1", "B2", "L1", "L2"};
+    for (std::size_t i = 0; i < 4; ++i) {
+        const bool principale = i < 2, destra = i % 2 == 1;
+        const int w = principale ? 5 : 3, h = principale ? 17 : 10, dx = principale ? 1 : 4, by = sy + (principale ? 32 : 22);
+        const int bx = destra ? ax + dx : ax - dx - w + 1;
+        const bool scelta = principale ? posto == static_cast<int>(i) : posto == 2, aperta = principale && s.baie_aperte[i], piena = s.armi_rimaste[i] > 0;
+        p.riempi(bx, by, w, h, NERI);
+        p.cornice(bx, by, w, h, aperta ? AMBRA + 6 : scelta ? HUD + 7 : HUD + 4);
+        if (piena) {
+            // la bomba o i missili, dentro
+            p.riempi(bx + (w - 1) / 2 - (principale ? 1 : 0), by + 3, principale ? 3 : 1, h - 6, scelta ? HUD + 6 : HUD + 5);
+            p.punto(bx + w / 2, by + 2, scelta ? HUD + 7 : HUD + 5);
+            if (principale) p.linea(bx + 1, by + h - 3, bx + w - 2, by + h - 3, scelta ? HUD + 7 : HUD + 5);
+        }
+        if (aperta) {
+            // le porte giù, viste di taglio
+            const int px = destra ? bx + w : bx - 2;
+            p.riempi(px, by + 1, 2, h - 2, AMBRA + 4);
+            p.linea(destra ? px + 1 : px, by + 1, destra ? px + 1 : px, by + h - 2, AMBRA + 6);
+        }
+        // il nome e quante ne restano, ai lati del muso: la stazione scelta è in negativo
+        const std::string testo = std::string(NOMI[i]) + " " + std::to_string(s.armi_rimaste[i]);
+        const int ty = sy + (principale ? 10 : 1), tx = destra ? sc.x + sc.w - 28 : sc.x + 3;
+        if (scelta) p.riempi(tx - 1, ty - 1, 25, 9, HUD + 5);
+        fos(tx, ty, testo, scelta ? HUD : piena ? HUD + 6 : HUD + 3);
+    }
+    if (posto == 3) {
+        // il cannone: la canna è a sinistra del muso (lo sportello del modello)
+        p.linea(ax - 3, sy + 15, ax - 3, sy + 25, HUD + 7);
+        p.linea(ax - 3, sy + 12, ax - 3, sy + 13, AMBRA + 7);
+    }
+    // la leva protetta e il selettore delle baie, gli stessi comandi di F7
+    leva_quadro(p, x + LEVA_X, {y + LEVA.y, y + LEVA.sopra, y + LEVA.sotto}, s.armamento_inserito, "INSER.", "ARM.");
+    selettore(p, x + LEVA_X, {y + BAIE.y, y + BAIE.sopra, y + BAIE.sotto}, R_SELETTORE, {"AUT", "APR", "CHI"}, s.baie_modo, "BAIE", -60, 60);   // a 45°, come in F7, le tre scritte si leggevano come una parola
+    zigrino(p, x + LEVA_X, y + BAIE_Y, R_SELETTORE);
+    // il SAU: i quattro modi che si chiamano da un tasto. Accesi, il SAU li sta facendo
+    const std::pair<std::string_view, bool> SAU[4] = {{"ORIZZ.", s.sau_orizzonte}, {"QUOTA", s.sau_quota}, {"ROTTA", s.sau_rotta}, {"SUOLO", s.sau_suolo}};
+    for (int i = 0; i < 4; ++i) tasto_luminoso(p, x + SAU_X + i * SAU_PASSO, y + SAU_Y, SAU_W, SAU_H, SAU[i].first, SAU[i].second);
+    // il canale della radio e l'ora
+    scritta(p, x + 7, y + 135, "CANALE", Allinea::sinistra);
+    char b[8];
+    std::snprintf(b, sizeof b, "%02d", std::clamp(s.posizione("canale"), 0, 98) + 1);
+    display_quadro(p, {x + CANALE.x, y + CANALE.y, CANALE.w, CANALE.h}, b, AMBRA + 7);
+    manopola(p, x + MANOPOLA_X, y + MANOPOLA_Y, 6, -150.0 + 300.0 * std::clamp(s.posizione("canale"), 0, 19) / 19.0);
+    scritta(p, x + 94, y + 135, "ORA", Allinea::sinistra);
+    std::snprintf(b, sizeof b, "%02d:%02d", std::clamp(static_cast<int>(s.ore), 0, 23), std::clamp(static_cast<int>(s.minuti), 0, 59));
+    display_quadro(p, {x + ORA.x, y + ORA.y, ORA.w, ORA.h}, b, AMBRA + 7);
+    // carrello, una spia per gamba; flap e aerofreno. Si leggono: i comandi stanno in F7 e F8
+    for (int i = 0; i < 3; ++i) gemma(p, x + 10 + i * 9, y + SPIE_Y, 2, s.gamba_rossa[i] ? ROSSO : VERDE, s.gamba_rossa[i] || s.gamba_verde[i]);
+    scritta(p, x + 34, y + SPIE_Y - 3, "CARR.", Allinea::sinistra);
+    gemma(p, x + 69, y + SPIE_Y, 2, VERDE, s.flap_tacca > 0);
+    scritta(p, x + 75, y + SPIE_Y - 3, "FLAP", Allinea::sinistra);
+    gemma(p, x + 107, y + SPIE_Y, 2, GIALLO, s.aerofreno_aperto);
+    scritta(p, x + 113, y + SPIE_Y - 3, "FRENO", Allinea::sinistra);
 }
 
 // Bussola a tamburo: le decine di gradi scorrono sotto la linea di fede rossa
@@ -998,11 +1675,12 @@ void pannello_riserva(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
 }
 
 // La cloche, con i tasti numerati e la legenda sul pavimento
-void cloche(Pennello& p, Rettangolo z) {
-    const int x = z.x, y = z.y, cx = x + z.w / 2;
+// r: il riquadro della vista
+void cloche(Pennello& p, Rettangolo z, const Rettangolo& r) {
+    const int x = z.x, y = z.y, cx = x + z.w / 2, fondo = r.y + r.h;
     // la legenda sta sul pavimento, a tutta larghezza: il suo «gruppo» è la fascia sotto i pannelli, senza cornice
-    p.registra(Genere::gruppo, {-3, y - 3, LARGHEZZA_TELA + 6, ALTEZZA_TELA - y + 6}, "");
-    p.poligono({{cx - 26, ALTEZZA_TELA}, {cx - 16, y + 60}, {cx + 16, y + 60}, {cx + 26, ALTEZZA_TELA}}, NERI + 2);
+    p.registra(Genere::gruppo, {r.x - 3, y - 3, r.w + 6, fondo - y + 6}, "");
+    p.poligono({{cx - 26, fondo}, {cx - 16, y + 60}, {cx + 16, y + 60}, {cx + 26, fondo}}, NERI + 2);
     p.poligono({{cx - 14, y + 66}, {cx - 11, y + 18}, {cx + 11, y + 18}, {cx + 14, y + 66}}, NERI + 3);
     p.poligono({{cx - 18, y + 22}, {cx - 16, y + 4}, {cx + 16, y + 4}, {cx + 18, y + 22}}, NERI + 2);
     p.linea(cx - 16, y + 4, cx + 16, y + 4, NERI + 4);
@@ -1041,11 +1719,11 @@ void cloche(Pennello& p, Rettangolo z) {
 // --- console (pannelli.py, f8 e f9) ---
 
 // Davanzale del tettuccio sotto il fianco fuori, e il fondo della console
-void davanzale(Pennello& p, Rettangolo mondo) {
+void davanzale(Pennello& p, Rettangolo mondo, const Rettangolo& r) {
     const int y = mondo.y + mondo.h;
-    p.riempi(0, y - 12, LARGHEZZA_TELA, 12, SUKHOI);
-    p.linea(0, y - 12, LARGHEZZA_TELA - 1, y - 12, SUKHOI + 3);
-    p.riempi(0, y, LARGHEZZA_TELA, ALTEZZA_TELA - y, NERI + 1);
+    p.riempi(r.x, y - 12, r.w, 12, SUKHOI);
+    p.linea(r.x, y - 12, r.x + r.w - 1, y - 12, SUKHOI + 3);
+    p.riempi(r.x, y, r.w, r.y + r.h - y, NERI + 1);
 }
 
 void manette(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
@@ -1328,26 +2006,39 @@ void striscia_carta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     spo15_breve(p, z.x + z.w - 170, z.y + 8, s, io);
 }
 
-// Vista alta (F2): la palpebra del frontale e sotto il bordo del pannello abbassato, con i display sempre visibili
-void striscia_alta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
+// Vista alta (F2) e fianchi: la palpebra del frontale e sotto il bordo del pannello abbassato, con i display sempre visibili. Dalla 1.8.0, larga 960,
+// i display sono tre: volo, armi, motori e SAU
+namespace qs {   // relativi al bordo del pannello, 12 punti sotto la cima della striscia
+constexpr int W = 960, H = 48;
+constexpr Rettangolo VOLO{12, 8, 232, 32}, ARMI{256, 8, 232, 32}, MOTORI{500, 8, 232, 32}, SPO{764, 6, 184, 36};
+}  // namespace qs
+void fondo_striscia_alta(Pennello& p, Tela& t) {
+    vernice(t, {0, 0, qs::W, qs::H}, SUKHOI, 3);
+    bordo_pannello(t, {0, 0, qs::W, qs::H}, SUKHOI, 3);
+    for (const int x : {4, 248, 492, 740, 953})
+        for (const int y : {4, qs::H - 7}) p.vite(x, y, SUKHOI + 6, SUKHOI, SUKHOI + 1);
+    for (const Rettangolo& r : {qs::VOLO, qs::ARMI, qs::MOTORI, qs::SPO}) incavo(t, r, SUKHOI);
+}
+void striscia_alta(Pennello& p, Tela& t, Rettangolo z, const StrumentiVolo& s, const Tela& fondo) {
     palpebra(p, z, s);
     const int y = z.y + 12;
-    // i due display e le minacce: larghi uguale, a sinistra, in mezzo e a destra
-    const int xv = z.x + 12, xa = z.x + 224, xm = z.x + z.w - 190;
-    p.smusso(z.x, y, z.w, z.h - 12, SUKHOI + 4, SUKHOI, SUKHOI + 2);
-    for (const int vx : {z.x + 3, z.x + z.w - 6}) p.vite(vx, y + 3, SUKHOI + 5, SUKHOI, SUKHOI + 1);
-    const int iv = display(p, xv, y + 8, 200, 32, "", HUD);
-    p.scrivi(p.f.fos, xv + 3, y + 12, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
-    p.scrivi(p.f.fos, xv + 3, y + 23, "G " + numero(s.nz, 1) + "  PRUA " + intero(s.prua_deg), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
-    const int ia = display(p, xa, y + 8, 200, 32, "", AMBRA);
-    p.scrivi(p.f.fos, xa + 3, y + 12, arma_scelta(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
+    posa_fondo(t, {z.x, y, z.w, z.h - 12}, fondo);
+    const auto due_righe = [&](const Rettangolo& r, const std::string& su, const std::string& giu, int colore) {
+        const int io = p.registra(Genere::comando, {z.x + r.x, y + r.y, r.w, r.h}, "display");
+        p.scrivi(p.f.fos, z.x + r.x + 4, y + r.y + 6, su, colore + 6, Allinea::sinistra, -1, Genere::lettura, io);
+        p.scrivi(p.f.fos, z.x + r.x + 4, y + r.y + 19, giu, colore + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    };
+    due_righe(qs::VOLO, riga_volo(s, false), "G " + numero(s.nz, 1) + "  PRUA " + intero(s.prua_deg), HUD);
     std::string stato = s.baie_aperte[0] || s.baie_aperte[1] ? "BAIE APERTE" : "BAIE CHIUSE";
     stato += s.carrello_giu ? "  CARR. GIÙ" : "  CARR. SU";
     if (s.flap_tacca > 0) stato += "  FLAP";
-    p.scrivi(p.f.fos, xa + 3, y + 23, stato, AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
-    p.riempi(xm, y + 6, 184, 36, NERI + 1);
-    p.cornice(xm - 1, y + 5, 186, 38, NERI + 3);
-    spo15_breve(p, xm + 8, y + 10, s, p.registra(Genere::comando, {xm, y + 6, 184, 36}, "display"));
+    due_righe(qs::ARMI, arma_scelta(s), stato, AMBRA);
+    char ora[16], canale[8];
+    std::snprintf(ora, sizeof ora, "%02d:%02d", std::clamp(static_cast<int>(s.ore), 0, 23), std::clamp(static_cast<int>(s.minuti), 0, 59));
+    std::snprintf(canale, sizeof canale, "%02d", std::clamp(s.posizione("canale"), 0, 98) + 1);
+    due_righe(qs::MOTORI, "GIRI " + intero(s.giri[0]) + " " + intero(s.giri[1]) + " %  T GAS " + intero(s.temperatura_gas[0]) + " " + intero(s.temperatura_gas[1]),
+              "SAU " + s.sau_nome + "  CANALE " + canale + "  " + ora, HUD);
+    spo15_breve(p, z.x + qs::SPO.x + 8, y + qs::SPO.y + 4, s, p.registra(Genere::comando, {z.x + qs::SPO.x, y + qs::SPO.y, qs::SPO.w, qs::SPO.h}, "display"));
 }
 
 // I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo). Larghi TASTO_GRANDE nelle loro colonne, un quinto della fascia
@@ -1392,15 +2083,88 @@ void tasti_sensore(Pennello& p, Rettangolo su, Rettangolo giu, const StrumentiVo
     fasce_tasti(p, su, giu, t, AMBRA);
 }
 
-// --- il fuori di ripiego (tavola3_cockpit.py, scena; pannelli.py, mondo_laterale) ---
-
-std::int64_t hash_campo(std::int64_t a, std::int64_t b) {
-    const auto mul = [](std::int64_t x, std::int64_t k) {
-        return static_cast<std::int64_t>(static_cast<std::uint64_t>(x) * static_cast<std::uint64_t>(k));
+// Il fondo della cabina attorno alle viste che stanno ancora nel loro riquadro di 640 × 480 (1.8.0): la parete di lamiera, scura, coi pannelli
+// avvitati, i giunti e le nervature. Niente strumenti e niente scritte: non c'è niente da leggere
+void parete_cabina(Pennello& p, Tela& t) {
+    const int W = t.larghezza(), H = t.altezza();
+    // la lamiera: più chiara a mezza altezza verso il centro, buia agli angoli
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) {
+            const double dx = std::abs(x - W / 2.0) / (W / 2.0), dy = std::abs(y - H * 0.42) / (H * 0.58);
+            double g = 1.75 - 0.95 * std::max(0.0, dx - 0.55) / 0.45 - 0.75 * dy * dy;
+            const double r = grana(x, y, 97);
+            if (r < 0.010) g += 1.0;
+            else if (r > 0.990) g -= 1.0;
+            const int q = static_cast<int>(std::floor(g));
+            const int c = q + (retino(x, y, g - q) ? 1 : 0);
+            t.pixel(x, y, u8(c < 0 ? NERI + 1 : SUKHOI + std::min(c, 3)));
+        }
+    // un giunto fra due lamiere: la fuga, il bordo in luce di quella sotto, i rivetti dalle due parti
+    const auto rivetto = [&](int x, int y) {
+        p.punto(x, y, SUKHOI + 4), p.punto(x + 1, y, SUKHOI + 3), p.punto(x, y + 1, SUKHOI + 3);
+        p.punto(x + 1, y + 1, SUKHOI), p.punto(x + 2, y + 1, NERI), p.punto(x + 1, y + 2, NERI);
     };
-    const std::int64_t h = mul(a, 73856093) ^ mul(b, 19349663);
-    return mul(h ^ (h >> 13), 1274126177) & 0x7fffffff;
+    const auto giunto_v = [&](int x, int y0, int y1) {
+        p.linea(x, y0, x, y1, NERI), p.linea(x + 1, y0, x + 1, y1, SUKHOI + 3);
+        for (int y = y0 + 9; y < y1 - 4; y += 18) rivetto(x - 7, y), rivetto(x + 6, y);
+    };
+    const auto giunto_o = [&](int y, int x0, int x1) {
+        p.linea(x0, y, x1, y, NERI), p.linea(x0, y + 1, x1, y + 1, SUKHOI + 3);
+        for (int x = x0 + 12; x < x1 - 4; x += 18) rivetto(x, y - 7), rivetto(x, y + 6);
+    };
+    // una nervatura stampata: un canale lungo coi capi tondi, in ombra sopra e in luce sotto
+    const auto nervatura = [&](int x0, int x1, int y) {
+        for (int x = x0; x <= x1; ++x) {
+            const int s = std::min(x - x0, x1 - x), k = s < 1 ? 2 : s < 2 ? 1 : 0;
+            for (int d = k; d < 7 - k; ++d) {
+                const int c = d == k ? NERI : d == k + 1 ? NERI + 1 : d == 6 - k ? SUKHOI + 4 : d == 5 - k ? SUKHOI + 2 : SUKHOI + (retino(x, y + d, 0.5) ? 1 : 0);
+                t.pixel(x, y + d, u8(c));
+            }
+        }
+    };
+    // uno sportellino d'ispezione coi quattro attacchi a quarto di giro
+    const auto sportello = [&](int x, int y, int w, int h) {
+        p.cornice(x, y, w, h, NERI);
+        p.linea(x + 1, y + 1, x + w - 2, y + 1, SUKHOI + 4), p.linea(x + 1, y + 1, x + 1, y + h - 2, SUKHOI + 4);
+        p.linea(x + 2, y + h - 2, x + w - 2, y + h - 2, SUKHOI), p.linea(x + w - 2, y + 2, x + w - 2, y + h - 2, SUKHOI);
+        for (const int vx : {x + 5, x + w - 10})
+            for (const int vy : {y + 5, y + h - 10}) {
+                p.disco(vx + 2, vy + 2, 2, SUKHOI + 3);
+                p.punto(vx + 1, vy, SUKHOI + 5), p.punto(vx, vy + 1, SUKHOI + 5);
+                p.punto(vx + 4, vy + 3, NERI), p.punto(vx + 3, vy + 4, NERI);
+                p.linea(vx + 1, vy + 3, vx + 3, vy + 1, NERI);
+            }
+    };
+    for (const int lato : {0, 1}) {
+        const int x0 = lato ? W - 160 : 0;
+        const auto X = [&](int x) { return lato ? W - 1 - x : x; };
+        giunto_v(X(132) - lato, 0, H - 1);
+        giunto_o(132, lato ? x0 + 28 : 0, lato ? W - 1 : 131);
+        giunto_o(402, lato ? x0 + 28 : 0, lato ? W - 1 : 131);
+        for (int k = 0; k < 6; ++k) nervatura(x0 + (lato ? 50 : 22), x0 + (lato ? 137 : 109), 168 + k * 24);
+        sportello(x0 + (lato ? 56 : 28), 330, 76, 48);
+        for (int k = 0; k < 3; ++k) nervatura(x0 + (lato ? 50 : 22), x0 + (lato ? 137 : 109), 40 + k * 24);
+        for (int k = 0; k < 3; ++k) nervatura(x0 + (lato ? 50 : 22), x0 + (lato ? 137 : 109), 436 + k * 24);
+    }
 }
+// Il telaio attorno al riquadro di una vista: il filo nero, lo smusso e l'ombra che il riquadro, più in alto, butta sulla parete
+void telaio_riquadro(Pennello& p, Tela& t, const Rettangolo& r) {
+    constexpr int BORDO = 4, OMBRA_L = 10;
+    const int xd = r.x + r.w + BORDO, yd = r.y + r.h + BORDO;
+    for (int y = r.y; y < std::min(yd + OMBRA_L, t.altezza()); ++y)
+        for (int x = r.x; x < std::min(xd + OMBRA_L, t.larghezza()); ++x) {
+            const int d = std::max(x - xd, y - yd);   // quanto fuori dal telaio
+            if (d < 0 || !retino(x, y, 0.9 * (1.0 - static_cast<double>(d) / OMBRA_L))) continue;
+            const int q = t.at(x, y);
+            if (q >= SUKHOI && q < SUKHOI + 8) t.pixel(x, y, u8(q == SUKHOI ? NERI + 1 : std::max(q - 2, static_cast<int>(SUKHOI))));
+        }
+    p.cornice(r.x - 1, r.y - 1, r.w + 2, r.h + 2, NERI);
+    p.cornice(r.x - 2, r.y - 2, r.w + 4, r.h + 4, NERI + 2);
+    p.smusso(r.x - 3, r.y - 3, r.w + 6, r.h + 6, SUKHOI + 5, SUKHOI + 1);
+    p.smusso(r.x - 4, r.y - 4, r.w + 8, r.h + 8, SUKHOI + 3, NERI);
+}
+
+// --- il fuori di ripiego (tavola3_cockpit.py, scena; pannelli.py, mondo_laterale) ---
 
 double modulo(double a, double b) { return a - b * std::floor(a / b); }
 
@@ -1428,6 +2192,7 @@ Cockpit::Cockpit(const std::string& d) {
         leggi("dietro", calotta_.dietro);
         leggi("fianco", calotta_.fianco);
         leggi("coda", calotta_.coda);
+        calotta_.arco = (*ca)["arco"].value_or(calotta_.arco);
     }
     if (const auto* vs = t["vista"].as_array())
         for (const auto& n : *vs) {
@@ -1439,6 +2204,9 @@ Cockpit::Cockpit(const std::string& d) {
             vi.tasto = (*v)["tasto"].value_or(std::string{});
             if (const auto* g = (*v)["sguardo"].as_array(); g && g->size() == 2)
                 vi.sguardo = {(*g)[0].value_or(0.0), (*g)[1].value_or(0.0)};
+            vi.riquadro = {0, 0, LARGHEZZA_TELA, ALTEZZA_TELA};
+            if (const auto* q = (*v)["riquadro"].as_array(); q && q->size() == 4)
+                vi.riquadro = {(*q)[0].value_or(0), (*q)[1].value_or(0), (*q)[2].value_or(LARGHEZZA_TELA), (*q)[3].value_or(ALTEZZA_TELA)};
             if (const auto* zs = (*v)["zone"].as_array())
                 for (const auto& z : *zs) {
                     const auto* a = z.as_array();
@@ -1464,6 +2232,97 @@ Cockpit::Cockpit(const std::string& d) {
     nebbia_giorno_ = Colormap::carica(d + "/stile/nebbia_giorno.cmap", LIVELLI_NEBBIA);
     nebbia_notte_ = Colormap::carica(d + "/stile/nebbia_notte.cmap", LIVELLI_NEBBIA);
     prepara_geometria();
+    prepara_fondi();
+    prepara_vetri();
+}
+
+// Le parti che non cambiano mai si disegnano una volta sola (1.8.0): la vernice coi suoi segni, le ghiere e gli incavi dei due quadri, la parete
+// attorno ai riquadri. Sotto le scritte la vernice torna liscia: dove stanno lo dice il disegno stesso, con le scritte più lunghe
+void Cockpit::prepara_fondi() {
+    const Fonti f{b7_, b10_, cifre5_, fosforo_};
+    const auto liscia = [&](Tela& fondo, const auto& disegna) {
+        std::vector<RiquadroPannello> q;
+        Tela prova(fondo.larghezza(), fondo.altezza());
+        Pennello p(prova, f);
+        p.riquadri = &q, p.senza_scritte = true;
+        StrumentiVolo s;
+        s.arma_nome = "KAB-1500L-PR";
+        s.carburante_kg = 8888.0;
+        disegna(p, prova, s);
+        for (const auto& r : q) {
+            using G = RiquadroPannello::Genere;
+            if (r.genere == G::gruppo || r.genere == G::comando) continue;
+            const bool nel_vetro = r.genere == G::lettura || r.genere == G::interna;
+            for (int y = r.r.y - 1; y < r.r.y + r.r.h + 1; ++y)
+                for (int x = r.r.x - 1; x < r.r.x + r.r.w + 1; ++x) {
+                    if (x < 0 || y < 0 || x >= fondo.larghezza() || y >= fondo.altezza()) continue;
+                    const int c = fondo.at(x, y);
+                    if (nel_vetro ? c > blocco::NERI && c < blocco::NERI + 4 : c >= blocco::SUKHOI && c < blocco::SUKHOI + 8) fondo.pixel(x, y, u8(nel_vetro ? blocco::NERI : blocco::SUKHOI + 2));
+                }
+        }
+    };
+    {
+        Pennello p(fondo_motori_, f);
+        fondo_quadro_motori(p, fondo_motori_);
+        liscia(fondo_motori_, [&](Pennello& q, Tela& t, const StrumentiVolo& s) { quadro_motori(q, t, {0, 0, 160, 168}, s, fondo_motori_); });
+    }
+    {
+        Pennello p(fondo_armi_, f);
+        fondo_quadro_armi(p, fondo_armi_);
+        liscia(fondo_armi_, [&](Pennello& q, Tela& t, const StrumentiVolo& s) { quadro_armi(q, t, {0, 0, 160, 168}, s, fondo_armi_); });
+    }
+    {
+        Pennello p(fondo_striscia_, f);
+        fondo_striscia_alta(p, fondo_striscia_);
+    }
+    Pennello p(fondo_cabina_, f);
+    parete_cabina(p, fondo_cabina_);
+}
+
+// Montanti, davanzale, fianco della cabina e ciglio di ogni vista: fermi rispetto all'aereo, quindi disegnati una volta e poi copiati a tratti.
+// Disegnarli a ogni fotogramma costava 4 ms nel frontale e 15 nella vista alta. Quali punti coprono lo dicono due disegni su fondi diversi
+void Cockpit::prepara_vetri() {
+    const Fonti f{b7_, b10_, cifre5_, fosforo_};
+    for (const Vista& v : viste_) {
+        const Rettangolo m = zona(v.id, "mondo");
+        if (m.w <= 0 || v.id == "console_s" || v.id == "console_d") continue;
+        Tela due[2];
+        const Sguardo g = sguardo(v.id);
+        for (int i = 0; i < 2; ++i) {
+            std::fill_n(due[i].riga(0), static_cast<std::size_t>(due[i].larghezza()) * due[i].altezza(), u8(i ? 255 : 0));
+            Pennello p(due[i], f);
+            p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
+            disegna_calotta(p, due[i], calotta_, m, g.destra, g.giu, nullptr);
+            // il ciglio è fermo con l'unità dell'HUD: la cresta sta due punti sotto il vetro
+            if (const Rettangolo h = zona(v.id, "hud"); h.w > 0) ciglio(due[i], m, h.x + h.w / 2, h.y + h.h + VETRO_TRAVERSA);
+        }
+        Fermo& fermo = vetri_[v.id];
+        for (int y = m.y; y < m.y + m.h; ++y) {
+            const std::uint8_t *a = due[0].riga(y), *b = due[1].riga(y);
+            for (int x = m.x; x < m.x + m.w; ++x) {
+                if (a[x] != b[x]) continue;
+                const int da = x;
+                while (x < m.x + m.w && a[x] == b[x]) ++x;
+                fermo.tratti.push_back({y, da, x - da, fermo.punti.size()});
+                fermo.punti.insert(fermo.punti.end(), a + da, a + x);
+            }
+        }
+    }
+}
+
+void Cockpit::disegna_cornice(Tela& t, const Rettangolo& r) const {
+    t.togli_ritaglio();
+    const auto copia = [&](int x0, int y0, int x1, int y1) {
+        for (int y = std::max(y0, 0); y < std::min(y1, t.altezza()); ++y)
+            if (x1 > x0) std::copy_n(fondo_cabina_.dati() + static_cast<std::ptrdiff_t>(y) * fondo_cabina_.larghezza() + x0, x1 - x0, t.riga(y) + x0);
+    };
+    copia(0, 0, t.larghezza(), r.y);
+    copia(0, r.y + r.h, t.larghezza(), t.altezza());
+    copia(0, r.y, r.x, r.y + r.h);
+    copia(r.x + r.w, r.y, t.larghezza(), r.y + r.h);
+    const Fonti f{b7_, b10_, cifre5_, fosforo_};
+    Pennello p(t, f);
+    telaio_riquadro(p, t, r);
 }
 
 const Cockpit::Vista* Cockpit::vista(std::string_view id) const {
@@ -1478,9 +2337,18 @@ std::vector<std::string> Cockpit::viste() const {
     return v;
 }
 
+Rettangolo Cockpit::quadrante_punto(const Rettangolo& palpebra) {
+    return {palpebra.x + 196 + (palpebra.w >= PALPEBRA_LARGA ? EKRAN_LARGO_W - EKRAN_W : 0), palpebra.y + 2, 58, 9};
+}
+
 std::string Cockpit::tasto(std::string_view vista_id) const {
     const Vista* v = vista(vista_id);
     return v ? v->tasto : std::string{};
+}
+
+Rettangolo Cockpit::riquadro(std::string_view vista_id) const {
+    const Vista* v = vista(vista_id);
+    return v ? v->riquadro : Rettangolo{0, 0, LARGHEZZA_TELA, ALTEZZA_TELA};
 }
 
 Rettangolo Cockpit::zona(std::string_view vista_id, std::string_view zona_id) const {
@@ -1490,7 +2358,7 @@ Rettangolo Cockpit::zona(std::string_view vista_id, std::string_view zona_id) co
     // 0.80.1: la faccia dell'unità dell'HUD coi suoi comandi. Non è nel file delle viste: sta in fondo al «mondo», sotto il vetro, dove l'unità
     // si vede (frontale e vista alta; guardando in basso, F7, l'unità è sotto il bordo e non si vede)
     if (zona_id == "unita_hud" && (vista_id == "frontale" || vista_id == "alta"))
-        if (const Rettangolo m = zona(vista_id, "mondo"); m.w > 0) return {254, m.y + m.h - 31, 132, 30};
+        if (const Rettangolo m = zona(vista_id, "mondo"); m.w > 0) return {m.x + m.w / 2 - 66, m.y + m.h - 31, 132, 30};
     return {0, 0, 0, 0};
 }
 
@@ -1538,13 +2406,22 @@ void Cockpit::disegna_vetro(Tela& t, std::string_view vista_id, const Colormap* 
     Pennello p(t, f);
     p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
     const Sguardo g = sguardo(vista_id);
-    disegna_calotta(p, calotta_, m, g.destra, g.giu, luce);
+    if (luce) disegna_calotta(p, t, calotta_, m, g.destra, g.giu, luce);
+    if (const auto v = vetri_.find(vista_id); v != vetri_.end())
+        for (const Fermo::Tratto& q : v->second.tratti)
+            if (q.y < t.altezza() && q.x + q.n <= t.larghezza()) std::copy_n(v->second.punti.data() + q.da, q.n, t.riga(q.y) + q.x);
     // 0.78.1: la tinta del combinatore, appena percettibile. Gli stessi punti del retino del parabrezza, che dentro la lastra scendono di un
     // altro gradino di luce: nessuna trama nuova dietro le scritte, e il campo si distingue dal vetro attorno. Senza tabella di luce, niente
     if (const Rettangolo v = vetro_hud(vista_id); luce && v.w > 0) {
-        p.tinta_rettangolo(v, *luce, VETRO_HUD_LUCE, VETRO_HUD_CIELO, VETRO_HUD_RETINO, m.x + m.w / 2, m);
+        p.tinta_rettangolo(v, *luce, VETRO_HUD_LUCE, VETRO_HUD_CIELO, VETRO_HUD_RETINO, m);
     }
     p.senza_ritaglio();
+}
+
+// La prima riga del frontale che si vede guardando in basso (F7): il centro dell'HUD, dov'è l'asse dell'aereo, cade in mezzo alla striscia di mondo
+int Cockpit::riga_basso() const {
+    const Rettangolo h = zona("frontale", "hud"), m = zona("basso", "mondo");
+    return h.y + h.h / 2 - m.h / 2;
 }
 
 Rettangolo Cockpit::vetro_hud(std::string_view vista_id) const {
@@ -1552,7 +2429,7 @@ Rettangolo Cockpit::vetro_hud(std::string_view vista_id) const {
     if (vista_id == "basso") {
         // guardando in basso si vedono le righe di mezzo del frontale: il vetro è quello, spostato con loro
         const Rettangolo h = zona("frontale", "hud"), m = zona(vista_id, "mondo");
-        if (h.w > 0 && m.w > 0) return {h.x, h.y + m.y - FUORI_BASSO_RIGA, h.w, h.h};
+        if (h.w > 0 && m.w > 0) return {m.x + (m.w - h.w) / 2, h.y + m.y - riga_basso(), h.w, h.h};
     }
     return {};
 }
@@ -1581,11 +2458,17 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
     using T = TipoElemento;
     static const std::vector<ElementoPannello> RIGHE = {
         // sempre davanti: la palpebra e gli strumenti di volo
-        {"palpebra", "ekran", 4, 2, 186, 9},
-        {"palpebra", "punto", 196, 2, 58, 9},
-        {"palpebra", "pericolo", 262, 2, 56, 9},
-        {"palpebra", "attenzione", 322, 2, 62, 9},
-        {"palpebra", "carb_striscia", 390, 2, 246, 9},
+        // la palpebra su tutta la tela (frontale, 1.8.0) e quella di F7, larga 640: la riga vale solo nella zona larga così
+        {"palpebra", "ekran", 4, 2, 186, 9, T::strumento, 0, 0, 640},
+        {"palpebra", "punto", 196, 2, 58, 9, T::strumento, 0, 0, 640},
+        {"palpebra", "pericolo", 262, 2, 56, 9, T::strumento, 0, 0, 640},
+        {"palpebra", "attenzione", 322, 2, 62, 9, T::strumento, 0, 0, 640},
+        {"palpebra", "carb_striscia", 390, 2, 246, 9, T::strumento, 0, 0, 640},
+        {"palpebra", "ekran", 4, 2, 326, 9, T::strumento, 0, 0, 960},
+        {"palpebra", "punto", 336, 2, 58, 9, T::strumento, 0, 0, 960},
+        {"palpebra", "pericolo", 422, 2, 56, 9, T::strumento, 0, 0, 960},
+        {"palpebra", "attenzione", 482, 2, 62, 9, T::strumento, 0, 0, 960},
+        {"palpebra", "carb_striscia", 710, 2, 246, 9, T::strumento, 0, 0, 960},
         {"volo", "kpp", 46, 10, 68, 68},
         {"volo", "mach", 5, 4, 30, 22},
         {"volo", "g", 8, 40, 24, 36},
@@ -1731,6 +2614,39 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"unita_hud", "hud_setka", 36, 9, 20, 21, T::pulsante},       // la griglia: lo stato lo tiene il volo, come il tasto
         {"unita_hud", "hud_filtro", 66, 9, 20, 21, T::leva, 2, 0},    // il filtro: giorno, notte. Solo disegno
         {"unita_hud", "hud_fkp", 94, 9, 34, 21},                      // l'obiettivo e la spia del fotoregistratore: si leggono
+        // 1.8.0: le due colonne nuove del frontale (quadro_motori, quadro_armi). I comandi sono quelli che c'erano, coi loro nomi; di nuovo ci sono solo
+        // i tre tasti del SAU, che fanno quel che fanno i tasti della tastiera e della pagina SAU, e le letture dell'olio e delle spie
+        {"quadro_motori", "giri", 5, 19, 52, 62},
+        {"quadro_motori", "tgas", 103, 19, 52, 62},
+        {"quadro_motori", "est1", 60, 29, 14, 14, T::pulsante},
+        {"quadro_motori", "est2", 86, 29, 14, 14, T::pulsante},
+        {"quadro_motori", "spie_pc", 60, 50, 40, 25},
+        {"quadro_motori", "t0", 8, 85, 14, 52},
+        {"quadro_motori", "t1", 23, 85, 14, 52},
+        {"quadro_motori", "t2", 38, 85, 14, 52},
+        {"quadro_motori", "t3", 53, 85, 14, 52},
+        {"quadro_motori", "t4", 68, 85, 14, 52},
+        {"quadro_motori", "carb_tot", 8, 144, 74, 12},
+        {"quadro_motori", "idraulica", 88, 85, 34, 43},
+        {"quadro_motori", "olio", 124, 85, 33, 43},
+        {"quadro_motori", "spia_pompe", 88, 132, 33, 11},
+        {"quadro_motori", "baricentro", 123, 132, 33, 11},
+        {"quadro_motori", "spia_gen", 88, 147, 33, 11},
+        {"quadro_motori", "spia_batt", 123, 147, 33, 11},
+        {"quadro_armi", "armi_display", 7, 19, 90, 10},
+        {"quadro_armi", "staz", 7, 29, 90, 71, T::rotante, 4, 0},
+        {"quadro_armi", "inserito", 114, 17, 30, 34, T::leva},
+        {"quadro_armi", "baie", 111, 67, 36, 36, T::rotante},
+        {"quadro_armi", "cl_orizzonte", 6, 112, 36, 14, T::pulsante},
+        {"quadro_armi", "sau_quota", 43, 112, 36, 14, T::pulsante},
+        {"quadro_armi", "sau_rotta", 80, 112, 36, 14, T::pulsante},
+        {"quadro_armi", "sau_suolo", 117, 112, 36, 14, T::pulsante},
+        {"quadro_armi", "radio_display", 44, 132, 18, 12},
+        {"quadro_armi", "canale", 66, 130, 19, 17, T::rotante, 20, 0},
+        {"quadro_armi", "orologio", 92, 131, 62, 14, T::pulsante},
+        {"quadro_armi", "carrello_spie", 6, 149, 56, 13},
+        {"quadro_armi", "spia_flap", 65, 149, 36, 13},
+        {"quadro_armi", "spia_freno", 103, 149, 42, 13},
         // le strisce delle viste che non hanno il pannello
         {"striscia", "striscia", 0, 0, 0, 0},
     };
@@ -1938,7 +2854,7 @@ void Cockpit::prepara_geometria() {
     g.elementi_0830 = &elementi_0830();
     // il tasto (y+10 e y+146, 18×12) e la sua etichetta sullo schermo (y+28 e y+129, 11 px), con un margine
     g.mfd = {8, 39, 129, 160, 17, 25, 24, MFD_SCHERMO, 128, 90, 128, 66, 5.0};
-    g.colonna_fascia = LARGHEZZA_TELA / 5;   // i tasti sono larghi meno, nelle loro colonne
+    g.colonna_fascia = zona("sensore", "tasti_su").w / 5;   // i tasti sono larghi meno, nelle loro colonne; il pieno schermo ha la stessa fascia
     // l'impugnatura è alta 46 e ha la sommità a y+160−70·m, o a y+38 col postbruciatore: la mano la prende a metà, a y+183−70·m
     g.manette = {{{{48, 8, 0, "man_radar"}, {64, 8, 0, "man_freno"}, {48, 24, 0, "man_bengala"}, {64, 24, 0, "man_chaff"}, {92, 8, 1, "man_radio"}, {108, 8, 1, "man_campo"}}}, 8, 38, 160, 70, 183};
     g.minacce = {MINACCE_SPO15, MINACCE_FIRMA, {{{"rad", 74}, {"las", 99}, {"ap", 124}}}, 52, 22, 11};
@@ -1996,6 +2912,7 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
     p.riquadri = riquadri, p.senza_scritte = senza_scritte;
     t.togli_ritaglio();
     const auto Z = [&](std::string_view id) { return zona(vista_id, id); };
+    const Rettangolo rq = v->riquadro;
     std::vector<std::pair<std::string, Rettangolo>> zone;
     for (const auto& z : v->zone) zone.emplace_back(z.id, z.r);
 
@@ -2006,6 +2923,10 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
         unita_hud(p, m.x + m.w / 2, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
+        p.apri_pannello("quadro_motori");
+        quadro_motori(p, t, Z("quadro_motori"), s, fondo_motori_);
+        p.apri_pannello("quadro_armi");
+        quadro_armi(p, t, Z("quadro_armi"), s, fondo_armi_);
     } else if (vista_id == "alta") {
         const Rettangolo m = Z("mondo");
         p.apri_pannello("unita_hud");
@@ -2013,10 +2934,10 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
         unita_hud(p, m.x + m.w / 2, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         p.apri_pannello("striscia");
-        striscia_alta(p, Z("striscia"), s);
+        striscia_alta(p, t, Z("striscia"), s, fondo_striscia_);
     } else if (vista_id == "fianco_s" || vista_id == "fianco_d") {
         p.apri_pannello("striscia");
-        striscia_alta(p, Z("striscia"), s);
+        striscia_alta(p, t, Z("striscia"), s, fondo_striscia_);
     } else if (vista_id == "sensore") {
         p.apri_pannello("tasti_su");
         tasti_sensore(p, Z("tasti_su"), Z("tasti_giu"), s);
@@ -2026,13 +2947,13 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
         p.apri_pannello("striscia");
         striscia_carta(p, Z("striscia"), s);
     } else if (vista_id == "basso") {
-        // lo sguardo in basso: in alto le righe 118–180 del fuori del frontale (FUORI_BASSO_RIGA), coi montanti del vetro dell'HUD che le
+        // lo sguardo in basso: in alto le righe di mezzo del fuori del frontale (riga_basso), coi montanti del vetro dell'HUD che le
         // attraversano; poi il piano alto com'è nel frontale
         const Rettangolo m = Z("mondo");
         const Rettangolo frontale = zona("frontale", "mondo");
-        p.riempi(0, m.y + m.h, t.larghezza(), t.altezza() - m.y - m.h, NERI + 1);
+        p.riempi(rq.x, m.y + m.h, rq.w, rq.y + rq.h - m.y - m.h, NERI + 1);
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.x + m.w / 2, frontale.y + frontale.h, m.y - FUORI_BASSO_RIGA, vetro_hud(vista_id));
+        unita_hud(p, m.x + m.w / 2, frontale.y + frontale.h, m.y - riga_basso(), vetro_hud(vista_id));
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
         p.apri_pannello("armi");
@@ -2042,12 +2963,12 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
         p.apri_pannello("riserva");
         pannello_riserva(p, Z("riserva"), s);
         p.apri_pannello("cloche");
-        cloche(p, Z("cloche"));
+        cloche(p, Z("cloche"), rq);
     } else if (vista_id == "console_s") {
-        davanzale(p, Z("mondo"));
+        davanzale(p, Z("mondo"), rq);
         console_sinistra(p, zone, s);
     } else if (vista_id == "console_d") {
-        davanzale(p, Z("mondo"));
+        davanzale(p, Z("mondo"), rq);
         console_destra(p, zone, s);
     }
     t.togli_ritaglio();
@@ -2067,16 +2988,16 @@ void Cockpit::disegna_fuori(Tela& t, std::string_view vista_id, const StrumentiV
         for (int y = m.y; y < m.y + m.h; ++y) {
             std::uint8_t* riga = t.riga(y);
             for (int x = m.x; x < m.x + m.w; ++x) {
-                const double orizz = 64 + (x - 320) * pend;
+                const double orizz = m.y + 64 + (x - m.x - m.w / 2) * pend;
                 const int soglia = BAYER4[y & 3][x & 3];
                 int c;
                 if (y < orizz) {
-                    const double fascia = std::clamp(y / orizz * 15, 0.0, 15.0);
+                    const double fascia = std::clamp((y - m.y) / (orizz - m.y) * 15, 0.0, 15.0);
                     const int k = std::min(static_cast<int>(fascia), 14);
                     c = CIELO + k + (soglia < (fascia - k) * 16 ? 1 : 0);
                     if (notte && y < orizz - 6 && hash_campo(x, y + 7777) % 1000 < 5) c = 7;
                 } else {
-                    const int fx = x / 26, fy = static_cast<int>(std::floor((y - 60) / 5.0));
+                    const int fx = x / 26, fy = static_cast<int>(std::floor((y - m.y - 60) / 5.0));
                     c = tab(((fx + fy) % 3 + 3) % 3 == 0 ? 3 : 1, 8);
                     if (notte) c = luce_(3, u8(c));
                 }
@@ -2086,8 +3007,10 @@ void Cockpit::disegna_fuori(Tela& t, std::string_view vista_id, const StrumentiV
         return;
     }
     // il fuori del frontale (tavola 3): righe dello schermo spostate per le viste alta e basso
-    const int dy = vista_id == "basso" ? 118 - m.y : vista_id == "alta" ? -24 : 0;
-    constexpr double CX = 320, CY = 130, FOCALE = 8 / (PI / 180.0);
+    const Rettangolo hf = zona("frontale", "hud"), h = zona(vista_id, "hud");
+    const int dy = vista_id == "basso" ? riga_basso() - m.y : h.w > 0 ? hf.y - h.y : 0;
+    const double CX = m.x + m.w / 2.0, CY = hf.y + hf.h / 2.0 - 19;
+    constexpr double FOCALE = 8 / (PI / 180.0);
     const Colormap& nebbia = notte ? nebbia_notte_ : nebbia_giorno_;
     const int livello = notte ? 3 : LUCE_NORMALE;
     const double visib = notte ? 6000.0 : 26000.0;
@@ -2135,7 +3058,7 @@ void Cockpit::disegna_fuori(Tela& t, std::string_view vista_id, const StrumentiV
                 // stelle e Luna (0,5°: 4 px di diametro, con un alone a retino)
                 const std::int64_t hs = hash_campo(x, ys + 5555);
                 if (elev > 4 && hs % 1000 < 4) c = hs % 10 < 3 ? 15 : 7;
-                const double d = std::hypot(x - 470.0, ys - 46.0);
+                const double d = std::hypot(x - CX - 150.0, ys - 46.0);
                 if (d < 9 && soglia < (9 - d) * 1.2) c = CIELO + 15;
                 if (d <= 2.3) c = 15;
             }

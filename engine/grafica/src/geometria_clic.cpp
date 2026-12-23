@@ -78,7 +78,7 @@ void GeometriaClic::ogni_comando(std::string_view vista_id, const PosizioneManet
         }
     for (const auto& e : tabella_0830 && elementi_0830 ? *elementi_0830 : *elementi) {
         const Rettangolo z = zona(vista_id, e.zona);
-        if (z.w <= 0) continue;
+        if (z.w <= 0 || (e.zona_w > 0 && e.zona_w != z.w)) continue;
         if (f(e.id, e.tipo, e.w > 0 ? Rettangolo{z.x + e.x, z.y + e.y, e.w, e.h} : z, z)) return;
     }
     // sotto la firma le spie a pulsante: RAD, LAS e AP; il resto si legge

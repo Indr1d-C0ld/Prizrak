@@ -19,7 +19,6 @@ using namespace prizrak;
 
 namespace {
 constexpr double GR = std::numbers::pi / 180.0;
-constexpr bool SULLA_640 = LARGHEZZA_TELA == 640 && ALTEZZA_TELA == 480;
 
 bool dentro(const Rettangolo& r, const Rettangolo& foglio) { return r.w > 0 && r.h > 0 && r.x >= foglio.x && r.y >= foglio.y && destra(r) <= destra(foglio) && fondo(r) <= fondo(foglio); }
 bool si_toccano(const Rettangolo& a, const Rettangolo& b) { return a.x < destra(b) && b.x < destra(a) && a.y < fondo(b) && b.y < fondo(a); }
@@ -138,27 +137,21 @@ TEST_CASE("nodo 111: la focale è una, e dà i numeri di prima fino all'ultima c
         const Rettangolo m = c.zona(vista, "mondo"), h = c.zona(vista, "hud");
         if (m.w <= 0) continue;
         INFO(vista);
-        if (SULLA_640) {
-            CHECK(m.w == LARGHEZZA_TELA);   // il mondo è largo quanto la tela: perciò le due formule coincidevano
-            // la camera con i gradi di prima e quella con la focale: gli stessi punti, gli stessi raggi
-            const Camera prima({1000.0, 2000.0, 1500.0}, 33.0, -4.0, 17.0, m, 64.0 * m.w / 640.0), dopo({1000.0, 2000.0, 1500.0}, 33.0, -4.0, 17.0, m, Focale{FOCALE_MONDO});
-            CHECK(prima.focale() == dopo.focale());
-        }
+        // dalla 1.8.0 la focale è la stessa anche dove il mondo è largo 640, nelle viste in cornice
+        CHECK(Camera({1000.0, 2000.0, 1500.0}, 33.0, -4.0, 17.0, m, Focale{FOCALE_MONDO}).focale() == FOCALE_MONDO);
         if (h.w <= 0) continue;
         ++col_vetro;
-        const double giu = std::atan((m.y + m.h / 2.0 - (h.y + h.h / 2.0)) / (SULLA_640 ? m.w / 2.0 / std::tan(64.0 / 2.0 * std::numbers::pi / 180.0) : FOCALE_MONDO)) * 180.0 / std::numbers::pi;
+        const double giu = std::atan((m.y + m.h / 2.0 - (h.y + h.h / 2.0)) / FOCALE_MONDO) * 180.0 / std::numbers::pi;
         CHECK(c.sguardo(vista).giu == giu);
     }
     CHECK(col_vetro >= 2);   // le viste con l'HUD: la frontale e quella col cruscotto basso
 }
 
-TEST_CASE("nodo 111: la tela del gioco è ancora 640 × 480, e la tavola delle schermate a terra la riempie") {
-#ifndef PRIZRAK_TELA_DI_PROVA
-    CHECK(LARGHEZZA_TELA == 640);
-    CHECK(ALTEZZA_TELA == 480);
-    CHECK(FOCALE_MONDO == TELA_640.focale);
-    CHECK(uguali(TAVOLA, TELA));
-#endif
+TEST_CASE("nodo 111: la tela del gioco è 960 × 540 (nodo 112), e la tavola delle schermate a terra ci sta in mezzo") {
+    CHECK(LARGHEZZA_TELA == 960);
+    CHECK(ALTEZZA_TELA == 540);
+    CHECK(FOCALE_MONDO == TELA_960.focale);
+    CHECK(uguali(TAVOLA, {160, 28, 640, 480}));
     CHECK(dentro(TAVOLA, TELA));
     CHECK((TAVOLA.x % 4 == 0 && TAVOLA.y % 4 == 0));   // i retini 4 × 4 cadono negli stessi posti
     // la geometria dei nastri vecchi non viene da qui
@@ -238,17 +231,15 @@ TEST_CASE("nodo 111: i rettangoli derivati sono quelli scritti a mano nella 1.6.
     CHECK(e(tavolo::campo(3, 2), 430, 240, 66, 18));
     CHECK(e(tavolo::SALTA, 400, 420, 180, 16));
     CHECK(e(tavolo::CONSEGNA, 60, 420, 200, 16));
-    // in volo: dalla tela
-    CHECK(uguali(PIENO_PAGINA, {0, 40, LARGHEZZA_TELA, ALTEZZA_TELA - 80}));
+    // in volo: il pieno schermo nella tavola, in cornice fino al nodo 113; il blocco nell'angolo della tela
+    CHECK(e(PIENO_PAGINA, 0, 40, 640, 400));
     CHECK(uguali(BLOCCO_APPUNTI, {LARGHEZZA_TELA - 268, 8, 262, 206}));
-    if (SULLA_640) {
-        CHECK(uguali(divina::CARTA, {0, 16, 448, 368}));
-        CHECK(uguali(divina::PANNELLO, {448, 16, 192, 368}));
-        CHECK(uguali(divina::STRISCE, {56, 416, 576, 44}));
-        CHECK((pausa::X == 220 && pausa::Y == 170));
-        CHECK((CARTA_PROVA_X == 320 && CARTA_PROVA_Y == 220));
-        CHECK(STRISCIA_COMPITO_FONDO == 296);
-    }
+    // il replay segue la tela: il pannello resta largo 192, la carta prende il resto
+    CHECK(divina::PANNELLO.w == 192);
+    CHECK(divina::CARTA.w == LARGHEZZA_TELA - 192);
+    CHECK((pausa::X == 380 && pausa::Y == 200));
+    CHECK((CARTA_PROVA_X == 480 && CARTA_PROVA_Y == 248));
+    CHECK(STRISCIA_COMPITO_CORNICE == 296);
 }
 
 // Una spia per il nodo 112: quello che non viene ancora dalla tela è nel telaio del cockpit (data/cockpit/prizrak.toml), e ci sta dentro

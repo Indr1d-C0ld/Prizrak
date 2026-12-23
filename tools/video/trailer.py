@@ -16,7 +16,7 @@ import scipy.signal as sg
 
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FPS = 30
-LARGO, ALTO = 1280, 960          # la tela 640×480 del motore, due volte
+LARGO, ALTO = 1920, 1080         # la tela 960×540 del motore, due volte (dalla 1.8.0)
 MARGINE = 0.6                    # la dissolvenza del motore all'inizio e alla fine di ogni inquadratura
 CHIAVI_MOTORE = {"tipo", "da", "ora", "kmh", "a_terra", "visiera", "blocco", "guerra", "vista", "zona", "regola", "guasti", "comandi", "pagine",
                  "livello", "foglio", "radio", "carta_zoom", "celle", "missione", "fase", "nastro", "t", "velocita", "prima", "pagina", "scheda",
@@ -68,9 +68,9 @@ def etichette(scene, tagli):
     t = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080", "WrapStyle: 0", "",
          "[V4+ Styles]",
          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-         # titolo ambra spaziato, riga bianca sotto; fondo nero al 70% stretto attorno alle lettere, in basso a sinistra dentro il 4:3
-         "Style: Titolo,Liberation Sans Narrow,38,&H0030B4FF,&H000000FF,&H00000000,&H4C000000,1,0,0,0,100,100,4,0,3,10,0,1,262,262,112,1",
-         "Style: Testo,Liberation Sans Narrow,29,&H00F0F0F0,&H000000FF,&H00000000,&H4C000000,0,0,0,0,100,100,0,0,3,10,0,1,262,262,62,1",
+         # titolo ambra spaziato, riga bianca sotto; fondo nero al 70% stretto attorno alle lettere, in basso a sinistra dentro l'immagine
+         "Style: Titolo,Liberation Sans Narrow,38,&H0030B4FF,&H000000FF,&H00000000,&H4C000000,1,0,0,0,100,100,4,0,3,10,0,1,42,42,112,1",
+         "Style: Testo,Liberation Sans Narrow,29,&H00F0F0F0,&H000000FF,&H00000000,&H4C000000,0,0,0,0,100,100,0,0,3,10,0,1,42,42,62,1",
          "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     for s, (a, b) in zip(scene, tagli):
         e = s.get("etichetta")
@@ -125,14 +125,14 @@ def main():
         subprocess.run([os.path.join(R, "engine", "build", "prizrak"), "--dati", os.path.join(R, "data"), "--regia", regia, grezzo, tempi, "2"], check=True)
         inizi = [float(r.split("\t")[1]) for r in open(tempi)]
 
-        # un pezzo per inquadratura, a 1280×960 e 30 al secondo, di esattamente tanti fotogrammi
+        # un pezzo per inquadratura, a 1920×1080 e 30 al secondo, di esattamente tanti fotogrammi
         pezzi = []
         for k, (s, n) in enumerate(zip(copione, fotogrammi)):
             p = os.path.join(d, f"pezzo{k:03d}.mkv")
             if s.get("tipo", "volo") == "foto":
                 foto = os.path.join(R, s["foto"])
-                # la spinta: dal 100 al 106%, su un'immagine ingrandita quattro volte a pixel pieni, poi riportata a 1280×960
-                filtro = (f"scale={LARGO * 2}:{ALTO * 2}:flags=neighbor,"
+                # la spinta: dal 100 al 106%, su un'immagine ingrandita quattro volte a pixel pieni, poi riportata a 1920×1080; un'istantanea di prima della 1.8.0 è 4:3, e prende due bande nere
+                filtro = (f"scale={LARGO * 2}:{ALTO * 2}:flags=neighbor:force_original_aspect_ratio=decrease,pad={LARGO * 2}:{ALTO * 2}:-1:-1:black,"
                           f"zoompan=z='1+0.06*on/{max(n - 1, 1)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={LARGO}x{ALTO}:fps={FPS},format=yuv420p")
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", foto, "-vf", filtro, "-frames:v", str(n),
                                 "-c:v", "libx264", "-crf", "12", "-preset", "fast", p], check=True)
@@ -149,7 +149,7 @@ def main():
 
         sotto = os.path.join(d, "etichette.ass")
         open(sotto, "w").write(etichette(copione, tagli))
-        filtro = f"[0:v]scale=1440:1080:flags=lanczos,pad=1920:1080:240:0:black,subtitles={sotto}[v];[1:a]afade=t=out:st={durata - 1.5:.2f}:d=1.5[a]"
+        filtro = f"[0:v]subtitles={sotto}[v];[1:a]afade=t=out:st={durata - 1.5:.2f}:d=1.5[a]"
         # senza i capitoli e i metadati del brano: il file scaricato ne ha, e diventerebbero una traccia di testo vuota
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", montato, "-i", brano, "-filter_complex", filtro, "-map", "[v]", "-map", "[a]",
                         "-map_chapters", "-1", "-map_metadata", "-1",
@@ -159,7 +159,7 @@ def main():
             pics = []
             for k, (a, b) in enumerate(tagli):
                 q = os.path.join(d, f"g{k:03d}.png")
-                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{(a + b) / 2:.3f}", "-i", uscita, "-frames:v", "1", "-vf", "crop=1440:1080:240:0,scale=320:240", q], check=True)
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{(a + b) / 2:.3f}", "-i", uscita, "-frames:v", "1", "-vf", "scale=320:180", q], check=True)
                 pics.append(q)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-pattern_type", "glob", "-i", os.path.join(d, "g*.png"), "-filter_complex", "tile=10x7",
                             "-frames:v", "1", uscita.replace(".mp4", "_griglia.png")], check=True)

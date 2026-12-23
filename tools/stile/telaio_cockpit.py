@@ -1,7 +1,7 @@
 """Tavole del telaio strutturale del cockpit, lette da data/cockpit/prizrak.toml (docs/03_telaio_cockpit.md).
 
 T1: pianta dell'abitacolo e prospetto del pannello frontale, in stile cianografia.
-T2: le viste dello schermo 640×480 con le loro zone, in scala.
+T2: le viste dello schermo 960×540 con le loro zone, in scala.
 """
 import math
 import os
@@ -119,15 +119,18 @@ def t1(f, dati):
 def t2(f, dati):
     pal = P.costruisci("giorno")
     t = Tela()
-    _foglio(t, f, "T2 — VISTE DELLO SCHERMO E ZONE", "640×480 IN SCALA 1:4 · DA DATA/COCKPIT/PRIZRAK.TOML")
+    _foglio(t, f, "T2 — VISTE DELLO SCHERMO E ZONE", "960×540 IN SCALA 1:6 · DA DATA/COCKPIT/PRIZRAK.TOML")
     b7 = f["gost_b7"]
     viste = dati["vista"]
-    s = 0.25
+    s = 1 / 6
     for i, v in enumerate(viste):
         col, riga = i % 3, i // 3
         x0, y0 = 22 + col * 206, 48 + riga * 136
         b7.disegna(t, x0, y0 - 11, f"{v['tasto']}  {v['nome'].upper()[:30]}", LINEA)
-        t.cornice(x0, y0, int(640 * s), int(480 * s), LINEA)
+        t.cornice(x0, y0, int(960 * s), int(540 * s), LINEA)
+        if "riquadro" in v:  # le viste non ancora ricomposte: 640×480 in cornice
+            qx, qy, qw, qh = v["riquadro"]
+            t.cornice(int(x0 + qx * s), int(y0 + qy * s), int(qw * s), int(qh * s), TENUE)
         for zid, zx, zy, zw, zh, cosa in v["zone"]:
             rx, ry, rw, rh = int(x0 + zx * s), int(y0 + zy * s), int(zw * s), int(zh * s)
             evidenza = zid in ("mondo", "immagine", "carta")

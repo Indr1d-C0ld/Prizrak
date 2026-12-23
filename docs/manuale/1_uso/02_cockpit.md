@@ -4,7 +4,7 @@
 3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
 la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9); le scritte dei pannelli rimesse in ordine alla
 0.83.1 (§2.9.1); la leva SONDA e il pulsante FARO SONDA del rifornimento in volo dalla 0.90.0 (§2.5, §2.7, §2.9; capitolo 16); la spia «СЦЕПКА» e il
-totalizzatore del travaso dalla 0.90.1 (§2.4), e la voce CONTATTO COL CESTELLO fra le regole (§2.10); gli MFD sul tablet Android dalla revisione del 12/12/2026, facoltativi e in collaudo (§2.3.2, `docs/12_mfd_tablet_android.md`). Riletto contro la 0.104.0. Le figure sono le tavole della guida di stile.*
+totalizzatore del travaso dalla 0.90.1 (§2.4), e la voce CONTATTO COL CESTELLO fra le regole (§2.10); gli MFD sul tablet Android dalla revisione del 12/12/2026, facoltativi e in collaudo (§2.3.2, `docs/12_mfd_tablet_android.md`). Riletto contro la 0.104.0; **dalla 1.8.0 lo schermo è 960 × 540, 16:9, e la fila principale ha sei colonne** (§2.3). Le figure sono istantanee del gioco.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -14,8 +14,8 @@ sulle console e si guarda quando c'è tempo.
 
 | Tasto | Vista | Quando usarla |
 |---|---|---|
-| F1 | **Cockpit frontale**: fuori, HUD, e la fila degli strumenti principali | sempre, è la vista di lavoro |
-| F2 | **Vista alta**: il pannello si abbassa, resta una striscia | bassa quota tra le valli, quando serve vedere fuori |
+| F1 | **Cockpit frontale**: fuori, HUD, e le sei colonne di strumenti | sempre, è la vista di lavoro |
+| F2 | **Vista alta**: il pannello si abbassa, resta una striscia di tre display | bassa quota tra le valli, quando serve vedere fuori |
 | F3 | **Carta di tutto il teatro**, con zoom e spostamento col mouse (§6.7) | pianificare, controllare la rotta, ritrovarsi |
 | F6 | **Sensore a pieno schermo** | cercare e inseguire un bersaglio con la torretta |
 | F7 | **Pannello completo**: lo sguardo in basso | motori, carburante, armamento, carrello, strumenti di riserva |
@@ -25,8 +25,21 @@ sulle console e si guarda quando c'è tempo.
 | F5 | *Vista esterna* (non è una vista del cockpit): di nuovo `F5` cambia inquadratura | guardare l'aereo, le baie, la bomba in volo |
 | F11 | *Banco di prova della torretta* (non è una vista del cockpit) | provare i comandi e leggere la diagnostica dei dispositivi |
 
-*Figure: `tavole/03_cockpit_giorno.png`, `tavole/04_cockpit_notte.png`, `tavole/cockpit/` (F7, F8, F9 di giorno e di
-notte), `tavole/telaio/t2_viste.png` (tutte le viste in scala).*
+![Il cockpit frontale di giorno](../../immagini/tela_960/cabina_frontale_giorno.png)
+
+*Il cockpit frontale (F1) della 1.8.0, di giorno. Da sinistra: motori, volo, i due MFD, minacce e firma, armi e SAU.*
+
+![La vista alta](../../immagini/tela_960/cabina_alta_sera.png)
+
+*La vista alta (F2), di sera: la striscia ha tre display, VOLO, ARMI e MOTORI, e l'SPO-15.*
+
+Altre figure: di notte al §2.7; tutte le viste in scala, con le loro zone, in `tavole/telaio/t2_viste.png`. Le tavole della guida di stile
+(`tavole/03_cockpit_giorno.png`, `tavole/04_cockpit_notte.png`, `tavole/cockpit/`) sono i disegni di partenza, a 640 × 480.
+
+**Che cosa è largo e che cosa no** (*versione 1.8.0*). La tela è 960 × 540 e si vedono **76°** di traverso invece di 64°. Il frontale, la vista alta,
+le due viste di lato e l'esterna la riempiono. La carta (`F3`), il sensore (`F6`), il pannello completo (`F7`), le console (`F8`, `F9`) e l'MFD a
+pieno schermo sono ancora quelli di prima, 640 × 480, **in cornice** in mezzo alla cabina; lo stesso i fogli a terra, sul loro tavolo. Si
+ricomporranno in seguito. Comandi e tasti sono gli stessi.
 
 **Sempre visibili** in ogni vista interna: l'avvisatore SPO-15, la striscia Ekran dei guasti, velocità, quota,
 carburante e arma scelta. Sapete sempre dove andate, chi vi vede e cosa avete armato.
@@ -52,6 +65,9 @@ e a 50 metri dal suolo pochi secondi bastano.
 
 ## 2.3 La fila principale (vista F1)
 
+Dalla 1.8.0 le colonne sono **sei**, larghe uguali. Le quattro di mezzo sono quelle di prima, punto per punto; ai lati ci sono **MOTORI** e **ARMI E SAU**, che
+fino alla 1.7.0 si guardavano abbassando gli occhi (`F7`). Il §2.3.0 le racconta.
+
 La **palpebra** è la striscia in alto: l'Ekran coi guasti, il **quadrante del punto** (il prossimo punto di rotta e lo scarto sul piano, capitolo 12, §12.4),
 le spie PERICOLO e ATTENZIONE, carburante e cartucce. Il quadrante è una scelta di gioco, non la copia di uno strumento documentato.
 
@@ -65,13 +81,13 @@ sovietici dell'epoca (ILS-31). Di esso vedete:
 - la **traversa** sotto, e i due **bracci** che scendono all'unità di proiezione;
 - una **tinta** appena percettibile: dentro la lastra il fuori è un filo più scuro che attorno.
 
-La lastra **coincide col campo dell'HUD**: 240 punti per 226, cioè 26,4° per 24,9°, lo stesso rettangolo di prima. Nessun simbolo
-si è spostato; il telaio sta tutto fuori dal campo, due punti per parte, e non copre scritte né scale. Bracci e traversa stanno
+La lastra **coincide col campo dell'HUD**: 26,4° per 24,9°, gli stessi gradi di sempre; dalla 1.8.0 sono 288 punti per 271, erano 240 per 226, e
+tutto quel che sta sul vetro è più fine. Nessun simbolo si è spostato; il telaio sta tutto fuori dal campo, due punti per parte, e non copre scritte né scale. Bracci e traversa stanno
 davanti al muso, che è già scuro. Niente riflessi sulla lastra: le scritte si leggono come prima, col loro bordo scuro (capitolo 3,
 §3.5). Con l'HUD **spento o guasto** il vetro resta lì, vuoto. Si vede anche dalla **vista alta** (`F2`), dove i bracci sono più
 lunghi perché il pannello è abbassato, e guardando in basso (`F7`), dove nella striscia di mondo passano i due montanti. Dalle
 viste di fianco (`[`, `]`) e dalle console (`F8`, `F9`) non si vede: la lastra sta entro 14° dall'asse, e quelle viste guardano
-a 90° e a 75° con 32° di campo per parte. Nella vista esterna (`F5`) non c'è: il modello dell'aereo non ha l'HUD.
+a 90° e a 75°, con 38° e 27° di campo per parte. Nella vista esterna (`F5`) non c'è: il modello dell'aereo non ha l'HUD.
 Forma e misure del vetro vero non le ho trovate in una fonte pubblica: telaio, smussi e tinta sono PROPOSTA DI GIOCO, e il campo
 del gioco non è stato allargato né ristretto per farli tornare.
 
@@ -93,16 +109,54 @@ trovato in una fonte pubblica (una ricerca in rete, il 10/11/2026): i quattro co
 
 Da sinistra a destra, sotto la palpebra:
 
-1. **Strumenti di volo.** In alto l'orizzonte **KPP** con la convenzione sovietica: il beccheggio si legge su un nastro
+1. **Motori** (*dalla 1.8.0*): giri, temperatura dei gas, fuoco, postbruciatore, i cinque serbatoi, idraulica e olio (§2.3.0).
+2. **Strumenti di volo.** In alto l'orizzonte **KPP** con la convenzione sovietica: il beccheggio si legge su un nastro
    bianco sopra e nero sotto che sale e scende, ma **in virata ruota la sagoma dell'aereo, non l'orizzonte**; la scala
    del rollio è in basso. Se venite da simulatori occidentali, i primi voli sembreranno al contrario: in virata a
    destra la sagoma si inclina a destra e l'orizzonte resta piatto. Sotto, velocità in km/h, quota barometrica in
    metri, quota radar.
-2. **MFD sinistro, verde**: la carta con rotta, minacce note e bersaglio; navigazione; piano di volo; RCS; radar.
-3. **MFD destro, ambra**: le pagine della torretta (capitolo 7) e del sensore infrarosso.
-4. **Minacce e firma**, su un pannello turchese più vecchio: l'**SPO-15** e l'**indicatore di firma**, che mostra
+3. **MFD sinistro, verde**: la carta con rotta, minacce note e bersaglio; navigazione; piano di volo; RCS; radar.
+4. **MFD destro, ambra**: le pagine della torretta (capitolo 7) e del sensore infrarosso.
+5. **Minacce e firma**, su un pannello turchese più vecchio: l'**SPO-15** e l'**indicatore di firma**, che mostra
    quanto siete visibili, settore per settore, verso i radar che conoscete. Sotto, le spie del radar (emissione),
    del laser e dell'autopilota.
+6. **Armi e SAU** (*dalla 1.8.0*): la sagoma con le stazioni, INSER. ARM., le baie, quattro tasti dell'autopilota, il canale della radio, l'ora e tre spie
+   (§2.3.0).
+
+### 2.3.0 Le due colonne nuove (*versione 1.8.0*)
+
+![Le due colonne nuove](../../immagini/tela_960/cabina_colonne.png)
+
+*MOTORI e ARMI E SAU, ingrandite tre volte.*
+
+**Niente è inventato.** Le due colonne non aggiungono apparati: mostrano grandezze che il gioco calcola già e comandi che c'erano già in `F7`, in `F8` o
+sulla pagina SAU. Un clic qui e un clic là sono lo stesso comando, col suo scatto, e sul nastro restano uguali. Ogni pezzo ha il suo cartellino; uno strumento col clic
+dice il valore esatto. Con la rotella si ingrandiscono come le altre zone (§2.2).
+
+**MOTORI.**
+
+| Pezzo | Che cosa dice o che cosa fa |
+|---|---|
+| **GIRI %**, **T GAS ×100** | giri e temperatura dei gas, due lancette ciascuno, numerate 1 e 2: gli stessi strumenti di `F7` |
+| **FUOCO** 1 e 2 | la spia è anche il pulsante: una scarica dell'estintore di quel motore |
+| **PC** 1 e 2 | accese col postbruciatore di quel motore |
+| **T0**, **T1**, **T2**, **T3**, **ALI** | quanto è pieno ogni serbatoio. Il bozzetto ne aveva due, uno per motore: il Prizrak ne ha cinque, e il carburante per motore non esiste |
+| **TOT** | il carburante in tutto, in kg |
+| **IDRAUL.** | la pressione dei due impianti |
+| **OLIO** | quanto olio resta ai due motori, da vuoto a pieno: il gioco conosce il livello, non la pressione. Nel rosso, sotto un quarto, i cuscinetti scaldano |
+| **POMPE**, **BARIC.**, **GEN**, **BATT.** | verdi quando va tutto bene: le quattro pompe accese, il baricentro nei limiti, i due generatori e la batteria inseriti. Gli interruttori restano in `F8` e `F9` |
+
+**ARMI E SAU.**
+
+| Pezzo | Che cosa dice o che cosa fa |
+|---|---|
+| la sagoma | l'aereo dall'alto con quel che resta su ogni stazione, L1, B1, L2, B2; la stazione scelta è in chiaro. Un clic a destra passa alla stazione dopo, a sinistra a quella prima, come **STAZ.** di `F7` |
+| **INSER. ARM.** | inserisce e disinserisce l'armamento |
+| **BAIE** | AUT, APR, CHI: apre o chiude, come `B` |
+| **ORIZZ.**, **QUOTA**, **ROTTA**, **SUOLO** | i modi dell'autopilota: il ritorno all'orizzonte della cloche, la quota di adesso, i punti del piano, l'inseguimento del terreno (che **emette**, §2.6). Verde quello inserito. Di nuovo, si stacca; SUOLO gira fra regolazione morbida, dura e spento (capitolo 3, §3.4) |
+| **CANALE** | il canale della radio, come la manopola di `F8`: a destra avanti, a sinistra indietro |
+| **ORA** | l'ora di bordo; un clic è quello sull'orologio di riserva, il cronometro |
+| **CARR.**, **FLAP**, **FRENO** | tre spie: il carrello (una luce per gamba, verdi giù e bloccate), i flap fuori, l'aerofreno aperto. Si leggono e basta |
 
 Tutti gli MFD hanno la stessa grammatica: cinque tasti sopra e cinque sotto, l'etichetta scritta sullo schermo accanto
 al tasto, il tasto PAG sempre in basso a destra.
@@ -214,6 +268,10 @@ anche il **radar aria-aria** (pulsante PUL, capitolo 9, §9.16): parte spento, e
 
 ## 2.7 Di notte
 
+![Il cockpit di notte](../../immagini/tela_960/cabina_frontale_notte.png)
+
+*La stessa cabina di notte, con l'ultravioletto a 2.*
+
 Il cockpit è illuminato a luce ultravioletta: pannelli quasi neri, scritte e scale fluorescenti verde-giallo. Display
 e spie si attenuano; l'HUD si regola. La manopola **ROSSA** sulla console sinistra (`F8`, pannello LUCI, o il tasto `J`) va da 0 a 3: più è alta, meglio si
 legge la carta `F3`, e meno si vede fuori: resta il 60%, il 40% e il 25% della luce, e dopo averla spenta l'occhio torna
@@ -249,13 +307,13 @@ che cambiano a ogni fotogramma.
 
 | Vista | Il mondo | Che cosa si muove |
 |---|---|---|
-| F1 frontale | sotto il tettuccio, 64° di campo | HUD; MFD sinistro sulla pagina CART (§6.7), MFD destro sull'immagine della torretta (capitolo 7); SPO-15 e indicatore di firma (capitolo 6); strumenti di volo, palpebra con l'Ekran e il carburante |
-| F2 alta | 640 × 420, lo sguardo un po' più in basso perché l'asse cada al centro dell'HUD | HUD; striscia con SPO-15, Ekran, velocità, quota, carburante e arma |
+| F1 frontale | sotto il tettuccio, 960 × 360, 76° di campo | HUD; motori, armi e SAU (§2.3.0); MFD sinistro sulla pagina CART (§6.7), MFD destro sull'immagine della torretta (capitolo 7); SPO-15 e indicatore di firma (capitolo 6); strumenti di volo, palpebra con l'Ekran e il carburante |
+| F2 alta | 960 × 480, lo sguardo un po' più in basso perché l'asse cada al centro dell'HUD | HUD; la striscia: Ekran, SPO-15 e tre display, **VOLO** (velocità, Mach, quota, radioaltimetro, prua), **ARMI** (la stazione e quel che resta) e **MOTORI** (giri, carburante, modo del SAU, canale, ora) |
 | F3 carta | — | la carta di controllo di tutto il teatro e il suo margine (§6.7), la striscia |
 | F6 sensore | — | l'immagine della torretta a pieno schermo con il brandeggio e gli angoli; la striscia |
 | F7 pannello completo | la striscia sopra la palpebra | la fila principale come in F1, motori (giri, temperatura dei gas, idraulica), carburante, selettore delle stazioni con le KAB rimaste e quello delle baie, strumenti di riserva |
 | F8 e F9 console | una striscia del fuori, 75° di lato con l'orizzonte in vista | sola strumentazione: manette, avviamento, contromisure, radio e gli altri pannelli (§2.5, §2.9) |
-| `[` e `]` viste laterali | 640 × 420, 90° di lato e 12° in basso | il fuori, con il davanzale della calotta in basso; striscia come in F2. Lo stesso tasto riporta a F1 |
+| `[` e `]` viste laterali | 960 × 480, 90° di lato e 12° in basso | il fuori, con il davanzale della calotta in basso; striscia come in F2. Lo stesso tasto riporta a F1 |
 
 - **Il mouse a sfera** (tasto sinistro tenuto) afferra l'immagine della torretta dove la vista la mostra: l'MFD destro
   in F1 e F7, lo schermo intero in F6.
@@ -279,7 +337,7 @@ che cambiano a ogni fotogramma.
 
 *Nodo 13 del motore, versione 0.13.0 (4/11/2026).*
 
-**La calotta** non è più un arco disegnato a mano: è il tettuccio del modello del Prizrak (`data/modelli/prizrak.toml`, dossier 01 §7.8), visto dall'occhio del pilota con la stessa camera del mondo. Senza montanti trasversali: in avanti si vedono il davanzale a V, i due montanti obliqui che salgono verso la cima, sopra la testa, e la giunzione al centro, a puntini. I montanti sono fasce scure col bordo chiaro verso la cabina, più spesse in basso. I pannelli di vetro tingono appena il fuori: pochissimo davanti, dove c'è l'HUD, di più di lato e dietro. Telaio e tinta sono disegno di gioco: lo spessore non viene dal modello, che ha solo le facce. La posizione dell'occhio è una stima (`data/cockpit/prizrak.toml`, sezione `calotta`).
+**La calotta** non è più un arco disegnato a mano: è il tettuccio del modello del Prizrak (`data/modelli/prizrak.toml`, dossier 01 §7.8), visto dall'occhio del pilota con la stessa camera del mondo. Senza montanti trasversali: in avanti si vedono il davanzale a V e i due montanti obliqui che salgono verso la cima, sopra la testa. *Dalla 1.8.0* i montanti sono tubi verniciati, col riflesso da un lato, l'ombra dall'altro e i bulloni, e passano fuori dal vetro dell'HUD; negli angoli in alto si vede l'arco del tettuccio (STIMA). I pannelli di vetro tingono appena il fuori: pochissimo davanti, dove c'è l'HUD, di più di lato e dietro. Telaio e tinta sono disegno di gioco: lo spessore non viene dal modello, che ha solo le facce. La posizione dell'occhio è una stima (`data/cockpit/prizrak.toml`, sezione `calotta`).
 
 **Niente sguardo libero, per scelta.** Si guarda fuori con viste fisse, come nei simulatori dell'epoca: `[` a sinistra e `]` a destra, sopra la strumentazione. Le viste di sola strumentazione (`F7`, `F8`, `F9`) restano com'erano. Il disegno, stando alla geometria del modello, non mostra le ali: da dove siede il pilota il bordo d'attacco sta fra 140° e 150° dal muso, dietro le spalle.
 
@@ -291,6 +349,7 @@ che cambiano a ogni fotogramma.
 
 | Dove | Comando | Che cosa fa |
 |---|---|---|
+| `F1`, MOTORI e ARMI E SAU | **FUOCO**, **INSER. ARM.**, **BAIE**, la sagoma, **ORIZZ. QUOTA ROTTA SUOLO**, **CANALE**, **ORA** | *Dalla 1.8.0*, gli stessi comandi di `F7`, `F8` e della pagina SAU, davanti agli occhi: §2.3.0 |
 | `F7`, ARMAMENTO | **INSER. ARM.** | Inserisce e disinserisce l'armamento. Disinserito, lo sgancio è negato e l'HUD scrive ARMAMENTO DISINSERITO. La missione parte inserita |
 | `F7`, ARMAMENTO | **BAIE** | Apre o chiude le baie, come `B` |
 | `F7`, ARMAMENTO | **SPORT.** | Lo sportello del cannone, come `U` |
@@ -394,13 +453,39 @@ Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. 
 
 **Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Il sonoro: volume generale, volume degli effetti (capitolo 3, §3.15), volume e altezza del Morse dell'ARK, le voci della radio (accese, o spente: un borbottio). La missione: partenza dalla base o in volo (capitolo 3, §3.10), fine sulla pista o all'ultimo punto (§3.13). La musica, il suo volume e la scheda sonora (§2.15). Le scritte della mascherina, tastiera italiana o americana.
 
-**Grafica** (*nodo 47, versione 0.47.0*). Uscita nitida o sfumata (anche `F10`), scala della finestra, schermo intero, attesa del monitor, luminosità. Dettaglio del terreno e del mondo: sopra le città il mondo è quel che pesa di più. Ombre dei modelli e del rilievo, nubi piene o semplici (0.70.0), bordo del casco, riflessi e pioggia sul vetro, la riga delle immagini al secondo. Valgono subito e non cambiano il volo.
+**Grafica** (*nodo 47, versione 0.47.0*). Uscita nitida o sfumata (anche `F10`), scala della finestra, schermo intero, attesa del monitor, luminosità: §2.10.1. Dettaglio del terreno e del mondo: sopra le città il mondo è quel che pesa di più. Ombre dei modelli e del rilievo, nubi piene o semplici (0.70.0), bordo del casco, riflessi e pioggia sul vetro, la riga delle immagini al secondo. Valgono subito e non cambiano il volo.
 
-**Immagine** (*nodo 65, versione 0.65.0*). Sempre i 640×480 e la palette del gioco, ma di serie **senza scalettatura**: dietro ogni gradino viene ricostruita la linea vera, disegnata a risoluzione più alta. Il retino resta a tutti i suoi livelli, salvo qualche pixel dove finisce contro un altro colore; angoli netti e scritte restano com'erano, e dove non c'è un gradino l'immagine non cambia. SCALETTATURA su ANNI 90 rimette i pixel nudi. I dettagli più sottili di un pixel, come un cavo lontano che compare a tratti, non si possono ricostruire: restano a tratti.
+**Immagine** (*nodo 65, versione 0.65.0*). Sempre i 960×540 e la palette del gioco, ma di serie **senza scalettatura**: dietro ogni gradino viene ricostruita la linea vera, disegnata a risoluzione più alta. Il retino resta a tutti i suoi livelli, salvo qualche pixel dove finisce contro un altro colore; angoli netti e scritte restano com'erano, e dove non c'è un gradino l'immagine non cambia. SCALETTATURA su ANNI 90 rimette i pixel nudi. I dettagli più sottili di un pixel, come un cavo lontano che compare a tratti, non si possono ricostruire: restano a tratti.
 
 SCHERMO sceglie un tubo dell'epoca, già regolato: MONITOR VGA e MONITOR SVGA da scrivania, TV DA CAVO col colore che sbava, TV D'ANTENNA con la neve e le righe che tremano, FOSFORI VERDI e FOSFORI AMBRA da ufficio. Le righe sotto, A MANO, si regolano una per una: righe di scansione, maschera e suo tipo (griglia, triadi, fessure), curvatura, bagliore, persistenza del fosforo, sbavatura del colore, convergenza, vignetta, rumore, instabilità, colore dei fosfori. Toccandone una, SCHERMO diventa A MANO. Si vede subito, anche su questa pagina, e il puntatore segue il vetro curvo.
 
-Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. I bordi lisci costano circa 5 ms a immagine sul computer di sviluppo; un tubo fra 7 e 9 ms a finestra 2×, e di più con la finestra grande. Se le immagini al secondo calano, un tubo è la prima cosa da spegnere. La maschera si vede bene solo da 2× in su.
+Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. *Dalla 1.8.0* bordi lisci e tubi si calcolano su un altro filo, mentre il gioco disegna l'immagine dopo: non rallentano più il disegno, e quel che si vede arriva un'immagine più tardi, un sessantesimo di secondo. Con SCALETTATURA su ANNI 90 e nessun tubo non c'è attesa. Se le immagini al secondo calano, un tubo è la prima cosa da spegnere. La maschera si vede bene solo da 2× in su.
+
+### 2.10.1 Finestra e schermo intero (*versione 1.8.0*)
+
+Il gioco è 960 × 540 e si ingrandisce **a volte intere**, perché i pixel restino quadrati e netti.
+
+- **La finestra** si apre alla scala più grande che entra nello spazio libero dello schermo, tolti il pannello del sistema e il titolo. **SCALA DELLA FINESTRA** su **LA PIÙ GRANDE** la lascia
+  fare; un numero da 1 a 6 la fissa, ma mai più grande dello spazio che c'è.
+- **Schermo intero, NITIDA** (di serie): la più grande scala intera, in mezzo, con le bande nere attorno.
+- **Schermo intero, SFUMATA** (`F10`): il gioco riempie lo schermo fin dove può senza deformarsi; i bordi dei pixel si ammorbidiscono appena.
+
+| Schermo | Volte, NITIDA | Quanto ne copre |
+|---|---|---|
+| 1280 × 720 | 1 | 56 % |
+| 1920 × 1080 | 2 | tutto |
+| 1920 × 1200 | 2 | 90 % |
+| 2560 × 1440 | 2 | 56 % |
+| 3440 × 1440 | 2 | 42 % |
+| 3840 × 2160 | 4 | tutto |
+
+**La domanda, una volta sola.** Su uno schermo largo almeno 2560 dove i pixel interi coprono meno del 60 % (il 2560 × 1440 è il caso tipico) il gioco, la prima volta, chiede se vuoi lo **SCHERMO PIENO** o i **PIXEL
+INTERI**, con due disegnini di come verrebbe. Clic, oppure frecce e `Invio`; `Esc` lascia com'è. SCHERMO PIENO accende lo schermo intero con l'uscita sfumata. Non lo chiede più: si cambia quando si vuole con `F10` e
+nella scheda GRAFICA.
+
+**Schermi che non sono 16:9:** bande nere sopra e sotto o ai lati. L'immagine non si stira mai, e uno schermo più largo non fa vedere di più.
+
+**Le opzioni di prima** restano. Solo la scala della finestra riparte da LA PIÙ GRANDE: quella di prima contava volte 640 × 480, e il gioco la tiene da parte per chi torna a una versione vecchia.
 
 **Volo e Mondo: le regole** (*nodo 47, versione 0.47.0*). Di serie sono quelle vere, e la pagina lo dice a destra. Cambiandole, si vola un'altra cosa:
 

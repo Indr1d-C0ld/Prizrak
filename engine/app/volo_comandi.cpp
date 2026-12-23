@@ -107,6 +107,11 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
         const int t = static_cast<int>(d / v);
         s.nav_riga[0] = "PR " + p.nome + "  " + numero(d / 1000.0, 1) + " KM  " + due_cifre(std::min(t / 60, 99), t % 60);
     }
+    for (int i = 0; i < 2; ++i) s.olio[i] = std::clamp(sistemi_.olio(i), 0.0, 1.0);
+    const ModoSau modo = aereo_.modo_sau();
+    s.sau_orizzonte = modo == ModoSau::orizzonte, s.sau_quota = modo == ModoSau::quota, s.sau_rotta = modo == ModoSau::rotta, s.sau_suolo = suolo_attivo_;
+    static constexpr const char* NOMI_SAU[5] = {"SPENTO", "ORIZZONTE", "QUOTA", "CIRCUITAZIONE", "ROTTA"};
+    s.sau_nome = suolo_attivo_ ? "SUOLO" : ippodromo_.attivo ? "IPPODROMO" : NOMI_SAU[static_cast<int>(modo)];
     s.baricentro_ok = std::abs(sistemi_.dx_baricentro()) < BARICENTRO_LIMITE_M;
     s.nav_riga[1] = avionica_.nav_persa() ? "NAV PERSA" : avionica_.nav_a_stima() ? "NAV A STIMA" : avionica_.allineamento_perso() ? "NAV NON ALLINEATA" : "NAV INERZIALE";
 }
@@ -491,13 +496,6 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         lettura_id_ = p.id;
         lettura_fino_ = passi_ + 360;
         premuto_r_ = p.r, premuto_fino_ = passi_ + 12;
-    // il clic che si sente: secondo che cos'è
-    for (const auto& e : Cockpit::elementi())
-        if (e.id == p.id) {
-            using T = Cockpit::TipoElemento;
-            suono(e.tipo == T::leva ? "click_leva" : e.tipo == T::rotante ? "click_rotativo" : "click_tasto", 0.8);
-            break;
-        }
         // dalle spie e dalla striscia si va dove se ne sa di più
         if (p.id == "ekran" || p.id == "pericolo" || p.id == "attenzione" || p.id == "carb_striscia") {
             pagina_[1] = STAT;
@@ -510,6 +508,8 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         return;
     }
     premuto_r_ = p.r, premuto_fino_ = passi_ + 12;
+    // il clic che si sente, secondo che cos'è. Uno strumento si legge e non scatta; le manette scorrono
+    if (p.id != "manetta") suono(p.tipo == T::leva ? "click_leva" : p.tipo == T::rotante ? "click_rotativo" : "click_tasto", 0.8);
     // chi tiene da solo la sua posizione
     for (const auto& e : Cockpit::elementi())
         if (e.id == p.id && e.posizioni > 0) {
@@ -583,6 +583,10 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "cl_compensa") annota(regole_.comandi_cabina ? "COMPENSATORE: I COMANDI ELETTRICI COMPENSANO DA SOLI" : "COMPENSATORE: NON COLLEGATO");
     if (id == "cl_ap" || id == "ap") aereo_.sau(ModoSau::spento);
     if (id == "cl_orizzonte") c.volo.orizzonte = true;
+    // 1.8.0: i tasti del SAU sul quadro delle armi. La stessa strada dei tasti: quota tenuta, la rotta del piano, l'inseguimento del terreno
+    if (id == "sau_quota") c.volo.quota = true;
+    if (id == "sau_rotta") comando_rotta();
+    if (id == "sau_suolo") comando_suolo();
     if (id == "cl_laser" || id == "las") c.laser = true;
     // i tasti sulle manette e le contromisure
     if (id == "man_radar" || id == "rad") rm_imposta(radar_meteo_emette() ? 1 : 2);
@@ -751,6 +755,18 @@ std::string VoloProva::lettura(const std::string& id) const {
         const int i = id[1] - '0';
         return std::string("SERBATOIO ") + NOMI[i] + ": " + numeri(s.serbatoi_kg[i]) + " KG" + (sistemi_.serbatoio_isolato(i) ? ", CHIUSO" : "");
     }
+    if (id == "olio") return "OLIO " + numeri(s.olio[0] * 100.0) + " E " + numeri(s.olio[1] * 100.0) + " %" + (s.olio[0] < 0.25 || s.olio[1] < 0.25 ? ": SOTTO UN QUARTO I CUSCINETTI SCALDANO" : "");
+    if (id == "spie_pc") return std::string("POSTBRUCIATORE 1 ") + (s.postbruciatore[0] ? "ACCESO" : "SPENTO") + ", 2 " + (s.postbruciatore[1] ? "ACCESO" : "SPENTO");
+    if (id == "spia_pompe") {
+        std::string chiuse;
+        for (int i = 0; i < 4; ++i)
+            if (s.pompa_spenta[i]) chiuse += " T" + std::to_string(i);
+        return chiuse.empty() ? "LE QUATTRO POMPE VANNO" : "POMPE SPENTE:" + chiuse;
+    }
+    if (id == "spia_gen") return std::string("GENERATORE 1 ") + (s.generatore[0] ? "INSERITO" : "STACCATO") + ", 2 " + (s.generatore[1] ? "INSERITO" : "STACCATO");
+    if (id == "spia_batt") return std::string("BATTERIA ") + (s.batteria ? "INSERITA" : "STACCATA") + ", " + s.volt;
+    if (id == "spia_flap") return s.flap_tacca > 0 ? "FLAP A " + numeri(s.flap_gradi) + "°" : std::string("FLAP SU");
+    if (id == "spia_freno") return s.aerofreno_aperto ? "AEROFRENO APERTO" : "AEROFRENO CHIUSO";
     if (id == "carb_tot") return "CARBURANTE CHE ARRIVA AI MOTORI: " + numeri(s.carburante_kg) + " KG";
     if (id == "baricentro")
         return std::string(s.baricentro_ok ? "BARICENTRO IN LIMITE" : "BARICENTRO FUORI LIMITE: CHIUDI LE POMPE DEI SERBATOI DAVANTI O DIETRO") + ", " + numero(sistemi_.dx_baricentro() * 100.0, 0) + " CM. SEQUENZA " +
@@ -813,6 +829,13 @@ std::string VoloProva::funzione_strumento(const std::string& id) {
         {"aut_spie", "AUTENTICAZIONE. ROSSA: QUALCUNO CHIEDE CHI SEI. VERDE: PER MEZZ'ORA SEI DEI NOSTRI"},
         {"giri", "GIRI DEI MOTORI, IN PERCENTUALE: DUE LANCETTE, NUMERATE 1 E 2. MANUALE 2.4"},
         {"tgas", "TEMPERATURA DEI GAS: DUE LANCETTE, NUMERATE 1 E 2, IN CENTINAIA DI GRADI. MANUALE 2.4"},
+        {"olio", "OLIO DEI MOTORI, QUANTO NE RESTA: DUE LANCETTE, NUMERATE 1 E 2. NEL ROSSO I CUSCINETTI SCALDANO. MANUALE 2.3"},
+        {"spie_pc", "SPIE DEL POSTBRUCIATORE, UNA PER MOTORE. ACCESO, TI VEDONO E TI SENTONO DA LONTANO. MANUALE 2.3"},
+        {"spia_pompe", "SPIA DELLE POMPE: ACCESA, VANNO TUTTE E QUATTRO. GLI INTERRUTTORI SONO IN F8. MANUALE 2.3"},
+        {"spia_gen", "SPIA DEI GENERATORI: ACCESA, SONO INSERITI TUTTI E DUE. GLI INTERRUTTORI SONO IN F9. MANUALE 2.3"},
+        {"spia_batt", "SPIA DELLA BATTERIA: ACCESA, È INSERITA. L'INTERRUTTORE È IN F9. MANUALE 2.3"},
+        {"spia_flap", "SPIA DEI FLAP: ACCESA, SONO FUORI. LA LEVA È IN F8. MANUALE 2.3"},
+        {"spia_freno", "SPIA DELL'AEROFRENO: ACCESA, È APERTO E LA FIRMA SALE. MANUALE 2.3"},
         {"idraulica", "PRESSIONE DEI DUE IMPIANTI IDRAULICI, UNO PER MOTORE. MANUALE 2.4"},
         {"t0", "SERBATOIO T0: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
         {"t1", "SERBATOIO T1: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
@@ -859,6 +882,8 @@ std::string VoloProva::aiuto_pannello(const std::string& zona) {
         {"minacce", "MINACCE E FIRMA: CHI TI VEDE, E QUANTO TI VEDE. SOTTO, LE SPIE DI RADAR, LASER E SAU. MANUALE, CAPITOLO 6"},
         {"armi", "ARMAMENTO E CARRELLO: LE COSE CHE CAMBIANO LA FIRMA E LO SGANCIO. MANUALE 2.4"},
         {"motori", "MOTORI E CARBURANTE: GIRI, TEMPERATURA, IDRAULICA, I CINQUE SERBATOI. MANUALE 2.4 E 3.6"},
+        {"quadro_motori", "MOTORI: GIRI, GAS, FUOCO, POSTBRUCIATORE, I CINQUE SERBATOI, IDRAULICA E OLIO, SEMPRE DAVANTI. MANUALE 2.3"},
+        {"quadro_armi", "ARMI E SAU: STAZIONI, BAIE, I MODI DEL SAU, IL CANALE DELLA RADIO, L'ORA, CARRELLO, FLAP E AEROFRENO. MANUALE 2.3"},
         {"riserva", "STRUMENTI DI RISERVA: PER QUANDO I PRINCIPALI TI TRADISCONO. OROLOGIO E BUSSOLA. MANUALE 2.4"},
         {"cloche", "LA CLOCHE E I SUOI SETTE TASTI, ANCHE DALLA LEGENDA. MANUALE 2.4 E 3.2"},
         {"manette", "MANETTE: LE POSIZIONI, IL FERMO DEL POSTBRUCIATORE E SEI TASTI. MANUALE 2.5"},
@@ -971,6 +996,9 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"cl_ap", "AUTOPILOTA FUORI: SCOLLEGA IL SAU IN QUALUNQUE MODO SIA"},
         {"cl_orizzonte", "RITORNO ALL'ORIZZONTE: IL SAU RIMETTE L'AEREO IN PIANO"},
         {"cl_laser", "LASER: ACCENDE O SPEGNE IL LASER, COME L"},
+        {"sau_quota", "SAU, QUOTA: TIENE LA QUOTA DI ADESSO, COL TASTO COME DALLA PAGINA SAU. DI NUOVO, SI STACCA"},
+        {"sau_rotta", "SAU, ROTTA: SEGUE I PUNTI DEL PIANO, COME ROT SULLA PAGINA SAU. DI NUOVO, SI STACCA"},
+        {"sau_suolo", "SAU, SUOLO: INSEGUE IL TERRENO COL RELYEF, COME SUO SULLA PAGINA SAU. IL RELYEF EMETTE. GIRA FRA MORBIDA, DURA E SPENTO"},
         {"rad", "RAD: METTE IL RADAR METEO A EMETTERE O IN ATTESA"},
         {"las", "LAS: ACCENDE O SPEGNE IL LASER, COME L"},
         {"ap", "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA"},
@@ -985,7 +1013,7 @@ void VoloProva::disegna_evidenza(Tela& t) const {
     if (mostra_comandi_)
         for (const auto& e : Cockpit::elementi()) {
             const Rettangolo z = cockpit_.zona(vista_, e.zona);
-            if (z.w > 0) t.cornice(z.x + e.x, z.y + e.y, e.w > 0 ? e.w : z.w, e.w > 0 ? e.h : z.h, blocco::HUD + 7);
+            if (z.w > 0 && (e.zona_w == 0 || e.zona_w == z.w)) t.cornice(z.x + e.x, z.y + e.y, e.w > 0 ? e.w : z.w, e.w > 0 ? e.h : z.h, blocco::HUD + 7);
         }
     if (passi_ < premuto_fino_) t.cornice(premuto_r_.x - 1, premuto_r_.y - 1, premuto_r_.w + 2, premuto_r_.h + 2, blocco::HUD + 7);
 }

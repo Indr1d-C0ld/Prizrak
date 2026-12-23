@@ -1,4 +1,5 @@
 // La partita veloce e l'editor (nodo 64): lo stesso codice dà la stessa missione, ogni tipo si genera e si gioca, l'editor salva un file che si rilegge uguale
+#include "disposizioni.hpp"
 #include "doctest.h"
 
 #include <cmath>
@@ -32,7 +33,7 @@ std::string cartella_prova() {
     return p.string();
 }
 // una riga del pannello dell'editor (scena_editor.cpp): a sinistra o a destra della metà
-ClicSchermo riga(int i, bool destra = true) { return {ClicSchermo::Tipo::sinistro, destra ? 430 + 186 : 430 + 10, 44 + i * 18 + 8}; }   // 0.101.1: righe di 18 punti, col PATTO
+ClicSchermo riga(int i, bool destra = true) { return {ClicSchermo::Tipo::sinistro, TAVOLA.x + 430 + (destra ? 186 : 10), TAVOLA.y + 44 + i * 18 + 8}; }   // 0.101.1: righe di 18 punti, col PATTO
 enum { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_AVVERSARIO, R_PATTO, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA };
 // PRIZRAK_FOTO_EDITOR=cartella: le pagine si salvano, per guardarle
 void foto(ScenaMissione& m, const std::string& nome) {

@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
@@ -356,7 +357,7 @@ TEST_CASE("0.90.1: la regola d'aiuto si scrive sul nastro e si rilegge; la 0.90.
         for (const auto& e : s.esercizi()) c_e = c_e || e.ordine == 16;
         CHECK(c_e);
         const Rettangolo u = s.riga_esercizio(static_cast<int>(s.esercizi().size()) - 1);
-        CHECK(u.y + u.h <= 422);
+        CHECK(u.y + u.h <= TAVOLA.y + 422);
         if (foto()) {
             std::filesystem::create_directories(foto());
             s.scegli_esercizio(15);

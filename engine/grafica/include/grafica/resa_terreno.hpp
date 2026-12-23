@@ -145,14 +145,17 @@ public:
     const Statistiche& statistiche() const { return stat_; }
     double pixel_per_cella = 10.0;   // dettaglio: passo più largo finché una cella resta sotto questi pixel
     int fasce_massime = 20;          // fasce orizzontali disegnate in parallelo
+    int riquadri_massimi = 8;        // in quanti pezzi si divide una fascia per il lungo: solo il tempo cambia, non i pixel (1.8.0)
 
 private:
     struct Vertice;   // nello spazio della camera, con gli attributi
-    struct Banda {    // una fascia orizzontale della vista, disegnata da un thread
-        Rettangolo r;
+    struct Rete;      // i blocchi visibili coi loro vertici, comuni a tutti i riquadri
+    struct Banda {    // un riquadro della vista, disegnato da un thread, e la fascia orizzontale (o verticale) di cui è un pezzo
+        Rettangolo r, fascia;
         int blocchi = 0, triangoli = 0;
     };
-    void disegna_banda(Tela& tela, const Camera& cam, Banda& banda) const;
+    void prepara_rete(const Camera& cam, Rete& rete) const;
+    void disegna_banda(Tela& tela, const Camera& cam, Banda& banda, const Rete& rete) const;
     void disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_astri(Tela& tela, const Camera& cam) const;

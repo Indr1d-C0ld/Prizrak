@@ -6,7 +6,9 @@ a quale dato del simulatore è legato, in quale vista dello schermo compare. Sta
 mostra uguale in ogni vista.
 
 Tavole: `tavole/telaio/t1_pianta_prospetto.png` (abitacolo in pianta e pannello frontale in prospetto, in stile
-cianografia) e `tavole/telaio/t2_viste.png` (le viste dello schermo con le loro zone, in scala 1:4). Si rigenerano con:
+cianografia) e `tavole/telaio/t2_viste.png` (le viste dello schermo con le loro zone, in scala 1:6). Dalla 1.8.0 (nodo 112) lo schermo è
+960×540; F3, F6, F7, F8 e F9 sono ancora quelle di 640×480, in cornice (`riquadro` nel file dati). Il piano delle zone, un'immagine per vista:
+`python3 tools/stile/zone_cockpit.py <cartella>`. Le tavole si rigenerano con:
 
 ```bash
 python3 -I tools/stile/tavole.py /home/randolph/Claude/melchior-f19_f117 telaio
@@ -60,14 +62,14 @@ autopilota fuori, **ritorno all'orizzonte** (il tasto dei SAU sovietici che rime
 
 | Tasto | Vista | Zone |
 |---|---|---|
-| F1 | Cockpit frontale | Mondo 640×300 con l'HUD; palpebra; quattro colonne da 160 px (tavole 3 e 4) |
-| F2 | Vista alta | Mondo 640×420; striscia di 60 px con gli strumenti sempre visibili |
+| F1 | Cockpit frontale | Mondo 960×360 con l'HUD 288×271; palpebra; **sei colonne** da 160×168: motori, volo, i due MFD, minacce e firma, armi e SAU (le due esterne dalla 1.8.0; tavole 3 e 4 per le altre) |
+| F2 | Vista alta | Mondo 960×480; striscia di 60 px con tre display e gli strumenti sempre visibili |
 | F3 | Carta di tutto il teatro | Carta di controllo 432×440 con zoom e spostamento, margine del foglio 208×440; striscia |
 | F6 | Sensore a pieno schermo | Tasti dell'MFD sopra e sotto; immagine 640×372; striscia (tavola C4) |
 | F7 | Pannello completo | Una striscia di mondo, la palpebra, i due piani del pannello frontale, la cloche |
 | F8 | Console sinistra | Fianco sinistro fuori; manette e pannelli |
 | F9 | Console destra | Fianco destro fuori; pannelli |
-| `[`, `]` | Viste fisse a sinistra e a destra | Mondo 640×420, 90° di lato; davanzale della calotta; striscia di 60 px |
+| `[`, `]` | Viste fisse a sinistra e a destra | Mondo 960×480, 90° di lato; davanzale della calotta; striscia di 60 px |
 | F5 | Vista esterna | In ciclo: dietro, destra, davanti, sinistra, sopra, sotto; dietro l'arma, se ne vola una |
 
 **Scelta del 4/11/2026:** niente sguardo libero, che toglierebbe sapore MS-DOS alla simulazione. Per guardare fuori ci sono viste fisse laterali, sopra la strumentazione, come negli originali dell'epoca. Le viste di sola strumentazione F7, F8 e F9 restano. La calotta è quella del modello (`[calotta]` in `data/cockpit/prizrak.toml`, gli stessi vertici di `data/modelli/prizrak.toml`), senza montanti trasversali: nelle tavole 3 e seguenti è ancora il vecchio arco.

@@ -263,7 +263,7 @@ TEST_CASE("guidate: la Kh-29T aggancia dopo AGG. ARMA solo con la baia aperta, d
     CHECK(v.lancio_consentito());   // ПР: agganciato, dentro le portate e la quota
     v.scegli_pagina(1, VoloProva::TV);
     foto(v, "tv_cercatore_kh29t");
-    v.ingrandisci("mfd_d", 400, 396);
+    v.ingrandisci("mfd_d", 560, 456);
     foto(v, "tv_cercatore_kh29t_2x");
     ComandiBanco esc;
     esc.indietro = true;

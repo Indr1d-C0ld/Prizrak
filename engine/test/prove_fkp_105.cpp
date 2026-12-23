@@ -26,7 +26,7 @@ using namespace prizrak;
 namespace {
 const std::string DATI_F = PRIZRAK_DATI;
 constexpr double DT_F = 1.0 / 60.0;
-constexpr int MFD_D_X_F = 320, MFD_Y_F = 312;   // la zona dell'MFD destro nella vista frontale (come prove_mfd)
+constexpr int MFD_D_X_F = 480, MFD_Y_F = 372;   // la zona dell'MFD destro nella vista frontale (come prove_mfd)
 
 std::string esa_f(std::uint64_t h) {
     char s[24];

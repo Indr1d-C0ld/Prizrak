@@ -23,9 +23,10 @@ struct Prova {
     std::uint8_t& at(int x, int y) { return ind[static_cast<std::size_t>(y) * W + x]; }
 };
 int grigio(const Immagine& im, int x, int y) { return static_cast<int>(im.pixel()[static_cast<std::size_t>(y) * im.larghezza() + x] & 255u); }
-// Il semipiano sotto una retta: dove sta il confine nell'immagine, misurato dalla luce di ogni colonna (o riga), contro dove sta davvero. In pixel della tela
+// Il semipiano sotto una retta: dove sta il confine nell'immagine, misurato dalla luce di ogni colonna (o riga), contro dove sta davvero. In pixel della tela.
+// La retta passa dal centro della tela: così nelle colonne misurate non ne esce mai
 double scarto_del_confine(Prova& p, double m, const OpzioniImmagine& o, int k) {
-    const auto vero = [m](double x) { return 240.3 + (x - 320.0) * m; };
+    const auto vero = [m](double x) { return H / 2 + 0.3 + (x - W / 2.0) * m; };
     for (int y = 0; y < H; ++y)
         for (int x = 0; x < W; ++x) p.at(x, y) = y + 0.5 > vero(x + 0.5) ? 200 : 40;
     Immagine im;
@@ -43,7 +44,7 @@ double scarto_del_confine(Prova& p, double m, const OpzioniImmagine& o, int k) {
         for (int Y = 40 * k; Y < (H - 40) * k; ++Y) {
             double chiaro = 0.0;
             for (int X = 0; X < W * k; ++X) chiaro += (grigio(im, X, Y) - 40) / 160.0;
-            const double e = chiaro / k - (320.0 + ((Y + 0.5) / k - 240.3) / m);
+            const double e = chiaro / k - (W / 2.0 + ((Y + 0.5) / k - (H / 2 + 0.3)) / m);
             somma += e * e, ++n;
         }
     }

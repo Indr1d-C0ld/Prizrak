@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "conflitto.hpp"
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/tela.hpp"
 #include "missione.hpp"
@@ -468,7 +469,7 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
     // sul briefing un clic sull'ordine volta il foglio: dietro ci sono le regole. Un altro clic torna all'ordine
     CHECK_FALSE(m.foglio_regole());
     ComandiBanco foglio;
-    foglio.clic = {ClicSchermo::Tipo::sinistro, 150, 250};
+    foglio.clic = {ClicSchermo::Tipo::sinistro, TAVOLA.x + 150, TAVOLA.y + 250};
     m.passo(foglio, DT);
     CHECK(m.foglio_regole());
     {

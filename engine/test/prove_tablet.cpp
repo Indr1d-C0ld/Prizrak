@@ -54,7 +54,7 @@ TEST_CASE("tablet: pannelli e palette della cabina, NAV una volta sola, preceden
         REQUIRE(std::equal(rgb.begin(), rgb.end(), b.b.begin()+16+3*i));
     }
     for (int i = 0; i < 2; ++i) for (int y = 0; y < 168; ++y) {
-        const auto p = b.tela.riga(312+y)+160*(1+i);
+        const auto p = b.tela.riga(372+y)+160*(2+i);
         REQUIRE(std::equal(p,p+160,b.b.begin()+TabletMfd::INIZIO+i*TabletMfd::LATO+y*160));
     }
     const auto vecchio = b.tocco(2,0);

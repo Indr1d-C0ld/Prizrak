@@ -322,7 +322,7 @@ TEST_CASE("debriefing: le pagine, la telemetria e le figurine, su un volo vero")
     CHECK(m.pagina_debriefing() == ScenaMissione::PAGINE_DEBRIEFING - 1);
     // un clic sulla linguetta
     ComandiBanco clic;
-    clic.clic = {ClicSchermo::Tipo::sinistro, 640 / ScenaMissione::PAGINE_DEBRIEFING * 3 + 5, 5};
+    clic.clic = {ClicSchermo::Tipo::sinistro, foglio_debriefing::linguetta(3).x + 5, foglio_debriefing::linguetta(3).y + 3};
     m.passo(clic, 1.0 / 60.0);
     CHECK(m.pagina_debriefing() == 3);
     // tutte le pagine si disegnano, e riempiono la tela. Le frecce non cambiano la fase
@@ -334,7 +334,7 @@ TEST_CASE("debriefing: le pagine, la telemetria e le figurine, su un volo vero")
             m.disegna(t, 1.0, {});
         }
         int diversi = 0;
-        for (int x = 0; x < 640; x += 7) diversi += t.at(x, 200) != t.at(0, 0);
+        for (int x = TAVOLA.x; x < prizrak::destra(TAVOLA); x += 7) diversi += t.at(x, TAVOLA.y + 200) != t.at(0, 0);
         CHECK(diversi > 3);
     }
     CHECK(m.fase() == ScenaMissione::Fase::debriefing);

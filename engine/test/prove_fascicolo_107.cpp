@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "fascicolo_bersaglio.hpp"
 #include "pilota_prova.hpp"
@@ -24,7 +25,7 @@ using namespace prizrak;
 namespace {
 const std::string DATI_F = PRIZRAK_DATI;
 constexpr double DT_F = 1.0 / 60.0;
-constexpr int MFD_S_X_F = 160, MFD_Y_F = 312;   // l'MFD sinistro nella vista frontale (come prove_mfd)
+constexpr int MFD_S_X_F = 320, MFD_Y_F = 372;   // l'MFD sinistro nella vista frontale (come prove_mfd)
 
 std::string esa_f(std::uint64_t h) {
     char s[24];
@@ -372,7 +373,7 @@ TEST_CASE("fascicolo 1.3.0: criteri spuntati e due dichiarazioni, una giusta e u
     Tela t;
     m.disegna(t, 1.0, {});
     ComandiBanco c;
-    c.clic = {ClicSchermo::Tipo::sinistro, 300, 70};
+    c.clic = {ClicSchermo::Tipo::sinistro, TAVOLA.x + 300, TAVOLA.y + 70};
     m.passo(c, DT_F);
     CHECK(m.rullo_debriefing() == 0);
     CHECK(m.foto_debriefing() == fotogramma_vicino(v.fotogrammi_fkp(), a.t));

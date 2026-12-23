@@ -940,7 +940,7 @@ void ScenaMissione::decolla() {
 }
 
 bool ScenaMissione::ingrandita() const {
-    if (fase_ == Fase::opzioni || fase_ == Fase::volo) return true;
+    if (fase_ == Fase::opzioni || fase_ == Fase::volo || (fase_ == Fase::scelta && proposta_aperta())) return true;
     if (fase_ == Fase::debriefing && rientro_ != Rientro::chiuso) return true;   // 1.4.0: al tavolo Esc torna indietro d'un passo, non esce dal gioco   // Esc torna indietro o apre la pausa; si esce dalla pausa
     if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento || fase_ == Fase::carico) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
     if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
@@ -1485,6 +1485,10 @@ Rettangolo ScenaMissione::area_sfera() const {
 void ScenaMissione::passo(const ComandiBanco& c, double dt) {
     ++passi_;
     if (c.aiuti) cambia_aiuti();
+    if (proposta_aperta() && fase_ == Fase::scelta) {
+        comandi_proposta(c);
+        return;
+    }
     switch (fase_) {
         case Fase::briefing:
             // 1.3.0 (regola fascicolo_107): il fascicolo del bersaglio sul tavolo. Aperto, un clic a destra volta la pagina, a sinistra torna, fuori
@@ -1679,7 +1683,10 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
         if (in_pausa_) disegna_pausa(t);
     }
     else if (fase_ == Fase::briefing) disegna_briefing(t);
-    else if (fase_ == Fase::scelta) disegna_scelta(t);
+    else if (fase_ == Fase::scelta) {
+        disegna_scelta(t);
+        if (proposta_aperta()) disegna_proposta(t);
+    }
     else if (fase_ == Fase::rapida) disegna_rapida(t);
     else if (fase_ == Fase::editor) disegna_editor(t);
     else if (fase_ == Fase::addestramento) disegna_addestramento(t);
@@ -2003,9 +2010,10 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
         }
         if (debriefing) {
             const double l = std::hypot(px - qx, py - qy);
+            const int fx = qx - TAVOLA.x, fy = qy - TAVOLA.y;
             for (double s = 0; s < l; s += 8.0)
-                matita(t, qx + (px - qx) * s / l, qy + (py - qy) * s / l, qx + (px - qx) * std::min(s + 4.0, l) / l,
-                       qy + (py - qy) * std::min(s + 4.0, l) / l, tinta::MATITA_ROSSA + 1, 3);
+                matita_sul_foglio(t, fx + (px - qx) * s / l, fy + (py - qy) * s / l, fx + (px - qx) * std::min(s + 4.0, l) / l,
+                                  fy + (py - qy) * std::min(s + 4.0, l) / l, tinta::MATITA_ROSSA + 1, 3);
         } else {
             matita(t, qx, qy, px, py, tinta::MATITA_ROSSA + 1, 1);
             matita(t, qx + 1, qy, px + 1, py, tinta::MATITA_ROSSA + 1, 2, 0.4);

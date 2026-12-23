@@ -29,7 +29,7 @@ class Immagine {
 public:
     Immagine();
     ~Immagine();
-    // indici: la tela, 640×480. lut: i 256 colori già pronti per lo schermo. k: quante volte più grande, da 1 a 8
+    // indici: la tela, 960×540. lut: i 256 colori già pronti per lo schermo. k: quante volte più grande, da 1 a 8
     void elabora(const std::uint8_t* indici, const std::uint32_t* lut, const OpzioniImmagine& o, int k);
     const std::uint32_t* pixel() const { return uscita_; }
     int larghezza() const { return w_; }

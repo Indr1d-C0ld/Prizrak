@@ -183,13 +183,20 @@ void evento_tasto(SDL_Scancode sc) {
     e.key.down = false;
     SDL_PushEvent(&e);
 }
+// Lo schermo finto di SDL è 1024 × 768 e la finestra vi si riduce a 1× (1.8.0): qui la si allarga a mano, come si può fare col mouse, e ogni punto della
+// tela ne vale due
+void raddoppia(Finestra& f) {
+    SDL_SetWindowSize(f.sdl(), 2 * LARGHEZZA_TELA, 2 * ALTEZZA_TELA);
+    SDL_SyncWindow(f.sdl());
+}
 }  // namespace
 
 TEST_CASE("ingressi: clic, rotella ed Esc dagli eventi di SDL fino alla scena") {
-    // gli eventi veri nella coda di SDL, senza schermo: la finestra è 1280×960, ogni pixel della tela ne vale due
+    // gli eventi veri nella coda di SDL, senza schermo: la finestra è 1920×1080, ogni pixel della tela ne vale due
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     Finestra f("prove", 2);
+    raddoppia(f);
     Ingressi in(f, Comandi::predefiniti());
     VoloProva v(DATI);
     in.area_sfera(v.area_sfera());
@@ -208,13 +215,13 @@ TEST_CASE("ingressi: clic, rotella ed Esc dagli eventi di SDL fino alla scena") 
     CHECK_FALSE(v.ingrandita());
     passo();
 
-    // la rotella sull'MFD destro (tela 400, 396): 2×
-    evento_rotella(800.0f, 792.0f, 1.0f);
+    // la rotella sull'MFD destro (tela 560, 456): 2×
+    evento_rotella(1120.0f, 912.0f, 1.0f);
     in.raccogli();
     ComandiBanco c = passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
-    CHECK(c.clic.x == 400);
-    CHECK(c.clic.y == 396);
+    CHECK(c.clic.x == 560);
+    CHECK(c.clic.y == 456);
     CHECK(v.livello_ingrandimento() == 2);
     // ora Esc torna indietro di un livello, e il programma non esce
     evento_tasto(SDL_SCANCODE_ESCAPE);
@@ -227,25 +234,25 @@ TEST_CASE("ingressi: clic, rotella ed Esc dagli eventi di SDL fino alla scena") 
 
     // si ingrandisce solo con la rotella: il tasto centrale e il doppio clic no, e il doppio clic è un clic come gli altri
     in.area_sfera(v.area_sfera());
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_MIDDLE);
+    evento_mouse(1120.0f, 912.0f, SDL_BUTTON_MIDDLE);
     in.raccogli();
     c = passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::nessuno);
     CHECK_FALSE(v.ingrandita());
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 2);
+    evento_mouse(1120.0f, 912.0f, SDL_BUTTON_LEFT, 2);
     in.raccogli();
     c = passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::sinistro);
     CHECK_FALSE(v.ingrandita());
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 2, false);
+    evento_mouse(1120.0f, 912.0f, SDL_BUTTON_LEFT, 2, false);
     in.raccogli();
     SDL_Event m{};
     m.type = SDL_EVENT_MOUSE_MOTION;
     m.motion.xrel = 10.0f;
 
-    // il sinistro su un tasto preme il tasto: PAG, in basso a destra dell'MFD destro (tela 449, 464)
-    evento_mouse(898.0f, 928.0f, SDL_BUTTON_LEFT);
-    evento_mouse(898.0f, 928.0f, SDL_BUTTON_LEFT, 1, false);
+    // il sinistro su un tasto preme il tasto: PAG, in basso a destra dell'MFD destro (tela 609, 524)
+    evento_mouse(1218.0f, 1048.0f, SDL_BUTTON_LEFT);
+    evento_mouse(1218.0f, 1048.0f, SDL_BUTTON_LEFT, 1, false);
     in.raccogli();
     c = passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::sinistro);
@@ -254,13 +261,13 @@ TEST_CASE("ingressi: clic, rotella ed Esc dagli eventi di SDL fino alla scena") 
 
     // il sinistro sull'immagine afferra la linea di mira: va dove va il mouse
     in.area_sfera(v.area_sfera());
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT);
+    evento_mouse(1120.0f, 912.0f, SDL_BUTTON_LEFT);
     in.raccogli();
     passo();
     SDL_PushEvent(&m);
     in.raccogli();
     CHECK(in.comandi_passo().brandeggio.mouse_x == 10.0);
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 1, false);
+    evento_mouse(1120.0f, 912.0f, SDL_BUTTON_LEFT, 1, false);
     in.raccogli();
 
     // due clic in un fotogramma vanno a due passi, nell'ordine; fuori dalla tela non contano
@@ -317,6 +324,7 @@ TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") 
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     Finestra f("prove", 2);
+    raddoppia(f);
     Ingressi in(f, Comandi::predefiniti());
     VoloProva v(DATI);
     constexpr double DT = 1.0 / 60.0;
@@ -354,16 +362,16 @@ TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") 
         SDL_PushEvent(&e);
     };
 
-    // la rotella avanti sull'MFD destro (tela 400, 396): 2×; ancora: pieno schermo; indietro: un livello alla volta
-    rotella(800.0f, 792.0f, 1.0f);
+    // la rotella avanti sull'MFD destro (tela 560, 456): 2×; ancora: pieno schermo; indietro: un livello alla volta
+    rotella(1120.0f, 912.0f, 1.0f);
     in.raccogli();
     ComandiBanco c = in.comandi_passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
-    CHECK(c.clic.x == 400);
-    CHECK(c.clic.y == 396);
+    CHECK(c.clic.x == 560);
+    CHECK(c.clic.y == 456);
     v.passo(c, DT);
     CHECK(v.livello_ingrandimento() == 2);
-    rotella(800.0f, 792.0f, -1.0f);
+    rotella(1120.0f, 912.0f, -1.0f);
     in.raccogli();
     c = in.comandi_passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::riduci);
@@ -371,12 +379,12 @@ TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") 
     v.passo(c, DT);
     CHECK(v.livello_ingrandimento() == 1);
     // indietro quando non c'è niente di ingrandito: non succede niente
-    rotella(800.0f, 792.0f, -1.0f);
+    rotella(1120.0f, 912.0f, -1.0f);
     in.raccogli();
     v.passo(in.comandi_passo(), DT);
     CHECK(v.livello_ingrandimento() == 1);
     // molti eventi in pochi millisecondi (un touchpad) valgono un gesto solo; dopo una pausa si riparte
-    for (int i = 0; i < 5; ++i) rotella(800.0f, 792.0f, 0.2f, i == 0 ? 1000 : 10);
+    for (int i = 0; i < 5; ++i) rotella(1120.0f, 912.0f, 0.2f, i == 0 ? 1000 : 10);
     in.raccogli();
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::ingrandisci);
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
@@ -386,15 +394,15 @@ TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") 
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
 
     // il destro non ingrandisce, né col tocco breve né tenuto: è la leva
-    destro(800.0f, 792.0f, 0.0f, 100);
+    destro(1120.0f, 912.0f, 0.0f, 100);
     in.raccogli();
     c = in.comandi_passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::nessuno);
     CHECK_FALSE(c.brandeggio.leva);
-    destro(800.0f, 792.0f, 0.0f, 600);
+    destro(1120.0f, 912.0f, 0.0f, 600);
     in.raccogli();
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
-    destro(800.0f, 792.0f, 30.0f, 100);
+    destro(1120.0f, 912.0f, 30.0f, 100);
     in.raccogli();
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
     // la leva tenuta funziona ancora, e intanto la rotella non conta
@@ -402,7 +410,7 @@ TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") 
     g.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
     g.button.button = SDL_BUTTON_RIGHT;
     g.button.down = true;
-    g.button.x = 800.0f, g.button.y = 792.0f;
+    g.button.x = 1120.0f, g.button.y = 912.0f;
     g.button.timestamp = ora += 1000 * MS;
     SDL_PushEvent(&g);
     in.raccogli();
@@ -410,7 +418,7 @@ TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") 
     m.type = SDL_EVENT_MOUSE_MOTION;
     m.motion.xrel = 40.0f;
     SDL_PushEvent(&m);
-    rotella(800.0f, 792.0f, 1.0f);
+    rotella(1120.0f, 912.0f, 1.0f);
     in.raccogli();
     c = in.comandi_passo();
     CHECK(c.brandeggio.leva);
@@ -428,6 +436,7 @@ TEST_CASE("ingressi: ogni sorgente del brandeggio muove la linea di mira nel ver
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     Finestra f("prove", 2);
+    raddoppia(f);
     Ingressi in(f, Comandi::predefiniti());
     VoloProva v(DATI);
     // dalla 0.76, a torretta dentro nel cockpit frontale, tasti e levette muovono il cursore dell'HUD (prove_aggancio.cpp): qui la torretta come prima
@@ -435,7 +444,7 @@ TEST_CASE("ingressi: ogni sorgente del brandeggio muove la linea di mira nel ver
     r.aggancio_076 = false;
     v.imposta_regole(r);
     constexpr double DT = 1.0 / 60.0;
-    constexpr float IMM_X = 800.0f, IMM_Y = 792.0f;   // l'immagine della torretta nell'MFD destro
+    constexpr float IMM_X = 1120.0f, IMM_Y = 912.0f;   // l'immagine della torretta nell'MFD destro
     struct Scarto {
         double az, el, a_destra, avanti;
     };
@@ -521,18 +530,19 @@ TEST_CASE("ingressi: il puntatore per gli aiuti, da quanto è fermo e nascosto m
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     Finestra f("prove", 2);
+    raddoppia(f);
     Ingressi in(f, Comandi::predefiniti());
     CHECK(in.puntatore().x == -1);
     SDL_Event m{};
     m.type = SDL_EVENT_MOUSE_MOTION;
-    m.motion.x = 800.0f, m.motion.y = 792.0f;
+    m.motion.x = 1120.0f, m.motion.y = 912.0f;
     m.motion.timestamp = SDL_GetTicksNS();
     SDL_PushEvent(&m);
     in.raccogli();
     SDL_Delay(80);
     const Puntatore p = in.puntatore();
-    CHECK(p.x == 400);
-    CHECK(p.y == 396);
+    CHECK(p.x == 560);
+    CHECK(p.y == 456);
     CHECK(p.fermo_s >= 0.07);
     // appena mosso: l'orologio riparte
     m.motion.timestamp = SDL_GetTicksNS();
@@ -544,7 +554,7 @@ TEST_CASE("ingressi: il puntatore per gli aiuti, da quanto è fermo e nascosto m
     b.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
     b.button.button = SDL_BUTTON_RIGHT;
     b.button.down = true;
-    b.button.x = 800.0f, b.button.y = 792.0f;
+    b.button.x = 1120.0f, b.button.y = 912.0f;
     SDL_PushEvent(&b);
     in.raccogli();
     CHECK(in.puntatore().x == -1);
@@ -552,7 +562,7 @@ TEST_CASE("ingressi: il puntatore per gli aiuti, da quanto è fermo e nascosto m
     b.button.down = false;
     SDL_PushEvent(&b);
     in.raccogli();
-    CHECK(in.puntatore().x == 400);
+    CHECK(in.puntatore().x == 560);
 }
 
 TEST_CASE("comandi: l'appendice A del manuale elenca ogni tasto del file, con la sua azione") {
@@ -592,6 +602,7 @@ TEST_CASE("ingressi: sopra la carta il destro tenuto la trascina, altrove è la 
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     Finestra f("prove", 2);
+    raddoppia(f);
     Ingressi in(f, Comandi::predefiniti());
     in.area_carta({100, 100, 128, 66});   // in pixel della tela; la finestra è il doppio
     const auto destro = [&](bool giu, float x, float y) {

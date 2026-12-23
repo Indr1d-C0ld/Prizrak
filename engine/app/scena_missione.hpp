@@ -340,6 +340,9 @@ public:
     Opzioni& opzioni_gioco() { return opzioni_; }
     PaginaOpzioni* pagina_opzioni() { return pagina_opzioni_.get(); }
     void cambia_uscita() override;
+    void proponi_sfumata(int w, int h) override;
+    bool proposta_aperta() const { return proposta_w_ > 0; }
+    static constexpr Rettangolo RIEMPI = proposta_schermo::RIEMPI, LASCIA = proposta_schermo::LASCIA;
     void cambia_musica() override { opzioni_.musica = !opzioni_.musica; applica_opzioni(); }
     const char* brano() const override;
     // I comandi veri, da main: la pagina delle opzioni li cambia e li salva
@@ -549,6 +552,12 @@ private:
     Puntatore puntatore_opzioni_;
     int avviso_aiuti_ = 0;   // quanti fotogrammi resta scritto
     Comandi comandi_;
+    // La proposta di SFUMATA (scena_missione_schermo.cpp): sopra gli ordini, finché non si risponde
+    void comandi_proposta(const ComandiBanco& c);
+    void rispondi_proposta(bool riempi);
+    void disegna_proposta(Tela& t);
+    int proposta_w_ = 0, proposta_h_ = 0, dir_proposta_ = 0;
+    bool proposta_riempi_ = true;
     // La pausa: il volo non fa passi, quindi il nastro e la missione non vedono niente
     bool in_pausa_ = false, chiede_uscita_ = false, chiudi_volo_ = false;
     bool grilletto_arma_tenuto_ = false;   // il grilletto unico al passo prima (0.79)

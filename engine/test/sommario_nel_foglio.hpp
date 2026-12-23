@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/caratteri.hpp"
 #include "missione.hpp"
@@ -27,7 +28,7 @@ inline std::vector<std::string> parole(const std::string& s) {
 inline void fasi_nel_foglio(const ScenaMissione& m) {
     const ScenaMissione::Sommario s = m.impagina_sommario();
     const int n = static_cast<int>(s.penna.size());
-    const int fondo = n > 1 ? ScenaMissione::FONDO_FASI : 433;
+    const int fondo = n > 1 ? ScenaMissione::FONDO_FASI : TAVOLA.y + 433;
     const std::vector<int> alte = m.alte_fasi();
     REQUIRE(s.fasi.y.size() == alte.size());
     for (std::size_t k = 0; k < alte.size(); ++k) {
@@ -54,7 +55,7 @@ inline int sommario_nel_foglio(ScenaMissione& m) {
     static const Carattere penna = Carattere::carica(std::string(PRIZRAK_DATI) + "/stile/caratteri/gost_b10i.fnt");
     const auto pagine = m.pagine_sommario();
     const int n = static_cast<int>(pagine.size());
-    const int fondo = n > 1 ? ScenaMissione::RIGA_PAGINA_SOMMARIO.y - 1 : 433;   // il foglio del sommario va da 22 a 434
+    const int fondo = n > 1 ? ScenaMissione::RIGA_PAGINA_SOMMARIO.y - 1 : TAVOLA.y + 433;   // il foglio del sommario va da 22 a 434 della tavola
     std::vector<std::string> scritte;
     int righe = 0;
     for (const auto& p : pagine)
@@ -62,9 +63,9 @@ inline int sommario_nel_foglio(ScenaMissione& m) {
             ++righe;
             const Carattere::Ingombro g = penna.ingombro(r.testo);
             CHECK_MESSAGE(r.x + g.dx + g.w <= r.x + r.larghezza, "riga troppo larga: «" << r.testo << "»");
-            CHECK_MESSAGE(r.x + r.larghezza <= 336 + 292, "larghezza oltre il foglio: «" << r.testo << "»");
+            CHECK_MESSAGE(r.x + r.larghezza <= TAVOLA.x + 336 + 292, "larghezza oltre il foglio: «" << r.testo << "»");
             CHECK_MESSAGE(r.y + g.dy + g.h - 1 <= fondo, "riga sotto il fondo: «" << r.testo << "» a " << r.y);
-            CHECK(r.y + g.dy >= 22);
+            CHECK(r.y + g.dy >= TAVOLA.y + 22);
             for (const auto& w : parole(r.testo)) scritte.push_back(w);
         }
     std::vector<std::string> attese;

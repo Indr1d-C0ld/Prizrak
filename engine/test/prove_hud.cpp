@@ -659,7 +659,7 @@ TEST_CASE("pagina danni: la sagoma cambia dov'è il danno, e dalla parte giusta;
     const Tela sano = fotografa(v);
     CHECK(impronta == v.impronta());
     // la sagoma è simmetrica: il centro lo si trova dai pixel accesi fra le prime colonne della pagina
-    int sx = 640, dx = -1;
+    int sx = LARGHEZZA_TELA, dx = -1;
     for (int y = z.y; y < z.y + z.h; ++y)
         for (int x = z.x; x < z.x + z.w / 2 - 8; ++x)
             if (sano.at(x, y) >= blocco::AMBRA + 1 && sano.at(x, y) <= blocco::AMBRA + 7) sx = std::min(sx, x), dx = std::max(dx, x);

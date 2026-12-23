@@ -65,7 +65,6 @@ struct Immagine::Rami {
             const int i = prossima.fetch_add(1, std::memory_order_relaxed);
             if (i >= fette) break;
             (*compito)(i * righe / fette, (i + 1) * righe / fette);
-            fatte.fetch_add(1, std::memory_order_release);
         }
     }
     void lavora() {
@@ -76,8 +75,14 @@ struct Immagine::Rami {
                 cv.wait(g, [&] { return basta || giro != visto; });
                 if (basta) return;
                 visto = giro;
+                ++attivi;
             }
             prendi();
+            {
+                std::lock_guard<std::mutex> g(m);
+                --attivi;
+            }
+            fine.notify_one();
         }
     }
     void dividi(int quante, const std::function<void(int, int)>& f) {
@@ -86,24 +91,28 @@ struct Immagine::Rami {
             return;
         }
         {
-            std::lock_guard<std::mutex> g(m);
+            // chi si è svegliato tardi per il giro di prima guarda ancora questi numeri: si cambiano quando è uscito. Fino alla 1.7.0 si contavano le
+            // fette finite, e un ramo in ritardo poteva finirne una fra i due azzeramenti: il conto non tornava più e il gioco restava ad aspettare
+            std::unique_lock<std::mutex> g(m);
+            fine.wait(g, [&] { return attivi == 0; });
             compito = &f;
             righe = quante;
             fette = static_cast<int>(fili.size() + 1) * 4;
             prossima.store(0);
-            fatte.store(0);
             ++giro;
         }
         cv.notify_all();
         prendi();
-        while (fatte.load(std::memory_order_acquire) < fette) std::this_thread::yield();
+        // qui le fette sono finite o in mano a un ramo attivo
+        std::unique_lock<std::mutex> g(m);
+        fine.wait(g, [&] { return attivi == 0; });
     }
     std::vector<std::thread> fili;
     std::mutex m;
-    std::condition_variable cv;
+    std::condition_variable cv, fine;
     const std::function<void(int, int)>* compito = nullptr;
-    int righe = 0, fette = 0;
-    std::atomic<int> prossima{0}, fatte{0};
+    int righe = 0, fette = 0, attivi = 0;
+    std::atomic<int> prossima{0};
     std::uint64_t giro = 0;
     bool basta = false;
 };

@@ -1,5 +1,7 @@
 #include "opzioni.hpp"
 
+#include "grafica/schermo.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -56,7 +58,10 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "volume_generale" && leggi_numero(t, 0, 10, v)) o.volume_generale = static_cast<int>(v);
         if (k == "volume_effetti" && leggi_numero(t, 0, 10, v)) o.volume_effetti = static_cast<int>(v);
         if (k == "tono_hz") leggi_numero(t, 300.0, 3000.0, o.tono_hz);
-        if (k == "scala_finestra" && leggi_numero(t, 1, 6, v)) o.scala_finestra = static_cast<int>(v);
+        // fino alla 1.7.0 `scala_finestra` contava volte 640 × 480: presa alla lettera, a 960 × 540 darebbe una finestra più larga di metà
+        if (k == "scala_finestra" && leggi_numero(t, 1, 6, v)) o.scala_640 = static_cast<int>(v);
+        if (k == "scala_finestra_960" && leggi_numero(t, 0, SCALA_MASSIMA, v)) o.scala_finestra = static_cast<int>(v);
+        if (k == "sfumata_chiesta" && leggi_numero(t, 0, 1, v)) o.sfumata_chiesta = v != 0.0;
         if (k == "schermo_intero" && leggi_numero(t, 0, 1, v)) o.schermo_intero = v != 0.0;
         if (k == "vsync" && leggi_numero(t, 0, 1, v)) o.vsync = v != 0.0;
         if (k == "gamma") leggi_numero(t, 0.4, 2.5, o.gamma);
@@ -112,7 +117,7 @@ void Opzioni::scrivi(const std::string& percorso) const {
       << "\nnome_automatico_ricognizione=" << (nome_automatico_ricognizione ? 1 : 0) << "\nattesa_aiuto_s=" << attesa_aiuto_s << "\nvolume=" << volume
       << "\ninverti_mouse=" << (brandeggio.inverti_mouse ? 1 : 0) << "\nconteggi_per_campo=" << brandeggio.conteggi_per_campo << "\npixel_fondo_scala=" << brandeggio.pixel_fondo_scala
       << "\nfondo_scala=" << brandeggio.fondo_scala << "\nlento=" << brandeggio.lento << "\nzona_morta=" << brandeggio.zona_morta << "\nesponente=" << brandeggio.esponente
-      << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
+      << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_640 << "\nscala_finestra_960=" << scala_finestra << "\nsfumata_chiesta=" << sfumata_chiesta
       << "\nschermo_intero=" << schermo_intero << "\nvsync=" << vsync << "\ngamma=" << gamma << "\ng_pixel_per_cella=" << grafica.pixel_per_cella << "\ng_dettaglio_mondo=" << grafica.dettaglio_mondo
       << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_nubi_piene=" << grafica.nubi_piene << "\ng_bordo_casco=" << grafica.bordo_casco << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << "\nvoci_radio=" << voci_radio << "\nmusica=" << musica << "\nvolume_musica=" << volume_musica << "\nscheda_musica=" << scheda_musica << '\n'
       << "i_bordi_lisci=" << grafica.immagine.bordi_lisci << "\ni_tubo=" << grafica.immagine.tubo << "\ni_maschera_tipo=" << grafica.immagine.maschera_tipo << "\ni_fosfori=" << grafica.immagine.fosfori
@@ -263,7 +268,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
                      [this] { return std::string(o_.scheda_musica == 0 ? "ROLAND MT-32" : "SOUND BLASTER"); }, [this](int) { o_.scheda_musica = 1 - o_.scheda_musica; }});
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
-    intero(grafica, "", "SCALA DELLA FINESTRA", "QUANTE VOLTE " + std::to_string(LARGHEZZA_TELA) + " PER " + std::to_string(ALTEZZA_TELA) + ". A SCHERMO INTERO NON CONTA.", o_.scala_finestra, 1, 6);
+    voci_.push_back({"", "SCALA DELLA FINESTRA", "QUANTE VOLTE " + std::to_string(LARGHEZZA_TELA) + " PER " + std::to_string(ALTEZZA_TELA) + ". MAI PIÙ GRANDE DELLO SPAZIO CHE C'È. A SCHERMO INTERO NON CONTA.",
+                     [this] { return o_.scala_finestra == 0 ? std::string("LA PIÙ GRANDE") : std::to_string(o_.scala_finestra); },
+                     [this](int verso) { o_.scala_finestra = std::clamp(o_.scala_finestra + verso, 0, SCALA_MASSIMA); }, grafica});
     interr(grafica, "", "SCHERMO INTERO", "TUTTO LO SCHERMO, CON LE BANDE SE NON È UN MULTIPLO.", o_.schermo_intero);
     interr(grafica, "", "ATTESA DEL MONITOR", "IL DISEGNO ASPETTA IL MONITOR: NIENTE STRAPPI. SPENTA, PIÙ IMMAGINI AL SECONDO.", o_.vsync, "ACCESA", "SPENTA");
     lista(grafica, "", "LUMINOSITÀ", "SOPRA 1 PIÙ CHIARO, UTILE DI NOTTE CON UN MONITOR SCURO. A 1 I COLORI DEL GIOCO.", o_.gamma, {0.7, 0.85, 1.0, 1.15, 1.3, 1.5, 1.8}, 2);
@@ -359,6 +366,13 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
             y += 16;
         }
     }
+}
+
+void PaginaOpzioni::torna_di_serie() {
+    const int scala_640 = o_.scala_640;
+    const bool chiesta = o_.sfumata_chiesta;
+    o_ = serie_;
+    o_.scala_640 = scala_640, o_.sfumata_chiesta = chiesta;
 }
 
 void PaginaOpzioni::collega(ServiziIngressi* s, Comandi* c, Comandi serie, std::string cartella) {
@@ -643,7 +657,7 @@ bool PaginaOpzioni::passo(const ComandiBanco& c, double dt) {
                 rifai_mascherina();
                 messaggio_ = "COMANDI DI SERIE";
             } else if (!sui_comandi) {
-                o_ = serie_;
+                torna_di_serie();
             }
         }
         if (sui_comandi && dentro(PROFILO)) gira_profilo(c.clic.x < PROFILO.x + PROFILO.w / 2 ? -1 : 1);

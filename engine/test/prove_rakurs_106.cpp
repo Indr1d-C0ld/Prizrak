@@ -27,7 +27,7 @@ namespace {
 const std::string DATI_R = PRIZRAK_DATI;
 constexpr double DT_R = 1.0 / 60.0;
 constexpr double G_R = std::numbers::pi / 180.0;
-constexpr int MFD_D_X_R = 320, MFD_Y_R = 312;   // l'MFD destro nella vista frontale (come prove_mfd)
+constexpr int MFD_D_X_R = 480, MFD_Y_R = 372;   // l'MFD destro nella vista frontale (come prove_mfd)
 
 std::string esa_r(std::uint64_t h) {
     char s[24];
@@ -648,7 +648,7 @@ TEST_CASE("rakurs 1.2.0, le istantanee per la consegna (solo con PRIZRAK_FOTO_10
         t.salva_bmp(dove + "/pagina_ric_ingrandita.bmp", m->volo().palette());
         z.clic = {ClicSchermo::Tipo::riduci, MFD_D_X_R + 80, MFD_Y_R + 80};
         m->passo(z, DT_R);
-        z.clic = {ClicSchermo::Tipo::ingrandisci, 160 + 80, MFD_Y_R + 80};
+        z.clic = {ClicSchermo::Tipo::ingrandisci, 320 + 80, MFD_Y_R + 80};
         m->passo(z, DT_R);
         m->volo().disegna(t, 1.0, {});
         t.salva_bmp(dove + "/strisce_sulla_carta.bmp", m->volo().palette());

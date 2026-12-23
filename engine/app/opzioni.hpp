@@ -28,7 +28,9 @@ struct Opzioni {
     int volume_musica = 7;           // 0–10
     int scheda_musica = 0;           // 0 Roland MT-32, 1 Sound Blaster: lo stesso spartito
     double tono_hz = 1020.0;         // l'altezza del Morse
-    int scala_finestra = 2;
+    int scala_finestra = 0;          // 1.8.0: quante volte 960 × 540; 0 = la più grande che entra nell'area utile (grafica/schermo.hpp)
+    int scala_640 = 2;               // la scala dei motori fino alla 1.7.0, quando la tela era 640 × 480: si legge e si riscrive com'è, e non si usa
+    bool sfumata_chiesta = false;    // la proposta di SFUMATA sugli schermi grandi si fa una volta sola
     bool schermo_intero = false, vsync = true;
     double gamma = 1.0;
     OpzioniGrafica grafica;
@@ -93,6 +95,9 @@ public:
     // Quanto va la torretta con l'asse a quella deflessione, 0–1, con le regolazioni di adesso: dalla stessa legge che la muove in volo
     double velocita_asse(double deflessione) const;
     const Opzioni& opzioni() const { return o_; }
+
+    // Le scelte di serie. Restano la scala dei motori vecchi e la domanda già fatta: non sono scelte di chi gioca
+    void torna_di_serie();
 
     bool collegata() const { return s_ && c_; }
     std::vector<RigaComando> righe_comandi() const;

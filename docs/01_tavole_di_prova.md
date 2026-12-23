@@ -1,6 +1,6 @@
 # Tavole di prova della guida di stile
 
-Stato al 30/10/2026: fatte tutte le 11 tavole dell'elenco del dossier 10 §7.6. Ogni tavola è un'immagine 640×480 a 256 colori
+Stato al 30/10/2026: fatte tutte le 11 tavole dell'elenco del dossier 10 §7.6. Ogni tavola è un'immagine 640×480 (la misura del gioco fino alla 1.7.0) a 256 colori
 indicizzati, generata dal codice e salvata con la sua palette, più un'anteprima ingrandita 2× per gli schermi di oggi.
 
 ## Come si rigenerano

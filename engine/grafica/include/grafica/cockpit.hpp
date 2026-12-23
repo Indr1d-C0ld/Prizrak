@@ -104,19 +104,29 @@ struct StrumentiVolo {
     std::string nav_riga[2] = {"PR 3  12,4 KM  02:47", "NAV INERZIALE"}, radio_riga = "CAN 05  122,500", iff_riga = "COD 17", nastro = "NASTRO 00:00", volt = "27 V";
     std::string sensore_raffr = "PRONTO", radar_nome = "GOT";
     bool generatore[2] = {true, true}, batteria = true, relyef = true;
+    // 1.8.0, le due colonne nuove del frontale: il livello dell'olio dei motori (0–1) e i modi del SAU accesi
+    double olio[2] = {1.0, 1.0};
+    bool sau_orizzonte = false, sau_quota = false, sau_rotta = false, sau_suolo = false;
+    std::string sau_nome = "SPENTO";   // il modo del SAU, per la striscia
     bool termico = false, sensore_caldo = false, accensione = false, radar_emette = false, trasmette = false, pompa_spenta[4] = {false, false, false, false};
     int radar_modo = 1, radar_stretto = 0;   // 0 spento, poi i modi del radar meteo
 };
 
 class Cockpit {
 public:
-    static constexpr Rettangolo QUADRANTE_PUNTO{196, 2, 58, 9};   // sulla palpebra: y dal suo bordo alto
+    // Il quadrante del punto di rotta su quella palpebra: su quella in cornice, larga 640, accanto all'Ekran corto; su quella larga dopo quello lungo
+    static Rettangolo quadrante_punto(const Rettangolo& palpebra);
     explicit Cockpit(const std::string& cartella_dati);   // lancia std::runtime_error
 
     std::vector<std::string> viste() const;                // id delle viste del telaio
     std::string tasto(std::string_view vista) const;       // «F1», «F7», …
     // Rettangolo di una zona di una vista («frontale», «mondo»); {0,0,0,0} se manca
     Rettangolo zona(std::string_view vista, std::string_view zona) const;
+    // Il riquadro della vista nella tela (1.8.0): tutta la tela, o la tavola di 640 × 480 delle viste non ancora ricomposte (F3, F6, F7, F8, F9). Attorno
+    // disegna_cornice() mette un fondo di cabina
+    Rettangolo riquadro(std::string_view vista) const;
+    // Il fondo di cabina attorno a un riquadro della tela: lamiera verniciata, giunti e rivetti, e il telaio del riquadro. Dentro non tocca niente
+    void disegna_cornice(Tela& t, const Rettangolo& riquadro) const;
 
     // Disegna la vista: pannelli, strumenti, cornici degli MFD e dell'HUD. Le zone «mondo», «hud», l'interno degli
     // MFD e «minacce» restano alla scena, che le disegna prima (mondo) o dopo (il resto).
@@ -154,6 +164,9 @@ public:
     struct Calotta {
         std::array<double, 3> occhio{4.475, 0.0, 2.10}, avanti{6.975, 0.0, 1.64}, cima{4.975, 0.0, 2.36}, dietro{2.975, 0.0, 1.93};
         std::array<double, 3> fianco{5.475, 0.56, 1.84}, coda{2.975, 0.25, 1.83};   // a destra; a sinistra si specchiano
+        // 1.8.0: la mezza larghezza dell'archetto in cima, dove si attaccano i montanti (STIMA: nel modello finiscono in un punto solo). Così passano
+        // fuori dal vetro dell'HUD
+        double arco = 0.10;
     };
     const Calotta& calotta() const { return calotta_; }
     // La calotta sopra il mondo, prima di disegna(): nella zona dell'HUD si vede il fuori, e disegna() la lascia alla scena. Con la tabella di luce
@@ -232,12 +245,27 @@ private:
         std::string id, nome, tasto;
         std::vector<Zona> zone;
         Sguardo sguardo;
+        Rettangolo riquadro;
     };
     const Vista* vista(std::string_view id) const;
     void disegna_vista(Tela& t, std::string_view vista, const StrumentiVolo& s, std::vector<RiquadroPannello>* riquadri, bool senza_scritte) const;
 
     std::vector<Vista> viste_;
+    int riga_basso() const;
     void prepara_geometria();
+    void prepara_fondi();
+    void prepara_vetri();
+    Tela fondo_motori_{160, 168}, fondo_armi_{160, 168}, fondo_striscia_{960, 48}, fondo_cabina_;   // disegnati una volta sola: vernice, ghiere, lamiera
+    // Le parti piene della calotta e il ciglio, vista per vista: i tratti di riga che coprono, coi loro colori
+    struct Fermo {
+        struct Tratto {
+            int y, x, n;
+            std::size_t da;   // dove cominciano i suoi colori in `punti`
+        };
+        std::vector<Tratto> tratti;
+        std::vector<std::uint8_t> punti;
+    };
+    std::map<std::string, Fermo, std::less<>> vetri_;
     GeometriaClic geometria_;
     Calotta calotta_;
     std::map<std::string, int, std::less<>> ingrandimento_;   // pannello → livello massimo

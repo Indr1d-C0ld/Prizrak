@@ -1075,10 +1075,10 @@ TEST_CASE("vetro dell'HUD: la cornice racchiude il campo punto per punto, non ci
     for (const std::string vista : {"frontale", "alta", "basso"}) {
         CAPTURE(vista);
         const Rettangolo g = c.vetro_hud(vista), m = c.zona(vista, "mondo"), q = c.telaio_vetro_hud(vista);
-        REQUIRE(g.w == 240);
-        REQUIRE(g.h == 226);
+        REQUIRE(g.w == 288);
+        REQUIRE(g.h == 271);
         if (vista != "basso") CHECK(g.y == c.zona(vista, "hud").y);   // il vetro è la zona «hud», dove la scena disegna la simbologia
-        else CHECK(g.y + 118 == c.zona("frontale", "hud").y);         // guardando in basso: le righe di mezzo del frontale
+        else CHECK(g.y + g.h / 2 == m.y + m.h / 2);         // guardando in basso: le righe di mezzo del frontale
         const Tela t = telaio_vetro(c, vista);
         const auto visibile = [&](int x, int y) { return x >= m.x && x < m.x + m.w && y >= m.y && y < m.y + m.h; };
         int mancano = 0, dentro_il_campo = 0, mondo_coperto = 0;
@@ -1110,7 +1110,7 @@ TEST_CASE("vetro dell'HUD: la cornice racchiude il campo punto per punto, non ci
         CHECK(c.vetro_hud(vista).w == 0);
         CHECK(c.telaio_vetro_hud(vista).w == 0);
     }
-    // di fianco la lastra è fuori dal campo della vista: sta entro 14° dall'asse, e la vista guarda a 90° con 32° per parte
+    // di fianco la lastra è fuori dal campo della vista: sta entro 14° dall'asse, e la vista guarda a 90° con 38° per parte
     const double mezzo_campo = std::atan(c.zona("frontale", "mondo").w / 2.0 / FOCALE_MONDO) / G;
     const Rettangolo g = c.vetro_hud("frontale");
     const double mezzo_vetro = std::atan((g.w / 2.0 + 2.0) / FOCALE_MONDO) / G;
@@ -1138,7 +1138,7 @@ TEST_CASE("vetro dell'HUD: la cornice racchiude il campo punto per punto, non ci
         }
     REQUIRE(campo > 30000);
     CHECK(altro * 100 < campo);   // agli angoli alti passano i pannelli laterali del parabrezza, con la loro tinta
-    CHECK(tinti * 16 <= campo * 6 + 16 * 240);   // sei punti su sedici, non di più: gli altri dieci sono il mondo com'è
+    CHECK(tinti * 16 <= campo * 6 + 16 * 288);   // sei punti su sedici, non di più: gli altri dieci sono il mondo com'è
     if (due != una) CHECK(scuri * 16 >= campo * 5);
     MESSAGE("tinta del vetro: ", tinti, " punti su ", campo, " (", scuri, " al secondo gradino)");
 }
