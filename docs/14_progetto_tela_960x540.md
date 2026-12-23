@@ -391,7 +391,7 @@ A macchina libera `engine/README.md:1937` dà 9,9 ms per il frontale: la stima �
 
 I numeri di nodo e versione sono indicativi e li assegna l'orchestratore. In ogni nodo valgono: impronta di «Porta aperta» `6A78DFAAD2A08B30`, nastri di riferimento fedeli rigiocati in serie, suite completa, `tools/verifica_slice/verifica.sh`, manuale, README con immagini.
 
-**Il trucco che tiene giocabile ogni passo**: dal nodo 3 le schermate non ancora rifatte si disegnano com'erano in una tela 640 × 480, copiata al centro (+160, +30) sul tavolo di legno allargato. I clic si traducono nello stesso modo. Niente ingrandimenti, niente schermate rotte.
+**Il trucco che tiene giocabile ogni passo**: dal nodo 3 le schermate non ancora rifatte si disegnano com'erano in una tela 640 × 480, copiata al centro (+160, **+28**; corretto col nodo 111: 28 è multiplo di 4 e i retini cadono sugli stessi punti, 30 no) sul tavolo di legno allargato. I clic si traducono nello stesso modo. Niente ingrandimenti, niente schermate rotte.
 
 | Nodo | Contenuto | File | Prove proprie | Finito quando |
 |---|---|---|---|---|

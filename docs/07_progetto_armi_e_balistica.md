@@ -1112,6 +1112,69 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 > - `nodo_111_tela_960/`: le immagini della controprova;
 > - `v1.7.0_pilota.prz`, **registrato dopo l'ultimo ritocco**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
 
+#### Nodo 112 — La tela (1.8.0)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; 95 nastri di riferimento in `prova_a_mano/nastri_riferimento/` del repo principale, l'ultimo `v1.7.0_pilota.prz`, più `data/regia/porta_aperta.prz`), poi:
+>
+> **Compito:** il terzo nodo del passaggio a 960 × 540 (`docs/14`, voce **L8** di `docs/09`). Qui il gioco cambia tela: `MISURA_TELA` diventa `TELA_960`, il cockpit frontale passa a sei colonne, l'HUD, la vista alta, i fianchi e l'esterna prendono la misura nuova. Le altre schermate restano com'erano, **in cornice**: 640 × 480 in mezzo alla tela, coi loro clic. Versione **1.8.0**. Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps`, da togliere prima della consegna. **Compila per prima cosa il motore com'è e metti da parte quel binario 1.7.0, coi suoi dati**: serve per tutti i confronti.
+>
+> **Decisioni dell'utente da rispettare (22/12/2026):**
+> - 960 × 540, 16:9, 256 colori, pixel art estremamente dettagliata e curata;
+> - campo visivo **76°**, focale **614,4 punti**, una sola per ogni vista di cabina;
+> - **sei colonne** da 160 × 168: motori (nuova), volo, MFD sinistro, MFD destro, minacce e firma, armi e SAU (nuova). I quattro pannelli di oggi **non cambiano un pixel**, si spostano;
+> - **schermo pieno a 2560 × 1440**: dove la scala intera copre meno del 60 % di uno schermo largo almeno 2560 si propone SFUMATA **una volta sola**; NITIDA resta nelle opzioni, e altrove resta di serie;
+> - schermi non 16:9: bande nere, mai stirare, mai allargare il campo.
+>
+> **Altri vincoli:**
+> - nastri vecchi fedeli bit per bit; `GeometriaNastro640` non si tocca; i nomi di comandi e zone sono parte del formato del nastro: si aggiungono, non si rinominano;
+> - 128 × 66 della pagina PIAN e 200 × 150 del ФКП restano;
+> - **niente apparati inventati**: le due colonne nuove mostrano solo grandezze e comandi che il gioco ha già (`motori` e `armi` di F7, SAU, orologio, canale radio);
+> - il protocollo del tablet non cambia: 54 544 byte, stesso APK.
+>
+> **Da leggere:**
+> - `docs/14` per intero; i bozzetti in `docs/immagini/tela_960/` e `tools/stile/bozzetti_960x540.py`: sono la guida della disposizione, non un modello da copiare al pixel;
+> - la consegna del nodo 111 (`prova_a_mano/consegne/nodo_111/`), soprattutto «L'elenco per il nodo 112», e le sue immagini a 960 × 540;
+> - `data/cockpit/prizrak.toml`, `cockpit.*`, `disposizioni.hpp`, `geometria_schermo.hpp`, `geometria_nastro_640.*`, `finestra.*`, `immagine.*`, `volo_hud.cpp`, `volo_prova.cpp` (`copia_pannelli`, le viste), `volo_sensori.cpp` (`centro_vista_casco`), `tablet_mfd.*`, `scena_replay.cpp` (le regole per versione).
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice:**
+>    - (a) il piano delle zone delle nove viste a 960 × 540, tutte a coordinate multiple di 4 salvo il vetro dell'HUD, con un'immagine a riquadri per vista;
+>    - (b) da dove ogni strumento delle colonne nuove prende il suo valore, e quale comando di oggi aziona ogni interruttore. Quello che non ha una fonte nel gioco **non si mette**;
+>    - (c) l'elenco dei punti in cui la geometria dello schermo entra ancora nella simulazione. Il nodo 110 dice: soltanto il casco. Ricontrollalo sul codice;
+>    - (d) i tempi del fotogramma della 1.7.0 nei tre luoghi di `docs/14` §6.2, a casi alternati, con il carico della macchina scritto accanto.
+> 1. **La regola `tela_960`** in `RegoleVolo`, spenta in `scena_replay.cpp` per i nastri prima della 1.8.0: spenta, il casco usa gli angoli congelati. Va fatta e provata **prima** di cambiare la tela.
+> 2. **La tela**: la riga di `MISURA_TELA`, le zone nuove, l'opzione `PRIZRAK_TELA_DI_PROVA` tolta. Da qui il gioco è a 960 × 540.
+> 3. **La cornice** per F3, F6, F7, F8, F9 e il pieno schermo: disegnate com'erano, spostate a (+160, +28) come la `TAVOLA`, con la fascia dei tasti legata alla loro zona e non alla tela. Attorno, un fondo sobrio di cabina o di legno, non il vuoto. Le strisce in volo e la scritta dello schianto si legano alla palpebra e al mondo.
+> 4. **Il cockpit frontale**: abitacolo e montanti fuori dal vetro dell'HUD; mondo 960 × 360, palpebra 12; quattro pannelli spostati; le due colonne nuove disegnate con le regole di `docs/14` §4 (ghiere, vernice, viti, luce dall'alto a sinistra), nelle palette di giorno, sera e notte. I loro comandi si cliccano, hanno il cartellino di aiuto e finiscono sul nastro come azioni.
+> 5. **L'HUD** 288 × 271: testi rimpaginati negli angoli, mai sopra la scala di beccheggio; caratteri 5 × 7 com'erano.
+> 6. **Vista alta, fianchi, esterna**: mondo e striscia nuovi. L'esterna deve mostrare almeno l'altezza di mondo di oggi.
+> 7. **La finestra**: all'avvio la scala più grande che entra nell'area utile dello schermo; un `opzioni.txt` vecchio non va preso alla lettera e non va perso; la proposta di SFUMATA una volta sola, con la scelta salvata. Le decisioni sulla scala stanno in una funzione senza SDL, provata su tutti gli schermi della tabella di `docs/14` §5.2.
+> 8. **L'immagine su un altro filo**: si elabora mentre si disegna il fotogramma dopo. Mai la simulazione. Chiusura, cambio di opzioni e istantanee non devono bloccarsi né perdere un fotogramma; controllo con ThreadSanitizer. Poi, se serve per il traguardo, il fondo dei pannelli tenuto da parte.
+> 9. **Il tablet**: `copia_pannelli` dalle zone, stessi pixel e stessi byte.
+> 10. **Prove:**
+>    - i quattro pannelli **identici** a quelli della 1.7.0, spostati, di giorno, di sera e di notte; il pacchetto del tablet uguale byte per byte;
+>    - angoli del casco: congelati per i nastri vecchi, uguali a quelli della 1.7.0 fino all'ultima cifra;
+>    - ogni comando raggiungibile col clic; zone dentro la tela e senza sovrapposizioni; nessuna scritta fuori dal suo riquadro nelle parti nuove;
+>    - le schermate a terra identiche a quelle della 1.7.0 nel riquadro della tavola (`tools/verifica_schermate/ … --centrata`), salvo i casi che dichiari uno per uno;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata, volata intera a 960 × 540. **Se cambia, fermati e riferisci**: non è un valore da aggiornare;
+>    - i nastri di riferimento tutti fedeli, ognuno in un processo suo, più processi insieme; i `.tav` con gli stessi valori (1.4.0: 40 marche, −0,8652; 1.5.0 e 1.5.1: RIUSCITA, voto 4, 6,3537);
+>    - `tools/verifica_slice/verifica.sh engine/build` con i 43 avvii; la suite completa. Le prove lunghe si dividono in fette indipendenti lanciate insieme, senza toglierne nessuna; una prova nuova punta a stare sotto il minuto, salvo che serva più tempo per un risultato affidabile;
+>    - **i tempi**: frontale completo sotto i 16,7 ms di mediana, bordi lisci compresi, nei tre luoghi. Se la macchina è carica, vale il rapporto con la 1.7.0 misurata a casi alternati: dillo. Se il traguardo non c'è, consegna le misure e i rimedi, non togliere dettaglio al mondo.
+> 11. **Versione e documenti:** versione **1.8.0** in `engine/CMakeLists.txt`; manuale, volume 1 (la cabina, le colonne nuove, finestra e schermo intero, i comandi che si cliccano) e volume 2 (tela, focale, regola, filo dell'immagine, tablet), **con le figure della cabina ridisegnate**; appendice A se cambia un comando; README della radice e del motore, con le immagini di volo nuove e la misura della tela corretta ovunque; indici.
+>
+> **Non fare:**
+> - ricomporre F3, F6, F7, F8, F9 o il pieno schermo (nodo 113), né le schermate a terra (nodi 114 e 115); correggere i difetti D96–D98, che si rifanno con quelle schermate;
+> - ingrandire qualcosa a 1,5×; aggiungere colori fuori dalla palette;
+> - cambiare la resa del terreno o i modelli (nodo 116); lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`;
+> - modifiche a `docs/07` §7 e a `docs/09`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_112_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, che cosa resta in cornice per il nodo 113, scelte da guardare, non provato, prove vecchie toccate, file, righe per il LEGGIMI;
+> - `nodo_112_schermate/`: ogni vista di volo di giorno, di sera e di notte, più una schermata a terra per tipo;
+> - `v1.8.0_pilota.prz` e un nastro coi comandi delle colonne nuove cliccati, **registrati dopo l'ultimo ritocco**. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
 #### Correzione 1.5.1 — Le piccole incoerenze della ricognizione
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; nastri di riferimento `prova_a_mano/nastri_riferimento/`, gli ultimi `v1.5.0_pilota.prz` e `v1.5.0_occhio_della_rhon.prz` col suo `.tav`), poi:
@@ -2396,3 +2459,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 22/12/2026 | **Correzione 1.6.1 unita: Prizrak 1.6.1** (0302ec6, tag `v1.6.1`), scelta dall'utente prima del nodo 111, che vuole immagini identiche. Il tratteggio del percorso del SAU in circuito poteva non finire e bloccare il gioco: riprodotto col nastro `v1.5.1_clic_a_caso_4_blocca_il_disegno.prz` dalla vista «basso» (la 1.5.1 fermata dopo 75 s, la 1.6.1 disegna); in una prova a caso il ciclo vecchio si bloccava su quasi tutte le spezzate. Le frazioni coi decimali in ogni carattere: «½» mancava ovunque, anche nella velocità del replay, e il fascicolo scriveva «21/2 t». Il piede «REGOLE NON STANDARD:» non compare più vuoto. Solo disegno. Verifica da build pulita: 1134 prove su 1134 (nessuna prova vecchia toccata), impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 95 nastri fedeli su 95, 43 avvii uguali agli attesi; 38 immagini uguali alla 1.6.0 salvo quelle scritte e il tempo di resa. Non provato a mano | U/O | docs/09 D94, D95 |
 | 22/12/2026 | **Istruzioni del nodo 111 scritte** (§6; versione 1.7.0): una misura sola, focale unica preparata e non applicata, rettangoli per schermata in un posto solo, uno strumento che confronta ogni schermata, una controprova a 960 × 540 fuori dal gioco. L'utente ha detto di avviarlo dopo la 1.6.1 | U/O | docs/14 §1, §8; docs/09 L8 |
 | 22/12/2026 | **L'utente sceglie le ultime due cose della tela nuova: sei colonne nel pannello** (motori e armi sempre in vista, MFD da 128 × 112 come oggi) **e schermo pieno a 2560 × 1440** (SFUMATA proposta una volta sola al primo avvio, NITIDA nelle opzioni). Scelte su quattro bozzetti a confronto, non istantanee del gioco: con quattro colonne lo schermo degli MFD guadagna quasi il doppio in larghezza ma solo 12 punti in altezza, e motori e armi finiscono in una pagina. Il nodo 112 non aspetta più altre scelte, solo il 111 | U | docs/14 §5.2, §9; docs/09 L8 |
+| 23/12/2026 | **Nodo 111 unito: Prizrak 1.7.0** (8064759, tag `v1.7.0`; filtro mai intervenuto). La misura della tela è una riga (`MISURA_TELA`, `grafica/tela.hpp`), la focale una costante sola (`FOCALE_MONDO`, lo stesso `double` di prima), i rettangoli delle schermate in `app/disposizioni.hpp`, usati dal disegno e dal clic. Nuovo `tools/verifica_schermate/`: 114 lavori, 16 928 immagini. Controprova a 960 × 540 con AddressSanitizer: ogni schermata disegnata, nessun errore di memoria. Verifica da build pulita dell'orchestratore: 1139 prove su 1139 (una prova vecchia toccata), impronta `6A78DFAAD2A08B30` invariata, nastro del pilota identico, 96 nastri fedeli su 96, i tre `.tav` coi valori di prima, 43 avvii come attesi; confronto rifatto fra 1.6.1 e 1.7.0: 16 849 schermate uguali byte per byte su 16 928, le altre 79 cambiano solo in x 493–633, y 4–11, la scritta sulla versione del nastro. Difetti trovati e lasciati: D96–D98. Non provato a mano | O | consegna in `prova_a_mano/consegne/nodo_111/`; docs/14 §1, §8 |
+| 23/12/2026 | **Istruzioni del nodo 112 scritte** (§6; versione 1.8.0): la tela a 960 × 540, sei colonne, HUD, viste esterne, finestra, immagine su un altro filo, regola `tela_960`; il resto in cornice a (+160, +28). Avviato: l'utente ha approvato l'ordine (primi tre nodi della tela) e deciso 76°, sei colonne e schermo pieno a 1440 | U/O | docs/14; docs/09 L8 |
