@@ -230,6 +230,8 @@ Questioni da sciogliere dentro i nodi:
 | D96 | Rullo VAL di un volo di prima della 1.4.0: la frase «Il valore dell'informazione: in questo volo il tavolo luminoso non c'era…» esce dal bordo destro del foglio e si legge a metà (`scena_tavolo.cpp`, `foto_valore`, senza a capo) | consegna 1.7.0, 23/12 | DA FARE col nodo 115, che ricompone il debriefing |
 | D97 | Briefing: la striscia delle novità dal comando, incollata sotto la foto, copre il piede della legenda («SAM, NOTO») e l'ultimo rigo dei comandi; la nota «CANC TOGLIE, R DA CAPO» finisce sotto il cartoncino della legenda | consegna 1.7.0, 23/12 | DA FARE col nodo 114, che ricompone il briefing |
 | D98 | Il retino degli abitati sulla carta (`foglio_carta.cpp:126`, `px % 3`) conta dal bordo della tela e non dal foglio: oggi non si vede, spostando il foglio cambia qualche punto | consegna 1.7.0, 23/12 | DA FARE col nodo 114 |
+| D99 | Col mouse pulsanti, leve e manopole della cabina non si sentivano, e gli strumenti sì: dalla 0.58.1 la scelta del suono stava nel ramo degli strumenti (`usa_comando_pannello`). Muti anche i tasti degli MFD premuti col mouse | verifica della 1.8.0, 23/12 | FATTO nella 1.8.0 (23/12/2026). Letto nel codice e provato sulla coda dei suoni; volumi da tarare a orecchio |
+| D100 | Selettori a tre posizioni a ±45° in F7, F8 e F9 (BAIE, NAVIG., MODO, DISTURBO): le tre scritte hanno un punto solo fra l'una e l'altra e a grandezza normale si leggono quasi come una parola | verifica della 1.8.0, 23/12 | DA FARE col nodo 113, che ricompone quei pannelli. Nella colonna ARMI E SAU è già a ±60° |
 
 ### 4.E Mondo e intelligenze
 
@@ -344,7 +346,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | L5 | Cirri stirati; bordi lisci vicino ai 45° | README 0.73.1, 65 | DA FARE con la rifinitura |
 | L6 | Modelli di tutte le armi e sagome della tavola 1b; FOTAB-250 e AGITAB senza modello | 04 §7, README 0.36.3 | IN PARTE |
 | L7 | Texture, color cycling (volume 2, capitolo G) | manuale | DA VERIFICARE |
-| L8 | **Tela a 960 × 540, 16:9, 256 colori, pixel art estremamente dettagliata e curata** (decisione dell'utente del 22/12/2026; oggi 640 × 480). Tocca ogni schermata; i clic dei nastri sono punti dello schermo (I13) e i nastri vecchi devono restare fedeli | utente, 22/12 | DA FARE; progetto in `docs/14`, sette nodi; il 110 (1.6.0) è fatto; il 111 (1.7.0, una misura sola) è fatto; il 112 (1.8.0, la tela) è in corso. Deciso dall'utente il 22/12/2026: campo visivo 76° (focale 614,4 px), sei colonne nel pannello, schermo pieno a 2560 × 1440 |
+| L8 | **Tela a 960 × 540, 16:9, 256 colori, pixel art estremamente dettagliata e curata** (decisione dell'utente del 22/12/2026; 640 × 480 fino alla 1.7.0). Tocca ogni schermata; i clic dei nastri sono punti dello schermo (I13) e i nastri vecchi devono restare fedeli | utente, 22/12 | IN PARTE; progetto in `docs/14`, sette nodi; il 110 (1.6.0) è fatto; il 111 (1.7.0, una misura sola) è fatto; il 112 (1.8.0, la tela) è fatto: frontale, alta, di lato ed esterna a tutta larghezza, il resto in cornice fino ai nodi 113–115; tempi e finitura al 116. Deciso dall'utente il 22/12/2026: campo visivo 76° (focale 614,4 px), sei colonne nel pannello, schermo pieno a 2560 × 1440 |
 
 ### 4.M Audio
 
