@@ -141,10 +141,11 @@ void ScenaMissione::passo_addestramento(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_addestramento(Tela& t) {
+    const Rettangolo& fo = FOGLIO_SCHEDA;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
-    stampino_.disegna(t, 320, 34, "PER SERVIZIO", tinta::PENNA + 1, Allinea::centro);
-    a14_.disegna(t, 320, 60, "ADDESTRAMENTO", tinta::S_NERO, Allinea::centro);
+    ombra_e_foglio(t, FOGLIO_SCHEDA, tinta::FOGLIO + 13);
+    stampino_.disegna(t, mezzo_x(fo), fo.y + 12, "PER SERVIZIO", tinta::PENNA + 1, Allinea::centro);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 38, "ADDESTRAMENTO", tinta::S_NERO, Allinea::centro);
     const int n = static_cast<int>(esercizi_.size());
     for (int i = 0; i < n; ++i) {
         const VoceOrdine& o = esercizi_[static_cast<std::size_t>(i)];
@@ -163,20 +164,20 @@ void ScenaMissione::disegna_addestramento(Tela& t) {
             b7_.disegna(t, q.x + 6, q.y + 16, o.difficolta, tinta::MATITA_ROSSA);
         }
     }
-    int y_destra = 86;
+    int y_destra = fo.y + 64;
     if (n > 0) {
         // a destra, in cima: il numero, la difficoltà e di che si tratta
         const VoceOrdine& o = esercizi_[static_cast<std::size_t>(esercizio_scelto_)];
         for (const std::string& r : a_capo((esercizio_scelto_ == n - 1 ? std::string() : "ESERCIZIO " + std::to_string(o.ordine) + " · ") + o.difficolta, 40, 1))
-            b7_.disegna(t, 380, y_destra, r, tinta::MATITA_ROSSA), y_destra += 10;
+            b7_.disegna(t, addestramento::X_SCHEDA, y_destra, r, tinta::MATITA_ROSSA), y_destra += 10;
         y_destra += 2;
-        for (const std::string& r : a_capo(o.sommario, 40, 0)) b7_.disegna(t, 380, y_destra, r, tinta::GRAFITE), y_destra += 10;
+        for (const std::string& r : a_capo(o.sommario, 40, 0)) b7_.disegna(t, addestramento::X_SCHEDA, y_destra, r, tinta::GRAFITE), y_destra += 10;
         y_destra += 6;
     }
     // a destra: la scheda delle fasi con le soglie del 5, del 4 e del 3; per il volo libero, come partire
     const DatiEsercizio* d = n > 0 ? &fasi_esercizi_[static_cast<std::size_t>(esercizio_scelto_)] : nullptr;
     if (d && d->libero) {
-        b7_.disegna(t, 380, 126, "IL VOLO LIBERO", tinta::S_NERO);
+        b7_.disegna(t, addestramento::X_SCHEDA, fo.y + 104, "IL VOLO LIBERO", tinta::S_NERO);
         std::vector<std::string> regimi{""};
         for (const auto& r : volo_->meteo_dati().nomi_regimi()) regimi.push_back(r);
         const std::string valori[3] = {libero_.in_volo ? "IN VOLO SULLA SOSNA" : "DALLA PISTA DELLA SOSNA", NOMI_ORA[std::clamp(libero_.ora, 0, 3)],
@@ -191,16 +192,16 @@ void ScenaMissione::disegna_addestramento(Tela& t) {
             b7_.disegna(t, r.x + r.w - 6, r.y + 15, ">", tinta::GRAFITE, Allinea::destra);
         }
     } else if (d) {
-        b7_.disegna(t, 380, y_destra, "LE FASI E LE SOGLIE DEL 5, 4, 3", tinta::S_NERO);
+        b7_.disegna(t, addestramento::X_SCHEDA, y_destra, "LE FASI E LE SOGLIE DEL 5, 4, 3", tinta::S_NERO);
         int y = y_destra + 14;
-        for (std::size_t k = 0; k < d->fasi.size() && y < 362; ++k) {
+        for (std::size_t k = 0; k < d->fasi.size() && y < fo.y + 340; ++k) {
             const FaseEsercizio& f = d->fasi[k];
-            b7_.disegna(t, 380, y, std::to_string(k + 1) + ". " + f.nome, tinta::S_NERO);
+            b7_.disegna(t, addestramento::X_SCHEDA, y, std::to_string(k + 1) + ". " + f.nome, tinta::S_NERO);
             y += 10;
             std::string m;
             for (const auto& q : f.misure) m += (m.empty() ? "" : " · ") + soglie(q);
             for (const std::string& r : a_capo(m, 40, 1))
-                if (y < 364) b7_.disegna(t, 386, y, r, tinta::GRAFITE), y += 10;
+                if (y < fo.y + 342) b7_.disegna(t, addestramento::X_SCHEDA + 6, y, r, tinta::GRAFITE), y += 10;
             y += 3;
         }
     }
@@ -211,8 +212,8 @@ void ScenaMissione::disegna_addestramento(Tela& t) {
     };
     bottone(VAI_ESERCIZIO, "AL BRIEFING: INVIO", tinta::MATITA_ROSSA);
     bottone(TORNA_ESERCIZI, "TORNA AGLI ORDINI: ESC", tinta::S_NERO);
-    if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 427, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · IL VOTO VA DA 2 A 5 · IL TEATRO NON CAMBIA", tinta::S_NERO, Allinea::centro);
+    if (!ed_messaggio_.empty()) b7_.disegna(t, mezzo_x(fo), fo.y + 405, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 420, "CLIC O TASTI NUMERICI: SCEGLIE · IL VOTO VA DA 2 A 5 · IL TEATRO NON CAMBIA", tinta::S_NERO, Allinea::centro);
 }
 
 // 0.87 (regola compiti_087): la striscia dei compiti di una missione. La stessa dell'esercizio: il tratto, che cosa si deve fare, e le misure
@@ -231,11 +232,11 @@ void ScenaMissione::disegna_striscia_compiti(Tela& t) {
     }
     std::string letture;
     for (const auto& l : e.letture()) letture += (letture.empty() ? "" : "   ") + l;
-    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, 636), h = letture.empty() ? 14 : 24, y = 296 - h;
-    t.rettangolo_pieno(320 - w / 2, y, w, h, blocco::NERI);
-    t.cornice(320 - w / 2, y, w, h, blocco::AMBRA + 4);
-    b7_.disegna(t, 320, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);
-    if (!letture.empty()) b7_.disegna(t, 320, y + 13, letture, blocco::NERI + 7, Allinea::centro);
+    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, STRISCIA_COMPITO_W), h = letture.empty() ? 14 : 24, y = STRISCIA_COMPITO_FONDO - h, xm = mezzo_x(TELA);
+    t.rettangolo_pieno(xm - w / 2, y, w, h, blocco::NERI);
+    t.cornice(xm - w / 2, y, w, h, blocco::AMBRA + 4);
+    b7_.disegna(t, xm, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);
+    if (!letture.empty()) b7_.disegna(t, xm, y + 13, letture, blocco::NERI + 7, Allinea::centro);
 }
 
 void ScenaMissione::disegna_striscia_esercizio(Tela& t) {
@@ -245,11 +246,11 @@ void ScenaMissione::disegna_striscia_esercizio(Tela& t) {
     std::string letture;
     for (const auto& l : e.letture()) letture += (letture.empty() ? "" : "   ") + l;
     // sotto l'HUD, sopra il cruscotto: dove nel cockpit c'è il muso, e non copre né gli strumenti né le scritte in alto
-    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, 636), h = letture.empty() ? 14 : 24, y = 296 - h;
-    t.rettangolo_pieno(320 - w / 2, y, w, h, blocco::NERI);
-    t.cornice(320 - w / 2, y, w, h, blocco::AMBRA + 4);
-    b7_.disegna(t, 320, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);
-    if (!letture.empty()) b7_.disegna(t, 320, y + 13, letture, blocco::NERI + 7, Allinea::centro);
+    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, STRISCIA_COMPITO_W), h = letture.empty() ? 14 : 24, y = STRISCIA_COMPITO_FONDO - h, xm = mezzo_x(TELA);
+    t.rettangolo_pieno(xm - w / 2, y, w, h, blocco::NERI);
+    t.cornice(xm - w / 2, y, w, h, blocco::AMBRA + 4);
+    b7_.disegna(t, xm, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);
+    if (!letture.empty()) b7_.disegna(t, xm, y + 13, letture, blocco::NERI + 7, Allinea::centro);
 }
 
 }  // namespace prizrak

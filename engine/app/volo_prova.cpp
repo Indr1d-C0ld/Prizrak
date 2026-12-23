@@ -44,7 +44,6 @@ double fondo_gamba(const Modello& m, std::size_t k) {
 }
 
 constexpr double G = std::numbers::pi / 180.0;
-constexpr double CAMPO_MUSO = Cockpit::CAMPO_MUSO;
 constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 // Le inquadrature della vista esterna: da dove si guarda l'aereo, in metri avanti, a destra e in su lungo la sua prua. Sopra e sotto
 // non sono sulla verticale esatta: la camera prenderebbe la prua dal nulla. Da sotto si sta avanti, così il muso resta in alto sullo schermo.
@@ -3255,7 +3254,7 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
     const V3 su0 = vettoriale(destra0, avanti);
     const V3 d{dx[0], dx[1], dx[2]};
     const double rollio = std::atan2(-punto(d, su0), punto(d, destra0)) / G;
-    return Camera({a.x, a.y, a.z}, prua, becc, rollio, r, CAMPO_MUSO * r.w / 640.0);
+    return Camera({a.x, a.y, a.z}, prua, becc, rollio, r, Focale{FOCALE_MONDO});
 }
 
 void VoloProva::mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura) {
@@ -5386,7 +5385,7 @@ void VoloProva::fotografia_aereo(Tela& t, const Rettangolo& r, double x, double 
 
 Rettangolo VoloProva::area_torretta() const {
     if (pagina_[1] != TV) return {0, 0, 0, 0};
-    if (ingr_.livello == 3) return mfd_pieno(1) ? Rettangolo{0, 40, 640, 400} : Rettangolo{0, 0, 0, 0};
+    if (ingr_.livello == 3) return mfd_pieno(1) ? PIENO_PAGINA : Rettangolo{0, 0, 0, 0};
     if (vista_ == "sensore") return cockpit_.interno("sensore", "immagine");
     if (vista_ != "frontale" && vista_ != "basso") return {0, 0, 0, 0};
     const Rettangolo r = cockpit_.interno(vista_, "mfd_d");
@@ -6092,9 +6091,12 @@ void VoloProva::copia_pannelli(const Tela& t, const StrumentiVolo& s, const Posa
     Tela fuori;
     cockpit_.disegna(fuori, "frontale", s);
     if (notte_ && uv_ == 0)
-        for (int y = 312; y < 480; ++y)
-            for (int x = 160; x < 480; ++x)
-                if (BAYER4[y & 3][x & 3] < 14) fuori.pixel(x, y, blocco::NERI);
+        for (const char* z : {"mfd_s", "mfd_d"}) {
+            const Rettangolo r = cockpit_.zona("frontale", z);
+            for (int y = r.y; y < fondo(r); ++y)
+                for (int x = r.x; x < destra(r); ++x)
+                    if (BAYER4[y & 3][x & 3] < 14) fuori.pixel(x, y, blocco::NERI);
+        }
     const auto sx = cockpit_.interno("frontale", "mfd_s"), dx = cockpit_.interno("frontale", "mfd_d");
     if (pagina_[0] == CART) disegna_mfd_carta(fuori, sx, a);
     else disegna_pagina(fuori, sx, 0, a);
@@ -6202,10 +6204,11 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     vista_stretta(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
     if (schianto_ && !eiezione_.partita()) {
-        const int cy = mondo.w > 0 ? mondo.y + mondo.h / 2 : 220;
-        t.rettangolo_pieno(120, cy - 16, 400, 32, blocco::NERI + 1);
-        t.cornice(120, cy - 16, 400, 32, blocco::ROSSI + 3);
-        a14_.disegna(t, 320, cy - 7, abbattuto_ ? "ABBATTUTO · R PER RIPARTIRE" : "SCHIANTO · R PER RIPARTIRE", blocco::ROSSI + 3,
+        const int cy = mondo.w > 0 ? mezzo_y(mondo) : SCHIANTO_Y;
+        const Rettangolo r = in(TELA, (TELA.w - SCHIANTO_W) / 2, cy - SCHIANTO_H / 2, SCHIANTO_W, SCHIANTO_H);
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::NERI + 1);
+        t.cornice(r.x, r.y, r.w, r.h, blocco::ROSSI + 3);
+        a14_.disegna(t, mezzo_x(r), cy - 7, abbattuto_ ? "ABBATTUTO · R PER RIPARTIRE" : "SCHIANTO · R PER RIPARTIRE", blocco::ROSSI + 3,
                      Allinea::centro);
     }
     // diagnostica del motore in un angolo del mondo (F11 è il banco con quella completa)

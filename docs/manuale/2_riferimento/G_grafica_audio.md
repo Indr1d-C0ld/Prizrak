@@ -2,7 +2,8 @@
 
 *Stato: scritto alla versione 0.73.1 (8/11/2026), riletto alla 0.104.0 (15/12/2026). Riferimenti: dossier 10 (grafica e interfaccia d'epoca, §1, §2, §4,
 §6, §7), `docs/01_tavole_di_prova.md` (le undici tavole della guida di stile, la 10 della fluidità),
-`docs/03_telaio_cockpit.md`. Codice: `engine/grafica/` (tela, palette, caratteri, camera, resa del terreno, modelli,
+`docs/03_telaio_cockpit.md`. Dalla 1.7.0 la misura della tela, la focale e le disposizioni in un posto solo (§G.3.1.1,
+§G.3.6), senza un pixel cambiato. Codice: `engine/grafica/` (tela, palette, caratteri, camera, resa del terreno, modelli,
 popolamento, effetti, cockpit, immagine, squadra), `engine/piattaforma/` (finestra e audio SDL3, miscelatore),
 `engine/app/miscelatore.hpp`, `sintesi_radio.hpp`, `voci_radio.hpp`, `morse.hpp`, `regia.*`, `scena_intro.hpp`,
 `opzioni.*`, `volo_hud.cpp`, `volo_mfd.cpp`. Dati: `data/stile/`, `data/modelli/`, `data/suoni/`, `data/musica/`,
@@ -60,7 +61,7 @@ fuoco).
 ### G.3.1 La tela e la presentazione
 
 Tutto il gioco disegna su una sola tela `Tela` di **640×480 byte**, uno per pixel, ciascuno un indice di palette
-(`grafica/tela.hpp:11-12`). La tela ha un rettangolo di ritaglio e le primitive d'epoca: rettangoli pieni, cornici, linee
+(`grafica/tela.hpp`; dalla 1.7.0 la misura è scritta solo lì, §G.3.1.1). La tela ha un rettangolo di ritaglio e le primitive d'epoca: rettangoli pieni, cornici, linee
 orizzontali e verticali, linee di Bresenham (`tela.cpp:52`). Un'istantanea si salva come BMP a 8 bit con la sua palette
 (intestazione 14 + 40 byte, palette 1024 byte, righe dal basso; file di 14 + 40 + 1024 + 640·480 = 308 278 byte,
 `tela.cpp:65`).
@@ -75,6 +76,47 @@ interi senza filtri; l'uscita **sharp bilinear** (`F10`) porta la tela al multip
 sfuma linearmente fino alla misura della finestra. Se l'opzione immagine non è neutra, la tela passa prima da
 `Immagine::elabora` (§G.3.13) a k volte la sua misura, con k = clamp(s, 2, 4), s la scala della finestra
 (`finestra.cpp:83`).
+
+#### G.3.1.1 Una misura sola: la tela, la focale, le disposizioni (*dal nodo 111, 1.7.0*)
+
+**Perché.** La tela diventerà 960 × 540 (`docs/14`). Fino alla 1.6.1 i suoi 640 e 480 erano scritti a mano in una ventina di file, col campo
+visivo in due formule che coincidono solo a 640 punti di larghezza. Ora la misura è una riga, e tutto il resto ne viene. Il gioco è ancora a 640 × 480 e **non è cambiato un pixel**.
+
+**La misura** (`grafica/tela.hpp`). `MisuraTela` tiene larghezza, altezza e focale:
+
+| Costante | Larghezza | Altezza | Focale | Campo di traverso | |
+|---|---|---|---|---|---|
+| `TELA_640` | 640 | 480 | 512,107 punti (320 / tan 32°, `0x1.000db3ca8e8a3p+9`) | 64° | quella del gioco |
+| `TELA_960` | 960 | 540 | 614,4 punti | 76° | decisa il 22/12/2026, **preparata e non applicata** |
+
+`MISURA_TELA` dice quale vale. Da lì `LARGHEZZA_TELA`, `ALTEZZA_TELA` e `FOCALE_MONDO` (§G.3.6). La focale è scritta in esadecimale perché entra nella simulazione, dalla linea di mira del casco:
+deve essere lo stesso `double` di prima, fino all'ultima cifra.
+
+**Le disposizioni** (`app/disposizioni.hpp`). Per ogni schermata i suoi rettangoli, in un posto solo, coi nomi che usano sia il disegno sia il clic:
+
+- le schermate **in volo** vengono da `TELA`: la pagina a pieno schermo e i suoi tasti, il blocco appunti, la scritta dello schianto, la striscia del compito, la vista divina;
+- le schermate **a terra** (ordini, opzioni, partita veloce, addestramento, carico, editor, briefing, fascicolo, debriefing, tavolo, banco di prova) stanno su `TAVOLA`, un riquadro di 640 × 480 in mezzo
+  alla tela. Oggi coincide con la tela. Su una più grande la tavola si sposta a multipli di quattro punti, perché i retini 4 × 4 cadano negli stessi posti, e il legno riempie il resto;
+- ogni foglio sta nella tavola, ogni riquadro nel suo foglio: `in(FOGLIO, x, y, w, h)`. Per spostare una schermata si sposta il foglio.
+
+I pannelli del cockpit restano in `data/cockpit/prizrak.toml` (§G.3.12): sono dati, e li cambia il nodo 112.
+
+**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli, e `GeometriaNastro640`, che è quella dei nastri di allora (capitolo E6, §E6.3.2.1).
+
+**La controprova.** `-DPRIZRAK_TELA_DI_PROVA=ON` compila con `TELA_960`. Serve solo a vedere che cosa resta fuori posto: è spenta di serie e non si consegna.
+
+#### G.3.1.2 Lo strumento delle schermate (`tools/verifica_schermate/`)
+
+Disegna ogni schermata, pagina e vista del gioco con un motore già compilato, senza finestra, e confronta due motori byte per byte (indici e palette).
+
+    disegna.sh <radice> <build> <uscita> [filtro]      le immagini, in una cartella nuova
+    confronta.py <prima> <dopo> [--centrata]           quali immagini cambiano, quanti punti e in quale riquadro
+
+- I lavori sono indipendenti e vanno in parallelo (`PARI`, 12 di serie): missioni intere col pilota di prova, dieci e più nastri di riferimento, la vista divina, la regia, ogni vista del cockpit di giorno,
+  di sera e di notte, ogni pagina degli MFD con ogni tasto, l'HUD coi bersagli, i guasti, ogni briefing, l'editor, le opzioni, il debriefing e il tavolo.
+- **L'orologio è fermo nello strumento, non nel gioco**: il programma ha il suo `steady_clock::now()`, e il tempo di resa scritto in alto è sempre lo stesso.
+- `--centrata` confronta le schermate a terra di una tela più grande con quelle di oggi: guarda il riquadro della tavola.
+- `schermate.cpp` usa solo ciò che i due motori hanno tutti e due: una schermata nuova si aggiunge lì.
 
 ### G.3.2 La palette a blocchi
 
@@ -235,10 +277,13 @@ beccheggio θ e rollio φ:
     f = (w/2) / tan(campo/2)              focale in pixel
     punto p: q = ((p−o)·destra, (p−o)·su, (p−o)·avanti);  x_s = cx + f q_x/q_z,  y_s = cy − f q_y/q_z
 
-con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. Il campo della vista larga 640 è 64°
-(`cockpit.hpp:149`): f = 320/tan 32° ≈ **512 px** (CALCOLO), circa 8,9 px per grado al centro. Le viste più strette
-hanno un campo proporzionale alla larghezza (64° · w/640, `volo_prova.cpp:3232`), quindi una focale appena più lunga:
-558 px per una vista larga 320. Gli esempi di questo capitolo usano f = 512.
+con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. Il campo della vista larga 640 è 64°:
+f = 320/tan 32° ≈ **512 px** (CALCOLO), circa 8,9 px per grado al centro. Gli esempi di questo capitolo usano f = 512.
+
+**Una focale sola** (*dalla 1.7.0*). `FOCALE_MONDO` (`grafica/tela.hpp`) vale per ogni vista di cabina, e la usano in quattro: la camera del mondo (`Focale`, `volo_prova.cpp`), il vetro della calotta
+(`cockpit.cpp`), lo sguardo della vista con l'HUD (`Cockpit::sguardo`) e la linea di mira del casco, che ne viene. Una zona del mondo più larga vede di più, non più grande. Fino alla 1.6.1 le formule erano due:
+il campo proporzionale alla larghezza (64° · w/640) per il mondo, 64° fissi per lo sguardo. Danno lo stesso numero solo quando la vista è larga 640, com'è in ogni vista di cabina.
+La vista esterna, la torretta e la foto del satellite hanno il loro campo in gradi.
 
 **Ordine di disegno di un fotogramma del volo** (`volo_prova.cpp:4143-4168`, `cockpit.hpp:6-12`):
 
@@ -749,7 +794,7 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
 |---|---|---|---|---|
-| Tela | 640 × 480, 8 bit | px | `tela.hpp:11-12`; visione §2.11, dossier 10 §2.11 | [A] scelta di progetto |
+| Tela | 640 × 480, 8 bit | px | `tela.hpp`, `TELA_640`; visione §2.11, dossier 10 §2.11 | [A] scelta di progetto |
 | Livelli di luce; luce piena | 32; 24 | — | `palette.hpp:64`; dossier 10 §2.2 (*Doom*: 32 livelli [M]) | STIMA |
 | Schiarimento massimo | 31/24 ≈ 1,29 | — | `palette.py:214` | CALCOLO |
 | Livelli di nebbia | 16 | — | `palette.hpp:64` | STIMA |
@@ -757,8 +802,8 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Cielo, zenit → orizzonte, giorno | (52,92,156) → (196,208,222) | RGB | `palette.py:110` | STIMA |
 | Retino | Bayer 4 × 4 ancorato allo schermo | — | `resa_terreno.cpp:20`; dossier 10 §2.3 [A] | [A] |
 | Passaggio notte–crepuscolo; crepuscolo–giorno | −9° … −5°; 5° … 7° di Sole | ° | `volo_prova.cpp:654-655` | STIMA |
-| Campo della vista larga 640 | 64 | ° | `cockpit.hpp:149` | STIMA |
-| Focale | 512 | px | CALCOLO | — |
+| Campo della vista larga 640 | 64 | ° | `tela.hpp`, `TELA_640` | STIMA |
+| Focale, una per ogni vista di cabina | 512,107 | px | `tela.hpp`, `FOCALE_MONDO`: 320 / tan 32° | CALCOLO |
 | Piano vicino: terreno, modelli | 1; 0,5 | m | `resa_terreno.cpp:19, 1218` | STIMA |
 | Blocco del terreno; passo massimo | 32 celle; 16 celle | — | `resa_terreno.cpp:17-18` | STIMA |
 | Pixel per cella (dettaglio terreno) | 10 (opzioni 5, 7, 10, 14, 20) | px | `resa_terreno.hpp:146`; `opzioni.cpp:258` | STIMA |

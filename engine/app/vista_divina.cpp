@@ -13,6 +13,7 @@
 
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
+#include "disposizioni.hpp"
 #include "scena_replay.hpp"
 #include "testo.hpp"
 
@@ -21,8 +22,7 @@ namespace prizrak {
 namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
-constexpr Rettangolo CARTA{0, 16, 448, 368}, PANNELLO{448, 16, 192, 368}, TEMPO{0, 384, 640, 96};
-constexpr int STRISCE_X = 56, STRISCE_W = 576, STRISCE_Y = 416, STRISCE_H = 44;   // le strisce dei radar sulla linea temporale
+using divina::ATTESA, divina::CARTA, divina::PANNELLO, divina::STRISCE, divina::TEMPO, divina::TESTATA;
 constexpr int BLOCCO_H = 46;                                                      // un radar nel pannello
 constexpr double SCALA_SEGUI = 100.0;                                             // m per pixel quando la carta segue l'aereo
 constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
@@ -516,18 +516,18 @@ void ScenaReplay::disegna_tempo(Tela& t) {
     t.rettangolo_pieno(TEMPO.x, TEMPO.y, TEMPO.w, TEMPO.h, blocco::NERI + 1);
     t.linea_orizzontale(TEMPO.x, TEMPO.x + TEMPO.w - 1, TEMPO.y, SCURO);
     const auto& dati = live_->missione().dati();
-    const auto colonna = [&](double s) { return STRISCE_X + static_cast<int>(s / std::max(durata(), 1.0) * (STRISCE_W - 1)); };
+    const auto colonna = [&](double s) { return STRISCE.x + static_cast<int>(s / std::max(durata(), 1.0) * (STRISCE.w - 1)); };
     // l'ultimo evento accaduto
     std::string ultimo;
     for (const auto& e : eventi_)
         if (e.t <= tempo()) ultimo = dati.orologio(e.t) + "  " + maiuscolo(e.testo);
     b7_.disegna(t, 8, TEMPO.y + 4, ultimo, BIANCO);
     // i minuti, sotto le strisce; e sopra le tacche degli eventi: più alte quanto più gravi, come nel progetto 688. La nostra individuazione resta nelle strisce
-    const int y_ev = STRISCE_Y - 17;
+    const int y_ev = STRISCE.y - 17;
     for (double m = 0.0; m <= durata(); m += 60.0) {
         const int x = colonna(m);
-        t.linea_verticale(x, STRISCE_Y, STRISCE_Y + STRISCE_H, blocco::NERI + 2);
-        if (x + 34 < STRISCE_X + STRISCE_W) b7_.disegna(t, x + 2, STRISCE_Y + STRISCE_H, dati.orologio(m).substr(0, 5), GRIGIO);
+        t.linea_verticale(x, STRISCE.y, STRISCE.y + STRISCE.h, blocco::NERI + 2);
+        if (x + 34 < STRISCE.x + STRISCE.w) b7_.disegna(t, x + 2, STRISCE.y + STRISCE.h, dati.orologio(m).substr(0, 5), GRIGIO);
     }
     std::vector<TaccaTempo> tacche;
     for (const auto& e : eventi_) {
@@ -541,46 +541,47 @@ void ScenaReplay::disegna_tempo(Tela& t) {
         }
         tacche.push_back({e.t / std::max(durata(), 1.0), c, e.classe.gravita});
     }
-    disegna_tacche(t, STRISCE_X, y_ev, STRISCE_W, 15, tacche, tempo() / std::max(durata(), 1.0), SCURO, GRIGIO, BIANCO);
+    disegna_tacche(t, STRISCE.x, y_ev, STRISCE.w, 15, tacche, tempo() / std::max(durata(), 1.0), SCURO, GRIGIO, BIANCO);
     // le strisce dei radar: la Pd per colonna; rosso dove l'hanno scoperto. Solo quelli che in questo volo hanno avuto una possibilità
     std::vector<std::size_t> strisce;
     for (std::size_t i = 0; i < corsie_.size(); ++i)
         if (std::any_of(corsie_[i].pd.begin(), corsie_[i].pd.end(), [](std::uint8_t k) { return k > 0; })) strisce.push_back(i);
-    const int alto = strisce.empty() ? 0 : std::min(STRISCE_H / static_cast<int>(strisce.size()), 9);
+    const int alto = strisce.empty() ? 0 : std::min(STRISCE.h / static_cast<int>(strisce.size()), 9);
     for (std::size_t riga = 0; riga < strisce.size(); ++riga) {
         const std::size_t i = strisce[riga];
-        const int y = STRISCE_Y + static_cast<int>(riga) * alto;
+        const int y = STRISCE.y + static_cast<int>(riga) * alto;
         // sette lettere: per i siti del teatro le prime tre del posto e le ultime tre del radar
         std::string sigla = maiuscolo(corsie_[i].nome);
         if (sigla.size() > 7) sigla = sigla.substr(0, 3) + " " + sigla.substr(sigla.size() - 3);
         b7_.disegna(t, 8, y + std::max(0, alto - 9) / 2, sigla, static_cast<int>(i) == scelto_ ? BOLLA : GRIGIO);
-        t.rettangolo_pieno(STRISCE_X, y + 1, STRISCE_W, alto - 2, blocco::NERI);
+        t.rettangolo_pieno(STRISCE.x, y + 1, STRISCE.w, alto - 2, blocco::NERI);
         for (std::size_t x = 0; x < corsie_[i].pd.size(); ++x) {
             const int k = corsie_[i].pd[x];
             if (k == 0) continue;
             const std::uint8_t c = k == 6 ? ROSSO : k == 1 ? static_cast<std::uint8_t>(blocco::NERI + 2) : static_cast<std::uint8_t>(blocco::AMBRA + k - 1);
-            t.linea_verticale(STRISCE_X + static_cast<int>(x), y + 1, y + alto - 2, c);
+            t.linea_verticale(STRISCE.x + static_cast<int>(x), y + 1, y + alto - 2, c);
         }
     }
     // dove siamo
     const int x = colonna(tempo());
-    t.linea_verticale(x, y_ev, STRISCE_Y + STRISCE_H, BIANCO);
+    t.linea_verticale(x, y_ev, STRISCE.y + STRISCE.h, BIANCO);
     b7_.disegna(t, 8, TEMPO.y + TEMPO.h - 11, "SPAZIO PAUSA · SINISTRA E DESTRA EVENTI · SU E GIÙ VELOCITÀ · G SCALA · M RADAR · F1–F9 COCKPIT · R RIPRENDI · ESC ESCE", GRIGIO);
 }
 
 void ScenaReplay::disegna_testata(Tela& t) {
-    t.rettangolo_pieno(0, 0, 640, 16, blocco::NERI + 1);
-    t.linea_orizzontale(0, 639, 15, SCURO);
+    const int xd = TELA.w - 6;   // il margine a destra
+    t.rettangolo_pieno(0, 0, TELA.w, TESTATA, blocco::NERI + 1);
+    t.linea_orizzontale(0, TELA.w - 1, TESTATA - 1, SCURO);
     const auto& dati = live_->missione().dati();
     b7_.disegna(t, 6, 4, "REPLAY · " + maiuscolo(dati.nome) + " · V" + nastro_.testa.versione, BIANCO);
     const std::string vel = velocita() == 0.25 ? "×¼" : velocita() == 0.5 ? "×½" : "×" + numero(velocita(), 0);
     const std::string quando = dati.orologio(tempo()) + "  " + numero(tempo(), 0) + "/" + numero(durata(), 0) + " S  " + (pausa_ ? std::string("PAUSA") : vel);
-    fosforo_.disegna(t, 320, 3, quando, pausa_ ? GIALLO : static_cast<std::uint8_t>(blocco::HUD + 6), Allinea::centro);
-    if (divergenza_) b7_.disegna(t, 634, 4, "DIVERGE A " + dati.orologio(*divergenza_), ROSSO, Allinea::destra);
-    else if (dati_diversi_) b7_.disegna(t, 634, 4, "ALTRI DATI, STESSO VOLO", GIALLO, Allinea::destra);
-    else if (versione_diversa_) b7_.disegna(t, 634, 4, "ALTRA VERSIONE, STESSO VOLO", GIALLO, Allinea::destra);
-    else if (vista_ != "divina") b7_.disegna(t, 634, 4, "F4 VISTA DIVINA · G IL PILOTA", GRIGIO, Allinea::destra);
-    else b7_.disegna(t, 634, 4, "NASTRO FEDELE", VERDE, Allinea::destra);
+    fosforo_.disegna(t, mezzo_x(TELA), 3, quando, pausa_ ? GIALLO : static_cast<std::uint8_t>(blocco::HUD + 6), Allinea::centro);
+    if (divergenza_) b7_.disegna(t, xd, 4, "DIVERGE A " + dati.orologio(*divergenza_), ROSSO, Allinea::destra);
+    else if (dati_diversi_) b7_.disegna(t, xd, 4, "ALTRI DATI, STESSO VOLO", GIALLO, Allinea::destra);
+    else if (versione_diversa_) b7_.disegna(t, xd, 4, "ALTRA VERSIONE, STESSO VOLO", GIALLO, Allinea::destra);
+    else if (vista_ != "divina") b7_.disegna(t, xd, 4, "F4 VISTA DIVINA · G IL PILOTA", GRIGIO, Allinea::destra);
+    else b7_.disegna(t, xd, 4, "NASTRO FEDELE", VERDE, Allinea::destra);
 }
 
 void ScenaReplay::disegna_attesa(Tela& t) {
@@ -588,11 +589,10 @@ void ScenaReplay::disegna_attesa(Tela& t) {
     const bool analisi = stato_ == Stato::analisi;
     const std::uint32_t meta = analisi ? nastro_.passi() : obiettivo_;
     if (analisi) t.riempi(blocco::NERI);
-    constexpr int W = 320, H = 54;
-    const int x = 320 - W / 2, y = 200;
+    constexpr int W = ATTESA.w, H = ATTESA.h, x = ATTESA.x, y = ATTESA.y;
     t.rettangolo_pieno(x, y, W, H, blocco::NERI + 1);
     t.cornice(x, y, W, H, GRIGIO);
-    a14_.disegna(t, 320, y + 8, analisi ? "ANALISI DEL NASTRO" : "RICERCA SUL NASTRO", BIANCO, Allinea::centro);
+    a14_.disegna(t, mezzo_x(ATTESA), y + 8, analisi ? "ANALISI DEL NASTRO" : "RICERCA SUL NASTRO", BIANCO, Allinea::centro);
     t.cornice(x + 16, y + 32, W - 32, 10, GRIGIO);
     const double f = meta > 0 ? static_cast<double>(analisi ? std::max(cursore_, letto_) : cursore_) / meta : 1.0;
     t.rettangolo_pieno(x + 17, y + 33, static_cast<int>(std::clamp(f, 0.0, 1.0) * (W - 34)), 8, static_cast<std::uint8_t>(blocco::HUD + 5));
@@ -600,8 +600,8 @@ void ScenaReplay::disegna_attesa(Tela& t) {
 
 void ScenaReplay::clic(const ClicSchermo& k) {
     // sulla linea temporale: si salta lì. Su un radar, nel pannello o sulla carta: lo si sceglie
-    if (k.x >= STRISCE_X && k.x < STRISCE_X + STRISCE_W && k.y >= STRISCE_Y - 12 && k.y < STRISCE_Y + STRISCE_H) {
-        salta(static_cast<double>(k.x - STRISCE_X) / (STRISCE_W - 1) * durata());
+    if (k.x >= STRISCE.x && k.x < STRISCE.x + STRISCE.w && k.y >= STRISCE.y - 12 && k.y < STRISCE.y + STRISCE.h) {
+        salta(static_cast<double>(k.x - STRISCE.x) / (STRISCE.w - 1) * durata());
         return;
     }
     const DifesaAerea* d = live_->volo().difesa();

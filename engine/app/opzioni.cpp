@@ -236,7 +236,7 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
         Voce v{sez, nome, desc, [&campo, cifre, unita] { return numero(campo, cifre) + unita; }, [&campo, valori = std::move(valori)](int verso) { passo_lista(campo, valori, verso); }, sc};
         voci_.push_back(std::move(v));
     };
-    const auto intero = [this](Scheda sc, const char* sez, const char* nome, const char* desc, int& campo, int min, int max) {
+    const auto intero = [this](Scheda sc, const char* sez, const char* nome, const std::string& desc, int& campo, int min, int max) {
         Voce v{sez, nome, desc, [&campo] { return std::to_string(campo); }, [&campo, min, max](int verso) { campo = std::clamp(campo + verso, min, max); }, sc};
         voci_.push_back(std::move(v));
     };
@@ -263,7 +263,7 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
                      [this] { return std::string(o_.scheda_musica == 0 ? "ROLAND MT-32" : "SOUND BLASTER"); }, [this](int) { o_.scheda_musica = 1 - o_.scheda_musica; }});
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
-    intero(grafica, "", "SCALA DELLA FINESTRA", "QUANTE VOLTE 640 PER 480. A SCHERMO INTERO NON CONTA.", o_.scala_finestra, 1, 6);
+    intero(grafica, "", "SCALA DELLA FINESTRA", "QUANTE VOLTE " + std::to_string(LARGHEZZA_TELA) + " PER " + std::to_string(ALTEZZA_TELA) + ". A SCHERMO INTERO NON CONTA.", o_.scala_finestra, 1, 6);
     interr(grafica, "", "SCHERMO INTERO", "TUTTO LO SCHERMO, CON LE BANDE SE NON È UN MULTIPLO.", o_.schermo_intero);
     interr(grafica, "", "ATTESA DEL MONITOR", "IL DISEGNO ASPETTA IL MONITOR: NIENTE STRAPPI. SPENTA, PIÙ IMMAGINI AL SECONDO.", o_.vsync, "ACCESA", "SPENTA");
     lista(grafica, "", "LUMINOSITÀ", "SOPRA 1 PIÙ CHIARO, UTILE DI NOTTE CON UN MONITOR SCURO. A 1 I COLORI DEL GIOCO.", o_.gamma, {0.7, 0.85, 1.0, 1.15, 1.3, 1.5, 1.8}, 2);
@@ -351,11 +351,11 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     interr(mondo, "", "STRADE INTERROTTE", "BUCHE E MACERIE CHIUDONO LE STRADE. VALE DAL PROSSIMO DECOLLO.", g.strade_interrotte);
     // la posizione sul foglio, scheda per scheda
     for (int k = 0; k < N_SCHEDE; ++k) {
-        int y = k == joystick ? 84 : 72;
+        int y = k == joystick ? pagina_opzioni::CIMA_VOCI_JOYSTICK : pagina_opzioni::CIMA_VOCI;
         for (Voce& v : voci_) {
             if (v.scheda != k) continue;
             if (!v.sezione.empty()) y += 15;
-            v.r = {66, y, X_FINE - 66, 16};
+            v.r = pagina_opzioni::voce(y);
             y += 16;
         }
     }
@@ -551,7 +551,7 @@ void PaginaOpzioni::salva_copia() {
 }
 
 void PaginaOpzioni::clic_comandi(int x, int y) {
-    if (y < Y_LISTA || y >= Y_LISTA + RIGHE_VISTE * ALTEZZA_RIGA || x < 66 || x >= 574) return;
+    if (!contiene(LISTA, x, y)) return;
     const auto righe = righe_comandi();
     const int i = prima_ + (y - Y_LISTA) / ALTEZZA_RIGA;
     if (i < 0 || i >= static_cast<int>(righe.size())) return;

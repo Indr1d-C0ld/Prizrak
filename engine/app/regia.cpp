@@ -208,7 +208,7 @@ void Riproduttore::prepara(const Inquadratura& q) {
     if (q.guasti.find("mot1") != std::string::npos) v->sistemi_prova().colpisci(K::motore1, v->aereo_prova());
     if (q.guasti.find("idr1") != std::string::npos) v->sistemi_prova().colpisci(K::idraulica1, v->aereo_prova());
     if (q.guasti.find("riv") != std::string::npos) v->sistemi_prova().colpisci(K::rivestimento, v->aereo_prova());
-    for (int k = 0; k < q.carta_zoom; ++k) v->zoom_carta_controllo(1, 320, 220);
+    for (int k = 0; k < q.carta_zoom; ++k) v->zoom_carta_controllo(1, CARTA_PROVA_X, CARTA_PROVA_Y);
     if (q.radio > 0) v->radio_sintonia(q.radio - 1);
     if (!q.zona.empty()) {
         const Rettangolo z = v->cockpit().zona(v->vista(), q.zona);
@@ -285,9 +285,9 @@ void Riproduttore::scritte(Tela& t, const Inquadratura& q) const {
                 if (BAYER[y & 3][x & 3] < soglia) t.pixel(x, y, ombra);
     }
     if (!q.titolo.empty()) {
-        const int y = q.sottotitolo.empty() ? 230 : 210;
-        titolo_.disegna(t, 320, y, q.titolo, bianco, Allinea::centro, ombra);
-        if (!q.sottotitolo.empty()) piccolo_.disegna(t, 320, y + 40, q.sottotitolo, bianco, Allinea::centro, ombra);
+        const int y = mezzo_y(TELA) - (q.sottotitolo.empty() ? 10 : 30);
+        titolo_.disegna(t, mezzo_x(TELA), y, q.titolo, bianco, Allinea::centro, ombra);
+        if (!q.sottotitolo.empty()) piccolo_.disegna(t, mezzo_x(TELA), y + 40, q.sottotitolo, bianco, Allinea::centro, ombra);
     }
     if (!q.intestazione.empty()) piccolo_.disegna(t, 24, banda > 0 ? banda - 16 : 12, q.intestazione, bianco, Allinea::sinistra, ombra);
     if (!q.testo.empty()) {

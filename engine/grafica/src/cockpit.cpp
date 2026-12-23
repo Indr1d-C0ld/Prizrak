@@ -166,7 +166,7 @@ public:
         for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
         std::vector<double> xs;
         // i vertici della calotta possono cadere molto fuori dallo schermo
-        for (int yy = std::max(static_cast<int>(std::floor(ymin)), 0); yy <= std::min(static_cast<int>(std::ceil(ymax)), 480); ++yy) {
+        for (int yy = std::max(static_cast<int>(std::floor(ymin)), 0); yy <= std::min(static_cast<int>(std::ceil(ymax)), t_.altezza()); ++yy) {
             const double yc = yy + 0.5;
             xs.clear();
             for (std::size_t i = 0; i < p.size(); ++i) {
@@ -562,7 +562,7 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
     using P3 = std::array<double, 3>;
     const P3 &occhio = k.occhio, &avanti = k.avanti, &cima = k.cima, &dietro = k.dietro, &fianco = k.fianco, &coda = k.coda;
     const double cd = std::cos(rad(destra)), sd = std::sin(rad(destra)), cg = std::cos(rad(giu)), sg = std::sin(rad(giu));
-    const double f = m.w / 2.0 / std::tan(rad(Cockpit::CAMPO_MUSO * m.w / 640.0 / 2.0));
+    const double f = FOCALE_MONDO;
     const double cx = m.x + m.w / 2.0, cy = m.y + m.h / 2.0;
     constexpr double VICINO = 0.08;
     // dagli assi dell'aereo alla camera: x a destra, y in alto, z avanti
@@ -723,11 +723,12 @@ void comandi_unita_hud(Pennello& p, const Rettangolo& f, const StrumentiVolo& s)
     p.disco(x + 121, y + 19, 2, spia(ROSSO, s.hud_registra ? ACCESO : SPENTO));
 }
 
-void unita_hud(Pennello& p, int base, int dy, const Rettangolo& v, const Rettangolo& faccia = {}, const StrumentiVolo* strumenti = nullptr) {
+// cx: l'asse dell'unità, il mezzo della vista
+void unita_hud(Pennello& p, int cx, int base, int dy, const Rettangolo& v, const Rettangolo& faccia = {}, const StrumentiVolo* strumenti = nullptr) {
     const auto Y = [dy](double y) { return y + dy; };
     const double b = base;
-    p.poligono({{244, Y(b)}, {252, Y(b - 34)}, {388, Y(b - 34)}, {396, Y(b)}}, NERI + 1);
-    p.linea(252, Y(b - 34), 388, Y(b - 34), NERI + 3);
+    p.poligono({{cx - 76, Y(b)}, {cx - 68, Y(b - 34)}, {cx + 68, Y(b - 34)}, {cx + 76, Y(b)}}, NERI + 1);
+    p.linea(cx - 68, Y(b - 34), cx + 68, Y(b - 34), NERI + 3);
     if (strumenti) comandi_unita_hud(p, faccia, *strumenti);
     if (v.w <= 0) return;
     const int x0 = v.x, x1 = v.x + v.w - 1, y0 = v.y, y1 = v.y + v.h - 1;
@@ -746,10 +747,10 @@ void unita_hud(Pennello& p, int base, int dy, const Rettangolo& v, const Rettang
     p.linea(x0 - VETRO_MONTANTE, y1 + 1, x1 + VETRO_MONTANTE, y1 + 1, NERI + 3);
     const double ya = y1 + 1 + VETRO_TRAVERSA, yu = Y(b - 34);
     if (yu > ya) {
-        p.poligono({{x0 - 2.0, ya}, {x0 + 4.0, ya}, {258, yu}, {252, yu}}, NERI + 1);
-        p.poligono({{x1 + 3.0, ya}, {x1 - 3.0, ya}, {382, yu}, {388, yu}}, NERI + 1);
-        p.linea(x0 - 2, ya, 252, yu, NERI + 3);
-        p.linea(x1 + 2, ya, 387, yu, NERI + 3);
+        p.poligono({{x0 - 2.0, ya}, {x0 + 4.0, ya}, {cx - 62, yu}, {cx - 68, yu}}, NERI + 1);
+        p.poligono({{x1 + 3.0, ya}, {x1 - 3.0, ya}, {cx + 62, yu}, {cx + 68, yu}}, NERI + 1);
+        p.linea(x0 - 2, ya, cx - 68, yu, NERI + 3);
+        p.linea(x1 + 2, ya, cx + 67, yu, NERI + 3);
     }
 }
 
@@ -758,32 +759,34 @@ void unita_hud(Pennello& p, int base, int dy, const Rettangolo& v, const Rettang
 std::string testo_ekran(const StrumentiVolo& s) { return s.ekran.empty() ? "NESSUN GUASTO" : s.ekran; }
 
 // Palpebra: Ekran, spie generali sotto l'unità dell'HUD, contatori di carburante e cartucce
-void palpebra(Pennello& p, int y0, const StrumentiVolo& s) {
-    p.riempi(0, y0, 640, 12, NERI + 1);
-    p.linea(0, y0, 639, y0, NERI + 3);
-    p.riempi(4, y0 + 2, 186, 9, NERI);
-    const int ie = p.registra(Genere::comando, {4, y0 + 2, 186, 9}, "display");
-    p.ritaglia(4, y0 + 2, 190, y0 + 11);
-    p.scrivi(p.f.fos, 6, y0 + 3, "EKRAN", AMBRA + 3, Allinea::sinistra, -1, Genere::lettura, ie);
-    p.scrivi(p.f.fos, 46, y0 + 3, testo_ekran(s), AMBRA + (s.ekran.empty() ? 6 : 7), Allinea::sinistra, -1, Genere::lettura, ie);
+// z: la zona della palpebra o della striscia che la porta in testa; l'Ekran sta a sinistra, i contatori a destra, le spie in mezzo sotto l'unità dell'HUD
+void palpebra(Pennello& p, const Rettangolo& z, const StrumentiVolo& s) {
+    const int x0 = z.x, y0 = z.y, cx = z.x + z.w / 2, xc = z.x + z.w - 250;
+    p.riempi(x0, y0, z.w, 12, NERI + 1);
+    p.linea(x0, y0, x0 + z.w - 1, y0, NERI + 3);
+    p.riempi(x0 + 4, y0 + 2, 186, 9, NERI);
+    const int ie = p.registra(Genere::comando, {x0 + 4, y0 + 2, 186, 9}, "display");
+    p.ritaglia(x0 + 4, y0 + 2, x0 + 190, y0 + 11);
+    p.scrivi(p.f.fos, x0 + 6, y0 + 3, "EKRAN", AMBRA + 3, Allinea::sinistra, -1, Genere::lettura, ie);
+    p.scrivi(p.f.fos, x0 + 46, y0 + 3, testo_ekran(s), AMBRA + (s.ekran.empty() ? 6 : 7), Allinea::sinistra, -1, Genere::lettura, ie);
     p.senza_ritaglio();
     // il quadrante del punto di rotta (nodo 14): il prossimo punto e quanto si è in ritardo o in anticipo sul piano
     const Rettangolo q = Cockpit::QUADRANTE_PUNTO;
-    p.riempi(q.x, y0 + q.y, q.w, q.h, NERI);
-    const int iq = p.registra(Genere::comando, {q.x, y0 + q.y, q.w, q.h}, "display");
-    p.ritaglia(q.x, y0 + q.y, q.x + q.w, y0 + q.y + q.h);
-    p.scrivi(p.f.fos, q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6), Allinea::sinistra, -1, Genere::lettura, iq);
+    p.riempi(x0 + q.x, y0 + q.y, q.w, q.h, NERI);
+    const int iq = p.registra(Genere::comando, {x0 + q.x, y0 + q.y, q.w, q.h}, "display");
+    p.ritaglia(x0 + q.x, y0 + q.y, x0 + q.x + q.w, y0 + q.y + q.h);
+    p.scrivi(p.f.fos, x0 + q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6), Allinea::sinistra, -1, Genere::lettura, iq);
     p.senza_ritaglio();
     const auto lampada = [&](int x, int w, int colore, bool acceso, std::string_view testo) {
         p.riempi(x, y0 + 2, w, 9, spia(colore, acceso ? ACCESO : SPENTO));
         const int il = p.registra(Genere::comando, {x, y0 + 2, w, 9}, "lampada");
         p.scrivi(p.f.b7, x + w / 2, y0 + 3, testo, acceso ? NERI : NERI + 4, Allinea::centro, -1, Genere::lettura, il);
     };
-    lampada(262, 56, ROSSO, s.spia_pericolo, "PERICOLO");
-    lampada(322, 62, GIALLO, s.spia_attenzione, "ATTENZIONE");
-    p.riempi(390, y0 + 2, 246, 9, NERI);
-    const int ic = p.registra(Genere::comando, {390, y0 + 2, 246, 9}, "display");
-    p.scrivi(p.f.fos, 392, y0 + 3,
+    lampada(cx - 58, 56, ROSSO, s.spia_pericolo, "PERICOLO");
+    lampada(cx + 2, 62, GIALLO, s.spia_attenzione, "ATTENZIONE");
+    p.riempi(xc, y0 + 2, 246, 9, NERI);
+    const int ic = p.registra(Genere::comando, {xc, y0 + 2, 246, 9}, "display");
+    p.scrivi(p.f.fos, xc + 2, y0 + 3,
              "CARB " + intero(s.carburante_kg) + " KG  PPR " + std::to_string(s.ppr) + "  PPI " + std::to_string(s.ppi),
              AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ic);
 }
@@ -855,8 +858,8 @@ void colonna_minacce(Pennello& p, Rettangolo z) {
 void piano_alto(Pennello& p, Rettangolo zpalpebra, Rettangolo zvolo, Rettangolo zs, Rettangolo zd, Rettangolo zm,
                 const StrumentiVolo& s) {
     p.apri_pannello("palpebra");
-    palpebra(p, zpalpebra.y, s);
-    p.riempi(0, zvolo.y, 640, 168, SUKHOI + 2);
+    palpebra(p, zpalpebra, s);
+    p.riempi(zvolo.x, zvolo.y, zm.x + zm.w - zvolo.x, zvolo.h, SUKHOI + 2);
     p.apri_pannello("volo");
     colonna_volo(p, zvolo, s);
     p.apri_pannello("mfd_s");
@@ -998,8 +1001,8 @@ void pannello_riserva(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
 void cloche(Pennello& p, Rettangolo z) {
     const int x = z.x, y = z.y, cx = x + z.w / 2;
     // la legenda sta sul pavimento, a tutta larghezza: il suo «gruppo» è la fascia sotto i pannelli, senza cornice
-    p.registra(Genere::gruppo, {-3, y - 3, 646, 480 - y + 6}, "");
-    p.poligono({{cx - 26, 480}, {cx - 16, y + 60}, {cx + 16, y + 60}, {cx + 26, 480}}, NERI + 2);
+    p.registra(Genere::gruppo, {-3, y - 3, LARGHEZZA_TELA + 6, ALTEZZA_TELA - y + 6}, "");
+    p.poligono({{cx - 26, ALTEZZA_TELA}, {cx - 16, y + 60}, {cx + 16, y + 60}, {cx + 26, ALTEZZA_TELA}}, NERI + 2);
     p.poligono({{cx - 14, y + 66}, {cx - 11, y + 18}, {cx + 11, y + 18}, {cx + 14, y + 66}}, NERI + 3);
     p.poligono({{cx - 18, y + 22}, {cx - 16, y + 4}, {cx + 16, y + 4}, {cx + 18, y + 22}}, NERI + 2);
     p.linea(cx - 16, y + 4, cx + 16, y + 4, NERI + 4);
@@ -1022,12 +1025,12 @@ void cloche(Pennello& p, Rettangolo z) {
         for (int i = 0; i < 7; ++i)
             if ((tasti[i].x <= cx) == sinistra) voci.emplace_back(tasti[i].y, i);
         std::sort(voci.begin(), voci.end());
-        for (std::size_t k = 0; k < voci.size(); ++k) riga_y[voci[k].second] = 398 + static_cast<int>(k) * 18;
+        for (std::size_t k = 0; k < voci.size(); ++k) riga_y[voci[k].second] = y + 6 + static_cast<int>(k) * 18;
     }
     for (int i = 0; i < 7; ++i) p.disco(tasti[i].x, tasti[i].y, 2, tasti[i].colore);
     for (int i = 0; i < 7; ++i) {
         const bool sinistra = tasti[i].x <= cx;
-        const int ly = riga_y[i], lx = sinistra ? 236 : 404;
+        const int ly = riga_y[i], lx = sinistra ? cx - 84 : cx + 84;
         const Allinea a = sinistra ? Allinea::destra : Allinea::sinistra;
         p.linea(tasti[i].x, tasti[i].y, lx, ly + 3, NERI + 4);
         p.scrivi(p.f.cifre5, lx + (sinistra ? -4 : 4), ly + 1, std::to_string(i + 1), CREMA, a);
@@ -1040,9 +1043,9 @@ void cloche(Pennello& p, Rettangolo z) {
 // Davanzale del tettuccio sotto il fianco fuori, e il fondo della console
 void davanzale(Pennello& p, Rettangolo mondo) {
     const int y = mondo.y + mondo.h;
-    p.riempi(0, y - 12, 640, 12, SUKHOI);
-    p.linea(0, y - 12, 639, y - 12, SUKHOI + 3);
-    p.riempi(0, y, 640, 480 - y, NERI + 1);
+    p.riempi(0, y - 12, LARGHEZZA_TELA, 12, SUKHOI);
+    p.linea(0, y - 12, LARGHEZZA_TELA - 1, y - 12, SUKHOI + 3);
+    p.riempi(0, y, LARGHEZZA_TELA, ALTEZZA_TELA - y, NERI + 1);
 }
 
 void manette(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
@@ -1309,9 +1312,9 @@ std::string riga_volo(const StrumentiVolo& s, bool carburante) {
 void striscia_sensore(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.riempi(z.x, z.y, z.w, z.h, NERI);
     const int io = p.registra(Genere::comando, z, "display");
-    p.scrivi(p.f.fos, 6, z.y + 4, "EKRAN  " + testo_ekran(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, io);
-    p.scrivi(p.f.fos, 6, z.y + 16, riga_volo(s, true), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
-    spo15_breve(p, 470, z.y + 2, s, io);
+    p.scrivi(p.f.fos, z.x + 6, z.y + 4, "EKRAN  " + testo_ekran(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    p.scrivi(p.f.fos, z.x + 6, z.y + 16, riga_volo(s, true), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    spo15_breve(p, z.x + z.w - 170, z.y + 2, s, io);
 }
 
 // Carta (F3): come la striscia del sensore, con l'arma e il Mach
@@ -1319,33 +1322,35 @@ void striscia_carta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.riempi(z.x, z.y, z.w, z.h, NERI);
     p.linea(z.x, z.y, z.x + z.w - 1, z.y, NERI + 3);
     const int io = p.registra(Genere::comando, z, "display");
-    p.scrivi(p.f.fos, 6, z.y + 5, "EKRAN  " + testo_ekran(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, io);
-    p.scrivi(p.f.fos, 6, z.y + 16, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
-    p.scrivi(p.f.fos, 6, z.y + 27, "CARB " + intero(s.carburante_kg) + "  " + arma_scelta(s), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
-    spo15_breve(p, 470, z.y + 8, s, io);
+    p.scrivi(p.f.fos, z.x + 6, z.y + 5, "EKRAN  " + testo_ekran(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    p.scrivi(p.f.fos, z.x + 6, z.y + 16, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    p.scrivi(p.f.fos, z.x + 6, z.y + 27, "CARB " + intero(s.carburante_kg) + "  " + arma_scelta(s), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    spo15_breve(p, z.x + z.w - 170, z.y + 8, s, io);
 }
 
 // Vista alta (F2): la palpebra del frontale e sotto il bordo del pannello abbassato, con i display sempre visibili
 void striscia_alta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
-    palpebra(p, z.y, s);
+    palpebra(p, z, s);
     const int y = z.y + 12;
-    p.smusso(0, y, 640, z.h - 12, SUKHOI + 4, SUKHOI, SUKHOI + 2);
-    for (const int vx : {3, 634}) p.vite(vx, y + 3, SUKHOI + 5, SUKHOI, SUKHOI + 1);
-    const int iv = display(p, 12, y + 8, 200, 32, "", HUD);
-    p.scrivi(p.f.fos, 15, y + 12, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
-    p.scrivi(p.f.fos, 15, y + 23, "G " + numero(s.nz, 1) + "  PRUA " + intero(s.prua_deg), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
-    const int ia = display(p, 224, y + 8, 200, 32, "", AMBRA);
-    p.scrivi(p.f.fos, 227, y + 12, arma_scelta(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
+    // i due display e le minacce: larghi uguale, a sinistra, in mezzo e a destra
+    const int xv = z.x + 12, xa = z.x + 224, xm = z.x + z.w - 190;
+    p.smusso(z.x, y, z.w, z.h - 12, SUKHOI + 4, SUKHOI, SUKHOI + 2);
+    for (const int vx : {z.x + 3, z.x + z.w - 6}) p.vite(vx, y + 3, SUKHOI + 5, SUKHOI, SUKHOI + 1);
+    const int iv = display(p, xv, y + 8, 200, 32, "", HUD);
+    p.scrivi(p.f.fos, xv + 3, y + 12, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
+    p.scrivi(p.f.fos, xv + 3, y + 23, "G " + numero(s.nz, 1) + "  PRUA " + intero(s.prua_deg), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
+    const int ia = display(p, xa, y + 8, 200, 32, "", AMBRA);
+    p.scrivi(p.f.fos, xa + 3, y + 12, arma_scelta(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
     std::string stato = s.baie_aperte[0] || s.baie_aperte[1] ? "BAIE APERTE" : "BAIE CHIUSE";
     stato += s.carrello_giu ? "  CARR. GIÙ" : "  CARR. SU";
     if (s.flap_tacca > 0) stato += "  FLAP";
-    p.scrivi(p.f.fos, 227, y + 23, stato, AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
-    p.riempi(450, y + 6, 184, 36, NERI + 1);
-    p.cornice(449, y + 5, 186, 38, NERI + 3);
-    spo15_breve(p, 458, y + 10, s, p.registra(Genere::comando, {450, y + 6, 184, 36}, "display"));
+    p.scrivi(p.f.fos, xa + 3, y + 23, stato, AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
+    p.riempi(xm, y + 6, 184, 36, NERI + 1);
+    p.cornice(xm - 1, y + 5, 186, 38, NERI + 3);
+    spo15_breve(p, xm + 8, y + 10, s, p.registra(Genere::comando, {xm, y + 6, 184, 36}, "display"));
 }
 
-// I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo). Larghi TASTO_GRANDE nelle loro colonne da 128
+// I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo). Larghi TASTO_GRANDE nelle loro colonne, un quinto della fascia
 // (erano 80 fino alla 0.83.0); il clic vale su tutta la colonna (GeometriaClic::tasto_fascia)
 constexpr int TASTO_GRANDE = 112;
 void fasce_tasti(Pennello& p, Rettangolo su, Rettangolo giu, const std::array<EtichettaMfd, 10>& tasti, int col) {
@@ -1358,8 +1363,9 @@ void fasce_tasti(Pennello& p, Rettangolo su, Rettangolo giu, const std::array<Et
         const auto& e = tasti[static_cast<std::size_t>(k)];
         return e.lungo.empty() || p.f.b10.misura(e.lungo) > TASTO_GRANDE - 8 ? e.testo : e.lungo;
     };
+    const int colonna = su.w / 5;
     for (int i = 0; i < 5; ++i) {
-        const int x = su.x + 64 + i * 128;
+        const int x = su.x + colonna / 2 + i * colonna;
         const int tx = x - TASTO_GRANDE / 2;
         p.smusso(tx, su.y + 4, TASTO_GRANDE, 30, NERI + 4, NERI, NERI + 2);
         p.scrivi(p.f.b10, x, su.y + 14, testo(i), col + TINTA[tasti[static_cast<std::size_t>(i)].stato], Allinea::centro, -1, Genere::lettura,
@@ -1563,7 +1569,7 @@ Cockpit::Sguardo Cockpit::sguardo(std::string_view vista_id) const {
     Sguardo g = v->sguardo;
     const Rettangolo m = zona(vista_id, "mondo"), h = zona(vista_id, "hud");
     if (h.w > 0 && m.w > 0)
-        g.giu = std::atan((m.y + m.h / 2.0 - (h.y + h.h / 2.0)) / (m.w / 2.0 / std::tan(rad(CAMPO_MUSO / 2.0)))) * 180.0 / PI;
+        g.giu = std::atan((m.y + m.h / 2.0 - (h.y + h.h / 2.0)) / FOCALE_MONDO) * 180.0 / PI;
     return g;
 }
 
@@ -1932,7 +1938,7 @@ void Cockpit::prepara_geometria() {
     g.elementi_0830 = &elementi_0830();
     // il tasto (y+10 e y+146, 18×12) e la sua etichetta sullo schermo (y+28 e y+129, 11 px), con un margine
     g.mfd = {8, 39, 129, 160, 17, 25, 24, MFD_SCHERMO, 128, 90, 128, 66, 5.0};
-    g.colonna_fascia = 128;   // i tasti sono larghi meno, nelle loro colonne da 128
+    g.colonna_fascia = LARGHEZZA_TELA / 5;   // i tasti sono larghi meno, nelle loro colonne
     // l'impugnatura è alta 46 e ha la sommità a y+160−70·m, o a y+38 col postbruciatore: la mano la prende a metà, a y+183−70·m
     g.manette = {{{{48, 8, 0, "man_radar"}, {64, 8, 0, "man_freno"}, {48, 24, 0, "man_bengala"}, {64, 24, 0, "man_chaff"}, {92, 8, 1, "man_radio"}, {108, 8, 1, "man_campo"}}}, 8, 38, 160, 70, 183};
     g.minacce = {MINACCE_SPO15, MINACCE_FIRMA, {{{"rad", 74}, {"las", 99}, {"ap", 124}}}, 52, 22, 11};
@@ -1997,14 +2003,14 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
         const Rettangolo m = Z("mondo");
         p.apri_pannello("unita_hud");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
+        unita_hud(p, m.x + m.w / 2, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
     } else if (vista_id == "alta") {
         const Rettangolo m = Z("mondo");
         p.apri_pannello("unita_hud");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
+        unita_hud(p, m.x + m.w / 2, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         p.apri_pannello("striscia");
         striscia_alta(p, Z("striscia"), s);
@@ -2023,9 +2029,10 @@ void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiV
         // lo sguardo in basso: in alto le righe 118–180 del fuori del frontale (FUORI_BASSO_RIGA), coi montanti del vetro dell'HUD che le
         // attraversano; poi il piano alto com'è nel frontale
         const Rettangolo m = Z("mondo");
-        p.riempi(0, m.y + m.h, 640, 480 - m.y - m.h, NERI + 1);
+        const Rettangolo frontale = zona("frontale", "mondo");
+        p.riempi(0, m.y + m.h, t.larghezza(), t.altezza() - m.y - m.h, NERI + 1);
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, 300, m.y - FUORI_BASSO_RIGA, vetro_hud(vista_id));
+        unita_hud(p, m.x + m.w / 2, frontale.y + frontale.h, m.y - FUORI_BASSO_RIGA, vetro_hud(vista_id));
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
         p.apri_pannello("armi");

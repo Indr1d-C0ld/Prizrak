@@ -25,25 +25,17 @@ constexpr double BASE_LAT = 50.810, BASE_LON = 10.840;   // la Sosna, come in sc
 // Quel che il Prizrak brucia a 850 km/h e bassa quota, a motori al regime di crociera: misurato col modello (prove_editor.cpp). Il pieno è 7000 kg
 constexpr double CONSUMO_KG_S = 1.15, PIENO_KG = 7000.0, RISERVA_KG = 800.0;
 
-bool dentro(const ClicSchermo& c, const Rettangolo& r) { return c.x >= r.x && c.y >= r.y && c.x < r.x + r.w && c.y < r.y + r.h; }
+bool dentro(const ClicSchermo& c, const Rettangolo& r) { return contiene(r, c.x, c.y); }
 
-// 0.92: sette righe (c'è l'AVVERSARIO dopo la SITUAZIONE), più strette di due punti, perché i bottoni non si muovano
-// 0.101.1 (D86): otto, col PATTO dopo l'AVVERSARIO, ancora più strette (28 punti invece di 32); i bottoni restano dove sono
-Rettangolo riga_rapida(int i) { return {80, 96 + i * 28, 480, 26}; }
-constexpr int RIGHE_RAPIDA = 8;
-constexpr Rettangolo GENERA{80, 330, 236, 22}, APRI_EDITOR{324, 330, 236, 22}, NUOVO_SEME{80, 358, 236, 18}, TORNA_RAPIDA{324, 358, 236, 18};
+constexpr int RIGHE_RAPIDA = 8;   // dove stanno le cose: disposizioni.hpp
 
 // il pannello dell'editor, a destra della carta
-// 0.101.1 (D86): con la riga PATTO in più, un punto meno alta, perché la verifica resti dov'era
-Rettangolo riga_editor(int i) { return {430, 44 + i * 18, 196, 16}; }
 enum RigaEditor { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_AVVERSARIO, R_PATTO, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA, N_RIGHE_EDITOR };
 // la tensione con cui si parte: le soglie di nome_tensione (prove.cpp), che sono quelle dei caccia
 constexpr double TENSIONI[4] = {0.0, 0.5, 1.0, 2.0};
 constexpr const char* NOMI_TENSIONE[4] = {"QUELLA DEL TEATRO", "QUALCHE DOMANDA", "ALLERTA", "CRISI"};
 // il testo dell'ordine: quante righe e quanto lunghe, come sul foglio del briefing
 constexpr int RIGHE_ORDINE = 24, LUNGA_ORDINE = 34;
-Rettangolo riga_testo(int i) { return {70, 82 + (i + 1) * 14, 420, 13}; }   // i = −1: il nome
-constexpr Rettangolo T_AGGIUNGI{500, 96, 120, 18}, T_TOGLI{500, 118, 120, 18}, T_FATTO{500, 140, 120, 18};
 
 // maiuscole anche per le lettere accentate (UTF-8, da U+00E0 a U+00FE)
 std::string maiuscole(const std::string& s) {
@@ -127,7 +119,7 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
     };
     if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
         for (int i = 0; i < RIGHE_RAPIDA; ++i) {
-            const Rettangolo r = riga_rapida(i);
+            const Rettangolo r = rapida::riga(i);
             if (!dentro(c.clic, r)) continue;
             const int verso = c.clic.x < r.x + r.w / 2 ? -1 : 1;
             switch (i) {
@@ -141,12 +133,12 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
                 default: rapida_.seme = static_cast<std::uint32_t>(static_cast<std::int64_t>(rapida_.seme) + verso) % 2176782336u; break;
             }
         }
-        if (dentro(c.clic, NUOVO_SEME)) rapida_.seme = static_cast<std::uint32_t>((static_cast<std::uint64_t>(rapida_.seme) * 2862933555777941757ull + 3037000493ull) >> 33) % 2176782336u;
-        if (dentro(c.clic, TORNA_RAPIDA)) fase_ = Fase::scelta;
+        if (dentro(c.clic, rapida::NUOVO_SEME)) rapida_.seme = static_cast<std::uint32_t>((static_cast<std::uint64_t>(rapida_.seme) * 2862933555777941757ull + 3037000493ull) >> 33) % 2176782336u;
+        if (dentro(c.clic, rapida::TORNA)) fase_ = Fase::scelta;
         try {
-            if (!rapida_.offerta() && (dentro(c.clic, APRI_EDITOR) || dentro(c.clic, GENERA))) return;   // 0.85: in pace e in crisi non si colpisce
-            if (dentro(c.clic, APRI_EDITOR)) apri_editor(genera());
-            else if (dentro(c.clic, GENERA)) apri_file(genera());
+            if (!rapida_.offerta() && (dentro(c.clic, rapida::APRI_EDITOR) || dentro(c.clic, rapida::GENERA))) return;   // 0.85: in pace e in crisi non si colpisce
+            if (dentro(c.clic, rapida::APRI_EDITOR)) apri_editor(genera());
+            else if (dentro(c.clic, rapida::GENERA)) apri_file(genera());
         } catch (const std::exception& e) {
             ed_messaggio_ = e.what();
         }
@@ -161,17 +153,18 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_rapida(Tela& t) {
+    const Rettangolo& fo = FOGLIO_SCHEDA;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
-    stampino_.disegna(t, 320, 34, "SEGЯETISSIMO", tinta::PENNA + 1, Allinea::centro);
-    a14_.disegna(t, 320, 60, "PARTITA VELOCE", tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, 320, 80, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE, Allinea::centro);
+    ombra_e_foglio(t, FOGLIO_SCHEDA, tinta::FOGLIO + 13);
+    stampino_.disegna(t, mezzo_x(fo), fo.y + 12, "SEGЯETISSIMO", tinta::PENNA + 1, Allinea::centro);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 38, "PARTITA VELOCE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 58, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE, Allinea::centro);
     const std::string valori[RIGHE_RAPIDA] = {ParametriRapida::nome_tipo(rapida_.tipo), ParametriRapida::nome_ora(rapida_.ora), maiuscole(nome_gradino(rapida_.gradino)),
                                               maiuscole(nome_qualita(rapida_.avversario)), maiuscole(nome_qualita(rapida_.patto)), rapida_.in_volo ? "GIÀ IN VOLO" : "DECOLLO DALLA SOSNA",
                                               rapida_.teatro_acceso ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DEL BERSAGLIO", std::to_string(rapida_.seme)};
     static constexpr const char* NOMI[RIGHE_RAPIDA] = {"BERSAGLIO", "ORA", "SITUAZIONE", "AVVERSARIO", "PATTO", "PARTENZA", "DIFESE", "SEME"};
     for (int i = 0; i < RIGHE_RAPIDA; ++i) {
-        const Rettangolo r = riga_rapida(i);
+        const Rettangolo r = rapida::riga(i);
         t.cornice(r.x, r.y, r.w, r.h - 4, tinta::GRAFITE + 2);
         b7_.disegna(t, r.x + 8, r.y + 4, NOMI[i], tinta::MATITA_ROSSA);
         b10_.disegna(t, r.x + r.w / 2, r.y + 12, valori[i], tinta::S_NERO, Allinea::centro);
@@ -183,15 +176,15 @@ void ScenaMissione::disegna_rapida(Tela& t) {
         t.cornice(r.x, r.y, r.w, r.h, colore);
         b7_.disegna(t, r.x + r.w / 2, r.y + r.h / 2 - 3, s, colore, Allinea::centro);
     };
-    bottone(GENERA, "GENERA E VAI AL BRIEFING: INVIO", tinta::MATITA_ROSSA);
-    bottone(APRI_EDITOR, "GENERA E APRI NELL'EDITOR", tinta::S_NERO);
-    bottone(NUOVO_SEME, "UN ALTRO SEME", tinta::S_NERO);
-    bottone(TORNA_RAPIDA, "TORNA AGLI ORDINI: ESC", tinta::S_NERO);
-    a14_.disegna(t, 320, 392, "CODICE " + rapida_.codice(), tinta::PENNA + 1, Allinea::centro);
+    bottone(rapida::GENERA, "GENERA E VAI AL BRIEFING: INVIO", tinta::MATITA_ROSSA);
+    bottone(rapida::APRI_EDITOR, "GENERA E APRI NELL'EDITOR", tinta::S_NERO);
+    bottone(rapida::NUOVO_SEME, "UN ALTRO SEME", tinta::S_NERO);
+    bottone(rapida::TORNA, "TORNA AGLI ORDINI: ESC", tinta::S_NERO);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 370, "CODICE " + rapida_.codice(), tinta::PENNA + 1, Allinea::centro);
     // 0.85: la partita veloce ha solo attacchi, e in guerra fredda e in crisi non si colpisce
-    if (!rapida_.offerta()) b7_.disegna(t, 320, 410, std::string(rapida_.gradino == Gradino::crisi ? "IN CRISI" : "IN GUERRA FREDDA") + " NON SI COLPISCE: A QUESTA SITUAZIONE LA PARTITA VELOCE NON HA MISSIONI", tinta::MATITA_ROSSA, Allinea::centro);
-    if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 420, ed_messaggio_, tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, 320, 440, "CLIC A SINISTRA O A DESTRA DI UNA RIGA: CAMBIA. IL FILE VA IN " + cartella_missioni(), tinta::S_NERO, Allinea::centro);
+    if (!rapida_.offerta()) b7_.disegna(t, mezzo_x(fo), fo.y + 388, std::string(rapida_.gradino == Gradino::crisi ? "IN CRISI" : "IN GUERRA FREDDA") + " NON SI COLPISCE: A QUESTA SITUAZIONE LA PARTITA VELOCE NON HA MISSIONI", tinta::MATITA_ROSSA, Allinea::centro);
+    if (!ed_messaggio_.empty()) b7_.disegna(t, mezzo_x(fo), fo.y + 398, ed_messaggio_, tinta::MATITA_ROSSA, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 418, "CLIC A SINISTRA O A DESTRA DI UNA RIGA: CAMBIA. IL FILE VA IN " + cartella_missioni(), tinta::S_NERO, Allinea::centro);
 }
 
 // ---------- l'editor
@@ -443,10 +436,10 @@ void ScenaMissione::passo_testo(const ComandiBanco& c) {
     };
     if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
         for (int i = -1; i < static_cast<int>(r.size()); ++i)
-            if (dentro(c.clic, riga_testo(i))) ed_riga_ = i;
-        if (dentro(c.clic, T_AGGIUNGI)) nuova_riga();
-        if (dentro(c.clic, T_TOGLI) && ed_riga_ >= 0 && !r.empty()) r.erase(r.begin() + ed_riga_), ed_riga_ = std::min(ed_riga_, static_cast<int>(r.size()) - 1);
-        if (dentro(c.clic, T_FATTO)) scrivi(false);
+            if (dentro(c.clic, editor::riga_testo(i))) ed_riga_ = i;
+        if (dentro(c.clic, editor::AGGIUNGI)) nuova_riga();
+        if (dentro(c.clic, editor::TOGLI) && ed_riga_ >= 0 && !r.empty()) r.erase(r.begin() + ed_riga_), ed_riga_ = std::min(ed_riga_, static_cast<int>(r.size()) - 1);
+        if (dentro(c.clic, editor::FATTO)) scrivi(false);
     }
     if (c.indietro) scrivi(false);   // senza finestra Esc arriva come comando
     const std::string testo = servizi_ ? servizi_->scritto() : std::string{};
@@ -472,14 +465,15 @@ void ScenaMissione::passo_testo(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_testo(Tela& t) {
+    const Rettangolo& fo = editor::FOGLIO;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 584, 436, tinta::FOGLIO + 13);
-    a14_.disegna(t, 320, 34, "TESTO DELL'ORDINE", tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, 70, 58, "CLIC SU UNA RIGA, POI SCRIVI · INVIO: RIGA NUOVA · FRECCE: SU E GIÙ · ESC: FATTO", tinta::S_NERO);
-    b7_.disegna(t, 70, 70, "<ordine> <data> <ora> <finestra> <codice>: LI RIEMPIE IL GIOCO", tinta::GRAFITE);
+    ombra_e_foglio(t, editor::FOGLIO, tinta::FOGLIO + 13);
+    a14_.disegna(t, mezzo_x(TAVOLA), fo.y + 12, "TESTO DELL'ORDINE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, fo.x + 20, fo.y + 36, "CLIC SU UNA RIGA, POI SCRIVI · INVIO: RIGA NUOVA · FRECCE: SU E GIÙ · ESC: FATTO", tinta::S_NERO);
+    b7_.disegna(t, fo.x + 20, fo.y + 48, "<ordine> <data> <ora> <finestra> <codice>: LI RIEMPIE IL GIOCO", tinta::GRAFITE);
     const auto& r = ed_.righe_modello;
     for (int i = -1; i < static_cast<int>(r.size()); ++i) {
-        const Rettangolo q = riga_testo(i);
+        const Rettangolo q = editor::riga_testo(i);
         const bool scelta = i == ed_riga_;
         if (scelta) t.rettangolo_pieno(q.x - 2, q.y - 1, q.w, q.h + 1, tinta::FOGLIO + 15);
         std::string s = i < 0 ? ed_.nome : r[static_cast<std::size_t>(i)];
@@ -490,13 +484,13 @@ void ScenaMissione::disegna_testo(Tela& t) {
         const int fine = (i < 0 ? b10_ : macchina_).disegna(t, x, q.y + (i < 0 ? 1 : 2), s, tinta::S_NERO);
         if (scelta) t.rettangolo_pieno(fine + 1, q.y + 1, 2, q.h - 2, tinta::MATITA_ROSSA);   // il cursore, in fondo alla riga
     }
-    for (const auto& [q, s] : {std::pair{T_AGGIUNGI, "RIGA NUOVA"}, std::pair{T_TOGLI, "TOGLI LA RIGA"}, std::pair{T_FATTO, "FATTO: ESC"}}) {
+    for (const auto& [q, s] : {std::pair{editor::AGGIUNGI, "RIGA NUOVA"}, std::pair{editor::TOGLI, "TOGLI LA RIGA"}, std::pair{editor::FATTO, "FATTO: ESC"}}) {
         t.rettangolo_pieno(q.x, q.y, q.w, q.h, tinta::FOGLIO + 15);
         t.cornice(q.x, q.y, q.w, q.h, tinta::S_NERO);
         b7_.disegna(t, q.x + q.w / 2, q.y + 6, s, tinta::S_NERO, Allinea::centro);
     }
-    b7_.disegna(t, 500, 170, std::to_string(r.size()) + " RIGHE DI " + std::to_string(RIGHE_ORDINE), tinta::GRAFITE);
-    if (!servizi_) b7_.disegna(t, 70, 440, "SENZA FINESTRA NON SI SCRIVE", tinta::MATITA_ROSSA);
+    b7_.disegna(t, fo.x + 450, fo.y + 148, std::to_string(r.size()) + " RIGHE DI " + std::to_string(RIGHE_ORDINE), tinta::GRAFITE);
+    if (!servizi_) b7_.disegna(t, fo.x + 20, fo.y + 418, "SENZA FINESTRA NON SI SCRIVE", tinta::MATITA_ROSSA);
 }
 
 void ScenaMissione::passo_editor(const ComandiBanco& c) {
@@ -563,7 +557,7 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
     }
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
     for (int i = 0; i < N_RIGHE_EDITOR; ++i) {
-        const Rettangolo r = riga_editor(i);
+        const Rettangolo r = editor::riga(i);
         if (!dentro(c.clic, r)) continue;
         const int verso = c.clic.x < r.x + r.w / 2 ? -1 : 1;
         bool cambiato = true;
@@ -684,13 +678,14 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_editor(Tela& t) {
+    const Rettangolo& fo = editor::FOGLIO;
     if (ed_scrive_) {
         disegna_testo(t);
         return;
     }
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 584, 436, tinta::FOGLIO + 13);
-    b10_.disegna(t, CARTA_EDITOR.x, 26, "EDITOR · " + ed_.nome, tinta::S_NERO);
+    ombra_e_foglio(t, editor::FOGLIO, tinta::FOGLIO + 13);
+    b10_.disegna(t, CARTA_EDITOR.x, fo.y + 4, "EDITOR · " + ed_.nome, tinta::S_NERO);
     disegna_carta(t, vista_editor_, false);
     t.cornice(CARTA_EDITOR.x - 1, CARTA_EDITOR.y - 1, CARTA_EDITOR.w + 2, CARTA_EDITOR.h + 2, tinta::S_NERO);
     // i punti, coi loro nomi e tempi; lo scelto in rosso
@@ -734,7 +729,7 @@ void ScenaMissione::disegna_editor(Tela& t) {
         "FINESTRA " + std::to_string(static_cast<int>(ed_.finestra_s / 60)) + " MIN",
         "AGGIUNGI UN PUNTO", "TOGLI IL PUNTO SCELTO", "TESTO DELL'ORDINE E NOME", "SALVA", "SALVA E PROVA IN VOLO", "COPIA  ·  APPUNTI  ·  INCOLLA", "TORNA AGLI ORDINI: ESC"};
     for (int i = 0; i < N_RIGHE_EDITOR; ++i) {
-        const Rettangolo r = riga_editor(i);
+        const Rettangolo r = editor::riga(i);
         const bool doppio = i <= R_FINESTRA;
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         t.cornice(r.x, r.y, r.w, r.h, i == R_PROVA ? tinta::MATITA_ROSSA : tinta::GRAFITE + 1);
@@ -744,16 +739,16 @@ void ScenaMissione::disegna_editor(Tela& t) {
             b7_.disegna(t, r.x + r.w - 5, r.y + 5, ">", tinta::GRAFITE, Allinea::destra);
         }
     }
-    int y = riga_editor(N_RIGHE_EDITOR).y;   // 0.92: con la riga AVVERSARIO in più la verifica sale di due punti e va a capo ogni 10, non 11
-    b7_.disegna(t, 430, y, "VERIFICA", tinta::MATITA_ROSSA);
-    for (const auto& r : verifica_editor()) b7_.disegna(t, 430, y += 10, r, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
+    int y = editor::riga(N_RIGHE_EDITOR).y;   // 0.92: con la riga AVVERSARIO in più la verifica sale di due punti e va a capo ogni 10, non 11
+    b7_.disegna(t, fo.x + 380, y, "VERIFICA", tinta::MATITA_ROSSA);
+    for (const auto& r : verifica_editor()) b7_.disegna(t, fo.x + 380, y += 10, r, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
     if (!ed_messaggio_.empty()) {
         // il messaggio, spezzato a 38 caratteri: un percorso di file è lungo
         const auto l = lettere(ed_messaggio_);
         for (std::size_t k = 0, riga = 0; k < l.size() && riga < 2; k += 38, ++riga) {
             std::string pezzo;
             for (std::size_t j = k; j < std::min(k + 38, l.size()); ++j) pezzo += l[j];
-            b7_.disegna(t, 430, y + 14 + static_cast<int>(riga) * 10, pezzo, tinta::MATITA_ROSSA);
+            b7_.disegna(t, fo.x + 380, y + 14 + static_cast<int>(riga) * 10, pezzo, tinta::MATITA_ROSSA);
         }
     }
     b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 6, "CLIC: SCEGLI UN PUNTO, POI PORTALO · ROTELLA: ZOOM · DESTRO: SPOSTA · FILE SULLA FINESTRA: SI APRE", tinta::S_NERO);

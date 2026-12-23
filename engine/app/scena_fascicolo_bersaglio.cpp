@@ -306,17 +306,18 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
 }
 
 void ScenaMissione::foto_identificazione(Tela& t) {
+    const Rettangolo& fo = foglio_debriefing::PAGINA;
     const VoloProva& v = *volo_;
     const FascicoloBersaglio& f = v.fascicolo_bersaglio();
     if (!f.c_e) {
-        scrivi(t, 12, 44, "IDENTIFICAZIONE: questa sortita non aveva un bersaglio col suo fascicolo.", 12);
+        scrivi(t, fo.x + 6, fo.y + 22, "IDENTIFICAZIONE: questa sortita non aveva un bersaglio col suo fascicolo.", 12);
         return;
     }
-    b7_.disegna(t, 12, 26, "IDENTIFICAZIONE: " + maiuscole_sf(f.nome()), tinta::S_NERO);
+    b7_.disegna(t, fo.x + 6, fo.y + 4, "IDENTIFICAZIONE: " + maiuscole_sf(f.nome()), tinta::S_NERO);
     // a sinistra la foto del fascicolo, con la verità sopra a matita: dov'era il bersaglio (rosso), dove lo diceva il fascicolo (blu), i punti
     // dichiarati coi loro numeri
     const ImmagineFasc& im = f.satellite;
-    const int fx0 = 12, fy0 = 40;
+    const int fx0 = fo.x + 6, fy0 = fo.y + 18;
     constexpr int LF = 192;   // la foto sul foglio, punti
     const double mpp = im.m_px * im.w / LF;
     stampa_sf(t, im, fx0, fy0, LF);
@@ -349,8 +350,8 @@ void ScenaMissione::foto_identificazione(Tela& t) {
         if (std::hypot(f.x - f.rx, f.y - f.ry) > LF * mpp / 2.0) b7_.disegna(t, fx0, fy0 + LF + 34, "IL VERO È FUORI DALLA FOTO, A " + maiuscole_sf(km_sf(std::hypot(f.x - f.rx, f.y - f.ry))), tinta::MATITA_ROSSA + 1);
     }
     // a destra: le assistenze, le dichiarazioni con la verità, il fascicolo svelato, le regole d'ingaggio registrate
-    const int x = 216;
-    int y = 40;
+    const int x = foglio_debriefing::X_DICHIARAZIONI;
+    int y = fo.y + 18;
     b7_.disegna(t, x, y, std::string("ASSISTENZE DICHIARATE: NOME AUTOMATICO ") + (v.nome_automatico() ? "ACCESO" : "SPENTO"), v.nome_automatico() ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
     y += 14;
     b10_.disegna(t, x, y, "LE DICHIARAZIONI", tinta::S_NERO);
@@ -381,7 +382,7 @@ void ScenaMissione::foto_identificazione(Tela& t) {
             xx += b7_.misura(g) + 4;
             if (k < 2) b7_.disegna(t, xx, y + 10, "–", tinta::S_GRIGIO), xx += 10;
         }
-        y += 22;
+        y += foglio_debriefing::PASSO_DICHIARAZIONE;
     }
     if (ds.size() > 6) b7_.disegna(t, x, y, "E ALTRE " + std::to_string(ds.size() - 6), tinta::S_GRIGIO), y += 10;
     b7_.disegna(t, x, y, "CLIC SU UNA DICHIARAZIONE: IL SUO FOTOGRAMMA ФКП", tinta::S_GRIGIO);
@@ -422,19 +423,19 @@ void ScenaMissione::foto_identificazione(Tela& t) {
     y += 14;
     if (v.colpi_roe().empty()) b7_.disegna(t, x, y, "NESSUN COLPO PARTITO", tinta::S_GRIGIO), y += 10;
     for (const ColpoRoe& c : v.colpi_roe()) {
-        if (y > 412) {
+        if (y > fo.y + 390) {
             b7_.disegna(t, x, y, "E ALTRI", tinta::S_GRIGIO);
             break;
         }
         const std::string riga = dm_.orologio(c.t) + " " + maiuscole_sf(c.arma) + ": " + (c.identificazione ? "CON" : "SENZA") + " IDENTIFICAZIONE POSITIVA (" + nome_gradino(c.gradino) + "): " + c.perche +
                                  (c.assistenza ? "; IL NOME DAVA L'ASSISTENZA" : "");
         for (const std::string& q : a_capo_sf(b7_, carta_sf(riga), 410)) {
-            if (y > 420) break;
+            if (y > fo.y + 398) break;
             b7_.disegna(t, x, y, q, c.identificazione ? tinta::S_NERO : tinta::MATITA_ROSSA + 1);
             y += 10;
         }
     }
-    b7_.disegna(t, 626, 424, "NESSUNA CONSEGUENZA SU ESITO, VOTO O CARRIERA (NODO 107)", tinta::S_GRIGIO, Allinea::destra);
+    b7_.disegna(t, destra(fo) - 8, fo.y + 402, "NESSUNA CONSEGUENZA SU ESITO, VOTO O CARRIERA (NODO 107)", tinta::S_GRIGIO, Allinea::destra);
 }
 
 }  // namespace prizrak

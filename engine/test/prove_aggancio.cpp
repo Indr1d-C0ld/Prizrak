@@ -1111,9 +1111,9 @@ TEST_CASE("vetro dell'HUD: la cornice racchiude il campo punto per punto, non ci
         CHECK(c.telaio_vetro_hud(vista).w == 0);
     }
     // di fianco la lastra è fuori dal campo della vista: sta entro 14° dall'asse, e la vista guarda a 90° con 32° per parte
-    const double mezzo_campo = Cockpit::CAMPO_MUSO / 2.0;
+    const double mezzo_campo = std::atan(c.zona("frontale", "mondo").w / 2.0 / FOCALE_MONDO) / G;
     const Rettangolo g = c.vetro_hud("frontale");
-    const double mezzo_vetro = std::atan((g.w / 2.0 + 2.0) / (320.0 / std::tan(mezzo_campo * G))) / G;
+    const double mezzo_vetro = std::atan((g.w / 2.0 + 2.0) / FOCALE_MONDO) / G;
     CHECK(mezzo_vetro < 14.0);
     for (const std::string vista : {"fianco_s", "fianco_d", "console_s", "console_d"}) CHECK(std::abs(c.sguardo(vista).destra) - mezzo_campo > mezzo_vetro);
     // la tinta: dentro la lastra gli stessi punti del retino del parabrezza scendono di un altro gradino, e nessun altro punto cambia

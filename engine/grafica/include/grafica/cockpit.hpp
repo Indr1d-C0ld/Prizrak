@@ -145,7 +145,6 @@ public:
     std::string zona_ingrandibile(std::string_view vista, int x, int y) const;
 
     // --- dove guarda la vista e la calotta (nodo 13) ---
-    static constexpr double CAMPO_MUSO = 64.0;   // campo orizzontale della vista larga 640, in gradi
     // Lo sguardo della vista dagli assi dell'aereo, in gradi: a destra e in basso. Con l'HUD, l'asse del collimatore resta al centro dell'HUD
     struct Sguardo {
         double destra = 0.0, giu = 0.0;

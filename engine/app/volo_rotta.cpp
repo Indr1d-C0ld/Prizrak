@@ -236,7 +236,7 @@ Rettangolo VoloProva::area_carta() const {
     if (vista_ == "carta" && ingr_.livello != 3) return carta_.area();
     const bool cart = pagina_[0] == CART;
     if (!cart && (pagina_[0] != PIAN || piano_elenco_)) return {};
-    if (mfd_pieno(0)) return cart ? PIENO_PAGINA : Rettangolo{(640 - 128 * 4) / 2, 40 + (400 - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4};
+    if (mfd_pieno(0)) return cart ? PIENO_PAGINA : in(PIENO_PAGINA, (PIENO_PAGINA.w - 128 * 4) / 2, (PIENO_PAGINA.h - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4);
     if (ingr_.livello == 3) return {};
     Rettangolo r;
     for (const auto& z : cockpit_.zone_dinamiche(vista_))

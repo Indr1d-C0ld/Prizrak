@@ -86,12 +86,14 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     if (testo_missione_.empty()) file_missione_ = missione;
     volo_->imposta_altri_siti(dm_.altri_siti);
     // il tavolo: venature del legno a retino (tavola 7)
-    legno_.resize(640 * 480);
-    for (int y = 0; y < 480; ++y)
-        for (int x = 0; x < 640; ++x) {
+    // copre tutta la tela; le venature partono dall'angolo della tavola, e sotto i fogli restano le stesse
+    legno_.resize(static_cast<std::size_t>(TELA.w) * TELA.h);
+    for (int yt = 0; yt < TELA.h; ++yt)
+        for (int xt = 0; xt < TELA.w; ++xt) {
+            const int x = xt - TAVOLA.x, y = yt - TAVOLA.y;
             const double v = 5.0 + 2.2 * std::sin(y / 7.0 + std::sin(x / 90.0) * 3.0) + (rumore(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y), 7) - 0.5);
             const int k = std::clamp(static_cast<int>(v), 0, 14);
-            legno_[static_cast<std::size_t>(y) * 640 + x] =
+            legno_[static_cast<std::size_t>(yt) * TELA.w + xt] =
                 static_cast<std::uint8_t>(tinta::LEGNO + k + ((v - k) * 16.0 > BAYER4[y & 3][x & 3] ? 1 : 0));
         }
     prepara_missione();
@@ -527,9 +529,10 @@ void ScenaMissione::scegli_ordine(int i) {
 }
 
 void ScenaMissione::disegna_opzioni(Tela& t) {
+    const Rettangolo& fo = FOGLIO_SCHEDA;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
-    a14_.disegna(t, 320, 32, "OPZIONI", tinta::S_NERO, Allinea::centro);
+    ombra_e_foglio(t, FOGLIO_SCHEDA, tinta::FOGLIO + 13);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 10, "OPZIONI", tinta::S_NERO, Allinea::centro);
     const PaginaOpzioni& g = *pagina_opzioni_;
     static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "GRAFICA", "IMMAGINE", "VOLO", "MONDO", "TORRETTA", "TASTI", "JOYSTICK"};
     for (int k = 0; k < PaginaOpzioni::N_SCHEDE; ++k) {
@@ -544,8 +547,8 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
         for (std::size_t p = 0; p <= testo.size();) {
             const std::size_t q = std::min(testo.find(' ', p), testo.size());
             const std::string parola = testo.substr(p, q - p), prova = riga.empty() ? parola : riga + " " + parola;
-            if (!riga.empty() && b7_.misura(prova) > 500) {
-                b7_.disegna(t, 70, y, riga, tinta::GRAFITE);
+            if (!riga.empty() && b7_.misura(prova) > fo.w - 40) {
+                b7_.disegna(t, fo.x + 20, y, riga, tinta::GRAFITE);
                 y += 11;
                 riga = parola;
             } else {
@@ -553,7 +556,7 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
             }
             p = q + 1;
         }
-        if (!riga.empty()) b7_.disegna(t, 70, y, riga, tinta::GRAFITE);
+        if (!riga.empty()) b7_.disegna(t, fo.x + 20, y, riga, tinta::GRAFITE);
     };
     const auto bottone = [&](const Rettangolo& r, const std::string& nome) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
@@ -568,16 +571,17 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
         bottone(PaginaOpzioni::COPIA, "SALVA COPIA");
         bottone(PaginaOpzioni::MASCHERINA, "MASCHERINA");
     } else {
-        b7_.disegna(t, 320, 435, "RESTANO PER LA PROSSIMA VOLTA", tinta::GRAFITE, Allinea::centro);
+        b7_.disegna(t, mezzo_x(fo), fo.y + 413, "RESTANO PER LA PROSSIMA VOLTA", tinta::GRAFITE, Allinea::centro);
     }
     if (sui_comandi && !g.collegata()) {
-        a_capo("I COMANDI SI CAMBIANO DAL GIOCO IN FINESTRA.", 200);
+        a_capo("I COMANDI SI CAMBIANO DAL GIOCO IN FINESTRA.", fo.y + 178);
         return;
     }
     if (g.scheda() == PaginaOpzioni::comandi) {
         // la lista di tutte le azioni, con due colonne
+        const Rettangolo& lista = PaginaOpzioni::LISTA;
         const int xt = PaginaOpzioni::X_TASTO, xp = PaginaOpzioni::X_PULSANTE, y0 = PaginaOpzioni::Y_LISTA, h = PaginaOpzioni::ALTEZZA_RIGA;
-        b7_.disegna(t, 70, y0 - 12, "AZIONE", tinta::MATITA_ROSSA);
+        b7_.disegna(t, fo.x + 20, y0 - 12, "AZIONE", tinta::MATITA_ROSSA);
         b7_.disegna(t, xt, y0 - 12, "TASTO", tinta::MATITA_ROSSA);
         b7_.disegna(t, xp, y0 - 12, "PULSANTE", tinta::MATITA_ROSSA);
         const auto righe = g.righe_comandi();
@@ -585,10 +589,10 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
             const auto& r = righe[static_cast<std::size_t>(i)];
             const int y = y0 + (i - g.prima_riga()) * h;
             if (i == g.riga_scelta()) {
-                t.rettangolo_pieno(66, y, 508, h - 1, tinta::FOGLIO + 15);
-                t.cornice(66, y, 508, h - 1, tinta::MATITA_ROSSA);
+                t.rettangolo_pieno(lista.x, y, lista.w, h - 1, tinta::FOGLIO + 15);
+                t.cornice(lista.x, y, lista.w, h - 1, tinta::MATITA_ROSSA);
             }
-            b7_.disegna(t, 70, y + 3, r.nome, tinta::S_NERO);
+            b7_.disegna(t, fo.x + 20, y + 3, r.nome, tinta::S_NERO);
             const bool attesa = i == g.riga_scelta() && g.in_cattura();
             const auto tasto = attesa && g.cattura() == PaginaOpzioni::Cattura::tasto ? std::string("PREMI...") : r.tasti.empty() ? std::string("-") : r.tasti;
             const auto puls = attesa && g.cattura() == PaginaOpzioni::Cattura::pulsante ? std::string("PREMI...") : r.pulsanti.empty() ? std::string("-") : r.pulsanti;
@@ -597,9 +601,9 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
         }
         // quanto della lista si vede
         const int n = std::max(static_cast<int>(righe.size()), 1), tot = PaginaOpzioni::RIGHE_VISTE * h;
-        t.rettangolo_pieno(572, y0 + tot * g.prima_riga() / n, 2, std::max(tot * PaginaOpzioni::RIGHE_VISTE / n, 4), tinta::GRAFITE);
-        a_capo(!g.messaggio().empty() ? g.messaggio() : g.in_cattura() ? "PREMI IL TASTO O IL PULSANTE. ESC ANNULLA, BACKSPACE TOGLIE QUELLI CHE HA." : "CLIC SU UNA RIGA: NELLA COLONNA TASTO PER LA TASTIERA, IN QUELLA PULSANTE PER IL JOYSTICK. ROTELLA O FRECCE PER SCORRERE.", 392);
-        b7_.disegna(t, 70, 416, "LA MASCHERINA DA STAMPARE SI RIFÀ DA SOLA: REPLAY/MASCHERINE/", tinta::GRAFITE);
+        t.rettangolo_pieno(destra(lista) - 2, y0 + tot * g.prima_riga() / n, 2, std::max(tot * PaginaOpzioni::RIGHE_VISTE / n, 4), tinta::GRAFITE);
+        a_capo(!g.messaggio().empty() ? g.messaggio() : g.in_cattura() ? "PREMI IL TASTO O IL PULSANTE. ESC ANNULLA, BACKSPACE TOGLIE QUELLI CHE HA." : "CLIC SU UNA RIGA: NELLA COLONNA TASTO PER LA TASTIERA, IN QUELLA PULSANTE PER IL JOYSTICK. ROTELLA O FRECCE PER SCORRERE.", fo.y + 370);
+        b7_.disegna(t, fo.x + 20, fo.y + 394, "LA MASCHERINA DA STAMPARE SI RIFÀ DA SOLA: REPLAY/MASCHERINE/", tinta::GRAFITE);
         return;
     }
     const int sotto = g.sotto_il_puntatore(), scelta = sotto >= 0 ? sotto : g.scelta();
@@ -640,8 +644,8 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
             p = q + 1;
         }
         if (!riga.empty()) b7_.disegna(t, pr.x, yr, riga, tinta::S_NERO);
-        b7_.disegna(t, pr.x, 360, "UN VOLO NON STANDARD LO DICE", tinta::GRAFITE);
-        b7_.disegna(t, pr.x, 371, "IL DEBRIEFING, E IL NASTRO LO RIFÀ", tinta::GRAFITE);
+        b7_.disegna(t, pr.x, fo.y + 338, "UN VOLO NON STANDARD LO DICE", tinta::GRAFITE);
+        b7_.disegna(t, pr.x, fo.y + 349, "IL DEBRIEFING, E IL NASTRO LO RIFÀ", tinta::GRAFITE);
     }
     if (g.scheda() == PaginaOpzioni::torretta) {
         // la prova del comando, con la legge vera: la mira si muove come in volo
@@ -670,20 +674,20 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
     }
     if (g.scheda() == PaginaOpzioni::joystick) {
         // quel che il dispositivo dice in questo momento: si vede se l'asse è quello giusto
-        b7_.disegna(t, 70, 72, g.profilo_del_joystick(), tinta::S_NERO);
+        b7_.disegna(t, fo.x + 20, fo.y + 50, g.profilo_del_joystick(), tinta::S_NERO);
         const auto d = g.dispositivi();
-        b7_.disegna(t, pr.x, 88, "ASSI, ADESSO", tinta::MATITA_ROSSA);
+        b7_.disegna(t, pr.x, fo.y + 66, "ASSI, ADESSO", tinta::MATITA_ROSSA);
         if (!d.empty()) {
             const auto& q = d.front();
             for (std::size_t a = 0; a < q.assi.size() && a < 8; ++a) {
-                const int y = 100 + static_cast<int>(a) * 14;
+                const int y = fo.y + 78 + static_cast<int>(a) * 14;
                 b7_.disegna(t, pr.x, y, std::to_string(a), tinta::S_NERO);
                 t.rettangolo_pieno(pr.x + 12, y, 160, 9, tinta::FOGLIO + 8);
                 t.cornice(pr.x + 12, y, 160, 9, tinta::GRAFITE + 1);
                 const int v = static_cast<int>(std::lround(q.assi[a] * 79.0));
                 t.rettangolo_pieno(pr.x + 92 + std::min(v, 0), y + 1, std::max(std::abs(v), 1), 7, tinta::PENNA + 1);
             }
-            int y = 100 + static_cast<int>(std::min<std::size_t>(q.assi.size(), 8)) * 14 + 8;
+            int y = fo.y + 78 + static_cast<int>(std::min<std::size_t>(q.assi.size(), 8)) * 14 + 8;
             b7_.disegna(t, pr.x, y, "PULSANTI, ADESSO", tinta::MATITA_ROSSA);
             y += 12;
             for (std::size_t b = 0; b < q.pulsanti.size() && b < 32; ++b) {
@@ -696,14 +700,15 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
             b7_.disegna(t, pr.x, y, "CAPPELLO " + std::string(q.cappello_y > 0 ? "SU" : q.cappello_y < 0 ? "GIÙ" : "") + std::string(q.cappello_x > 0 ? " DESTRA" : q.cappello_x < 0 ? " SINISTRA" : ""), tinta::S_NERO);
         }
     }
-    a_capo(!g.messaggio().empty() ? g.messaggio() : g.cattura() == PaginaOpzioni::Cattura::asse ? "MUOVI L'ASSE FINO IN FONDO. ESC ANNULLA, BACKSPACE LO TOGLIE." : g.voci()[static_cast<std::size_t>(scelta)].descrizione, 396);
+    a_capo(!g.messaggio().empty() ? g.messaggio() : g.cattura() == PaginaOpzioni::Cattura::asse ? "MUOVI L'ASSE FINO IN FONDO. ESC ANNULLA, BACKSPACE LO TOGLIE." : g.voci()[static_cast<std::size_t>(scelta)].descrizione, fo.y + 374);
 }
 
 void ScenaMissione::disegna_scelta(Tela& t) {
+    const Rettangolo& fo = FOGLIO_SCHEDA;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 22, 540, FOGLIO_H, tinta::FOGLIO + 13);
-    stampino_.disegna(t, 320, 34, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
-    a14_.disegna(t, 320, 52, "ORDINI", tinta::S_NERO, Allinea::centro);
+    ombra_e_foglio(t, FOGLIO_SCHEDA, tinta::FOGLIO + 13);
+    stampino_.disegna(t, mezzo_x(fo), fo.y + 12, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 30, "ORDINI", tinta::S_NERO, Allinea::centro);
     {
         // 0.85: la situazione, battuta a macchina in testa al foglio. Si cambia con le frecce o con un clic a sinistra o a destra; sotto lo stato del
         // mondo non si scende, e quando il mondo non lascia scelta la riga lo mostra soltanto
@@ -785,17 +790,17 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         std::snprintf(ora, sizeof ora, "%02d:%02d", adesso.ora[0], adesso.ora[1]);
         std::string data = adesso.data.substr(0, adesso.data.rfind(' '));
         for (auto& ch : data) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-        b7_.disegna(t, 320, 422, data + ", ORE " + ora + " · SORTITE " + std::to_string(stato_.sortite) + " · PRIZRAK " + std::to_string(stato_.macchine_rimaste()) + " DI " + std::to_string(stato_.flotta.size()) + " · PEZZI FUORI USO " + std::to_string(stato_.perdite.size()), stato_.senza_macchine() ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
-        b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : stato_.senza_macchine() ? "NON RESTA NESSUN PRIZRAK. R: DA CAPO" : "R: DA CAPO", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, mezzo_x(fo), fo.y + 400, data + ", ORE " + ora + " · SORTITE " + std::to_string(stato_.sortite) + " · PRIZRAK " + std::to_string(stato_.macchine_rimaste()) + " DI " + std::to_string(stato_.flotta.size()) + " · PEZZI FUORI USO " + std::to_string(stato_.perdite.size()), stato_.senza_macchine() ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, mezzo_x(fo), fo.y + 410, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : stato_.senza_macchine() ? "NON RESTA NESSUN PRIZRAK. R: DA CAPO" : "R: DA CAPO", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
     if (stato_.tensione > 0.0 || stato_.guerra_aperta) {
         std::string tensione = stato_.guerra_aperta ? std::string("GUERRA APERTA") : std::string("TENSIONE: ") + nome_tensione(stato_.tensione);
         for (auto& ch : tensione) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
-        b7_.disegna(t, 320, 412, tensione, stato_.guerra_aperta || stato_.tensione >= 2.0 ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, mezzo_x(fo), fo.y + 390, tensione, stato_.guerra_aperta || stato_.tensione >= 2.0 ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
-    if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 427, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, 320, 442, "FRECCE O CLIC: SITUAZIONE E AVVERSARIO (SU E GIÙ: LA RIGA) · NUMERI: ORDINE · INVIO: BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
+    if (!ed_messaggio_.empty()) b7_.disegna(t, mezzo_x(fo), fo.y + 405, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 420, "FRECCE O CLIC: SITUAZIONE E AVVERSARIO (SU E GIÙ: LA RIGA) · NUMERI: ORDINE · INVIO: BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
     for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_ADDESTRAMENTO, "ADDESTRAMENTO: A"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
         t.cornice(r.x, r.y, r.w, r.h, tinta::MATITA_ROSSA);
         b7_.disegna(t, r.x + r.w / 2, r.y + 3, testo, tinta::MATITA_ROSSA, Allinea::centro);
@@ -881,7 +886,7 @@ void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
     if (c.togli_punto) volo_->togli_scelto();
     if (c.carta_dx != 0 || c.carta_dy != 0) vista_briefing_.trascina(c.carta_dx, c.carta_dy);
     if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
-        const auto dentro = [&](const Rettangolo& q) { return c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h; };
+        const auto dentro = [&](const Rettangolo& q) { return contiene(q, c.clic.x, c.clic.y); };
         if (foto_grande_) {
             foto_grande_ = false;
             return;
@@ -1487,8 +1492,8 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             if (fascicolo_b_ >= 0 && !c.conferma) {
                 if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
                     const Rettangolo& r = FOGLIO_FASCICOLO;
-                    const bool dentro = c.clic.x >= r.x && c.clic.x < r.x + r.w && c.clic.y >= r.y && c.clic.y < r.y + r.h;
-                    if (!dentro || (c.clic.x >= r.x + r.w - 60 && c.clic.y < r.y + 16)) fascicolo_b_ = -1;
+                    const bool dentro = contiene(r, c.clic.x, c.clic.y);
+                    if (!dentro || (contiene(fascicolo::CHIUDI, c.clic.x, c.clic.y))) fascicolo_b_ = -1;
                     else if (c.clic.x >= r.x + r.w / 2) fascicolo_b_ = (fascicolo_b_ + 1) % PAGINE_FASCICOLO_B;
                     else fascicolo_b_ = (fascicolo_b_ + PAGINE_FASCICOLO_B - 1) % PAGINE_FASCICOLO_B;
                 }
@@ -1497,13 +1502,12 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 break;
             }
             if (opzioni_.regole.fascicolo_107 && volo_->fascicolo_bersaglio().c_e && c.clic.tipo == ClicSchermo::Tipo::sinistro && !foto_grande_ && !legenda_aperta_ &&
-                c.clic.x >= BOTTONE_FASCICOLO.x && c.clic.x < BOTTONE_FASCICOLO.x + BOTTONE_FASCICOLO.w && c.clic.y >= BOTTONE_FASCICOLO.y && c.clic.y < BOTTONE_FASCICOLO.y + BOTTONE_FASCICOLO.h) {
+                contiene(BOTTONE_FASCICOLO, c.clic.x, c.clic.y)) {
                 fascicolo_b_ = 0;
                 break;
             }
             // la schermata del carico (0.75): il bottone sul tavolo, o il tasto 0
-            if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && !foto_grande_ && !legenda_aperta_ && c.clic.x >= BOTTONE_CARICO.x && c.clic.x < BOTTONE_CARICO.x + BOTTONE_CARICO.w &&
-                                     c.clic.y >= BOTTONE_CARICO.y && c.clic.y < BOTTONE_CARICO.y + BOTTONE_CARICO.h)) {
+            if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && !foto_grande_ && !legenda_aperta_ && contiene(BOTTONE_CARICO, c.clic.x, c.clic.y))) {
                 fase_ = Fase::carico;
                 dir_carico_ = c.volo.dir_x * 3 + c.volo.dir_y;
                 break;
@@ -1574,25 +1578,24 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 if (i < static_cast<int>(ordini_.size())) ordine_scelto_ = i;
             }
             if (c.bersaglio != 0) volta_pagina_ordini(c.bersaglio);
-            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && pagine_ordini() > 1 && c.clic.x >= RIGA_PAGINA_ORDINI.x && c.clic.x < RIGA_PAGINA_ORDINI.x + RIGA_PAGINA_ORDINI.w &&
-                c.clic.y >= RIGA_PAGINA_ORDINI.y && c.clic.y < RIGA_PAGINA_ORDINI.y + RIGA_PAGINA_ORDINI.h)
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && pagine_ordini() > 1 && contiene(RIGA_PAGINA_ORDINI, c.clic.x, c.clic.y))
                 volta_pagina_ordini(c.clic.x < RIGA_PAGINA_ORDINI.x + RIGA_PAGINA_ORDINI.w / 2 ? -1 : 1);
             // la partita veloce e l'editor: i due bottoni in basso, o i tasti 9 e 0
-            if (c.mfd_tasto == 8 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_VELOCE.x && c.clic.x < BOTTONE_VELOCE.x + BOTTONE_VELOCE.w && c.clic.y >= BOTTONE_VELOCE.y && c.clic.y < BOTTONE_VELOCE.y + BOTTONE_VELOCE.h)) {
+            if (c.mfd_tasto == 8 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(BOTTONE_VELOCE, c.clic.x, c.clic.y))) {
                 ed_messaggio_.clear();
                 fase_ = Fase::rapida;
                 break;
             }
-            if (c.asservire || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_ADDESTRAMENTO.x && c.clic.x < BOTTONE_ADDESTRAMENTO.x + BOTTONE_ADDESTRAMENTO.w && c.clic.y >= BOTTONE_ADDESTRAMENTO.y && c.clic.y < BOTTONE_ADDESTRAMENTO.y + BOTTONE_ADDESTRAMENTO.h)) {
+            if (c.asservire || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(BOTTONE_ADDESTRAMENTO, c.clic.x, c.clic.y))) {
                 ed_messaggio_.clear();
                 apri_addestramento();
                 break;
             }
-            if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_EDITOR.x && c.clic.x < BOTTONE_EDITOR.x + BOTTONE_EDITOR.w && c.clic.y >= BOTTONE_EDITOR.y && c.clic.y < BOTTONE_EDITOR.y + BOTTONE_EDITOR.h)) {
+            if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(BOTTONE_EDITOR, c.clic.x, c.clic.y))) {
                 if (!ordini_.empty()) apri_editor(ordini_[static_cast<std::size_t>(ordine_scelto_)].file);
                 break;
             }
-            if (c.opzioni || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_OPZIONI.x && c.clic.x < RIGA_OPZIONI.x + RIGA_OPZIONI.w && c.clic.y >= RIGA_OPZIONI.y && c.clic.y < RIGA_OPZIONI.y + RIGA_OPZIONI.h)) {
+            if (c.opzioni || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(RIGA_OPZIONI, c.clic.x, c.clic.y))) {
                 pagina_opzioni_->apri();
                 torna_da_opzioni_ = Fase::scelta;
                 fase_ = Fase::opzioni;
@@ -1603,7 +1606,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 const int prima = pagina_ordini() * RIGHE_PAGINA_ORDINI, dopo = std::min(prima + RIGHE_PAGINA_ORDINI, static_cast<int>(ordini_.size()));
                 for (int i = prima; i < dopo; ++i) {
                     const Rettangolo q = riga_ordine(i);
-                    if (c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h) ordine_scelto_ = i;
+                    if (contiene(q, c.clic.x, c.clic.y)) ordine_scelto_ = i;
                 }
             }
             // 0.85: la situazione, con le frecce (un passo a ogni pressione) o con un clic a sinistra o a destra della sua riga
@@ -1616,9 +1619,9 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 else cambia_situazione(c.volo.dir_x);
             }
             dir_situazione_ = c.volo.dir_x;
-            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_SITUAZIONE.x && c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w && c.clic.y >= RIGA_SITUAZIONE.y && c.clic.y < RIGA_SITUAZIONE.y + RIGA_SITUAZIONE.h)
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(RIGA_SITUAZIONE, c.clic.x, c.clic.y))
                 riga_testa_ = 0, cambia_situazione(c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w / 2 ? -1 : 1);
-            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_AVVERSARIO.x && c.clic.x < RIGA_AVVERSARIO.x + RIGA_AVVERSARIO.w && c.clic.y >= RIGA_AVVERSARIO.y && c.clic.y < RIGA_AVVERSARIO.y + RIGA_AVVERSARIO.h)
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(RIGA_AVVERSARIO, c.clic.x, c.clic.y))
                 riga_testa_ = 1, cambia_avversario(c.clic.x < RIGA_AVVERSARIO.x + RIGA_AVVERSARIO.w / 2 ? -1 : 1);
             if (c.volo.riparti && !stato_.vuoto()) {
                 // due volte, perché butta via la guerra
@@ -1688,9 +1691,9 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
         --avviso_aiuti_;
         const std::string testo = opzioni_.aiuti ? "CARTELLINI DI AIUTO ACCESI" : "CARTELLINI DI AIUTO SPENTI";
         const int w = b7_.misura(testo) + 12;
-        t.rettangolo_pieno(320 - w / 2, 4, w, 13, blocco::NERI);
-        t.cornice(320 - w / 2, 4, w, 13, blocco::AMBRA + 6);
-        b7_.disegna(t, 320, 7, testo, blocco::NERI + 7, Allinea::centro);
+        t.rettangolo_pieno(mezzo_x(TELA) - w / 2, 4, w, 13, blocco::NERI);
+        t.cornice(mezzo_x(TELA) - w / 2, 4, w, 13, blocco::AMBRA + 6);
+        b7_.disegna(t, mezzo_x(TELA), 7, testo, blocco::NERI + 7, Allinea::centro);
     }
 }
 
@@ -2181,10 +2184,11 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     // la carta di lavoro, piegata sul tavolo
     const Rettangolo rc = CARTA_BRIEFING;
-    ombra_e_foglio(t, rc.x - 12, 8, rc.w + 22, rc.h + 40, tinta::FOGLIO + 13);
+    const Rettangolo& fc = briefing::FOGLIO_CARTA;
+    ombra_e_foglio(t, fc, tinta::FOGLIO + 13);
     disegna_carta(t, vista_briefing_, false);
-    b10_.disegna(t, rc.x, 12, dm_.carta, tinta::S_NERO);
-    b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
+    b10_.disegna(t, rc.x, fc.y + 4, dm_.carta, tinta::S_NERO);
+    b7_.disegna(t, rc.x + rc.w, fc.y + 5, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo(), tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
@@ -2201,7 +2205,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         b7_.disegna(t, r.x + r.w / 2, r.y + 3, "FASCICOLO DEL BERSAGLIO", tinta::MATITA_ROSSA, Allinea::centro);
     }
     // l'ordine dattiloscritto col timbro
-    const int ox = 6, oy = 18, ol = 312, oa = 456;
+    const int ox = FOGLIO_ORDINE.x, oy = FOGLIO_ORDINE.y, ol = FOGLIO_ORDINE.w, oa = FOGLIO_ORDINE.h;
     ombra_e_foglio(t, ox, oy, ol, oa, tinta::FOGLIO + 12);
     for (int y = oy; y < oy + oa; ++y)
         for (int x = ox; x < ox + ol; ++x)
@@ -2213,7 +2217,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     stampino_.disegna(t, tx + tl / 2, ty + 8, dm_.timbro, tinta::PENNA + 1, Allinea::centro);
     for (int y = ty; y < ty + 30; ++y)
         for (int x = tx; x < tx + tl; ++x)
-            if (t.at(x, y) == tinta::PENNA + 1 && rumore(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y), 5) < 0.18)
+            if (t.at(x, y) == tinta::PENNA + 1 && rumore(static_cast<std::uint64_t>(x - TAVOLA.x), static_cast<std::uint64_t>(y - TAVOLA.y), 5) < 0.18)
                 t.pixel(x, y, tinta::FOGLIO + 12);
     b10_.disegna(t, ox + ol - 14, oy + 52, dm_.esemplare, tinta::PENNA + 1, Allinea::destra);
     int y = oy + 76;
@@ -2323,8 +2327,8 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     }
 
     // la legenda su un cartoncino e il comando
-    const int lx = 440, ly = 322;
-    ombra_e_foglio(t, lx, ly, 194, 154, tinta::FOGLIO + 14);
+    const int lx = briefing::CARTONCINO.x, ly = briefing::CARTONCINO.y;
+    ombra_e_foglio(t, briefing::CARTONCINO, tinta::FOGLIO + 14);
     t.cornice(BOTTONE_LEGENDA.x, BOTTONE_LEGENDA.y, BOTTONE_LEGENDA.w, BOTTONE_LEGENDA.h, tinta::S_NERO);
     b7_.disegna(t, BOTTONE_LEGENDA.x + BOTTONE_LEGENDA.w / 2, BOTTONE_LEGENDA.y + 1, "FILTRI", tinta::S_NERO, Allinea::centro);
     {
@@ -2337,7 +2341,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     disegna_legenda_carta(t, b7_, lx + 6, ly + 17, tinta::S_NERO, tinta::MATITA_ROSSA, 10, 13);
     // le novità dal comando: una striscia di telescrivente incollata sotto la foto
     if (const auto righe = volo_->dal_comando(); !righe.empty()) {
-        const int sh = 3 + 9 * static_cast<int>(righe.size()), sy = 478 - sh;
+        const int sh = 3 + 9 * static_cast<int>(righe.size()), sy = fondo(TAVOLA) - 2 - sh;
         ombra_e_foglio(t, fx, sy, 164, sh, tinta::FOGLIO + 15);
         for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, fx + 3, sy + 2 + 9 * static_cast<int>(i), righe[i], tinta::S_NERO);
     }

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "comandi_dati.hpp"
+#include "disposizioni.hpp"
 #include "regole.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/brandeggio.hpp"
@@ -64,10 +65,13 @@ public:
         std::string nome, tasti, pulsanti;
         bool fissa = false;
     };
-    static constexpr Rettangolo PROVA{396, 92, 176, 132}, CURVA{396, 262, 176, 90};
-    static constexpr Rettangolo SERIE{66, 430, 100, 16}, PROFILO{170, 430, 130, 16}, COPIA{304, 430, 80, 16}, MASCHERINA{388, 430, 82, 16}, TORNA{474, 430, 100, 16};
-    static constexpr int X_VALORE = 268, X_FINE = 380, X_TASTO = 318, X_PULSANTE = 452, Y_LISTA = 86, ALTEZZA_RIGA = 15, RIGHE_VISTE = 20;
-    static constexpr Rettangolo linguetta(int i) { return {66 + i * 63, 52, 62, 15}; }
+    // dove stanno le cose: disposizioni.hpp
+    static constexpr Rettangolo PROVA = pagina_opzioni::PROVA, CURVA = pagina_opzioni::CURVA, LISTA = pagina_opzioni::LISTA;
+    static constexpr Rettangolo SERIE = pagina_opzioni::SERIE, PROFILO = pagina_opzioni::PROFILO, COPIA = pagina_opzioni::COPIA, MASCHERINA = pagina_opzioni::MASCHERINA,
+                                TORNA = pagina_opzioni::TORNA;
+    static constexpr int X_VALORE = pagina_opzioni::X_VALORE, X_FINE = pagina_opzioni::X_FINE, X_TASTO = pagina_opzioni::X_TASTO, X_PULSANTE = pagina_opzioni::X_PULSANTE,
+                         Y_LISTA = LISTA.y, ALTEZZA_RIGA = pagina_opzioni::ALTEZZA_RIGA, RIGHE_VISTE = pagina_opzioni::RIGHE_VISTE;
+    static constexpr Rettangolo linguetta(int i) { return pagina_opzioni::linguetta(i); }
 
     PaginaOpzioni(Opzioni& o, Opzioni serie);
     // I comandi veri: senza, le schede dei tasti e del joystick lo dicono. La cartella è quella delle copie: comandi.toml, profili/, mascherine/

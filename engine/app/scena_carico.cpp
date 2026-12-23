@@ -13,7 +13,7 @@ namespace prizrak {
 
 namespace {
 
-bool dentro(const ClicSchermo& c, const Rettangolo& r) { return c.x >= r.x && c.y >= r.y && c.x < r.x + r.w && c.y < r.y + r.h; }
+bool dentro(const ClicSchermo& c, const Rettangolo& r) { return contiene(r, c.x, c.y); }
 
 constexpr int RIGHE_CARICO = 22;   // tre per baia, colpi e nastro, sette per l'interfaccia, le sottobande del localizzatore (0.77)
 
@@ -217,13 +217,14 @@ void ScenaMissione::passo_carico(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_carico(Tela& t) {
+    const Rettangolo& fo = foglio_carico::FOGLIO;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, 50, 12, 540, 460, tinta::FOGLIO + 13);
+    ombra_e_foglio(t, foglio_carico::FOGLIO, tinta::FOGLIO + 13);
     const VoloProva& v = *volo_;
     const DatiBaie& db = v.dati_baie();
     const Data d = data_missione();
-    a14_.disegna(t, 320, 20, "CARICO E INTERFACCIA AL DECOLLO", tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, 320, 40, in_maiuscolo(dm_.nome) + " · " + in_maiuscolo(dm_.data.empty() ? "17 ottobre 1986" : dm_.data) + ": LE ARMI IN SERVIZIO QUEL GIORNO, SOLO BAIE INTERNE", tinta::GRAFITE, Allinea::centro);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 8, "CARICO E INTERFACCIA AL DECOLLO", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 28, in_maiuscolo(dm_.nome) + " · " + in_maiuscolo(dm_.data.empty() ? "17 ottobre 1986" : dm_.data) + ": LE ARMI IN SERVIZIO QUEL GIORNO, SOLO BAIE INTERNE", tinta::GRAFITE, Allinea::centro);
     const auto righe = righe_carico();
     std::string sezione;
     for (int i = 0; i < static_cast<int>(righe.size()); ++i) {
@@ -250,12 +251,12 @@ void ScenaMissione::disegna_carico(Tela& t) {
     const MasseCarico& rif = v.carico_riferimento();
     const double dx = (m.sx - rif.sx) / totale, dy = (m.sy - rif.sy) / totale;
     const int yt = riga_scheda(RIGHE_CARICO).y + 6;
-    b10_.disegna(t, 64, yt, "CARICO " + numero(m.massa, 0) + " KG · AL DECOLLO " + numero(totale, 0) + " KG", tinta::S_NERO);
-    b7_.disegna(t, 64, yt + 16, "BARICENTRO " + numero(dx / a.corda * 100.0, 2, true) + "% DI C̄ (+ AVANTI) · " + numero(dy * 100.0, 1, true) + " CM (+ A DESTRA)", tinta::S_NERO);
+    b10_.disegna(t, fo.x + 14, yt, "CARICO " + numero(m.massa, 0) + " KG · AL DECOLLO " + numero(totale, 0) + " KG", tinta::S_NERO);
+    b7_.disegna(t, fo.x + 14, yt + 16, "BARICENTRO " + numero(dx / a.corda * 100.0, 2, true) + "% DI C̄ (+ AVANTI) · " + numero(dy * 100.0, 1, true) + " CM (+ A DESTRA)", tinta::S_NERO);
     const std::string err = verifica(carico_, v.armeria(), db, d);
-    b7_.disegna(t, 64, yt + 28, err.empty() ? "FRECCE: RIGA E VALORE · CLIC A SINISTRA O A DESTRA DI UNA RIGA" : in_maiuscolo(err), err.empty() ? tinta::GRAFITE : tinta::MATITA_ROSSA);
+    b7_.disegna(t, fo.x + 14, yt + 28, err.empty() ? "FRECCE: RIGA E VALORE · CLIC A SINISTRA O A DESTRA DI UNA RIGA" : in_maiuscolo(err), err.empty() ? tinta::GRAFITE : tinta::MATITA_ROSSA);
     // 0.86: il carico contro le regole della notte. Si può decollare lo stesso: ne risponde il voto
-    if (const std::string avviso = avviso_del_carico(); !avviso.empty()) b7_.disegna(t, 320, yt + 39, avviso, tinta::MATITA_ROSSA, Allinea::centro);
+    if (const std::string avviso = avviso_del_carico(); !avviso.empty()) b7_.disegna(t, mezzo_x(fo), yt + 39, avviso, tinta::MATITA_ROSSA, Allinea::centro);
     const auto bottone = [&](const Rettangolo& r, const std::string& s, std::uint8_t colore) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         t.cornice(r.x, r.y, r.w, r.h, colore);

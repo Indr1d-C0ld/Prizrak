@@ -14,7 +14,7 @@ namespace {
 
 constexpr double QUOTA_M = 1500.0;
 constexpr double VISIBILITA_M = 20000.0;          // Koschmieder (dossier 07)
-constexpr int SX = 16, SY = 36, SW = 416, SH = 312;   // immagine del sensore, 4:3
+constexpr int SX = foglio_banco::SFERA.x, SY = foglio_banco::SFERA.y, SW = foglio_banco::SFERA.w, SH = foglio_banco::SFERA.h;   // immagine del sensore, 4:3
 constexpr double GRADI = std::numbers::pi / 180.0;
 
 // Bayer 4×4 (come tools/stile/tela.py)
@@ -166,7 +166,7 @@ void BancoProva::disegna_sensore(Tela& t, double az, double el) const {
 
 void BancoProva::disegna_brandeggio(Tela& t, double az, double el) const {
     // lo spazio 0…−160° × ±90° a un pixel per grado; il punto pieno è la linea di mira, la croce l'obiettivo
-    const int bx = 416, by = 58;
+    const int bx = foglio_banco::X_BRANDEGGIO, by = foglio_banco::Y_BRANDEGGIO;
     const auto& l = torretta_.limiti();
     const int w = static_cast<int>(l.az_max - l.az_min) + 1, h = static_cast<int>(l.el_max - l.el_min) + 1;
     t.rettangolo_pieno(bx, by, w, h, blocco::NERI + 1);
@@ -189,9 +189,9 @@ void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     const double el = precedente_.el() + (torretta_.el() - precedente_.el()) * alfa;
 
     t.riempi(blocco::SUKHOI + 2);
-    t.rettangolo_pieno(0, 0, LARGHEZZA_TELA, 28, blocco::NERI + 1);
-    a14_.disegna(t, 12, 7, "ПPИЗPAK · BAИCO DI PЯOVA DEL MOTOЯE", blocco::NERI + 7);
-    b7_.disegna(t, 628, 11, "NODO 1 · T-6S", blocco::NERI + 5, Allinea::destra);
+    t.rettangolo_pieno(TELA.x, TAVOLA.y, TELA.w, foglio_banco::TESTATA, blocco::NERI + 1);
+    a14_.disegna(t, TAVOLA.x + 12, TAVOLA.y + 7, "ПPИЗPAK · BAИCO DI PЯOVA DEL MOTOЯE", blocco::NERI + 7);
+    b7_.disegna(t, destra(TAVOLA) - 12, TAVOLA.y + 11, "NODO 1 · T-6S", blocco::NERI + 5, Allinea::destra);
 
     // la cornice dell'MFD e l'immagine
     t.rettangolo_pieno(SX - 6, SY - 6, SW + 12, SH + 12, blocco::NERI + 2);
@@ -199,14 +199,14 @@ void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     disegna_sensore(t, az, el);
 
     // colonna di destra: brandeggio e valori
-    b7_.disegna(t, 448, 40, "BRANDEGGIO", blocco::NERI + 7);
+    b7_.disegna(t, foglio_banco::COLONNA.x, foglio_banco::COLONNA.y, "BRANDEGGIO", blocco::NERI + 7);
     disegna_brandeggio(t, az, el);
     const auto& tr = torretta_;
     const std::uint8_t et = blocco::NERI + 6, va = blocco::AMBRA + 6;
-    int y = 236;
+    int y = foglio_banco::COLONNA.y + 196;
     auto riga = [&](const std::string& nome, const std::string& valore) {
-        b7_.disegna(t, 448, y, nome, et);
-        b7_.disegna(t, 630, y, valore, va, Allinea::destra);
+        b7_.disegna(t, foglio_banco::COLONNA.x, y, nome, et);
+        b7_.disegna(t, destra(foglio_banco::COLONNA), y, valore, va, Allinea::destra);
         y += 12;
     };
     riga("CAMPO", numero(tr.campo_deg(), 1) + "°");
@@ -222,12 +222,12 @@ void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     riga("IMPRONTA", imp);
 
     // in basso: la palette intera e la diagnostica degli ingressi
-    for (int i = 0; i < 256; ++i) t.rettangolo_pieno(16 + 2 * i, 362, 2, 8, static_cast<std::uint8_t>(i));
-    b7_.disegna(t, 536, 362, "PALETTE «12»", blocco::NERI + 5);
-    y = 378;
+    for (int i = 0; i < 256; ++i) t.rettangolo_pieno(SX + 2 * i, foglio_banco::Y_PALETTE, 2, 8, static_cast<std::uint8_t>(i));
+    b7_.disegna(t, SX + 520, foglio_banco::Y_PALETTE, "PALETTE «12»", blocco::NERI + 5);
+    y = foglio_banco::Y_PALETTE + 16;
     for (const auto& r : d.righe) {
-        if (y > 468) break;
-        b7_.disegna(t, 16, y, r, blocco::NERI + 7);
+        if (y > fondo(TAVOLA) - 12) break;
+        b7_.disegna(t, SX, y, r, blocco::NERI + 7);
         y += 11;
     }
 }

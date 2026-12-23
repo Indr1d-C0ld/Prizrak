@@ -78,10 +78,9 @@ const char* nome_livello(LetturaFkp l) {
 }
 
 // le righe del pannello del tavolo e del menù della marca
-constexpr int PANNELLO_Y = 100, RIGA_H = 14;
+using tavolo::PANNELLO_Y, tavolo::RIGA_H, tavolo::X_CAMPI, tavolo::W_CAMPI;   // dove stanno le cose: disposizioni.hpp
 constexpr int RIGHE_RAPIDO = 4;
-constexpr Rettangolo FOGLIO_RAPIDO{40, 24, 560, 430}, SALTA_RAPIDO{400, 420, 180, 16}, CONSEGNA_RAPIDO{60, 420, 200, 16};
-constexpr int X_CAMPI[4] = {84, 272, 430, 500}, W_CAMPI[4] = {184, 154, 66, 70};
+constexpr Rettangolo FOGLIO_RAPIDO = tavolo::RAPIDO, SALTA_RAPIDO = tavolo::SALTA, CONSEGNA_RAPIDO = tavolo::CONSEGNA;
 
 }  // namespace
 
@@ -415,7 +414,7 @@ void ScenaMissione::comandi_rapido(const ComandiBanco& c) {
     if (dentro(CONSEGNA_RAPIDO, c.clic.x, c.clic.y)) return consegna(false);
     for (int riga = 0; riga < RIGHE_RAPIDO; ++riga)
         for (int k = 0; k < 4; ++k) {
-            const Rettangolo r{X_CAMPI[k], 150 + riga * 30, W_CAMPI[k], 18};
+            const Rettangolo r = tavolo::campo(riga, k);
             if (!dentro(r, c.clic.x, c.clic.y)) continue;
             riga_rapido_ = riga, campo_rapido_ = k;
             cambia(riga, k, c.clic.x < r.x + r.w / 2 ? -1 : 1);
@@ -524,7 +523,7 @@ void ScenaMissione::comandi_tavolo(const ComandiBanco& c) {
             return;
         }
         if (c.clic.x < TAVOLO_PANNELLO_X) return;
-        const int riga = (c.clic.y - PANNELLO_Y - 18) / RIGA_H;
+        const int riga = (c.clic.y - tavolo::RIGHE_Y) / RIGA_H;
         if (riga >= 0 && riga <= 3) {
             riga_menu_t_ = riga;
             cambia_menu(riga, c.clic.x < TAVOLO_PANNELLO_X + 105 ? -1 : 1);
@@ -573,9 +572,9 @@ void ScenaMissione::comandi_tavolo(const ComandiBanco& c) {
     }
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
     // le linguette dei rulli
-    if (c.clic.y < 18) {
+    if (contiene(tavolo::LINGUETTE, c.clic.x, c.clic.y)) {
         const int n = static_cast<int>(rulli.size()) + (elint ? 1 : 0);
-        const int k = (c.clic.x - 6) / 70;
+        const int k = (c.clic.x - tavolo::linguetta(0).x) / tavolo::PASSO_LINGUETTA;
         if (k >= 0 && k < n) {
             elint_t_ = k >= static_cast<int>(rulli.size());
             if (!elint_t_ && rulli[static_cast<std::size_t>(k)] != rullo_t_) rullo_t_ = rulli[static_cast<std::size_t>(k)], foto_t_ = 0;
@@ -585,7 +584,7 @@ void ScenaMissione::comandi_tavolo(const ComandiBanco& c) {
     if (elint_t_) return;
     // la striscia: un clic su un fotogramma lo sceglie
     if (dentro(TAVOLO_STRISCIA, c.clic.x, c.clic.y) && nel_rullo > 0) {
-        foto_t_ = std::clamp(foto_t_ + (c.clic.x - TAVOLO_STRISCIA.x) / 123 - 2, 0, nel_rullo - 1);
+        foto_t_ = std::clamp(foto_t_ + (c.clic.x - TAVOLO_STRISCIA.x) / tavolo::PASSO_STRISCIA - 2, 0, nel_rullo - 1);
         return;
     }
     const Rettangolo rf = riquadro_foto_tavolo();
@@ -599,7 +598,7 @@ void ScenaMissione::comandi_tavolo(const ComandiBanco& c) {
         return;
     }
     if (c.clic.x >= TAVOLO_PANNELLO_X) {
-        const int riga = (c.clic.y - PANNELLO_Y - 18) / RIGA_H;
+        const int riga = (c.clic.y - tavolo::RIGHE_Y) / RIGA_H;
         if (riga >= 0 && riga <= 7) strumento(riga);
         else if (riga == 9) strumento(9);
     }
@@ -681,20 +680,20 @@ void ScenaMissione::disegna_rapido(Tela& t) {
     const DatiFkp& df = volo_->dati_fkp();
     const FascicoloBersaglio& fa = volo_->fascicolo_bersaglio();
     const std::uint64_t seme = volo_->seme_sortita();
-    a14_.disegna(t, 320, r.y + 10, "ДОНЕСЕНИЕ ЭКИПАЖА", tinta::S_NERO, Allinea::centro);
+    a14_.disegna(t, mezzo_x(r), r.y + 10, "ДОНЕСЕНИЕ ЭКИПАЖА", tinta::S_NERO, Allinea::centro);
     scrivi(t, r.x + 20, r.y + 34, "RAPPORTO DELL'EQUIPAGGIO DOPO L'ATTERRAGGIO", seme + 1);
     scrivi(t, r.x + 20, r.y + 50, "Missione «" + dm_.nome + "», № " + std::to_string(dm_.ordine) + ". Atterraggio " + ora_hhmm(tm.atterraggio_s) + ", rapporto " + ora_hhmm(tm.equipaggio_s) + ".", seme + 2);
     scrivi(t, r.x + 20, r.y + 66, "Dagli elenchi: che cosa si è visto, e dove.", seme + 3);
     scrivi(t, r.x + 20, r.y + 82, "Vale come primo rapporto, con la sua ora.", seme + 4);
     static constexpr const char* TESTE[4] = {"BERSAGLIO", "CLASSE", "QUADRATO", "ORA"};
-    for (int k = 0; k < 4; ++k) b7_.disegna(t, X_CAMPI[k], 136, TESTE[k], tinta::S_GRIGIO);
-    b7_.disegna(t, 56, 136, "N.", tinta::S_GRIGIO);
+    for (int k = 0; k < 4; ++k) b7_.disegna(t, X_CAMPI[k], r.y + 112, TESTE[k], tinta::S_GRIGIO);
+    b7_.disegna(t, r.x + 16, r.y + 112, "N.", tinta::S_GRIGIO);
     std::vector<RigaRapido> righe = tavolo_.rapido;
     righe.resize(RIGHE_RAPIDO);
     for (int i = 0; i < RIGHE_RAPIDO; ++i) {
         const RigaRapido& q = righe[static_cast<std::size_t>(i)];
-        const int y = 150 + i * 30;
-        b7_.disegna(t, 58, y + 5, std::to_string(i + 1) + ".", tinta::S_NERO);
+        const int y = tavolo::campo(i, 0).y;
+        b7_.disegna(t, r.x + 18, y + 5, std::to_string(i + 1) + ".", tinta::S_NERO);
         std::string v[4];
         v[0] = q.bersaglio == 0 ? fa.nome() : q.bersaglio == 1 ? "ALTRO OGGETTO" : "—";
         v[1] = "—";
@@ -709,10 +708,10 @@ void ScenaMissione::disegna_rapido(Tela& t) {
             scrivi(t, X_CAMPI[k], y + 3, taglia(macchina_, v[k], W_CAMPI[k] - 8), seme + 10 + static_cast<std::uint64_t>(i * 4 + k));
         }
     }
-    scrivi(t, r.x + 20, 290, "Il film arriva al laboratorio verso le " + ora_hhmm(tm.laboratorio_s) + ".", seme + 30);
-    scrivi(t, r.x + 20, 306, "Il quadrato: la carta di lavoro, km est e nord.", seme + 31);
-    b7_.disegna(t, r.x + 20, 340, "FRECCE: RIGA E CAMPO · PAGSU E PAGGIÙ, O UN CLIC: IL VALORE · 1–4: IL CAMPO", tinta::S_GRIGIO);
-    b7_.disegna(t, r.x + 20, 352, "INVIO: CONSEGNA · 0: SALTA (IL RAPPORTO NON C'È, E IL PRIMO RAPPORTO SARÀ QUELLO COMPLETO)", tinta::S_GRIGIO);
+    scrivi(t, r.x + 20, r.y + 266, "Il film arriva al laboratorio verso le " + ora_hhmm(tm.laboratorio_s) + ".", seme + 30);
+    scrivi(t, r.x + 20, r.y + 282, "Il quadrato: la carta di lavoro, km est e nord.", seme + 31);
+    b7_.disegna(t, r.x + 20, r.y + 316, "FRECCE: RIGA E CAMPO · PAGSU E PAGGIÙ, O UN CLIC: IL VALORE · 1–4: IL CAMPO", tinta::S_GRIGIO);
+    b7_.disegna(t, r.x + 20, r.y + 328, "INVIO: CONSEGNA · 0: SALTA (IL RAPPORTO NON C'È, E IL PRIMO RAPPORTO SARÀ QUELLO COMPLETO)", tinta::S_GRIGIO);
     t.cornice(CONSEGNA_RAPIDO.x, CONSEGNA_RAPIDO.y, CONSEGNA_RAPIDO.w, CONSEGNA_RAPIDO.h, tinta::S_NERO);
     b7_.disegna(t, CONSEGNA_RAPIDO.x + CONSEGNA_RAPIDO.w / 2, CONSEGNA_RAPIDO.y + 4, "CONSEGNA (INVIO)", tinta::S_NERO, Allinea::centro);
     t.cornice(SALTA_RAPIDO.x, SALTA_RAPIDO.y, SALTA_RAPIDO.w, SALTA_RAPIDO.h, tinta::S_GRIGIO);
@@ -720,22 +719,23 @@ void ScenaMissione::disegna_rapido(Tela& t) {
 }
 
 void ScenaMissione::disegna_sviluppo(Tela& t) {
-    ombra_e_foglio(t, 60, 40, 520, 400, tinta::FOGLIO + 13);
+    const Rettangolo& fo = tavolo::SVILUPPO;
+    ombra_e_foglio(t, fo, tinta::FOGLIO + 13);
     const TempiRientro tm = tempi_del_rientro();
     const DatiTavolo& d = dati_tavolo();
     const std::uint64_t seme = volo_->seme_sortita() + 77;
-    a14_.disegna(t, 320, 52, "LO SVILUPPO DELLA PELLICOLA", tinta::S_NERO, Allinea::centro);
-    int y = 84;
+    a14_.disegna(t, mezzo_x(fo), fo.y + 12, "LO SVILUPPO DELLA PELLICOLA", tinta::S_NERO, Allinea::centro);
+    int y = fo.y + 44;
     // a capo sulla larghezza della macchina da scrivere
     const auto a_macchina = [&](int x, const std::string& testo, int larghezza) {
         for (const std::string& q : a_capo_px(macchina_, testo, larghezza)) {
-            scrivi(t, x, y, q, seme + 1000 + static_cast<std::uint64_t>(y));
+            scrivi(t, x, y, q, seme + 1000 + static_cast<std::uint64_t>(y - TAVOLA.y));
             y += 16;
         }
     };
     const auto riga = [&](double s, const std::string& testo) {
-        scrivi(t, 80, y, ora_hhmm(s), seme + static_cast<std::uint64_t>(y));
-        a_macchina(136, testo, 424);
+        scrivi(t, fo.x + 20, y, ora_hhmm(s), seme + static_cast<std::uint64_t>(y - TAVOLA.y));
+        a_macchina(fo.x + 76, testo, fo.w - 96);
         y += 6;
     };
     riga(tm.atterraggio_s, "Atterraggio. Il film resta nella macchina.");
@@ -745,30 +745,31 @@ void ScenaMissione::disegna_sviluppo(Tela& t) {
     riga(tm.negativo_s, "Prime letture sul negativo bagnato: 12-15 min dopo.");
     riga(tm.tavolo_s, "Pellicola sviluppata e asciutta: " + numero(tm.sviluppo_min, 0) + " min di sviluppo (STIMA, " + numero(d.sviluppo_min[0], 0) + "-" + numero(d.sviluppo_min[1], 0) + " min).");
     y += 8;
-    a_macchina(80, "Al tavolo l'orologio è fermo: è una missione singola.", 480);
-    a_macchina(80, "Il rapporto completo arriverà al comando alle " + ora_hhmm(tm.comando_s) + ", 1-3 h dopo il film al laboratorio.", 480);
+    a_macchina(fo.x + 20, "Al tavolo l'orologio è fermo: è una missione singola.", fo.w - 40);
+    a_macchina(fo.x + 20, "Il rapporto completo arriverà al comando alle " + ora_hhmm(tm.comando_s) + ", 1-3 h dopo il film al laboratorio.", fo.w - 40);
     y += 14;
     // che cosa c'è da leggere
     int conta[RULLI_TAVOLO] = {};
     for (const FotoTavolo& f : foto_del_tavolo()) ++conta[static_cast<int>(f.rullo)];
     for (int k = 0; k < RULLI_TAVOLO; ++k) {
         if (conta[k] == 0) continue;
-        b7_.disegna(t, 80, y, std::string(sigla_rullo(static_cast<RulloTavolo>(k))) + " · " + nome_rullo(static_cast<RulloTavolo>(k)) + ": " + std::to_string(conta[k]) + " FOTOGRAMMI", tinta::S_NERO);
+        b7_.disegna(t, fo.x + 20, y, std::string(sigla_rullo(static_cast<RulloTavolo>(k))) + " · " + nome_rullo(static_cast<RulloTavolo>(k)) + ": " + std::to_string(conta[k]) + " FOTOGRAMMI", tinta::S_NERO);
         y += 12;
     }
-    if (volo_->regole().rakurs_106 && !volo_->righe_elint().empty()) b7_.disegna(t, 80, y, "ELINT: " + std::to_string(volo_->righe_elint().size()) + " RIGHE SUL NASTRO", tinta::S_NERO), y += 12;
-    b7_.disegna(t, 320, 420, "INVIO: AL TAVOLO LUMINOSO", tinta::S_NERO, Allinea::centro);
+    if (volo_->regole().rakurs_106 && !volo_->righe_elint().empty()) b7_.disegna(t, fo.x + 20, y, "ELINT: " + std::to_string(volo_->righe_elint().size()) + " RIGHE SUL NASTRO", tinta::S_NERO), y += 12;
+    b7_.disegna(t, mezzo_x(fo), fo.y + 380, "INVIO: AL TAVOLO LUMINOSO", tinta::S_NERO, Allinea::centro);
 }
 
 void ScenaMissione::disegna_tavolo(Tela& t) {
+    const Rettangolo& fo = tavolo::VETRO;
     ++disegni_t_;
     const auto foto = foto_del_tavolo();
     const DatiTavolo& d = dati_tavolo();
     const DatiFkp& df = volo_->dati_fkp();
     const TempiRientro tm = tempi_del_rientro();
     // il vetro illuminato
-    t.rettangolo_pieno(4, 18, 632, 422, tinta::FOGLIO + 15);
-    t.cornice(4, 18, 632, 422, tinta::LEGNO + 2);
+    t.rettangolo_pieno(fo.x, fo.y, fo.w, fo.h, tinta::FOGLIO + 15);
+    t.cornice(fo.x, fo.y, fo.w, fo.h, tinta::LEGNO + 2);
     // le linguette dei rulli e l'ELINT
     std::vector<RulloTavolo> rulli;
     int nel_rullo = 0;
@@ -780,19 +781,19 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
     for (int k = 0; k < static_cast<int>(rulli.size()) + (elint ? 1 : 0); ++k) {
         const bool e = k >= static_cast<int>(rulli.size());
         const bool scelto = e ? elint_t_ : !elint_t_ && rulli[static_cast<std::size_t>(k)] == rullo_t_;
-        const int x = 6 + k * 70;
-        t.rettangolo_pieno(x, 2, 66, 14, scelto ? tinta::FOGLIO + 15 : tinta::LEGNO + 3);
-        b7_.disegna(t, x + 33, 5, e ? "ELINT" : sigla_rullo(rulli[static_cast<std::size_t>(k)]), scelto ? tinta::S_NERO : tinta::FOGLIO + 12, Allinea::centro);
+        const Rettangolo r = tavolo::linguetta(k);
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, scelto ? tinta::FOGLIO + 15 : tinta::LEGNO + 3);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 3, e ? "ELINT" : sigla_rullo(rulli[static_cast<std::size_t>(k)]), scelto ? tinta::S_NERO : tinta::FOGLIO + 12, Allinea::centro);
     }
-    b7_.disegna(t, 634, 5, "TAVOLO LUMINOSO · " + ora_hhmm(tm.tavolo_s) + ", OROLOGIO FERMO", tinta::FOGLIO + 12, Allinea::destra);
+    b7_.disegna(t, destra(tavolo::LINGUETTE) - 6, tavolo::LINGUETTE.y + 5, "TAVOLO LUMINOSO · " + ora_hhmm(tm.tavolo_s) + ", OROLOGIO FERMO", tinta::FOGLIO + 12, Allinea::destra);
     if (elint_t_) {
-        ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+        ombra_e_foglio(t, foglio_debriefing::PAGINA, tinta::FOGLIO + 13);
         foto_elint(t);
-        b7_.disegna(t, 626, 424, "SU E GIÙ: IL RULLO · INVIO: IL RAPPORTO COMPLETO", tinta::S_GRIGIO, Allinea::destra);
+        b7_.disegna(t, destra(foglio_debriefing::PAGINA) - 8, fondo(foglio_debriefing::PAGINA) - 10, "SU E GIÙ: IL RULLO · INVIO: IL RAPPORTO COMPLETO", tinta::S_GRIGIO, Allinea::destra);
         return;
     }
     if (nel_rullo == 0) {
-        scrivi(t, 20, 120, "Niente da leggere su questo rullo.", 7);
+        scrivi(t, fo.x + 16, fo.y + 102, "Niente da leggere su questo rullo.", 7);
         return;
     }
     foto_t_ = std::clamp(foto_t_, 0, nel_rullo - 1);
@@ -811,7 +812,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
         if (i < 0 || i >= nel_rullo) continue;
         const FotoTavolo& q = *rullo[static_cast<std::size_t>(i)];
         const int alto = 44, largo = q.h > 0 ? std::min(118, q.w * alto / q.h) : 58;
-        const int x = TAVOLO_STRISCIA.x + 4 + k * 123, y = TAVOLO_STRISCIA.y + 7;
+        const int x = TAVOLO_STRISCIA.x + 4 + k * tavolo::PASSO_STRISCIA, y = TAVOLO_STRISCIA.y + 7;
         stampa_foto_tavolo(t, q, {x, y, largo, q.h > 0 ? std::min(alto, largo * q.h / std::max(q.w, 1)) : alto}, false);
         if (i == foto_t_) t.cornice(x - 2, y - 2, largo + 4, alto + 4, tinta::MATITA_ROSSA + 1);
         std::string sotto = std::to_string(q.numero) + " " + dm_.orologio(q.t).substr(0, 8);
@@ -875,18 +876,18 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
     {
         std::string q = std::string(sigla_rullo(f.rullo)) + " · FOTOGRAMMA " + std::to_string(f.numero) + " · " + dm_.orologio(f.t);
         if (f.termico) q += negativo_t_ ? " · TERMICO IN NEGATIVO" : " · TERMICO IN POSITIVO";
-        b7_.disegna(t, 12, 406, q, tinta::S_NERO);
+        b7_.disegna(t, fo.x + 8, fo.y + 388, q, tinta::S_NERO);
         if (tavolo_.grado_visibile)
-            b7_.disegna(t, 12, 416, "GRADO DI LEGGIBILITÀ " + std::to_string(f.grado) + " SU 9 · ASSISTENZA DICHIARATA (DOCS/05 PAR. 12)", tinta::MATITA_BLU + 1);
-        if (!avviso_t_.empty()) b7_.disegna(t, 412, 406, avviso_t_, tinta::MATITA_ROSSA + 1, Allinea::destra);
+            b7_.disegna(t, fo.x + 8, fo.y + 398, "GRADO DI LEGGIBILITÀ " + std::to_string(f.grado) + " SU 9 · ASSISTENZA DICHIARATA (DOCS/05 PAR. 12)", tinta::MATITA_BLU + 1);
+        if (!avviso_t_.empty()) b7_.disegna(t, destra(fo) - 224, fo.y + 388, avviso_t_, tinta::MATITA_ROSSA + 1, Allinea::destra);
     }
     // il pannello: gli strumenti, o il menù della marca
     const int x0 = TAVOLO_PANNELLO_X;
-    ombra_e_foglio(t, x0 - 4, PANNELLO_Y - 4, 640 - x0 - 4, 330, tinta::FOGLIO + 13);
+    ombra_e_foglio(t, x0 - 4, PANNELLO_Y - 4, tavolo::PANNELLO_W - 4, 330, tinta::FOGLIO + 13);
     const auto riga = [&](int k, const std::string& testo, bool acceso, bool scelto = false) {
-        const int y = PANNELLO_Y + 18 + k * RIGA_H;
-        if (scelto) t.cornice(x0 - 2, y - 2, 640 - x0 - 8, RIGA_H - 1, tinta::MATITA_ROSSA + 1);
-        b7_.disegna(t, x0, y, taglia(b7_, testo, 640 - x0 - 12), acceso ? tinta::S_NERO : tinta::S_GRIGIO);
+        const int y = tavolo::RIGHE_Y + k * RIGA_H;
+        if (scelto) t.cornice(x0 - 2, y - 2, tavolo::PANNELLO_W - 8, RIGA_H - 1, tinta::MATITA_ROSSA + 1);
+        b7_.disegna(t, x0, y, taglia(b7_, testo, tavolo::PANNELLO_W - 12), acceso ? tinta::S_NERO : tinta::S_GRIGIO);
     };
     if (menu_t_) {
         b10_.disegna(t, x0, PANNELLO_Y, "LA MARCA", tinta::S_NERO);
@@ -904,9 +905,9 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
         riga(4, "SEGNA (INVIO)", true, riga_menu_t_ == 4);
         riga(5, "TOGLI LA MARCA QUI", true, riga_menu_t_ == 5);
         riga(6, "LASCIA STARE (0)", true, riga_menu_t_ == 6);
-        int y = PANNELLO_Y + 18 + 8 * RIGA_H;
+        int y = tavolo::RIGHE_Y + 8 * RIGA_H;
         for (const std::string& q : a_capo_px(b7_, tipi.empty() ? "Senza fascicolo non ci sono sagome: si arriva alla classe." :
-                                                     "Il tipo dalle sagome del fascicolo. Il fotogramma non impedisce di sbagliare: il giudizio arriva col punteggio.", 640 - x0 - 12)) {
+                                                     "Il tipo dalle sagome del fascicolo. Il fotogramma non impedisce di sbagliare: il giudizio arriva col punteggio.", tavolo::PANNELLO_W - 12)) {
             b7_.disegna(t, x0, y, q, tinta::S_GRIGIO);
             y += 10;
         }
@@ -921,14 +922,14 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
         riga(6, "7  GRADO VISIBILE (ASSISTENZA)", true, tavolo_.grado_visibile);
         riga(7, std::string("8  INTERPRETE (ASSISTENZA, ") + (gradino_del_volo() == Gradino::guerra_fredda ? "DI LEVA)" : "UFFICIALE)"), true, tavolo_.interprete);
         riga(9, "0  IL RAPPORTO COMPLETO (INVIO)", true);
-        int y = PANNELLO_Y + 18 + 11 * RIGA_H;
+        int y = tavolo::RIGHE_Y + 11 * RIGA_H;
         int pilota = 0, interprete = 0;
         for (const MarcaTavolo& m : marche_tavolo()) (m.autore == AutoreMarca::pilota ? pilota : interprete) += 1;
         b7_.disegna(t, x0, y, "MARCHE: " + std::to_string(pilota) + " DEL PILOTA" + (tavolo_.interprete ? ", " + std::to_string(interprete) + " DELL'INTERPRETE" : std::string{}), tinta::S_NERO);
         y += 14;
         for (const std::string& q : a_capo_px(b7_, "Clic sul fotogramma: una marca (rilevato, riconosciuto, identificato, col numero). Frecce: fotogramma e rullo; "
                                                    "PagSu e PagGiù: dieci; la rotella: la lente.",
-                                              640 - x0 - 12)) {
+                                              tavolo::PANNELLO_W - 12)) {
             b7_.disegna(t, x0, y, q, tinta::S_GRIGIO);
             y += 10;
         }
@@ -937,34 +938,35 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
             const bool uff = gradino_del_volo() != Gradino::guerra_fredda;
             for (const std::string& q : a_capo_px(b7_, std::string(uff ? "L'ufficiale interprete" : "Il soldato di leva") + " ci metterebbe " +
                                                            numero(minuti_interprete(foto, d, uff), 0) + " min: qui l'orologio è fermo. Le sue marche in blu, con la И.",
-                                                  640 - x0 - 12)) {
+                                                  tavolo::PANNELLO_W - 12)) {
                 b7_.disegna(t, x0, y, q, tinta::MATITA_BLU + 1);
                 y += 10;
             }
         }
         if (lampo_t_ && fa.c_e && !fa.satellite.vuota()) {
             // il riferimento piccolo nel pannello, sempre visibile mentre il lampo alterna il grande
-            const int lato = 84;
+            const int lato = 84, y_rif = fo.y + 318;
             for (int yy = 0; yy < lato; ++yy)
                 for (int xx = 0; xx < lato; ++xx)
-                    t.pixel(x0 + xx, 336 + yy, static_cast<std::uint8_t>(tinta::FOTO + fa.satellite.stampa(xx, yy, lato, lato)));
-            b7_.disegna(t, x0 + lato + 6, 336, "IL FASCICOLO:", tinta::S_GRIGIO);
-            b7_.disegna(t, x0 + lato + 6, 346, "SATELLITE", tinta::S_GRIGIO);
+                    t.pixel(x0 + xx, y_rif + yy, static_cast<std::uint8_t>(tinta::FOTO + fa.satellite.stampa(xx, yy, lato, lato)));
+            b7_.disegna(t, x0 + lato + 6, y_rif, "IL FASCICOLO:", tinta::S_GRIGIO);
+            b7_.disegna(t, x0 + lato + 6, y_rif + 10, "SATELLITE", tinta::S_GRIGIO);
         }
     }
 }
 
 void ScenaMissione::disegna_velina(Tela& t) {
+    const Rettangolo &fo = tavolo::VELINA, &fv = tavolo::FOTO_VELINA;
     // la velina: il fotogramma marcato, sotto la carta trasparente coi segni in rosso, e l'intestazione (dossier 40 §5.2, R28)
     const auto foto = foto_del_tavolo();
     std::vector<const FotoTavolo*> marcati;
     for (const FotoTavolo& f : foto)
         if (std::any_of(tavolo_.marche.begin(), tavolo_.marche.end(), [&](const MarcaTavolo& m) { return m.rullo == f.rullo && m.fotogramma == f.indice; })) marcati.push_back(&f);
-    ombra_e_foglio(t, 20, 20, 600, 440, tinta::FOGLIO + 14);
+    ombra_e_foglio(t, fo, tinta::FOGLIO + 14);
     if (marcati.empty()) {
-        a14_.disegna(t, 320, 40, "ВОСКОВКА ДЕШИФРИРОВАНИЯ АЭРОСНИМКА", tinta::S_NERO, Allinea::centro);
-        scrivi(t, 40, 90, "Nessuna marca del pilota: la velina resta bianca.", 11);
-        b7_.disegna(t, 320, 440, "INVIO: LO SCHEMA DI RICOGNIZIONE · 0: TORNA AL TAVOLO", tinta::S_GRIGIO, Allinea::centro);
+        a14_.disegna(t, mezzo_x(fo), fo.y + 20, "ВОСКОВКА ДЕШИФРИРОВАНИЯ АЭРОСНИМКА", tinta::S_NERO, Allinea::centro);
+        scrivi(t, fo.x + 20, fo.y + 70, "Nessuna marca del pilota: la velina resta bianca.", 11);
+        b7_.disegna(t, mezzo_x(fo), fo.y + 420, "INVIO: LO SCHEMA DI RICOGNIZIONE · 0: TORNA AL TAVOLO", tinta::S_GRIGIO, Allinea::centro);
         return;
     }
     velina_t_ = std::clamp(velina_t_, 0, static_cast<int>(marcati.size()) - 1);
@@ -974,22 +976,22 @@ void ScenaMissione::disegna_velina(Tela& t) {
     double lat = 0.0, lon = 0.0;
     ter.gradi(f.cx, f.cy, lat, lon);
     const double scala = scala_fotogramma(f, quota);
-    a14_.disegna(t, 320, 30, "ВОСКОВКА ДЕШИФРИРОВАНИЯ АЭРОСНИМКА " + std::to_string(dm_.ordine) + "/" + std::to_string(f.numero), tinta::S_NERO, Allinea::centro);
-    b10_.disegna(t, 320, 50, "КАРТА " + foglio_50000(lat, lon) + " — МАСШТАБ " + (scala > 0.0 ? "1:" + numero(scala, 0) : std::string("—")), tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, 320, 64, std::string("VELINA D'INTERPRETAZIONE DEL FOTOGRAMMA ") + std::to_string(f.numero) + " (" + sigla_rullo(f.rullo) + "), MISSIONE № " + std::to_string(dm_.ordine) +
+    a14_.disegna(t, mezzo_x(fo), fo.y + 10, "ВОСКОВКА ДЕШИФРИРОВАНИЯ АЭРОСНИМКА " + std::to_string(dm_.ordine) + "/" + std::to_string(f.numero), tinta::S_NERO, Allinea::centro);
+    b10_.disegna(t, mezzo_x(fo), fo.y + 30, "КАРТА " + foglio_50000(lat, lon) + " — МАСШТАБ " + (scala > 0.0 ? "1:" + numero(scala, 0) : std::string("—")), tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 44, std::string("VELINA D'INTERPRETAZIONE DEL FOTOGRAMMA ") + std::to_string(f.numero) + " (" + sigla_rullo(f.rullo) + "), MISSIONE № " + std::to_string(dm_.ordine) +
                                 ", " + dm_.orologio(f.t) + " · FOGLIO 1:50 000 · SCALA AL CENTRO",
                 tinta::S_GRIGIO, Allinea::centro);
-    const double s = std::min(400.0 / std::max(f.w, 1), 330.0 / std::max(f.h, 1));
+    const double s = std::min(static_cast<double>(fv.w) / std::max(f.w, 1), static_cast<double>(fv.h) / std::max(f.h, 1));
     const int w = static_cast<int>(f.w * s), h = static_cast<int>(f.h * s);
-    const Rettangolo r{40, 80 + (330 - h) / 2, w, h};
+    const Rettangolo r{fv.x, fv.y + (fv.h - h) / 2, w, h};
     stampa_foto_tavolo(t, f, r, true);
     t.cornice(r.x - 1, r.y - 1, r.w + 2, r.h + 2, tinta::S_GRIGIO);
     // il lato incollato della velina e i contorni per orientarla
     t.rettangolo_pieno(r.x - 6, r.y - 1, 4, r.h + 2, tinta::FOGLIO + 10);
     segni_tavolo(t, f, r, s, true);
     // la legenda: le marche di questo fotogramma
-    int y = 90, n = 0;
-    b7_.disegna(t, 452, 80, "I SEGNI (A MATITA ROSSA)", tinta::S_NERO);
+    int y = fo.y + 70, n = 0;
+    b7_.disegna(t, fo.x + 432, fo.y + 60, "I SEGNI (A MATITA ROSSA)", tinta::S_NERO);
     const DatiFkp& df = volo_->dati_fkp();
     for (const MarcaTavolo& m : tavolo_.marche) {
         if (m.rullo != f.rullo || m.fotogramma != f.indice) continue;
@@ -1001,30 +1003,31 @@ void ScenaMissione::disegna_velina(Tela& t) {
                 if (k.nome == m.classe) q += k.titolo;
         } else q += "UN OGGETTO";
         if (m.quanti > 1) q += " ×" + std::to_string(m.quanti);
-        b7_.disegna(t, 452, y, taglia(b7_, q, 160), tinta::MATITA_ROSSA + 1);
+        b7_.disegna(t, fo.x + 432, y, taglia(b7_, q, 160), tinta::MATITA_ROSSA + 1);
         y += 11;
-        if (y > 400) break;
+        if (y > fo.y + 380) break;
     }
     // la legenda dei segni, coi segni veri
     {
         const std::uint8_t c = tinta::MATITA_ROSSA + 1;
-        cerchio(t, 456, 404, 4, c);
-        b7_.disegna(t, 464, 401, "RILEVATO", tinta::S_GRIGIO);
-        t.cornice(532, 400, 9, 9, c);
-        b7_.disegna(t, 544, 401, "RICONOSCIUTO", tinta::S_GRIGIO);
-        t.linea(456, 413, 451, 422, c), t.linea(451, 422, 461, 422, c), t.linea(461, 422, 456, 413, c);
-        b7_.disegna(t, 464, 416, "IDENTIFICATO", tinta::S_GRIGIO);
-        cerchio(t, 536, 418, 5, c), t.linea(533, 415, 539, 421, c), t.linea(533, 421, 539, 415, c);
-        b7_.disegna(t, 544, 416, "ESCA", tinta::S_GRIGIO);
+        cerchio(t, fo.x + 436, fo.y + 384, 4, c);
+        b7_.disegna(t, fo.x + 444, fo.y + 381, "RILEVATO", tinta::S_GRIGIO);
+        t.cornice(fo.x + 512, fo.y + 380, 9, 9, c);
+        b7_.disegna(t, fo.x + 524, fo.y + 381, "RICONOSCIUTO", tinta::S_GRIGIO);
+        t.linea(fo.x + 436, fo.y + 393, fo.x + 431, fo.y + 402, c), t.linea(fo.x + 431, fo.y + 402, fo.x + 441, fo.y + 402, c), t.linea(fo.x + 441, fo.y + 402, fo.x + 436, fo.y + 393, c);
+        b7_.disegna(t, fo.x + 444, fo.y + 396, "IDENTIFICATO", tinta::S_GRIGIO);
+        cerchio(t, fo.x + 516, fo.y + 398, 5, c), t.linea(fo.x + 513, fo.y + 395, fo.x + 519, fo.y + 401, c), t.linea(fo.x + 513, fo.y + 401, fo.x + 519, fo.y + 395, c);
+        b7_.disegna(t, fo.x + 524, fo.y + 396, "ESCA", tinta::S_GRIGIO);
     }
-    b7_.disegna(t, 320, 444, "SINISTRA E DESTRA: " + std::to_string(velina_t_ + 1) + " DI " + std::to_string(marcati.size()) + " · INVIO: LO SCHEMA DI RICOGNIZIONE · 0: TORNA AL TAVOLO", tinta::S_GRIGIO,
+    b7_.disegna(t, mezzo_x(fo), fo.y + 424, "SINISTRA E DESTRA: " + std::to_string(velina_t_ + 1) + " DI " + std::to_string(marcati.size()) + " · INVIO: LO SCHEMA DI RICOGNIZIONE · 0: TORNA AL TAVOLO", tinta::S_GRIGIO,
                 Allinea::centro);
 }
 
 void ScenaMissione::disegna_schema(Tela& t) {
+    const Rettangolo& fo = tavolo::SCHEMA;
     // lo schema di ricognizione sulla carta: i dati aerei in blu, quelli d'altre fonti (il fascicolo) in marrone (dossier 40 §5.2, R28)
-    ombra_e_foglio(t, 8, 20, 624, 444, tinta::FOGLIO + 13);
-    a14_.disegna(t, 526, 26, "РАЗВЕДСХЕМА", tinta::S_NERO, Allinea::centro);
+    ombra_e_foglio(t, fo, tinta::FOGLIO + 13);
+    a14_.disegna(t, fo.x + 518, fo.y + 6, "РАЗВЕДСХЕМА", tinta::S_NERO, Allinea::centro);
     const Terreno& ter = volo_->terreno();
     const FascicoloBersaglio& fa = volo_->fascicolo_bersaglio();
     const auto foto = foto_del_tavolo();
@@ -1053,7 +1056,7 @@ void ScenaMissione::disegna_schema(Tela& t) {
         if (!punti.empty()) cx = punti.front()[0], cy = punti.front()[1];
         else if (!foto.empty()) cx = foto.front().cx, cy = foto.front().cy;
     }
-    const Rettangolo rc{16, 40, 400, 400};
+    const Rettangolo rc = tavolo::CARTA_SCHEMA;
     VistaCarta v(ter.ovest(), ter.sud(), ter.est(), ter.nord(), rc);
     v.adatta(cx - 3000.0, cy - 3000.0, cx + 3000.0, cy + 3000.0);
     {
@@ -1102,10 +1105,10 @@ void ScenaMissione::disegna_schema(Tela& t) {
     t.cornice(rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, tinta::S_NERO);
     // a destra: la legenda e i tempi
     const TempiRientro tm = tempi_del_rientro();
-    int y = 50;
+    int y = fo.y + 30;
     const auto colonna = [&](const std::string& s, std::uint8_t c = tinta::S_NERO) {
         for (const std::string& q : a_capo_px(b7_, s, 196)) {
-            b7_.disegna(t, 428, y, q, c);
+            b7_.disegna(t, fo.x + 420, y, q, c);
             y += 10;
         }
         y += 4;
@@ -1117,7 +1120,7 @@ void ScenaMissione::disegna_schema(Tela& t) {
     colonna("Il rapporto completo (velina e schema) arriva al comando alle " + ora_hhmm(tm.comando_s) + ": 1-3 h dopo il film al laboratorio. Missione singola: basta dirlo.");
     if (!tavolo_.rapido_saltato && !tavolo_.rapido.empty()) colonna("Il rapporto rapido dell'equipaggio era già arrivato alle " + ora_hhmm(tm.equipaggio_s) + ".");
     colonna("Il foto-schema non c'è: lo si monta il giorno dopo (dossier 40 par. 5.1).", tinta::S_GRIGIO);
-    b7_.disegna(t, 320, 450, "INVIO: CONSEGNA E AL DEBRIEFING · 0: TORNA ALLA VELINA", tinta::S_GRIGIO, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), fo.y + 430, "INVIO: CONSEGNA E AL DEBRIEFING · 0: TORNA ALLA VELINA", tinta::S_GRIGIO, Allinea::centro);
 }
 
 // --- il rullo VAL del debriefing ---
@@ -1131,8 +1134,10 @@ void ScenaMissione::disegna_valore(Tela& t) {
 }
 
 void ScenaMissione::foto_valore(Tela& t) {
+    const Rettangolo& fo = foglio_debriefing::PAGINA;
+    constexpr int S = foglio_debriefing::PAGINA.x + 6;   // il margine sinistro: da qui le colonne
     if (!volo_->regole().tavolo_108) {
-        scrivi(t, 12, 44, "Il valore dell'informazione: in questo volo il tavolo luminoso non c'era (nastro di prima della 1.4.0).", 11);
+        scrivi(t, fo.x + 6, fo.y + 22, "Il valore dell'informazione: in questo volo il tavolo luminoso non c'era (nastro di prima della 1.4.0).", 11);
         return;
     }
     const ValoreInformazione v = valore_informazione();
@@ -1143,21 +1148,22 @@ void ScenaMissione::foto_valore(Tela& t) {
     // «riconoscere», lì possono dare zero e non sono il suo valore
     const std::optional<GiudizioRicognizione> ric = missione_ ? missione_->giudizio_ricognizione() : std::nullopt;
     const bool eei = ric && ric->c_e;
-    b7_.disegna(t, 12, 26, eei ? "IL VALORE DELL'INFORMAZIONE · DÀ L'ESITO E IL VOTO" : "IL VALORE DELL'INFORMAZIONE · FUORI DAL VOTO E DALL'ESITO", tinta::S_NERO);
+    b7_.disegna(t, fo.x + 6, fo.y + 4, eei ? "IL VALORE DELL'INFORMAZIONE · DÀ L'ESITO E IL VOTO" : "IL VALORE DELL'INFORMAZIONE · FUORI DAL VOTO E DALL'ESITO", tinta::S_NERO);
     if (materiale_del_volo()) {
-        t.cornice(500, 38, 126, 12, tinta::S_NERO);
-        b7_.disegna(t, 563, 40, "0: AL TAVOLO", tinta::S_NERO, Allinea::centro);
+        const Rettangolo& at = foglio_debriefing::AL_TAVOLO;
+        t.cornice(at.x, at.y, at.w, at.h, tinta::S_NERO);
+        b7_.disegna(t, at.x + at.w / 2, at.y + 2, "0: AL TAVOLO", tinta::S_NERO, Allinea::centro);
     }
-    b7_.disegna(t, 12, 38, "STIMA DA TARARE (DOCS/05 PAR. 8.1). NEL VOTO SOLO DALLE MISSIONI DI RICOGNIZIONE", tinta::S_GRIGIO);
-    int y = 54;
+    b7_.disegna(t, fo.x + 6, fo.y + 16, "STIMA DA TARARE (DOCS/05 PAR. 8.1). NEL VOTO SOLO DALLE MISSIONI DI RICOGNIZIONE", tinta::S_GRIGIO);
+    int y = fo.y + 32;
     if (eei) {
         const GiudizioRicognizione& g = *ric;
-        static constexpr int X[] = {12, 222, 290, 336, 382, 436, 468, 512, 560};
+        static constexpr int X[] = {S, S + 210, S + 278, S + 324, S + 370, S + 424, S + 456, S + 500, S + 548};
         static constexpr const char* TESTE[] = {"EEI", "COMPITO", "COPERT.", "QUALITÀ", "GIUSTEZZA", "PESO", "NUOVO", "ESCHE", "VALORE"};
         for (int k = 0; k < 9; ++k) b7_.disegna(t, X[k], y, TESTE[k], tinta::S_GRIGIO);
         y += 11;
         for (const RigaEei& r : g.righe) {
-            if (y > 160) break;
+            if (y > fo.y + 138) break;
             b7_.disegna(t, X[0], y, taglia(b7_, maiuscole_t(r.nome), 208), tinta::S_NERO);
             b7_.disegna(t, X[1], y, nome_compito(r.compito), tinta::S_NERO);
             b7_.disegna(t, X[2], y, numero(r.copertura, 2), tinta::S_NERO);
@@ -1173,21 +1179,21 @@ void ScenaMissione::foto_valore(Tela& t) {
         b7_.disegna(t, X[0], y, "ESCHE E MARCHE SENZA OGGETTO", tinta::MATITA_ROSSA + 1);
         b7_.disegna(t, X[8], y, numero(g.fuori + 0.0, 2, true), g.fuori < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
         y += 12;
-        t.linea_orizzontale(12, 626, y, tinta::FOGLIO + 8);
+        t.linea_orizzontale(fo.x + 6, fo.x + 620, y, tinta::FOGLIO + 8);
         y += 4;
-        b7_.disegna(t, 12, y, "SOMMA " + numero(g.somma, 2, true) + " × TEMPESTIVITÀ " + numero(g.tempestivita, 2) + " × POLITICO " + numero(g.politico, 1) + " = " + numero(g.totale, 2, true) + " SU " +
+        b7_.disegna(t, fo.x + 6, y, "SOMMA " + numero(g.somma, 2, true) + " × TEMPESTIVITÀ " + numero(g.tempestivita, 2) + " × POLITICO " + numero(g.politico, 1) + " = " + numero(g.totale, 2, true) + " SU " +
                                   numero(g.pieno, 1) + ", IL " + numero(g.parte * 100.0, 0) + " %", tinta::S_NERO);
-        b10_.disegna(t, 626, y - 2, "VALORE " + numero(g.totale, 2, true), g.totale < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1, Allinea::destra);
+        b10_.disegna(t, destra(fo) - 8, y - 2, "VALORE " + numero(g.totale, 2, true), g.totale < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1, Allinea::destra);
         y += 11;
         std::string es = maiuscole_t(nome_esito(missione_->esito()));
-        b7_.disegna(t, 12, y, "MISSIONE " + es + ", VOTO " + std::to_string(missione_->voto()) + " · " + nome_visti(g.visti) +
+        b7_.disegna(t, fo.x + 6, y, "MISSIONE " + es + ", VOTO " + std::to_string(missione_->voto()) + " · " + nome_visti(g.visti) +
                                   (g.traccia_massima_s > 0.0 ? " · TRACCIA TENUTA " + numero(g.traccia_s, 0) + " S SU " + numero(g.traccia_massima_s, 0) + " AMMESSI" : std::string{}), tinta::S_NERO);
         y += 12;
     } else if (!v.c_e) {
-        scrivi(t, 12, y, "Questa missione non ha un bersaglio col suo fascicolo: le marche si giudicano, il valore non si conta.", 12);
+        scrivi(t, fo.x + 6, y, "Questa missione non ha un bersaglio col suo fascicolo: le marche si giudicano, il valore non si conta.", 12);
         y += 18;
     } else {
-        static constexpr int X[] = {12, 200, 246, 300, 356, 422, 470, 516, 572};
+        static constexpr int X[] = {S, S + 188, S + 234, S + 288, S + 344, S + 410, S + 458, S + 504, S + 560};
         static constexpr const char* TESTE[] = {"VOCE (EEI)", "PEZZI", "COPERT.", "QUALITÀ", "GIUSTEZZA", "PESO", "NUOVO", "VALORE", ""};
         for (int k = 0; k < 8; ++k) b7_.disegna(t, X[k], y, TESTE[k], tinta::S_GRIGIO);
         y += 11;
@@ -1208,23 +1214,23 @@ void ScenaMissione::foto_valore(Tela& t) {
             y += 10;
         };
         for (const RigaValore& r : v.voci) {
-            if (y > 150) break;
+            if (y > fo.y + 128) break;
             riga(r);
         }
         riga(v.fuori);
         y += 2;
-        t.linea_orizzontale(12, 626, y, tinta::FOGLIO + 8);
+        t.linea_orizzontale(fo.x + 6, fo.x + 620, y, tinta::FOGLIO + 8);
         y += 4;
         const std::string tempo = v.dal_rapido ? "DAL RAPPORTO RAPIDO DELLE " + ora_hhmm(v.ora_rapporto_s) : "DAL RAPPORTO COMPLETO DELLE " + ora_hhmm(v.ora_rapporto_s);
-        b7_.disegna(t, 12, y, "SOMMA " + numero(v.somma, 2, true) + " × TEMPESTIVITÀ " + numero(v.tempestivita, 2) + " × POLITICO " + numero(v.politico, 1) + " = " + numero(v.totale, 2, true), tinta::S_NERO);
-        b10_.disegna(t, 626, y - 2, "VALORE " + numero(v.totale, 2, true), v.totale < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1, Allinea::destra);
+        b7_.disegna(t, fo.x + 6, y, "SOMMA " + numero(v.somma, 2, true) + " × TEMPESTIVITÀ " + numero(v.tempestivita, 2) + " × POLITICO " + numero(v.politico, 1) + " = " + numero(v.totale, 2, true), tinta::S_NERO);
+        b10_.disegna(t, destra(fo) - 8, y - 2, "VALORE " + numero(v.totale, 2, true), v.totale < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1, Allinea::destra);
         y += 11;
-        b7_.disegna(t, 12, y, "TEMPESTIVITÀ: " + tempo + ", " + numero(v.ritardo_h, 1) + " H DOPO LA PRIMA RIPRESA BUONA; DIMEZZA OGNI " + numero(v.mezza_vita_h, 0) + " H (" +
+        b7_.disegna(t, fo.x + 6, y, "TEMPESTIVITÀ: " + tempo + ", " + numero(v.ritardo_h, 1) + " H DOPO LA PRIMA RIPRESA BUONA; DIMEZZA OGNI " + numero(v.mezza_vita_h, 0) + " H (" +
                                   (v.mezza_vita_h < 24.0 ? "MOBILE" : "FISSO") + ")", tinta::S_GRIGIO);
         y += 10;
         const Visti vi = visti_del_volo();
         const Gradino g = gradino_del_volo();
-        b7_.disegna(t, 12, y, std::string("POLITICO: ") + nome_visti(vi) + (g == Gradino::guerra_limitata || g == Gradino::guerra_convenzionale ? " · IN GUERRA ESSERE VISTI NON È UN FALLIMENTO POLITICO" : ""), tinta::S_GRIGIO);
+        b7_.disegna(t, fo.x + 6, y, std::string("POLITICO: ") + nome_visti(vi) + (g == Gradino::guerra_limitata || g == Gradino::guerra_convenzionale ? " · IN GUERRA ESSERE VISTI NON È UN FALLIMENTO POLITICO" : ""), tinta::S_GRIGIO);
         y += 10;
     }
     {
@@ -1235,7 +1241,7 @@ void ScenaMissione::foto_valore(Tela& t) {
         if (volo_->regole().fascicolo_esatto) voce("FASCICOLO SENZA ERRORI");
         if (!volo_->regole().nome_automatico) {
         } else if (volo_->regole().fascicolo_107) voce("NOME AUTOMATICO IN VOLO");
-        b7_.disegna(t, 12, y, "ASSISTENZE DICHIARATE: " + (as.empty() ? std::string("NESSUNA") : as), as.empty() ? tinta::S_GRIGIO : tinta::MATITA_BLU + 1);
+        b7_.disegna(t, fo.x + 6, y, "ASSISTENZE DICHIARATE: " + (as.empty() ? std::string("NESSUNA") : as), as.empty() ? tinta::S_GRIGIO : tinta::MATITA_BLU + 1);
         y += 10;
         std::string rp = "RAPPORTO RAPIDO: ";
         if (tavolo_.rapido_saltato || tavolo_.rapido.empty()) rp += tavolo_.rapido_fatto || tavolo_.rapido_saltato ? "SALTATO" : "NON FATTO";
@@ -1245,21 +1251,21 @@ void ScenaMissione::foto_valore(Tela& t) {
             rp += std::to_string(tavolo_.rapido.size()) + (tavolo_.rapido.size() == 1 ? " RIGA" : " RIGHE") + " ALLE " + ora_hhmm(tm.equipaggio_s) + ", " + std::to_string(giuste) +
                   " COL BERSAGLIO, LA SUA CLASSE E IL SUO QUADRATO";
         }
-        b7_.disegna(t, 12, y, rp, tinta::S_GRIGIO);
+        b7_.disegna(t, fo.x + 6, y, rp, tinta::S_GRIGIO);
         y += 12;
     }
     // le marche, una per una, accanto alla verità e al grado del fotogramma
-    t.linea_orizzontale(12, 626, y, tinta::FOGLIO + 8);
+    t.linea_orizzontale(fo.x + 6, fo.x + 620, y, tinta::FOGLIO + 8);
     y += 3;
-    static constexpr int M[] = {12, 30, 52, 112, 140, 300, 382, 470, 590};
+    static constexpr int M[] = {S, S + 18, S + 40, S + 100, S + 128, S + 288, S + 370, S + 458, S + 578};
     static constexpr const char* TM[] = {"N.", "DI", "FOTOGR.", "GR.", "DICHIARATA", "SI LEGGEVA", "LA VERITÀ", "GIUDIZIO", "PUNTI"};
     for (int k = 0; k < 9; ++k) b7_.disegna(t, M[k], y, TM[k], tinta::S_GRIGIO);
     y += 10;
-    if (v.marche.empty()) b7_.disegna(t, 12, y, "NESSUNA MARCA: IL TAVOLO NON È STATO FATTO, O È RIMASTO VUOTO", tinta::S_NERO);
+    if (v.marche.empty()) b7_.disegna(t, fo.x + 6, y, "NESSUNA MARCA: IL TAVOLO NON È STATO FATTO, O È RIMASTO VUOTO", tinta::S_NERO);
     const auto foto = foto_del_tavolo();
-    const int righe_max = (424 - y) / 10;
+    const int righe_max = (fo.y + 402 - y) / 10;
     valore_riga_ = std::clamp(valore_riga_, 0, std::max(static_cast<int>(v.marche.size()) - righe_max, 0));
-    for (int k = valore_riga_; k < static_cast<int>(v.marche.size()) && y <= 414; ++k) {
+    for (int k = valore_riga_; k < static_cast<int>(v.marche.size()) && y <= fo.y + 392; ++k) {
         const MarcaTavolo& m = v.marche[static_cast<std::size_t>(k)];
         const EsitoMarca& e = v.esiti[static_cast<std::size_t>(k)];
         int grado = 0, numero_f = 0;
@@ -1287,7 +1293,7 @@ void ScenaMissione::foto_valore(Tela& t) {
         b7_.disegna(t, M[8], y, numero(e.punti, 2, true), e.punti < 0.0 ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
         y += 10;
     }
-    b7_.disegna(t, 626, 424, "SU E GIÙ: LE MARCHE · OLTRE: OLTRE IL GRADO, VALE LA METÀ · FUORI: NON È DEL BERSAGLIO", tinta::S_GRIGIO, Allinea::destra);
+    b7_.disegna(t, destra(fo) - 8, fo.y + 402, "SU E GIÙ: LE MARCHE · OLTRE: OLTRE IL GRADO, VALE LA METÀ · FUORI: NON È DEL BERSAGLIO", tinta::S_GRIGIO, Allinea::destra);
     (void)d;
 }
 

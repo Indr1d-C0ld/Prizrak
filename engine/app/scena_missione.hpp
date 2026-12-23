@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "disposizioni.hpp"
 #include "opzioni.hpp"
 #include "grafica/caratteri.hpp"
 #include "foglio_carta.hpp"
@@ -54,7 +55,7 @@ public:
     const DatiMissione& missione_editor() const { return ed_; }
     ParametriRapida& rapida() { return rapida_; }
     // 0.84.1: la settima era il verbale dell'intercettazione; 0.96: dopo le prove il fascicolo, e il verbale in fondo; 1.1.0: dopo le prove le foto del ФКП
-    static constexpr int PAGINE_DEBRIEFING = 9;
+    static constexpr int PAGINE_DEBRIEFING = foglio_debriefing::N_PAGINE;
     static constexpr int PAGINA_FOTO = 6, PAGINA_FASCICOLO = 7, PAGINA_VERBALE = 8;
     int foto_debriefing() const { return foto_d_; }   // 1.1.0: il fotogramma scelto sulla pagina FOTO
     void foto_debriefing(int f) { foto_d_ = f; }
@@ -69,7 +70,7 @@ public:
     static constexpr int PAGINE_FASCICOLO_B = 5;
     int fascicolo_briefing() const { return fascicolo_b_; }
     void apri_fascicolo(int pagina) { fascicolo_b_ = std::clamp(pagina, -1, PAGINE_FASCICOLO_B - 1); }
-    static constexpr Rettangolo BOTTONE_FASCICOLO{226, 3, 104, 13}, FOGLIO_FASCICOLO{8, 6, 624, 468};
+    static constexpr Rettangolo BOTTONE_FASCICOLO = briefing::FASCICOLO, FOGLIO_FASCICOLO = fascicolo::FOGLIO;   // dove stanno le cose: disposizioni.hpp
     int rullo_debriefing() const { return rullo_d_; }
     void rullo_debriefing(int r) { rullo_d_ = std::clamp(r, 0, RULLI_FOTO - 1); }
     int pagina_debriefing() const { return pagina_d_; }
@@ -158,7 +159,7 @@ public:
     bool foglio_regole() const { return foglio_regole_; }
     void foglio_regole(bool si) { foglio_regole_ = si; }
     // 0.92: sotto la SITUAZIONE c'è la riga AVVERSARIO, e le righe degli ordini scendono di 16 punti (riga_ordine)
-    static constexpr Rettangolo RIGA_SITUAZIONE{64, 83, 512, 14}, RIGA_AVVERSARIO{64, 99, 512, 14}, FOGLIO_ORDINE{6, 18, 312, 456};
+    static constexpr Rettangolo RIGA_SITUAZIONE = ordini::SITUAZIONE, RIGA_AVVERSARIO = ordini::AVVERSARIO, FOGLIO_ORDINE = briefing::ORDINE;
     int figurine_scattate() const { return static_cast<int>(figurine_.size()); }
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
@@ -197,8 +198,8 @@ public:
     // le righe del rapporto rapido che il modulo offre: i quadrati e le ore dei fotogrammi
     std::vector<std::string> quadrati_rapido() const;
     std::vector<double> ore_rapido() const;
-    static constexpr Rettangolo TAVOLO_FOTO{12, 100, 400, 300}, TAVOLO_STRISCIA{12, 22, 616, 72};
-    static constexpr int TAVOLO_PANNELLO_X = 424;
+    static constexpr Rettangolo TAVOLO_FOTO = tavolo::FOTO, TAVOLO_STRISCIA = tavolo::STRISCIA;
+    static constexpr int TAVOLO_PANNELLO_X = tavolo::PANNELLO_X;
     Rettangolo riquadro_foto_tavolo() const;           // dove sta il fotogramma scelto, a grandezza di tavolo
     void disegna_valore(Tela& t);                      // il debriefing alla pagina FOTO, rullo VAL, in ogni fase (per --istantanea-tavolo)
     double scala_foto_tavolo() const;
@@ -233,11 +234,11 @@ public:
     std::vector<RigaCarico> righe_carico() const;
     void cambia_riga_carico(int riga, int verso);
     int riga_carico() const { return riga_carico_; }
-    static constexpr Rettangolo BOTTONE_CARICO{12, 3, 210, 13};   // sul tavolo, sopra l'ordine
-    static constexpr Rettangolo BOTTONE_CONSIGLIATO{64, 448, 150, 16}, BOTTONE_DECOLLA{426, 448, 150, 16}, BOTTONE_BRIEFING{245, 448, 150, 16};
-    static Rettangolo riga_scheda(int i) { return {64, 62 + i * 15, 512, 14}; }   // un clic a sinistra della metà toglie, a destra aggiunge
+    static constexpr Rettangolo BOTTONE_CARICO = briefing::CARICO;   // sul tavolo, sopra l'ordine
+    static constexpr Rettangolo BOTTONE_CONSIGLIATO = foglio_carico::CONSIGLIATO, BOTTONE_DECOLLA = foglio_carico::DECOLLA, BOTTONE_BRIEFING = foglio_carico::BRIEFING;
+    static Rettangolo riga_scheda(int i) { return foglio_carico::riga(i); }   // un clic a sinistra della metà toglie, a destra aggiunge
     // sul briefing: la carta di lavoro in cui si cambia il piano
-    static constexpr Rettangolo CARTA_BRIEFING{334, 30, 296, 262};
+    static constexpr Rettangolo CARTA_BRIEFING = briefing::CARTA;
     // i filtri della carta di lavoro: si accendono e si spengono sulla legenda
     enum Filtro { F_CITTA, F_AEROPORTI, F_CENTRALI, F_REPARTI, F_MISSILI, F_DEPOSITI, F_RADAR, F_SAM, F_PORTATE, F_NEMICO, F_NOSTRI, F_CIVILI, F_NOMI, F_RILIEVO, F_RETE, F_RETICOLO, N_FILTRI };
     bool filtro(Filtro f) const { return filtri_[f]; }
@@ -271,13 +272,9 @@ public:
         int meteo = 0;        // 0 quello del teatro; poi i regimi del file del meteo
     };
     ParametriLibero& volo_libero() { return libero_; }
-    // fino a sette righe larghe; di più, strette fino in fondo al foglio
-    Rettangolo riga_esercizio(int i) const {
-        const int n = std::max(static_cast<int>(esercizi_.size()), 7), h = std::min(336 / n, 30);
-        return {64, 84 + i * h, 300, h - 2};
-    }
-    static Rettangolo riga_libero(int i) { return {380, 140 + i * 34, 196, 30}; }
-    static constexpr Rettangolo BOTTONE_ADDESTRAMENTO{245, 68, 150, 12}, VAI_ESERCIZIO{380, 372, 196, 22}, TORNA_ESERCIZI{380, 400, 196, 18};
+    Rettangolo riga_esercizio(int i) const { return addestramento::esercizio(i, static_cast<int>(esercizi_.size())); }
+    static Rettangolo riga_libero(int i) { return addestramento::libero(i); }
+    static constexpr Rettangolo BOTTONE_ADDESTRAMENTO = ordini::ADDESTRAMENTO, VAI_ESERCIZIO = addestramento::VAI, TORNA_ESERCIZI = addestramento::TORNA;
     // Lo stato del teatro (nodo 27): con la scheda degli ordini le sortite si seguono, e quel che si rompe resta rotto. Si salva in teatro.txt, accanto ai nastri
     const StatoTeatro& stato_teatro() const { return stato_; }
     void imposta_stato(StatoTeatro s);
@@ -288,25 +285,19 @@ public:
     // gli ordini, quelli del gioco e dopo quelli dell'editor. Con più di una pagina le righe sono di 38 punti, e sotto l'ultima c'è la riga
     // della pagina. `i` è l'indice fra tutti gli ordini: il rettangolo è quello della sua riga sulla sua pagina
     static constexpr int RIGHE_PAGINA_ORDINI = 8;
-    Rettangolo riga_ordine(int i) const {
-        // 0.85: sopra c'è la riga SITUAZIONE, e le righe cominciano 16 punti più in basso. 0.92: sotto c'è anche la riga AVVERSARIO: altri 16
-        // punti, presi dalle righe (38 → 36 sulla pagina; 320 → 304 da dividere fra sei)
-        const int tutti = static_cast<int>(ordini_.size());
-        const int h = tutti > RIGHE_PAGINA_ORDINI ? 36 : 304 / std::max(tutti, 6);
-        return {64, 116 + (i % RIGHE_PAGINA_ORDINI) * h, 512, h - 3};
-    }
+    Rettangolo riga_ordine(int i) const { return ordini::riga(i % RIGHE_PAGINA_ORDINI, static_cast<int>(ordini_.size()), RIGHE_PAGINA_ORDINI); }
     int pagine_ordini() const { return std::max(1, (static_cast<int>(ordini_.size()) + RIGHE_PAGINA_ORDINI - 1) / RIGHE_PAGINA_ORDINI); }
     int pagina_ordini() const { return ordine_scelto_ / RIGHE_PAGINA_ORDINI; }   // la pagina che si vede è quella della riga scelta
     // PagSu e PagGiù (i comandi `bersaglio_prima` e `bersaglio_dopo`), o un clic a sinistra o a destra della riga della pagina: la scelta va
     // sul primo ordine offerto della pagina nuova, o sulla sua prima riga
     void volta_pagina_ordini(int verso);
-    static constexpr Rettangolo RIGA_PAGINA_ORDINI{64, 403, 512, 10};
+    static constexpr Rettangolo RIGA_PAGINA_ORDINI = ordini::PAGINA;
     // le scritte di una riga della scheda: il tasto, il numero e il nome; a destra la difficoltà, con «DALL'EDITOR» per le missioni dell'editor
     std::string testo_riga_ordine(int i) const;
     std::string etichetta_ordine(int i) const;
     std::string sommario_ordine(int i) const;   // il sommario, tagliato coi puntini solo se non ci sta (uno dell'editor)
     // 0.89.1: il sommario a penna sotto il voto nel debriefing, a capo sulla larghezza vera del carattere e a pagine, se non ci sta
-    static constexpr int RIGA_PAGINA_SOMMARIO_Y = 422;
+    static constexpr int RIGA_PAGINA_SOMMARIO_Y = foglio_debriefing::RIGA_SOMMARIO.y;
     struct RigaPenna {
         std::string testo;
         int x = 0, y = 0, larghezza = 0;   // la larghezza che la riga non deve passare
@@ -321,7 +312,7 @@ public:
         int pagina_voto = 0, y_voto = 0;   // la riga dell'esito a y_voto + 2, il voto a + 20, il voto cerchiato a + 26
         bool a_pagine = false;
     };
-    static constexpr int CIMA_SOMMARIO = 64, FONDO_FASI = RIGA_PAGINA_SOMMARIO_Y - 2, ALTO_VOTO = 42;
+    static constexpr int CIMA_SOMMARIO = foglio_debriefing::CIMA_SOMMARIO, FONDO_FASI = foglio_debriefing::FONDO_FASI, ALTO_VOTO = foglio_debriefing::ALTO_VOTO;
     // pura (per le prove): alte, l'altezza di ogni fase; y0, la riga della prima. a_pagine falso: tutte di seguito sulla prima pagina
     static ImpaginaFasi impagina_fasi(const std::vector<int>& alte, int y0, bool a_pagine);
     struct Sommario {
@@ -338,11 +329,11 @@ public:
     static std::string titolo_sommario(const std::string& nome, int ordine, bool regola);
     std::string riga_bombe() const;
     int pagina_sommario() const { return pagina_sommario_d_; }
-    static constexpr Rettangolo RIGA_PAGINA_SOMMARIO{336, RIGA_PAGINA_SOMMARIO_Y, 298, 10};
-    static constexpr Rettangolo FOTO_PICCOLA{322, 322, 116, 154};
-    static constexpr Rettangolo BOTTONE_LEGENDA{446, 325, 58, 11}, BOTTONE_MATITA{506, 325, 124, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
+    static constexpr Rettangolo RIGA_PAGINA_SOMMARIO = foglio_debriefing::RIGA_SOMMARIO;
+    static constexpr Rettangolo FOTO_PICCOLA = briefing::FOTO;
+    static constexpr Rettangolo BOTTONE_LEGENDA = briefing::BOTTONE_LEGENDA, BOTTONE_MATITA = briefing::BOTTONE_MATITA, FOGLIO_LEGENDA = briefing::LEGENDA;
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
-    static Rettangolo riga_legenda(int i) { return {FOGLIO_LEGENDA.x + 6 + (i / 8) * 146, FOGLIO_LEGENDA.y + 15 + (i % 8) * 13, 142, 12}; }
+    static Rettangolo riga_legenda(int i) { return briefing::riga_legenda(i); }
     // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
     bool aiuti() const { return opzioni_.aiuti; }
     const Opzioni* opzioni() const override { return &opzioni_; }
@@ -521,7 +512,7 @@ private:
     void zona_di_serie(DatiMissione& d) const;   // 0.93: la zona di data/scenari/zona_operazioni.toml, se il foglio non ne ha una
     VistaCarta vista_editor_;
     DatiMissione ed_;   // la missione com'è nel foglio dell'editor: senza gli anticipi del decollo
-    static constexpr Rettangolo CARTA_EDITOR{60, 40, 360, 386}, BOTTONE_VELOCE{64, 68, 150, 12}, BOTTONE_EDITOR{426, 68, 150, 12};
+    static constexpr Rettangolo CARTA_EDITOR = editor::CARTA, BOTTONE_VELOCE = ordini::VELOCE, BOTTONE_EDITOR = ordini::EDITOR;
     void applica_partenza();   // dalla base o in aria: partenza e tempi del piano
     bool da_base_ = false, partenza_salvata_ = false, piano_da_nastro_ = false;
     double partenza_carta_[4] = {}, finestra_carta_ = 0.0, anticipo_piano_ = 0.0;
@@ -565,12 +556,12 @@ private:
     Fase torna_da_opzioni_ = Fase::scelta;
     void comandi_pausa(const ComandiBanco& c);
     void disegna_pausa(Tela& t);
-    static constexpr int X_PAUSA = 220, Y_PAUSA = 170, L_PAUSA = 200, H_RIGA_PAUSA = 22;
+    static constexpr int X_PAUSA = pausa::X, Y_PAUSA = pausa::Y, L_PAUSA = pausa::L, H_RIGA_PAUSA = pausa::H_RIGA;
     void cambia_aiuti();
     void carica_opzioni();
     void applica_opzioni();   // a chi le usa, e sul file
     void disegna_opzioni(Tela& t);
-    static constexpr Rettangolo RIGA_OPZIONI{240, 452, 160, 12};
+    static constexpr Rettangolo RIGA_OPZIONI = ordini::OPZIONI;
     std::vector<double> limiti_carta_;
     VistaCarta vista_briefing_;
     std::unique_ptr<ScenaReplay> replay_;
@@ -595,7 +586,7 @@ private:
     void carica_stato();
     int ordine_scelto_ = 0;
     int matita_ = 0;
-    std::vector<std::uint8_t> legno_;   // il tavolo, 640 × 480
+    std::vector<std::uint8_t> legno_;   // il tavolo, grande quanto la tela
     bool foto_grande_ = false;
     std::vector<std::uint8_t> foto_;    // la foto di ricognizione, già nella rampa della foto
     int foto_w_ = 0, foto_h_ = 0;

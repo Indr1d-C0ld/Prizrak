@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "disposizioni.hpp"
 #include "grafica/tela.hpp"
 
 namespace prizrak {
@@ -33,14 +34,11 @@ inline double rumore(std::uint64_t a, std::uint64_t b, std::uint64_t seme) {
 }
 
 
-// L'altezza dei quattro fogli grandi sul tavolo (ordini, opzioni, editor, addestramento), da y = 22. Fino alla 0.88.0 era 436 e il foglio finiva
-// a 458: la riga «OPZIONI: CLIC QUI O TASTO O» degli ordini, a 454, ne usciva per metà (D66). Ora finisce a 466
-constexpr int FOGLIO_H = 444;
-
 inline void ombra_e_foglio(Tela& t, int x, int y, int w, int h, std::uint8_t carta) {
     t.rettangolo_pieno(x + 4, y + 4, w, h, tinta::LEGNO + 2);
     t.rettangolo_pieno(x, y, w, h, carta);
 }
+inline void ombra_e_foglio(Tela& t, const Rettangolo& r, std::uint8_t carta) { ombra_e_foglio(t, r.x, r.y, r.w, r.h, carta); }
 
 // una riga a matita: tratto doppio, con buchi dove la grana del foglio non prende
 inline void matita(Tela& t, double xa, double ya, double xb, double yb, std::uint8_t c, std::uint64_t seme, double densita = 0.85) {
@@ -49,7 +47,7 @@ inline void matita(Tela& t, double xa, double ya, double xb, double yb, std::uin
     for (int i = 0; i <= n; ++i) {
         const double f = static_cast<double>(i) / n;
         const int x = static_cast<int>(std::lround(xa + (xb - xa) * f)), y = static_cast<int>(std::lround(ya + (yb - ya) * f));
-        if (rumore(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y), seme) < densita) t.pixel(x, y, c);
+        if (rumore(static_cast<std::uint64_t>(x - TAVOLA.x), static_cast<std::uint64_t>(y - TAVOLA.y), seme) < densita) t.pixel(x, y, c);
     }
 }
 

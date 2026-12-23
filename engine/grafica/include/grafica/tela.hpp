@@ -1,5 +1,5 @@
 #pragma once
-// Tela unica 640x480 a 256 colori indicizzati (visione §8). Tutto il disegno avviene qui; la piattaforma converte
+// Tela unica a 256 colori indicizzati (visione §8). Tutto il disegno avviene qui; la piattaforma converte
 // gli indici con la palette solo al momento di presentare. Ripresa da melchior-688.
 
 #include <cstdint>
@@ -8,8 +8,24 @@
 
 namespace prizrak {
 
-inline constexpr int LARGHEZZA_TELA = 640;
-inline constexpr int ALTEZZA_TELA = 480;
+// La misura della tela e la focale del mondo (nodo 111): stanno solo qui, e tutto il resto ne viene. La focale è in punti, una sola per ogni vista di
+// cabina: la usano il mondo, il vetro dell'HUD, lo sguardo e la mira del casco, che entra nella simulazione. Una zona più larga vede di più, non più grande
+struct MisuraTela {
+    int w, h;
+    double focale;
+};
+// La tela di oggi: 64° sui suoi 640 punti, cioè 320 / tan 32° = 512,107. Il numero è scritto in esadecimale perché è quello, fino all'ultima cifra
+inline constexpr MisuraTela TELA_640{640, 480, 0x1.000db3ca8e8a3p+9};
+// La tela nuova (docs/14, decisione dell'utente del 22/12/2026): 76° sui suoi 960 punti. Preparata, non ancora applicata: tocca al nodo 112
+inline constexpr MisuraTela TELA_960{960, 540, 614.4};
+#ifdef PRIZRAK_TELA_DI_PROVA
+inline constexpr MisuraTela MISURA_TELA = TELA_960;   // la controprova: solo con l'opzione di CMake, mai nel gioco che si consegna
+#else
+inline constexpr MisuraTela MISURA_TELA = TELA_640;   // la riga che cambia
+#endif
+inline constexpr int LARGHEZZA_TELA = MISURA_TELA.w;
+inline constexpr int ALTEZZA_TELA = MISURA_TELA.h;
+inline constexpr double FOCALE_MONDO = MISURA_TELA.focale;
 
 struct Rettangolo {
     int x = 0, y = 0, w = 0, h = 0;

@@ -1,5 +1,5 @@
 // Prizrak: le scene di prova del motore. Simulazione a passo fisso di 1/60 s, disegno a ogni fotogramma dello schermo
-// con lo stato interpolato, presentazione a 640x480 indicizzati.
+// con lo stato interpolato, presentazione della tela a 256 colori indicizzati (la misura: grafica/tela.hpp).
 //   prizrak                                    finestra: il volo nel cockpit (F1–F3, F6–F9), F11 banco della torretta
 //   prizrak --dati <cartella>                  altri dati (predefinita: data/ del progetto)
 //   prizrak --istantanea <file.bmp>            senza finestra: 3 s di brandeggio sul banco, poi l'istantanea
@@ -131,7 +131,7 @@ struct SceltaVista {
     int pagine[2] = {-1, -1}, livello = 2;
     int puntatore[2] = {-1, -1};
     bool comandi = false;   // la cornice di ogni comando dei pannelli
-    int carta[3] = {0, 320, 220};   // la carta F3: quante tacche di rotella, su quale punto dello schermo
+    int carta[3] = {0, CARTA_PROVA_X, CARTA_PROVA_Y};   // la carta F3: quante tacche di rotella, su quale punto dello schermo
     bool sau = false;     // la missione col SAU in ROTTA invece del pilota di prova
     std::string guasti;   // fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia, separati da virgole
 };
@@ -654,14 +654,15 @@ int main(int argc, char** argv) {
                 // solo per vedere e misurare: legge un'istantanea a 256 colori, com'è scritta da salva_bmp
                 std::ifstream f(argv[i + 1], std::ios::binary);
                 std::vector<char> b((std::istreambuf_iterator<char>(f)), {});
-                if (b.size() != 54 + 1024 + 640 * 480) throw std::runtime_error("--filtra: non è un'istantanea");
-                std::vector<std::uint8_t> ind(640 * 480);
+                if (b.size() != 54 + 1024 + LARGHEZZA_TELA * ALTEZZA_TELA) throw std::runtime_error("--filtra: non è un'istantanea");
+                std::vector<std::uint8_t> ind(LARGHEZZA_TELA * ALTEZZA_TELA);
                 std::uint32_t lut[256];
                 for (int c = 0; c < 256; ++c) {
                     const auto* q = reinterpret_cast<const std::uint8_t*>(&b[54 + static_cast<std::size_t>(c) * 4]);
                     lut[c] = 0xFF000000u | static_cast<std::uint32_t>(q[2]) << 16 | static_cast<std::uint32_t>(q[1]) << 8 | q[0];
                 }
-                for (int y = 0; y < 480; ++y) std::memcpy(&ind[static_cast<std::size_t>(y) * 640], &b[1078 + static_cast<std::size_t>(479 - y) * 640], 640);
+                constexpr int W = LARGHEZZA_TELA, H = ALTEZZA_TELA;   // in un BMP le righe vanno dal basso
+                for (int y = 0; y < H; ++y) std::memcpy(&ind[static_cast<std::size_t>(y) * W], &b[1078 + static_cast<std::size_t>(H - 1 - y) * W], W);
                 OpzioniImmagine o;
                 o.scegli_tubo(std::atoi(argv[i + 4]));
                 o.bordi_lisci = !(i + 5 < argc && std::string(argv[i + 5]) == "nudi");

@@ -12,6 +12,7 @@
 #include "grafica/palette.hpp"
 #include "nucleo/brandeggio.hpp"
 #include "nucleo/torretta.hpp"
+#include "disposizioni.hpp"
 #include "scena.hpp"
 
 namespace prizrak {
@@ -30,7 +31,7 @@ public:
     const Torretta& torretta() const { return torretta_; }
     std::uint64_t passi() const override { return passi_; }
     std::uint64_t impronta() const override { return torretta_.impronta() ^ passi_; }
-    Rettangolo area_sfera() const override { return {16, 36, 416, 312}; }   // l'immagine della torretta
+    Rettangolo area_sfera() const override { return foglio_banco::SFERA; }   // l'immagine della torretta
 
 private:
     void disegna_sensore(Tela& t, double az, double el) const;
