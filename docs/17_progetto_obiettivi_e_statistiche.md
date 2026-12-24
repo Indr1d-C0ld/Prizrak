@@ -10,7 +10,7 @@ obiettivi sono tutte [P], da tarare volando. I nodi hanno lettere: numeri e vers
 
 1. **Il gioco misura già quasi tutto, ma dimentica tutto.** Un volo produce una traccia a 1 Hz, i rapporti di armi, contromisure, cannone e ricognizione, le prove e il
    giudizio. Finito il debriefing non resta che il nastro. Non esiste un profilo del pilota, né una statistica cumulativa, né un obiettivo [L].
-2. **Nasce il libretto**: un file solo, `replay/libretto.txt`, dove si aggiunge una riga per sortita e non si riscrive mai niente (§2).
+2. **Nasce il libretto**: un file per pilota in `replay/libretti/`, dove si aggiunge una riga per sortita e non si riscrive mai niente (§2).
 3. **Il volo non se ne accorge.** Il libretto si scrive in `ScenaMissione::fine_volo()`, dopo l'impronta e il giudizio. Impronta di «Porta aperta» **`6A78DFAAD2A08B30`**
    invariata, nessuna regola nuova, formato del nastro invariato.
 4. **Un replay non conta due volte**: chi rivede non ha la cartella dove scrivere, e ogni riga ha una chiave unica (§2.4).
@@ -19,7 +19,7 @@ obiettivi sono tutte [P], da tarare volando. I nodi hanno lettere: numeri e vers
 7. **Le icone sono spille smaltate da 48 × 48**, disegnate dal codice. 27 soggetti sono già disegnati (§5).
 8. **La notifica arriva a terra**, come cartoncini sul tavolo del debriefing. In volo, di serie, niente (§5.5).
 9. **Sei nodi** (§6). Il primo può andare subito, prima del resto della tela: da lì in poi ogni sortita è registrata. La bozza è al §7.
-10. **Otto decisioni per l'utente** al §8.
+10. **Otto decisioni per l'utente** al §8: due prese il 24/12/2026 (libretto subito, uno per nome), sei aperte.
 
 ![Foglio dei bozzetti delle spille](immagini/obiettivi/foglio_icone.png)
 
@@ -77,12 +77,12 @@ File in `engine/app/`.
 ### 2.1 Tre pezzi, un verso solo [P]
 
 ```
-volo ──(legge)──▶ FattiSortita ──(una riga)──▶ libretto.txt ──(ricalcola)──▶ statistiche, obiettivi
+volo ──(legge)──▶ FattiSortita ──(una riga)──▶ libretto ──(ricalcola)──▶ statistiche, obiettivi
 ```
 
 - **`FattiSortita`**: una struttura piatta coi campi del §4.2. Ogni campo ha un accessore solo da cui viene. Niente si legge dai testi degli eventi: cambiare una frase non deve
   cambiare un obiettivo.
-- **`libretto.txt`**: una riga per sortita.
+- **Il libretto**: il file di testo del pilota in uso, una riga per sortita.
 - **Statistiche e obiettivi** sono funzioni pure delle righe. Non si salvano totali: si ricalcolano all'apertura, e una statistica nuova vale anche per i voli passati.
 
 ### 2.2 Chi raccoglie, e quando
@@ -95,10 +95,11 @@ volo ──(legge)──▶ FattiSortita ──(una riga)──▶ libretto.txt 
 
 ### 2.3 Il file
 
-`replay/libretto.txt`, accanto a `opzioni.txt` e `teatro.txt`. Testo UTF-8, **solo aggiunte**:
+`replay/libretti/001.txt`, `002.txt`, …: **uno per pilota** (decisione 7). Testo UTF-8, **solo aggiunte**:
 
 ```
 PRIZRAK LIBRETTO 1
+N|nome=Falco
 S|chiave=…|versione=1.9.0|missione=occhio_spento|gradino=guerra_limitata|durata_s=3012|…|nastro=occhio_spento_20261224_213000.prz
 V|chiave=…|esito=1|voto=5|tavolo_chiuso=1
 O|antenne_mute|3|chiave=…
@@ -106,6 +107,7 @@ O|antenne_mute|3|chiave=…
 
 | Riga | Quando | Regola |
 |---|---|---|
+| `N` | si scrive o si cambia il nome | vale l'ultima; senza nessuna, il libretto è senza nome |
 | `S` | ogni volo finito | campi `nome=valore`. Un nome sconosciuto si conserva e si ignora |
 | `V` | il tavolo ha cambiato il giudizio | vale l'ultima per quella chiave |
 | `O` | un obiettivo preso | serve la data in cui è stato preso. Un obiettivo preso **non si toglie più**, neppure se una versione futura cambia la soglia |
@@ -117,6 +119,17 @@ O|antenne_mute|3|chiave=…
 - **Peso**: circa 1,5 kB a sortita [S]. Mille sortite, 1,5 MB.
 - **Restano sul computer di chi gioca.** Nessun invio, nessun nome vero richiesto.
 
+**Un libretto per nome** [P]
+
+- **Il nome sta dentro il file, non nel nome del file**: si può usare ogni carattere, e cambiare nome è una riga in più.
+- **È facoltativo.** Il primo volo crea `001.txt` senza nome. Quando il nome arriva, le sortite già scritte restano sue.
+- **Due libretti con lo stesso nome non esistono**: scriverne uno che c'è già, anche con altre maiuscole, apre quello. Il nome è di 24 caratteri al più, senza `|` né a capo.
+- **Quello in uso** è scritto in `opzioni.txt` (`libretto=001`). Deve essere un campo di `Opzioni`, perché `Opzioni::scrivi()` riscrive il file con le sole chiavi che conosce [L]. Se il
+  valore manca o il file non c'è, vale il numero più basso.
+- **Si cambia solo a terra.** La riga di un volo va nel libretto che era in uso al decollo, e la rettifica del tavolo segue la sua chiave.
+- **La chiave è unica fra tutti i libretti**: un volo appartiene a un pilota solo, e la somma «globale» (§3.5) non conta doppio.
+- **La guerra resta una sola.** `teatro.txt` non sa di chi vola: due piloti combattono la stessa guerra, un volo a testa. Una guerra per pilota, se servirà, si decide con H4.
+
 ### 2.4 Replay e nastri: niente si conta due volte
 
 | Caso | Che cosa succede | Perché |
@@ -124,7 +137,7 @@ O|antenne_mute|3|chiave=…
 | Rivedere un nastro | non scrive | `ScenaReplay` costruisce una `ScenaMissione` senza cartella, e `fine_volo()` esce a `cartella_replay_.empty()` [L] |
 | Prove, istantanee, pilota di prova | non scrive | solo `main.cpp`, col gioco in finestra, chiama `salva_replay_in("replay")` [L] |
 | Riprendere il volo da un replay | riga `S` con `ripreso=1`: ore a parte, niente obiettivi | `riprendi()` rimette la cartella [L]: lì si alza il segno. La visione lo chiama «addestramento» (§10.4) |
-| Lo stesso volo due volte | la seconda riga si scarta | chiave = impronta finale + passi + seme + missione |
+| Lo stesso volo due volte, anche in due libretti | la seconda riga si scarta | chiave = impronta finale + passi + seme + missione |
 | Nastri di prima del libretto | niente, finché non si chiede l'importazione (§2.5) | |
 
 **Il determinismo.** Lo stato del libretto non entra in `VoloProva`, in `Missione`, nella testa del nastro né in `impronta_dati`, che legge 14 cartelle fra cui non c'è `stile` e
@@ -133,7 +146,7 @@ non ci sarebbe `obiettivi` [L]. Un punto da non sbagliare: `ScenaMissione::impro
 
 ### 2.5 L'importazione dei nastri vecchi [P]
 
-Un comando rilegge i `.prz` della cartella, li rigioca senza disegnare e scrive le loro righe con `importato=1`. Regole:
+Un comando rilegge i `.prz` della cartella, li rigioca senza disegnare e scrive le loro righe con `importato=1` nel libretto in uso. Regole:
 
 - solo nastri **fedeli** fino all'impronta finale; gli altri si elencano e si saltano;
 - le regole si giudicano con `RegoleVolo::avviso()` vuoto e non con `standard()`: un nastro vecchio ha spente le regole di compatibilità, che nessuno ha scelto [L];
@@ -172,6 +185,8 @@ su quei due fogli non fa niente [L: nessuna `scena_*.cpp` lo legge].
 ### 3.1 Libretto
 
 ![Bozzetto del libretto](immagini/obiettivi/libretto.png)
+
+La riga TITOLARE apre l'elenco dei libretti: sceglierne uno, crearne uno, scrivere il nome. Alla prima apertura il nome si chiede, e si può lasciare vuoto.
 
 A sinistra ore di volo per condizione, conti, durata e voto delle ultime venti sortite. A destra il registro: data, missione, durata, esito, voto, negabilità, tempo in traccia.
 Segni in riga: `A` regole cambiate, `R` ripreso da un replay, `T` giudicato al tavolo, una stella se quel volo ha dato un obiettivo.
@@ -343,7 +358,7 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | `es_n` | numero dell'esercizio | `DatiMissione::ordine` | A |
 | `es_voto` | voto dell'esercizio | `Esercizio::voto()` | A |
 | `es_fasi_5` | tutte le fasi con 5 | `Esercizio::risultati()` | A |
-| `storia` | righe precedenti del libretto | `libretto.txt` | L |
+| `storia` | righe precedenti dello stesso libretto | il file del libretto in uso | L |
 
 ### 4.3 Il catalogo
 
@@ -622,17 +637,18 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 
 | Nodo | Che cosa | Regola | File | Prove | Finito quando |
 |---|---|---|---|---|---|
-| **A — Il libretto** | `FattiSortita`, `ContaVolo`, il file, il volo chiuso a metà; `--libretto` stampa i conti. Nessuna schermata | nessuna | nuovi `fatti_sortita.*`, `libretto.*`; `scena_missione.*`, `scena_tavolo.cpp`, `scena_replay.cpp`, `missione.hpp`, `volo_prova.*`, `main.cpp` | §7 | si vola, si chiude, e la riga c'è; rivedere il nastro non ne aggiunge |
+| **A — Il libretto** | `FattiSortita`, `ContaVolo`, i file, uno per nome, il volo chiuso a metà; `--libretto` stampa i conti, `--pilota` sceglie il libretto. Nessuna schermata | nessuna | nuovi `fatti_sortita.*`, `libretto.*`; `scena_missione.*`, `scena_tavolo.cpp`, `scena_replay.cpp`, `missione.hpp`, `volo_prova.*`, `opzioni.*`, `main.cpp` | §7 | si vola, si chiude, e la riga c'è; rivedere il nastro non ne aggiunge |
 | **B — Gli obiettivi** | catalogo in `data/obiettivi/*.toml`, chi li valuta, righe `O`; `--obiettivi` li elenca | nessuna | nuovi `obiettivi.*`, `data/obiettivi/` | un testimone e un quasi per ognuno dei 184; un campo sconosciuto ferma il caricamento; ricalcolo uguale alla prima volta | ogni obiettivo è raggiungibile, o è tolto |
 | **C — Le spille** | 73 soggetti da disegnare, palette, `spille.bin` | nessuna | `tools/stile/smalti.py`, `palette.py`, `data/stile/` | i controlli del §5.4; schermate a terra identiche nei colori a prima | l'utente guarda il foglio intero e approva |
-| **D — Il quaderno** | libretto, statistiche, obiettivi, cartoncini, opzione del segno in volo | nessuna | nuovo `scena_libretto.*`; `scena_missione.*`, `scena_debriefing.cpp`, `disposizioni.hpp`, `opzioni.*` | nessuna scritta fuori dal riquadro; libretto vuoto, con 1 riga e con 1000; tutto da tastiera; impronta con segno acceso e spento | dal debriefing si arriva a ogni numero, e da ogni numero alla sortita |
+| **D — Il quaderno** | libretto con la scelta del pilota, statistiche, obiettivi, cartoncini, opzione del segno in volo | nessuna | nuovo `scena_libretto.*`; `scena_missione.*`, `scena_debriefing.cpp`, `disposizioni.hpp`, `opzioni.*` | nessuna scritta fuori dal riquadro; libretto vuoto, con 1 riga e con 1000; tutto da tastiera; impronta con segno acceso e spento | dal debriefing si arriva a ogni numero, e da ogni numero alla sortita |
 | **E — La telemetria** | grafici, confronto, `.tel`, `.csv` | nessuna | nuovo `grafici.*`; `scena_libretto.*`, `scena_debriefing.cpp`, `scena_replay.cpp` | `.tel` scritto e riletto entro il suo passo; stessi numeri dal `.tel` e dal nastro | due voli della stessa missione si confrontano senza replay |
 | **F — I nastri vecchi** | importazione (§2.5) | nessuna | `libretto.*`, `main.cpp` | due importazioni di fila danno lo stesso file; un nastro infedele si salta e si dice | i nastri di riferimento entrano una volta sola |
 
 **L'ordine.** A, poi B; C può procedere in parallelo a B, perché tocca solo strumenti e `data/stile`; poi D, E, F.
 
-**Rispetto alla tela (`docs/14`).** A e B non disegnano niente: possono andare **prima del 113**. Conviene, perché le sortite volate prima di A non lasciano una riga. D e E vanno **dopo il
-115**: usano il debriefing rifatto, e i cartoncini stanno nel posto che oggi è cornice. Se l'utente li vuole prima, il quaderno è comunque un foglio nuovo, già a 960 × 540.
+**Rispetto alla tela (`docs/14`).** A e B non disegnano niente: possono andare **prima del 113**. **A ci va, deciso dall'utente il 24/12/2026**: le
+sortite volate prima di A non lasciano una riga. D e E vanno **dopo il 115**: usano il debriefing rifatto, e i cartoncini stanno nel posto che oggi è
+cornice. Se l'utente li vuole prima, il quaderno è comunque un foglio nuovo, già a 960 × 540.
 
 **Rispetto al mondo popolato (`docs/16`).** Nessuna dipendenza. A tocca `volo_prova.*` e `scena_replay.cpp` come la fondamenta A di `docs/16`: non insieme, in sequenza. Ogni lotto potrà
 portare obiettivi suoi, come dati.
@@ -652,13 +668,15 @@ Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il librett
 
 > *Preambolo comune*, con l'impronta di partenza **`6A78DFAAD2A08B30`** (28 776 passi, PARZIALE 3, 479,6 s) e i nastri di `prova_a_mano/nastri_riferimento/`.
 >
-> **Compito.** Ogni volo finito nel gioco in finestra lascia una riga in `replay/libretto.txt` (`docs/17` §2). Nessuna schermata, nessun obiettivo, nessuna regola in `RegoleVolo`: la
-> simulazione non cambia di un bit.
+> **Compito.** Ogni volo finito nel gioco in finestra lascia una riga nel libretto del pilota in uso, in `replay/libretti/` (`docs/17` §2). Nessuna schermata,
+> nessun obiettivo, nessuna regola in `RegoleVolo`: la simulazione non cambia di un bit.
 >
-> **Decisioni da rispettare.** Quelle di `docs/17` §8. Se una manca, vale la raccomandazione e lo scrivi nella consegna.
+> **Decisioni da rispettare** (utente, 24/12/2026): il libretto si fa **subito, prima del nodo 113**; **un libretto per nome**, col nome facoltativo (`docs/17` §2.3). Le altre del §8 non
+> servono a questo nodo: se una ti serve, vale la raccomandazione e lo scrivi nella consegna.
 >
 > **Da leggere:** `docs/17` §1, §2, §4.1, §4.2; `scena_missione.cpp` (`fine_volo`, `passo`, `impronta`, `carica_stato`, `salva_stato`); `scena_tavolo.cpp` (`rigiudica` e dove si salva il
-> `.tav`); `scena_replay.cpp` (costruttore, `riprendi`); `giudizio.*`; `missione.hpp`; `main.cpp` attorno a `salva_replay_in`; `stato_teatro.cpp` per lo stile del testo.
+> `.tav`); `scena_replay.cpp` (costruttore, `riprendi`); `giudizio.*`; `missione.hpp`; `main.cpp` attorno a `salva_replay_in`; `opzioni.cpp` (`leggi`, `scrivi`);
+> `stato_teatro.cpp` per lo stile del testo.
 >
 > **Che cosa fare, in quest'ordine.**
 >
@@ -673,27 +691,31 @@ Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il librett
 > 1. **`FattiSortita`** e la funzione che la riempie da oggetti `const`.
 > 2. **`ContaVolo`**, una volta ogni 60 passi, fuori da `impronta()`. Si azzera a ogni decollo.
 > 3. **Il file**: solo aggiunte, versione del formato, chiave unica, righe sconosciute conservate, ultima riga tronca saltata, disco pieno tollerato.
-> 4. **`ripreso`**, alzato da `ScenaReplay::riprendi()`.
-> 5. **La rettifica** `V` quando il tavolo cambia il giudizio.
-> 6. **Il volo chiuso a metà** si salva come `interrotta`.
-> 7. **`--libretto`**: stampa le righe e i totali; non apre la finestra.
-> 8. **Prove** (`engine/test/prove_libretto_NNN.cpp`):
+> 4. **Un libretto per nome**: file numerati, riga `N`, campo `libretto` in `Opzioni`. Senza schermate il nome si dà con **`--pilota "NOME"`**: se un libretto con quel nome c'è lo mette in
+>    uso; se quello in uso non ha nome glielo dà; altrimenti ne crea uno.
+> 5. **`ripreso`**, alzato da `ScenaReplay::riprendi()`.
+> 6. **La rettifica** `V` quando il tavolo cambia il giudizio.
+> 7. **Il volo chiuso a metà** si salva come `interrotta`.
+> 8. **`--libretto`**: stampa le righe e i totali del libretto in uso e l'elenco degli altri; non apre la finestra.
+> 9. **Prove** (`engine/test/prove_libretto_NNN.cpp`):
 >    - «Porta aperta» con l'impronta invariata, con e senza raccolta;
 >    - un volo scrive una riga; rivederlo, completarne l'analisi e fotografarlo ne scrivono zero; riprenderlo ne scrive una con `ripreso`;
->    - la stessa chiave non entra due volte;
+>    - la stessa chiave non entra due volte, neppure in un altro libretto;
+>    - due nomi, due file: ogni volo va nel suo; nome dato dopo i primi voli, cambiato, ripetuto con altre maiuscole, con accenti e cirillico, vuoto, troppo lungo, con `|`;
+>    - `opzioni.txt` senza `libretto`, o con un numero che non c'è; salvare le opzioni non perde il libretto in uso;
 >    - i campi della traccia coincidono con quelli del SOMMARIO;
 >    - file vuoto, tronco, di un formato futuro, con campi ignoti, in sola lettura;
 >    - una ricognizione: riga, tavolo, rettifica, totali;
 >    - il file sopravvive a un cambio di versione e a «guerra nuova»;
 >    - prove, istantanee e pilota di prova non creano il file.
-> 9. **Misura** il costo di `ContaVolo` per passo e il tempo di lettura di mille righe.
-> 10. **Versione e documenti**: `engine/CMakeLists.txt`; manuale 1 cap. 15 (il volo chiuso ora si salva) e il capitolo del libretto; manuale 2, formato del file; README.
+> 10. **Misura** il costo di `ContaVolo` per passo e il tempo di lettura di mille righe.
+> 11. **Versione e documenti**: `engine/CMakeLists.txt`; manuale 1 cap. 15 (il volo chiuso ora si salva) e il capitolo del libretto; manuale 2, formato del file; README.
 >
 > **Non fare:** schermate, obiettivi, `.tel`, importazione; cambiare il formato del nastro o `teatro.txt`; leggere i testi degli eventi; modifiche a `docs/07` §7 e a `docs/09`.
 >
 > **Filtro di sicurezza:** se ferma una risposta, quel pezzo si ferma e lo riferisci, senza riformularlo.
 >
-> **Consegna:** `nodo_NNN_consegna.md` con le risposte al passo 0, i file toccati, l'impronta, le misure, le scelte da guardare e che cosa non è provato; un `libretto.txt` d'esempio con
+> **Consegna:** `nodo_NNN_consegna.md` con le risposte al passo 0, i file toccati, l'impronta, le misure, le scelte da guardare e che cosa non è provato; un libretto d'esempio con
 > una missione, una ricognizione col tavolo, un esercizio, un volo ripreso e uno interrotto.
 
 **Fine del nodo:** si vola, si chiude, la riga c'è; i nastri vecchi restano fedeli.
@@ -702,6 +724,8 @@ Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il librett
 
 ## 8. Decisioni per l'utente
 
+Le decisioni **6 e 7 sono prese** (utente, 24/12/2026), come raccomandato. Le altre sei sono aperte e non fermano il nodo A.
+
 | # | Domanda | Raccomandazione | Alternativa |
 |---|---|---|---|
 | 1 | **Quando si avvisa di un obiettivo?** | **A terra**, coi cartoncini al debriefing. In volo solo con un'opzione, spenta di serie | il segno in volo acceso di serie |
@@ -709,8 +733,8 @@ Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il librett
 | 3 | **Con le regole cambiate si prendono?** | **No**: si registrano ore e sortita, come già col coefficiente 0 del voto | sì, con un segno sulla spilla |
 | 4 | **I nastri già volati entrano nel libretto?** | **Sì, su richiesta e una volta**, solo quelli fedeli. È l'ultimo nodo | si comincia da zero |
 | 5 | **Quanti nascosti?** | **20**: solo quelli che rovinerebbero una sorpresa, con categoria visibile | nessuno: tutto scritto |
-| 6 | **Quando si comincia?** | **Il libretto (A) subito, prima del nodo 113**; schermate dopo il 115 | tutto dopo la tela, perdendo le sortite volate intanto |
-| 7 | **Il pilota ha un nome?** | **Sì, facoltativo**, scritto da chi gioca alla prima apertura; un libretto per nome | un libretto solo, senza nome |
+| 6 | **Quando si comincia?** — **DECISO** | **Il libretto (A) subito, prima del nodo 113**; schermate dopo il 115 | tutto dopo la tela, perdendo le sortite volate intanto |
+| 7 | **Il pilota ha un nome?** — **DECISO** | **Sì, facoltativo**, scritto da chi gioca alla prima apertura; un libretto per nome | un libretto solo, senza nome |
 | 8 | **«Globali» che cosa vuol dire?** | **La somma dei libretti di questo computer**, senza rete | confronto fra giocatori: servirebbe un servizio, oggi fuori dal progetto |
 
 ---
@@ -723,6 +747,8 @@ Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il librett
 - **Che ogni obiettivo si possa prendere** non è provato. In dubbio: `fra_i_temporali` e `ogni_cielo`, che dipendono dal tempo che la guerra genera; `luna_rossa`, legata alla sera del
   17 ottobre; `sotto_la_cupola`; `aliante`.
 - **Le sei condizioni che si leggono dalla `storia`** dipendono dall'ordine delle righe: con l'importazione bisogna decidere se vale la data del nastro o quella d'importazione.
+- **I nomi in cirillico** si salvano, ma non tutti si possono mostrare: in `gost_b7` e `gost_b10i` ci sono 17 maiuscole e nessuna minuscola, e mancano Щ, Ъ, Ь ed Ё [C]. Se scrivere tutto in
+  maiuscolo o aggiungere i glifi lo decide il nodo D.
 - **Gli indici 164–207** sono liberi nelle 22 immagini guardate, non dimostrati liberi in tutto il codice.
 - **Le istantanee a terra dopo la palette nuova**: i colori a schermo restano gli stessi, ma la tavolozza dentro i PNG cambia. Una prova che confronta i file byte per byte va adattata.
 - **Tempi**: non misurati né il costo di `ContaVolo`, né la rilettura di un libretto lungo, né quanto dura importare i nastri.
