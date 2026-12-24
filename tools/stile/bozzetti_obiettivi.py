@@ -28,8 +28,19 @@ ROSSO, BLU, PENNA = P.MATITA_ROSSA + 1, P.MATITA_BLU + 1, P.PENNA
 RIGA = P.FOGLIO + 9                                      # le righe stampate del quaderno
 GRADI = {0: "SINGOLO", 1: "BRONZO", 2: "ARGENTO", 3: "ORO"}
 SEZIONI = ["LIBRETTO", "STATISTICHE", "TELEMETRIA", "OBIETTIVI"]
-VOCI = {v[0]: v for v in S.BOZZETTI}
+VOCI = S.VOCI
+# le ventisette dei bozzetti, col grado che mostrano
+SCELTE = {"mai_stato_qui": 0, "sotto_il_crinale": 2, "antenne_mute": 3, "nessuno_chiede": 3, "prima_pagina": 0, "interprete": 1, "gomma_e_aria": 2,
+          "cinque_su_cinque": 0, "fascicolo_smentito": 0, "passo_lieve": 3, "raso_terra": 1, "al_minuto": 2, "il_fix": 1, "uno_basta": 3,
+          "tutto_a_casa": 1, "aggancio_pulito": 2, "di_nuovo_a_casa": 1, "cinque_in_pagella": 3, "lavagna": 1, "ricevuto_eseguo": 2,
+          "voce_sbagliata": 0, "luna_nuova": 2, "fra_i_temporali": 0, "ore_di_volo": 3, "libretto_pieno": 2, "te_del_ritorno": 0,
+          "buonasera_torre": 0}
 SX, DX, ALTO, LARGA, ALTA = 20, 484, 36, 456, 478         # le due pagine
+
+
+
+def icona(chiave, grado=None):
+    return S.icona(chiave, SCELTE[chiave] if grado is None else grado)
 
 
 # ---------------------------------------------------------------- il quaderno
@@ -109,7 +120,7 @@ def barra(t, x, y, w, h, colore, chiaro):
 
 
 def spillina(t, x, y, chiave, grado=None, ombra=True):
-    S.posa(t, x, y, S.icona(VOCI[chiave], grado), P.FOGLIO + 7 if ombra else None)
+    S.posa(t, x, y, icona(chiave, grado), P.FOGLIO + 7 if ombra else None)
 
 
 # ---------------------------------------------------------------- 1. foglio delle icone
@@ -122,12 +133,13 @@ def foglio_icone(radice, f):
     testo(t, f, 28, 22, "SPILLE DEGLI OBIETTIVI, 48 × 48", NERO, car="gost_a14")
     testo(t, f, 930, 28, "BOZZETTO, NON È UN'ISTANTANEA. LA FORMA DICE LA CATEGORIA, IL METALLO IL GRADO", GRIGIO, "destra")
     t.linea(28, 41, 930, 41, NERO)
-    for i, v in enumerate(S.BOZZETTI):
+    for i, (k, grado) in enumerate(SCELTE.items()):
+        v = VOCI[k]
         cx, y = 28 + 50 + (i % 9) * 100, 50 + (i // 9) * 92
-        S.posa(t, cx - 24, y, S.icona(v), P.FOGLIO + 7)
+        S.posa(t, cx - 24, y, icona(k), P.FOGLIO + 7)
         testo(t, f, cx, y + 54, v[1].upper(), NERO, "centro")
         testo(t, f, cx, y + 64, v[2].upper(), GRIGIO, "centro")
-        testo(t, f, cx, y + 73, GRADI[v[3]], GRIGIO, "centro")
+        testo(t, f, cx, y + 73, GRADI[grado], GRIGIO, "centro")
     y = 334
     t.linea(28, y - 6, 930, y - 6, RIGA)
     testo(t, f, 28, y, "LA STESSA SERIE NEI TRE GRADI", NERO)
@@ -138,7 +150,7 @@ def foglio_icone(radice, f):
     testo(t, f, 246, y, "NON ANCORA PRESA: A MATITA, SI COLORA DAL BASSO", NERO)
     for i, q in enumerate((0.0, 0.33, 0.66, 1.0)):
         x = 246 + i * 66
-        S.posa(t, x, y + 16, S.a_matita(S.icona(VOCI["aggancio_pulito"]), q) if q < 1 else S.icona(VOCI["aggancio_pulito"]), P.FOGLIO + 9)
+        S.posa(t, x, y + 16, S.a_matita(icona("aggancio_pulito"), q) if q < 1 else icona("aggancio_pulito"), P.FOGLIO + 9)
         testo(t, f, x + 24, y + 70, f"{round(q * 100)} %", GRIGIO, "centro")
     testo(t, f, 530, y, "NASCOSTA", NERO)
     S.posa(t, 530, y + 16, S.nascosto("mondo"), P.FOGLIO + 9)
@@ -150,11 +162,11 @@ def foglio_icone(radice, f):
         testo(t, f, cx, y + 156 + 9 * (i % 2), cat.upper(), GRIGIO, "centro")
     testo(t, f, 672, y, "NELLA SCHEDA, A 96", NERO)
     for i, k in enumerate(("mai_stato_qui", "ore_di_volo")):
-        S.posa(t, 672 + i * 124, y + 24, np.kron(S.icona(VOCI[k]), np.ones((2, 2), np.uint8)), P.FOGLIO + 7)
+        S.posa(t, 672 + i * 124, y + 24, np.kron(icona(k), np.ones((2, 2), np.uint8)), P.FOGLIO + 7)
         testo(t, f, 672 + 48 + i * 124, y + 128, VOCI[k][1].upper(), NERO, "centro")
     for r, s in enumerate(("Ingrandite solo a multipli interi. Luce dall'alto", "a sinistra, contorno scuro, retino Bayer", "solo sullo smalto.")):
         testo(t, f, 672, y + 146 + r * 11, s.upper(), GRIGIO)
-    return t, S.costruisci_smalti()
+    return t, P.costruisci_carta()
 
 
 # ---------------------------------------------------------------- 2. libretto
@@ -264,7 +276,7 @@ def libretto(radice, f):
     testo(t, f, x + 8, yy + 6, "SORTITA 31, OCCHIO SPENTO: PRESO «ANTENNE MUTE», ORO. NASTRO PRESENTE.", NERO)
     testo(t, f, x + 8, yy + 18, "GUERRA LIMITATA, AVVERSARIO DI LINEA. EMISSIONI: NESSUNA. ARMI: 2 KAB-500L.", NERO)
     testo(t, f, x + 8, yy + 30, "VERSIONE 1.8.0, REGOLE STANDARD.", GRIGIO)
-    return t, S.costruisci_smalti()
+    return t, P.costruisci_carta()
 
 
 # ---------------------------------------------------------------- 3. statistiche
@@ -345,7 +357,7 @@ def statistiche(radice, f):
         barra(t, x + 68, q - 1, v * 24, 9, BLU, P.MATITA_BLU + 3)
         testo(t, f, x + 68 + v * 24 + 6, q, str(v), NERO if v else GRIGIO)
     t.linea(x + 67, yy + 14, x + 67, yy + 18 + 5 * 15 - 4, NERO)
-    return t, S.costruisci_smalti()
+    return t, P.costruisci_carta()
 
 
 # ---------------------------------------------------------------- 4. telemetria
@@ -444,7 +456,7 @@ def telemetria(radice, f):
     testo(t, f, x, y, "ALTRI FOGLI", GRIGIO)
     for r, s in enumerate(("ASSETTO: ROLLIO, BECCHEGGIO", "MOTORI: GIRI, CARBURANTE", "ESPOSIZIONE: RADAR UNO PER UNO")):
         testo(t, f, x, y + 13 + r * 11, s, NERO)
-    return t, S.costruisci_smalti()
+    return t, P.costruisci_carta()
 
 
 # ---------------------------------------------------------------- 5. obiettivi
@@ -482,7 +494,7 @@ def obiettivi(radice, f):
             nome, stato = "NASCOSTO", k[1:].upper()
         else:
             v, (g, q) = VOCI[k], presi[k]
-            pix = S.icona(v, g)
+            pix = icona(k, g)
             S.posa(t, gx + 12, gy, pix if q >= 1 else S.a_matita(pix, q), P.FOGLIO + (7 if q >= 1 else 9))
             nome, stato = v[1].upper(), GRADI[g]
             if 0 < q < 1:
@@ -500,7 +512,7 @@ def obiettivi(radice, f):
     # la scheda di quello scelto
     x, y, w = DX + 258, ALTO + 12, 184
     t.linea(x - 10, y, x - 10, y + 454, RIGA)
-    S.posa(t, x + 44, y + 2, np.kron(S.icona(VOCI["antenne_mute"]), np.ones((2, 2), np.uint8)), P.FOGLIO + 7)
+    S.posa(t, x + 44, y + 2, np.kron(icona("antenne_mute"), np.ones((2, 2), np.uint8)), P.FOGLIO + 7)
     testo(t, f, x + w // 2, y + 108, "ANTENNE MUTE", NERO, "centro", "gost_a14")
     testo(t, f, x + w // 2, y + 128, "OMBRA · ORO, 3° GRADO SU 3", GRIGIO, "centro")
     q = y + 146
@@ -522,9 +534,9 @@ def obiettivi(radice, f):
     t.linea(x, q + 11, x + w, q + 11, NERO)
     for i, (k, s) in enumerate((("passo_lieve", "12 TOCCHI LIEVI SU 15"), ("gomma_e_aria", "3 ESCHE SU 4"), ("libretto_pieno", "31 SORTITE SU 50"))):
         g, fatto = presi[k]
-        S.posa(t, x, q + 16 + i * 52, S.a_matita(S.icona(VOCI[k], g), fatto), P.FOGLIO + 9)
+        S.posa(t, x, q + 16 + i * 52, S.a_matita(icona(k, g), fatto), P.FOGLIO + 9)
         testo(t, f, x + 56, q + 30 + i * 52, VOCI[k][1].upper()), testo(t, f, x + 56, q + 42 + i * 52, s, GRIGIO)
-    return t, S.costruisci_smalti()
+    return t, P.costruisci_carta()
 
 
 # ---------------------------------------------------------------- 6. la notifica sul tavolo
@@ -554,7 +566,7 @@ def cartoncino(t, f, rng, x, y, chiave, grado, nome, riga, perche):
 
 def notifica(radice, f):
     rng = np.random.default_rng(6)
-    pal = S.costruisci_smalti()
+    pal = P.costruisci_carta()
     t = Tela(L, A, sfondo=P.LEGNO + 6)
     Z.legno(t, rng)
     t.pix[28:508, 160:800] = in_indici(os.path.join(radice, "docs", "immagini", "occhio_della_rhon_debriefing.png"), pal)

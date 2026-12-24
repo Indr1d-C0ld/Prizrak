@@ -176,6 +176,18 @@ MATITA_ROSSA, MATITA_BLU, GRAFITE, PENNA = 128, 132, 136, 140   # 4 gradini cias
 T_BOSCO, T_BOSCO_BORDO, T_ACQUA, T_ACQUA_LINEA, T_CURVE, T_CURVE_FORTI, T_CITTA, T_STRADA = range(144, 152)
 S_NERO, S_GRIGIO, S_FINTA, S_ROSSO, S_BLU = range(152, 157)
 T_PRATO, T_PRATO_OMBRA, T_BOSCO_SCURO, T_CITTA_SCURA, T_INDUSTRIA, T_ROCCIA, T_ANNOTA = range(157, 164)
+# le spille degli obiettivi (docs/17 §5.3): 44 voci, 164–207, che nessuna schermata a terra usava. Metalli da 8 gradini, smalti da 5, dal più scuro
+SP_ORO, SP_ARGENTO, SP_BRONZO = 164, 172, 180
+SP_ROSSO, SP_BLU, SP_VERDE, SP_NOTTE = 188, 193, 198, 203
+CHIAVI_SPILLE = [
+    (SP_ORO, 8, [(58, 32, 10), (140, 88, 22), (224, 168, 52), (255, 236, 160)]),
+    (SP_ARGENTO, 8, [(38, 44, 58), (98, 110, 130), (172, 184, 200), (246, 250, 252)]),
+    (SP_BRONZO, 8, [(46, 20, 14), (112, 56, 32), (190, 112, 66), (250, 204, 158)]),
+    (SP_ROSSO, 5, [(70, 8, 16), (164, 22, 28), (236, 84, 62)]),
+    (SP_BLU, 5, [(10, 26, 72), (28, 74, 156), (96, 162, 222)]),
+    (SP_VERDE, 5, [(8, 44, 34), (24, 104, 70), (112, 186, 120)]),
+    (SP_NOTTE, 5, [(18, 14, 44), (52, 42, 100), (122, 108, 176)]),
+]
 
 
 def costruisci_carta():
@@ -191,6 +203,8 @@ def costruisci_carta():
                               (146, 98, 58), (240, 200, 146), (238, 210, 112)]
     p[T_PRATO:T_PRATO + 7] = [(230, 234, 196), (212, 218, 178), (168, 198, 144), (186, 112, 66), (198, 186, 178), (208, 198, 182), (176, 24, 136)]
     p[S_NERO:S_NERO + 5] = [(30, 30, 30), (96, 96, 96), (40, 140, 60), (200, 40, 40), (40, 80, 180)]
+    for base, n, chiavi in CHIAVI_SPILLE:
+        p[base:base + n] = rampa(n, *chiavi)
     return [tuple(int(v) for v in c) for c in p]
 
 
