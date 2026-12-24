@@ -237,6 +237,10 @@ Questioni da sciogliere dentro i nodi:
 | D103 | `VoloProva::a_est_del_confine` rilegge `rete.toml` a ogni chiamata finché non scoppia la prima bomba (un paio di millisecondi); `F11` (banco di prova) butta il volo in corso senza nastro né riga del libretto | consegna 1.9.0, 24/12 | DA FARE |
 | D104 | La prova «ruote: troppo duro, la gamba cede» (`prove_suolo.cpp`) passa senza controllare niente: il contatto resta sotto i 4,5 m/s che la prova aspetta | consegna 1.9.0, 24/12 | DA FARE |
 | D105 | Debriefing di guerra: «Il cielo di guerra: N voli di guerra nel calendario del giorno» dice un numero nel volo e un altro nel suo replay (223 e 226), anche alla 1.8.0. Il volo è lo stesso, stessa impronta | verifica della 1.9.0, 24/12 | DA GUARDARE |
+| D106 | `DatiMissione::quando` oltre il 30 novembre scrive «41 novembre» sul foglio degli ordini | consegna 1.10.0, 24/12 | DA FARE |
+| D107 | La finestra di copertura P20 non scatta mai: nessun volo civile passa a vista della Sosna (il più vicino a 37,9 km, l'occhio arriva a 30), e `osservatori` è sempre 0 | consegna 1.10.0, 24/12 | DA FARE, con una regola in `RegoleVolo` |
+| D108 | `replay/opzioni.txt` si legge solo dalla cartella di lavoro: `--obiettivi` e `--libretto` lanciati da un'altra cartella non trovano niente | consegna 1.10.0, 24/12 | DA GUARDARE |
+| D109 | **Il primo richiamo falso via radio arriva a +55 giorni di guerra**, circa 290 sortite: l'obiettivo nascosto `voce_sbagliata` è quasi irraggiungibile. L'utente (24/12/2026) vuole i richiami falsi prima nel calendario | consegna 1.10.0, 24/12 | DA FARE, con una regola in `RegoleVolo` spenta per i nastri di prima |
 
 ### 4.E Mondo e intelligenze
 
@@ -318,7 +322,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | H8 | Eventi in Lua isolato | V §15 | DA DECIDERE se serve ancora |
 | H9 | Difficoltà e regole di partita | README 45, 47 | DA VERIFICARE |
 | H10 | Enciclopedia interna, libretto di riconoscimento in volo, museo | mem, 04 §3.4 | DA FARE; licenze delle immagini storiche |
-| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). **B e C sono i nodi 118 e 119** (insieme nella 1.10.0, istruzioni in `docs/07`; decisioni dell'utente del 24/12/2026: 184 che crescono, notifica a terra, niente con le regole cambiate, 20 nascosti), D ed E dopo il 115 |
+| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). **B e C sono fatti** (118 e 119, insieme nella 1.10.0, 24/12/2026: il catalogo in `data/obiettivi`, le righe `O` nel libretto, `--obiettivi`, le 184 spille in `data/stile/spille.bin`; decisioni dell'utente dello stesso giorno: 184 che crescono, notifica a terra, niente con le regole cambiate, 20 nascosti). Nel gioco non si vede ancora niente: è il nodo D, col quaderno, dopo il 115 insieme a E; per D ed F servono le decisioni 4 e 8 di `docs/17` §8 |
 | H12 | Addestramento: direttore dei voli che parla | 06 nodo 71 | DA FARE |
 
 ### 4.I Interfaccia, cockpit, carta
