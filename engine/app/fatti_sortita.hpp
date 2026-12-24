@@ -171,6 +171,7 @@ struct ContestoSortita {
     Gradino gradino = Gradino::guerra_fredda;       // com'era prima di chiudere la sortita
     Visti visti = Visti::no;
     const FattiVolo* fatti = nullptr;               // quelli del giudizio secondo il gradino, se c'è stato
+    std::optional<Negabilita> negabilita;           // 1.10.0: a volo non ancora finito, quella delle prove di adesso; se no la dice la missione
     const LavoroTavolo* tavolo = nullptr;           // il lavoro del tavolo, se c'è pellicola da leggere
 };
 // Quel che il tavolo luminoso può cambiare a volo finito: l'esito, il voto, la ricognizione. Serve alla riga S e alla V

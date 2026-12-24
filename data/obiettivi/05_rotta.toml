@@ -1,0 +1,60 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "rotta"
+nome = "Rotta"
+ordine = 5
+
+[[serie]]
+id = "al_minuto"
+nome = "Al minuto"
+testo = "Riuscite passando da tutti i punti della rotta, mai a più di trenta secondi dal tempo previsto"
+voli = "riuscite"
+condizioni = ["punti_tutti = si", "scarto_rotta_s <= 30"]
+gradi = [1, 5, 12]
+
+[[serie]]
+id = "il_fix"
+nome = "Il punto giusto"
+testo = "Correzioni della posizione fatte in volo"
+conta = "somma"
+campo = "fix"
+unita = "correzioni"
+gradi = [3, 15, 40]
+
+[[serie]]
+id = "carta_consumata"
+nome = "Carta consumata"
+testo = "Chilometri volati"
+conta = "somma"
+campo = "km"
+unita = "km"
+gradi = [1000, 5000, 20000]
+
+[[singolo]]
+id = "sull_attimo"
+nome = "Sull'attimo"
+testo = "Una riuscita passando sul punto B a non più di cinque secondi dal tempo previsto"
+voli = "riuscite"
+condizioni = ["scarto_b_s <= 5"]
+
+# Corretta (nodo 118): a est del confine «nessuna emissione di là» è vero per forza
+[[singolo]]
+id = "stima_cieca"
+nome = "Stima cieca"
+testo = "Una riuscita di notte oltre il confine: tutti i punti della rotta, nessuna correzione della posizione e nessuna emissione di là"
+voli = "riuscite"
+condizioni = ["notte_s = durata_s", "oltre_s >= 300", "punti_tutti = si", "fix = 0", "emesso_oltre_s = 0"]
+
+[[singolo]]
+id = "dentro_le_righe"
+nome = "Dentro le righe"
+testo = "«Zona stretta» riuscita lasciando almeno un'arma, senza uno scoppio fuori dalla zona"
+voli = "riuscite"
+condizioni = ["missione = zona_stretta", "lasciate >= 1", "scoppi_fuori = 0"]
+
+[[singolo]]
+id = "spaccato"
+nome = "Spaccato"
+testo = "Un punto della rotta passato a meno di mezzo secondo dal tempo previsto"
+nascosto = true
+condizioni = ["scarto_punto_s < 0.5"]

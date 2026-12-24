@@ -1,0 +1,104 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "ricognizione"
+nome = "Ricognizione"
+ordine = 3
+
+[[serie]]
+id = "interprete"
+nome = "L'interprete"
+testo = "Riuscite col rapporto del tavolo luminoso consegnato, senza chiamare l'interprete"
+voli = "riuscite"
+condizioni = ["tavolo_chiuso = si", "tavolo_solo = si"]
+gradi = [1, 5, 12]
+
+[[serie]]
+id = "gomma_e_aria"
+nome = "Gomma e aria"
+testo = "Esche riconosciute sulla pellicola e scritte come esche nel rapporto"
+conta = "somma"
+campo = "esche_dette"
+unita = "esche"
+gradi = [1, 4, 9]
+
+[[serie]]
+id = "detto_in_volo"
+nome = "Detto in volo"
+testo = "Dichiarazioni «è lui» giuste, con tutti i criteri del fascicolo spuntati"
+conta = "somma"
+campo = "dich_piene"
+unita = "dichiarazioni"
+gradi = [1, 5, 15]
+
+# Corretta (nodo 118): il libretto conta un pezzo ogni mezzo secondo di ripresa e per sensore, non una striscia: 40 erano 20 secondi, e il nastro col Rakurs
+# ne ha 165 in un volo. Una passata con AUTO su un punto dà 6 pezzi, 3 secondi: 3, 15 e 40 passate sono 10, 45 e 120 secondi
+[[serie]]
+id = "strisce_buone"
+nome = "Strisce buone"
+testo = "Secondi di ripresa del Rakurs senza un difetto"
+conta = "somma"
+campo = "strisce_buone"
+scala = 2
+unita = "s"
+gradi = [10, 45, 120]
+
+[[serie]]
+id = "orecchio_fino"
+nome = "Orecchio fino"
+testo = "Radar trovati davvero dentro un'ellisse di dieci chilometri o meno"
+conta = "somma"
+campo = "ellissi_buone"
+unita = "radar"
+gradi = [1, 6, 15]
+
+[[serie]]
+id = "primo_piano"
+nome = "Primo piano"
+testo = "Fotogrammi del ФКП che lasciano identificare quello che si vede"
+conta = "somma"
+campo = "fkp_identificati"
+unita = "fotogrammi"
+gradi = [5, 25, 75]
+
+[[singolo]]
+id = "cinque_su_cinque"
+nome = "Cinque su cinque"
+testo = "Tutti gli elementi essenziali coperti, in un ordine che ne chiede almeno cinque"
+condizioni = ["eei_tot >= 5", "eei_coperti = eei_tot"]
+
+[[singolo]]
+id = "fascicolo_smentito"
+nome = "Fascicolo smentito"
+testo = "Una riuscita che corregge almeno una riga del fascicolo"
+voli = "riuscite"
+condizioni = ["eei_smentiti >= 1"]
+
+[[singolo]]
+id = "valore_pieno"
+nome = "Valore pieno"
+testo = "Almeno nove decimi del valore dell'informazione"
+condizioni = ["ric_parte >= 0.9"]
+
+[[singolo]]
+id = "non_e_lui"
+nome = "Non è lui"
+testo = "Dire «non è lui», e avere ragione"
+condizioni = ["dich_non_lui >= 1"]
+
+# Corretta (nodo 118): di serie il ФКП scatta da sé con la torretta fuori, e in un quarto d'ora finisce i 700 fotogrammi: in «Zona stretta» si prendeva senza
+# saperlo, di notte, con zero fotogrammi buoni. 10 è la metà di quello che si identifica in «Porta aperta» stringendo il campo della TV (20 fotogrammi; col
+# campo medio del pilota di prova, zero): si vede solo se si è guardato apposta
+[[singolo]]
+id = "ultimo_fotogramma"
+nome = "L'ultimo fotogramma"
+testo = "Una riuscita con la pellicola del ФКП finita, e almeno dieci fotogrammi che lasciano identificare quello che si vede"
+nascosto = true
+voli = "riuscite"
+condizioni = ["pellicola = 0", "fkp_identificati >= 10"]
+
+[[singolo]]
+id = "da_lontano"
+nome = "Da lontano"
+testo = "Una dichiarazione giusta e completa da almeno dodici chilometri"
+nascosto = true
+condizioni = ["dich_lontana_m >= 12000"]

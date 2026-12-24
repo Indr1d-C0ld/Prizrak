@@ -1,0 +1,110 @@
+# Gli obiettivi, un file per categoria (docs/17_progetto_obiettivi_e_statistiche.md §4; il formato: manuale vol. 2, «Il catalogo degli obiettivi»).
+# Aggiungere un obiettivo vuol dire aggiungere una voce qui: il gioco lo valuta dalle righe del libretto. L'identificativo non si cambia più: è quello
+# scritto nelle righe `O` dei libretti. Una chiave, un campo, un segno o una parola sbagliati fermano il caricamento, col file e la riga.
+#
+# [[serie]]: tre gradi (bronzo, argento, oro). [[singolo]]: uno solo.
+#   voli        quali contano: "valide" (di serie), "riuscite", "anche_perse"
+#   condizioni  tutte vere nello stesso volo: «campo segno valore»; « oppure » fra due confronti, «a|b» per più valori
+#   conta       "voli" (di serie), "somma", "diversi", "record", "fila", "uguali", "dopo"
+# Un campo che nella riga manca non soddisfa niente, nemmeno «= 0». Le soglie sono PROPOSTA DI GIOCO.
+
+[categoria]
+id = "ombra"
+nome = "Ombra"
+ordine = 1
+
+[[serie]]
+id = "antenne_mute"
+nome = "Antenne mute"
+testo = "Riuscite con almeno cinque minuti oltre il confine e nemmeno un secondo di emissioni di là"
+voli = "riuscite"
+condizioni = ["oltre_s >= 300", "emesso_oltre_s = 0"]
+gradi = [1, 5, 12]
+
+[[serie]]
+id = "sotto_il_crinale"
+nome = "Sotto il crinale"
+testo = "Minuti oltre il confine, sotto i 150 metri dal suolo e senza una traccia addosso"
+conta = "somma"
+campo = "ombra_bassa_s"
+scala = 60
+unita = "min"
+gradi = [10, 45, 120]
+
+[[serie]]
+id = "mai_in_traccia"
+nome = "Mai in traccia"
+testo = "Riuscite con almeno cinque minuti oltre il confine e nessun radar che ti abbia mai avuto in traccia"
+voli = "riuscite"
+condizioni = ["oltre_s >= 300", "traccia_s = 0"]
+gradi = [1, 5, 15]
+
+# Corretta (nodo 118): senza `illuminato_s = 0` contava il secondo illuminatore della batteria che ti stava già illuminando (317 m nel nastro della Rhön)
+[[serie]]
+id = "a_un_passo"
+nome = "A un passo"
+testo = "Una riuscita senza mai finire sotto un illuminatore, passando così vicino a un radar acceso che non ti ha mai preso"
+voli = "riuscite"
+condizioni = ["illuminato_s = 0"]
+conta = "record"
+campo = "mai_visto_m"
+verso = "al_piu"
+scala = 1000
+unita = "km"
+gradi = [30, 15, 8]
+
+# Corretta (nodo 118): era un record di secondi (30, 20, 12), ma i portelli automatici ne tengono 3 o 4 per ogni sgancio: si prendevano tutti e tre al primo
+[[serie]]
+id = "porte_chiuse"
+nome = "Porte chiuse"
+testo = "Riuscite con almeno due armi lasciate e le baie aperte cinque secondi al massimo in tutto il volo"
+voli = "riuscite"
+condizioni = ["lasciate >= 2", "baie_s <= 5"]
+gradi = [1, 5, 12]
+
+[[singolo]]
+id = "mai_stato_qui"
+nome = "Mai stato qui"
+testo = "Una riuscita in guerra fredda con almeno cinque minuti oltre il confine: nessuno ti ha visto e la negabilità è piena"
+voli = "riuscite"
+condizioni = ["gradino = guerra_fredda", "oltre_s >= 300", "visti = no", "negabilita = piena"]
+
+[[singolo]]
+id = "perduto_di_vista"
+nome = "Perduto di vista"
+testo = "Una riuscita con almeno un minuto in traccia, e nessuna traccia negli ultimi dieci minuti"
+voli = "riuscite"
+condizioni = ["traccia_s >= 60", "durata_s - ultima_traccia_t >= 600"]
+
+# Corretta (nodo 118): senza un secondo di traccia non si può (giri simulati: 220 s nel migliore dei casi; da 463 a 1402 nei nastri)
+[[singolo]]
+id = "sotto_la_cupola"
+nome = "Sotto la cupola"
+testo = "Una riuscita a meno di 150 km da un E-3 in orbita, e non più di cinque minuti nella sua traccia"
+voli = "riuscite"
+condizioni = ["awacs_vicino_m <= 150000", "awacs_traccia_s <= 300"]
+
+# Corretta (nodo 118): la scia nasce fra 8100 e 9800 m secondo il tempo e la stagione: restando appena sopra i 7000 non c'è mai
+[[singolo]]
+id = "cielo_pulito"
+nome = "Cielo pulito"
+testo = "Dieci minuti sopra i 7000 metri, arrivando almeno a 8500, senza lasciare la scia"
+condizioni = ["alto_s >= 600", "quota_max_m >= 8500", "scia_s = 0"]
+
+# Corretta (nodo 118): con la negabilità piena era impossibile, perché oltre un minuto di traccia ignota resta sul nastro ed è già una prova
+[[singolo]]
+id = "traccia_ignota"
+nome = "Traccia ignota"
+testo = "Una riuscita con almeno cinque minuti da traccia ignota sul quadro occidentale, e a loro restano solo dei dubbi"
+nascosto = true
+voli = "riuscite"
+condizioni = ["sconosciuto_s >= 300", "negabilita = piena|dubbi"]
+
+# Corretta (nodo 118): erano 3 battute, e i voli comuni ne facevano 4 senza cercarle
+[[singolo]]
+id = "altra_eco"
+nome = "Sotto un'altra eco"
+testo = "Una riuscita con almeno dieci battute di radar in cui la tua eco stava sotto quella di un altro"
+nascosto = true
+voli = "riuscite"
+condizioni = ["battute_nascoste >= 10"]

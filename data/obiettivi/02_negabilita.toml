@@ -1,0 +1,68 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "negabilita"
+nome = "Negabilità"
+ordine = 2
+
+[[serie]]
+id = "nessuno_chiede"
+nome = "Nessuno chiede"
+testo = "Riuscite in guerra fredda o in crisi con la negabilità piena"
+voli = "riuscite"
+condizioni = ["gradino = guerra_fredda|crisi", "negabilita = piena"]
+gradi = [1, 5, 15]
+
+[[serie]]
+id = "mani_pulite"
+nome = "Mani pulite"
+testo = "Riuscite in cui hai lasciato armi, e non hai toccato civili, siti protetti o bersagli fuori dall'ordine"
+voli = "riuscite"
+condizioni = ["lasciate >= 1", "civili = 0", "protetti = 0", "non_assegnati = 0"]
+gradi = [5, 15, 40]
+
+[[serie]]
+id = "dito_fuori"
+nome = "Dito fuori dal grilletto"
+testo = "Riuscite in cui ti hanno sparato, o illuminato per almeno dieci secondi, e non hai risposto né coi missili aria-aria né col cannone"
+voli = "riuscite"
+condizioni = ["fuoco_subito >= 1 oppure illuminato_s >= 10", "lanci_aria = 0", "raffiche = 0"]
+gradi = [1, 5, 12]
+
+[[singolo]]
+id = "prima_pagina"
+nome = "Niente in prima pagina"
+testo = "Una riuscita in guerra fredda: a ovest resta almeno un indizio, e la negabilità è piena lo stesso"
+voli = "riuscite"
+condizioni = ["gradino = guerra_fredda", "indizi_nato >= 1", "negabilita = piena"]
+
+[[singolo]]
+id = "nessuna_spiegazione"
+nome = "Nessuna spiegazione"
+testo = "«Non essere la spiegazione» riuscita, senza niente che ti metta vicino all'incidente"
+voli = "riuscite"
+condizioni = ["missione = non_essere_la_spiegazione", "accanto = 0"]
+
+[[singolo]]
+id = "nessuno_alla_porta"
+nome = "Nessuno alla porta"
+testo = "«La scorta che non c'è» riuscita, senza che il volo seguito si accorga di te"
+voli = "riuscite"
+condizioni = ["missione = scorta_che_non_ce", "scorta_notata = no"]
+
+# Corretta (nodo 118): senza il rientro bastava fermare sette voli appena cominciati, che hanno sempre la negabilità piena
+[[singolo]]
+id = "settimana_tranquilla"
+nome = "Settimana tranquilla"
+testo = "Sette missioni di fila finite col rientro e con la negabilità piena"
+conta = "fila"
+condizioni = ["fine = rientro", "negabilita = piena"]
+quanti = 7
+
+# Corretta (nodo 118): dai corridoi di Berlino non si vede mai la Sosna (37,9 km il volo più vicino, 30 la vista di notte): da solo si prendeva sempre
+[[singolo]]
+id = "senza_pubblico"
+nome = "Senza pubblico"
+testo = "Una riuscita in guerra fredda, dal decollo alla Sosna all'atterraggio alla Sosna, senza nessuno che guardi e senza un radar che ti abbia in traccia"
+nascosto = true
+voli = "riuscite"
+condizioni = ["gradino = guerra_fredda", "osservatori = 0", "traccia_s = 0", "fermo = sosna"]

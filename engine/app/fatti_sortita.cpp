@@ -267,7 +267,7 @@ FattiSortita raccogli_sortita(const Missione& m, const VoloProva& v, const Conta
     f.fine = parola(m.fine());
     f.aereo_perso = m.aereo_perso();
     if (!addestra) {
-        f.negabilita = parola(m.negabilita()), f.guerra = m.guerra_scatenata();
+        f.negabilita = parola(c.negabilita.value_or(m.negabilita())), f.guerra = m.guerra_scatenata();
         const RegistroProve prove = v.prove();
         f.indizi_nato = static_cast<int>(std::count_if(prove.indizi().begin(), prove.indizi().end(), [](const Indizio& i) { return i.chi != ParteProva::patto; }));
         f.visti = parola(c.visti);

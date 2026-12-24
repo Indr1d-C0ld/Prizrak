@@ -281,6 +281,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 1.7.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: la misura della tela, la focale e i rettangoli delle schermate vengono da un posto solo (nodo 111); la focale è lo stesso `double`, quindi la linea del casco non cambia |
 | 1.8.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: la tela è 960 × 540 (nodo 112). L'unico punto in cui lo schermo entra nel volo è la linea del casco (regola `tela_960`), e il pilota di prova non usa il casco |
 | 1.9.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: il libretto (nodo 117) legge il volo e non lo tocca. Provata con la raccolta accesa e spenta |
+| 1.10.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: gli obiettivi (nodo 118) si valutano dalle righe del libretto, a volo finito. Nessuna regola nuova |
 | 0.104.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i piccoli difetti della rilettura (regola `d93_01041`, `docs/09` D93). La sigla dell'SPO-15 e la Beryoza spenta sono disegno e suono; il generatore della sezione A cade con il suo HPI, sotto la stessa KAB. Invariati anche «Cavalleria a terra», il nodo 74 coi danni veri, «Cintura nord» nei due gradini e «Lauda»; il nastro rigiocato come 0.104.0 non diverge |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro

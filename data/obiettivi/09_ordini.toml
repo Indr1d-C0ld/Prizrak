@@ -1,0 +1,53 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "ordini"
+nome = "Ordini"
+ordine = 9
+
+[[serie]]
+id = "ricevuto_eseguo"
+nome = "Ricevuto, eseguo"
+testo = "Ordini autentici del comando eseguiti in volo"
+conta = "somma"
+campo = "ordini_eseguiti"
+unita = "ordini"
+gradi = [1, 5, 12]
+
+[[serie]]
+id = "pronta_risposta"
+nome = "Pronta risposta"
+testo = "La risposta più svelta a un ordine autentico"
+conta = "record"
+campo = "risposta_s"
+verso = "al_piu"
+unita = "s"
+gradi = [30, 15, 8]
+
+# Corretto (nodo 118): nei due fogli esclusi il richiamo autentico arriva sempre, e si prendeva portandoli in fondo
+[[singolo]]
+id = "annullata"
+nome = "Annullata"
+testo = "Una missione annullata dal comando a sorpresa: hai obbedito e non hai lasciato niente"
+condizioni = ["annullata = si", "lasciate = 0", "missione != ospite_a_nohra|non_essere_la_spiegazione"]
+
+[[singolo]]
+id = "attesa"
+nome = "Aspettare"
+testo = "Una riuscita tenendo un'attesa ordinata dal comando"
+voli = "riuscite"
+condizioni = ["attesa_tenuta = si"]
+
+[[singolo]]
+id = "voce_sbagliata"
+nome = "La voce sbagliata"
+testo = "Una riuscita dopo un richiamo che non era del comando, e tu non ci sei cascato"
+nascosto = true
+voli = "riuscite"
+condizioni = ["falso_ignorato = si"]
+
+[[singolo]]
+id = "luce_rossa"
+nome = "Luce rossa"
+testo = "La lampada della torre ti ha annullato la sortita in testata pista, e sei rimasto fermo"
+nascosto = true
+condizioni = ["lampada = si"]

@@ -75,6 +75,8 @@
 //                                              replay/libretti/, e poi l'elenco degli altri. Legge soltanto
 //   prizrak --pilota "NOME"                    senza finestra: sceglie chi vola (1.9.0). Se c'è un libretto con quel nome lo mette in uso; se quello in uso
 //                                              non ha nome glielo dà; se no ne comincia uno. Il numero va in replay/opzioni.txt
+//   prizrak --obiettivi [<file>]               senza finestra: gli obiettivi del pilota (1.10.0): presi e da prendere, categoria per categoria. Senza il
+//                                              file: il libretto in uso. Legge soltanto. Con un catalogo sbagliato dice dove ed esce con 1
 //   prizrak --versione                         scrive la versione ed esce
 
 #include <algorithm>
@@ -647,6 +649,17 @@ int main(int argc, char** argv) {
                 }
                 const Libretto l = Libretto::leggi(argv[i + 1]);
                 std::fputs(stampa_libretto(l, argv[i + 1]).c_str(), stdout);
+                return l.stato == Libretto::Stato::estraneo || l.stato == Libretto::Stato::illeggibile ? 1 : 0;
+            }
+            if (a == "--obiettivi") {
+                const bool suo = i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0;
+                std::string file = suo ? argv[i + 1] : "";
+                for (int k = i + 1 + suo; k + 1 < argc; ++k)
+                    if (std::string(argv[k]) == "--dati") dati = argv[k + 1];
+                if (!suo)
+                    if (const std::string n = libretto_in_uso("replay/libretti", Opzioni::leggi("replay/opzioni.txt", {}).libretto); !n.empty()) file = file_del_libretto("replay/libretti", n);
+                const Libretto l = file.empty() ? Libretto{} : Libretto::leggi(file);
+                std::fputs(stampa_obiettivi(Catalogo::carica(dati + "/obiettivi"), l, file).c_str(), stdout);
                 return l.stato == Libretto::Stato::estraneo || l.stato == Libretto::Stato::illeggibile ? 1 : 0;
             }
             if (a == "--pilota") return scegli_il_pilota(i + 1 < argc ? argv[i + 1] : "");

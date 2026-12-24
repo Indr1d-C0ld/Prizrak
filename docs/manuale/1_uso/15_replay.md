@@ -192,7 +192,7 @@ Un nastro della 1.6.0 non si apre con una versione di prima.
 ## 15.8 Il libretto del pilota (*versione 1.9.0*)
 
 Ogni volo che finisce lascia una riga in un file di testo, il libretto di chi vola, in `replay/libretti/`: missioni, esercizi, volo libero, partite veloci e missioni dell'editor. Per ora il libretto si legge solo dalla riga di comando (sotto): le
-pagine da sfogliare nel gioco, con le statistiche e gli obiettivi, vengono dopo. I voli fatti prima della 1.9.0 non ci sono.
+pagine da sfogliare nel gioco, con le statistiche e gli obiettivi, vengono dopo. Gli obiettivi presi sono scritti qui dentro dalla 1.10.0 (§15.9). I voli fatti prima della 1.9.0 non ci sono.
 
 ![Il libretto come sarà, bozzetto](../../immagini/obiettivi/libretto.png)
 
@@ -237,10 +237,189 @@ toccano. Resta sul vostro computer: il gioco non lo manda a nessuno, e dentro no
 **Se qualcosa va storto.** Il gioco aggiunge righe in fondo e non riscrive mai quelle che ci sono: un guasto a metà scrittura costa al più l'ultima, che viene saltata e segnalata. Se il disco è pieno o la cartella è in
 sola lettura, il debriefing si apre lo stesso e la riga manca. Un libretto di una versione futura si legge per quel che si capisce, ma non ci si scrive.
 
-## 15.9 Che cosa non c'è ancora
+## 15.9 Gli obiettivi (*versione 1.10.0*)
+
+Il gioco tiene 184 obiettivi: 42 serie in tre gradi, bronzo, argento e oro, e 58 singoli. Premiano **come** volate: non farsi vedere, non lasciare prove, portare a casa le informazioni, l'aereo e le armi. Nessuno conta gli
+aerei abbattuti, i mezzi distrutti o i morti. I loro numeri sono una proposta di gioco e potranno cambiare; quello che avete preso resta vostro.
+
+**Per ora si vedono solo dalla riga di comando.** Il gioco li valuta e li scrive nel libretto, ma non lo dice ancora: l'avviso sul tavolo del debriefing, le spille e la pagina del quaderno vengono dopo.
+
+![Le spille, foglio dei bozzetti](../../immagini/obiettivi/foglio_icone.png)
+
+*Un foglio di bozzetti: le spille nel gioco non ci sono ancora.*
+
+```bash
+engine/build/prizrak --obiettivi
+engine/build/prizrak --obiettivi copia_del_libretto.txt
+```
+
+Stampa, categoria per categoria, quelli presi, col grado, la data e la missione; poi quelli da prendere, con quanto manca: «2 su 5 voli», «12,5 su 45 min». In fondo il conto. Senza un file legge il libretto in uso. Non apre il gioco e
+non scrive niente: un obiettivo di voli già fatti che nel libretto non c'è ancora sta sotto la voce «Non ancora scritti nel libretto», e lo scrive il gioco alla fine del prossimo volo.
+
+**Quando si prendono.** A volo finito. Se c'è della pellicola da leggere (capitolo 8) il giudizio può ancora cambiare finché state al debriefing, perché al tavolo luminoso si può tornare: quel volo dà i suoi obiettivi quando lasciate il
+debriefing, o chiudete il gioco. Vale il rapporto com'è in quel momento.
+
+**Quali voli contano.** Le missioni e le partite veloci; gli esercizi per la categoria Addestramento e per i quattro obiettivi del rifornimento. Anche i voli della 1.9.0 che sono già nel libretto. **Riuscita** vuol dire missione riuscita, aereo
+riportato e nessuna guerra scoppiata per colpa vostra.
+
+**Quali no.**
+
+- I voli con le **regole cambiate** dalle opzioni: ore e sortita si scrivono, obiettivi no.
+- I voli **ripresi** da un replay (§15.5).
+- Le missioni dell'**editor**, tranne «Carta bianca», che chiede proprio quello.
+- Un volo finito in **escalation**, o senza l'aereo.
+- Un volo in cui quella cosa **non c'era**: senza una difesa davanti non si è «mai in traccia», senza il Rakurs non ci sono strisce buone.
+
+**Una volta preso, è preso.** Ogni grado si scrive una volta sola, col volo che l'ha dato, e non si toglie: nemmeno se una versione futura lo rende più difficile. Ogni pilota ha i suoi, perché stanno nel suo libretto; un volo è di chi era in uso
+al decollo.
+
+**I nascosti** sono 20. Di loro si vede solo quanti ne restano in ogni categoria: il nome e la condizione si scoprono prendendoli.
+
+<!-- elenco degli obiettivi: inizio -->
+
+**Ombra** — 21 obiettivi, di cui 2 nascosti.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Antenne mute | Riuscite con almeno cinque minuti oltre il confine e nemmeno un secondo di emissioni di là | 1 | 5 | 12 |
+| Sotto il crinale | Minuti oltre il confine, sotto i 150 metri dal suolo e senza una traccia addosso | 10 min | 45 min | 120 min |
+| Mai in traccia | Riuscite con almeno cinque minuti oltre il confine e nessun radar che ti abbia mai avuto in traccia | 1 | 5 | 15 |
+| A un passo | Una riuscita senza mai finire sotto un illuminatore, passando così vicino a un radar acceso che non ti ha mai preso | entro 30 km | entro 15 km | entro 8 km |
+| Porte chiuse | Riuscite con almeno due armi lasciate e le baie aperte cinque secondi al massimo in tutto il volo | 1 | 5 | 12 |
+| Mai stato qui | Una riuscita in guerra fredda con almeno cinque minuti oltre il confine: nessuno ti ha visto e la negabilità è piena | uno solo | | |
+| Perduto di vista | Una riuscita con almeno un minuto in traccia, e nessuna traccia negli ultimi dieci minuti | uno solo | | |
+| Sotto la cupola | Una riuscita a meno di 150 km da un E-3 in orbita, e non più di cinque minuti nella sua traccia | uno solo | | |
+| Cielo pulito | Dieci minuti sopra i 7000 metri, arrivando almeno a 8500, senza lasciare la scia | uno solo | | |
+
+**Negabilità** — 14 obiettivi, di cui 1 nascosto.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Nessuno chiede | Riuscite in guerra fredda o in crisi con la negabilità piena | 1 | 5 | 15 |
+| Mani pulite | Riuscite in cui hai lasciato armi, e non hai toccato civili, siti protetti o bersagli fuori dall'ordine | 5 | 15 | 40 |
+| Dito fuori dal grilletto | Riuscite in cui ti hanno sparato, o illuminato per almeno dieci secondi, e non hai risposto né coi missili aria-aria né col cannone | 1 | 5 | 12 |
+| Niente in prima pagina | Una riuscita in guerra fredda: a ovest resta almeno un indizio, e la negabilità è piena lo stesso | uno solo | | |
+| Nessuna spiegazione | «Non essere la spiegazione» riuscita, senza niente che ti metta vicino all'incidente | uno solo | | |
+| Nessuno alla porta | «La scorta che non c'è» riuscita, senza che il volo seguito si accorga di te | uno solo | | |
+| Settimana tranquilla | Sette missioni di fila finite col rientro e con la negabilità piena | uno solo | | |
+
+**Ricognizione** — 24 obiettivi, di cui 2 nascosti.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| L'interprete | Riuscite col rapporto del tavolo luminoso consegnato, senza chiamare l'interprete | 1 | 5 | 12 |
+| Gomma e aria | Esche riconosciute sulla pellicola e scritte come esche nel rapporto | 1 | 4 | 9 |
+| Detto in volo | Dichiarazioni «è lui» giuste, con tutti i criteri del fascicolo spuntati | 1 | 5 | 15 |
+| Strisce buone | Secondi di ripresa del Rakurs senza un difetto | 10 s | 45 s | 120 s |
+| Orecchio fino | Radar trovati davvero dentro un'ellisse di dieci chilometri o meno | 1 | 6 | 15 |
+| Primo piano | Fotogrammi del ФКП che lasciano identificare quello che si vede | 5 | 25 | 75 |
+| Cinque su cinque | Tutti gli elementi essenziali coperti, in un ordine che ne chiede almeno cinque | uno solo | | |
+| Fascicolo smentito | Una riuscita che corregge almeno una riga del fascicolo | uno solo | | |
+| Valore pieno | Almeno nove decimi del valore dell'informazione | uno solo | | |
+| Non è lui | Dire «non è lui», e avere ragione | uno solo | | |
+
+**Volo** — 18 obiettivi, di cui 3 nascosti.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Passo lieve | Atterraggi alla Sosna o su una pista amica toccando a un metro al secondo o meno | 5 | 15 | 30 |
+| Raso terra | Minuti di fila sotto i 150 metri dal suolo, in un volo solo | 3 min | 8 min | 15 min |
+| Mano ferma | Riuscite senza mai passare i 3 g né scendere sotto zero | 1 | 5 | 15 |
+| Il filo del suolo | Minuti col SAU che segue il profilo del suolo | 10 min | 45 min | 120 min |
+| Sul numero | Toccare fra 250 e 350 metri dopo la soglia, e fermarsi alla Sosna | uno solo | | |
+| Zoppo ma a casa | Almeno due minuti in volo con un motore solo, e fermarsi alla Sosna | uno solo | | |
+| Aliante | Almeno trenta secondi in volo coi due motori spenti, e fermarsi su una pista nostra | uno solo | | |
+
+**Rotta** — 13 obiettivi, di cui 1 nascosto.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Al minuto | Riuscite passando da tutti i punti della rotta, mai a più di trenta secondi dal tempo previsto | 1 | 5 | 12 |
+| Il punto giusto | Correzioni della posizione fatte in volo | 3 | 15 | 40 |
+| Carta consumata | Chilometri volati | 1000 km | 5000 km | 20 000 km |
+| Sull'attimo | Una riuscita passando sul punto B a non più di cinque secondi dal tempo previsto | uno solo | | |
+| Stima cieca | Una riuscita di notte oltre il confine: tutti i punti della rotta, nessuna correzione della posizione e nessuna emissione di là | uno solo | | |
+| Dentro le righe | «Zona stretta» riuscita lasciando almeno un'arma, senza uno scoppio fuori dalla zona | uno solo | | |
+
+**Armi** — 20 obiettivi, di cui 1 nascosto.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Uno basta | Riuscite in guerra con tutti i primari distrutti, non più armi che primari e nemmeno un colpo di cannone | 1 | 5 | 12 |
+| Tutto a casa | Riuscite in cui hai usato qualche arma, ne hai riportata a casa almeno una e sei rientrato | 1 | 5 | 15 |
+| Nel punto | Una riuscita con bombe non guidate, e la più vicina caduta a pochi metri dal bersaglio | entro 30 m | entro 15 m | entro 5 m |
+| Ogni chiave | Tipi diversi di arma andati a segno | 3 | 6 | 10 |
+| Fumo e stelle | Missili che hanno seguito un bengala invece di te | 1 | 4 | 10 |
+| Due con uno | Una riuscita in guerra con più primari distrutti che armi lasciate, senza il cannone | uno solo | | |
+| Raffica corta | Una riuscita con almeno un mezzo fermato dal cannone e non più di trenta colpi | uno solo | | |
+| Un lampo di laser | Una riuscita in guerra con tutti i primari distrutti, un'arma almeno e il laser acceso quindici secondi al massimo | uno solo | | |
+| Rumore bianco | Almeno tre agganci rotti dal disturbatore, e nemmeno un danno | uno solo | | |
+
+**Casa** — 19 obiettivi, di cui 3 nascosti.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Di nuovo a casa | Voli finiti fermi sulla pista della Sosna | 5 | 25 | 100 |
+| Aggancio pulito | Agganci al cestello fatti da soli, senza l'aiuto; anche in addestramento | 1 | 10 | 30 |
+| Il pieno in volo | Carburante ricevuto dalla cisterna; anche in addestramento | 5000 kg | 20 000 kg | 60 000 kg |
+| Come nuovo | Riuscite finite alla Sosna senza un danno | 5 | 20 | 60 |
+| Il tè del ritorno | Una riuscita tutta di notte, di almeno 45 minuti, mai in traccia, finita alla Sosna | uno solo | | |
+| Al primo colpo | Un solo tentativo al cestello, ed è un aggancio; anche in addestramento | uno solo | | |
+| Muto al tubo | Almeno una tonnellata di carburante dalla cisterna senza dire una parola alla radio; anche in addestramento | uno solo | | |
+| Ospiti | Una riuscita finita fermi su una pista amica che non è la tua | uno solo | | |
+
+**Addestramento** — 13 obiettivi, di cui 1 nascosto.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Alla lavagna | Esercizi diversi finiti con almeno 3 | 3 | 10 | 18 |
+| Cinque in pagella | Esercizi diversi finiti con 5 | 3 | 9 | 18 |
+| Ore di scuola | Ore di volo fra esercizi e volo libero | 2 ore | 8 ore | 20 ore |
+| Senza sbavature | Un esercizio con 5 in tutte le fasi | uno solo | | |
+| Ripetente | Un 5 in un esercizio dove una volta avevi preso 2 | uno solo | | |
+| Tutte le Scepka | Almeno 4 in tutti e tre gli esercizi col cestello, il 16, il 17 e il 18 | uno solo | | |
+
+**Ordini** — 10 obiettivi, di cui 2 nascosti.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Ricevuto, eseguo | Ordini autentici del comando eseguiti in volo | 1 | 5 | 12 |
+| Pronta risposta | La risposta più svelta a un ordine autentico | entro 30 s | entro 15 s | entro 8 s |
+| Annullata | Una missione annullata dal comando a sorpresa: hai obbedito e non hai lasciato niente | uno solo | | |
+| Aspettare | Una riuscita tenendo un'attesa ordinata dal comando | uno solo | | |
+
+**Mondo** — 15 obiettivi, di cui 3 nascosti.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Luna nuova | Ore di volo nel buio vero, sotto un centesimo di lux | 1 ore | 5 ore | 15 ore |
+| Ogni cielo | Tempi diversi in cui hai avuto una riuscita | 2 | 4 | 6 |
+| Occhio allenato | Aerei riconosciuti a vista, almeno per tipo | 10 | 40 | 100 |
+| Fra i temporali | Una riuscita col fronte freddo sul teatro, senza mai entrare in una cella temporalesca | uno solo | | |
+| Nella nebbia | Fermarsi alla Sosna con la nebbia sul teatro | uno solo | | |
+| Dal buio al giorno | Una riuscita a cavallo fra la notte e il giorno, in un verso o nell'altro, con almeno un minuto per parte | uno solo | | |
+
+**Reparto** — 17 obiettivi, di cui 1 nascosto.
+
+| Obiettivo | Che cosa chiede | Bronzo | Argento | Oro |
+|---|---|---|---|---|
+| Ore di volo | Ore di volo in missione | 10 ore | 50 ore | 200 ore |
+| Libretto pieno | Missioni finite col rientro | 10 | 50 | 150 |
+| Tutti gli ordini | Missioni diverse riuscite, fra le quindici del gioco | 5 | 10 | 15 |
+| Contro i migliori | Riuscite contro un avversario esperto o scelto | 1 | 5 | 15 |
+| Quattro gradini | Una riuscita in ogni gradino: guerra fredda, crisi, guerra limitata, guerra convenzionale | uno solo | | |
+| Cinque di fila | Cinque missioni di fila col voto 5 | uno solo | | |
+| Carta bianca | Una riuscita in una missione fatta da te nell'editor | uno solo | | |
+| Ordini volanti | Tre partite veloci riuscite | uno solo | | |
+
+<!-- elenco degli obiettivi: fine -->
+Le ore contano dal decollo della simulazione, anche fermi in pista. «Ospiti» si può prendere solo in una ricognizione: nelle altre missioni un atterraggio su un'altra pista non è una riuscita. «Pronta risposta», «A un passo» e «Nel punto» tengono il
+vostro risultato migliore, e più è basso meglio è.
+
+## 15.10 Che cosa non c'è ancora
 
 - La camera libera e le camere sui mezzi nemici; per ora c'è la vista esterna del capitolo 2.
-- Il libretto e le statistiche nel gioco: per ora solo il file e `--libretto` (§15.8).
+- Il libretto, le statistiche e gli obiettivi nel gioco: per ora solo il file, `--libretto` (§15.8) e `--obiettivi` (§15.9). L'avviso di un obiettivo preso non c'è.
 - I segnalibri e il codice partita: il seme è quello dello scenario. Un codice c'è solo per la partita veloce (capitolo 14, §14.1); dalla 0.70 il nastro di una missione che non è del gioco porta con sé il suo file (§14.4).
 - La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
 - L'immagine del registratore nel debriefing è quella del volo: rivederlo non la cambia.

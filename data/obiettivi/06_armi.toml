@@ -1,0 +1,90 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "armi"
+nome = "Armi"
+ordine = 6
+
+# Le tre serie e i due singoli che contano i primari valgono in guerra: nei fogli coi compiti (guerra fredda e crisi) i «primari» del libretto sono i tratti
+[[serie]]
+id = "uno_basta"
+nome = "Uno basta"
+testo = "Riuscite in guerra con tutti i primari distrutti, non più armi che primari e nemmeno un colpo di cannone"
+voli = "riuscite"
+condizioni = ["gradino = guerra_limitata|guerra_convenzionale", "primari = primari_tot", "lasciate >= 1", "lasciate <= primari_tot", "colpi = 0"]
+gradi = [1, 5, 12]
+
+# Corretta (nodo 118): senza `lasciate >= 1` contavano tutte le missioni senza bombe
+[[serie]]
+id = "tutto_a_casa"
+nome = "Tutto a casa"
+testo = "Riuscite in cui hai usato qualche arma, ne hai riportata a casa almeno una e sei rientrato"
+voli = "riuscite"
+condizioni = ["lasciate >= 1", "lasciate < imbarcate", "fine = rientro"]
+gradi = [1, 5, 15]
+
+# Corretta (nodo 118): un'arma guidata cade a zero metri (3, 1,5 e 0,7 si prendevano al primo sgancio), e contavano anche i proiettili del cannone.
+# Soglie nuove per le bombe libere e frenate: 40 m e 10 m a due sganci misurati, da 1000 m e da 200 m
+[[serie]]
+id = "nel_punto"
+nome = "Nel punto"
+testo = "Una riuscita con bombe non guidate, e la più vicina caduta a pochi metri dal bersaglio"
+voli = "riuscite"
+condizioni = ["lasciate >= 1", "colpi = 0", "armi_a_segno = BetAB-500ShP|BetAB-500|FAB-100|FAB-1500 M-54|FAB-250 M-54|FAB-250 M-62|FAB-250TS|FAB-500 M-54|FAB-500 M-62|FAB-500ShL|FAB-500ShN|FAB-500Sh|FAB-500TS|FAB-500T|FZAB-500|ODAB-500P|OFAB-100-120|OFAB-250-270|OFAB-250ShL|OFAB-250ShN|ZAB-250-200|ZAB-500Sh|ZAB-500V|ZB-500GD|ZB-500ShM|ZB-500Sh"]
+conta = "record"
+campo = "scarto_min_m"
+verso = "al_piu"
+unita = "m"
+gradi = [30, 15, 5]
+
+[[serie]]
+id = "ogni_chiave"
+nome = "Ogni chiave"
+testo = "Tipi diversi di arma andati a segno"
+conta = "diversi"
+campo = "armi_a_segno"
+unita = "tipi"
+gradi = [3, 6, 10]
+
+[[serie]]
+id = "fumo_e_stelle"
+nome = "Fumo e stelle"
+testo = "Missili che hanno seguito un bengala invece di te"
+conta = "somma"
+campo = "sedotti"
+unita = "missili"
+gradi = [1, 4, 10]
+
+[[singolo]]
+id = "due_con_uno"
+nome = "Due con uno"
+testo = "Una riuscita in guerra con più primari distrutti che armi lasciate, senza il cannone"
+voli = "riuscite"
+condizioni = ["gradino = guerra_limitata|guerra_convenzionale", "primari > lasciate", "lasciate >= 1", "colpi = 0"]
+
+[[singolo]]
+id = "raffica_corta"
+nome = "Raffica corta"
+testo = "Una riuscita con almeno un mezzo fermato dal cannone e non più di trenta colpi"
+voli = "riuscite"
+condizioni = ["mezzi_cannone >= 1", "colpi <= 30"]
+
+[[singolo]]
+id = "lampo"
+nome = "Un lampo di laser"
+testo = "Una riuscita in guerra con tutti i primari distrutti, un'arma almeno e il laser acceso quindici secondi al massimo"
+voli = "riuscite"
+condizioni = ["gradino = guerra_limitata|guerra_convenzionale", "primari = primari_tot", "lasciate >= 1", "laser_s >= 1", "laser_s <= 15"]
+
+[[singolo]]
+id = "rumore_bianco"
+nome = "Rumore bianco"
+testo = "Almeno tre agganci rotti dal disturbatore, e nemmeno un danno"
+condizioni = ["agganci_rotti >= 3", "danni = 0"]
+
+[[singolo]]
+id = "sordina"
+nome = "Sordina"
+testo = "Una riuscita usando il cannone, senza che nessuno a terra veda o senta le raffiche"
+nascosto = true
+voli = "riuscite"
+condizioni = ["raffiche >= 1", "raffiche_notate = 0"]

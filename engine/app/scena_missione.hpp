@@ -19,6 +19,7 @@
 #include "grafica/palette.hpp"
 #include "missione.hpp"
 #include "missione_rapida.hpp"
+#include "obiettivi.hpp"
 #include "replay.hpp"
 #include "eventi_volo.hpp"
 #include "scena.hpp"
@@ -368,6 +369,15 @@ public:
     void segna_ripreso() { ripreso_ = true, fissa_libretto(); }   // il volo in corso continua da un nastro: da ScenaReplay::riprendi()
     std::string cartella_libretti() const { return cartella_replay_.empty() ? std::string{} : cartella_replay_ + "/libretti"; }
     const std::string& numero_libretto() const { return numero_libretto_; }   // dove va la riga di questo volo; vuoto: non ce n'è ancora nessuno
+    // --- 1.10.0 (nodo 118; scena_libretto.cpp, obiettivi.hpp): gli obiettivi ---
+    // Le righe `O` che questo volo ha portato: finché il giudizio è aperto sono quelle che darebbe adesso, poi quelle scritte nel libretto. Il giudizio è
+    // aperto solo se c'è pellicola da leggere: il tavolo luminoso si può riaprire dal debriefing, e l'esito cambia. Si ferma quando si lascia il debriefing.
+    // Un volo ripreso da un nastro non ne dà; se il gioco muore prima, li scrive il volo dopo
+    const std::vector<RigaLibretto>& obiettivi_presi() const { return obiettivi_presi_; }
+    bool giudizio_fermo() const { return giudizio_fermo_; }
+    const Catalogo* catalogo_obiettivi();   // letto alla prima richiesta; niente se non si legge, e lo si dice una volta su stderr
+    // Il volo in corso com'è adesso, per dire quali obiettivi sono ancora possibili (`nel_volo`, obiettivi.hpp). Legge soltanto
+    FattiSortita fatti_adesso() const;
     const std::string& cartella_dati() const { return dati_; }
     const VistaCarta& vista_briefing() const { return vista_briefing_; }
     const std::vector<double>& limiti_carta() const { return limiti_carta_; }   // x0, y0, x1, y1: la zona della carta, m
@@ -563,6 +573,7 @@ private:
     std::string cartella_replay_, ultimo_replay_;
     // 1.9.0: il libretto (scena_libretto.cpp). Fuori dall'impronta e dal nastro
     void raccogli_libretto(const std::optional<FattiVolo>& fatti);   // a volo giudicato, prima che il teatro vada avanti
+    FattiSortita raccogli(const std::string& chiave, const FattiVolo* fatti, std::optional<Negabilita> adesso = {}) const;
     void scrivi_libretto(const std::string& quando);
     void rettifica_libretto();   // il tavolo ha cambiato qualcosa
     ContaVolo conta_;
@@ -571,6 +582,11 @@ private:
     std::string numero_libretto_;   // il libretto in uso al decollo
     bool nel_libretto_ = false;     // la riga di questo volo c'è
     void fissa_libretto();
+    void segna_obiettivi(bool fermo);   // 1.10.0: li valuta; col giudizio fermo scrive le righe O
+    bool giudizio_aperto() const;       // il tavolo luminoso può ancora cambiarlo
+    std::unique_ptr<const Catalogo> catalogo_;
+    bool catalogo_provato_ = false, giudizio_fermo_ = false;
+    std::vector<RigaLibretto> obiettivi_presi_;
     // Le opzioni e la loro pagina, che si apre dalla scheda degli ordini
     Opzioni opzioni_, opzioni_serie_;
     std::unique_ptr<PaginaOpzioni> pagina_opzioni_;

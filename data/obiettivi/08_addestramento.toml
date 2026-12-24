@@ -1,0 +1,77 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2. Qui la sortita è un esercizio della scuola, con le regole com'escono dalla scatola
+[categoria]
+id = "addestramento"
+nome = "Addestramento"
+ordine = 8
+
+[[serie]]
+id = "lavagna"
+nome = "Alla lavagna"
+testo = "Esercizi diversi finiti con almeno 3"
+generi = ["esercizio"]
+condizioni = ["es_voto >= 3"]
+conta = "diversi"
+campo = "es_n"
+unita = "esercizi"
+gradi = [3, 10, 18]
+
+[[serie]]
+id = "cinque_in_pagella"
+nome = "Cinque in pagella"
+testo = "Esercizi diversi finiti con 5"
+generi = ["esercizio"]
+condizioni = ["es_voto = 5"]
+conta = "diversi"
+campo = "es_n"
+unita = "esercizi"
+gradi = [3, 9, 18]
+
+[[serie]]
+id = "ore_di_scuola"
+nome = "Ore di scuola"
+testo = "Ore di volo fra esercizi e volo libero"
+generi = ["esercizio", "libero"]
+conta = "somma"
+campo = "durata_s"
+scala = 3600
+unita = "ore"
+gradi = [2, 8, 20]
+
+[[singolo]]
+id = "senza_sbavature"
+nome = "Senza sbavature"
+testo = "Un esercizio con 5 in tutte le fasi"
+generi = ["esercizio"]
+condizioni = ["es_fasi_5 = si"]
+
+[[singolo]]
+id = "ripetente"
+nome = "Ripetente"
+testo = "Un 5 in un esercizio dove una volta avevi preso 2"
+generi = ["esercizio"]
+conta = "dopo"
+campo = "es_n"
+condizioni = ["es_voto = 5"]
+prima = ["es_voto = 2"]
+
+[[singolo]]
+id = "tre_scepka"
+nome = "Tutte le Scepka"
+testo = "Almeno 4 in tutti e tre gli esercizi col cestello, il 16, il 17 e il 18"
+generi = ["esercizio"]
+conta = "diversi"
+campo = "es_n"
+unita = "esercizi"
+condizioni = ["es_n = 16|17|18", "es_voto >= 4"]
+quanti = 3
+
+[[singolo]]
+id = "da_capo"
+nome = "Da capo"
+testo = "Lo stesso esercizio dieci volte"
+nascosto = true
+generi = ["esercizio"]
+conta = "uguali"
+campo = "es_n"
+unita = "volte"
+quanti = 10

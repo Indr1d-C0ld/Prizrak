@@ -1037,6 +1037,7 @@ void ScenaMissione::fine_volo() {
         std::fprintf(stderr, "prizrak: %s\n", e.what());
     }
     scrivi_libretto(quando);   // 1.9.0
+    segna_obiettivi(!giudizio_aperto());   // 1.10.0: con la pellicola da leggere, quando si lascia il debriefing
 }
 
 double ScenaMissione::quota_libera(int giorno, double ora_s, double q0) const {
@@ -1271,8 +1272,11 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
 void ScenaMissione::nuova() {
     rientro_ = Rientro::chiuso;   // 1.4.0
     ripreso_ = false;   // 1.9.0
+    segna_obiettivi(true);   // 1.10.0: se il debriefing si è lasciato per un'altra strada
     fatti_sortita_ = {};
     nel_libretto_ = false;
+    giudizio_fermo_ = false;
+    obiettivi_presi_.clear();
     applica_partenza();
     previsto_fatto_ = false;   // 0.94: il traffico previsto si rifà col decollo nuovo
     scatti_attesi_.clear();
@@ -1665,6 +1669,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             }
             debriefing_comandi(c);
             if (c.conferma) {
+                segna_obiettivi(true);   // 1.10.0: si lascia il debriefing, e il tavolo non si riapre più
                 if (da_addestramento_) apri_addestramento();
                 else if (ordini_.empty()) nuova();
                 else {

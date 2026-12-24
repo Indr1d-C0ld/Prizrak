@@ -1,0 +1,84 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "reparto"
+nome = "Reparto"
+ordine = 11
+
+[[serie]]
+id = "ore_di_volo"
+nome = "Ore di volo"
+testo = "Ore di volo in missione"
+conta = "somma"
+campo = "durata_s"
+scala = 3600
+unita = "ore"
+gradi = [10, 50, 200]
+
+# Corretta (nodo 118): senza il rientro bastava cominciare un volo e fermarlo
+[[serie]]
+id = "libretto_pieno"
+nome = "Libretto pieno"
+testo = "Missioni finite col rientro"
+condizioni = ["fine = rientro"]
+gradi = [10, 50, 150]
+
+[[serie]]
+id = "tutti_gli_ordini"
+nome = "Tutti gli ordini"
+testo = "Missioni diverse riuscite, fra le quindici del gioco"
+generi = ["missione"]
+voli = "riuscite"
+conta = "diversi"
+campo = "missione"
+unita = "missioni"
+condizioni = ["missione = porta_aperta|cintura_nord|occhio_spento|colonna_hersfeld|waldheide|lauda|poligono_in_casa|misura|bersaglio_di_controllo|ospite_a_nohra|zona_stretta|non_essere_la_spiegazione|scorta_che_non_ce|cavalleria_a_terra|occhio_della_rhon"]
+gradi = [5, 10, 15]
+
+[[serie]]
+id = "contro_i_migliori"
+nome = "Contro i migliori"
+testo = "Riuscite contro un avversario esperto o scelto"
+voli = "riuscite"
+condizioni = ["avversario = esperto|scelto"]
+gradi = [1, 5, 15]
+
+[[singolo]]
+id = "quattro_gradini"
+nome = "Quattro gradini"
+testo = "Una riuscita in ogni gradino: guerra fredda, crisi, guerra limitata, guerra convenzionale"
+voli = "riuscite"
+conta = "diversi"
+campo = "gradino"
+unita = "gradini"
+quanti = 4
+
+[[singolo]]
+id = "cinque_di_fila"
+nome = "Cinque di fila"
+testo = "Cinque missioni di fila col voto 5"
+conta = "fila"
+condizioni = ["voto = 5"]
+quanti = 5
+
+[[singolo]]
+id = "carta_bianca"
+nome = "Carta bianca"
+testo = "Una riuscita in una missione fatta da te nell'editor"
+generi = ["editor"]
+voli = "riuscite"
+
+[[singolo]]
+id = "ordini_volanti"
+nome = "Ordini volanti"
+testo = "Tre partite veloci riuscite"
+generi = ["veloce"]
+voli = "riuscite"
+quanti = 3
+
+[[singolo]]
+id = "porta_aperta"
+nome = "Porta aperta"
+testo = "«Porta aperta» riuscita col voto 5"
+nascosto = true
+voli = "riuscite"
+condizioni = ["missione = porta_aperta", "voto = 5"]

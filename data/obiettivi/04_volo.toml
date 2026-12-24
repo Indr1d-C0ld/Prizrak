@@ -1,0 +1,80 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "volo"
+nome = "Volo"
+ordine = 4
+
+[[serie]]
+id = "passo_lieve"
+nome = "Passo lieve"
+testo = "Atterraggi alla Sosna o su una pista amica toccando a un metro al secondo o meno"
+condizioni = ["contatto_ms <= 1", "fermo = sosna|pista_amica"]
+gradi = [5, 15, 30]
+
+[[serie]]
+id = "raso_terra"
+nome = "Raso terra"
+testo = "Minuti di fila sotto i 150 metri dal suolo, in un volo solo"
+conta = "record"
+campo = "basso_fila_s"
+verso = "almeno"
+scala = 60
+unita = "min"
+gradi = [3, 8, 15]
+
+[[serie]]
+id = "mano_ferma"
+nome = "Mano ferma"
+testo = "Riuscite senza mai passare i 3 g né scendere sotto zero"
+voli = "riuscite"
+condizioni = ["g_max <= 3", "g_min >= 0"]
+gradi = [1, 5, 15]
+
+[[serie]]
+id = "filo_del_suolo"
+nome = "Il filo del suolo"
+testo = "Minuti col SAU che segue il profilo del suolo"
+conta = "somma"
+campo = "segue_suolo_s"
+scala = 60
+unita = "min"
+gradi = [10, 45, 120]
+
+[[singolo]]
+id = "sul_numero"
+nome = "Sul numero"
+testo = "Toccare fra 250 e 350 metri dopo la soglia, e fermarsi alla Sosna"
+condizioni = ["contatto_m >= 250", "contatto_m <= 350", "fermo = sosna"]
+
+[[singolo]]
+id = "un_motore"
+nome = "Zoppo ma a casa"
+testo = "Almeno due minuti in volo con un motore solo, e fermarsi alla Sosna"
+condizioni = ["uno_spento_s >= 120", "fermo = sosna"]
+
+[[singolo]]
+id = "aliante"
+nome = "Aliante"
+testo = "Almeno trenta secondi in volo coi due motori spenti, e fermarsi su una pista nostra"
+condizioni = ["spenti_s >= 30", "fermo = sosna|pista_amica"]
+
+[[singolo]]
+id = "buonasera_torre"
+nome = "Buonasera, torre"
+testo = "Salutare la torre con le ali: l'ha visto"
+nascosto = true
+condizioni = ["torre = si"]
+
+[[singolo]]
+id = "sette_g"
+nome = "Sette"
+testo = "Tirare 6,9 g o più, e fermarsi alla Sosna"
+nascosto = true
+condizioni = ["g_max >= 6.9", "fermo = sosna"]
+
+[[singolo]]
+id = "sulla_pancia"
+nome = "Sulla pancia"
+testo = "Un atterraggio sulla pancia alla Sosna, venuto bene o quasi"
+nascosto = true
+condizioni = ["pancia = 0|1", "fermo = sosna"]

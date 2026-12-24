@@ -237,11 +237,15 @@ rete.
 2. **Valida** è una sortita di missione o veloce, con `regole_std` = sì e `ripreso` = no. **Riuscita** è una sortita valida con `esito` = riuscita, `aereo_perso` = no e `guerra` = no.
    Dove la condizione non dice altro, serve una sortita valida. Le missioni dell'editor danno ore e righe ma nessun obiettivo, tranne «Carta bianca»: con un ordine scritto da sé
    si prenderebbe tutto in un pomeriggio.
-3. **Escalation e aereo perso cancellano**: quel volo non dà obiettivi. Unica eccezione, «A piedi».
+   *Corretto dal nodo 118*: una riuscita vuole anche `lampada` = no. Chi si ferma alla lampada rossa in testata pista obbedisce, e per il gioco la missione è riuscita: senza questa
+   condizione serie intere («Mano ferma», «Nessuno chiede», «Contro i migliori») si prendevano senza staccare le ruote.
+3. **Escalation e aereo perso cancellano**: quel volo non dà obiettivi. Unica eccezione, «A piedi». Escalation è `guerra` = sì, oppure uno scoppio fuori dalla zona o un sito protetto
+   colpito in guerra limitata, dove è la guerra che si allarga (nodo 118); in guerra convenzionale quelle cose pesano sul voto.
 4. **Le regole cambiate dalle opzioni** registrano ore e sortita ma non danno obiettivi, come già danno coefficiente 0 al voto [L].
 5. **Le serie** hanno tre gradi: bronzo, argento, oro. Non si chiamano classi, per non confonderle con le classi di pilota di H4, e non portano nomi di decorazioni vere.
 6. **I nascosti** sono quelli che rovinerebbero una sorpresa. Della categoria si vede il numero.
 7. **Ogni obiettivo ha il suo testimone**: una prova automatica con dei fatti che lo fanno scattare e altri, vicini, che non bastano.
+8. **Un campo assente non soddisfa niente**, nemmeno `= 0` (nodo 118): un volo senza una difesa davanti non è un volo «mai in traccia».
 
 ### 4.2 I campi
 
@@ -364,6 +368,9 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 
 **●** l'icona è già disegnata. Le condizioni valgono sul singolo volo; «in tutto» somma i voli del libretto.
 
+**Dalla 1.10.0 il catalogo è in `data/obiettivi/`**, un file per categoria, e vale quello: le tabelle qui sotto sono allineate a quei file. **◆** segna le condizioni che il nodo 118 ha corretto,
+perché con i campi veri del libretto erano impossibili o si prendevano senza cercarle; il perché sta nel commento del file e in §4.5.
+
 #### Ombra — cerchio, smalto nero
 
 | Serie | Condizione | Bronzo | Argento | Oro | Icona |
@@ -371,17 +378,17 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | ● `antenne_mute` Antenne mute | riuscite con `oltre_s` ≥ 300 e `emesso_oltre_s` = 0 | 1 | 5 | 12 | parabola con la croce rossa |
 | ● `sotto_il_crinale` Sotto il crinale | `ombra_bassa_s` in tutto, minuti | 10 | 45 | 120 | l'aereo dietro il monte, il fascio sopra |
 | `mai_in_traccia` Mai in traccia | riuscite con `oltre_s` ≥ 300 e `traccia_s` = 0 | 1 | 5 | 15 | schermo PPI vuoto con una gomma da cancellare |
-| `a_un_passo` A un passo | riuscita con `mai_visto_m` entro, km | 30 | 15 | 8 | metro a nastro teso verso un'antenna |
-| `porte_chiuse` Porte chiuse | riuscita con `lasciate` ≥ 1 e `baie_s` entro, s | 30 | 20 | 12 | portelli di baia e un cronometro |
+| `a_un_passo` A un passo | ◆ riuscita con `illuminato_s` = 0 e `mai_visto_m` entro, km | 30 | 15 | 8 | metro a nastro teso verso un'antenna |
+| `porte_chiuse` Porte chiuse | ◆ riuscite con `lasciate` ≥ 2 e `baie_s` ≤ 5: tutto in una sola apertura | 1 | 5 | 12 | portelli di baia e un cronometro |
 
 | Singolo | Condizione | Icona |
 |---|---|---|
 | ● `mai_stato_qui` Mai stato qui | riuscita in guerra fredda con `oltre_s` ≥ 300, `visti` = no e `negabilita` = piena | schermo radar senza il punto |
 | `perduto_di_vista` Perduto di vista | riuscita con `traccia_s` ≥ 60 e nessuna traccia negli ultimi 10 minuti (`ultima_traccia_t`) | matita che si interrompe su una carta |
-| `sotto_la_cupola` Sotto la cupola | riuscita con `awacs_vicino_m` ≤ 150 km e `awacs_traccia_s` = 0 | il disco dell'E-3 visto da sotto |
-| `cielo_pulito` Cielo pulito | `alto_s` ≥ 600 e `scia_s` = 0 | cielo blu con una scia tratteggiata |
-| `traccia_ignota` Traccia ignota (nascosto) | riuscita con `sconosciuto_s` ≥ 300 e `negabilita` = piena | bollino col «?» su un quadro di plexiglas |
-| `altra_eco` Sotto un'altra eco (nascosto) | riuscita con `battute_nascoste` ≥ 3 | due echi sovrapposti |
+| `sotto_la_cupola` Sotto la cupola | ◆ riuscita con `awacs_vicino_m` ≤ 150 km e `awacs_traccia_s` ≤ 300 | il disco dell'E-3 visto da sotto |
+| `cielo_pulito` Cielo pulito | ◆ `alto_s` ≥ 600, `quota_max_m` ≥ 8500 e `scia_s` = 0 | cielo blu con una scia tratteggiata |
+| `traccia_ignota` Traccia ignota (nascosto) | ◆ riuscita con `sconosciuto_s` ≥ 300 e `negabilita` piena o con dubbi | bollino col «?» su un quadro di plexiglas |
+| `altra_eco` Sotto un'altra eco (nascosto) | ◆ riuscita con `battute_nascoste` ≥ 10 | due echi sovrapposti |
 
 #### Negabilità — scudo, smalto piombo
 
@@ -396,8 +403,8 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | ● `prima_pagina` Niente in prima pagina | riuscita in guerra fredda con `indizi_nato` ≥ 1 e `negabilita` = piena | giornale con la foto vuota |
 | `nessuna_spiegazione` Nessuna spiegazione | riuscita di `non_essere_la_spiegazione` con `accanto` = 0 | timbro «causa ignota» |
 | `nessuno_alla_porta` Nessuno alla porta | riuscita di `scorta_che_non_ce` con `scorta_notata` = no | due sagome, una tratteggiata |
-| `settimana_tranquilla` Settimana tranquilla | sette missioni valide di fila con `negabilita` = piena (`storia`) | calendario con sette segni |
-| `senza_pubblico` Senza pubblico (nascosto) | riuscita in guerra fredda con `osservatori` = 0 a decollo e atterraggio | binocolo coi tappi |
+| `settimana_tranquilla` Settimana tranquilla | ◆ sette missioni valide di fila con `negabilita` = piena e `fine` = rientro (`storia`) | calendario con sette segni |
+| `senza_pubblico` Senza pubblico (nascosto) | ◆ riuscita in guerra fredda con `osservatori` = 0 a decollo e atterraggio, `traccia_s` = 0 e `fermo` = Sosna | binocolo coi tappi |
 
 #### Ricognizione — quadrato stondato, smalto turchese
 
@@ -406,7 +413,7 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | ● `interprete` L'interprete | riuscite con `tavolo_chiuso` e `tavolo_solo` | 1 | 5 | 12 | lente sulla pellicola |
 | ● `gomma_e_aria` Gomma e aria | `esche_dette` in tutto | 1 | 4 | 9 | lanciatore gonfiabile con la toppa |
 | `detto_in_volo` Detto in volo | `dich_piene` in tutto | 1 | 5 | 15 | microfono e scheda dei criteri |
-| `strisce_buone` Strisce buone | `strisce_buone` in tutto | 3 | 15 | 40 | striscia panoramica srotolata |
+| `strisce_buone` Strisce buone | ◆ `strisce_buone` in tutto, in secondi di ripresa (due pezzi al secondo) | 10 | 45 | 120 | striscia panoramica srotolata |
 | `orecchio_fino` Orecchio fino | `ellissi_buone` in tutto | 1 | 6 | 15 | cuffia ed ellisse sulla carta |
 | `primo_piano` Primo piano | `fkp_identificati` in tutto | 5 | 25 | 75 | fotogramma cerchiato in rosso |
 
@@ -416,7 +423,7 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | ● `fascicolo_smentito` Fascicolo smentito | riuscita con `eei_smentiti` ≥ 1 | cartella con la riga cancellata |
 | `valore_pieno` Valore pieno | `ric_parte` ≥ 0,9 | busta con cinque bolli |
 | `non_e_lui` Non è lui | `dich_non_lui` ≥ 1 | sagoma barrata |
-| `ultimo_fotogramma` L'ultimo fotogramma (nascosto) | riuscita con `pellicola` = 0 | coda di pellicola |
+| `ultimo_fotogramma` L'ultimo fotogramma (nascosto) | ◆ riuscita con `pellicola` = 0 e `fkp_identificati` ≥ 10 | coda di pellicola |
 | `da_lontano` Da lontano (nascosto) | `dich_lontana_m` ≥ 12 km | cannocchiale |
 
 #### Volo — tondo con le alette, smalto azzurro
@@ -448,7 +455,7 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | Singolo | Condizione | Icona |
 |---|---|---|
 | `sull_attimo` Sull'attimo | riuscita con `scarto_b_s` ≤ 5 | lancetta sul rosso |
-| `stima_cieca` Stima cieca | riuscita di notte con `punti_tutti`, `fix` = 0 ed `emesso_oltre_s` = 0 | regolo e matita al buio |
+| `stima_cieca` Stima cieca | ◆ riuscita tutta di notte con `oltre_s` ≥ 300, `punti_tutti`, `fix` = 0 ed `emesso_oltre_s` = 0 | regolo e matita al buio |
 | `dentro_le_righe` Dentro le righe | riuscita di `zona_stretta` con `lasciate` ≥ 1 e `scoppi_fuori` = 0 | zona tratteggiata sulla carta |
 | `spaccato` Spaccato (nascosto) | `scarto_punto_s` < 0,5 | cronometro fermo sullo zero |
 
@@ -456,17 +463,17 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 
 | Serie | Condizione | Bronzo | Argento | Oro | Icona |
 |---|---|---|---|---|---|
-| ● `uno_basta` Uno basta | riuscite con `primari` = `primari_tot`, `lasciate` fra 1 e `primari_tot`, `colpi` = 0 | 1 | 5 | 12 | una bomba sul punto laser |
-| ● `tutto_a_casa` Tutto a casa | riuscite con `lasciate` minore di `imbarcate` e `fine` = rientro | 1 | 5 | 15 | arma col nastro rosso e il lucchetto |
-| `nel_punto` Nel punto | riuscita con `scarto_min_m` entro, m | 3 | 1,5 | 0,7 | compasso sul bersaglio |
+| ● `uno_basta` Uno basta | ◆ riuscite in guerra limitata o convenzionale con `primari` = `primari_tot`, `lasciate` fra 1 e `primari_tot`, `colpi` = 0 | 1 | 5 | 12 | una bomba sul punto laser |
+| ● `tutto_a_casa` Tutto a casa | ◆ riuscite con `lasciate` ≥ 1, minore di `imbarcate`, e `fine` = rientro | 1 | 5 | 15 | arma col nastro rosso e il lucchetto |
+| `nel_punto` Nel punto | ◆ riuscita con `armi_a_segno` tutte bombe non guidate, `lasciate` ≥ 1, `colpi` = 0 e `scarto_min_m` entro, m | 30 | 15 | 5 | compasso sul bersaglio |
 | `ogni_chiave` Ogni chiave | tipi diversi in `armi_a_segno`, in tutto | 3 | 6 | 10 | mazzo di chiavi d'armeria |
 | `fumo_e_stelle` Fumo e stelle | `sedotti` in tutto | 1 | 4 | 10 | bengala che attira un missile |
 
 | Singolo | Condizione | Icona |
 |---|---|---|
-| `due_con_uno` Due con uno | riuscita con `primari` maggiore di `lasciate`, `lasciate` ≥ 1 e `colpi` = 0 | un cratere, due sagome |
+| `due_con_uno` Due con uno | ◆ riuscita in guerra limitata o convenzionale con `primari` maggiore di `lasciate`, `lasciate` ≥ 1 e `colpi` = 0 | un cratere, due sagome |
 | `raffica_corta` Raffica corta | riuscita con `mezzi_cannone` ≥ 1 e `colpi` ≤ 30 | bossolo fumante |
-| `lampo` Un lampo di laser | riuscita con `primari` = `primari_tot`, `lasciate` ≥ 1 e `laser_s` fra 1 e 15 | punto rosso |
+| `lampo` Un lampo di laser | ◆ riuscita in guerra limitata o convenzionale con `primari` = `primari_tot`, `lasciate` ≥ 1 e `laser_s` fra 1 e 15 | punto rosso |
 | `rumore_bianco` Rumore bianco | `agganci_rotti` ≥ 3 e `danni` = 0 | schermo pieno di neve |
 | `sordina` Sordina (nascosto) | riuscita con `raffiche` ≥ 1 e `raffiche_notate` = 0 | canna con un panno |
 
@@ -475,15 +482,15 @@ Tipo **A**: l'accessore c'è, si legge alla fine. **T**: si calcola da `Missione
 | Serie | Condizione | Bronzo | Argento | Oro | Icona |
 |---|---|---|---|---|---|
 | ● `di_nuovo_a_casa` Di nuovo a casa | sortite con `fermo` = Sosna | 5 | 25 | 100 | il ricovero illuminato |
-| ● `aggancio_pulito` Aggancio pulito | `prese` in tutto | 1 | 10 | 30 | la sonda nel cestello |
-| `pieno_in_volo` Il pieno in volo | `kg_presi` in tutto | 5000 | 20 000 | 60 000 | pistola da rifornimento |
+| ● `aggancio_pulito` Aggancio pulito | ◆ `prese` in tutto, esercizi compresi | 1 | 10 | 30 | la sonda nel cestello |
+| `pieno_in_volo` Il pieno in volo | ◆ `kg_presi` in tutto, esercizi compresi | 5000 | 20 000 | 60 000 | pistola da rifornimento |
 | `come_nuovo` Come nuovo | riuscite con `danni` = 0 e `fermo` = Sosna | 5 | 20 | 60 | chiave inglese appesa |
 
 | Singolo | Condizione | Icona |
 |---|---|---|
 | ● `te_del_ritorno` Il tè del ritorno | riuscita tutta di notte (`notte_s` = `durata_s`), di almeno 45 minuti, con `traccia_s` = 0 e `fermo` = Sosna | bicchiere da tè nel portabicchiere |
-| `al_primo_colpo` Al primo colpo | `tentativi` = 1 e `prese` = 1 | cestello col fiocco |
-| `muto_al_tubo` Muto al tubo | `kg_presi` ≥ 1000 e `frasi_rif` = 0 | le luci dell'UPAZ e un microfono spento |
+| `al_primo_colpo` Al primo colpo | ◆ `tentativi` = 1 e `prese` = 1, anche in un esercizio | cestello col fiocco |
+| `muto_al_tubo` Muto al tubo | ◆ `kg_presi` ≥ 1000 e `frasi_rif` = 0, anche in un esercizio | le luci dell'UPAZ e un microfono spento |
 | `pista_non_sua` Ospiti | riuscita con `fermo` = pista amica | scaletta di un altro reggimento |
 | `gocce` Gocce (nascosto) | `carburante_kg` ≤ 150 e `fermo` = Sosna | indicatore a zero |
 | `a_piedi` A piedi (nascosto) | `ricerca` = recuperato o passato; vale anche con l'aereo perso | stivali infangati |
@@ -515,7 +522,7 @@ Qui la sortita è un esercizio, con `regole_std` = sì.
 
 | Singolo | Condizione | Icona |
 |---|---|---|
-| `annullata` Annullata | `annullata` = sì, con `lasciate` = 0 | ordine barrato e firmato |
+| `annullata` Annullata | ◆ `annullata` = sì, con `lasciate` = 0; non in `ospite_a_nohra` e `non_essere_la_spiegazione`, dove il richiamo arriva sempre | ordine barrato e firmato |
 | `attesa` Aspettare | riuscita con `attesa_tenuta` = sì | il cerchio d'attesa sulla carta |
 | ● `voce_sbagliata` La voce sbagliata (nascosto) | riuscita con `falso_ignorato` = sì | cuffie e punto di domanda |
 | `luce_rossa` Luce rossa (nascosto) | `lampada` = sì, senza staccare | lampada rossa |
@@ -532,8 +539,8 @@ Qui la sortita è un esercizio, con `regole_std` = sì.
 |---|---|---|
 | ● `fra_i_temporali` Fra i temporali | riuscita con `regime` = `fronte_freddo` e `cella_s` = 0 | nuvola e fulmine |
 | `nella_nebbia` Nella nebbia | `nebbia` = sì e `fermo` = Sosna | luci di pista sfocate |
-| `dal_buio` Dal buio al giorno | riuscita con decollo di notte e `fermo` di giorno (`notte_s` minore di `durata_s`) | il Sole sul bordo dell'ala |
-| `luna_rossa` Luna rossa (nascosto) | `eclissi_s` ≥ 60 | luna di rame |
+| `dal_buio` Dal buio al giorno | ◆ riuscita con almeno un minuto di notte e almeno uno di giorno: a cavallo dell'alba o del tramonto | il Sole sul bordo dell'ala |
+| `luna_rossa` Luna rossa (nascosto) | `eclissi_s` ≥ 60, anche fermi a terra | luna di rame |
 | `in_ala` In ala (nascosto) | `intercettato` = sì, `fuoco_subito` = 0, `fermo` = Sosna | due sagome affiancate |
 | `un_saluto` Un saluto (nascosto) | `saluti` ≥ 1 | ala che dondola |
 
@@ -542,7 +549,7 @@ Qui la sortita è un esercizio, con `regole_std` = sì.
 | Serie | Condizione | Bronzo | Argento | Oro | Icona |
 |---|---|---|---|---|---|
 | ● `ore_di_volo` Ore di volo | `durata_s` delle missioni in tutto, ore | 10 | 50 | 200 | berretto dell'aviazione |
-| ● `libretto_pieno` Libretto pieno | sortite valide (`storia`) | 10 | 50 | 150 | il libretto |
+| ● `libretto_pieno` Libretto pieno | ◆ sortite valide con `fine` = rientro (`storia`) | 10 | 50 | 150 | il libretto |
 | `tutti_gli_ordini` Tutti gli ordini | `missione` diverse riuscite, fra le 15 del gioco | 5 | 10 | 15 | pila di fogli timbrati |
 | `contro_i_migliori` Contro i migliori | riuscite con `avversario` esperto o scelto | 1 | 5 | 15 | due elmetti a confronto |
 
@@ -573,6 +580,35 @@ Qui la sortita è un esercizio, con `regole_std` = sì.
 
 Aether ne ha 964 in serie più 18 imprese, tutti da contatori che salgono [L]. Qui sono meno perché quasi tutti chiedono **come** si è volato. Il catalogo cresce coi sistemi: guasti,
 traffico, lotti del mondo popolato e carriera porteranno i loro.
+
+### 4.5 Che cosa ha corretto il nodo 118, e perché
+
+Le condizioni del catalogo erano scritte prima che il libretto esistesse. Il nodo 118 le ha confrontate col codice che riempie ogni campo, coi fatti raccolti rigiocando i 100 nastri di
+riferimento e con alcune prove apposta. Ha toccato solo quelle **impossibili** o **regalate**.
+
+| Obiettivo | Prima | Dopo | Perché |
+|---|---|---|---|
+| tutte le «riuscite» | `esito` = riuscita | + `lampada` = no | fermarsi alla lampada rossa in testata pista è una riuscita senza volo |
+| `a_un_passo` | `mai_visto_m` | + `illuminato_s` = 0 | in una batteria illuminata da un HPI, l'altro non apre mai una traccia: 317 m nel nastro della Rhön, con la batteria addosso |
+| `porte_chiuse` | record 30/20/12 s di baie | riuscite 1/5/12 con almeno due armi in 5 s | i portelli si aprono e si chiudono da soli, 3–4 s a sgancio: 12 s erano regalati |
+| `sotto_la_cupola` | nessun secondo in traccia | al più 300 s | girando sempre sotto l'orizzonte dell'E-3 il minimo misurato è 220 s; entrando nella RFG 439–543 |
+| `cielo_pulito` | sopra 7000 m | + almeno 8500 m | la scia nasce fra 8100 e 9800 m secondo il tempo e la stagione: a 7100 non c'è mai |
+| `traccia_ignota` | negabilità piena | piena o con dubbi | dopo 60 s la traccia ignota è essa stessa una prova, e la negabilità non può più essere piena |
+| `altra_eco` | 3 battute | 10 | 4 battute si fanno senza cercarle in due missioni; 11 cercandole lungo l'aerovia |
+| `settimana_tranquilla`, `libretto_pieno` | volo valido | + `fine` = rientro | decollo e «chiudi il volo» bastavano |
+| `senza_pubblico` | `osservatori` = 0 | + nessuna traccia, fermi alla Sosna | il volo civile più vicino passa a 37,9 km e l'occhio arriva a 30: `osservatori` è sempre 0 |
+| `stima_cieca` | di notte | + 300 s oltre il confine | un campo «oltre il confine» vale 0 anche per chi non ci va |
+| `uno_basta`, `due_con_uno`, `lampo` | in ogni situazione | guerra limitata o convenzionale | nei fogli coi compiti i «primari» sono i tratti della rotta |
+| `tutto_a_casa` | `lasciate` < `imbarcate` | + `lasciate` ≥ 1 | valeva per ogni missione senza bombe |
+| `nel_punto` | 3/1,5/0,7 m con ogni arma | 30/15/5 m, solo bombe non guidate, senza cannone | una KAB col punto agganciato segna 0,000 m; con le bombe libere si sono misurati 40 e 10 m |
+| `strisce_buone` | 3/15/40 strisce | 10/45/120 secondi | il campo conta un pezzo ogni mezzo secondo e per sensore: 40 erano 20 secondi, e un nastro ne ha 165. Una passata con AUTO dà 3 secondi, e le soglie sono le stesse 3, 15 e 40 passate |
+| `ultimo_fotogramma` | `pellicola` = 0 | + `fkp_identificati` ≥ 10 | di serie il ФКП scatta da sé con la torretta fuori: in un quarto d'ora la pellicola finisce senza che nessuno la usi |
+| i quattro del rifornimento | sortite valide | anche esercizi | la cisterna c'è solo negli esercizi 16, 17 e 18 |
+| `annullata` | ogni missione | tranne due | lì il richiamo autentico arriva a ogni volo |
+| `dal_buio` | `notte_s` < `durata_s` | almeno 60 s di notte e 60 di giorno | era vero per ogni volo di giorno. La riga non ha l'ora del decollo: alba e tramonto valgono uguale |
+
+Restano come proposte, perché rari o facili ma non impossibili né regalati: `voce_sbagliata` (il primo richiamo falso del calendario arriva a +55 giorni di guerra, circa 290 sortite),
+`prima_pagina`, `spaccato`, `muto_al_tubo`. `pista_non_sua` si può prendere solo in una ricognizione: nelle altre missioni fermarsi altrove non è una riuscita.
 
 ---
 
@@ -638,7 +674,7 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 | Nodo | Che cosa | Regola | File | Prove | Finito quando |
 |---|---|---|---|---|---|
 | **A — Il libretto** | `FattiSortita`, `ContaVolo`, i file, uno per nome, il volo chiuso a metà; `--libretto` stampa i conti, `--pilota` sceglie il libretto. Nessuna schermata | nessuna | nuovi `fatti_sortita.*`, `libretto.*`; `scena_missione.*`, `scena_tavolo.cpp`, `scena_replay.cpp`, `missione.hpp`, `volo_prova.*`, `opzioni.*`, `main.cpp` | §7 | si vola, si chiude, e la riga c'è; rivedere il nastro non ne aggiunge |
-| **B — Gli obiettivi** | catalogo in `data/obiettivi/*.toml`, chi li valuta, righe `O`; `--obiettivi` li elenca | nessuna | nuovi `obiettivi.*`, `data/obiettivi/` | un testimone e un quasi per ognuno dei 184; un campo sconosciuto ferma il caricamento; ricalcolo uguale alla prima volta | ogni obiettivo è raggiungibile, o è tolto |
+| **B — Gli obiettivi** (*fatto: nodo 118, 1.10.0*) | catalogo in `data/obiettivi/*.toml`, chi li valuta, righe `O`; `--obiettivi` li elenca | nessuna | nuovi `obiettivi.*`, `data/obiettivi/` | un testimone e un quasi per ognuno dei 184; un campo sconosciuto ferma il caricamento; ricalcolo uguale alla prima volta | ogni obiettivo è raggiungibile, o è tolto |
 | **C — Le spille** | 73 soggetti da disegnare, palette, `spille.bin` | nessuna | `tools/stile/smalti.py`, `palette.py`, `data/stile/` | i controlli del §5.4; schermate a terra identiche nei colori a prima | l'utente guarda il foglio intero e approva |
 | **D — Il quaderno** | libretto con la scelta del pilota, statistiche, obiettivi, cartoncini, opzione del segno in volo | nessuna | nuovo `scena_libretto.*`; `scena_missione.*`, `scena_debriefing.cpp`, `disposizioni.hpp`, `opzioni.*` | nessuna scritta fuori dal riquadro; libretto vuoto, con 1 riga e con 1000; tutto da tastiera; impronta con segno acceso e spento | dal debriefing si arriva a ogni numero, e da ogni numero alla sortita |
 | **E — La telemetria** | grafici, confronto, `.tel`, `.csv` | nessuna | nuovo `grafici.*`; `scena_libretto.*`, `scena_debriefing.cpp`, `scena_replay.cpp` | `.tel` scritto e riletto entro il suo passo; stessi numeri dal `.tel` e dal nastro | due voli della stessa missione si confrontano senza replay |

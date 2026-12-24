@@ -1,0 +1,76 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "mondo"
+nome = "Mondo"
+ordine = 10
+
+[[serie]]
+id = "luna_nuova"
+nome = "Luna nuova"
+testo = "Ore di volo nel buio vero, sotto un centesimo di lux"
+conta = "somma"
+campo = "buio_s"
+scala = 3600
+unita = "ore"
+gradi = [1, 5, 15]
+
+[[serie]]
+id = "ogni_cielo"
+nome = "Ogni cielo"
+testo = "Tempi diversi in cui hai avuto una riuscita"
+voli = "riuscite"
+conta = "diversi"
+campo = "regime"
+unita = "tempi"
+gradi = [2, 4, 6]
+
+[[serie]]
+id = "occhio_allenato"
+nome = "Occhio allenato"
+testo = "Aerei riconosciuti a vista, almeno per tipo"
+conta = "somma"
+campo = "osservati_tipo"
+unita = "aerei"
+gradi = [10, 40, 100]
+
+[[singolo]]
+id = "fra_i_temporali"
+nome = "Fra i temporali"
+testo = "Una riuscita col fronte freddo sul teatro, senza mai entrare in una cella temporalesca"
+voli = "riuscite"
+condizioni = ["regime = fronte_freddo", "cella_s = 0"]
+
+[[singolo]]
+id = "nella_nebbia"
+nome = "Nella nebbia"
+testo = "Fermarsi alla Sosna con la nebbia sul teatro"
+condizioni = ["nebbia = si", "fermo = sosna"]
+
+# Corretto (nodo 118): «notte_s minore di durata_s» era vero per ogni volo di giorno. Nella riga non c'è l'ora del decollo: l'alba e il tramonto valgono uguale
+[[singolo]]
+id = "dal_buio"
+nome = "Dal buio al giorno"
+testo = "Una riuscita a cavallo fra la notte e il giorno, in un verso o nell'altro, con almeno un minuto per parte"
+voli = "riuscite"
+condizioni = ["notte_s >= 60", "durata_s - notte_s >= 60"]
+
+[[singolo]]
+id = "luna_rossa"
+nome = "Luna rossa"
+testo = "Una sortita di almeno un minuto sotto l'eclissi di Luna"
+nascosto = true
+condizioni = ["eclissi_s >= 60"]
+
+[[singolo]]
+id = "in_ala"
+nome = "In ala"
+testo = "Un caccia si è affiancato, nessuno ha sparato, e sei tornato alla Sosna"
+nascosto = true
+condizioni = ["intercettato = si", "fuoco_subito = 0", "fermo = sosna"]
+
+[[singolo]]
+id = "un_saluto"
+nome = "Un saluto"
+testo = "Dondolare le ali a un aereo dei nostri"
+nascosto = true
+condizioni = ["saluti >= 1"]

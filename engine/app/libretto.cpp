@@ -220,6 +220,8 @@ std::string numero_libretto(double x) {
     return s == "-0" ? "0" : s;
 }
 
+std::optional<double> da_numero_libretto(const std::string& s) { return un_numero(s); }
+
 std::optional<double> VoceLibretto::numero(std::size_t parte) const {
     if (parte >= parti.size() || parti[parte].empty()) return {};
     return parti[parte].front();
@@ -425,6 +427,21 @@ EsitoScrittura aggiungi_rettifica(const std::string& file, const RigaLibretto& r
     return in_fondo(file, l, testo, v.in_testo(), perche);
 }
 
+EsitoScrittura aggiungi_obiettivi(const std::string& file, const std::vector<RigaLibretto>& righe, std::string* perche) {
+    std::string testo, nuove;
+    const Libretto l = carica(file, testo);
+    std::set<std::pair<std::string, std::string>> presi;
+    const auto quale = [](const RigaLibretto& r) {
+        const std::string *o = r.testo("obiettivo"), *g = r.testo("grado");
+        return std::pair{o ? *o : std::string{}, g ? *g : std::string{}};
+    };
+    for (const RigaLibretto& r : l.righe)
+        if (r.genere == "O") presi.insert(quale(r));
+    for (const RigaLibretto& r : righe)
+        if (presi.insert(quale(r)).second) nuove += (nuove.empty() ? "" : "\n") + r.in_testo();
+    return nuove.empty() ? EsitoScrittura::gia_c_e : in_fondo(file, l, testo, nuove, perche);
+}
+
 // --- i libretti di una cartella ---
 
 namespace {
@@ -591,12 +608,7 @@ TotaliLibretto totali(const Libretto& l) {
     return t;
 }
 
-namespace {
-
-std::string esito_a_parole(int e) { return e == 1 ? "riuscita" : e == 2 ? "parziale" : e == 3 ? "fallita" : "—"; }
-
-// a sinistra in un campo largo n lettere (non byte: l'UTF-8 conta una volta)
-std::string colonna(std::string s, std::size_t n) {
+std::string in_colonna(std::string s, std::size_t n) {
     std::size_t lettere = 0;
     for (const char c : s) lettere += (static_cast<unsigned char>(c) & 0xC0) != 0x80;
     if (lettere < n) s.append(n - lettere, ' ');
@@ -607,6 +619,10 @@ std::string quando_a_parole(const std::string* q) {
     if (!q || q->size() < 13 || (*q)[8] != '_') return "—";
     return q->substr(6, 2) + "/" + q->substr(4, 2) + "/" + q->substr(0, 4) + " " + q->substr(9, 2) + ":" + q->substr(11, 2);
 }
+
+namespace {
+
+std::string esito_a_parole(int e) { return e == 1 ? "riuscita" : e == 2 ? "parziale" : e == 3 ? "fallita" : "—"; }
 
 std::string somma_a_parole(const SommaVoli& s) {
     std::string o = std::to_string(s.sortite) + (s.sortite == 1 ? " sortita, " : " sortite, ") + ore_e_minuti(s.ore) + " ore (giorno " + ore_e_minuti(s.giorno) + ", notte " + ore_e_minuti(s.notte) +
@@ -641,7 +657,7 @@ std::string stampa_libretto(const Libretto& l, const std::string& file) {
     std::set<std::string> rettificate;
     for (const RigaLibretto& r : l.righe)
         if (r.genere == "V") rettificate.insert(*r.testo("chiave"));
-    o += "\nSORTITE\n  " + colonna("quando", 16) + colonna("missione", 28) + colonna("genere", 10) + colonna("durata", 7) + colonna("fine", 11) + colonna("esito", 9) + colonna("voto", 4) + colonna("in traccia", 10) + "segni\n";
+    o += "\nSORTITE\n  " + in_colonna("quando", 16) + in_colonna("missione", 28) + in_colonna("genere", 10) + in_colonna("durata", 7) + in_colonna("fine", 11) + in_colonna("esito", 9) + in_colonna("voto", 4) + in_colonna("in traccia", 10) + "segni\n";
     for (const RigaLibretto& r : l.sortite()) {
         const auto parola = [&r](const char* k) {
             const std::string* s = r.testo(k);
@@ -663,8 +679,8 @@ std::string stampa_libretto(const Libretto& l, const std::string& file) {
         std::string missione = parola("missione");
         for (char& c : missione)
             if (static_cast<unsigned char>(c) < 0x20) c = ' ';   // il nome d'un file può contenere un a capo: qui sta su una riga
-        o += "  " + colonna(quando_a_parole(r.testo("quando")), 16) + colonna(missione, 28) + colonna(parola("genere"), 10) + colonna(minuti("durata_s"), 7) + colonna(parola("fine"), 11) +
-             colonna(esito_a_parole(r.intero("esito").value_or(0)), 9) + colonna(voto > 0 ? std::to_string(voto) : "—", 4) + colonna(minuti("traccia_s"), 10) + segni + "\n";
+        o += "  " + in_colonna(quando_a_parole(r.testo("quando")), 16) + in_colonna(missione, 28) + in_colonna(parola("genere"), 10) + in_colonna(minuti("durata_s"), 7) + in_colonna(parola("fine"), 11) +
+             in_colonna(esito_a_parole(r.intero("esito").value_or(0)), 9) + in_colonna(voto > 0 ? std::to_string(voto) : "—", 4) + in_colonna(minuti("traccia_s"), 10) + segni + "\n";
     }
     o += "  Segni: A regole di volo cambiate, R ripreso da un replay, T giudicato di nuovo al tavolo luminoso.\n";
     const TotaliLibretto t = totali(l);
@@ -674,10 +690,10 @@ std::string stampa_libretto(const Libretto& l, const std::string& file) {
     o += "  Interrotte: " + std::to_string(t.interrotte) + "; aerei persi: " + std::to_string(t.aerei_persi) + "; con le regole cambiate: " + std::to_string(t.regole_cambiate) + "\n";
     if (t.ripresi.sortite > 0) o += "  Ripresi da un replay, a parte: " + somma_a_parole(t.ripresi) + "\n";
     if (!t.per_genere.empty()) o += "\nPER GENERE\n";
-    for (const auto& [g, s] : t.per_genere) o += "  " + colonna(g.empty() ? "—" : g, 10) + somma_a_parole(s) + "\n";
+    for (const auto& [g, s] : t.per_genere) o += "  " + in_colonna(g.empty() ? "—" : g, 10) + somma_a_parole(s) + "\n";
     if (!t.per_missione.empty()) o += "\nPER MISSIONE\n";
     for (const TotaliMissione& m : t.per_missione)
-        o += "  " + colonna(m.missione.empty() ? "—" : m.missione, 28) + colonna(m.genere, 10) + std::to_string(m.voli.sortite) + (m.voli.sortite == 1 ? " volta, " : " volte, ") + ore_e_minuti(m.voli.ore) + " ore, riuscite " +
+        o += "  " + in_colonna(m.missione.empty() ? "—" : m.missione, 28) + in_colonna(m.genere, 10) + std::to_string(m.voli.sortite) + (m.voli.sortite == 1 ? " volta, " : " volte, ") + ore_e_minuti(m.voli.ore) + " ore, riuscite " +
              std::to_string(m.voli.esiti[1]) + ", voto migliore " + (m.voto_migliore > 0 ? std::to_string(m.voto_migliore) : "—") + ", ultimo " + (m.ultimo_voto > 0 ? std::to_string(m.ultimo_voto) : "—") + "\n";
     return o;
 }
@@ -692,7 +708,7 @@ std::string stampa_libretti(const std::string& cartella, const std::string& volu
             continue;
         }
         const Libretto& q = v.libretto;
-        altri += "  " + colonna(v.numero, 6) + colonna(q.nome.empty() ? "senza nome" : q.nome, static_cast<std::size_t>(NOME_MASSIMO));
+        altri += "  " + in_colonna(v.numero, 6) + in_colonna(q.nome.empty() ? "senza nome" : q.nome, static_cast<std::size_t>(NOME_MASSIMO));
         if (q.stato == Libretto::Stato::illeggibile) altri += "il file c'è ma non si legge\n";
         else {
             const TotaliLibretto t = totali(q);

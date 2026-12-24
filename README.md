@@ -21,6 +21,22 @@ Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato p
 | ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
 | Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
 
+## La versione 1.10.0: gli obiettivi
+
+Il secondo passo dopo il libretto: **184 obiettivi**, 42 serie in bronzo, argento e oro e 58 singoli, in undici categorie. Il gioco li valuta a volo finito e li scrive nel libretto. Non li mostra ancora: le spille, l'avviso sul tavolo del debriefing e la pagina del quaderno vengono dopo. Il volo non cambia di un bit.
+
+- **Premiano come si vola.** Non farsi vedere, non lasciare prove, portare a casa le informazioni, l'aereo e le armi; e poi navigazione, atterraggi, rifornimento, addestramento, ordini obbediti, il cielo e la notte. Nessuno conta aerei abbattuti, mezzi distrutti o morti.
+- **`prizrak --obiettivi`** stampa quelli presi, con data e missione, e quanto manca agli altri. Venti sono nascosti: si vede solo quanti ne restano per categoria.
+- **I voli della 1.9.0 contano.** Il primo volo con la 1.10.0 scrive anche gli obiettivi che quelli di prima avevano già meritato.
+- **Le regole cambiate non aiutano.** Un volo facilitato dalle opzioni, ripreso da un replay o finito in escalation lascia ore e sortita, nessun obiettivo.
+- **Una volta preso, è preso.** Resta anche se una versione futura alza la soglia. Ogni pilota ha i suoi.
+- **La ricognizione aspetta il tavolo luminoso.** Finché il rapporto si può cambiare niente è deciso; quando si lascia il debriefing vale quello consegnato.
+- **Sono dati, non codice.** Il catalogo è in `data/obiettivi/`, un file di testo per categoria: un obiettivo nuovo è una voce in più, e un errore si ferma dicendo file e riga.
+
+![Le spille degli obiettivi, foglio dei bozzetti](docs/immagini/obiettivi/foglio_icone.png)
+
+*Il foglio dei bozzetti delle spille: nel gioco non ci sono ancora.*
+
 ## La versione 1.9.0: il libretto del pilota
 
 Ogni volo che finisce lascia una riga in un libretto. È il primo passo verso statistiche, telemetrie e obiettivi; nel gioco non si vede ancora niente di nuovo, e il volo non cambia di un bit. Insieme arrivano cinque difetti corretti.
@@ -198,23 +214,19 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 
 ## Che cosa viene dopo
 
-Quattro progetti sono scritti. La tela è a metà; degli obiettivi c'è il primo passo, il libretto:
-- **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0), un quaderno nel gioco con ore, statistiche per missione, arma e avversario, la telemetria di due voli a confronto; 184 obiettivi con la loro spilla, che premiano ombra, negabilità, ricognizione e buon volo, mai il numero di distruzioni;
+Quattro progetti sono scritti. La tela è a metà; degli obiettivi ci sono i primi due passi, il libretto e il catalogo:
+- **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0) e il catalogo dei 184 obiettivi (1.10.0), le loro spille e un quaderno nel gioco con obiettivi, ore, statistiche per missione, arma e avversario, e la telemetria di due voli a confronto;
 - **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0) e la tela larga col cockpit a sei colonne (1.8.0) restano da ricomporre la carta, il sensore, il pannello completo e le console, poi le schermate a terra, senza ingrandire i pixel;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
-
-![Le spille degli obiettivi, bozzetto](docs/immagini/obiettivi/foglio_icone.png)
-
-*Le prime 27 spille degli obiettivi: è un bozzetto, nel gioco non ci sono ancora.*
 
 ## Il motore
 
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 960 × 540, col disegno dell'immagine finita su un altro filo.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.9.0) e un centinaio di nastri di riferimento (99 alla 1.9.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1189 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.10.0) e un centinaio di nastri di riferimento (99 alla 1.10.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1207 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
@@ -230,6 +242,7 @@ I passi esatti sono in [`engine/README.md`](engine/README.md#compilazione-senza-
 engine/costruisci.sh          # compila e lancia le prove
 engine/build/prizrak          # il gioco
 engine/build/prizrak --libretto   # i voli fatti, coi totali
+engine/build/prizrak --obiettivi  # quelli presi, e quanto manca agli altri
 engine/build/prizrak --pilota "Falco"   # di chi sono i prossimi voli
 engine/build/prizrak --versione
 ```
@@ -255,7 +268,7 @@ La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): q
 
 Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
 - ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
-- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108, `v1.5.0` il nodo 109, `v1.6.0` il nodo 110, `v1.7.0` il nodo 111, `v1.8.0` il nodo 112, `v1.9.0` il nodo 117), e una correzione cambia la terza cifra (`v1.5.1`);
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108, `v1.5.0` il nodo 109, `v1.6.0` il nodo 110, `v1.7.0` il nodo 111, `v1.8.0` il nodo 112, `v1.9.0` il nodo 117, `v1.10.0` il nodo 118), e una correzione cambia la terza cifra (`v1.5.1`);
 - le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
 
 Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.

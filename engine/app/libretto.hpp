@@ -7,6 +7,7 @@
 //   N|nome=Иван                                          il nome, che può arrivare o cambiare dopo: vale l'ultima; senza nessuna, il libretto è senza nome
 //   S|chiave=…|versione=1.9.0|missione=…|…|nastro=….prz  un volo finito
 //   V|chiave=…|esito=1|voto=5|tavolo_chiuso=1            il tavolo luminoso ha cambiato il giudizio: vale l'ultima per quella chiave
+//   O|obiettivo=antenne_mute|grado=3|chiave=…|quando=…   dalla 1.10.0: un obiettivo preso, un grado per riga, col volo che l'ha dato (obiettivi.hpp). Non si toglie più
 //
 // Un genere di riga o un campo che questa versione non conosce si conserva e si ignora. Un campo assente non è zero. Nei valori «|», «\» e gli a capo
 // si scrivono «\p», «\\», «\n» e «\r»: una riga si taglia sempre alle «|». Il file sta sul computer di chi gioca, e nessuno lo manda altrove.
@@ -34,7 +35,7 @@ std::optional<std::string> nome_valido(const std::string& nome, std::string* per
 bool stesso_nome(const std::string& a, const std::string& b);
 
 struct RigaLibretto {
-    std::string genere;                                          // «S», «V», «N»; altro: di una versione futura
+    std::string genere;                                          // «S», «V», «N», «O»; altro: di una versione futura
     std::vector<std::pair<std::string, std::string>> campi;      // nell'ordine del file, coi valori già in chiaro
     const std::string* testo(const std::string& campo) const;    // nullptr: assente
     std::optional<double> numero(const std::string& campo) const;   // assente, o non è un numero: niente
@@ -57,6 +58,7 @@ std::string in_voci(const std::vector<VoceLibretto>& voci);
 std::vector<VoceLibretto> da_voci(const std::string& campo);   // una voce senza nome, o con una parte che non è un numero, si salta: le altre restano
 // I numeri nel file: al più tre decimali, col punto, senza zeri in coda, uguali su ogni computer
 std::string numero_libretto(double x);
+std::optional<double> da_numero_libretto(const std::string& s);   // al contrario; niente se non è un numero
 
 struct Libretto {
     enum class Stato {
@@ -86,6 +88,8 @@ enum class EsitoScrittura { scritta, gia_c_e, negata, fallita };   // negata: il
 EsitoScrittura aggiungi_sortita(const std::string& file, const RigaLibretto& riga, std::string* perche = nullptr);
 // Aggiunge una riga V coi soli campi che cambiano rispetto a come quella sortita vale adesso; se non cambia niente non scrive
 EsitoScrittura aggiungi_rettifica(const std::string& file, const RigaLibretto& riga, std::string* perche = nullptr);
+// Aggiunge le righe O che non ci sono ancora, tutte in una scrittura: lo stesso grado dello stesso obiettivo non entra due volte
+EsitoScrittura aggiungi_obiettivi(const std::string& file, const std::vector<RigaLibretto>& righe, std::string* perche = nullptr);
 
 // --- i libretti di una cartella ---
 // Il numero di un libretto è il nome del suo file: tre cifre, da 001 (oltre 999, quattro). Ogni altra cosa, anche «0001» o «../x», non lo è: dalla cartella non si esce
@@ -143,5 +147,7 @@ TotaliLibretto totali(const Libretto& l);
 std::string stampa_libretto(const Libretto& l, const std::string& file);
 // Lo stesso per quello in uso di una cartella, e poi gli altri: numero, nome, sortite e ore
 std::string stampa_libretti(const std::string& cartella, const std::string& voluto);
+std::string in_colonna(std::string s, std::size_t n);       // a sinistra in un campo largo n lettere (non byte: l'UTF-8 conta una volta), e uno spazio
+std::string quando_a_parole(const std::string* quando);     // «20261224_213000» diventa «24/12/2026 21:30»; assente o illeggibile, «—»
 
 }  // namespace prizrak

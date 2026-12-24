@@ -1,0 +1,92 @@
+# Il formato: 01_ombra.toml e il manuale vol. 2.
+[categoria]
+id = "casa"
+nome = "Casa"
+ordine = 7
+
+[[serie]]
+id = "di_nuovo_a_casa"
+nome = "Di nuovo a casa"
+testo = "Voli finiti fermi sulla pista della Sosna"
+condizioni = ["fermo = sosna"]
+gradi = [5, 25, 100]
+
+# Corretti (nodo 118) aggancio_pulito, pieno_in_volo, al_primo_colpo e muto_al_tubo: la cisterna c'è solo negli esercizi 16, 17 e 18, che senza `generi`
+# non contavano: erano impossibili
+[[serie]]
+id = "aggancio_pulito"
+nome = "Aggancio pulito"
+testo = "Agganci al cestello fatti da soli, senza l'aiuto; anche in addestramento"
+generi = ["missione", "veloce", "esercizio"]
+conta = "somma"
+campo = "prese"
+unita = "agganci"
+gradi = [1, 10, 30]
+
+[[serie]]
+id = "pieno_in_volo"
+nome = "Il pieno in volo"
+testo = "Carburante ricevuto dalla cisterna; anche in addestramento"
+generi = ["missione", "veloce", "esercizio"]
+conta = "somma"
+campo = "kg_presi"
+unita = "kg"
+gradi = [5000, 20000, 60000]
+
+[[serie]]
+id = "come_nuovo"
+nome = "Come nuovo"
+testo = "Riuscite finite alla Sosna senza un danno"
+voli = "riuscite"
+condizioni = ["danni = 0", "fermo = sosna"]
+gradi = [5, 20, 60]
+
+[[singolo]]
+id = "te_del_ritorno"
+nome = "Il tè del ritorno"
+testo = "Una riuscita tutta di notte, di almeno 45 minuti, mai in traccia, finita alla Sosna"
+voli = "riuscite"
+condizioni = ["notte_s = durata_s", "durata_s >= 2700", "traccia_s = 0", "fermo = sosna"]
+
+[[singolo]]
+id = "al_primo_colpo"
+nome = "Al primo colpo"
+testo = "Un solo tentativo al cestello, ed è un aggancio; anche in addestramento"
+generi = ["missione", "veloce", "esercizio"]
+condizioni = ["tentativi = 1", "prese = 1"]
+
+[[singolo]]
+id = "muto_al_tubo"
+nome = "Muto al tubo"
+testo = "Almeno una tonnellata di carburante dalla cisterna senza dire una parola alla radio; anche in addestramento"
+generi = ["missione", "veloce", "esercizio"]
+condizioni = ["kg_presi >= 1000", "frasi_rif = 0"]
+
+[[singolo]]
+id = "pista_non_sua"
+nome = "Ospiti"
+testo = "Una riuscita finita fermi su una pista amica che non è la tua"
+voli = "riuscite"
+condizioni = ["fermo = pista_amica"]
+
+[[singolo]]
+id = "gocce"
+nome = "Gocce"
+testo = "Fermarsi alla Sosna con 150 chili di carburante o meno"
+nascosto = true
+condizioni = ["carburante_kg <= 150", "fermo = sosna"]
+
+[[singolo]]
+id = "a_piedi"
+nome = "A piedi"
+testo = "Tornare senza l'aereo: i nostri ti hanno ripreso, o hai passato il confine"
+nascosto = true
+voli = "anche_perse"
+condizioni = ["ricerca = recuperato|passato"]
+
+[[singolo]]
+id = "gomma_a_terra"
+nome = "Gomma a terra"
+testo = "Fermarsi alla Sosna con almeno una gomma scoppiata"
+nascosto = true
+condizioni = ["gomme >= 1", "fermo = sosna"]

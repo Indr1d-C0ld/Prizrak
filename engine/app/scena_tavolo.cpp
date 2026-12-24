@@ -310,6 +310,7 @@ void ScenaMissione::chiudi_rientro() {
         }
     }
     rettifica_libretto();   // 1.9.0
+    segna_obiettivi(false);   // 1.10.0: quelli che darebbe adesso; si scrivono quando si lascia il debriefing
 }
 
 // --- i comandi ---

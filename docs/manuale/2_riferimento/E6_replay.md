@@ -31,6 +31,7 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | La scheda della missione letta in memoria dal nastro, conservata alla ripresa (D78); il registro del fascicolo (§E6.3.8) | *nel gioco* | revisione del 12/12/2026, sulla 0.102.1 |
 | Camera libera, camere sui mezzi, segnalibri | *concept* | visione §10.4 |
 | **Il libretto del pilota**: una riga per ogni volo finito, coi totali da `--libretto`; il volo chiuso con la finestra si salva (§E6.3.10) | *nel gioco*, senza schermate | nodo 117 (1.9.0) |
+| **Gli obiettivi**: il catalogo in `data/obiettivi`, chi li valuta, le righe `O`, `--obiettivi` (§E6.3.11) | *nel gioco*, senza schermate né avvisi | nodo 118 (1.10.0) |
 | Il quaderno: statistiche, telemetrie a confronto, obiettivi | *progetto* | `docs/17`, visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
@@ -424,6 +425,7 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` | dalla 1.4.0, senza finestra: rigioca il nastro fino in fondo, legge il lavoro del tavolo (di serie il `.tav` accanto al nastro), disegna il rullo VAL e scrive il valore e ogni marca col suo giudizio; dalla 1.5.1 per una ricognizione l'esito, il voto e il valore sugli EEI, uno per riga (prima stampava il valore del nodo 108, anche 0) |
 | `--libretto [<file>]` | dalla 1.9.0, senza finestra: stampa il libretto, un volo per riga, e i totali. Senza il file, quello in uso (`libretto=` in `replay/opzioni.txt`), e sotto l'elenco degli altri: numero, nome, sortite, ore. Non scrive niente; esce con 1 se il file non è un libretto o non si legge |
 | `--pilota "NOME"` | dalla 1.9.0, senza finestra: sceglie il libretto in cui si scrivono i prossimi voli (§E6.3.10). Se uno ha già quel nome lo mette in uso; se quello in uso è senza nome glielo dà; altrimenti ne crea uno. Dice che cosa ha fatto. Con un nome non valido non scrive niente ed esce con 1 |
+| `--obiettivi [<file>]` | dalla 1.10.0, senza finestra: gli obiettivi di quel libretto (senza il file, quello in uso), per categoria: presi con grado, data e missione, poi l'avanzamento degli altri; i nascosti non presi solo contati; il conto in fondo. Segue `--dati`. Non scrive niente; esce con 1 se il file non è un libretto o il catalogo è sbagliato |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
 Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.prz` dall'orologio del calcolatore
@@ -448,6 +450,7 @@ N|nome=Falco
 | la prima | col primo volo | il numero è la versione **del formato**: non cambia con quella del gioco. Un numero più alto si legge per quel che si capisce, e non ci si scrive |
 | `N` | quando il pilota dà o cambia il nome | vale l'ultima. Nessuna: il libretto è senza nome. Può arrivare dopo molti voli, e i voli restano suoi |
 | `S` | a fine volo, dopo il nastro e prima del debriefing | la stessa chiave non entra due volte |
+| `O` | dalla 1.10.0, quando un obiettivo è preso (§E6.3.11) | una per grado, mai due volte; non si toglie |
 | `V` | al rapporto del tavolo luminoso consegnato, se il giudizio è cambiato | solo i campi cambiati; vale l'ultima per quella chiave. La riga `S` non si tocca |
 | altre | — | di versioni future: si conservano, come i campi sconosciuti |
 
@@ -561,6 +564,89 @@ tratto rigiocato dal nastro. Un volo che non dice la notte o il confine resta fu
 va sul nastro, e chi lo rivede finisce allo stesso passo. Poi la stessa `fine_volo()` di sempre. Con una fine già in arrivo il comando non vale (`Missione::passo`), e il gioco fa passare il volo fino a 3 s veri; se non basta,
 il volo si perde e lo dice su `stderr`. In ogni altra fase non fa niente.
 
+### E6.3.11 Il catalogo degli obiettivi (*nodo 118, 1.10.0*)
+
+`data/obiettivi/*.toml`: un file per categoria, 42 serie in tre gradi e 58 singoli, 184 in tutto. Codice: `app/obiettivi.*` (il catalogo, le condizioni, chi valuta), `app/scena_libretto.cpp` (quando). Progetto e ragioni: `docs/17` §4. La
+cartella **non entra in `impronta_dati`** e la simulazione non la legge: cambiare il catalogo non tocca né un volo né un nastro. Le soglie sono PROPOSTA DI GIOCO.
+
+**Una voce.**
+
+```toml
+[categoria]            # una per file
+id = "ombra"
+nome = "Ombra"
+ordine = 1
+
+[[serie]]              # tre gradi: bronzo, argento, oro
+id = "sotto_il_crinale"
+nome = "Sotto il crinale"
+testo = "Minuti oltre il confine, sotto i 150 metri dal suolo e senza una traccia addosso"
+conta = "somma"
+campo = "ombra_bassa_s"
+scala = 60
+unita = "min"
+gradi = [10, 45, 120]
+
+[[singolo]]            # uno solo
+id = "perduto_di_vista"
+nome = "Perduto di vista"
+testo = "Una riuscita con almeno un minuto in traccia, e nessuna traccia negli ultimi dieci minuti"
+voli = "riuscite"
+condizioni = ["traccia_s >= 60", "durata_s - ultima_traccia_t >= 600"]
+```
+
+| Chiave | Valori | Se manca |
+|---|---|---|
+| `id` | minuscole, cifre e `_`; unico in tutto il catalogo. **Non si cambia più**: è quello scritto nei libretti | errore |
+| `nome`, `testo` | quello che legge chi gioca | errore |
+| `nascosto` | `true`: finché non è preso, si vede solo nel conto della categoria | `false` |
+| `generi` | elenco fra `missione`, `veloce`, `editor`, `esercizio`, `libero` | `missione` e `veloce` |
+| `voli` | `valide`; `riuscite`; `anche_perse` (valide, e l'aereo perso non le cancella) | `valide` |
+| `condizioni` | elenco: tutte vere nello stesso volo | nessuna, oltre a quelle di `voli` |
+| `conta` | `voli`: quanti; `somma` di `campo`; `diversi`: valori diversi di `campo`; `record`: il migliore `campo` di un volo solo; `fila`: voli di fila; `uguali`: lo stesso valore di `campo` più volte; `dopo`: voli dopo un altro, con lo stesso `campo`, che soddisfaceva le condizioni di `prima` | `voli` |
+| `campo` | un campo della riga `S` (§E6.3.10) | serve a tutti i modi, tranne `voli` e `fila` |
+| `verso` | solo per `record`: `almeno` o `al_piu` | errore, per un record |
+| `scala`, `unita` | quanto vale nel libretto un'unità dei gradi (60 per i minuti, 1000 per i chilometri), e come si chiama | 1; nessuna |
+| `prima` | elenco di condizioni, solo per `dopo` | errore, per `dopo` |
+| `gradi` (serie) | tre soglie, ognuna più difficile di quella prima | errore |
+| `quanti` (singolo) | la soglia | 1 |
+
+**Una condizione** è `campo segno valore`. I segni: `=`, `!=`, `<`, `<=`, `>`, `>=`.
+
+- Il valore è un numero, `si` o `no`, una parola, o un altro campo: `lasciate < imbarcate`. Con `a|b|c` ne basta una.
+- A sinistra anche una differenza fra due campi: `durata_s - notte_s >= 60`.
+- ` oppure ` fra due confronti: `fuoco_subito >= 1 oppure illuminato_s >= 10`.
+- Su `armi_a_segno`, che è un elenco di nomi, `=` vuol dire **tutti** fra quelli scritti e `!=` nessuno. I campi composti (`armi`, `radar`, `fuoco`) non si confrontano.
+- **Un campo assente non soddisfa mai**, nemmeno `= 0`.
+
+**Le definizioni**, aggiunte da sole a ogni voce.
+
+| | Condizioni |
+|---|---|
+| **valida** | `genere` fra quelli chiesti, `regole_std` = sì, `ripreso` = no, `aereo_perso` = no, nessuna escalation |
+| **escalation** | `guerra` = sì; oppure, in guerra limitata, `scoppi_fuori` o `protetti` più di zero: lì è la guerra che si allarga. Non si chiede agli esercizi, che non hanno il campo |
+| **riuscita** | valida, `esito` = 1 e `lampada` = no: chi si ferma alla lampada rossa in testata pista ha obbedito, ma non ha volato |
+
+**Gli errori.** Una chiave, un campo, un segno, una parola o un grado sbagliati, un identificativo ripetuto: il catalogo **non si carica**, e il messaggio comincia con `file:riga:`. `--obiettivi` esce con 1; il gioco lo scrive su `stderr` una volta e
+si vola senza obiettivi. I nomi di missioni, tempi e armi vengono dai dati: li controlla la prova del catalogo, non il caricamento.
+
+**Le righe `O`.** Una per grado, nel libretto:
+
+```
+O|obiettivo=antenne_mute|grado=1|chiave=6A78DFAAD2A08B30.28775.1986.porta_aperta|quando=20261224_213000
+```
+
+`grado`: 1 bronzo o l'unico di un singolo, 2 argento, 3 oro. `chiave` e `quando` sono del volo che l'ha dato, anche se la riga si scrive dopo. Mai due volte lo stesso grado. Un preso **resta preso**: se una versione futura alza la soglia o toglie l'obiettivo, la riga vale ancora. La
+1.9.0 non le conosce: le conserva e continua lo stesso libretto.
+
+**Chi valuta** (`valuta`): una funzione pura del catalogo e delle righe del libretto, con le rettifiche `V` già applicate. Niente file né orologio. Rifà il conto dall'inizio ogni volta, e restituisce lo stato di ognuno (gradi presi, valore, prossima soglia) e le sole righe `O` che mancano.
+Per questo i voli della 1.9.0 contano, e una scrittura mancata si recupera al volo dopo.
+
+**Quando si scrive** (`ScenaMissione::segna_obiettivi`). In `fine_volo()`, dopo la riga `S`, nel libretto fissato al decollo. Se c'è pellicola da leggere il tavolo luminoso si può riaprire dal debriefing e l'esito cambia: allora quelle di questo volo si tengono in memoria (`obiettivi_presi()`),
+si rivalutano a ogni rapporto consegnato, e si scrivono quando si lascia il debriefing: con Invio, col gioco chiuso, o col volo dopo. `giudizio_fermo()` dice se è successo. Un volo ripreso non ne scrive. Senza poter scrivere, un messaggio su `stderr`.
+
+**Un volo solo** (`nel_volo`). Per ogni condizione: soddisfatta, ancora possibile, perduta. Ogni campo sa se può solo crescere, solo calare, se è fisso o se si sa alla fine. `ScenaMissione::fatti_adesso()` raccoglie i fatti di un volo in corso senza toccarlo. Servono al quaderno e al segno in volo che verranno: oggi nessuna schermata li usa.
+
 ## E6.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
@@ -644,6 +730,9 @@ In `engine/test/prove_replay.cpp`, salvo dove detto.
 - **`prove_correzioni_117.cpp`** (*nodo 117, 1.9.0*), nove casi: la seconda sortita di una partita contro la stessa in una partita nuova dallo stesso stato del teatro (impronta a ogni passo, voto, penalità, riga del libretto, registro, teatro), col pilota di
   prova e coi comandi lasciati premuti; la bomba di un volo che non pesa sul voto di quello dopo; il volo dopo un ammaraggio; CHIUDI IL VOLO dalla pausa con tastiera e mouse a sei durate, uguale al tasto `E`, e con la fine già in arrivo; l'autodifesa a regola accesa e spenta e nella scena che prepara un nastro
   della 1.8.0; ESCI DAL GIOCO in un volo ripreso.
+- **`prove_obiettivi_118.cpp`** (*nodo 118, 1.10.0*): il conto del catalogo, categoria per categoria; un testimone e un quasi per ognuno dei 184 gradi, e ogni condizione guastata da sola; regole cambiate, ripreso, editor, escalation, aereo perso, lampada e campo assente
+  su ogni obiettivo; il catalogo sbagliato in 33 modi, con file e riga, e la cartella che non c'è; il ricalcolo che non aggiunge; il preso che resta preso; le condizioni di un volo in corso; le righe `O` con la sola lettura e il disco pieno; i voli della 1.9.0, due piloti, il volo ripreso; la ricognizione col tavolo riaperto;
+  chiedere i fatti in volo non cambia l'impronta; 1.10.0 viene dopo 1.9.0.
 - **`prove_libretto_117.cpp`** (*nodo 117, 1.9.0*), ventiquattro casi, più uno in `prove_libretto_117_finestra.cpp` con SDL e il driver finto: il nome (24 caratteri, `|`, controlli, UTF-8 rotto; maiuscole con accenti e cirillico), due nomi due file, il nome dato dopo i primi voli, cambiato, ripetuto; le opzioni senza libretto, con uno che non c'è o storto (`../x`); la stessa chiave in un altro libretto; i valori coi
   separatori; assente e zero; il file nuovo, a metà, futuro, estraneo, in sola lettura, col disco che finisce; la rettifica e i totali; un volo una riga, un nastro rivisto nessuna, un volo ripreso la sua; la finestra chiusa in volo, in pausa e con le
   opzioni aperte, con lo stesso teatro di CHIUDI IL VOLO; «Porta aperta» con la stessa impronta a raccolta accesa e spenta, e i campi uguali alle formule del SOMMARIO; il nastro rigiocato che racconta gli stessi fatti, e il volo dopo che non eredita quelli di prima; la ricognizione col tavolo e le sue rettifiche; la guerra nuova.
