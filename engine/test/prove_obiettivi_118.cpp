@@ -102,10 +102,10 @@ struct Testimone {
     Modo modo = voli;
     std::vector<double> soglie;
     std::string volo;                 // quello che serve, oltre al volo riuscito; «;» fra i campi
-    std::vector<std::string> quasi;   // ognuna, messa sopra, lo guasta: una per condizione, appena di là dalla soglia
-    std::string campo;                // quello che si somma, si confronta o si conta
+    std::vector<std::string> quasi = {};   // ognuna, messa sopra, lo guasta: una per condizione, appena di là dalla soglia
+    std::string campo = {};           // quello che si somma, si confronta o si conta
     double passo = 1.0;               // l'appena di meno, o di più
-    std::vector<std::string> valori;  // diversi, uguali, dopo: i valori del campo
+    std::vector<std::string> valori = {};   // diversi, uguali, dopo: i valori del campo
 };
 
 const std::vector<Testimone>& testimoni() {
