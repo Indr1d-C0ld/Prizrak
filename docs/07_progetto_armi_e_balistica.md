@@ -1233,6 +1233,99 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 
 **Fine del nodo:** si vola, si chiude, la riga c'è; rivedere il nastro non ne aggiunge; i nastri vecchi restano fedeli.
 
+#### Nodo 118 — Gli obiettivi (1.10.0)
+
+> *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; 99 nastri di riferimento in `prova_a_mano/nastri_riferimento/` del repo principale, gli ultimi `v1.9.0_pilota.prz` e `v1.9.0_guerra_pacchetto.prz`, più `data/regia/porta_aperta.prz`), poi:
+>
+> **Compito:** il nodo B di `docs/17` (voce **H11** di `docs/09`). Il catalogo dei 184 obiettivi diventa dati, il gioco li valuta dalle righe del libretto e segna quelli presi. **Nessuna schermata e nessuna notifica (sono del nodo D), nessuna regola in `RegoleVolo`: la simulazione non cambia di un bit e il formato del nastro nemmeno.** Versione **1.10.0**. Lavori nel tuo worktree, sul ramo del nodo. Il worktree non ha `tools/deps`: collegamento simbolico verso `/media/randolph/Data/Claude/melchior-f19_f117/tools/deps`, da togliere prima della consegna. Compila per prima cosa il motore com'è e metti da parte quel binario 1.9.0, coi suoi dati, per i confronti. In parallelo un'altra sottosessione fa il nodo 119 (le spille): non toccare `tools/stile` né `data/stile`.
+>
+> **Decisioni dell'utente (24/12/2026, `docs/17` §8):**
+> - **184 obiettivi**: 42 serie in tre gradi (bronzo, argento, oro) e 58 singoli. Cresceranno coi sistemi: aggiungerne uno deve voler dire aggiungere dati;
+> - **con le regole cambiate dalle opzioni non si prendono**: ore e sortita si registrano lo stesso;
+> - **20 nascosti**: si vedono la categoria e un «?», non la condizione né il nome;
+> - la notifica arriva **a terra**; in volo solo con un'opzione, spenta di serie. Riguarda il nodo D, ma le funzioni di questo nodo devono bastargli.
+>
+> **Da leggere:** `docs/17` §2.3, §2.4, §4 per intero, §5.5, §6, §8, §9; `prova_a_mano/consegne/nodo_117/nodo_117_consegna.md` §1(a), §3, §12, §13 (che cosa vale ogni campo, e quando è assente); `engine/app/fatti_sortita.*`, `libretto.*`, `scena_libretto.cpp`; `scena_missione.cpp` (`fine_volo`), `scena_tavolo.cpp` (`chiudi_rientro`, `rigiudica`); `main.cpp` (`--libretto`, `--pilota`); `replay.cpp` (`impronta_dati`).
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice.** Scrivi nella consegna:
+>    - (a) per **ognuno dei 100** (serie e singoli): i campi che usa, che cosa succede quando uno è assente, se il gioco **può davvero** produrre quei valori e da dove lo sai (codice, dato, volo o nastro). Attenzione ai casi già visti: `emesso_oltre_s` comprende il radioaltimetro, acceso di serie; `primari_tot` nei fogli coi compiti conta i tratti; `scarto_min_m` manca senza un primario; `negabilita` e `visti` mancano in addestramento. In dubbio dal progetto: `fra_i_temporali`, `ogni_cielo`, `luna_rossa`, `sotto_la_cupola`, `aliante`;
+>    - (b) il rovescio: quali si prenderebbero **senza fare niente di particolare**, per esempio in una missione dove quel rischio non c'è;
+>    - (c) quando il giudizio di un volo è definitivo: alla fine del volo, dopo il tavolo luminoso, o quando si lascia il debriefing (o il gioco) senza consegnare il rapporto. Un obiettivo preso non si toglie più: si valuta solo a giudizio fermo;
+>    - (d) che cosa fa la 1.9.0 con un libretto che ha già righe `O`: le conserva? continua a scriverci?
+>    - (e) **la 1.10.0 è la prima versione con due cifre in mezzo**: cerca ogni posto che confronta, ordina, taglia o scrive in spazio fisso una versione (motore, testa del nastro, `scena_replay.cpp`, prove, strumenti), e prova che `1.10.0` viene dopo `1.9.0`.
+>    Se un punto tocca impronta, nastri o formato del nastro, **fermati e riferisci**.
+> 1. **Il catalogo** in `data/obiettivi/*.toml`, un file per categoria: identificativo (quello di `docs/17` §4.3, che non cambierà più), nome, testo della condizione per chi gioca, nascosto o no, gradi, e la condizione **come dato**: campo, confronto, valore, e come si conta (il volo singolo, i voli che la soddisfano, la somma, i valori diversi, la storia). Un linguaggio piccolo, con i soli casi che il catalogo usa. **Un campo, un confronto o una chiave sconosciuti fermano il caricamento** con file e riga. La cartella non entra in `impronta_dati`.
+> 2. **Chi valuta**: funzioni pure dalle righe del libretto e dal catalogo, senza file e senza orologio:
+>    - quali obiettivi e gradi sono presi, con quale volo;
+>    - per ognuno l'**avanzamento** (quanto e su quanto), che servirà a colorare la spilla a matita;
+>    - per un volo solo, quali condizioni sono già soddisfatte, ancora possibili o perdute: servirà alla riga della pausa e al segno in volo del nodo D.
+>    Le definizioni di **valida**, **riuscita** e le cancellazioni (escalation, aereo perso, unica eccezione «A piedi») sono quelle di `docs/17` §4.1. **Un campo assente non soddisfa mai una condizione, nemmeno `= 0`.** Un volo ripreso o con le regole cambiate non dà obiettivi.
+> 3. **Le righe `O`** nel libretto in uso al decollo, una per grado preso, in solo aggiunta: `O|obiettivo=antenne_mute|grado=3|chiave=…|quando=…` (campi `nome=valore`, come le altre righe). Lo stesso grado non entra due volte. Un preso resta preso anche se una versione futura cambia la soglia o toglie l'obiettivo.
+> 4. **I voli già scritti con la 1.9.0 contano**: al primo volo, o con `--obiettivi`, le righe che ci sono già danno i loro obiettivi, ognuno col volo che lo ha fatto prendere. `--obiettivi` da solo legge e non scrive.
+> 5. **`--obiettivi`** (e `--obiettivi <file>`): stampa per categoria i presi (grado, data, missione), poi l'avanzamento degli altri; i nascosti non presi solo come numero per categoria; in fondo il conto.
+> 6. **Prove** (`engine/test/prove_obiettivi_118.cpp`):
+>    - **un testimone e un quasi per ognuno dei 184**: fatti che lo fanno scattare e fatti vicini, a un passo dalla soglia, che non bastano. Meglio una tabella di dati che 184 prove scritte a mano;
+>    - il conto del catalogo: 42, 58, 20, 184, e gli undici totali di `docs/17` §4.4;
+>    - catalogo con un campo, un confronto, una chiave o un grado sbagliati: il caricamento si ferma e dice dove;
+>    - ricalcolare dà gli stessi obiettivi della prima volta, qualunque sia il numero di volte;
+>    - regole cambiate, volo ripreso, editor, escalation, aereo perso, campo assente;
+>    - una ricognizione: niente prima del tavolo, giusto dopo la rettifica, e niente che resti preso per un giudizio poi cambiato;
+>    - due piloti: gli obiettivi di uno non passano all'altro;
+>    - un libretto della 1.9.0 letto e continuato; uno della 1.10.0 letto e continuato dal binario 1.9.0;
+>    - file in sola lettura o disco pieno: il debriefing si apre lo stesso;
+>    - «Porta aperta» con l'impronta **`6A78DFAAD2A08B30`** invariata. **Se cambia, fermati e riferisci**;
+>    - i nastri di riferimento tutti fedeli, ognuno in un processo suo, più processi insieme; i `.tav` con gli stessi valori (1.4.0: 40 marche, −0,8652; 1.5.0 e 1.5.1: RIUSCITA, voto 4, 6,3537); `tools/verifica_slice/verifica.sh engine/build` coi 43 avvii; la suite completa. Le prove lunghe si dividono in fette indipendenti lanciate insieme, senza toglierne nessuna; una prova nuova punta a stare sotto il minuto. Se una prova vecchia cade, si guarda perché: non si attribuisce al carico senza averla rilanciata da sola.
+> 7. **Le soglie, misurate.** Rigioca i nastri di riferimento raccogliendo i fatti, senza scrivere libretti, e metti nella consegna, per ogni campo usato da una soglia, minimo, mediana e massimo, e quali obiettivi prenderebbe ognuno. Sono voli di prova, non di una persona: servono a trovare soglie impossibili o regalate. **Correggi solo quelle dimostrate impossibili o regalate**, dicendo prima e dopo; le altre proposte restano nella consegna. Un obiettivo che il gioco non può dare si toglie dal catalogo solo se non c'è un modo onesto di aggiustarlo, e lo si dice.
+> 8. **Misura** il tempo di caricamento del catalogo e di una valutazione con mille voli nel libretto, col carico della macchina scritto accanto. Alla fine del volo non si deve sentire.
+> 9. **Versione e documenti:** versione **1.10.0** in `engine/CMakeLists.txt`; manuale, volume 1 (capitolo 15 o uno nuovo: che cosa sono gli obiettivi, quando si prendono e quando no, l'elenco per categoria **senza svelare i nascosti**, `--obiettivi`) e volume 2 (il formato del catalogo, le righe `O`, le definizioni); `docs/17` dove il catalogo cambia; README della radice (la 1.10.0 in breve, i numeri, il foglio delle spille dichiarato bozzetto) e del motore; indici.
+>
+> **Non fare:**
+> - schermate, cartoncini, suoni, il segno in volo, il disegno delle spille, `.tel`, importazione dei nastri vecchi;
+> - obiettivi nuovi oltre i 184: le idee vanno nella consegna;
+> - premiare un conto di aerei abbattuti, mezzi distrutti o morti;
+> - cambiare il formato del nastro, `teatro.txt`, una regola o le righe `S`, `V`, `N`;
+> - inviare dati fuori dal computer; lanciare `tools/modelli/costruisci.py` o toccare `data/modelli`; modifiche a `docs/07` §7 e a `docs/09`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree:
+> - `nodo_118_consegna.md`: in breve, primo passo, punto per punto, dove il progetto sbagliava, soglie misurate e corrette, scelte da guardare, non provato, prove vecchie toccate, misure, file, righe per il LEGGIMI;
+> - `nodo_118_obiettivi.txt`: un libretto vero con le sue righe `O` e l'uscita di `--obiettivi`;
+> - `v1.10.0_pilota.prz`, registrato dopo l'ultimo ritocco. Il voto del pilota di prova su «Porta aperta» resta PARZIALE 3.
+
+**Fine del nodo:** si vola, si chiude, e il libretto dice quali obiettivi sono presi; ogni obiettivo si può prendere, o è stato tolto; i nastri vecchi restano fedeli.
+
+#### Nodo 119 — Le spille (nella 1.10.0)
+
+> *Preambolo comune* (qui serve soprattutto per le regole di stile e di processo: non tocchi la simulazione), poi:
+>
+> **Compito:** il nodo C di `docs/17` (voce **H11**). Le icone di tutti gli obiettivi: 100 soggetti, 27 già disegnati come bozzetti e **73 da disegnare**, la palette, e il file che il gioco leggerà. Entra nella **1.10.0** insieme al nodo 118, che va in parallelo: **non toccare `engine/`, `data/obiettivi`, il manuale, i README, i numeri di versione**. I testi per il README e il manuale li metti nella consegna.
+>
+> **Veste dell'utente:** pixel art estremamente dettagliata e curata, palette da 256 colori. Le 27 spille del foglio sono il punto di partenza, non ancora approvate una per una: le nuove devono sembrare della stessa mano, e l'utente giudicherà il foglio intero. Nessun generatore di immagini: **disegna il codice**.
+>
+> **Da leggere e da guardare:** `docs/17` §4.3 (soggetti), §5 per intero, §9; `docs/immagini/obiettivi/*.png`; `tools/stile/smalti.py` per intero; `tools/stile/bozzetti_obiettivi.py`, `palette.py`, `esporta_motore.py`, `tela.py`; in `docs/ricerca/` ciò che serve a disegnare giusto un oggetto (UPAZ, Beryoza, cestello, E-3, torre, strumenti).
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo.** Scrivi nella consegna:
+>    - (a) se gli indici **164–207** della palette della carta sono davvero liberi: cerca nel codice del motore ogni indice usato con quella palette, comprese le immagini e le tabelle caricate da file, e non solo nelle istantanee. Se uno è usato, cambia posto alle voci nuove e dillo;
+>    - (b) i 73 soggetti con l'oggetto, la rampa e la forma, e i **gruppi che rischiano di somigliarsi** (orologi e cronometri; carte, fogli e quaderni; aerei; radar e schermi; bengala e bombe): per ognuno che cosa lo distingue a 48 punti.
+> 1. **I 73 soggetti** in `smalti.py`, 48 × 48, con le regole di §5: un oggetto solo e riconoscibile, luce dall'alto a sinistra, contorno scuro, ombra di un gradino sullo smalto, retino solo sullo smalto, margine di un pixel, forma della categoria, metallo del grado. Nessuna decorazione vera copiata, nessun nome o stemma vero. Rivedi anche i 27 se accanto ai nuovi stonano.
+> 2. **Guardale una per una a 48**, a grandezza vera, prima che ingrandite, e poi tutte insieme. Se non si capisce che cos'è senza leggere il nome, ridisegna. Scrivi nella consegna quali hai rifatto e perché, e quali restano le più deboli.
+> 3. **La palette**: le 44 voci in `palette.py` e in `data/stile/palette_carta.pal`, esportate con `esporta_motore.py`. Gli altri file di `data/stile` devono restare identici al byte: controllalo.
+> 4. **Il file**: `data/stile/spille.bin`, un byte per pixel, con testa, versione del formato, e per ogni spilla identificativo, categoria e grado; più le undici forme nascoste. Formato descritto in testa allo strumento che lo scrive, lettura e scrittura provate. Stesso ingresso, stesso file al byte.
+> 5. **I controlli** nello strumento, che fallisce se uno non passa: nessuna mancante rispetto a §4.3 (e a `data/obiettivi/*.toml` quando c'è); nessuna uguale a un'altra né troppo vicina (misura la distanza fra soggetti e guarda le coppie peggiori); solo indici della palette; margine; soggetto centrato.
+> 6. **Il foglio intero**: `docs/immagini/obiettivi/` con tutte le spille per categoria a 48 × 48 su tele da 960 × 540, coi nomi, i nascosti compresi (è un foglio di lavoro: **segnalo**, nel README andrà una versione senza); un secondo gruppo a 96; gli stati a matita, a metà e nascosto. Le immagini vecchie che cambiano si rifanno.
+> 7. **Le schermate a terra** con la palette nuova: stessi colori di prima. Compila il motore com'è, fai le istantanee a terra coi dati vecchi e coi nuovi (briefing, carico, opzioni, debriefing con le sue pagine, tavolo, editor) e confronta i **colori** pixel per pixel. Prove della suite che confrontano palette o PNG: trovale ed elencale; se una cade solo per la tavolozza, dillo e non correggerla.
+>
+> **Non fare:** codice del motore, notifiche, schermate, suoni; servizi o generatori esterni; `tools/modelli/costruisci.py`, `data/modelli`; modifiche a `docs/07` e a `docs/09`.
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree: `nodo_119_consegna.md` (in breve, primo passo, le spille rifatte, le più deboli, controlli, confronto delle schermate, scelte da guardare, non provato, file, testi per README e manuale) e `nodo_119_fogli/` coi fogli da mostrare all'utente.
+
+**Fine del nodo:** ogni obiettivo ha la sua spilla, si distinguono a 48 punti, le schermate a terra hanno i colori di prima, e **l'utente ha guardato il foglio intero e approvato**.
+
 #### Correzione 1.5.1 — Le piccole incoerenze della ricognizione
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; nastri di riferimento `prova_a_mano/nastri_riferimento/`, gli ultimi `v1.5.0_pilota.prz` e `v1.5.0_occhio_della_rhon.prz` col suo `.tav`), poi:

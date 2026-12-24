@@ -318,7 +318,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | H8 | Eventi in Lua isolato | V §15 | DA DECIDERE se serve ancora |
 | H9 | Difficoltà e regole di partita | README 45, 47 | DA VERIFICARE |
 | H10 | Enciclopedia interna, libretto di riconoscimento in volo, museo | mem, 04 §3.4 | DA FARE; licenze delle immagini storiche |
-| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). B e C possono andare prima del 113, D ed E dopo il 115 |
+| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). **B e C sono i nodi 118 e 119** (insieme nella 1.10.0, istruzioni in `docs/07`; decisioni dell'utente del 24/12/2026: 184 che crescono, notifica a terra, niente con le regole cambiate, 20 nascosti), D ed E dopo il 115 |
 | H12 | Addestramento: direttore dei voli che parla | 06 nodo 71 | DA FARE |
 
 ### 4.I Interfaccia, cockpit, carta
