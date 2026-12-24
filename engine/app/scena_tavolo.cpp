@@ -309,6 +309,7 @@ void ScenaMissione::chiudi_rientro() {
             std::fprintf(stderr, "prizrak: %s\n", e.what());
         }
     }
+    rettifica_libretto();   // 1.9.0
 }
 
 // --- i comandi ---

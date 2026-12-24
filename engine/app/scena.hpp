@@ -143,6 +143,8 @@ public:
     // Le opzioni, se la scena le tiene: la piattaforma ne applica la parte sua (uscita, sonoro, comando)
     virtual const Opzioni* opzioni() const { return nullptr; }
     virtual bool chiede_uscita() const { return false; }   // dal menù di pausa
+    // 1.9.0 (nodo 117): il gioco si chiude, dalla finestra o dalla pausa. Chi ha un volo in corso lo chiude come «CHIUDI IL VOLO»; gli altri non fanno niente
+    virtual void gioco_chiuso() {}
     virtual bool in_cattura() const { return false; }      // la pagina aspetta un tasto da assegnare
     virtual void file_ricevuto(const std::string&) {}      // un file trascinato sulla finestra
     // 1.8.0: su uno schermo dove i pixel interi coprono poco, chiedere una volta se riempirlo (grafica/schermo.hpp). Chi non ha opzioni non chiede

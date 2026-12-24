@@ -977,6 +977,7 @@ void ScenaMissione::fine_volo() {
     registro_.testa.impronta_finale = impronta();
     registro_.testa.fine = static_cast<std::uint8_t>(missione_->fine());
     bool allargata = false;
+    std::optional<FattiVolo> fatti;   // 1.9.0: gli stessi del giudizio, per il libretto
     {
         const EsitoProve e = volo_->esito_prove();
         // 1.5.0 (regola ricognizione_109): una ricognizione ha il voto di base dal valore dell'informazione: si giudica prima del gradino. Il
@@ -986,7 +987,8 @@ void ScenaMissione::fine_volo() {
         if (voto_acceso()) {
             // 0.86 (regola voto_086): il volo giudicato secondo il gradino. Le penalità col nome della regola, il passaggio di gradino, il coefficiente
             const Gradino g = gradino_del_volo();
-            const Giudizio q = giudica_volo(raccogli_fatti(*missione_, *volo_, g, tensione_giudizio_));
+            fatti = raccogli_fatti(*missione_, *volo_, g, tensione_giudizio_);
+            const Giudizio q = giudica_volo(*fatti);
             missione_->prove_finali(e.negabilita, q.passaggio && !guerra_del_gradino(g));
             allargata = q.passaggio && g == Gradino::guerra_limitata;
             missione_->giudizio_del_gradino(q);
@@ -1004,6 +1006,7 @@ void ScenaMissione::fine_volo() {
     rientro_ = Rientro::chiuso;
     if (rientro_al_tavolo_ && volo_->regole().tavolo_108 && materiale_del_volo() && !missione_->addestramento()) apri_rientro();
     ultimo_replay_.clear();
+    raccogli_libretto(fatti);   // 1.9.0: prima che il teatro vada avanti, che cambia il gradino
     // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
     if (!ordini_.empty() && !missione_->addestramento()) {
         // la tensione delle forze della missione era un'ipotesi del volo: al teatro resta quel che il volo ha aggiunto
@@ -1033,6 +1036,7 @@ void ScenaMissione::fine_volo() {
         // un disco pieno non deve togliere il debriefing
         std::fprintf(stderr, "prizrak: %s\n", e.what());
     }
+    scrivi_libretto(quando);   // 1.9.0
 }
 
 double ScenaMissione::quota_libera(int giorno, double ora_s, double q0) const {
@@ -1266,6 +1270,9 @@ void ScenaMissione::prepara_eventi(int giorno, Gradino gradino, int sortite) {
 
 void ScenaMissione::nuova() {
     rientro_ = Rientro::chiuso;   // 1.4.0
+    ripreso_ = false;   // 1.9.0
+    fatti_sortita_ = {};
+    nel_libretto_ = false;
     applica_partenza();
     previsto_fatto_ = false;   // 0.94: il traffico previsto si rifà col decollo nuovo
     scatti_attesi_.clear();
@@ -1293,6 +1300,9 @@ void ScenaMissione::nuova() {
     if (da_base_) volo_->imposta_partenza_a_terra(dm_.partenza[0], dm_.partenza[1], dm_.partenza[3], carburante_al_decollo());
     else volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
+    conta_.azzera(dati_, volo_->terreno());   // 1.9.0: il libretto conta dal decollo
+    fissa_libretto();   // 1.9.0: la riga va nel libretto in uso al decollo
+    grilletto_arma_tenuto_ = false;   // 1.9.0: il grilletto tenuto alla fine del volo di prima
     // l'addestramento non è una sortita: si vola nel teatro in pace, senza quel che la guerra ha già rotto, e il teatro non cambia
     const bool addestra = dm_.esercizio.attivo();
     const StatoTeatro vuoto{};
@@ -1534,16 +1544,23 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 riga_pausa_ = 0;
                 break;
             }
+            // 1.9.0: il passo di chi chiude il volo dalla pausa ha i comandi fermi e la fine a comando, come il tasto E e come gioco_chiuso(), uguali per il
+            // volo e per il nastro. Fino alla 1.8.0 la fine non andava sul nastro, che quindi non finiva allo stesso passo; e il clic sulla riga del menù
+            // arrivava in cabina
+            ComandiBanco fine;
+            fine.fine_missione = true;
+            const ComandiBanco& cc = chiudi_volo_ ? fine : c;
+            chiudi_volo_ = false;
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
-            ComandiBanco cv = RegistroComandi::puliti(c);
+            ComandiBanco cv = RegistroComandi::puliti(cc);
             RegistroComandi::risolvi_grilletto_arma(cv, volo_->vpu(), grilletto_arma_tenuto_);   // 0.79, B3: prima del volo e del nastro
-            if (c.visiera) volo_->cambia_visiera();   // come la lampada: non è sul nastro
-            if (c.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
+            if (cc.visiera) volo_->cambia_visiera();   // come la lampada: non è sul nastro
+            if (cc.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
             volo_->passo(cv, dt);
-            missione_->passo(*volo_, dt, c.fine_missione || chiudi_volo_);
+            missione_->passo(*volo_, dt, cc.fine_missione);
+            conta_.passo(*missione_, *volo_);   // 1.9.0: legge soltanto
             if (const std::string g = missione_->prendi_guasto(); !g.empty()) volo_->guasto_esercizio(g);   // l'istruttore (nodo 72): dal passo dopo
             if (const std::string f = missione_->prendi_frase(); !f.empty()) volo_->radio_della_stazione(f);   // 0.87: la stazione dice del tratto appena chiuso, dal passo dopo
-            chiudi_volo_ = false;
             figurine_del_volo();   // solo disegno: non tocca la simulazione
             ComandiBanco nastro = cv;
             nastro.cursore_hud = volo_->brandeggio_al_cursore();   // dove è andato il brandeggio (0.76): il nastro non sa più se veniva dai tasti o dal mouse

@@ -162,6 +162,7 @@ void VoloProva::scoppio_ordigno(const Ordigno& b) {
         lampo(b.ex, b.ey, b.ez, 2500.0, 20.0, 0.4);
     }
     impatti_.push_back({b.ex, b.ey, b.ez});
+    const ScriviImpatto diario(*this, b.d->nome, b.ex, b.ey);   // 1.9.0
     t_ultimo_impatto_ = static_cast<double>(passi_) / 60.0;
     std::string dove;
     if (punto_) dove = " · A " + numero(std::hypot(b.ex - (*punto_)[0], b.ey - (*punto_)[1]), 0) + " M DAL PUNTO";

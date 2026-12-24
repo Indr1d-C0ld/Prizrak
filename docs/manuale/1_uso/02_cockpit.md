@@ -502,13 +502,15 @@ Non si regolano bombe, guida e sgancio, né i limiti della torretta e le prestaz
 
 **Joystick.** Si vede il primo collegato, col profilo che gli tocca. A destra i suoi assi e pulsanti, in diretta. Per ogni comando di volo e della mira: a destra della voce si assegna, muovendo l'asse fino in fondo; a sinistra si inverte. Zona morta e curva di cloche e pedaliera. Il cappello muove la mira, o niente. Un joystick col profilo generico, al primo cambiamento, ne prende uno suo: gli altri non cambiano. La leva della manetta comanda solo quando si muove: finché è ferma restano buoni i tasti e il mouse, e all'inizio del volo le manette non saltano.
 
+**Chi vola** (*dalla 1.9.0*). Non è ancora nella pagina: il libretto in uso è la riga `libretto=` di `replay/opzioni.txt`, un numero, e lo sceglie `prizrak --pilota "NOME"` (capitolo 15, §15.8). VALORI DI SERIE non lo tocca.
+
 **Le copie.** Quel che cambi è subito in `replay/comandi.toml`, la tua copia personale, ed è quella che il gioco usa. **SALVA COPIA** ne fa un'altra in `replay/profili/profilo_N.toml`; il pulsante col nome del profilo gira fra le copie e carica quella. I file si possono rinominare: il nome è quello che compare. VALORI DI SERIE torna ai comandi distribuiti e toglie la copia personale, non le altre.
 
 Il gamepad e le tastiere dedicate si cambiano ancora solo nel file.
 
 ## 2.11 La pausa
 
-*Nodo 46, versione 0.46.0.* `P`, o `Esc` quando non c'è una zona ingrandita da richiudere, ferma il volo: il tempo non passa, la missione non conta, il nastro non vede niente. Il menù: **RIPRENDI** (anche `Esc` e `P`), **OPZIONI** (anche `O`), **CHIUDI IL VOLO**, che va al debriefing, **ESCI DAL GIOCO**. Si sceglie col mouse, o con le frecce e `Invio`. Da quando c'è la pausa, in volo `Esc` non chiude più il programma di colpo.
+*Nodo 46, versione 0.46.0.* `P`, o `Esc` quando non c'è una zona ingrandita da richiudere, ferma il volo: il tempo non passa, la missione non conta, il nastro non vede niente. Il menù: **RIPRENDI** (anche `Esc` e `P`), **OPZIONI** (anche `O`), **CHIUDI IL VOLO**, che va al debriefing, **ESCI DAL GIOCO**. Si sceglie col mouse, o con le frecce e `Invio`. Da quando c'è la pausa, in volo `Esc` non chiude più il programma di colpo. *Dalla 1.9.0* anche ESCI DAL GIOCO e la chiusura della finestra salvano il volo, come CHIUDI IL VOLO (capitolo 15, §15.1); in un volo ripreso da un replay, dove fino alla 1.8.0 ESCI DAL GIOCO non faceva niente, ora esce. E il nastro di un volo chiuso dalla pausa si rivede fino in fondo: prima il replay lo dava per diverso.
 
 ## 2.12 Il TCA Sidestick Airbus
 

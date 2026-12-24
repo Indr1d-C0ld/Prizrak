@@ -894,7 +894,8 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         segnali_riga_ = v.riga_segnali();
     }
     if (passi_ % 60 == 1 || fine_ != FineMissione::in_corso) {
-        const std::vector<FuocoNato> fuoco = v.fuoco_nato();
+        std::vector<FuocoNato> fuoco = v.fuoco_nato();
+        if (v.regole().autodifesa_190) std::erase_if(fuoco, [](const FuocoNato& q) { return q.su_altro; });   // 1.9.0: «Ti ha sparato» no; il lancio è già fra i fatti
         if (!fuoco.empty()) {
             nato_righe_.clear();
             std::vector<std::string> fatti;

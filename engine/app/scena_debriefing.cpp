@@ -524,18 +524,9 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         }
     }
     scrivi(t, ax + 6, ay + 22, !addestra ? titolo_sommario(dm_.nome, dm_.ordine, volo_->regole().correzione_0891) : m.esercizio().libero() ? std::string("volo libero") : "№ " + std::to_string(dm_.ordine) + ", «" + dm_.nome + "»", 2);
-    double km = 0.0, somma_agl = 0.0, min_agl = 1e9, v_max = 0.0, mach_max = 0.0, g_max = 0.0, g_min = 9.0, sotto300 = 0.0, sotto150 = 0.0, in_traccia = 0.0;
+    // 1.9.0 (nodo 117): gli stessi numeri del libretto (fatti_sortita.cpp)
     const auto& tel = m.telemetria();
-    for (std::size_t i = 0; i < tel.size(); ++i) {
-        const CampioneVolo& q = tel[i];
-        if (i > 0) km += std::hypot(q.x - tel[i - 1].x, q.y - tel[i - 1].y) / 1000.0;
-        const double agl = q.z - q.suolo;
-        somma_agl += agl, min_agl = std::min(min_agl, agl);
-        v_max = std::max(v_max, static_cast<double>(q.ias)), mach_max = std::max(mach_max, static_cast<double>(q.mach));
-        g_max = std::max(g_max, static_cast<double>(q.nz)), g_min = std::min(g_min, static_cast<double>(q.nz));
-        sotto300 += agl < 300.0, sotto150 += agl < 150.0;
-        in_traccia += q.tracce > 0;
-    }
+    const NumeriTraccia nt = numeri_traccia(tel);
     // 0.91.1: l'impaginazione del foglio, e la pagina che si vede. Con le fasi a pagine i numeri del volo stanno sulla prima
     const Sommario so = impagina_sommario();
     pagina_sommario_d_ = std::clamp(pagina_sommario_d_, 0, std::max(static_cast<int>(so.penna.size()) - 1, 0));
@@ -551,13 +542,13 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     };
     const double n = std::max(static_cast<double>(tel.size()), 1.0);
     voce("Durata", minuti_secondi(m.tempo()), 20);
-    voce("Percorsi", numero(km, 0) + " KM", 21);
-    voce("Sul suolo: media", numero(somma_agl / n, 0) + " M", 22);
-    voce("Sul suolo: minima", numero(tel.empty() ? 0.0 : min_agl, 0) + " M", 23);
-    if (!addestra) voce("Sotto 300 e 150 m", minuti_secondi(sotto300) + "  " + minuti_secondi(sotto150), 24);
-    voce("Velocità massima", numero(v_max * 3.6, 0) + " KM/H  M " + numero(mach_max, 2), 25);
-    voce("Fattore di carico", numero(g_min, 1) + " / " + numero(g_max, 1) + " G", 26);
-    if (!addestra) voce("In traccia", minuti_secondi(in_traccia), 27);
+    voce("Percorsi", numero(nt.km, 0) + " KM", 21);
+    voce("Sul suolo: media", numero(nt.somma_agl / n, 0) + " M", 22);
+    voce("Sul suolo: minima", numero(tel.empty() ? 0.0 : nt.min_agl, 0) + " M", 23);
+    if (!addestra) voce("Sotto 300 e 150 m", minuti_secondi(nt.sotto300) + "  " + minuti_secondi(nt.sotto150), 24);
+    voce("Velocità massima", numero(nt.v_max * 3.6, 0) + " KM/H  M " + numero(nt.mach_max, 2), 25);
+    voce("Fattore di carico", numero(nt.g_min, 1) + " / " + numero(nt.g_max, 1) + " G", 26);
+    if (!addestra) voce("In traccia", minuti_secondi(nt.in_traccia), 27);
     voce("Carb. al rientro", numero(m.carburante_finale(), 0) + " KG", 28);
     y += 3;
     if (addestra) {

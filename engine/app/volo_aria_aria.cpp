@@ -399,6 +399,7 @@ void VoloProva::parte_missile_aria(const Armeria::Voce& v, int baia, int bersagl
     Ordigno b;
     b.d = &d;
     b.id = ++bombe_lanciate_;
+    armi_sganciate_.push_back(v.d.nome);   // 1.9.0
     b.seme = static_cast<std::uint64_t>(b.id);
     b.massa = d.massa;
     b.x = pos[0], b.y = pos[1], b.z = pos[2];

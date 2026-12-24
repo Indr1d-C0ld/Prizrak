@@ -434,7 +434,9 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
         // 0.87 (regola compiti_087, D67, decisione dell'utente del 25/11/2026): per l'autodifesa conta solo il fuoco dell'avversario. Fino alla
         // 0.86 contava chiunque avesse sparato al Prizrak, anche i nostri (`fuoco_nato` li comprende dalla 0.84)
         const bool solo_avversario = v.regole().compiti_087;
-        const std::vector<FuocoNato> fuoco = solo_avversario ? v.fuoco_avversario() : v.fuoco_nato();   // in ordine di tempo
+        std::vector<FuocoNato> fuoco = solo_avversario ? v.fuoco_avversario() : v.fuoco_nato();   // in ordine di tempo
+        // 1.9.0 (regola autodifesa_190): un MIM-23B che la batteria ha lanciato per scelta contro un altro aereo non ha sparato a noi
+        if (v.regole().autodifesa_190) std::erase_if(fuoco, [](const FuocoNato& q) { return q.su_altro; });
         f.autodifesa = prima >= 0.0 && !fuoco.empty() && fuoco.front().t < prima;
         if (solo_avversario && !f.autodifesa && prima >= 0.0)
             if (const std::vector<FuocoNato> nostri = v.fuoco_dei_nostri(); !nostri.empty()) f.fuoco_solo_dei_nostri = nostri.front().t < prima;

@@ -473,6 +473,16 @@ public:
     };
     const std::vector<VoceRegistro>& registro() const { return registro_; }   // esiti (sgancio, impatti, missili)
     const std::vector<std::array<double, 3>>& impatti() const { return impatti_; }   // dove sono esplose le bombe
+    // 1.9.0 (nodo 117): di ogni impatto, allo stesso posto della lista, l'arma e se ha messo fuori uso o danneggiato qualcosa di militare. Un diario per
+    // il libretto: non entra nell'impronta. Un missile aria-aria c'è solo se è scoppiato a terra
+    struct ImpattoArma {
+        std::string arma;
+        double t = 0.0;
+        bool a_segno = false;
+    };
+    const std::vector<ImpattoArma>& impatti_armi() const { return impatti_armi_; }
+    // e le armi lasciate armate dalla partenza, una voce l'una nell'ordine, coi nomi di impatti_armi(): il conto di armi_lasciate(), per tipo
+    const std::vector<std::string>& armi_sganciate() const { return armi_sganciate_; }
     double tempo() const { return static_cast<double>(passi_) / 60.0; }   // dalla partenza (o da R)
 
     // --- aggancio e puntamento (nodo 76, regola aggancio_076; app/aggancio.*, volo_puntamento.cpp) ---
@@ -2590,6 +2600,7 @@ private:
     ProvaFirma prova_firma_;                  // nodo 89
     std::vector<Avvistamento> avvistamenti_;  // nodo 89
     std::vector<FuocoNato> nato_fuoco_hawk_;
+    FuocoNato* ultimo_hawk_su_di_noi();   // l'ultimo MIM-23B della lista che è per il Prizrak; niente, se non ce n'è
     std::vector<int> nato_radar_spenti_, nato_arm_visti_;
     std::map<int, int> nato_missili_al_lancio_;
     std::map<int, double> nato_rb_prima_, nato_ill_prima_;
@@ -2994,6 +3005,23 @@ private:
     double avviso_s_ = 0.0;
     std::vector<VoceRegistro> registro_;
     std::vector<std::array<double, 3>> impatti_;
+    std::vector<ImpattoArma> impatti_armi_;   // 1.9.0: accanto a impatti_
+    std::vector<std::string> armi_sganciate_;   // 1.9.0: una voce accanto a ogni ++bombe_lanciate_
+    int bersagli_colpiti(double x, double y) const;   // la roba militare fuori uso (2) o danneggiata (1), sommata; i velivoli a terra solo lì attorno
+    // Segna l'impatto appena aggiunto a impatti_, e all'uscita dal blocco guarda se c'è più roba colpita di prima. Legge soltanto
+    class ScriviImpatto {
+    public:
+        ScriviImpatto(VoloProva& v, const std::string& arma, double x, double y);
+        ~ScriviImpatto();
+        ScriviImpatto(const ScriviImpatto&) = delete;
+        ScriviImpatto& operator=(const ScriviImpatto&) = delete;
+
+    private:
+        VoloProva& v_;
+        std::size_t indice_;
+        double x_, y_;
+        int prima_;
+    };
     std::vector<int> guidate_;   // le bombe il cui cercatore ha visto la macchia
     double t_ultimo_impatto_ = -1e9;
     std::vector<Punto> rotta_;

@@ -40,11 +40,14 @@ struct Opzioni {
     // serie. Si può accendere, ed è segnata come quella delle altre missioni (RegoleVolo::nome_automatico): sul nastro va la regola del volo
     bool nome_automatico_ricognizione = false;
     RegolazioniBrandeggio brandeggio;
+    std::string libretto;            // 1.9.0: il libretto in uso, il numero di un file di replay/libretti/ (libretto.hpp); vuoto: il più basso. Lo sceglie `prizrak --pilota "NOME"`
 
     bool operator==(const Opzioni&) const = default;
     // Un file sbagliato non ferma niente: le righe che non capisce o fuori campo restano al valore di base
     static Opzioni leggi(const std::string& percorso, const Opzioni& base);
     void scrivi(const std::string& percorso) const;
+    // 1.9.0: cambia la sola riga del libretto in uso, e del resto del file non tocca niente (il file può anche non esserci). Falso se non riesce a scrivere
+    static bool scrivi_libretto(const std::string& percorso, const std::string& numero);
 };
 
 class PaginaOpzioni {
@@ -96,7 +99,7 @@ public:
     double velocita_asse(double deflessione) const;
     const Opzioni& opzioni() const { return o_; }
 
-    // Le scelte di serie. Restano la scala dei motori vecchi e la domanda già fatta: non sono scelte di chi gioca
+    // Le scelte di serie. Restano la scala dei motori vecchi, la domanda già fatta e il nome del pilota: non sono scelte su come si gioca
     void torna_di_serie();
 
     bool collegata() const { return s_ && c_; }

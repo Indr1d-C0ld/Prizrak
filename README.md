@@ -2,7 +2,7 @@
 
 **Un simulatore di volo della Guerra fredda, dal lato sovietico. Fulda, autunno 1986.**
 
-*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth. Version 1.5.0 makes reconnaissance a mission type: essential elements of information with their tasks and weights, a score and an outcome taken from the value of the intelligence and from whether NATO saw you, the identification declared by the pilot, and the first real reconnaissance mission, «Occhio della Rhön», where a moved I-HAWK battery with two cold decoys must be found by night without the control centre holding a track for more than 30 seconds. Version 1.5.1 is a correction: a sharper satellite print that never beats its source resolution, believable folder errors, one date for one photograph. Version 1.8.0 is the wide canvas: 960×540 at 16:9, still 256 colours, a 76° field of view, a six-column cockpit with engines and weapons always in sight, a redrawn canopy, a finer HUD, integer window scaling with an optional full-screen output, and the final image filters on their own thread; every older tape still replays bit for bit. Version 1.7.0 changes nothing on screen either: canvas size, focal length and every layout rectangle now come from one place, so the move to 960×540 (76° field of view, six cockpit columns) becomes a one-line switch plus the redrawing. Version 1.6.1 is a correction: the dashed autopilot track on the map could freeze the game, and now always ends; fractions print as decimals; the debriefing footer speaks of non-standard rules only when someone chose them. Version 1.6.0 changes nothing on screen: replay tapes now store what a click means rather than where it landed, which clears the way for a 960×540 canvas while every older tape still replays bit for bit. Version 1.4.0 brings the film home: a quick crew report, the development time jump, a light table with film strips per sensor, magnifiers that show grain rather than invented detail, a flicker comparison with the target folder and interpreter marks (detected, recognised, identified), an optional regimental photo interpreter who makes the classic mistakes, the overlay and the reconnaissance sketch of Soviet manuals, and a value of the intelligence shown item by item, kept outside the scoring of strike missions.*
+*A Cold War flight simulator seen from the Soviet side, set in the Fulda Gap in autumn 1986. You fly the I-6S «Prizrak», a fictional low-observable strike aircraft. The goal is a sortie no one can prove happened: low profile, night, few emissions, and a world that reacts, with NATO and Warsaw Pact air defences, civil traffic, radar centres and controllers with their own chains of command. The engine is written from scratch in C++20 with SDL3, software rendering, a fixed 1/60 s step and bit-for-bit determinism, so every flight can be replayed exactly. Everything is in Italian: the game, the code and a three-volume manual. Version 1.0.0 is the «vertical slice»: two reference missions plus twelve more, eighteen training exercises, an editor, a quick mission generator, a deferred debriefing and an optional Android tablet for the two cockpit MFDs. Version 1.1.0 opens the reconnaissance stage: a gun-camera style recorder (ФКП) photographs the targeting-pod screen, and the debriefing grades what each frame really allowed you to read. Version 1.2.0 adds the «Rakurs» reconnaissance pod in the main bay (panoramic camera, 1000 mm oblique camera, infrared line scanner and ELINT), its RIC page, coverage strips on the map and a ground analysis of the ELINT tape at the debriefing. Version 1.3.0 gives every target its folder (map, a satellite photo drawn by the engine as the world was days earlier, an agent's sketch, layout, silhouettes, sources with their age, identification criteria), which can be wrong; the pilot ticks the criteria and declares the identification, and only the debriefing tells the truth. Version 1.5.0 makes reconnaissance a mission type: essential elements of information with their tasks and weights, a score and an outcome taken from the value of the intelligence and from whether NATO saw you, the identification declared by the pilot, and the first real reconnaissance mission, «Occhio della Rhön», where a moved I-HAWK battery with two cold decoys must be found by night without the control centre holding a track for more than 30 seconds. Version 1.5.1 is a correction: a sharper satellite print that never beats its source resolution, believable folder errors, one date for one photograph. Version 1.9.0 is the pilot's logbook: every finished flight leaves one line in a plain-text file on your computer, closing the window in mid-air no longer loses the flight, and `--libretto` prints flights and totals; the in-game book comes next. Version 1.8.0 is the wide canvas: 960×540 at 16:9, still 256 colours, a 76° field of view, a six-column cockpit with engines and weapons always in sight, a redrawn canopy, a finer HUD, integer window scaling with an optional full-screen output, and the final image filters on their own thread; every older tape still replays bit for bit. Version 1.7.0 changes nothing on screen either: canvas size, focal length and every layout rectangle now come from one place, so the move to 960×540 (76° field of view, six cockpit columns) becomes a one-line switch plus the redrawing. Version 1.6.1 is a correction: the dashed autopilot track on the map could freeze the game, and now always ends; fractions print as decimals; the debriefing footer speaks of non-standard rules only when someone chose them. Version 1.6.0 changes nothing on screen: replay tapes now store what a click means rather than where it landed, which clears the way for a 960×540 canvas while every older tape still replays bit for bit. Version 1.4.0 brings the film home: a quick crew report, the development time jump, a light table with film strips per sensor, magnifiers that show grain rather than invented detail, a flicker comparison with the target folder and interpreter marks (detected, recognised, identified), an optional regimental photo interpreter who makes the classic mistakes, the overlay and the reconnaissance sketch of Soviet manuals, and a value of the intelligence shown item by item, kept outside the scoring of strike missions.*
 
 ![Il briefing di «Cavalleria a terra»](docs/immagini/briefing_cavalleria_a_terra.png)
 
@@ -20,6 +20,30 @@ Il gioco non premia chi distrugge di più. Premia chi torna senza essere stato p
 | La cabina all'alba sui piazzali di Sickels: HUD, MFD, torretta, SPO-15 | Il debriefing: rotta prevista e volata, punti in cui si è stati scoperti, voto |
 | ![Il fascicolo dei giorni dopo](docs/immagini/fascicolo_giorni_dopo.png) | ![Il cielo di guerra](docs/immagini/cielo_di_guerra.png) |
 | Il fascicolo: che cosa dicono l'occidente, l'est e il nostro comando | Lo stesso giorno in guerra limitata e in guerra aperta: NATO in blu, Patto in rosso |
+
+## La versione 1.9.0: il libretto del pilota
+
+Ogni volo che finisce lascia una riga in un libretto. È il primo passo verso statistiche, telemetrie e obiettivi; nel gioco non si vede ancora niente di nuovo, e il volo non cambia di un bit. Insieme arrivano cinque difetti corretti.
+
+- **Una riga per volo**, con più di cento voci possibili: com'è finita, ore di notte e oltre il confine, quanto vi hanno visto e quali radar, quote e velocità, quanto avete emesso, l'atterraggio, ogni arma coi suoi scarti, chi vi ha sparato, la ricognizione, il rifornimento, gli ordini, l'esercizio. Quel che in un volo non aveva senso non è zero: non c'è.
+- **Chiudere la finestra in volo non butta più il volo.** Vale come CHIUDI IL VOLO: nastro, esito e riga si salvano, e il teatro va avanti.
+- **Niente si conta due volte.** Rivedere un nastro non aggiunge niente; un volo ripreso da un replay ha la sua riga, segnata, e le sue ore stanno a parte.
+- **Il tavolo luminoso corregge.** Se il giudizio di una ricognizione cambia dopo il volo, il libretto aggiunge la correzione senza riscrivere la riga.
+- **Uno per nome.** Chi vola in più d'uno ha un libretto a testa: `prizrak --pilota "Falco"`. Il nome si può dare dopo, e i voli già fatti restano suoi.
+- **È vostro.** Un file di testo in `replay/libretti/`, che si copia, si sposta e si cancella; resta sul vostro computer e sopravvive alle versioni nuove.
+- **`prizrak --libretto`** stampa i voli e i totali.
+
+**I difetti corretti.**
+
+- **Il secondo volo di una partita non paga più il primo.** Il conto delle armi, la torretta, il grilletto e perfino l'aereo in acqua dopo un ammaraggio passavano al volo dopo: poteva costare il voto, o finire tutto in quattro secondi.
+- **Chi chiude il volo dalla pausa si rivede il nastro intero.** Prima il replay lo dava per diverso e non arrivava alla fine.
+- **L'autodifesa vale solo se hanno sparato a voi.** Un missile lanciato contro un altro aereo non basta più. I nastri di prima tengono il loro voto.
+- **Un nastro non si perde più per una rotellata.** Ingrandire le colonne MOTORI o ARMI E SAU rendeva illeggibile il nastro intero. Ora si apre, anche quelli già scritti dalla 1.8.0.
+- E da un volo ripreso, ESCI DAL GIOCO ora esce.
+
+![Il libretto come sarà nel gioco, bozzetto](docs/immagini/obiettivi/libretto.png)
+
+*Un bozzetto del quaderno che verrà: nel gioco non c'è ancora, e i numeri sono inventati.*
 
 ## La versione 1.8.0: la tela larga
 
@@ -174,8 +198,8 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 
 ## Che cosa viene dopo
 
-Quattro progetti sono scritti. La tela è a metà; adesso si lavora al libretto del pilota, il primo passo degli obiettivi:
-- **il libretto, le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): ogni sortita resta registrata; un quaderno con ore, statistiche per missione, arma e avversario, la telemetria di due voli a confronto; 184 obiettivi con la loro spilla, che premiano ombra, negabilità, ricognizione e buon volo, mai il numero di distruzioni;
+Quattro progetti sono scritti. La tela è a metà; degli obiettivi c'è il primo passo, il libretto:
+- **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0), un quaderno nel gioco con ore, statistiche per missione, arma e avversario, la telemetria di due voli a confronto; 184 obiettivi con la loro spilla, che premiano ombra, negabilità, ricognizione e buon volo, mai il numero di distruzioni;
 - **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0) e la tela larga col cockpit a sei colonne (1.8.0) restano da ricomporre la carta, il sensore, il pannello completo e le console, poi le schermate a terra, senza ingrandire i pixel;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
@@ -189,8 +213,8 @@ Quattro progetti sono scritti. La tela è a metà; adesso si lavora al libretto 
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 960 × 540, col disegno dell'immagine finita su un altro filo.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.8.0) e un centinaio di nastri di riferimento (98 alla 1.8.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1153 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.9.0) e un centinaio di nastri di riferimento (99 alla 1.9.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1189 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
@@ -205,6 +229,8 @@ I passi esatti sono in [`engine/README.md`](engine/README.md#compilazione-senza-
 ```bash
 engine/costruisci.sh          # compila e lancia le prove
 engine/build/prizrak          # il gioco
+engine/build/prizrak --libretto   # i voli fatti, coi totali
+engine/build/prizrak --pilota "Falco"   # di chi sono i prossimi voli
 engine/build/prizrak --versione
 ```
 
@@ -229,7 +255,7 @@ La ricerca su cui si appoggia il gioco è in [`docs/ricerca/`](docs/ricerca/): q
 
 Prizrak è stato scritto con [Claude Code](https://claude.com/claude-code), a nodi:
 - ogni nodo ha istruzioni scritte prima del codice, un sottoagente che lo realizza e una verifica da build pulita dell'orchestratore;
-- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108, `v1.5.0` il nodo 109, `v1.6.0` il nodo 110, `v1.7.0` il nodo 111, `v1.8.0` il nodo 112), e una correzione cambia la terza cifra (`v1.5.1`);
+- ogni nodo diventa una versione, da `v0.1.0` a `v1.0.0`; dopo la 1.0.0 ogni nodo è una minore (`v1.1.0` il nodo 105, `v1.2.0` il nodo 106, `v1.3.0` il nodo 107, `v1.4.0` il nodo 108, `v1.5.0` il nodo 109, `v1.6.0` il nodo 110, `v1.7.0` il nodo 111, `v1.8.0` il nodo 112, `v1.9.0` il nodo 117), e una correzione cambia la terza cifra (`v1.5.1`);
 - le decisioni dell'utente e lo stato di ogni voce stanno nel [registro](docs/07_progetto_armi_e_balistica.md) e nel [catalogo](docs/09_catalogo_e_percorso.md).
 
 Alcuni lavori sono stati fermati dal filtro di sicurezza dell'API: uno è andato in porto al secondo tentativo, gli altri sono rimasti fuori dal gioco. Sono elencati nel catalogo, voce D89, e nella sezione §4.T.

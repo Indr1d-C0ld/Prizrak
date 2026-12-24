@@ -478,8 +478,8 @@ void VoloProva::esiti_nato() {
         }
         f.esito = "vedi il registro";
         // 0.102 (regola rete_102): un lancio contro un altro aereo sta nella lista, e dice che non era per noi (il fatto l'ha già scritto il collegamento)
-        const bool su_altro = regole_.rete_102 && difesa_->missili().size() >= dalla_fine && difesa_->missili()[difesa_->missili().size() - dalla_fine].voluto;
-        if (su_altro) f.esito = "contro un altro aereo";
+        f.su_altro = regole_.rete_102 && difesa_->missili().size() >= dalla_fine && difesa_->missili()[difesa_->missili().size() - dalla_fine].voluto;
+        if (f.su_altro) f.esito = "contro un altro aereo";
         else nato_fatti_.push_back({t, f.chi + " lancia un MIM-23B da " + numero(f.distanza_m / 1000.0, 1) + " km: " + f.perche});
         nato_fuoco_hawk_.push_back(std::move(f));
         if (!regole_.correzioni_0821) break;   // come alla 0.82.0: uno per passo
@@ -495,6 +495,13 @@ void VoloProva::esiti_nato() {
     }
     for (const auto& c : nato_->proietti().colpi())
         if ((passi_ + c.id) % 3 == 0 && c.t < 3.0) effetti_.fiamma(c.x, c.y, c.z);
+}
+
+FuocoNato* VoloProva::ultimo_hawk_su_di_noi() {
+    // 1.9.0 (regola autodifesa_190): lo scoppio e le schegge su di noi non sono del missile partito dopo contro un altro aereo
+    for (auto f = nato_fuoco_hawk_.rbegin(); f != nato_fuoco_hawk_.rend(); ++f)
+        if (!f->su_altro || !regole_.autodifesa_190) return &*f;
+    return nullptr;
 }
 
 std::vector<FuocoNato> VoloProva::fuoco_nato() const {

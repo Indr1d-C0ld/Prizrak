@@ -343,6 +343,7 @@ void VoloProva::scoppio_proietto(TipoColpo tipo, double x, double y, double z, c
     if ((rapporto_.a_terra + rapporto_.su_corpi + rapporto_.su_mezzi + rapporto_.su_siti) % 4 == 0) suono_a("esplosione", x, y, z, 500.0, 0.3);
     lampo(x, y, z, 200.0, 4.0, 0.1);
     impatti_.push_back({x, y, z});
+    const ScriviImpatto diario(*this, cannone_.dati().nome, x, y);   // 1.9.0
     raccogli_schermi(x, y, 40.0 * std::cbrt(std::max(te.w_aria, 0.001)));
     // un sito della difesa: solo se il colpo è lì (un proietto in un campo non è una bomba: non libera le armi di nessuno; la raffica sentita
     // mette in allerta, ed è un'altra cosa)

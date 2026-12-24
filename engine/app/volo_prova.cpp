@@ -1522,6 +1522,7 @@ void VoloProva::prepara_strutture() {
     // il mondo: nuovo a ogni partenza, salvo quel che è rotto da prima
     azzera_danni();
     danni_mondo_.clear();
+    componenti_mondo_.clear();   // 1.9.0: con loro, i danni pezzo per pezzo
     morti_traffico_.clear();
     relitti_traffico_.clear();
     parti_mondo_.clear();
@@ -1868,7 +1869,47 @@ int VoloProva::velivoli_fuori_uso(double x, double y, double raggio) const {
     return n;
 }
 
+int VoloProva::bersagli_colpiti(double x, double y) const {
+    int n = 0;
+    if (difesa_)
+        for (const ElementoSito& e : difesa_->elementi()) n += e.distrutto ? 2 : e.danneggiato;
+    if (colonne_)
+        for (const Colonne::Mezzo& m : colonne_->mezzi())   // sui nostri non è «a segno»
+            if (colonne_->colonne()[static_cast<std::size_t>(m.colonna)].fazione != "patto") n += m.distrutto ? 2 : m.danneggiato || m.immobilizzato;
+    const auto& proprieta = luoghi_->proprieta();
+    const auto& catalogo = luoghi_->tutti();
+    for (std::size_t k = 0; k < luoghi_vivi_.size(); ++k) {
+        if (!luoghi_vivi_[k].relitto) continue;
+        const auto& p = proprieta[static_cast<std::size_t>(luoghi_origine_[k])];
+        if (p.luogo < 0) continue;
+        const Luogo::Tipo t = catalogo[static_cast<std::size_t>(p.luogo)].tipo;
+        n += t == Luogo::Tipo::base || t == Luogo::Tipo::radar || t == Luogo::Tipo::sam ? 2 : 0;
+    }
+    return n + 2 * velivoli_fuori_uso(x, y, 500.0);
+}
+
+VoloProva::ScriviImpatto::ScriviImpatto(VoloProva& v, const std::string& arma, double x, double y)
+    : v_(v), indice_(v.impatti_armi_.size()), x_(x), y_(y), prima_(v.bersagli_colpiti(x, y)) {
+    v.impatti_armi_.push_back({arma, static_cast<double>(v.passi_) / 60.0, false});
+}
+
+VoloProva::ScriviImpatto::~ScriviImpatto() { v_.impatti_armi_[indice_].a_segno = v_.bersagli_colpiti(x_, y_) > prima_; }
+
 void VoloProva::riparti() {
+    // 1.9.0: il volo è un oggetto solo per tutta la partita, e qui riparte quel che un volo lasciava al volo dopo. Un nastro non se ne accorge: si
+    // rivede sempre in una scena nuova, dove questi valori sono già quelli di partenza (prove_correzioni_117.cpp, «la seconda sortita della stessa partita»)
+    bombe_lanciate_ = 0;                // il numero di ogni arma, che è anche il suo seme; prima di fkp_riparti() e fasc_riparti(), che lo copiano
+    nato_missili_al_lancio_.clear();    // per numero dell'arma
+    acqua_classe_ = -1, galleggia_s_ = 0.0, affondato_ = pilota_in_acqua_ = false;   // l'ammaraggio di prima
+    insegue_ = Insegue::nessuno, oggetto_.reset(), banco_fermo_ = nube_mira_ = false;   // l'aggancio della torretta, e i suoi due tocchi
+    t_ultimo_agg_ = -1e9, memoria_s_ = deriva_m_s_ = deriva_rotta_ = 0.0;
+    filtro_lista_ = FILTRO_TUTTI;       // il filtro della lista dei bersagli
+    punto_preso_ = -1, punto_mosso_ = false;
+    patto_abbattuti_ = 0, patto_esiti_ = 0;   // il secondo è il contatore del caso delle difese del Patto
+    auth_righe_ = 0;                    // numera le righe del collegamento dati, e fa da seme al dondolio
+    grilletto_arma_tenuto_ = false;
+    lungo_libera_ = 1e9, caduta_s_ = aggancio_hud_s_ = 0.0;
+    suolo_analogica_ = -1.0, suolo_dura_ = suolo_automatico_prima_ = false;
     fix_fatti_ = 0;
     limite_vicino_ = false;
     ghiaccio_mm_ = scia_s_ = 0.0;
@@ -2072,6 +2113,8 @@ void VoloProva::riparti() {
     avviso_.clear();
     registro_.clear();
     impatti_.clear();
+    impatti_armi_.clear();
+    armi_sganciate_.clear();
     guidate_.clear();
     t_ultimo_impatto_ = -1e9;
     prossimo_ = 0;
@@ -2274,6 +2317,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         Ordigno b;
         b.d = kb;
         b.id = ++bombe_lanciate_;
+        armi_sganciate_.push_back(kb->nome);   // 1.9.0
         b.seme = static_cast<std::uint64_t>(b.id);
         b.massa = kb->massa;
         b.x = s.x + giu[0] * BAIA_M;
@@ -2340,6 +2384,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             suono_a("esplosione_grande", b.ex, b.ey, b.ez, 2500.0, 1.0);
             lampo(b.ex, b.ey, b.ez, 2500.0, 20.0, 0.4);
             impatti_.push_back({b.ex, b.ey, b.ez});
+            const ScriviImpatto diario(*this, b.d->nome, b.ex, b.ey);   // 1.9.0
             t_ultimo_impatto_ = static_cast<double>(passi_) / 60.0;
             std::string dove;
             if (punto_) dove = " · A " + numero(std::hypot(b.ex - (*punto_)[0], b.ey - (*punto_)[1]), 0) + " M DAL PUNTO";
@@ -2468,7 +2513,7 @@ void VoloProva::esiti_difesa() {
                 suono_a("esplosione", e.x, e.y, e.z, 2000.0, 1.0);
                 lampo(e.x, e.y, e.z, 1500.0, 12.0, 0.25);
                 if (e.distanza < 1000.0) annota("SCOPPIO MIM-23B A " + numero(e.distanza, 0) + " M");
-                if (!nato_fuoco_hawk_.empty() && e.distanza < 1e8) nato_fuoco_hawk_.back().esito = "scoppio a " + numero(e.distanza, 0) + " m";   // 0.82: per il debriefing
+                if (FuocoNato* f = ultimo_hawk_su_di_noi(); f && e.distanza < 1e8) f->esito = "scoppio a " + numero(e.distanza, 0) + " m";   // 0.82: per il debriefing
                 break;
             case TipoEvento::abbattuto:
                 if (regole_.danni >= 1) {
@@ -2479,12 +2524,12 @@ void VoloProva::esiti_difesa() {
                 ekran_ = "ABBATTUTO";
                 annota("ABBATTUTO DA UN MIM-23B");
                 segna("ABBATTUTO");
-                if (!nato_fuoco_hawk_.empty()) nato_fuoco_hawk_.back().esito = "abbattuto";
+                if (FuocoNato* f = ultimo_hawk_su_di_noi()) f->esito = "abbattuto";
                 break;
             case TipoEvento::danneggiato:
                 if (regole_.danni >= 2) break;
                 ++danni_;
-                if (!nato_fuoco_hawk_.empty()) nato_fuoco_hawk_.back().esito += ", schegge sui sistemi", ++nato_fuoco_hawk_.back().a_segno;
+                if (FuocoNato* f = ultimo_hawk_su_di_noi()) f->esito += ", schegge sui sistemi", ++f->a_segno;
                 {
                     const int prima = sistemi_.colpi();
                     if (difesa_ && e.elemento >= 0 && static_cast<std::size_t>(e.elemento) < difesa_->colpi_prizrak().size())
@@ -3668,6 +3713,7 @@ void VoloProva::prova_bomba_a(double x, double y) {
     Ordigno b;
     b.d = kab_;
     b.id = ++bombe_lanciate_;
+    armi_sganciate_.push_back(kab_->nome);   // 1.9.0
     b.massa = kab_->massa;
     b.x = b.ex = x, b.y = b.ey = y, b.z = b.ez = terreno_.quota(x, y);
     b.vz = -200.0;

@@ -230,6 +230,9 @@ public:
     EsitoMissione esito() const;
     bool aereo_perso() const;                // abbattuto, schiantato, in acqua o lasciato col sedile
     int voto() const;                        // 5 ottimo … 1 pessimo
+    // 1.9.0 (nodo 117), per il libretto: gli stessi numeri che scrive il debriefing
+    double quadro_sconosciuto_s() const { return quadro_sconosciuto_s_; }   // secondi di traccia ignota al centro di controllo militare
+    int battute_nascoste() const { return civili_ ? nascoste_difesa_ + nascoste_ovest_ + nascoste_est_ + nascoste_awacs_ : battute_nascoste_; }
     // 0.86 (regola voto_086, app/giudizio.hpp): il voto dell'esito e della fine del volo, prima di ogni penalità. `finestra_fallisce`: in guerra
     // convenzionale i primari caduti fuori dalla finestra fanno fallita la missione, non parziale
     // 0.87: `compito_fallito`: un compito senza bombe fallito per un fatto che l'ordine vietava (sconfinamento, caccia in aria, una foto)

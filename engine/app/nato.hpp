@@ -268,6 +268,7 @@ struct FuocoNato {
     int colpi = 0;   // per le raffiche: quanti colpi
     int numero = 0;  // il missile (id dell'ordigno); 0 per le raffiche
     int a_segno = 0; // quanti colpi hanno fatto danno
+    bool su_altro = false;   // 1.9.0: lanciato per scelta contro un altro aereo (la batteria I-HAWK, regola rete_102): non è fuoco sul Prizrak
 };
 
 // Un caccia come lo vede questo modulo: lo dà ReazioneAerea a ogni passo

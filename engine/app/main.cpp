@@ -71,6 +71,10 @@
 //   prizrak --interprete ...                   con --rientro e --istantanea-tavolo: chiama l'interprete del reggimento (assistenza dichiarata)
 //   prizrak --istantanea-tavolo <file> <nastro.prz> [<file.tav>]   senza finestra: rigioca il nastro, legge il lavoro del tavolo (di serie il
 //                                              .tav accanto al nastro) e disegna il valore dell'informazione (il rullo VAL della pagina FOTO)
+//   prizrak --libretto [<file>]                senza finestra: stampa il libretto del pilota, coi totali (1.9.0). Senza il file: quello in uso in
+//                                              replay/libretti/, e poi l'elenco degli altri. Legge soltanto
+//   prizrak --pilota "NOME"                    senza finestra: sceglie chi vola (1.9.0). Se c'è un libretto con quel nome lo mette in uso; se quello in uso
+//                                              non ha nome glielo dà; se no ne comincia uno. Il numero va in replay/opzioni.txt
 //   prizrak --versione                         scrive la versione ed esce
 
 #include <algorithm>
@@ -587,6 +591,27 @@ int istantanea_replay(const std::string& dati, const std::string& file, const st
     return 0;
 }
 
+// --pilota "NOME": sceglie il libretto, dice che cosa ha fatto ed esce. Con un nome che non va non scrive niente
+int scegli_il_pilota(const std::string& nome) {
+    const std::string cartella = "replay/libretti", opzioni = "replay/opzioni.txt";
+    if (nome.rfind("--", 0) == 0) {
+        std::fprintf(stderr, "prizrak: --pilota vuole un nome: prizrak --pilota \"NOME\"\n");
+        return 1;
+    }
+    using Fatto = SceltaPilota::Fatto;
+    const SceltaPilota s = scegli_pilota(cartella, Opzioni::leggi(opzioni, {}).libretto, nome);
+    if (s.fatto == Fatto::non_valido || s.fatto == Fatto::fallito) {
+        std::fprintf(stderr, "prizrak: --pilota: %s\n", s.perche.c_str());
+        return 1;
+    }
+    const std::string file = file_del_libretto(cartella, s.numero);
+    std::printf(s.fatto == Fatto::aperto ? "«%s» ha già il suo libretto, %s: adesso è quello in uso\n" : s.fatto == Fatto::nominato ? "«%s»: il libretto in uso non aveva un nome, adesso è il suo, coi voli che ci sono già: %s\n" : "«%s»: cominciato un libretto nuovo, %s: adesso è quello in uso\n",
+                s.nome.c_str(), file.c_str());
+    if (Opzioni::scrivi_libretto(opzioni, s.numero)) return 0;
+    std::fprintf(stderr, "prizrak: --pilota: non riesco a scrivere %s: il libretto in uso resta quello di prima\n", opzioni.c_str());
+    return 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -615,6 +640,16 @@ int main(int argc, char** argv) {
                 std::printf("prizrak %s\n", PRIZRAK_VERSIONE);
                 return 0;
             }
+            if (a == "--libretto") {
+                if (i + 1 >= argc || std::string(argv[i + 1]).rfind("--", 0) == 0) {
+                    std::fputs(stampa_libretti("replay/libretti", Opzioni::leggi("replay/opzioni.txt", {}).libretto).c_str(), stdout);
+                    return 0;
+                }
+                const Libretto l = Libretto::leggi(argv[i + 1]);
+                std::fputs(stampa_libretto(l, argv[i + 1]).c_str(), stdout);
+                return l.stato == Libretto::Stato::estraneo || l.stato == Libretto::Stato::illeggibile ? 1 : 0;
+            }
+            if (a == "--pilota") return scegli_il_pilota(i + 1 < argc ? argv[i + 1] : "");
             if (a == "--dati" && i + 1 < argc) dati = argv[++i];
             else if (a == "--replay" && i + 1 < argc) replay = argv[++i];
             else if (a == "--salva-replay" && i + 1 < argc) salva_nastro = argv[++i];
@@ -1065,6 +1100,7 @@ int main(int argc, char** argv) {
             }
             finestra.presenta(tela, scena->palette());
         }
+        scena->gioco_chiuso();   // 1.9.0: dalla finestra o dalla pausa, un volo in corso si chiude come «CHIUDI IL VOLO»
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "prizrak: %s\n", e.what());

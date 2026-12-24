@@ -4,7 +4,7 @@
 determinismo»); dossier 09 §1.3 (ricetta del determinismo); dossier 06 (la fisica delle bolle). Codice:
 `engine/app/replay.*` (il nastro e il file `.prz`), `scena_replay.*`, `vista_divina.cpp`, `scena_missione.cpp`
 (registrazione), `missione.*` (telemetria, esposizione, cronologia), `scena_debriefing.cpp`, `eventi_volo.hpp`,
-`main.cpp` (riga di comando), `engine/nucleo/include/nucleo/orologio.hpp`. Volume 1: capitolo 15, capitolo 12 §12.5.*
+`libretto.*`, `fatti_sortita.*`, `scena_libretto.cpp` (il libretto), `main.cpp` (riga di comando), `engine/nucleo/include/nucleo/orologio.hpp`. Volume 1: capitolo 15, capitolo 12 §12.5.*
 
 ## E6.1 Cosa simula
 
@@ -30,7 +30,8 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | La striscia della radio sotto la barra del replay (D80) | *nel gioco* | 0.96.0 |
 | La scheda della missione letta in memoria dal nastro, conservata alla ripresa (D78); il registro del fascicolo (§E6.3.8) | *nel gioco* | revisione del 12/12/2026, sulla 0.102.1 |
 | Camera libera, camere sui mezzi, segnalibri | *concept* | visione §10.4 |
-| Statistiche cumulative personali e globali, «come in 688» | *concept* | visione §10.3 |
+| **Il libretto del pilota**: una riga per ogni volo finito, coi totali da `--libretto`; il volo chiuso con la finestra si salva (§E6.3.10) | *nel gioco*, senza schermate | nodo 117 (1.9.0) |
+| Il quaderno: statistiche, telemetrie a confronto, obiettivi | *progetto* | `docs/17`, visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
 Stato all'8/11/2026, versione 0.73.1; le righe dopo la 0.73.1 aggiunte alla rilettura della 0.104.0 (15/12/2026). Le regole di ogni versione, coi nastri di prima, sono nel §E6.3.1 e nel capitolo A1, §A1.3.8. Dalla 0.96.0 il debriefing ha otto pagine, dalla 1.1.0 nove (la FOTO, fra PROVE e FASCICOLO).
@@ -421,10 +422,144 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--tavolo <file.tav>` | con `--istantanea-debriefing` e `--istantanea-tavolo`: dalla 1.4.0 il lavoro del tavolo da quel file (si rifiuta se l'impronta del volo è un'altra) |
 | `--tavolo-foto <r>,<n>`, `--lente <u>,<v>,<x>`, `--interprete` | con `--rientro`: il rullo (0 ФКП, 1 PAN, 2 OBL, 3 IR) e il fotogramma da 1; la lente sul punto (u, v) del fotogramma a x ingrandimenti; l'interprete chiamato |
 | `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` | dalla 1.4.0, senza finestra: rigioca il nastro fino in fondo, legge il lavoro del tavolo (di serie il `.tav` accanto al nastro), disegna il rullo VAL e scrive il valore e ogni marca col suo giudizio; dalla 1.5.1 per una ricognizione l'esito, il voto e il valore sugli EEI, uno per riga (prima stampava il valore del nodo 108, anche 0) |
+| `--libretto [<file>]` | dalla 1.9.0, senza finestra: stampa il libretto, un volo per riga, e i totali. Senza il file, quello in uso (`libretto=` in `replay/opzioni.txt`), e sotto l'elenco degli altri: numero, nome, sortite, ore. Non scrive niente; esce con 1 se il file non è un libretto o non si legge |
+| `--pilota "NOME"` | dalla 1.9.0, senza finestra: sceglie il libretto in cui si scrivono i prossimi voli (§E6.3.10). Se uno ha già quel nome lo mette in uso; se quello in uso è senza nome glielo dà; altrimenti ne crea uno. Dice che cosa ha fatto. Con un nome non valido non scrive niente ed esce con 1 |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
 Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.prz` dall'orologio del calcolatore
 (`scena_missione.cpp:772`), che la simulazione non vede.
+
+### E6.3.10 Il libretto del pilota (*nodo 117, 1.9.0*)
+
+`replay/libretti/` ha un file per pilota, con una riga per ogni volo finito nel gioco in finestra (volume 1, §15.8). Codice: `app/libretto.*` (il formato, i totali, senza niente del volo), `app/fatti_sortita.*` (che cosa si raccoglie),
+`app/scena_libretto.cpp` (quando). Progetto: `docs/17` §2.
+
+**Il file.** Testo UTF-8, una riga per volta, **solo aggiunte**:
+
+```
+PRIZRAK LIBRETTO 1
+S|chiave=6A78DFAAD2A08B30.28775.1986.porta_aperta|versione=1.9.0|quando=20261224_213000|genere=missione|…|nastro=porta_aperta_20261224_213000.prz
+V|chiave=797C57BB033390E5.23779.1986.occhio_della_rhon|esito=1|voto=4|tavolo_chiuso=1
+N|nome=Falco
+```
+
+| Riga | Quando si scrive | Regola |
+|---|---|---|
+| la prima | col primo volo | il numero è la versione **del formato**: non cambia con quella del gioco. Un numero più alto si legge per quel che si capisce, e non ci si scrive |
+| `N` | quando il pilota dà o cambia il nome | vale l'ultima. Nessuna: il libretto è senza nome. Può arrivare dopo molti voli, e i voli restano suoi |
+| `S` | a fine volo, dopo il nastro e prima del debriefing | la stessa chiave non entra due volte |
+| `V` | al rapporto del tavolo luminoso consegnato, se il giudizio è cambiato | solo i campi cambiati; vale l'ultima per quella chiave. La riga `S` non si tocca |
+| altre | — | di versioni future: si conservano, come i campi sconosciuti |
+
+- **Le fughe.** Nei valori `|` si scrive `\p`, la barra rovesciata `\\`, gli a capo `\n` e `\r`: una riga si taglia sempre alle `|`. I numeri hanno il punto e al più tre decimali, senza zeri in coda.
+- **Assente non è zero.** Il campo manca quando il sistema non era a bordo, la regola era spenta o quella missione non lo usa.
+- **I campi composti** (`armi`, `radar`, `fuoco`) contano per nome: `nome:parte:parte;nome:parte`. Una parte è un numero, o un elenco separato da virgole. Nel nome `%`, `:`, `;` e `,` si scrivono `%25`, `%3A`, `%3B` e
+  `%2C`. Una parte vuota non si sa, e non è zero; quelle vuote in fondo non si scrivono. Una versione futura può aggiungere parti in fondo: si conservano. Li scrive `in_voci`, li rilegge `da_voci`
+  (`app/libretto.hpp`), che salta la voce guasta e tiene le altre.
+- **La riga a metà.** Un'ultima riga senza l'a capo è rimasta a metà: si salta e si dice. Al volo dopo si chiude con `|tronca=1` e si va avanti: niente si cancella. Lo stesso per la testa a metà, che si completa.
+- **Quando non si può.** Disco pieno, sola lettura, un file estraneo con quel nome: un messaggio su `stderr`, e il debriefing si apre lo stesso.
+
+**Un libretto per nome.** I file sono numerati, `001.txt`, `002.txt`…; il nome sta **dentro**, nella riga `N`. Così un nome si dà dopo, si cambia e si scrive in qualunque alfabeto senza toccare i nomi dei file.
+
+- **Quello in uso** è la riga `libretto=001` di `replay/opzioni.txt` (`Opzioni::libretto`). Se manca, o il file non c'è, vale il numero più basso; se non ce n'è nessuno, il primo volo crea `001.txt`, senza nome. Si legge solo un
+  numero vero (`numero_valido`: da 001 a 999, poi quattro o più cifre senza zeri davanti): un valore come `../x` vale come se mancasse, e non può uscire dalla cartella. VALORI DI SERIE non lo tocca.
+- **Il volo è di chi era in uso al decollo** (`ScenaMissione::fissa_libretto`), o alla ripresa di un nastro. Cambiare libretto in volo vale dal volo dopo.
+- **Una sortita sta in un libretto solo.** La chiave si cerca in tutti i file della cartella prima di aggiungere (`sortita_in_cartella`), e la rettifica va nel libretto che ha quella chiave (`rettifica_in_cartella`), non in quello in uso. La
+  somma di tutti i libretti non conta niente due volte.
+- **Il nome** (`nome_valido`): da 1 a 24 caratteri, contati come caratteri e non come byte; niente `|`, a capo né caratteri di controllo; gli spazi in testa e in coda si tolgono. Due libretti con lo stesso nome non esistono: `stesso_nome`
+  confronta senza guardare le maiuscole, anche accentate, greche e cirilliche. Una lettera accentata scritta in un carattere solo o in due, che a vedersi è uguale, per il gioco sono due nomi diversi.
+- **`--pilota`** (`scegli_pilota`) cambia in `opzioni.txt` la sola riga `libretto=` (`Opzioni::scrivi_libretto`): il resto resta com'è, anche ciò che questa versione non conosce.
+- **Un file che non è un libretto** non conta e non si tocca, ma il suo numero resta preso. Un libretto di un formato futuro si legge e si elenca; se è quello in uso, `--pilota` non ci scrive il nome: ne comincia un altro.
+
+**Chi scrive.** Solo una scena con la cartella dei nastri: il gioco in finestra, e il volo ripreso da un replay. Un nastro rivisto, le istantanee, il pilota di prova e le prove non ce l'hanno (`ScenaMissione::salva_replay_in`).
+
+**Il contatore** (`ContaVolo`). La telemetria non ha tutto: baie, laser, notte, confine. `ScenaMissione::passo` lo chiama dopo `Missione::passo`; guarda un passo ogni 60, gli stessi della telemetria, e somma secondi interi. Non
+entra nell'impronta, non chiede numeri a caso, legge oggetti `const`; si azzera a ogni decollo, e lì legge il confine interno da `rete.toml`, una volta (`VoloProva::a_est_del_confine` rilegge il file a ogni chiamata finché non scoppia la prima bomba). I campi in secondi non superano mai `durata_s`: l'ultimo campione può cominciare meno di un secondo prima della fine. Fanno eccezione `sotto300_s` e `sotto150_s`, scritti come nel SOMMARIO, senza tetto.
+
+**Le armi a segno.** `VoloProva::impatti_armi()` è un diario accanto a quello degli impatti, fuori dall'impronta: l'arma, l'ora, e se dopo lo scoppio c'è **più roba militare fuori uso o danneggiata di prima** (elementi dei
+siti, mezzi, strutture di basi, radar e batterie, aerei fermi entro 500 m). La roba nostra non conta. Un missile aria-aria c'è solo se è scoppiato a terra: com'è finito lo dice `rapporto_aria()`.
+
+**Le armi sganciate.** `VoloProva::armi_sganciate()` è un altro diario fuori dall'impronta: il nome di ogni arma lasciata armata, scritto accanto a ogni passo avanti di `armi_lasciate()`, coi nomi di `impatti_armi()`. Il
+getto d'emergenza non c'è, come là. In `armi` il cannone manca (ha i suoi campi), e un aria-aria è a segno se ha abbattuto o danneggiato: dov'è caduto non è uno scarto.
+
+**I campi della riga `S`.**
+
+| Campo | Fonte | Unità | Assente quando |
+|---|---|---|---|
+| **Il volo** | | | |
+| `chiave` | impronta finale, passi, seme, missione, separati da punti | testo | mai |
+| `versione`, `quando`, `nastro` | del gioco; l'ora del calcolatore, la stessa del nome del nastro; il nome del `.prz`, senza cartella | testo | `nastro`: non si è potuto salvare |
+| `genere` | `missione`, `veloce`, `editor`, `esercizio`, `libero` | parola | mai |
+| `missione` | `Intestazione::missione` | testo | mai |
+| `gradino`, `avversario` | `gradino_del_volo()` prima che il teatro vada avanti; `VoloProva::qualita_nato()` | chiave | addestramento |
+| `regole_std` | `RegoleVolo::standard()` | 0/1 | mai |
+| `ripreso` | alzato da `ScenaReplay::riprendi()` | 0/1 | mai |
+| `macchina` | `VoloProva::macchina_in_volo()`, il numero dell'esemplare | numero | fuori dalla guerra |
+| **Com'è finita** | | | |
+| `esito`, `fine` | `Missione::esito()` (1 riuscita, 2 parziale, 3 fallita), `fine()` | numero, parola | mai |
+| `voto` | `Missione::voto()` | 1–5 | volo senza voto |
+| `negabilita`, `guerra`, `visti` | `Missione::negabilita()`, `guerra_scatenata()`; `visti_del_volo()` | parola, 0/1, parola | addestramento |
+| `indizi_nato` | `VoloProva::prove().indizi()`, senza quelli del Patto | conto | addestramento |
+| `aereo_perso`, `ricerca` | `Missione::aereo_perso()`; `VoloProva::esito_ricerca()` | 0/1, parola | `ricerca`: l'aereo è tornato |
+| `civili`, `protetti` | `Missione::civili_colpiti()`, `siti_protetti_colpiti()` | conto | mai |
+| `non_assegnati`, `scoppi_fuori` | `FattiVolo`, il giudizio per gradino | conto | addestramento; `scoppi_fuori`: il foglio non ha una zona |
+| **La traccia** (telemetria, un campione al secondo) | | | |
+| `durata_s` | `Missione::tempo()` | s | mai |
+| `km`, `g_max`, `g_min` | le formule del SOMMARIO | km, g | nessun campione |
+| `agl_media_m`, `agl_min_m`, `sotto300_s`, `sotto150_s` | come nel SOMMARIO: quota sul suolo, media e minima; secondi sotto 300 e 150 m, compresi quelli a terra | m, s | nessun campione |
+| `ias_max_ms`, `mach_max` | come nel SOMMARIO, che scrive la velocità in km/h | m/s, Mach | nessun campione |
+| `quota_max_m` | la più alta, sul mare | m | nessun campione |
+| `alto_s`, `basso_fila_s` | sopra 7000 m sul mare; il tratto più lungo di fila sotto 150 m sul suolo, in aria (oltre 5 m) | s | nessun campione |
+| `traccia_s`, `illuminato_s`, `ultima_traccia_t` | campioni con almeno una traccia, un illuminatore; l'ultimo in traccia | s | senza una difesa; `ultima_traccia_t`: mai in traccia |
+| **I secondi di `ContaVolo`** | | | |
+| `oltre_s`, `ombra_bassa_s` | a ovest del confine interno (la linea di `rete.toml`); lì, sotto 150 m e senza una traccia | s | `ombra_bassa_s`: senza una difesa |
+| `emesso_oltre_s` | `VoloProva::emette()` oltre il confine. **Il radioaltimetro conta**, e di serie è acceso | s | mai |
+| `baie_s`, `laser_s`, `segue_suolo_s` | `baie_aperte()`, `laser_acceso()`, `segue_suolo()` | s | mai |
+| `notte_s`, `buio_s`, `cella_s`, `eclissi_s` | `di_notte()`, `lux()` sotto la soglia del buio, `Meteo::cella_a()`, la Luna in eclissi | s | mai |
+| `uno_spento_s`, `spenti_s` | `Aereo::motore_acceso()`, in aria, prima di uno schianto o del lancio | s | mai |
+| `mai_visto_m` | il passaggio più vicino a un radar occidentale acceso che non ha mai aperto una traccia | m in pianta | nessun radar così |
+| `awacs_vicino_m`, `awacs_traccia_s` | `awacs_vicino()`, `awacs_in_traccia()` | m, s | nessun E-3 in orbita |
+| `radar` | per tipo (`DatiRadar::nome`): **secondi in traccia : passaggio più vicino**. I secondi con almeno uno di quel tipo in traccia, dal contatore, e mai meno di quelli dell'elemento che ha tenuto di più (`Missione::esposizione()`): due HPI insieme contano una volta sola. Il passaggio, sempre dal contatore, solo da un radar occidentale acceso che non ha mai aperto una traccia, ed entro la portata di riferimento del tipo (`r_rif_km`). Un E-3 ha solo i secondi (il passaggio è `awacs_vicino_m`); se il volo non lo conosce più, al posto del tipo c'è il suo nome. Ci sono solo i radar della difesa e gli E-3: quelli dei reparti mobili (Gepard, Roland, Nike, Patriot), dei caccia e del traffico civile no. Per esempio `AN/TPS-43E:223;AN/MPQ-57 HPI:20:317` | s, m in pianta | nessun tipo ha qualcosa da dire |
+| **Il resto del volo** | | | |
+| `scia_s`, `sconosciuto_s`, `battute_nascoste` | `VoloProva::scia_s()`; `Missione::quadro_sconosciuto_s()`, `battute_nascoste()` | s, s, conto | senza un centro militare; senza una difesa |
+| `regime`, `nebbia` | `VoloProva::meteo()` a fine volo | parola, 0/1 | regime senza nome |
+| `contatto_ms`, `contatto_m` | `VoloProva::contatto_ms()`, `contatto_m()` dopo la soglia | m/s, m | mai toccato terra; `contatto_m`: guida spenta |
+| `fermo`, `pancia`, `gomme`, `danni`, `torre` | `fermo()`, `pancia_classe()` (−1 nessuna), `gomma_a_terra()`, `danni()`, `torre_ha_visto()` | parola, numeri, 0/1 | mai |
+| `carburante_kg` | `Missione::carburante_finale()` | kg | mai |
+| `punti_tutti`, `scarto_rotta_s`, `scarto_punto_s`, `scarto_b_s` | `Missione::passaggi()` contro i tempi del foglio: il peggiore, il migliore, quello del punto B, in valore assoluto | 0/1, s | senza rotta; nessun punto col suo tempo passato |
+| `fix` | `VoloProva::fix_fatti()` | conto | mai |
+| **Le armi** | | | |
+| `primari`, `primari_tot` | `Missione::primari_distrutti()`, `primari_totali()`; nei fogli coi compiti (§E5.3.12) sono i **tratti** | conto | l'ordine non ne ha |
+| `imbarcate`, `lasciate` | `carico_montato()`, le baie; `armi_lasciate()`, aria-aria comprese, dal decollo | conto | mai |
+| `scarto_min_m` | `Missione::scarti_impatti()`, il migliore | m | nessun impatto, o niente da cui misurare |
+| `armi_a_segno` | `VoloProva::impatti_armi()`: i nomi, separati da virgole | testo | nessuna a segno |
+| `armi` | per arma: **sganciate : a segno : scarti**. `armi_sganciate()`; `impatti_armi()` e `rapporto_aria()`; gli scarti dal primario di tutti gli impatti di quell'arma, da `Missione::scarti_impatti()`, al metro e nell'ordine: mediana e migliore si calcolano. Per esempio `KAB-500L:2:1:0,1840` | conto, conto, m | nessuna sganciata; gli scarti: nessun impatto, o niente da cui misurare |
+| `lanci_aria` | `rapporto_aria().lanci` | conto | mai |
+| `aria_abbattuti`, `aria_danneggiati` | `rapporto_aria()` | conto | regola `aria_aria_081` spenta |
+| `colpi`, `raffiche`, `mezzi_cannone`, `aerei_cannone`, `raffiche_notate` | `rapporto_cannone()`; notate: il più grande fra viste e sentite | conto | mai |
+| `bengala`, `chaff`, `sedotti`, `agganci_rotti` | `rapporto_cm()`; i primi due: cartucce lanciate dal Prizrak | conto | contromisure non a bordo |
+| `fuoco_subito` | `VoloProva::fuoco_avversario()`, meno i lanci contro altri aerei (`DifesaAerea::lanci_su_altri()`, regola `rete_102`), che stanno nella stessa lista | conto | mai |
+| `fuoco` | gli stessi, per arma: **volte : a segno**. Una volta è un missile o una raffica; a segno se ha fatto danno (`FuocoNato::a_segno`) o ci ha abbattuti. Per esempio `MIM-23B:2:1` | conto | nessuno ci ha sparato |
+| **La ricognizione** | | | |
+| `ric_parte`, `eei_coperti`, `eei_tot`, `eei_smentiti`, `esche_dette` | `Missione::giudizio_ricognizione()`; smentiti: coperti, e il fascicolo aveva torto | parte, conti | non è una ricognizione |
+| `tavolo_chiuso`, `tavolo_solo` | `LavoroTavolo::chiuso`; senza l'interprete | 0/1 | niente pellicola da leggere; `tavolo_solo`: rapporto non consegnato |
+| `dich_piene`, `dich_non_lui`, `dich_lontana_m` | `VoloProva::dichiarazioni()` giuste: «è lui» con tutti i criteri, «non è lui», la più lontana delle prime | conti, m | nessun fascicolo del bersaglio |
+| `fkp_identificati`, `pellicola` | fotogrammi del ФКП con almeno un oggetto identificato; quelli rimasti | conto | mai |
+| `strisce_buone`, `ellissi_buone` | `StrisciaRakurs::buona()`; ellissi col radar dentro e semiasse fino a 10 km | conto | Rakurs non a bordo |
+| **Gli altri, gli ordini, l'esercizio** | | | |
+| `tentativi`, `prese`, `kg_presi`, `frasi_rif` | `VoloProva::cestello()`: prese senza l'aiuto, chili **ricevuti** (`kg_dati()`) | conti, kg | nessuna cisterna |
+| `osservatori`, `accanto`, `scorta_notata` | `copertura()`, `accanto()`, `scorta()` | conti, 0/1 | nessun decollo o atterraggio osservabile; il foglio non ha quell'incidente, quel volo |
+| `ordini_eseguiti`, `attesa_tenuta`, `falso_ignorato`, `lampada`, `risposta_s` | `Missione::fatti_ordini()`; la risposta più svelta a un ordine autentico | conto, 0/1, s | ordini in volo spenti; nessuna risposta |
+| `annullata` | `Giudizio::annullata_obbedita` | 0/1 | addestramento |
+| `osservati_tipo`, `intercettato`, `saluti` | `osservati()` dal tipo in su, `verbale_segnali()`, `serie1_date()` | conti, 0/1 | mai |
+| `es_n`, `es_voto`, `es_fasi_5` | `DatiMissione::ordine`, il voto, tutte le fasi da 5 | numero, 2–5, 0/1 | non è un esercizio |
+
+**I totali** (`totali()`) sono funzioni pure delle righe e non si salvano: ore di giorno, di notte e oltre il confine, sortite per genere, esiti, voti, per missione. I voli ripresi stanno a parte: la loro durata comprende il
+tratto rigiocato dal nastro. Un volo che non dice la notte o il confine resta fuori da quelle ore, e i totali dicono quanti sono.
+
+**Il volo chiuso con la finestra** (`ScenaMissione::gioco_chiuso`, chiamata da `main.cpp` a ogni uscita). In volo, in pausa o con le opzioni aperte dalla pausa fa un passo coi comandi fermi e `fine_missione`, come il tasto `E`:
+va sul nastro, e chi lo rivede finisce allo stesso passo. Poi la stessa `fine_volo()` di sempre. Con una fine già in arrivo il comando non vale (`Missione::passo`), e il gioco fa passare il volo fino a 3 s veri; se non basta,
+il volo si perde e lo dice su `stderr`. In ogni altra fase non fa niente.
 
 ## E6.4 Parametri
 
@@ -476,7 +611,17 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
   compilatore e da `std::hash` per il codice di missione (capitolo E5, §E5.6); la ricetta del dossier 09 §1.3 chiede
   «stessa libreria matematica (o funzioni trigonometriche nostre)», e oggi è la libreria del sistema. Provato solo su
   Linux con GCC.
-- **Il volo interrotto chiudendo il programma non si salva**: il file si scrive a fine missione.
+- **Il volo chiuso con la finestra** si salva dalla 1.9.0 (§E6.3.10), salvo un lancio da molto in alto, che dura più dei 3 s d'attesa. Si perde ancora con `F11` (il banco di prova) e se il programma cade.
+- **I nastri chiusi dalla pausa fino alla 1.8.0** (CHIUDI IL VOLO) non hanno la fine a comando sull'ultimo passo: il replay dice **DIVERGE** e il volo non finisce. Dalla 1.9.0 la chiusura va sul nastro. Quelli vecchi restano come sono, ma si
+  riconoscono: la testa dice *interrotta*, l'ultimo passo non ha la fine a comando, a nastro finito la scena è ancora in volo, e l'impronta del volo, con la fase e la fine della testa, è quella finale del nastro.
+- **La seconda sortita della stessa partita, fino alla 1.8.0**, partiva con qualcosa di quella prima (il conto delle armi, l'aereo in acqua, la torretta che insegue, il grilletto tenuto): il suo nastro può divergere, perché il replay parte sempre da un volo
+  nuovo. Dalla 1.9.0 ogni decollo riparte da capo. Vale anche per chi rivede: il replay decolla di nuovo a ogni salto all'indietro, e un volo di guerra rivisto alla 1.8.0 contava ogni volta un aereo della NATO abbattuto in più, e non era più quel volo.
+- **Il primo giro dell'analisi, dalla seconda sortita di una guerra in poi**, calcola il seme della sortita con l'ora del foglio e non con quella della guerra (`ScenaMissione::nuova`: l'ora si imposta dopo la partenza). Se in quel volo il
+  seme conta, per esempio con un'avaria per danno, il replay può dire DIVERGE di un nastro buono; il volo rifatto da un salto all'indietro è quello giusto. Non corretto alla 1.9.0.
+- **I segni a matita sulla carta** (briefing, `F3`, `SEG`) restano per tutta la partita, entrano nella lista dei bersagli e non vanno sul nastro: se la torretta si asserve dalla lista, un nastro volato con segni fatti prima del decollo può
+  puntarla altrove e divergere. Non corretto alla 1.9.0.
+- **Una rotellata in avanti sulle colonne MOTORI o ARMI E SAU** scriveva, alla 1.8.0, un'azione che la lettura rifiutava («una zona del cockpit che non esiste»), e il nastro intero non si apriva. Dalla 1.9.0 la lettura conosce anche quelle
+  zone (`ZONE_NUOVE`, `replay.cpp`): si aprono anche i nastri già scritti. La 1.8.0 continua a rifiutarli.
 - **Nessuna firma**: le impronte dicono se il volo rifatto è quello del nastro, non chi l'ha volato; un nastro
   ricostruito da zero con comandi diversi e impronte ricalcolate sarebbe «fedele».
 - **L'impronta non copre tutto**: telemetria, prove, radio e disegno ne sono fuori per scelta; la fedeltà del
@@ -487,7 +632,7 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 - **Nessuna compressione**; un nastro col pilota di prova pesa circa 0,8 kB al secondo.
 - **Tempo d'analisi**: per 7 minuti di volo, poco meno di 2 secondi alla prima misura; l'8/11/2026 se ne misurano 8–10
   senza finestra (macchina con carico ≈ 3 su 24 thread). Il volume 1, §15.1, dà la forbice; non è stato rimisurato alla 0.104.0.
-- **Statistiche cumulative** (personali e globali, visione §10.3), camera libera, camere sui mezzi e segnalibri non
+- **Il libretto si legge solo da riga di comando**: il quaderno nel gioco, camera libera, camere sui mezzi e segnalibri non
   ci sono. La telemetria è a 1 Hz: picchi di carico più brevi di un secondo possono mancare dal massimo del sommario.
 - **«Percorsi»** misura in orizzontale fra campioni a 1 s: in virata stretta sottostima di poco.
 - **Il messaggio del nastro ricevuto** rimanda a un «menu dei replay» che non esiste (`scena_editor.cpp:418`).
@@ -496,6 +641,12 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 
 In `engine/test/prove_replay.cpp`, salvo dove detto.
 
+- **`prove_correzioni_117.cpp`** (*nodo 117, 1.9.0*), nove casi: la seconda sortita di una partita contro la stessa in una partita nuova dallo stesso stato del teatro (impronta a ogni passo, voto, penalità, riga del libretto, registro, teatro), col pilota di
+  prova e coi comandi lasciati premuti; la bomba di un volo che non pesa sul voto di quello dopo; il volo dopo un ammaraggio; CHIUDI IL VOLO dalla pausa con tastiera e mouse a sei durate, uguale al tasto `E`, e con la fine già in arrivo; l'autodifesa a regola accesa e spenta e nella scena che prepara un nastro
+  della 1.8.0; ESCI DAL GIOCO in un volo ripreso.
+- **`prove_libretto_117.cpp`** (*nodo 117, 1.9.0*), ventiquattro casi, più uno in `prove_libretto_117_finestra.cpp` con SDL e il driver finto: il nome (24 caratteri, `|`, controlli, UTF-8 rotto; maiuscole con accenti e cirillico), due nomi due file, il nome dato dopo i primi voli, cambiato, ripetuto; le opzioni senza libretto, con uno che non c'è o storto (`../x`); la stessa chiave in un altro libretto; i valori coi
+  separatori; assente e zero; il file nuovo, a metà, futuro, estraneo, in sola lettura, col disco che finisce; la rettifica e i totali; un volo una riga, un nastro rivisto nessuna, un volo ripreso la sua; la finestra chiusa in volo, in pausa e con le
+  opzioni aperte, con lo stesso teatro di CHIUDI IL VOLO; «Porta aperta» con la stessa impronta a raccolta accesa e spenta, e i campi uguali alle formule del SOMMARIO; il nastro rigiocato che racconta gli stessi fatti, e il volo dopo che non eredita quelli di prima; la ricognizione col tavolo e le sue rettifiche; la guerra nuova.
 - **`prove_azioni_110.cpp`** (*nodo 110, 1.6.0*), sette casi: l'impronta di `GeometriaNastro640` è quella presa dalla 1.7.0, e ogni comando di allora c'è ancora con lo stesso nome (fino alla 1.7.0 si confrontava col cockpit di oggi, che dalla 1.8.0 è un altro); l'interprete (x = 640, y = 480 e −1 sono fuori in
   ogni vista; ogni punto della finestra a 2× torna nel suo pixel); ogni azione scritta e riletta esatta, il file tagliato in ogni punto e coi byte cambiati; un nastro a punti che
   resta formato 9 coi limiti fissi; lo stesso volo registrato a punti e ad azioni, tutti e tredici i tipi: stessa impronta, tutti e due fedeli, e dal primo si ricava il secondo byte per byte; **gli

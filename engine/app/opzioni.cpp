@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "libretto.hpp"
 #include "mascherina.hpp"
 #include "testo.hpp"
 
@@ -63,6 +64,7 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "scala_finestra_960" && leggi_numero(t, 0, SCALA_MASSIMA, v)) o.scala_finestra = static_cast<int>(v);
         if (k == "sfumata_chiesta" && leggi_numero(t, 0, 1, v)) o.sfumata_chiesta = v != 0.0;
         if (k == "schermo_intero" && leggi_numero(t, 0, 1, v)) o.schermo_intero = v != 0.0;
+        if (k == "libretto") o.libretto = numero_valido(t) ? t : std::string{};   // 1.9.0: un valore storto vale come se mancasse
         if (k == "vsync" && leggi_numero(t, 0, 1, v)) o.vsync = v != 0.0;
         if (k == "gamma") leggi_numero(t, 0.4, 2.5, o.gamma);
         if (k == "g_pixel_per_cella") leggi_numero(t, 2.0, 40.0, o.grafica.pixel_per_cella);
@@ -124,7 +126,32 @@ void Opzioni::scrivi(const std::string& percorso) const {
       << "\ni_righe=" << grafica.immagine.righe << "\ni_maschera=" << grafica.immagine.maschera << "\ni_curvatura=" << grafica.immagine.curvatura << "\ni_bagliore=" << grafica.immagine.bagliore
       << "\ni_persistenza=" << grafica.immagine.persistenza << "\ni_sbavatura=" << grafica.immagine.sbavatura << "\ni_convergenza=" << grafica.immagine.convergenza << "\ni_vignetta=" << grafica.immagine.vignetta
       << "\ni_rumore=" << grafica.immagine.rumore << "\ni_instabilita=" << grafica.immagine.instabilita << '\n'
+      << (numero_valido(libretto) ? "libretto=" + libretto + "\n" : std::string{})
       << regole.in_testo();
+}
+
+bool Opzioni::scrivi_libretto(const std::string& percorso, const std::string& numero) {
+    if (!numero_valido(numero)) return false;
+    std::string testo;
+    {
+        std::ifstream f(percorso);
+        for (std::string r; std::getline(f, r);)
+            if (r.rfind("libretto=", 0) != 0) testo += r + "\n";
+    }
+    std::error_code e;
+    const std::filesystem::path p(percorso), provvisorio(percorso + ".nuovo");
+    if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path(), e);
+    {
+        std::ofstream f(provvisorio);
+        f << testo << "libretto=" << numero << '\n';
+        f.close();
+        if (!f) {
+            std::filesystem::remove(provvisorio, e);
+            return false;
+        }
+    }
+    std::filesystem::rename(provvisorio, p, e);   // o tutto il file, o quello di prima
+    return !e;
 }
 
 PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::move(serie)), b_(o.brandeggio) {
@@ -371,8 +398,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
 void PaginaOpzioni::torna_di_serie() {
     const int scala_640 = o_.scala_640;
     const bool chiesta = o_.sfumata_chiesta;
+    const std::string libretto = o_.libretto;   // chi vola non è una regolazione
     o_ = serie_;
-    o_.scala_640 = scala_640, o_.sfumata_chiesta = chiesta;
+    o_.scala_640 = scala_640, o_.sfumata_chiesta = chiesta, o_.libretto = libretto;
 }
 
 void PaginaOpzioni::collega(ServiziIngressi* s, Comandi* c, Comandi serie, std::string cartella) {

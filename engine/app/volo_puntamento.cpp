@@ -411,6 +411,7 @@ void VoloProva::serie_passo(const std::array<double, 3>& vel, const std::array<d
     Ordigno b;
     b.d = d;
     b.id = ++bombe_lanciate_;
+    armi_sganciate_.push_back(d->nome);   // 1.9.0
     b.seme = static_cast<std::uint64_t>(b.id);
     b.massa = d->massa;
     b.x = s.x + giu[0] * BAIA_M, b.y = s.y + giu[1] * BAIA_M, b.z = s.z + giu[2] * BAIA_M;

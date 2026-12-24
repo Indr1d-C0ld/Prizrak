@@ -144,7 +144,7 @@ class VoceBordo {
 public:
     static constexpr int MASSIMO = 16;
     static constexpr double DURATA_S = 1.6, PAUSA_S = 0.4, RIPETI_S = 6.0;   // PROPOSTA DI GIOCO
-    void azzera() { coda_.clear(), ultima_.fill(-1e9), adesso_ = -1, fino_ = 0.0; }
+    void azzera() { coda_.clear(), ultima_.fill(-1e9), adesso_ = -1, fino_ = 0.0, dette_ = 0; }
     void chiedi(Frase f, double t);       // in coda, se non è già detta da poco
     void passo(double t);                 // la prossima, quando la frase di adesso è finita
     int adesso() const { return adesso_; }   // −1 nessuna

@@ -4,7 +4,7 @@
 temporale, velocità e salti, il cockpit e la vista esterna nel replay, la ripresa del volo da un istante (nodo 8 del motore,
 versione 0.8.1, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Dalla 0.96.0 la striscia della radio
 (§15.4); dalla revisione del 12/12/2026 la scheda della missione letta in memoria dal nastro (§15.1). Riletto contro la 0.104.0. Dalla 1.6.0 il nastro scrive
-che cosa vuol dire un clic, non dov'era (§15.4, §15.5).
+che cosa vuol dire un clic, non dov'era (§15.4, §15.5). Dalla 1.9.0 il volo chiuso con la finestra si salva (§15.1), quello chiuso dalla pausa si rivede fino in fondo (§15.6) e ogni volo lascia una riga nel **libretto** (§15.8).
 Riferimenti: visione §5.4 e §10.4, concept 02 §4.5, dossier 06.*
 
 Il replay è il modo per capire perché vi hanno visti, o perché non vi hanno visti. Non è un filmato: è **lo stesso volo
@@ -23,7 +23,14 @@ Quando la scheda è inclusa nel nastro, ogni replay ne conserva la propria copia
 engine/build/prizrak --replay replay/porta_aperta_20261104_153012.prz
 ```
 
-Il nastro si salva quando la missione finisce: se chiudete il programma col volo in corso, quel volo non viene salvato.
+Il nastro si salva quando la missione finisce.
+
+**Se chiudete il gioco in volo** (*dalla 1.9.0*; prima quel volo andava perso). Chiudere la finestra, o scegliere ESCI DAL GIOCO dalla pausa, vale come **CHIUDI IL VOLO**: la missione finisce lì, *interrotta*,
+col suo esito e il suo voto. Il nastro e la riga del libretto si salvano, e il teatro va avanti come sempre. Il debriefing non si apre: per rivedere quel volo c'è il nastro.
+- Vale anche in pausa, con le opzioni aperte dalla pausa, e per un volo ripreso da un replay (§15.5), dove fino alla 1.8.0 ESCI DAL GIOCO non faceva niente.
+- **Se una fine sta già arrivando** (siete stati abbattuti, o scendete col paracadute) il gioco la aspetta, a tutta velocità e per non più di tre secondi. Se non basta, come quando vi siete lanciati da molto in
+  alto, si chiude lo stesso, e quel volo è perso.
+- **`F11`** (il banco di prova) butta ancora il volo in corso.
 
 All'apertura compare per un momento **ANALISI DEL NASTRO**: il gioco rifà tutto il volo a tutta velocità, senza disegnarlo, per
 costruire la linea temporale e controllare che il volo torni. Un volo di 7 minuti richiede qualche secondo: poco meno di 2 su una macchina scarica, fino a 10 su una carica (volume 2, §E6.6).
@@ -167,6 +174,11 @@ doppio. Se non torna con nessuno dei due, il nastro diverge come prima (volume 2
 
 **Nastri fatti col traffico prima della 0.52.** I nastri delle versioni dalla 0.48 alla 0.51 si aprono, ma possono risultare non fedeli: ora i voli vicini reagiscono e seguono altre rotte a terra, quindi il mondo non è più lo stesso di quando sono stati registrati.
 
+**Tre difetti corretti nella 1.9.0.** Fino alla 1.8.0 un volo chiuso con **CHIUDI IL VOLO** dalla pausa lasciava un nastro che il replay dava per diverso e che non arrivava alla fine: la chiusura non era scritta. E il secondo volo
+della stessa partita si portava dietro qualcosa del primo: il conto delle armi, che poteva costare al voto un'arma sganciata nel volo di prima; la torretta e il grilletto com'erano; dopo un ammaraggio, l'aereo già in acqua, e il
+volo finiva dopo quattro secondi. Succedeva anche rivedendo più volte lo stesso volo di guerra, che ogni volta contava un aereo abbattuto in più. Ora ogni volo parte da zero. I nastri di allora restano come sono.
+Infine, alla 1.8.0 bastava ingrandire con la rotellina la colonna MOTORI o quella ARMI E SAU perché il nastro di quel volo non si aprisse più: ora si apre, compresi quelli già salvati.
+
 ## 15.7 Quanto pesa
 
 Si scrivono solo i passi in cui i comandi cambiano. Da tastiera sono pochi byte per ogni tasto premuto o lasciato; con una cloche
@@ -177,10 +189,59 @@ Un clic pesa poco di più di prima: da 1 a circa 30 byte, secondo che cosa fa. I
 
 Un nastro della 1.6.0 non si apre con una versione di prima.
 
-## 15.8 Che cosa non c'è ancora
+## 15.8 Il libretto del pilota (*versione 1.9.0*)
+
+Ogni volo che finisce lascia una riga in un file di testo, il libretto di chi vola, in `replay/libretti/`: missioni, esercizi, volo libero, partite veloci e missioni dell'editor. Per ora il libretto si legge solo dalla riga di comando (sotto): le
+pagine da sfogliare nel gioco, con le statistiche e gli obiettivi, vengono dopo. I voli fatti prima della 1.9.0 non ci sono.
+
+![Il libretto come sarà, bozzetto](../../immagini/obiettivi/libretto.png)
+
+*Un bozzetto del quaderno che verrà: nel gioco non c'è ancora, e i numeri sono inventati.*
+
+**Che cosa c'è in una riga.** Data e ora, missione, situazione e avversario; com'è finita, esito, voto, negabilità; durata, notte, tempo oltre il confine e in traccia, e di quale tipo di radar; quote, velocità,
+quanto siete stati bassi, quanto avete emesso; com'è andato l'atterraggio; per ogni arma quante sganciate, quante a segno e di quanto hanno sbagliato; cannone, contromisure, chi vi ha sparato; ricognizione e tavolo
+luminoso; rifornimento; ordini in volo e segnali; il voto dell'esercizio; il nome del nastro. L'elenco intero, con la fonte di ogni voce, è nel volume 2, capitolo E6, §E6.3.10. **Una voce che manca non vuol dire
+zero**: vuol dire che in quel volo non aveva senso. Un volo senza il Rakurs non dice «nessuna striscia buona», non dice niente.
+
+**Che cosa non conta due volte.** Rivedere un nastro non aggiunge niente. **Riprendere** il volo da un replay (§15.5) sì: è un volo nuovo, segnato come ripreso, e le sue ore stanno a parte. I voli con le regole
+cambiate dalle opzioni ci sono, e sono segnati.
+
+**Il tavolo luminoso** (capitolo 8). La riga si scrive appena il volo finisce, prima che guardiate le foto. Se poi al tavolo il giudizio cambia, il gioco ne aggiunge una seconda con quel che è cambiato, e nei totali
+vale quella.
+
+**Come si legge.**
+
+```bash
+engine/build/prizrak --libretto
+engine/build/prizrak --libretto copia_del_libretto.txt
+```
+
+Stampa i voli, uno per riga, e i totali: ore di giorno, di notte e oltre il confine, esiti, voti, per genere e per missione. Non apre il gioco e non scrive niente. Il file è testo, e si legge anche con un editor.
+
+**Un libretto per nome.** Se in casa si vola in più d'uno, ognuno può avere il suo. A gioco chiuso:
+
+```bash
+engine/build/prizrak --pilota "Falco"
+```
+
+- **Il nome è facoltativo e può arrivare dopo.** Il primo volo comincia il libretto `001`, senza nome. Quando un nome glielo date, i voli già fatti restano suoi.
+- Se quel nome c'è già, il gioco torna a quel libretto, e i voli dopo vanno lì. Maiuscole e minuscole non contano: «Falco» e «FALCO» sono lo stesso pilota. Se non c'è, e quello in uso ha già un nome, ne comincia un altro: `002`, `003`…
+- Al più 24 lettere, di qualunque alfabeto, spazi compresi; non serve che sia il nome vero. Il gioco dice che cosa ha fatto; se il nome non va bene dice perché, e non cambia niente.
+- `--libretto` stampa quello in uso, e sotto l'elenco degli altri con sortite e ore.
+
+Un volo è di chi era in uso **al decollo**. Il teatro, le opzioni e i nastri restano in comune: la guerra è una sola. Una casella per il nome nel gioco verrà col quaderno.
+
+**Copiarlo, spostarlo, cancellarlo.** È un file per pilota, col nome scritto dentro: si copia dove volete, si rimette in `replay/libretti/`, si cancella per ricominciare da zero. Non cambiategli il numero: è così che il gioco ricorda qual è in uso. Una **guerra nuova** (capitolo 12) e una versione nuova del gioco non lo
+toccano. Resta sul vostro computer: il gioco non lo manda a nessuno, e dentro non ci sono cartelle né il nome dell'utente del sistema.
+
+**Se qualcosa va storto.** Il gioco aggiunge righe in fondo e non riscrive mai quelle che ci sono: un guasto a metà scrittura costa al più l'ultima, che viene saltata e segnalata. Se il disco è pieno o la cartella è in
+sola lettura, il debriefing si apre lo stesso e la riga manca. Un libretto di una versione futura si legge per quel che si capisce, ma non ci si scrive.
+
+## 15.9 Che cosa non c'è ancora
 
 - La camera libera e le camere sui mezzi nemici; per ora c'è la vista esterna del capitolo 2.
-- I segnalibri, le statistiche e il codice partita: il seme è quello dello scenario. Un codice c'è solo per la partita veloce (capitolo 14, §14.1); dalla 0.70 il nastro di una missione che non è del gioco porta con sé il suo file (§14.4).
+- Il libretto e le statistiche nel gioco: per ora solo il file e `--libretto` (§15.8).
+- I segnalibri e il codice partita: il seme è quello dello scenario. Un codice c'è solo per la partita veloce (capitolo 14, §14.1); dalla 0.70 il nastro di una missione che non è del gioco porta con sé il suo file (§14.4).
 - La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
 - L'immagine del registratore nel debriefing è quella del volo: rivederlo non la cambia.
 - I lobi della firma non hanno scritte: i numeri sono nel pannello.

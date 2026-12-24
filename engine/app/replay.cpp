@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
+#include <string_view>
 
 namespace prizrak {
 
@@ -31,6 +32,10 @@ constexpr std::size_t TESTO_MASSIMO = 64;
 constexpr std::uint64_t PUNTI_MASSIMI = 64;
 constexpr double METRI_MASSIMI = 1e8;   // un'azione oltre i centomila chilometri: il file è rovinato
 constexpr int VERSO_VALORE = 3;         // il valore di un comando: 0, 1, 2 per −1, 0, +1; 3 se segue per intero
+// Le zone che si ingrandiscono nate dopo la tela 640 × 480, che un'azione può nominare: le colonne MOTORI e ARMI E SAU (1.8.0). Fino alla 1.8.0 la lettura
+// non le conosceva, e una rotellata lì rendeva illeggibile tutto il nastro. Nomi del formato: non si cambiano e non si tolgono. Una zona nuova del
+// cockpit va aggiunta qui (prove_correzioni_117.cpp, «ogni clic dello schermo di oggi»)
+constexpr std::string_view ZONE_NUOVE[] = {"quadro_motori", "quadro_armi"};
 
 // i bit di un passo sul nastro: i tasti e quali parti seguono
 enum Bit : std::uint64_t {
@@ -209,6 +214,7 @@ AzioneInterfaccia leggi_azione(Lettura& r) {
             bool nota = false;
             for (const auto& v : geometria_nastro_640().viste)
                 for (const auto& z : v.zone) nota = nota || (z.id == a.id && z.livello >= 2);
+            for (const std::string_view z : ZONE_NUOVE) nota = nota || z == a.id;
             if (!nota) azione_rovinata("una zona del cockpit che non esiste");
             a.n = r.u8();
             if (a.n != 2 && a.n != 3) azione_rovinata("un ingrandimento che non esiste");

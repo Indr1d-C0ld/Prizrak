@@ -11,6 +11,8 @@
 #include <vector>
 
 #include "disposizioni.hpp"
+#include "fatti_sortita.hpp"
+#include "libretto.hpp"
 #include "opzioni.hpp"
 #include "grafica/caratteri.hpp"
 #include "foglio_carta.hpp"
@@ -347,12 +349,25 @@ public:
     const char* brano() const override;
     // I comandi veri, da main: la pagina delle opzioni li cambia e li salva
     void usa_comandi(ServiziIngressi* s, const Comandi& attuali, const Comandi& serie);
-    bool chiede_uscita() const override { return chiede_uscita_; }
+    bool chiede_uscita() const override;   // anche dal volo ripreso in un nastro aperto dal debriefing (1.9.0; scena_libretto.cpp)
+    // 1.9.0 (nodo 117; scena_libretto.cpp): il volo in corso si chiude come «CHIUDI IL VOLO», col nastro, la riga del libretto e il teatro avanti. Se la fine
+    // era già in arrivo (abbattuto, col sedile) la si aspetta, ma non più di `attesa_s` secondi veri: poi il volo si perde, e lo si dice
+    void gioco_chiuso() override { gioco_chiuso(ATTESA_CHIUSURA_S); }
+    void gioco_chiuso(double attesa_s);
+    static constexpr double ATTESA_CHIUSURA_S = 3.0;
     bool in_cattura() const override { return fase_ == Fase::opzioni && pagina_opzioni_->in_cattura(); }
     void file_ricevuto(const std::string& f) override;   // una missione o un nastro trascinati sulla finestra (0.70)
     bool in_pausa() const { return in_pausa_; }
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
+    // --- 1.9.0 (nodo 117; scena_libretto.cpp, libretto.hpp, fatti_sortita.hpp): il libretto del pilota ---
+    // I fatti dell'ultimo volo finito. La riga si scrive solo con la cartella dei replay, cioè solo nel gioco in finestra
+    const FattiSortita& fatti_sortita() const { return fatti_sortita_; }
+    const ContaVolo& conta_volo() const { return conta_; }
+    void raccolta(bool si) { conta_.raccolta(si); }   // per le prove e le misure
+    void segna_ripreso() { ripreso_ = true, fissa_libretto(); }   // il volo in corso continua da un nastro: da ScenaReplay::riprendi()
+    std::string cartella_libretti() const { return cartella_replay_.empty() ? std::string{} : cartella_replay_ + "/libretti"; }
+    const std::string& numero_libretto() const { return numero_libretto_; }   // dove va la riga di questo volo; vuoto: non ce n'è ancora nessuno
     const std::string& cartella_dati() const { return dati_; }
     const VistaCarta& vista_briefing() const { return vista_briefing_; }
     const std::vector<double>& limiti_carta() const { return limiti_carta_; }   // x0, y0, x1, y1: la zona della carta, m
@@ -546,6 +561,16 @@ private:
     std::uint64_t impronta_dati_ = 0;
     mutable double azione_fino_s_ = -1.0;   // solo per la musica: fuori dalla simulazione
     std::string cartella_replay_, ultimo_replay_;
+    // 1.9.0: il libretto (scena_libretto.cpp). Fuori dall'impronta e dal nastro
+    void raccogli_libretto(const std::optional<FattiVolo>& fatti);   // a volo giudicato, prima che il teatro vada avanti
+    void scrivi_libretto(const std::string& quando);
+    void rettifica_libretto();   // il tavolo ha cambiato qualcosa
+    ContaVolo conta_;
+    bool ripreso_ = false;
+    FattiSortita fatti_sortita_;
+    std::string numero_libretto_;   // il libretto in uso al decollo
+    bool nel_libretto_ = false;     // la riga di questo volo c'è
+    void fissa_libretto();
     // Le opzioni e la loro pagina, che si apre dalla scheda degli ordini
     Opzioni opzioni_, opzioni_serie_;
     std::unique_ptr<PaginaOpzioni> pagina_opzioni_;

@@ -279,7 +279,13 @@ TEST_CASE("avversario 0.98: nel volo, un pacchetto entra, è ingaggiato dai repa
     ScenaReplay r(DATI_G, RegistroComandi::da_byte(m->registro().in_byte()));
     r.completa();
     CHECK_FALSE(r.divergenza());
+    // finita l'analisi il volo è di nuovo al decollo: nessun abbattuto (fino alla 1.8.0 restavano quelli del giro d'analisi). Alla fine del nastro sono gli stessi
+    CHECK(r.dal_vivo().volo().patto_abbattuti() == 0);
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.dal_vivo().fase() == ScenaMissione::Fase::debriefing);
     CHECK(r.dal_vivo().volo().patto_abbattuti() == v.patto_abbattuti());
+    CHECK(r.dal_vivo().volo().impronta() == v.impronta());
 }
 
 TEST_CASE("avversario 0.98: a regola spenta, col teatro in guerra aperta, il cielo resta chiuso come prima") {

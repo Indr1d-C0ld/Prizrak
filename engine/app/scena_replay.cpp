@@ -220,6 +220,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         // 1.8.0: la tela a 960 × 540 (regola tela_960). Un nastro di prima, anche di azioni (1.6.0 e 1.7.0), ha volato col casco centrato sulle viste
         // della tela 640 × 480: a regola spenta valgono quegli angoli, congelati
         if (letti >= 2 && (a < 1 || (a == 1 && b < 8))) live_->opzioni_gioco().regole.tela_960 = false;
+        // 1.9.0: un lancio contro un altro aereo non vale per l'autodifesa (regola autodifesa_190). Un nastro di prima tiene il voto d'allora
+        if (letti >= 2 && (a < 1 || (a == 1 && b < 9))) live_->opzioni_gioco().regole.autodifesa_190 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
@@ -371,6 +373,9 @@ void ScenaReplay::riprendi() {
     // solo in volo: la missione viva continua coi comandi di chi gioca, e il suo nastro va avanti da qui
     if (live_->fase() != ScenaMissione::Fase::volo) return;
     live_->salva_replay_in(cartella_replay_);
+    // 1.9.0: il volo va nel libretto di chi gioca, segnato come ripreso. Le altre opzioni restano quelle del nastro
+    if (!cartella_replay_.empty()) live_->opzioni_gioco().libretto = Opzioni::leggi(cartella_replay_ + "/opzioni.txt", {}).libretto;
+    live_->segna_ripreso();
     stato_ = Stato::ripreso;
 }
 

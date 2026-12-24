@@ -335,6 +335,7 @@ void VoloProva::lancio_passo(const std::array<double, 3>& vel, const std::array<
     Ordigno b;
     b.d = &d;
     b.id = ++bombe_lanciate_;
+    armi_sganciate_.push_back(d.nome);   // 1.9.0
     b.seme = static_cast<std::uint64_t>(b.id);
     b.massa = d.massa;
     // dall'AKU-58 o dalla trave: l'eiettore, come le bombe (STIMA: la spinta dell'AKU-58 non è pubblicata, dossier 29 §13.4)

@@ -59,6 +59,10 @@ public:
 
     Stato stato() const { return stato_; }
     bool ripreso() const { return stato_ == Stato::ripreso; }
+    void gioco_chiuso() override { gioco_chiuso(ScenaMissione::ATTESA_CHIUSURA_S); }   // 1.9.0: un volo ripreso in mano è un volo
+    void gioco_chiuso(double attesa_s) { if (ripreso()) live_->gioco_chiuso(attesa_s); }
+    // 1.9.0: ESCI DAL GIOCO dal menù di pausa di un volo ripreso. Fino alla 1.8.0 la riga non faceva niente
+    bool chiede_uscita() const override { return ripreso() && live_->chiede_uscita(); }
     bool uscita() const { return uscita_; }                  // Esc: chi l'ha aperto torna al debriefing
     void completa();                                         // finisce subito l'analisi o il salto in corso
     void salta(double secondi);                              // va a quell'istante del nastro
