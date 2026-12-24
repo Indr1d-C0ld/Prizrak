@@ -193,7 +193,7 @@ Con 1920 × 1080 a schermo intero la tela è a 2× sia oggi sia domani. I caratt
 - **HUD**: prua in alto, nastri ai lati, blocchi di dati negli angoli, mai sopra la scala di beccheggio. Bordo scuro a retino solo dove dietro c'è la terra.
 - **Viste F2 e fianchi**: mondo 960 × 480 e striscia di 60. **Esterna**: tutta la tela.
 - **F7**: mondo 62, palpebra 12, piano alto 168, piano basso 150, resto alla cloche e a due pannelli ai lati. **F8 e F9**: mondo 960 × 150, consolle sotto; ci stanno i nomi per intero al posto delle abbreviazioni.
-- **F3**: carta 752 × 500, margine di 208, striscia di 40. **Stessi metri per pixel**: si vede più teatro, non una carta più grossa.
+- **F3**: carta 752 × 500, margine di 208, striscia di 40. **Stessi metri per pixel**: si vede più teatro, non una carta più grossa. **Sbagliato, visto il 24/12/2026**: la carta di oggi mostra già tutto il teatro, e a riquadro pieno 752 × 500 ne taglierebbe un terzo in altezza. Il livello 0 resta il teatro intero; scala e margine li decide il nodo 113.
 - **F6**: immagine 960 × 432 fra i tasti e la striscia.
 
 ### 3.2 MFD
@@ -403,7 +403,7 @@ I numeri di nodo e versione sono indicativi e li assegna l'orchestratore. In ogn
 | **6. Dopo il volo** (115, 1.11.0) | tavolo luminoso a 3×, debriefing, vista divina, editor, regia | `scena_tavolo`, `scena_debriefing`, `vista_divina`, `scena_editor`, `regia` | `.tav` vecchi con le marche allo stesso posto | nessuna cornice nel gioco |
 | **7. La mano del disegnatore** (116, 1.12.0, forse due) | vernice e ghiere, trame vicine, chiome, edifici, modelli; pagine MFD a griglia doppia (L5, L6, L7) | `cockpit`, `resa_terreno`, `resa_modelli`, `data/modelli` | la simulazione non legge le trame; tempi | l'utente guarda e approva |
 
-**Le versioni dal nodo 113 in poi slittano**: la 1.9.0 è del nodo 117, il libretto (`docs/17`), scelto dall'utente il 24/12/2026. I numeri dei nodi restano.
+**Le versioni dal nodo 113 in poi slittano**: la 1.9.0 è del nodo 117, il libretto (`docs/17`), scelto dall'utente il 24/12/2026, e la 1.10.0 dei nodi 118 e 119 (gli obiettivi). Il nodo 113 è la **1.11.0**. I numeri dei nodi restano.
 
 L'ordine conta. Fatto il nodo 1, tutto il resto è solo disegno, salvo il casco. Fatto il nodo 2, il cambio della costante è una riga e il confronto delle immagini dice subito che cosa manca. Se si può fare una cosa sola, si fa il nodo 1.
 
