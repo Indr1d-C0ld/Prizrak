@@ -16,7 +16,7 @@ obiettivi sono tutte [P], da tarare volando. I nodi hanno lettere: numeri e vers
 4. **Un replay non conta due volte**: chi rivede non ha la cartella dove scrivere, e ogni riga ha una chiave unica (§2.4).
 5. **Quattro sezioni in un quaderno**: libretto, statistiche, telemetria, obiettivi (§3).
 6. **184 obiettivi** [C]: 42 serie in tre gradi e 58 singoli, 20 dei quali nascosti, in 11 categorie (§4). Nessuno premia il numero di distruzioni o di morti.
-7. **Le icone sono spille smaltate da 48 × 48**, disegnate dal codice. 27 soggetti sono già disegnati (§5).
+7. **Le icone sono spille smaltate da 48 × 48**, disegnate dal codice. I 100 soggetti sono disegnati (nodo 119, §5.4).
 8. **La notifica arriva a terra**, come cartoncini sul tavolo del debriefing. In volo, di serie, niente (§5.5).
 9. **Sei nodi** (§6). Il primo può andare subito, prima del resto della tela: da lì in poi ogni sortita è registrata. La bozza è al §7.
 10. **Otto decisioni per l'utente** al §8: sei prese il 24/12/2026 (libretto subito, uno per nome, 184 obiettivi, notifica a terra, niente con le regole cambiate, 20 nascosti), due aperte (4 e 8).
@@ -634,7 +634,8 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 ### 5.3 Tavolozza
 
 - Palette della carta, con **44 voci nuove agli indici 164–207**: oro, argento e bronzo da 8 gradini; smalti rosso, blu, verde e notte da 5. Gli altri smalti riusano rampe che ci sono.
-- In 22 immagini delle schermate a terra nessuno di quegli indici compare [C]. È un controllo sulle immagini, non su ogni riga del codice: lo rifà il nodo C.
+- In 22 immagini delle schermate a terra nessuno di quegli indici compare [C]. Rifatto dal nodo 119 (24/12/2026): letto
+  nel codice, nessuna schermata a terra scrive quegli indici, e 9766 immagini coi colori di prima e di adesso sono uguali punto per punto.
 - **In volo quei colori non esistono**: lì gli stessi indici sono le vernici della scena. A colori, le spille si vedono solo a terra.
 - `stile` non entra in `impronta_dati`: cambiare la palette non tocca i nastri [L].
 
@@ -642,8 +643,8 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 
 - **Dal codice**, come in Aether: uno script disegna l'oggetto con sagome e rampe, poi monta metallo, smalto, contorno e ombra. Stessa luce per tutte, e si rifanno in pochi secondi.
   Nessun generatore di immagini.
-- Da fare: **100 soggetti** [C], di cui 27 già disegnati. I gradi della stessa serie usano lo stesso soggetto con un altro metallo.
-- Uscita: `data/stile/spille.bin`, un byte per pixel. 184 spille e 11 forme nascoste fanno 449 kB [C].
+- **100 soggetti** [C], tutti disegnati e approvati dall'utente il 24/12/2026 (nodo 119, `tools/stile/smalti.py`). I gradi della stessa serie usano lo stesso soggetto con un altro metallo.
+- Uscita: `data/stile/spille.bin`, un byte per pixel, scritto da `tools/stile/spille.py`, che ne descrive il formato. 184 spille e 11 forme nascoste fanno 455 kB [C].
 - Controlli dello strumento: nessuna spilla mancante, nessuna uguale a un'altra, solo indici della palette, margine di un pixel, soggetto centrato.
 - **Guardate una per una a 48**, non solo ingrandite. Se a grandezza vera non si capisce, si ridisegna.
 

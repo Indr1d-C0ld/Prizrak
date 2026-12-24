@@ -33,9 +33,15 @@ Il secondo passo dopo il libretto: **184 obiettivi**, 42 serie in bronzo, argent
 - **La ricognizione aspetta il tavolo luminoso.** Finché il rapporto si può cambiare niente è deciso; quando si lascia il debriefing vale quello consegnato.
 - **Sono dati, non codice.** Il catalogo è in `data/obiettivi/`, un file di testo per categoria: un obiettivo nuovo è una voce in più, e un errore si ferma dicendo file e riga.
 
-![Le spille degli obiettivi, foglio dei bozzetti](docs/immagini/obiettivi/foglio_icone.png)
+- **Ogni obiettivo ha la sua spilla.** 100 soggetti e 184 spille da 48 × 48 punti, disegnate dal codice sulla palette da 256 colori del gioco. La forma dice la categoria, il metallo del bordo il grado: bronzo, argento, oro, oppure acciaio brunito con un filo d'oro per gli obiettivi singoli. Prima di essere presa, una spilla è un disegno a matita che si colora dal basso.
 
-*Il foglio dei bozzetti delle spille: nel gioco non ci sono ancora.*
+![Le spille degli obiettivi](docs/immagini/obiettivi/spille_pubblico.png)
+
+*Le spille degli obiettivi, coi venti nascosti coperti. Sono pronte, ma il gioco non le mostra ancora.*
+
+![Gli stati di una spilla](docs/immagini/obiettivi/spille_stati.png)
+
+*Una spilla presa, in parte colorata, ancora a matita, e nascosta.*
 
 ## La versione 1.9.0: il libretto del pilota
 
@@ -215,7 +221,7 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 ## Che cosa viene dopo
 
 Quattro progetti sono scritti. La tela è a metà; degli obiettivi ci sono i primi due passi, il libretto e il catalogo:
-- **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0) e il catalogo dei 184 obiettivi (1.10.0), le loro spille e un quaderno nel gioco con obiettivi, ore, statistiche per missione, arma e avversario, e la telemetria di due voli a confronto;
+- **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0), il catalogo dei 184 obiettivi e le loro spille (1.10.0), un quaderno nel gioco con obiettivi, ore, statistiche per missione, arma e avversario, e la telemetria di due voli a confronto;
 - **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0) e la tela larga col cockpit a sei colonne (1.8.0) restano da ricomporre la carta, il sensore, il pannello completo e le console, poi le schermate a terra, senza ingrandire i pixel;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.

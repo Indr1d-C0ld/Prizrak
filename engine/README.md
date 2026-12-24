@@ -254,9 +254,9 @@ Voci D94 e D95 di `docs/09`. Solo disegno: nessuna regola in `RegoleVolo`, impro
 
 Istruzioni `docs/07` §6 «Nodo 118»; `docs/17` §4 (il catalogo, e §4.5 che cosa è stato corretto). Manuale: volume 1 capitolo 15 (**§15.9 nuovo**); volume 2 E6 (**§E6.3.11 nuovo**: il formato del catalogo, le definizioni, le righe `O`).
 
-![Il foglio dei bozzetti delle spille](../docs/immagini/obiettivi/foglio_icone.png)
+![Le spille degli obiettivi](../docs/immagini/obiettivi/spille_pubblico.png)
 
-*Bozzetti di `docs/17`: spille, avviso e pagina non ci sono ancora.*
+*Le 184 spille (nodo 119) sono in `data/stile/spille.bin`, scritte e controllate da `tools/stile/spille.py`: il motore non le legge ancora. Avviso e pagina vengono dopo.*
 
 - **Il catalogo** (`data/obiettivi/*.toml`, uno per categoria): 42 serie in tre gradi e 58 singoli, 184 in tutto, 20 nascosti. **Un obiettivo nuovo è una voce**: identificativo (non si cambia più), nome, testo, condizioni come `oltre_s >= 300`, che cosa si conta. I campi sono quelli di `per_ogni_campo`: un campo nuovo del libretto è subito usabile. La cartella non entra in `impronta_dati`.
 - **Chi legge** (`Catalogo::carica`): ogni chiave, campo, segno, parola o grado che non torna ferma tutto con `file:riga:`. Un campo parola con un elenco chiuso di valori va aggiunto a `vocabolario()`; missioni, tempi e armi li controlla la prova.

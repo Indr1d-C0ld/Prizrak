@@ -647,6 +647,10 @@ si rivalutano a ogni rapporto consegnato, e si scrivono quando si lascia il debr
 
 **Un volo solo** (`nel_volo`). Per ogni condizione: soddisfatta, ancora possibile, perduta. Ogni campo sa se può solo crescere, solo calare, se è fisso o se si sa alla fine. `ScenaMissione::fatti_adesso()` raccoglie i fatti di un volo in corso senza toccarlo. Servono al quaderno e al segno in volo che verranno: oggi nessuna schermata li usa.
 
+**Le spille.** `data/stile/spille.bin` (formato `SPIL`, versione 1): 184 spille e 11 forme nascoste da 48 × 48, un byte per pixel, indici in `palette_carta.pal`; 254 è trasparente. Lo scrive `tools/stile/spille.py`, che
+descrive il formato in testa e controlla che ogni obiettivo del catalogo abbia la sua. I soggetti sono in `tools/stile/smalti.py`. Le voci 164–207 della palette della carta sono dei metalli e degli smalti: nessun'altra schermata a
+terra le usa, e in volo gli stessi indici sono le vernici della scena. Il motore non legge ancora il file.
+
 ## E6.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |

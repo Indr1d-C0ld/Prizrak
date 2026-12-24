@@ -244,9 +244,13 @@ aerei abbattuti, i mezzi distrutti o i morti. I loro numeri sono una proposta di
 
 **Per ora si vedono solo dalla riga di comando.** Il gioco li valuta e li scrive nel libretto, ma non lo dice ancora: l'avviso sul tavolo del debriefing, le spille e la pagina del quaderno vengono dopo.
 
-![Le spille, foglio dei bozzetti](../../immagini/obiettivi/foglio_icone.png)
+![Le spille degli obiettivi](../../immagini/obiettivi/spille_pubblico.png)
 
-*Un foglio di bozzetti: le spille nel gioco non ci sono ancora.*
+*Le spille degli obiettivi, coi venti nascosti coperti. Sono pronte, ma il gioco non le mostra ancora.*
+
+**Le spille.** Ogni obiettivo ne ha una smaltata. La **forma** è la categoria: tondo per l'ombra, scudo per la negabilità, quadrato smussato per la ricognizione, disco con le ali per il volo, rombo per la rotta, esagono per le armi, ottagono
+per la casa, stendardo per l'addestramento, rettangolo ad angoli tagliati per gli ordini, bordo smerlato per il mondo, bordo raggiato per il reparto. Il **metallo** è il grado: bronzo, argento, oro; acciaio brunito col filo d'oro per gli
+obiettivi che si prendono una volta sola. Una spilla non ancora presa è a matita e si colora dal basso man mano che ci si avvicina. Di un obiettivo nascosto si vede solo la forma, col punto di domanda.
 
 ```bash
 engine/build/prizrak --obiettivi
