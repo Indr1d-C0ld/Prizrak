@@ -232,6 +232,11 @@ Questioni da sciogliere dentro i nodi:
 | D98 | Il retino degli abitati sulla carta (`foglio_carta.cpp:126`, `px % 3`) conta dal bordo della tela e non dal foglio: oggi non si vede, spostando il foglio cambia qualche punto | consegna 1.7.0, 23/12 | DA FARE col nodo 114 |
 | D99 | Col mouse pulsanti, leve e manopole della cabina non si sentivano, e gli strumenti sì: dalla 0.58.1 la scelta del suono stava nel ramo degli strumenti (`usa_comando_pannello`). Muti anche i tasti degli MFD premuti col mouse | verifica della 1.8.0, 23/12 | FATTO nella 1.8.0 (23/12/2026). Letto nel codice e provato sulla coda dei suoni; volumi da tarare a orecchio |
 | D100 | Selettori a tre posizioni a ±45° in F7, F8 e F9 (BAIE, NAVIG., MODO, DISTURBO): le tre scritte hanno un punto solo fra l'una e l'altra e a grandezza normale si leggono quasi come una parola | verifica della 1.8.0, 23/12 | DA FARE col nodo 113, che ricompone quei pannelli. Nella colonna ARMI E SAU è già a ±60° |
+| D101 | **Il primo giro del replay usa il seme dell'ora sbagliata** dalla seconda sortita di una guerra: `ScenaMissione::nuova()` chiama `riparti()` prima di `imposta_ora()`, e il replay può dire DIVERGE di un volo buono (visto in «Cavalleria a terra» e «Zona stretta»); dopo un salto all'indietro è giusto. Scambiare le due righe farebbe però divergere un volo lanciato senza briefing da una guerra avviata, oggi fedele: serve una regola o il riconoscimento del nastro | consegna 1.9.0, 24/12 | DA FARE |
+| D102 | **I segni a matita sulla carta** (`annotazioni_`) restano per tutta la partita, entrano nella lista dei bersagli e non vanno sul nastro: se la torretta si asserve a uno di loro il nastro diverge (2 confronti su 30 con comandi a caso). Vanno scritti sul nastro o tolti dalla lista | consegna 1.9.0, 24/12 | DA FARE |
+| D103 | `VoloProva::a_est_del_confine` rilegge `rete.toml` a ogni chiamata finché non scoppia la prima bomba (un paio di millisecondi); `F11` (banco di prova) butta il volo in corso senza nastro né riga del libretto | consegna 1.9.0, 24/12 | DA FARE |
+| D104 | La prova «ruote: troppo duro, la gamba cede» (`prove_suolo.cpp`) passa senza controllare niente: il contatto resta sotto i 4,5 m/s che la prova aspetta | consegna 1.9.0, 24/12 | DA FARE |
+| D105 | Debriefing di guerra: «Il cielo di guerra: N voli di guerra nel calendario del giorno» dice un numero nel volo e un altro nel suo replay (223 e 226), anche alla 1.8.0. Il volo è lo stesso, stessa impronta | verifica della 1.9.0, 24/12 | DA GUARDARE |
 
 ### 4.E Mondo e intelligenze
 
@@ -313,7 +318,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | H8 | Eventi in Lua isolato | V §15 | DA DECIDERE se serve ancora |
 | H9 | Difficoltà e regole di partita | README 45, 47 | DA VERIFICARE |
 | H10 | Enciclopedia interna, libretto di riconoscimento in volo, museo | mem, 04 §3.4 | DA FARE; licenze delle immagini storiche |
-| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). Il nodo A è il 117 (1.9.0). B e C possono andare prima del 113, D ed E dopo il 115 |
+| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). B e C possono andare prima del 113, D ed E dopo il 115 |
 | H12 | Addestramento: direttore dei voli che parla | 06 nodo 71 | DA FARE |
 
 ### 4.I Interfaccia, cockpit, carta
@@ -362,7 +367,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| N1 | Replay: camera libera, camere sui mezzi, segnalibri, statistiche dal nastro; il volo interrotto chiudendo non si salva | README 8, manuale 15.8 | DA FARE; il volo chiuso a metà col nodo 117 (1.9.0), le statistiche nel quaderno di `docs/17` |
+| N1 | Replay: camera libera, camere sui mezzi, segnalibri, statistiche dal nastro; il volo interrotto chiudendo non si salva | README 8, manuale 15.8 | IN PARTE; il volo chiuso a metà si salva dalla 1.9.0 (nodo 117); le statistiche nel quaderno di `docs/17`; il resto DA FARE |
 | N2 | Pagina REG: riavvolgi e riascolto; REG nel replay | 02 §4.3, manuale | DA FARE |
 | N3 | Il pilota di riferimento è una sola estrazione: un eco falso può cambiare l'esito | README 50 | limite dichiarato |
 | N4 | Collaudo del modello di volo sui casi pubblici della NASA | V §9 | DA VERIFICARE |
