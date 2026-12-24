@@ -396,7 +396,7 @@ perché con i campi veri del libretto erano impossibili o si prendevano senza ce
 |---|---|---|---|---|---|
 | ● `nessuno_chiede` Nessuno chiede | riuscite in guerra fredda o crisi con `negabilita` = piena | 1 | 5 | 15 | faldone sigillato in ceralacca |
 | `mani_pulite` Mani pulite | riuscite con `lasciate` ≥ 1, `civili` = 0, `protetti` = 0 e `non_assegnati` = 0 | 5 | 15 | 40 | guanti di volo piegati |
-| `dito_fuori` Dito fuori dal grilletto | riuscite con `fuoco_subito` ≥ 1 o `illuminato_s` ≥ 10, `lanci_aria` = 0 e `raffiche` = 0 | 1 | 5 | 12 | cloche con la sicura abbassata |
+| `dito_fuori` Dito fuori dal grilletto | riuscite con `fuoco_subito` ≥ 1, `lanci_aria` = 0 e `raffiche` = 0 | 1 | 5 | 12 | cloche con la sicura abbassata |
 
 | Singolo | Condizione | Icona |
 |---|---|---|
@@ -606,9 +606,12 @@ riferimento e con alcune prove apposta. Ha toccato solo quelle **impossibili** o
 | i quattro del rifornimento | sortite valide | anche esercizi | la cisterna c'è solo negli esercizi 16, 17 e 18 |
 | `annullata` | ogni missione | tranne due | lì il richiamo autentico arriva a ogni volo |
 | `dal_buio` | `notte_s` < `durata_s` | almeno 60 s di notte e 60 di giorno | era vero per ogni volo di giorno. La riga non ha l'ora del decollo: alba e tramonto valgono uguale |
+| `dito_fuori` | `fuoco_subito` ≥ 1 o `illuminato_s` ≥ 10 | solo `fuoco_subito` ≥ 1 | in guerra si è illuminati in 79 voli su 100: bastava non avere missili aria-aria (deciso dall'utente, 24/12/2026) |
 
-Restano come proposte, perché rari o facili ma non impossibili né regalati: `voce_sbagliata` (il primo richiamo falso del calendario arriva a +55 giorni di guerra, circa 290 sortite),
-`prima_pagina`, `spaccato`, `muto_al_tubo`. `pista_non_sua` si può prendere solo in una ricognizione: nelle altre missioni fermarsi altrove non è una riuscita.
+**`voce_sbagliata`** resta com'è, ed è quasi irraggiungibile: il primo richiamo falso del calendario arriva a +55 giorni di guerra, circa 290 sortite. L'utente ha deciso di anticipare i richiami
+falsi in una versione dopo (24/12/2026): cambia il mondo, quindi dietro una regola di `RegoleVolo` spenta per i nastri di prima.
+
+Restano come proposte, perché rari o facili ma non impossibili né regalati: `prima_pagina`, `spaccato`, `muto_al_tubo`. `pista_non_sua` si può prendere solo in una ricognizione: nelle altre missioni fermarsi altrove non è una riuscita.
 
 ---
 

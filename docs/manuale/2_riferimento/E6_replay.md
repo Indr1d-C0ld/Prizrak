@@ -615,7 +615,7 @@ condizioni = ["traccia_s >= 60", "durata_s - ultima_traccia_t >= 600"]
 
 - Il valore è un numero, `si` o `no`, una parola, o un altro campo: `lasciate < imbarcate`. Con `a|b|c` ne basta una.
 - A sinistra anche una differenza fra due campi: `durata_s - notte_s >= 60`.
-- ` oppure ` fra due confronti: `fuoco_subito >= 1 oppure illuminato_s >= 10`.
+- ` oppure ` fra due confronti: `fuoco_subito >= 1 oppure illuminato_s >= 10`. Alla 1.10.0 nessuna voce del catalogo lo usa; lo usano le definizioni qui sotto.
 - Su `armi_a_segno`, che è un elenco di nomi, `=` vuol dire **tutti** fra quelli scritti e `!=` nessuno. I campi composti (`armi`, `radar`, `fuoco`) non si confrontano.
 - **Un campo assente non soddisfa mai**, nemmeno `= 0`.
 

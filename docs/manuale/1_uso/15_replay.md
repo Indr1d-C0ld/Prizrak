@@ -301,7 +301,7 @@ al decollo.
 |---|---|---|---|---|
 | Nessuno chiede | Riuscite in guerra fredda o in crisi con la negabilità piena | 1 | 5 | 15 |
 | Mani pulite | Riuscite in cui hai lasciato armi, e non hai toccato civili, siti protetti o bersagli fuori dall'ordine | 5 | 15 | 40 |
-| Dito fuori dal grilletto | Riuscite in cui ti hanno sparato, o illuminato per almeno dieci secondi, e non hai risposto né coi missili aria-aria né col cannone | 1 | 5 | 12 |
+| Dito fuori dal grilletto | Riuscite in cui ti hanno sparato, e non hai risposto né coi missili aria-aria né col cannone | 1 | 5 | 12 |
 | Niente in prima pagina | Una riuscita in guerra fredda: a ovest resta almeno un indizio, e la negabilità è piena lo stesso | uno solo | | |
 | Nessuna spiegazione | «Non essere la spiegazione» riuscita, senza niente che ti metta vicino all'incidente | uno solo | | |
 | Nessuno alla porta | «La scorta che non c'è» riuscita, senza che il volo seguito si accorga di te | uno solo | | |

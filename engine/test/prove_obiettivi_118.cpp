@@ -127,7 +127,7 @@ const std::vector<Testimone>& testimoni() {
         // Negabilità
         {"nessuno_chiede", T::voli, {1, 5, 15}, "gradino=crisi;negabilita=piena", {"gradino=guerra_limitata", "negabilita=dubbi"}},
         {"mani_pulite", T::voli, {5, 15, 40}, "lasciate=1;civili=0;protetti=0;non_assegnati=0", {"lasciate=0", "civili=1", "protetti=1", "non_assegnati=1"}},
-        {"dito_fuori", T::voli, {1, 5, 12}, "illuminato_s=10;lanci_aria=0;raffiche=0", {"illuminato_s=9", "illuminato_s=9;fuoco_subito=0", "lanci_aria=1", "raffiche=1"}},
+        {"dito_fuori", T::voli, {1, 5, 12}, "fuoco_subito=1;lanci_aria=0;raffiche=0", {"fuoco_subito=0", "fuoco_subito=0;illuminato_s=600", "lanci_aria=1", "raffiche=1"}},
         {"prima_pagina", T::voli, {1}, "gradino=guerra_fredda;indizi_nato=1;negabilita=piena", {"gradino=crisi", "indizi_nato=0", "negabilita=dubbi"}},
         {"nessuna_spiegazione", T::voli, {1}, "missione=non_essere_la_spiegazione;accanto=0", {"missione=scorta_che_non_ce", "accanto=1"}},
         {"nessuno_alla_porta", T::voli, {1}, "missione=scorta_che_non_ce;scorta_notata=0", {"missione=misura", "scorta_notata=1"}},
@@ -495,11 +495,19 @@ TEST_CASE("obiettivi 1.10.0: regole cambiate, volo ripreso, editor, escalation, 
         for (const auto& [campo, valore] : c)
             if (campo != "genere" && (o.id != "a_piedi" || campo == "ricerca")) niente(campo);   // «A piedi» vale comunque sia finito il volo
     }
-    // l'altra metà dell'«oppure»: ci hanno sparato, e nessuno ci illuminava
-    const Obiettivo& d = *catalogo().trova("dito_fuori");
-    Quaderno q;
-    q.vola(RIUSCITA, "fuoco_subito=1;lanci_aria=0;raffiche=0");
-    CHECK(gradi_presi(d, q) == 1);
+    // un «oppure» in una voce: basta una metà, qualunque sia; nessuna delle due, o tutte e due che mancano, no
+    const Catalogo due = Catalogo::da_testi({{"c.toml", "[categoria]\nid = \"a\"\nnome = \"A\"\nordine = 1\n[[singolo]]\nid = \"x\"\nnome = \"X\"\ntesto = \"T\"\nvoli = \"riuscite\"\n"
+                                                      "condizioni = [\"fuoco_subito >= 1 oppure illuminato_s >= 10\"]\n"}});
+    const auto una_meta = [&](const std::string& campi) {
+        Quaderno q;
+        q.vola(RIUSCITA, campi);
+        return gradi_presi(due.obiettivi[0], q);
+    };
+    CHECK(una_meta("fuoco_subito=1;illuminato_s=0") == 1);
+    CHECK(una_meta("fuoco_subito=0;illuminato_s=10") == 1);
+    CHECK(una_meta("illuminato_s=10") == 1);
+    CHECK(una_meta("fuoco_subito=0;illuminato_s=9") == 0);
+    CHECK(una_meta("") == 0);
     // una guerra convenzionale non si allarga: lì uno scoppio fuori dalla zona o un sito protetto pesano sul voto, non cancellano il volo
     Quaderno g;
     g.vola(RIUSCITA, "scarto_b_s=1;scoppi_fuori=1;protetti=1");

@@ -23,9 +23,9 @@ gradi = [5, 15, 40]
 [[serie]]
 id = "dito_fuori"
 nome = "Dito fuori dal grilletto"
-testo = "Riuscite in cui ti hanno sparato, o illuminato per almeno dieci secondi, e non hai risposto né coi missili aria-aria né col cannone"
+testo = "Riuscite in cui ti hanno sparato, e non hai risposto né coi missili aria-aria né col cannone"
 voli = "riuscite"
-condizioni = ["fuoco_subito >= 1 oppure illuminato_s >= 10", "lanci_aria = 0", "raffiche = 0"]
+condizioni = ["fuoco_subito >= 1", "lanci_aria = 0", "raffiche = 0"]
 gradi = [1, 5, 12]
 
 [[singolo]]
