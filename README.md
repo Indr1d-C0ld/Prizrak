@@ -265,7 +265,7 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 
 Quattro progetti sono scritti. La tela è a metà; degli obiettivi ci sono i primi due passi, il libretto e il catalogo:
 - **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0), il catalogo dei 184 obiettivi e le loro spille (1.10.0), un quaderno nel gioco con obiettivi, ore, statistiche per missione, arma e avversario, e la telemetria di due voli a confronto;
-- **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0), la tela larga col cockpit a sei colonne (1.8.0) il resto della cabina (1.11.0) e i fogli prima del volo (1.12.0) restano debriefing, tavolo luminoso, vista divina ed editor, senza ingrandire i pixel;
+- **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0), la tela larga col cockpit a sei colonne (1.8.0), il resto della cabina (1.11.0) e i fogli prima del volo (1.12.0), restano debriefing, tavolo luminoso, vista divina ed editor, senza ingrandire i pixel;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
 
@@ -274,8 +274,8 @@ Quattro progetti sono scritti. La tela è a metà; degli obiettivi ci sono i pri
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 960 × 540, col disegno dell'immagine finita su un altro filo.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.12.0) e un centinaio di nastri di riferimento (103 alla 1.11.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1214 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.12.0) e un centinaio di nastri di riferimento (105 alla 1.12.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1230 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare
