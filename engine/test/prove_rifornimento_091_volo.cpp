@@ -621,7 +621,7 @@ TEST_CASE("0.91: la scheda d'addestramento con es16, es17 ed es18 sta nel foglio
     for (const auto& e : s.esercizi()) trovati += e.ordine == 17 || e.ordine == 18;
     CHECK(trovati == 2);
     const Rettangolo u = s.riga_esercizio(static_cast<int>(s.esercizi().size()) - 1);
-    CHECK(u.y + u.h <= TAVOLA.y + 422);
+    CHECK(u.y + u.h <= fondo(addestramento::ELENCO));
     if (foto()) {
         std::filesystem::create_directories(foto());
         Tela t;

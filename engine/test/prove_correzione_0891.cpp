@@ -262,7 +262,7 @@ TEST_CASE("0.89.1: nessuna scritta della scheda esce dalla sua riga, per ogni or
         const auto& o = m.ordini()[static_cast<std::size_t>(i)];
         CAPTURE(o.nome);
         const Rettangolo q = m.riga_ordine(i);
-        CHECK(q.x + q.w <= prizrak::destra(FOGLIO_SCHEDA));
+        CHECK(q.x + q.w <= prizrak::destra(ordini::ELENCO));
         // il nome a sinistra e la difficoltà a destra non si toccano: almeno 8 punti fra i due
         const int fine_nome = destra(b10, m.testo_riga_ordine(i), q.x + 6);
         const int inizio_etichetta = q.x + q.w - 6 - b7.misura(m.etichetta_ordine(i));

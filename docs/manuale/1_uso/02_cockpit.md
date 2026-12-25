@@ -38,7 +38,7 @@ Altre figure: di notte al §2.7; tutte le viste in scala, con le loro zone, in `
 
 **Tutte le viste sono larghe** (*versione 1.11.0*). La tela è 960 × 540 e si vedono **76°** di traverso invece di 64°. Dalla 1.8.0 la riempivano il frontale, la
 vista alta, le due di lato e l'esterna; carta, sensore, pannello completo, console e MFD a pieno schermo stavano in una cornice in mezzo. La 1.11.0 li ha ricomposti:
-nessun comando nuovo e nessuno tolto, gli stessi tasti. I fogli a terra sono ancora 640 × 480, sul loro tavolo.
+nessun comando nuovo e nessuno tolto, gli stessi tasti. I fogli a terra erano ancora 640 × 480, sul loro tavolo; *dalla 1.12.0* quelli prima del volo sono larghi come la tela.
 
 **Sempre visibili** in ogni vista interna: l'avvisatore SPO-15, la striscia Ekran dei guasti, velocità, quota,
 carburante e arma scelta. Sapete sempre dove andate, chi vi vede e cosa avete armato.
@@ -482,7 +482,14 @@ Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il repl
 
 *Nodi 45, 46 e 47, versioni 0.45.0, 0.46.0 e 0.47.0.* La pagina si apre dalla scheda degli ordini (la riga OPZIONI in fondo, o il tasto `O`) e **in volo dalla pausa**. Si torna con `Esc` o con TORNA. Le scelte restano per la prossima volta in `replay/`. Sul nastro vanno solo le regole di Volo e Mondo, che cambiano il volo: con tutte le altre opzioni un volo si rivede uguale.
 
-Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. **VALORI DI SERIE** riporta tutte le opzioni com'erano; nelle schede TASTI e JOYSTICK, i comandi.
+Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. *Dalla 1.12.0* la metà destra dice della voce scelta che cosa fa, quanto vale adesso e quanto di serie, e la mostra. **VALORI DI SERIE** riporta tutte le opzioni com'erano; nelle schede TASTI e JOYSTICK, i comandi.
+
+![Le opzioni, con l'anteprima viva](../../immagini/tela_960/opzioni.png)
+
+- **GRAFICA e IMMAGINE** hanno un'**anteprima viva**: un pezzo della vista frontale vera, sopra Fulda, punto per punto. Si cambia una voce e si vede lì.
+- **GENERALE** ha i livelli del suono, l'onda del Morse all'altezza scelta e il cartellino com'è.
+- **VOLO e MONDO** dicono se le regole sono quelle vere, che cosa cambia e quanto del vero vale ogni voce.
+- **TORRETTA** ha la prova del comando e la curva dell'asse; **TASTI** la tastiera col tasto della riga scelta in rosso; **JOYSTICK** gli assi e i pulsanti di adesso e le due curve di risposta.
 
 **Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Il sonoro: volume generale, volume degli effetti (capitolo 3, §3.15), volume e altezza del Morse dell'ARK, le voci della radio (accese, o spente: un borbottio). La missione: partenza dalla base o in volo (capitolo 3, §3.10), fine sulla pista o all'ultimo punto (§3.13). La musica, il suo volume e la scheda sonora (§2.15). Le scritte della mascherina, tastiera italiana o americana.
 
@@ -543,7 +550,7 @@ Il gamepad e le tastiere dedicate si cambiano ancora solo nel file.
 
 ## 2.11 La pausa
 
-*Nodo 46, versione 0.46.0.* `P`, o `Esc` quando non c'è una zona ingrandita da richiudere, ferma il volo: il tempo non passa, la missione non conta, il nastro non vede niente. Il menù: **RIPRENDI** (anche `Esc` e `P`), **OPZIONI** (anche `O`), **CHIUDI IL VOLO**, che va al debriefing, **ESCI DAL GIOCO**. Si sceglie col mouse, o con le frecce e `Invio`. Da quando c'è la pausa, in volo `Esc` non chiude più il programma di colpo. *Dalla 1.9.0* anche ESCI DAL GIOCO e la chiusura della finestra salvano il volo, come CHIUDI IL VOLO (capitolo 15, §15.1); in un volo ripreso da un replay, dove fino alla 1.8.0 ESCI DAL GIOCO non faceva niente, ora esce. E il nastro di un volo chiuso dalla pausa si rivede fino in fondo: prima il replay lo dava per diverso.
+*Nodo 46, versione 0.46.0.* `P`, o `Esc` quando non c'è una zona ingrandita da richiudere, ferma il volo: il tempo non passa, la missione non conta, il nastro non vede niente. Il menù: **RIPRENDI** (anche `Esc` e `P`), **OPZIONI** (anche `O`), **CHIUDI IL VOLO**, che va al debriefing, **ESCI DAL GIOCO**. Si sceglie col mouse, o con le frecce e `Invio`. Da quando c'è la pausa, in volo `Esc` non chiude più il programma di colpo. *Dalla 1.9.0* anche ESCI DAL GIOCO e la chiusura della finestra salvano il volo, come CHIUDI IL VOLO (capitolo 15, §15.1); *dalla 1.12.0* accanto alle voci c'è dove si è rimasti: l'ora di bordo, da quanto si vola, il prossimo punto con la sua ora, il carico al decollo; in un volo ripreso da un replay, dove fino alla 1.8.0 ESCI DAL GIOCO non faceva niente, ora esce. E il nastro di un volo chiuso dalla pausa si rivede fino in fondo: prima il replay lo dava per diverso.
 
 ## 2.12 Il TCA Sidestick Airbus
 

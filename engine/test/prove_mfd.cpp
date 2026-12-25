@@ -546,7 +546,7 @@ TEST_CASE("missione: in volo Esc richiude la zona ingrandita, e senza zone apre 
     m.passo(p, DT);
     REQUIRE(m.in_pausa());
     ComandiBanco clic;
-    clic.clic = {ClicSchermo::Tipo::sinistro, TAVOLA.x + 320, TAVOLA.y + 170 + 2 * 22 + 5};
+    clic.clic = {ClicSchermo::Tipo::sinistro, mezzo_x(pausa::riga(2)), mezzo_y(pausa::riga(2))};
     m.passo(clic, DT);
     CHECK(m.fase() == ScenaMissione::Fase::debriefing);
     ScenaMissione e(DATI, DATI + "/missioni/porta_aperta.toml");
@@ -554,7 +554,7 @@ TEST_CASE("missione: in volo Esc richiude la zona ingrandita, e senza zone apre 
     v.conferma = true;
     e.passo(v, DT);
     e.passo(p, DT);
-    clic.clic.y = TAVOLA.y + 170 + 3 * 22 + 5;
+    clic.clic.y = mezzo_y(pausa::riga(3));
     e.passo(clic, DT);
     CHECK(e.chiede_uscita());
 }

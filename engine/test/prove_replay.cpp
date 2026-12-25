@@ -852,8 +852,8 @@ TEST_CASE("opzioni estese: ogni voce di ogni scheda si cambia e torna, sta sul f
     for (const auto& v : g.voci()) {
         CAPTURE(v.nome);
         CHECK_FALSE(v.descrizione.empty());
-        CHECK(v.r.y + v.r.h <= TAVOLA.y + 396);
-        CHECK(v.r.y >= TAVOLA.y + 72);
+        CHECK(v.r.y + v.r.h <= pagina_opzioni::SERIE.y);
+        CHECK(v.r.y >= pagina_opzioni::FOGLIO.y + pagina_opzioni::CIMA_VOCI);
         ++quante;
         if (v.scheda == PaginaOpzioni::joystick) continue;   // vogliono un dispositivo: hanno la loro prova
         const Opzioni prima = o;

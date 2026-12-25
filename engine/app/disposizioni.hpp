@@ -2,10 +2,10 @@
 // Dove sta ogni cosa sullo schermo (nodo 111): i rettangoli di ogni schermata, una volta sola, ricavati dalla tela o dal foglio che li contiene.
 // Li usano tutti e due, chi disegna e chi legge il clic. Nel cockpit la disposizione è in data/cockpit/prizrak.toml, e i clic in geometria_clic.hpp.
 //
-// Le schermate a terra (ordini, briefing, carico, opzioni, partita veloce, editor, addestramento, debriefing, tavolo luminoso, fascicolo) sono
-// composte su una TAVOLA di 640 × 480, che sta in mezzo alla tela: (+160, +28). Dalla 1.8.0 la tela è più grande, e loro restano com'erano, intere e coi
-// loro clic, finché il loro nodo non le ricompone: allora il foglio si ricava dalla TELA, e questa misura sparisce da sé. In volo nessuna vista ci sta più
-// dalla 1.11.0 (nodo 113).
+// L'editor, il debriefing, il tavolo luminoso e il banco di prova sono composti su una TAVOLA di 640 × 480, che sta in mezzo alla tela: (+160, +28).
+// Dalla 1.8.0 la tela è più grande, e loro restano com'erano, interi e coi loro clic, finché il loro nodo (115) non li ricompone: allora il foglio si
+// ricava dalla TELA, e questa misura sparisce da sé. In volo nessuna vista ci sta più dalla 1.11.0 (nodo 113), e prima del volo nessun foglio dalla
+// 1.12.0 (nodo 114).
 
 #include "grafica/tela.hpp"
 
@@ -59,67 +59,69 @@ inline constexpr Rettangolo ATTESA = in(TELA, TELA.w / 2 - 160, TELA.h / 2 - 40,
 
 // --- a terra: i fogli sul tavolo ---
 
-// Il foglio di scheda: ordini, opzioni, partita veloce, addestramento. Fino alla 0.88.0 era alto 436 e finiva a 458: la riga «OPZIONI: CLIC QUI O
-// TASTO O» degli ordini, a 454, ne usciva per metà (D66). Ora finisce a 466
-inline constexpr int FOGLIO_H = 444;
-inline constexpr Rettangolo FOGLIO_SCHEDA = in(TAVOLA, 50, 22, 540, FOGLIO_H);
-// una riga larga del foglio di scheda, col margine di sempre
-constexpr Rettangolo riga_foglio(int y, int h) { return in(FOGLIO_SCHEDA, 14, y, 512, h); }
+// Prima del volo (1.12.0, nodo 114): ordini, opzioni, partita veloce, addestramento, carico, briefing, fascicolo, proposta e pausa stanno sulla TELA
+// intera. Gli angoli dei fogli e dei disegni sono a multipli di quattro punti, perché i retini di 4 × 4 cadano sulla griglia dello schermo
 
-// gli ordini
+// gli ordini: l'elenco a sinistra, l'anteprima di quello scelto a destra
 namespace ordini {
-inline constexpr Rettangolo VELOCE = in(FOGLIO_SCHEDA, 14, 46, 150, 12), ADDESTRAMENTO = in(FOGLIO_SCHEDA, 195, 46, 150, 12), EDITOR = in(FOGLIO_SCHEDA, 376, 46, 150, 12);
-inline constexpr Rettangolo SITUAZIONE = riga_foglio(61, 14), AVVERSARIO = riga_foglio(77, 14), PAGINA = riga_foglio(381, 10);
-inline constexpr Rettangolo OPZIONI = in(FOGLIO_SCHEDA, 190, 430, 160, 12);
-// Su una pagina sola le righe si dividono 304 punti, al più in sei; con più pagine sono di 36. 0.85: sopra c'è la riga SITUAZIONE, e le righe
-// cominciano 16 punti più in basso. 0.92: sotto c'è anche la riga AVVERSARIO: altri 16 punti, presi dalle righe (38 → 36; 320 → 304)
-constexpr Rettangolo riga(int nella_pagina, int tutti, int per_pagina) {
-    const int h = tutti > per_pagina ? 36 : 304 / (tutti > 6 ? tutti : 6);
-    return riga_foglio(94 + nella_pagina * h, h - 3);
-}
+inline constexpr Rettangolo ELENCO = in(TELA, 16, 12, 532, 516), ANTEPRIMA = in(TELA, 564, 12, 380, 516);
+inline constexpr Rettangolo VELOCE = in(ELENCO, 12, 60, 164, 16), ADDESTRAMENTO = in(ELENCO, 184, 60, 164, 16), EDITOR = in(ELENCO, 356, 60, 164, 16);
+inline constexpr Rettangolo SITUAZIONE = in(ELENCO, 12, 84, 508, 16), AVVERSARIO = in(ELENCO, 12, 100, 508, 16), PAGINA = in(ELENCO, 12, 448, 508, 12);
+inline constexpr Rettangolo OPZIONI = in(ELENCO, 160, 500, 212, 12);
+// otto righe per pagina, una per tasto da 1 a 8, sempre alte uguali
+inline constexpr int PASSO_RIGA = 40;
+constexpr Rettangolo riga(int nella_pagina) { return in(ELENCO, 12, 124 + nella_pagina * PASSO_RIGA, 508, PASSO_RIGA - 2); }
+inline constexpr Rettangolo CARTINA = in(ANTEPRIMA, 16, 48, 348, 176);
 }  // namespace ordini
 
-// le opzioni: le linguette, la colonna delle voci a sinistra, le prove a destra, i bottoni in fondo
+// le opzioni: le linguette sopra il foglio, le voci a sinistra; a destra la spiegazione e sotto l'anteprima, la prova o i misuratori
 namespace pagina_opzioni {
-constexpr Rettangolo linguetta(int i) { return in(FOGLIO_SCHEDA, 16 + i * 63, 30, 62, 15); }
-inline constexpr int X_VALORE = FOGLIO_SCHEDA.x + 218, X_FINE = FOGLIO_SCHEDA.x + 330;   // il valore di una voce, fra le due frecce
-constexpr Rettangolo voce(int y) { return in(FOGLIO_SCHEDA, 16, y, X_FINE - FOGLIO_SCHEDA.x - 16, 16); }
-inline constexpr int CIMA_VOCI = 50, CIMA_VOCI_JOYSTICK = 62;   // la prima voce, dalla cima del foglio: col joystick sopra c'è il suo nome
-inline constexpr Rettangolo PROVA = in(FOGLIO_SCHEDA, 346, 70, 176, 132), CURVA = in(FOGLIO_SCHEDA, 346, 240, 176, 90);
-// la lista dei tasti
-inline constexpr int ALTEZZA_RIGA = 15, RIGHE_VISTE = 20;
-inline constexpr Rettangolo LISTA = in(FOGLIO_SCHEDA, 16, 64, 508, RIGHE_VISTE * ALTEZZA_RIGA);
-inline constexpr int X_TASTO = FOGLIO_SCHEDA.x + 268, X_PULSANTE = FOGLIO_SCHEDA.x + 402;
-inline constexpr Rettangolo SERIE = in(FOGLIO_SCHEDA, 16, 408, 100, 16), PROFILO = in(FOGLIO_SCHEDA, 120, 408, 130, 16), COPIA = in(FOGLIO_SCHEDA, 254, 408, 80, 16),
-    MASCHERINA = in(FOGLIO_SCHEDA, 338, 408, 82, 16), TORNA = in(FOGLIO_SCHEDA, 424, 408, 100, 16);
+inline constexpr Rettangolo FOGLIO = in(TELA, 16, 28, 928, 500);
+constexpr Rettangolo linguetta(int i) { return in(TELA, 24 + i * 112, 8, 108, 20); }
+inline constexpr int X_VALORE = FOGLIO.x + 232, X_FINE = FOGLIO.x + 448;   // il valore di una voce, fra le due frecce
+inline constexpr int PASSO_VOCE = 20, ALTO_SEZIONE = 16;
+constexpr Rettangolo voce(int y) { return in(FOGLIO, 16, y, X_FINE - FOGLIO.x - 16, PASSO_VOCE); }
+inline constexpr int CIMA_VOCI = 20, CIMA_VOCI_JOYSTICK = 36;   // la prima voce, dalla cima del foglio: col joystick sopra c'è il suo nome
+inline constexpr Rettangolo SPIEGA = in(FOGLIO, 480, 16, 432, 120);
+inline constexpr Rettangolo ANTEPRIMA = in(FOGLIO, 536, 168, 320, 180);      // la finestra sul mondo: i punti del gioco, uno per uno
+inline constexpr Rettangolo PROVA = in(FOGLIO, 480, 172, 240, 180), CURVA = in(FOGLIO, 736, 172, 176, 180);
+// la lista dei tasti, e a destra la tastiera
+inline constexpr int ALTEZZA_RIGA = 16, RIGHE_VISTE = 25;
+inline constexpr Rettangolo LISTA = in(FOGLIO, 16, 40, 572, RIGHE_VISTE * ALTEZZA_RIGA);
+inline constexpr int X_TASTO = FOGLIO.x + 292, X_PULSANTE = FOGLIO.x + 468;
+inline constexpr Rettangolo TASTIERA = in(FOGLIO, 604, 156, 308, 112);
+inline constexpr Rettangolo SERIE = in(FOGLIO, 16, 472, 148, 20), PROFILO = in(FOGLIO, 172, 472, 180, 20), COPIA = in(FOGLIO, 360, 472, 132, 20),
+    MASCHERINA = in(FOGLIO, 500, 472, 132, 20), TORNA = in(FOGLIO, 764, 472, 148, 20);
 }  // namespace pagina_opzioni
 
-// la partita veloce
+// la partita veloce: il modulo a sinistra, la missione che ne esce a destra
 namespace rapida {
-// 0.92: sette righe (c'è l'AVVERSARIO dopo la SITUAZIONE), più strette di due punti, perché i bottoni non si muovano
-// 0.101.1 (D86): otto, col PATTO dopo l'AVVERSARIO, ancora più strette (28 punti invece di 32); i bottoni restano dove sono
-constexpr Rettangolo riga(int i) { return in(FOGLIO_SCHEDA, 30, 74 + i * 28, 480, 26); }
-inline constexpr Rettangolo GENERA = in(FOGLIO_SCHEDA, 30, 308, 236, 22), APRI_EDITOR = in(FOGLIO_SCHEDA, 274, 308, 236, 22), NUOVO_SEME = in(FOGLIO_SCHEDA, 30, 336, 236, 18),
-    TORNA = in(FOGLIO_SCHEDA, 274, 336, 236, 18);
+inline constexpr Rettangolo MODULO = in(TELA, 16, 12, 444, 516), ANTEPRIMA = in(TELA, 476, 12, 468, 516);
+constexpr Rettangolo riga(int i) { return in(MODULO, 16, 72 + i * 40, 412, 36); }
+inline constexpr Rettangolo GENERA = in(MODULO, 16, 400, 204, 24), APRI_EDITOR = in(MODULO, 224, 400, 204, 24), NUOVO_SEME = in(MODULO, 16, 432, 204, 20),
+    TORNA = in(MODULO, 224, 432, 204, 20);
+inline constexpr Rettangolo CARTINA = in(ANTEPRIMA, 16, 48, 436, 236);
 }  // namespace rapida
 
 // l'addestramento: gli esercizi a sinistra, la scheda di quello scelto a destra
 namespace addestramento {
-// fino a sette righe larghe; di più, strette fino in fondo al foglio
+inline constexpr Rettangolo ELENCO = in(TELA, 16, 12, 404, 516), SCHEDA = in(TELA, 436, 12, 508, 516);
+// fino a dodici righe larghe; di più, strette fino in fondo al foglio
 constexpr Rettangolo esercizio(int i, int quanti) {
-    const int n = quanti > 7 ? quanti : 7, h = 336 / n < 30 ? 336 / n : 30;
-    return in(FOGLIO_SCHEDA, 14, 62 + i * h, 300, h - 2);
+    const int n = quanti > 12 ? quanti : 12, h = 456 / n;
+    return in(ELENCO, 12, 56 + i * h, 380, h - 2);
 }
-inline constexpr int X_SCHEDA = FOGLIO_SCHEDA.x + 330;
-constexpr Rettangolo libero(int i) { return in(FOGLIO_SCHEDA, 330, 118 + i * 34, 196, 30); }
-inline constexpr Rettangolo VAI = in(FOGLIO_SCHEDA, 330, 350, 196, 22), TORNA = in(FOGLIO_SCHEDA, 330, 378, 196, 18);
+constexpr Rettangolo libero(int i) { return in(SCHEDA, 16, 268 + i * 44, 476, 40); }
+inline constexpr Rettangolo CARTINA = in(SCHEDA, 300, 48, 192, 152);
+inline constexpr Rettangolo VAI = in(SCHEDA, 16, 484, 232, 20), TORNA = in(SCHEDA, 260, 484, 232, 20);
 }  // namespace addestramento
 
-// il carico e l'interfaccia al decollo: un foglio più lungo, una riga per voce
+// il carico e l'interfaccia al decollo: le voci a sinistra, la pianta del velivolo a destra
 namespace foglio_carico {
-inline constexpr Rettangolo FOGLIO = in(TAVOLA, 50, 12, 540, 460);
-constexpr Rettangolo riga(int i) { return in(FOGLIO, 14, 50 + i * 15, 512, 14); }   // un clic a sinistra della metà toglie, a destra aggiunge
-inline constexpr Rettangolo CONSIGLIATO = in(FOGLIO, 14, 436, 150, 16), BRIEFING = in(FOGLIO, 195, 436, 150, 16), DECOLLA = in(FOGLIO, 376, 436, 150, 16);
+inline constexpr Rettangolo FOGLIO = in(TELA, 16, 12, 928, 516);
+constexpr Rettangolo riga(int i) { return in(FOGLIO, 16, 36 + i * 20, 448, 19); }   // un clic a sinistra della metà toglie, a destra aggiunge
+inline constexpr Rettangolo PIANTA = in(FOGLIO, 480, 48, 432, 332), CARTIGLIO = in(FOGLIO, 480, 388, 432, 80);
+inline constexpr Rettangolo CONSIGLIATO = in(FOGLIO, 16, 480, 216, 20), BRIEFING = in(FOGLIO, 248, 480, 216, 20), DECOLLA = in(FOGLIO, 696, 480, 216, 20);
 }  // namespace foglio_carico
 
 // l'editor: la carta a sinistra, le voci a destra; e la pagina del testo dell'ordine, sullo stesso foglio
@@ -132,23 +134,30 @@ constexpr Rettangolo riga_testo(int i) { return in(FOGLIO, 20, 60 + (i + 1) * 14
 inline constexpr Rettangolo AGGIUNGI = in(FOGLIO, 450, 74, 120, 18), TOGLI = in(FOGLIO, 450, 96, 120, 18), FATTO = in(FOGLIO, 450, 118, 120, 18);
 }  // namespace editor
 
-// il briefing: l'ordine a sinistra, la carta di lavoro a destra; sotto la carta la foto del bersaglio e il cartoncino della legenda
+// il briefing: l'ordine a sinistra, con gli appunti a matita sotto; la carta di lavoro grande; sotto di lei la foto, il profilo della rotta, la striscia
+// del comando e il cartoncino della legenda
 namespace briefing {
-inline constexpr Rettangolo CARICO = in(TAVOLA, 12, 3, 210, 13), FASCICOLO = in(TAVOLA, 226, 3, 104, 13);   // i bottoni sul legno, sopra l'ordine
-inline constexpr Rettangolo ORDINE = in(TAVOLA, 6, 18, 312, 456);
-inline constexpr Rettangolo CARTA = in(TAVOLA, 334, 30, 296, 262);
-inline constexpr Rettangolo FOGLIO_CARTA{CARTA.x - 12, TAVOLA.y + 8, CARTA.w + 22, CARTA.h + 40};   // la carta col suo margine
-inline constexpr Rettangolo FOTO = in(TAVOLA, 322, 322, 116, 154);
-inline constexpr Rettangolo CARTONCINO = in(TAVOLA, 440, 322, 194, 154);
-inline constexpr Rettangolo BOTTONE_LEGENDA = in(CARTONCINO, 6, 3, 58, 11), BOTTONE_MATITA = in(CARTONCINO, 66, 3, 124, 11);
-inline constexpr Rettangolo LEGENDA = in(TAVOLA, 336, 322, 298, 154);   // il cartoncino aperto
-constexpr Rettangolo riga_legenda(int i) { return in(LEGENDA, 6 + (i / 8) * 146, 15 + (i % 8) * 13, 142, 12); }
+inline constexpr Rettangolo CARICO = in(TELA, 8, 4, 176, 12), FASCICOLO = in(TELA, 188, 4, 132, 12);   // i bottoni sul legno, sopra l'ordine
+inline constexpr Rettangolo ORDINE = in(TELA, 8, 20, 312, 428), APPUNTI = in(TELA, 8, 456, 312, 76);
+inline constexpr Rettangolo FOGLIO_CARTA = in(TELA, 336, 4, 608, 372);
+// La carta ha due riquadri, come F3: al livello 0 il teatro intero (360 × 367 km) sta in 296 × 304, e accanto c'è il foglio del piano; dal livello 1 riempie
+// 576 × 328. La scala d'ogni livello è quella di sempre (1216 m per punto al livello 0): lo stesso punto sulla carta dà gli stessi metri
+inline constexpr Rettangolo CARTA = in(FOGLIO_CARTA, 16, 20, 576, 328), CARTA_INTERA{CARTA.x, CARTA.y, 296, 304};
+inline constexpr Rettangolo PIANO{destra(CARTA_INTERA) + 16, CARTA.y, CARTA.w - CARTA_INTERA.w - 16, CARTA.h};
+inline constexpr Rettangolo BOTTONE_LEGENDA = in(FOGLIO_CARTA, 304, 356, 64, 12), BOTTONE_MATITA = in(FOGLIO_CARTA, 372, 356, 112, 12);
+inline constexpr Rettangolo FOTO = in(TELA, 336, 384, 160, 148);
+inline constexpr Rettangolo PROFILO = in(TELA, 504, 384, 256, 112), COMANDO = in(TELA, 504, 500, 256, 32);
+inline constexpr Rettangolo CARTONCINO = in(TELA, 768, 384, 176, 148);
+inline constexpr Rettangolo LEGENDA = in(TELA, 504, 384, 440, 148);   // i filtri aperti: coprono interi profilo, striscia del comando e cartoncino
+constexpr Rettangolo riga_legenda(int i) { return in(LEGENDA, 6 + (i / 6) * 146, 18 + (i % 6) * 13, 142, 12); }
 }  // namespace briefing
 
 // il fascicolo del bersaglio, aperto sopra il briefing
 namespace fascicolo {
-inline constexpr Rettangolo FOGLIO = in(TAVOLA, 8, 6, 624, 468);
-inline constexpr Rettangolo CHIUDI = in(FOGLIO, FOGLIO.w - 60, 0, 60, 16);   // l'angolo in alto a destra
+inline constexpr Rettangolo FOGLIO = in(TELA, 8, 8, 944, 524);
+inline constexpr Rettangolo CHIUDI = in(FOGLIO, FOGLIO.w - 76, 0, 76, 20);   // l'angolo in alto a destra
+inline constexpr Rettangolo CARTA = in(FOGLIO, 16, 56, 624, 436);            // la carta del bersaglio
+inline constexpr Rettangolo FOTO = in(FOGLIO, 16, 56, 432, 432);             // la foto del satellite, a uno a uno
 }  // namespace fascicolo
 
 // il debriefing: le linguette in cima, il foglio della pagina, la linea del tempo sotto. Le pagine sono su un foglio largo, o su due accostati
@@ -210,14 +219,17 @@ inline constexpr int Y_PALETTE = fondo(SFERA) + 14;
 
 // La proposta di riempire lo schermo (1.8.0): un biglietto sopra il foglio degli ordini
 namespace proposta_schermo {
-inline constexpr Rettangolo FOGLIO = in(TAVOLA, 80, 104, 480, 264);
-inline constexpr Rettangolo RIEMPI = in(FOGLIO, 24, 68, 208, 164), LASCIA = in(FOGLIO, 248, 68, 208, 164);
-inline constexpr int SCHERMO_W = 176, SCHERMO_H = 104;   // il posto del disegnino, dentro il suo riquadro
+inline constexpr Rettangolo FOGLIO = in(TELA, 160, 108, 640, 324);
+inline constexpr Rettangolo RIEMPI = in(FOGLIO, 24, 76, 288, 208), LASCIA = in(FOGLIO, 328, 76, 288, 208);
+inline constexpr int SCHERMO_W = 256, SCHERMO_H = 144;   // il posto del disegnino, dentro il suo riquadro
 }  // namespace proposta_schermo
 
-// il menu di pausa: in mezzo alla tela, sopra il volo
+// il menu di pausa, sopra il volo: le quattro voci a sinistra, a destra dove si è rimasti
 namespace pausa {
-inline constexpr int X = TELA.w / 2 - 100, Y = TELA.h / 2 - 70, L = 200, H_RIGA = 22;
+inline constexpr Rettangolo FOGLIO = in(TELA, 268, 160, 424, 220);
+inline constexpr int RIGHE = 4;
+constexpr Rettangolo riga(int i) { return in(FOGLIO, 12, 44 + i * 36, 180, 32); }
+inline constexpr Rettangolo DATI = in(FOGLIO, 204, 44, 208, 140);
 }  // namespace pausa
 
 }  // namespace prizrak

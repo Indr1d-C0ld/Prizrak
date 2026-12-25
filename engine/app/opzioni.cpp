@@ -295,7 +295,7 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
                      [this] { return std::string(o_.scheda_musica == 0 ? "ROLAND MT-32" : "SOUND BLASTER"); }, [this](int) { o_.scheda_musica = 1 - o_.scheda_musica; }});
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
-    voci_.push_back({"", "SCALA DELLA FINESTRA", "QUANTE VOLTE " + std::to_string(LARGHEZZA_TELA) + " PER " + std::to_string(ALTEZZA_TELA) + ". MAI PIÙ GRANDE DELLO SPAZIO CHE C'È. A SCHERMO INTERO NON CONTA.",
+    voci_.push_back({"", "SCALA DELLA FINESTRA", "QUANTE VOLTE SI INGRANDISCE LA TELA DI " + std::to_string(LARGHEZZA_TELA) + " PER " + std::to_string(ALTEZZA_TELA) + ": A 2 LA FINESTRA È DI " + std::to_string(2 * LARGHEZZA_TELA) + " PER " + std::to_string(2 * ALTEZZA_TELA) + ". LA PIÙ GRANDE: QUANTE CE NE STANNO SULLO SCHERMO. A SCHERMO INTERO NON CONTA.",
                      [this] { return o_.scala_finestra == 0 ? std::string("LA PIÙ GRANDE") : std::to_string(o_.scala_finestra); },
                      [this](int verso) { o_.scala_finestra = std::clamp(o_.scala_finestra + verso, 0, SCALA_MASSIMA); }, grafica});
     interr(grafica, "", "SCHERMO INTERO", "TUTTO LO SCHERMO, CON LE BANDE SE NON È UN MULTIPLO.", o_.schermo_intero);
@@ -388,11 +388,21 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
         int y = k == joystick ? pagina_opzioni::CIMA_VOCI_JOYSTICK : pagina_opzioni::CIMA_VOCI;
         for (Voce& v : voci_) {
             if (v.scheda != k) continue;
-            if (!v.sezione.empty()) y += 15;
+            if (!v.sezione.empty()) y += pagina_opzioni::ALTO_SEZIONE;
             v.r = pagina_opzioni::voce(y);
-            y += 16;
+            y += pagina_opzioni::PASSO_VOCE;
         }
     }
+}
+
+std::string PaginaOpzioni::valore_di_serie(std::size_t i) {
+    if (i >= voci_.size() || voci_[i].scheda == joystick) return {};   // quelli del joystick stanno nei comandi, non nelle opzioni
+    // le voci leggono le opzioni dove stanno: si mettono un momento quelle di serie
+    const Opzioni adesso = o_;
+    o_ = serie_;
+    std::string s = voci_[i].valore();
+    o_ = adesso;
+    return s;
 }
 
 void PaginaOpzioni::torna_di_serie() {
@@ -420,6 +430,11 @@ void PaginaOpzioni::scegli_scheda(Scheda q) {
             scelta_ = static_cast<int>(i);
             break;
         }
+}
+
+const MappaJoystick* PaginaOpzioni::mappa_del_joystick() const {
+    const auto d = dispositivi();
+    return !c_ || d.empty() ? nullptr : c_->per_joystick(d.front().nome);
 }
 
 std::vector<StatoDispositivo> PaginaOpzioni::dispositivi() const { return s_ ? s_->dispositivi() : std::vector<StatoDispositivo>{}; }

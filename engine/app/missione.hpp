@@ -121,6 +121,12 @@ struct DichiarazioneRifornimento {
     bool operator==(const DichiarazioneRifornimento&) const = default;
 };
 
+// 1.12.0 (D106): il giorno sul calendario, contando dal 17 ottobre 1986
+struct DataCalendario {
+    int giorno = 17, mese = 10, anno = 1986;
+};
+DataCalendario data_dal_17_ottobre(int giorni);
+
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
     std::string carico;   // [carico]: il carico consigliato di questa missione, nel testo di CaricoMissione; vuoto: quello di serie di baie.toml (nodo 75)
@@ -172,10 +178,11 @@ struct DatiMissione {
     std::string timbro, esemplare, protocollo, foto;
     std::vector<std::string> righe;   // l'ordine, con i segnaposto già sostituiti
     std::vector<std::string> righe_modello;   // coi segnaposto
-    int giorno_anno = 290, mese = 10;         // il 17 ottobre
+    int giorno_anno = 290, mese = 10, anno = 1986;   // il 17 ottobre 1986
     int giorno_foglio = -1, mese_foglio = 0;  // dalla `data` del file, se si legge («1 luglio 1986»); se no −1. Dalla 0.73.1 l'esercizio vola quel giorno
     int giorno_del_volo(bool foglio) const { return foglio && giorno_foglio > 0 ? giorno_foglio : giorno_anno; }
     int mese_del_volo(bool foglio) const { return foglio && giorno_foglio > 0 ? mese_foglio : mese; }
+    int anno_del_volo(bool foglio) const { return foglio && giorno_foglio > 0 ? 1986 : anno; }
     // L'ordine riscritto per quell'ora, in ore dalla mezzanotte del 17 ottobre 1986: la guerra va avanti, il foglio segue
     void quando(double ore);
     void scrivi_righe();

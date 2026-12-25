@@ -461,7 +461,7 @@ TEST_CASE("addestramento: sedici righe stanno nel foglio, e le frecce le scorron
     const int n = static_cast<int>(m.esercizi().size());
     REQUIRE(n >= 16);
     const Rettangolo u = m.riga_esercizio(n - 1);
-    CHECK(u.y + u.h <= TAVOLA.y + 422);
+    CHECK(u.y + u.h <= fondo(addestramento::ELENCO));
     ComandiBanco giu;
     giu.volo.dir_y = 1;
     for (int i = 0; i < 20; ++i) {

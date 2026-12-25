@@ -214,6 +214,13 @@ edifici sono rimasti dov'erano; un aeroporto non si sposta, ma i suoi elicotteri
 cinque pagine (carta; foto e schizzo; schema; sagome; criteri, fonti e luce). Un clic a destra del foglio volta avanti, a sinistra
 indietro, fuori lo chiude; Invio decolla come sempre.
 
+![Il fascicolo del bersaglio nel briefing](../../immagini/tela_960/fascicolo.png)
+
+*Dalla 1.12.0* la foto del satellite è a **un punto per punto**, senza ridurla: si vede tutto quel che il satellite ha visto, e niente di più. Se
+è più larga della finestra (gli aeroporti), il **destro tenuto** la fa scorrere. Accanto stanno insieme lo **schizzo d'agente**, i **criteri** e le
+**fonti**, che prima erano su pagine diverse: si guarda la foto e si legge che cosa cercarci. Le **sagome** sono i modelli del gioco, dall'alto e di
+fianco, coi metri; l'ultima pagina ha le fonti messe nel tempo e la **rosa della luce**: dov'è il Sole o la Luna all'ora d'arrivo, e da dove arrivate voi.
+
 **In volo**, sull'**MFD sinistro**: **CART di nuovo** apre la pagina **FASC** (il tasto in alto diventa FAS; solo se la sortita ha un fascicolo), e CART torna alla
 carta. Il tasto 6 della tastiera (**PAG**) gira le sottopagine:
 - **CARTA**: la carta del fascicolo, con la croce e la rotta; a destra la scala, l'edizione, le coordinate (gradi e primi); sotto

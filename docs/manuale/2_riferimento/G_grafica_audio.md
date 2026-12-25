@@ -116,8 +116,9 @@ angoli di allora, scritti nel codice (regola `tela_960`, capitolo A1, §A1.3.8).
 **Le disposizioni** (`app/disposizioni.hpp`). Per ogni schermata i suoi rettangoli, in un posto solo, coi nomi che usano sia il disegno sia il clic:
 
 - le schermate **in volo** vengono da `TELA`: la pagina a pieno schermo e i suoi tasti, il blocco appunti, la scritta dello schianto, la striscia del compito, la vista divina;
-- le schermate **a terra** (ordini, opzioni, partita veloce, addestramento, carico, editor, briefing, fascicolo, debriefing, tavolo, banco di prova) stanno su `TAVOLA`, un riquadro di 640 × 480 in mezzo
-  alla tela. Oggi coincide con la tela. Su una più grande la tavola si sposta a multipli di quattro punti, perché i retini 4 × 4 cadano negli stessi posti, e il legno riempie il resto;
+- le schermate **prima del volo** (ordini, opzioni, partita veloce, addestramento, carico, briefing, fascicolo, proposta dello schermo, pausa) vengono da `TELA` anche loro, dalla 1.12.0;
+- le altre **a terra** (editor, debriefing, tavolo, banco di prova) stanno su `TAVOLA`, un riquadro di 640 × 480 in mezzo
+  alla tela. Nel passare alla tela larga la tavola si è spostata a multipli di quattro punti, perché i retini 4 × 4 cadano negli stessi posti, e il legno riempie il resto;
 - ogni foglio sta nella tavola, ogni riquadro nel suo foglio: `in(FOGLIO, x, y, w, h)`. Per spostare una schermata si sposta il foglio.
 
 I pannelli del cockpit restano in `data/cockpit/prizrak.toml` (§G.3.12): sono dati.
@@ -133,7 +134,26 @@ ricomposte; il campo `riquadro` del file dati e il fondo di cabina non esistono 
 | `F8`, `F9` | mondo 960 × 148, manette 288 × 364, pannelli di 304 × 108 e uno largo in fondo |
 | MFD a pieno schermo | `app/disposizioni.hpp`, `PIENO_*`: pagina 640 × 450 (5×) fra due fasce di 40, altro MFD 320 × 336 (2×), volo e motori 160 × 168, una striscia di 320 × 36. La TV è 640 × 400, come prima |
 
-**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli a terra, e `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
+**Prima del volo** (*1.12.0*, nodo 114). I fogli con angoli a multipli di quattro punti, perché il retino 4 × 4 è ancorato allo schermo:
+
+| Schermata | Zone |
+|---|---|
+| Ordini | elenco 532 × 516, anteprima 380 × 516 con cartina 348 × 176 |
+| Briefing | ordine 312 × 428, appunti 312 × 76, carta 576 × 328 (al livello 0 296 × 304, tutto il teatro, e accanto il foglio del piano), foto 160 × 148, profilo 256 × 112, comando 256 × 32, cartoncino 176 × 148 |
+| Fascicolo | foglio 944 × 524, carta 624 × 436, foto 432 × 432 a 1:1 |
+| Carico | foglio 928 × 516, pianta 432 × 332, cartiglio 432 × 80 |
+| Opzioni | foglio 928 × 500, spiegazione 432 × 120, anteprima 320 × 180 |
+| Partita veloce, addestramento | 444 e 468 × 516; 404 e 508 × 516 |
+| Proposta, pausa | 640 × 324; 424 × 220 |
+
+- **La carta** segue la regola di `F3`: due riquadri, con gli stessi metri per punto di prima a ogni livello (1216 al livello 0, poi la metà). Lo stesso punto del foglio dà gli stessi metri, quindi segni e punti di rotta non cambiano.
+- **Il profilo della rotta** (`app/profilo_rotta.*`): 232 campioni, uno per colonna. Per ogni radar noto risolve per la quota la stessa visibilità di `Radar::linea_di_vista` (griglia del terreno, crateri, Terra di raggio 4/3) dentro i limiti in elevazione dell'antenna. Un ostacolo alto h a una frazione s della strada lascia passare solo sopra z_r + (h − z_r)/s; il massimo su tutti gli ostacoli è la quota cercata. Si rifà solo quando cambiano la rotta o i radar.
+- **L'anteprima delle opzioni** (`app/scena_opzioni.cpp`) è un secondo `VoloProva`, fermo sopra Fulda, creato la prima volta che serve: la vista frontale vera, di cui si copia un ritaglio di 320 × 180. Non è una riduzione, che non mostrerebbe i gradini di cui la voce parla. Il volo della missione non lo tocca nessuno.
+- **I disegni dai modelli** (`app/disegno_modello.hpp`): la pianta del velivolo, le armi e le sagome del fascicolo sono proiezioni ortogonali dei modelli del gioco, con luce dall'alto a sinistra e gli spigoli a inchiostro.
+- **La carta di ogni foglio** (`app/fogli.hpp`): liscia, cartoncino, quadretti, millimetrata, con la grana a seme fisso, tenuta pronta fra un fotogramma e l'altro.
+- **Il retino degli abitati** (D98) nella carta del briefing si conta dalla tela: spostandola non cambia fase. `F3`, editor e debriefing sono ancora come prima.
+
+**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli del dopo volo, dell'editor e del banco di prova, e `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
 
 #### G.3.1.2 Lo strumento delle schermate (`tools/verifica_schermate/`)
 
@@ -1060,6 +1080,7 @@ Da `engine/test/`. Dove un sottomodello non ha prove, è detto in fondo.
 - «calotta: i montanti sono tubi verniciati, fuori dal vetro dell'HUD, e il vetro tinge il mondo senza
   coprirlo»: ogni pixel tinto è `luce[22]`, `luce[20]` o `luce[18]` del colore di sotto, mai un colore fisso; davanti,
   dov'è l'HUD, la frazione tinta è minore che di lato; il cielo scurisce salendo nella sua rampa.
+- «nodo 114: …» (`prove_prima_del_volo_114.cpp`, *1.12.0*): per ogni ordine, ogni esercizio, ogni voce delle opzioni e ogni casella della partita veloce nessuna scritta esce dal suo foglio o sta sopra un'altra (`spia_scritte`, `caratteri.hpp`); bottoni uguali ai tasti; il profilo contro `Radar::linea_di_vista`; il calendario oltre novembre; il retino della carta;
 - «cabina 113: …» (`prove_cabina_113.cpp`, *1.11.0*): ogni vista di volo riempie la tela; a pieno schermo l'altro MFD è quello del frontale a due volte, e i suoi dieci tasti rispondono; l'immagine della torretta ha la forma e il
   campo di prima; le scritte dei lati, delle fasce e del foglio del piano stanno nei loro riquadri, anche ai limiti e coi guasti; un volo che clicca ogni comando di `F7`, `F8`, `F9`, `F3`, `F6` e dell'altro MFD si rifà uguale dal nastro.
 - «mfd: ogni pagina si disegna nell'MFD e, uguale ×5, a pieno schermo»: ogni pixel dell'MFD destro sta in 56–63

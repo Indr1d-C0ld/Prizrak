@@ -108,6 +108,25 @@ void legenda_gruppi(Mascherina::Foglio& f, double x, double y) {
 
 }  // namespace
 
+std::string Mascherina::scritta(int sc, bool italiana) { return scritta_tasto(sc, italiana); }
+
+std::vector<Mascherina::Posto> Mascherina::pianta_tastiera() {
+    // la stessa del foglio 1
+    std::vector<Posto> o;
+    double x = 0.0, y = 1.3;
+    for (const Tasto& t : FUNZIONI) o.push_back({t.sc, x, 0.0, t.u, 1.0}), x += t.u + t.dopo;
+    for (const auto& riga : PRINCIPALE) {
+        x = 0.0;
+        for (const Tasto& t : riga) o.push_back({t.sc, x, y, t.u, 1.0}), x += t.u;
+        y += 1.0;
+    }
+    for (std::size_t r = 0; r < 3; ++r)
+        for (std::size_t k = 0; k < 3; ++k) o.push_back({NAVIGAZIONE[r][k].sc, 15.25 + static_cast<double>(k), r == 0 ? 0.0 : 0.3 + static_cast<double>(r), 1.0, 1.0});
+    for (const TastoBlocco& t : FRECCE) o.push_back({t.sc, 15.25 + t.x, 4.3 + t.y, t.w, t.h});
+    for (const TastoBlocco& t : TASTIERINO) o.push_back({t.sc, 18.5 + t.x, 1.3 + t.y, t.w, t.h});
+    return o;
+}
+
 Mascherina Mascherina::crea(const Comandi& c, bool italiana, const std::string& titolo) {
     Mascherina m;
     // --- foglio 1: tutta la tastiera in scala ---

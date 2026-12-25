@@ -43,6 +43,21 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
+**I due fogli** (*dalla 1.12.0*). L'elenco è a sinistra; a destra c'è l'**anteprima** dell'ordine scelto, che cambia con la riga:
+
+- la **cartina** con la rotta battuta sull'ordine, la partenza e il bersaglio; se la batteria si è spostata e il comando lo sa, sta dove la sa lui;
+- il **compito** e le **armi**, con le parole dell'ordine;
+- l'**ora**, su una fascia del giorno intero: notte, crepuscoli, Sole, la strada della Luna se c'è, e due tacche rosse per il decollo e la fine prevista;
+- il **carico** di serie a quella situazione, il **tempo**, la situazione, l'avversario e le regole.
+
+![Il foglio degli ordini](../../immagini/tela_960/ordini.png)
+
+È solo quello che dice il foglio: niente che il pilota non possa sapere.
+
+**La data, a guerra lunga** (*corretta alla 1.12.0*, D106). Le sortite di guerra portano avanti il calendario. Fino alla 1.11.0 dopo il 30 novembre l'ordine scriveva «41 novembre 1986»; ora viene il 1° dicembre, e dopo il 31 dicembre il 1987. Con la data giusta sono giuste anche le armi in servizio quel giorno (capitolo 9, §9.9): prima, oltre novembre, il gioco non leggeva la data e teneva quelle del 17 ottobre. I nastri già scritti non cambiano: portano l'ora della guerra, non la data scritta.
+
+**Le righe dell'elenco** (*dalla 1.12.0*) sono sempre alte 40 punti, con otto ordini o con meno: nome e sommario, e a destra difficoltà e note. Le altezze date più sotto (36, 38, 50, 53 punti) sono quelle delle versioni di allora.
+
 **La scheda con otto ordini** (*dalla 0.87.0*, regola `compiti_087`). Tre cose sono cambiate.
 
 - **Su quale situazione si apre.** La scheda si apre sulla **situazione più bassa che il mondo lascia**, se lì c'è almeno un ordine, con la riga scelta sul primo ordine offerto: in un teatro in pace è GUERRA FREDDA, su «Poligono in casa». Fino alla 0.86 si apriva sulla situazione dell'ordine scelto, cioè la guerra convenzionale di «Porta aperta», perché in pace non c'era niente da volare. Ora c'è, ed è lì che il gioco abita: la guerra è l'eccezione. Se alla situazione più bassa non c'è nessun ordine (un teatro in guerra aperta) la scheda si apre come prima.
@@ -260,7 +275,7 @@ Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 
 **Che cosa si vede.**
 - **Sulle carte** (briefing, debriefing, `F3`): una croce nera su ogni pezzo fuori uso; una città senza corrente è annerita, dentro un riquadro. In volo, su `F3`, vedi solo quel che era rotto al decollo. Il resto lo sai al debriefing.
-- **Nel briefing:** sotto la foto, una striscia del comando con al massimo tre notizie, in ordine: rivestimento rappezzato, centro muto, radar nemici persi, batterie in moto, ponti interrotti, città al buio, colonne senza carburante.
+- **Nel briefing:** sotto il profilo della rotta (*fino alla 1.11.0* sopra la legenda e i comandi, che copriva: D97), una striscia del comando con al massimo tre notizie, in ordine: rivestimento rappezzato, centro muto, radar nemici persi, batterie in moto, ponti interrotti, città al buio, colonne senza carburante.
 - **Nella lista dei bersagli:** «fuori uso» sugli elementi, «colpito: N fuori uso» sui luoghi.
 
 **Il replay.** Il nastro porta con sé lo stato del teatro al decollo: un volo si rivede nello stesso mondo, e rivederlo non cambia la guerra. I nastri precedenti alla 0.27.0 non si leggono più.
@@ -1486,6 +1501,16 @@ passata è tenuta 50 s e più: il PAR della batteria vede la coda a lungo.
 
 ## 12.3 Il briefing
 
+![Il briefing di «Porta aperta»](../../immagini/tela_960/briefing.png)
+
+*Dalla 1.12.0 il briefing prende tutta la tela.* A sinistra l'ordine, e sotto gli appunti a matita; a destra la carta di lavoro, quasi due volte e mezzo più grande, alla scala di sempre; sotto la carta la foto, il profilo della rotta, la striscia del comando e il cartoncino coi segni e i comandi.
+
+- **Il profilo della rotta** (*dalla 1.12.0*) risponde a «dove mi vedono». Da sinistra a destra la strada, dalla partenza all'ultimo punto; in basso il **terreno**; il retino **blu** è dove almeno un radar noto vi ha in linea di vista, e il suo bordo è la quota sotto cui non vi vede nessuno. La riga a **200 m sul terreno** è tratteggiata nera dove siete coperti, **rossa** dove no, e sotto c'è quanti chilometri fa in tutto. I 200 m non sono la quota del piano, che non esiste (un punto della rotta ha un posto e un'ora, non una quota): sono la più bassa che il SAU tiene da solo sul terreno (capitolo 3).
+  - Contano **solo i radar che la carta segna**, dove li segna: se la batteria si è mossa e il comando non lo sa, il profilo sbaglia con lui. In guerra fredda e in crisi accanto c'è la data dell'informazione; in crisi anche «MOBILI».
+  - Dice la **linea di vista**, non la scoperta: quella dipende anche da distanza, firma ed eco del suolo (capitolo 6). Fuori dal blu non vi vedono; dentro, forse.
+  - Si rifà quando posate un punto, non mentre lo trascinate.
+- **Il teatro intero.** Riducendo la carta fino in fondo si vede tutto il teatro, e accanto compare il foglio del piano, coi punti e le ore.
+
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
   lettere ispirate al cirillico) e la firma del comandante.
 - **La zona sul foglio 2** (*dalla 0.86.0*, §12.1.7). Nelle missioni di guerra limitata col settore di Fulda (le quattro della 0.86.0, e dalla 0.104.0 «Cavalleria a terra») la voce «Oltre il confine» dice la zona delle operazioni: «dentro la zona: il settore di Fulda, dal Sauerland al Tauber». Fino alla 0.92 sulla carta di lavoro non era disegnata. *Dalla 0.93.0* lo è (qui sotto), e il foglio 2 aggiunge alla stessa voce: «In rosso sulla carta: dentro le regole di guerra, fuori quelle della crisi.» In «Zona stretta» la voce dice «attorno a Bad Hersfeld, dal Knüll al Werra» (§12.2.5).
@@ -1502,7 +1527,7 @@ passata è tenuta 50 s e più: il PAR della batteria vede la coda a lungo.
 
   La seconda riga dà, per ogni ora della sortita (dalla partenza all'ultimo punto della rotta, più mezz'ora), quanti voli civili sono in aria nel teatro in quell'ora. La terza dà le aerovie che passano a meno di 25 km da un tratto della rotta, ognuna fra due radiofari o aeroporti con un nome: le quattro più trafficate, coi voli per ora; se non ce n'è nessuna, «NESSUNA AEROVIA VICINO ALLA ROTTA.». È l'orario: le partenze come sono scritte, senza i ritardi, senza i voli militari, col cielo del gradino (capitolo 10, §10.15). In volo un ritardo può spostare tutto, e non lo saprete. Si calcola nel disegno, da un calendario fatto a parte, e non tocca il volo. Non c'è in addestramento, e serve la situazione a gradini (§12.1.6). In «Porta aperta», alle 11:20: 58 in aria, e FUL–NUB con 2 voli. I 25 km e le quattro aerovie sono PROPOSTA DI GIOCO. Serve a scegliere l'istante: dove e quando un aereo grande attraversa la rotta (capitolo 10, §10.16).
 - **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo puntinato, acqua, abitati, curve di livello con la quinta più grossa, uno sfumo a retino da nord-ovest, le quote delle cime, i nomi di monti e fiumi, autostrade, statali, ferrovie, reticolo ogni 10 km e gradi sulla cornice. A matita rossa la rotta, i punti e il bersaglio (la croce); a matita blu le minacce, con l'anello di 20 km dell'I-HAWK. *Dalla 0.93.0*, in guerra limitata, anche la **zona delle operazioni**, a matita rossa: il bordo doppio coi trattini verso l'interno, e accanto al primo vertice che si vede «ZONA DELLE OPERAZIONI / DENTRO GUERRA, FUORI CRISI» (§12.1.12). Così anche sulla carta del debriefing e dell'editor. *Dalla 0.97.0*, in guerra fredda e in crisi, le batterie I-HAWK stanno dove le sa il comando, all'ora della sua informazione, con la data sotto il nome; le esche che il comando crede batterie hanno il simbolo e il nome I-HAWK (§12.1.14). Si apre sulla zona della missione; la **rotella** ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta trovate le curve e la scala di adesso. Non esce dalla zona dei dati. Da lontano si semplifica, come farebbe un cartografo: restano i fiumi grandi, e le ferrovie compaiono da ×2.
-- **I segni e la legenda.** *Nodo 22 del motore, versione 0.22.0.* Il nemico è blu e i nostri rossi, come nelle carte sovietiche; la nostra contraerea e i nostri missili sono neri, i civili pure. Il tasto **LEGENDA E FILTRI** sul cartoncino apre la legenda, al posto della foto: ogni riga è un clic che accende o spegne quel genere di segni, un lato o una parte del fondo. Un clic altrove sul foglio la chiude. I filtri valgono per la carta di questa schermata e del debriefing, non per la `F3`.
+- **I segni e la legenda.** *Nodo 22 del motore, versione 0.22.0.* Il nemico è blu e i nostri rossi, come nelle carte sovietiche; la nostra contraerea e i nostri missili sono neri, i civili pure. Il tasto **FILTRI** sotto la carta (*fino alla 1.11.0* LEGENDA E FILTRI, sul cartoncino) apre la legenda, sopra il profilo e il cartoncino: ogni riga è un clic che accende o spegne quel genere di segni, un lato o una parte del fondo. Un clic altrove sul foglio la chiude. I filtri valgono per la carta di questa schermata e del debriefing, non per la `F3`.
 
 | Segno | È |
 |---|---|
@@ -1516,14 +1541,14 @@ passata è tenuta 50 s e più: il PAR della batteria vede la coda a lungo.
 | Freccia in su con due barre | SAM; con una bandierina, un comando contraereo |
 
   Non ho trovato un manuale sovietico degli anni '80 coi segni di aeroporti, SAM e radar: alcune forme vengono dalle carte topografiche sovietiche del 1958, altre dalla simbologia russa di oggi, altre sono nostre. Il dossier 20 dice quali, segno per segno. Anche la rete è ricostruita: OpenStreetMap di oggi, togliendo ciò che si sa più recente del 1986; il filtro delle autostrade è da verificare e alcune linee possono esserci a torto o mancare. 
-- **La matita.** Il tasto **MATITA** sul cartoncino gira fra spenta, croce, cerchio, triangolo e tratto. Con la matita in mano il clic sulla carta scrive un segno numerato, a matita magenta, e la rotta resta dov'è; il tratto vuole due clic; un tocco su un segno lo cancella. Restano in volo, sulla `F3` e sulle pagine CART e PIAN, e non contano per il volo. Non si può scrivere del testo, e in volo per ora si guardano soltanto. Nel replay non ci sono.
+- **La matita.** Il tasto **MATITA** sotto la carta gira fra spenta, croce, cerchio, triangolo e tratto. Con la matita in mano il clic sulla carta scrive un segno numerato, a matita magenta, e la rotta resta dov'è; il tratto vuole due clic; un tocco su un segno lo cancella. Restano in volo, sulla `F3` e sulle pagine CART e PIAN, e non contano per il volo. Non si può scrivere del testo, e in volo per ora si guardano soltanto. Nel replay non ci sono.
 - **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano ancora; dal nodo 40 guardano il cielo (§12.1.4). L'esito della missione ne tiene conto solo quando una colonna è il bersaglio: «Colonna di Hersfeld», o una partita veloce o un ordine dell'editor su una colonna (capitolo 14, §14.1–14.2).
 - **Le sigle dei punti di rotta** (*dalla 0.88.1*) stanno in alto a destra del loro punto; se lì ce n'è già un'altra, si spostano sotto, a sinistra, sopra o più giù, finché non coprono niente. Vale su tutte le carte con la rotta: questa, quella del debriefing, la carta F3 e le pagine CART e PIAN degli MFD. Fino alla 0.88.0 i tre punti vicini di «Misura» si leggevano «P321».
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 - **Il fascicolo del bersaglio** (*dalla 1.3.0*, regola `fascicolo_107`; capitolo 8, §8.4). Nelle missioni d'attacco, in alto accanto al
   cartellino del carico, il cartellino **FASCICOLO DEL BERSAGLIO** apre sul tavolo il fascicolo: cinque pagine, la carta 1:50 000
   con la croce e la direzione d'arrivo, la foto del satellite e lo schizzo d'agente, lo schema, le sagome, i criteri con le fonti e la
-  luce all'arrivo. Un clic a destra del foglio volta avanti, a sinistra indietro, fuori lo chiude. Può sbagliare: che cosa, lo dice il
+  luce all'arrivo. Un clic a destra del foglio volta avanti, a sinistra indietro, fuori lo chiude. *Dalla 1.12.0* la foto del satellite è a un punto per punto, e accanto ci sono insieme lo schizzo, i criteri e le fonti. Può sbagliare: che cosa, lo dice il
   debriefing. Da non confondere con la pagina FASCICOLO del debriefing, che racconta i giorni dopo. Da riga di comando, per le
   istantanee: `--fascicolo <1–5>`.
 

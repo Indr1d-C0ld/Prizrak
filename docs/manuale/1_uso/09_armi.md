@@ -269,6 +269,12 @@ Dal briefing, il cartellino **CARICO E INTERFACCIA** sul tavolo, sopra l'ordine,
 Le frecce su e giù scelgono la riga, a sinistra e a destra la cambiano; col mouse, un clic a sinistra della metà di una riga
 torna indietro, a destra va avanti. CARICO CONSIGLIATO rimette quello della missione e l'interfaccia di serie.
 
+![Il foglio del carico](../../immagini/tela_960/carico.png)
+
+*Dalla 1.12.0* a destra c'è la **pianta del velivolo**, con le baie aperte e dentro le armi scelte, alla stessa scala dell'aereo: si vede quanto
+posto resta. Attorno, baia per baia, l'arma di fianco, il peso contro quel che la baia regge e quante ce ne stanno; la baia della riga scelta è in
+rosso. Il cerchio bianco e nero è il baricentro. Sotto, il cartiglio coi totali.
+
 **Il carico di serie viene dalla situazione** (*dalla 0.86.0*, regola `voto_086`; capitolo 12, §12.1.7; PROPOSTA DI GIOCO). In
 guerra limitata e in guerra convenzionale è quello dell'ordine, come sempre. **In guerra fredda e in crisi le baie sono vuote e
 il cannone è scarico**: in pace non si colpisce, e un'arma che non si porta non si può lasciare in un campo. Il serbatoio di

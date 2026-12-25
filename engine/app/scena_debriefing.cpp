@@ -483,7 +483,7 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         volo_->disegna_strisce_rakurs(t, [&v](double x, double y, int& px, int& py) { v.schermo(x, y, px, py); }, tinta::MATITA_BLU + 3, tinta::MATITA_BLU + 1);
         t.togli_ritaglio();
     }
-    b7_.disegna(t, destra(fo) - 18, fo.y + 2, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ("." + std::string(dm_.mese_del_volo(data_del_foglio_) < 10 ? "0" : "") + std::to_string(dm_.mese_del_volo(data_del_foglio_)) + ".86"), tinta::S_NERO, Allinea::destra);
+    b7_.disegna(t, destra(fo) - 18, fo.y + 2, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ("." + std::string(dm_.mese_del_volo(data_del_foglio_) < 10 ? "0" : "") + std::to_string(dm_.mese_del_volo(data_del_foglio_)) + "." + std::to_string(dm_.anno_del_volo(data_del_foglio_) % 100)), tinta::S_NERO, Allinea::destra);
     b10i_.disegna(t, fo.x + 14, fo.y + 246, "prevista", tinta::MATITA_ROSSA + 1);
     b10i_.disegna(t, fo.x + 104, fo.y + 246, "volata", tinta::PENNA);
     b10i_.disegna(t, fo.x + 184, fo.y + 246, "scoperto", tinta::MATITA_BLU + 1);

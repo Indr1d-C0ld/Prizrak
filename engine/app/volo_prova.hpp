@@ -1192,6 +1192,7 @@ public:
     void clic_piano(double x, double y, double raggio);
     // il punto preso col clic segue il puntatore finché il tasto è giù
     void trascina_piano(double x, double y);
+    bool trascina_in_corso() const { return punto_preso_ >= 0 && punto_mosso_; }   // un punto è in mano: chi disegna aspetta a rifare i conti
     int selezionato() const { return selezionato_; }
     void rilascia_piano();
     void togli_scelto() { togli_punto(selezionato_); }

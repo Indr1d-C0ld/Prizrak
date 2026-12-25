@@ -101,6 +101,7 @@ public:
 
     // Le scelte di serie. Restano la scala dei motori vecchi, la domanda già fatta e il nome del pilota: non sono scelte su come si gioca
     void torna_di_serie();
+    std::string valore_di_serie(std::size_t voce);   // 1.12.0: come si leggerebbe quella voce coi valori di serie; vuoto per quelle del joystick
 
     bool collegata() const { return s_ && c_; }
     std::vector<RigaComando> righe_comandi() const;
@@ -111,6 +112,7 @@ public:
     const std::string& messaggio() const { return messaggio_; }
     const std::string& nome_profilo() const { return nome_profilo_; }
     std::vector<StatoDispositivo> dispositivi() const;
+    const MappaJoystick* mappa_del_joystick() const;   // quella del primo collegato; nullptr se non ce n'è
     std::string profilo_del_joystick() const;
     std::string file_mascherina() const { return cartella_ + "/mascherine/mascherina_tastiera.pdf"; }
     void rifai_mascherina();

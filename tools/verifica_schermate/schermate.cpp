@@ -160,12 +160,12 @@ void rapida() {
     foto(m, "di_serie");
     for (int g = 0; g < N_GRADINI; ++g) m.rapida().gradino = static_cast<Gradino>(g), foto(m, "situazione" + std::to_string(g));
     for (int i = 0; i < 8; ++i)
-        for (const int x : {100, 540}) fa(m, a_terra(x, 100 + i * 28)), foto(m, "riga" + std::to_string(i));
-    fa(m, a_terra(100, 365)), foto(m, "altro_seme");
+        for (const int x : {rapida::riga(i).x + 20, destra(rapida::riga(i)) - 20}) fa(m, clic(x, mezzo_y(rapida::riga(i)))), foto(m, "riga" + std::to_string(i));
+    fa(m, clic(mezzo_x(rapida::NUOVO_SEME), mezzo_y(rapida::NUOVO_SEME))), foto(m, "altro_seme");
     m.rapida().gradino = Gradino::guerra_convenzionale;
-    fa(m, a_terra(100, 340)), foto(m, "briefing");
+    fa(m, clic(mezzo_x(rapida::GENERA), mezzo_y(rapida::GENERA))), foto(m, "briefing");
     m.apri_scelta();
-    fa(m, tasto(8)), fa(m, a_terra(400, 340)), foto(m, "editor");
+    fa(m, tasto(8)), fa(m, clic(mezzo_x(rapida::APRI_EDITOR), mezzo_y(rapida::APRI_EDITOR))), foto(m, "editor");
 }
 
 void editor(const std::string& quale) {
@@ -622,9 +622,9 @@ void breve(const std::string& quale, bool esercizio) {
     p.pausa = true;
     m.passo(p, DT), foto(m, "pausa");
     for (int k = 0; k < 3; ++k) fa(m, frecce(0, 1)), foto(m, "pausa" + std::to_string(k));
-    fa(m, a_terra(300, 180)), foto(m, "ripreso");
-    m.passo(p, DT), fa(m, a_terra(300, 170 + 22 + 5)), foto(m, "opzioni"), fa(m, esc());
-    fa(m, a_terra(300, 170 + 44 + 5));
+    fa(m, clic(mezzo_x(pausa::riga(0)), mezzo_y(pausa::riga(0)))), foto(m, "ripreso");
+    m.passo(p, DT), fa(m, clic(mezzo_x(pausa::riga(1)), mezzo_y(pausa::riga(1)))), foto(m, "opzioni"), fa(m, esc());
+    fa(m, clic(mezzo_x(pausa::riga(2)), mezzo_y(pausa::riga(2))));
     debriefing(m, "chiusa", false);
 }
 

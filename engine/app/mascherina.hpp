@@ -28,6 +28,14 @@ struct Mascherina {
     };
     std::vector<Foglio> fogli;
 
+    // 1.12.0: dove sta ogni tasto, in tasti (22,5 × 6,3), per la tastiera della pagina delle opzioni; e che cosa ci è scritto sopra
+    struct Posto {
+        int sc;
+        double x, y, w, h;
+    };
+    static std::vector<Posto> pianta_tastiera();
+    static std::string scritta(int sc, bool italiana);
+
     static Mascherina crea(const Comandi& c, bool italiana, const std::string& titolo);
     std::string svg(std::size_t foglio) const;
     std::string pdf() const;

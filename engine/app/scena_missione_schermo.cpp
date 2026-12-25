@@ -6,6 +6,7 @@
 #include <string>
 
 #include "grafica/schermo.hpp"
+#include "fogli.hpp"
 #include "scena_missione.hpp"
 #include "tavolo.hpp"
 
@@ -89,27 +90,29 @@ void ScenaMissione::disegna_proposta(Tela& t) {
         for (int x = 0; x < t.larghezza(); ++x)
             if (BAYER4[y & 3][x & 3] < 7) riga[x] = static_cast<std::uint8_t>(tinta::LEGNO + 1);
     }
-    ombra_e_foglio(t, fo, tinta::FOGLIO + 14);
-    t.cornice(fo.x + 6, fo.y + 6, fo.w - 12, fo.h - 12, tinta::GRAFITE);
-    a14_.disegna(t, mezzo_x(fo), fo.y + 14, "LO SCHERMO", tinta::S_NERO, Allinea::centro);
+    fogli::foglio(t, fo, 13.8, fogli::Carta::cartoncino, 81);
+    fogli::puntina(t, fo.x + 14, fo.y + 13), fogli::puntina(t, destra(fo) - 15, fo.y + 13, fogli::SMALTO_BLU);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 12, "LO SCHERMO", tinta::S_NERO, Allinea::centro);
     const int fattore = scala_intera(proposta_w_, proposta_h_), parte = static_cast<int>(std::lround(100.0 * uso_area(proposta_w_, proposta_h_)));
-    b7_.disegna(t, mezzo_x(fo), fo.y + 36,
-                "QUESTO SCHERMO È " + std::to_string(proposta_w_) + " × " + std::to_string(proposta_h_) + ": A PIXEL INTERI IL GIOCO, " + std::to_string(fattore) + " VOLTE " +
-                    std::to_string(LARGHEZZA_TELA) + " × " + std::to_string(ALTEZZA_TELA) + ",",
-                tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, mezzo_x(fo), fo.y + 48, "NE COPRE IL " + std::to_string(parte) + " %. COME LO VUOI?", tinta::S_NERO, Allinea::centro);
+    b10_.disegna(t, mezzo_x(fo), fo.y + 34,
+                 "Questo schermo è " + std::to_string(proposta_w_) + " × " + std::to_string(proposta_h_) + ". A pixel interi il gioco, " + std::to_string(fattore) + (fattore == 1 ? " volta " : " volte ") +
+                     std::to_string(LARGHEZZA_TELA) + " × " + std::to_string(ALTEZZA_TELA) + ",",
+                 tinta::S_NERO, Allinea::centro);
+    b10_.disegna(t, mezzo_x(fo), fo.y + 50, "ne copre il " + std::to_string(parte) + " %. Come lo vuoi?", tinta::S_NERO, Allinea::centro);
     for (const bool riempi : {true, false}) {
         const Rettangolo& r = riempi ? ps::RIEMPI : ps::LASCIA;
+        const bool qui = riempi == proposta_riempi_;
+        if (qui) fogli::riga_scelta(t, r), t.cornice(r.x + 1, r.y + 1, r.w - 2, r.h - 2, tinta::MATITA_ROSSA);
+        else t.cornice(r.x, r.y, r.w, r.h, tinta::GRAFITE + 1);
         // lo schermo in proporzione, nel posto del disegnino
         const double k = std::min(static_cast<double>(ps::SCHERMO_W) / proposta_w_, static_cast<double>(ps::SCHERMO_H) / proposta_h_);
         const int w = static_cast<int>(proposta_w_ * k), h = static_cast<int>(proposta_h_ * k);
-        const Rettangolo s{r.x + (r.w - w) / 2, r.y + 14 + (ps::SCHERMO_H - h) / 2, w, h};
+        const Rettangolo s{r.x + (r.w - w) / 2, r.y + 16 + (ps::SCHERMO_H - h) / 2, w, h};
         const double scala = riempi ? std::min(w / static_cast<double>(LARGHEZZA_TELA), h / static_cast<double>(ALTEZZA_TELA)) : fattore * k;
         const int gw = std::min(w, static_cast<int>(std::lround(LARGHEZZA_TELA * scala))), gh = std::min(h, static_cast<int>(std::lround(ALTEZZA_TELA * scala)));
         schermetto(t, s, {s.x + (w - gw) / 2, s.y + (h - gh) / 2, gw, gh});
-        b10_.disegna(t, mezzo_x(r), r.y + 130, riempi ? "SCHERMO PIENO" : "PIXEL INTERI", tinta::S_NERO, Allinea::centro);
-        b7_.disegna(t, mezzo_x(r), r.y + 146, riempi ? "USCITA SFUMATA: BORDI APPENA MORBIDI" : "USCITA NITIDA: CORNICE NERA ATTORNO", tinta::GRAFITE, Allinea::centro);
-        if (riempi == proposta_riempi_) t.cornice(r.x, r.y, r.w, r.h, tinta::MATITA_ROSSA), t.cornice(r.x + 1, r.y + 1, r.w - 2, r.h - 2, tinta::MATITA_ROSSA);
+        b10_.disegna(t, mezzo_x(r), r.y + 174, riempi ? "SCHERMO PIENO" : "PIXEL INTERI", qui ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, mezzo_x(r), r.y + 190, riempi ? "USCITA SFUMATA: BORDI APPENA MORBIDI" : "USCITA NITIDA: CORNICE NERA ATTORNO", tinta::GRAFITE, Allinea::centro);
     }
     b7_.disegna(t, mezzo_x(fo), fo.y + fo.h - 24, "FRECCE: SCEGLI · INVIO CONFERMA · ESC LASCIA COM'È · SI CAMBIA CON F10 E NELLE OPZIONI", tinta::GRAFITE, Allinea::centro);
 }

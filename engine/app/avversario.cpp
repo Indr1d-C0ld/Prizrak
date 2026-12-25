@@ -135,7 +135,8 @@ std::string data_teatro(double t) {
     static constexpr int MESI[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     int g = static_cast<int>(std::floor(t / 24.0));   // giorno dell'anno, 1 = 1° gennaio
     int m = 0;
-    while (g < 1 && m == 0) g += 365;
+    while (g < 1) g += 365;
+    while (g > 365) g -= 365;   // 1.12.0 (D106): una guerra lunga passa l'anno
     while (m < 11 && g > MESI[m]) g -= MESI[m++];
     char b[8];
     std::snprintf(b, sizeof b, "%02d.%02d", std::clamp(g, 1, 31), m + 1);

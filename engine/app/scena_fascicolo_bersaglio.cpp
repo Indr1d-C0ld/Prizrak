@@ -5,10 +5,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <map>
 #include <numbers>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "fogli.hpp"
 #include "scena_missione.hpp"
 #include "tavolo.hpp"
 #include "testo.hpp"
@@ -34,6 +38,17 @@ const char* verso_sf(double dx, double dy) {
     double a = std::atan2(dx, dy) / G_SF;
     if (a < 0.0) a += 360.0;
     return V[static_cast<int>(std::lround(a / 45.0)) % 8];
+}
+
+std::string verso_minuscolo(std::string s) {
+    for (char& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + 32);
+    return s;
+}
+
+std::string maiuscola_iniziale(std::string s) {
+    if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = static_cast<char>(s[0] - 32);
+    return s;
 }
 
 std::string km_sf(double m) { return m >= 1000.0 ? numero(m / 1000.0, 1) + " km" : numero(m, 0) + " m"; }
@@ -138,28 +153,30 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
     const FascicoloBersaglio& f = volo_->fascicolo_bersaglio();
     if (!f.c_e) return;
     const Rettangolo& r = FOGLIO_FASCICOLO;
-    ombra_e_foglio(t, r.x, r.y, r.w, r.h, tinta::FOGLIO + 14);
-    static constexpr const char* TITOLI[PAGINE_FASCICOLO_B] = {"CARTA DEL BERSAGLIO", "FOTO DEL SATELLITE E SCHIZZO D'AGENTE", "SCHEMA DEL BERSAGLIO", "SAGOME", "CRITERI, FONTI E LUCE"};
-    a14_.disegna(t, r.x + 10, r.y + 8, "FASCICOLO DEL BERSAGLIO", tinta::PENNA + 1);
-    b10_.disegna(t, r.x + 10, r.y + 30, maiuscole_sf(f.nome()), tinta::S_NERO);
-    b7_.disegna(t, r.x + r.w - 8, r.y + 4, "CHIUDI ×", tinta::MATITA_ROSSA, Allinea::destra);
-    b7_.disegna(t, r.x + r.w - 8, r.y + 16, std::to_string(fascicolo_b_ + 1) + " DI 5 · " + TITOLI[fascicolo_b_], tinta::S_NERO, Allinea::destra);
-    b7_.disegna(t, r.x + r.w - 8, r.y + r.h - 12, "CLIC A DESTRA: AVANTI · A SINISTRA: INDIETRO · FUORI: CHIUDE · INVIO: DECOLLO", tinta::S_GRIGIO, Allinea::destra);
-    if (fascicolo_b_ >= 2) b7_.disegna(t, r.x + 10, r.y + r.h - 24, "Ricostruzione dichiarata: la forma d'epoca del fascicolo non si è trovata (dossier 40 par. 6.1).", tinta::S_GRIGIO);
-    t.linea_orizzontale(r.x + 8, r.x + r.w - 8, r.y + 44, tinta::S_GRIGIO);
+    std::copy(legno_.begin(), legno_.end(), t.riga(0));
+    // la cartella di cartoncino, e dentro il foglio della pagina; le cinque linguette stanno in basso
+    fogli::foglio(t, r, 14.0, fogli::Carta::cartoncino, 90 + static_cast<std::uint64_t>(fascicolo_b_));
+    static constexpr const char* TITOLI[PAGINE_FASCICOLO_B] = {"CARTA DEL BERSAGLIO", "FOTO, SCHIZZO, CRITERI E FONTI", "SCHEMA DEL BERSAGLIO", "SAGOME", "FONTI NEL TEMPO E LUCE"};
+    a14_.disegna(t, r.x + 16, r.y + 8, "FASCICOLO DEL BERSAGLIO", tinta::PENNA + 1);
+    b10_.disegna(t, r.x + 16, r.y + 29, maiuscole_sf(f.nome()), tinta::S_NERO);
+    fogli::bottone(t, b7_, fascicolo::CHIUDI, "CHIUDI ×", tinta::MATITA_ROSSA);
+    b7_.disegna(t, destra(r) - 90, r.y + 7, std::to_string(fascicolo_b_ + 1) + " DI 5", tinta::GRAFITE, Allinea::destra);
+    b10_.disegna(t, destra(r) - 16, r.y + 29, TITOLI[fascicolo_b_], tinta::S_NERO, Allinea::destra);
+    t.linea_orizzontale(r.x + 16, destra(r) - 17, r.y + 44, tinta::GRAFITE), t.linea_orizzontale(r.x + 16, destra(r) - 17, r.y + 46, tinta::GRAFITE + 1);
+    b7_.disegna(t, destra(r) - 16, fondo(r) - 14, fascicolo_b_ == 1 && f.satellite.w > fascicolo::FOTO.w ? "DESTRO TENUTO: SCORRE LA FOTO · CLIC A DESTRA O A SINISTRA: PAGINA · INVIO: DECOLLO" : "CLIC A DESTRA: AVANTI · A SINISTRA: INDIETRO · FUORI: CHIUDE · INVIO: DECOLLO", tinta::GRAFITE, Allinea::destra);
+    if (fascicolo_b_ >= 2) b7_.disegna(t, r.x + 16, fondo(r) - 14, "RICOSTRUZIONE: LA FORMA D'EPOCA NON SI È TROVATA", tinta::GRAFITE);
     const auto fonte = [&](const std::string& g) -> const FonteFasc* {
         for (const FonteFasc& q : f.fonti)
             if (q.genere == g) return &q;
         return nullptr;
     };
-    const int y0 = r.y + 50;
-    const auto colonna = [&](int x, int y, const std::vector<std::string>& righe, int larghezza, std::uint8_t c = tinta::S_NERO) {
-        for (const std::string& riga : righe)
-            for (const std::string& q : a_capo_sf(b7_, carta_sf(riga), larghezza)) {
-                if (y > r.y + r.h - 24) return y;
-                b7_.disegna(t, x, y, q, c);
-                y += 10;
-            }
+    const int y0 = r.y + 56, y1 = fondo(r) - 28, xd = destra(r) - 16;
+    const auto colonna = [&](const Carattere& c, int x, int y, const std::string& testo, int larghezza, int colore = tinta::S_NERO) {
+        const int passo = &c == &b7_ ? 11 : 13;
+        for (const std::string& q : a_capo_sf(c, carta_sf(testo), larghezza)) {
+            if (y + passo > y1 + 6) return y;
+            c.disegna(t, x, y, q, fogli::tinta8(colore)), y += passo;
+        }
         return y;
     };
     double lat = 0.0, lon = 0.0;
@@ -169,16 +186,43 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
         const int d = static_cast<int>(a);
         return std::to_string(d) + "°" + numero((a - d) * 60.0, 2) + "'";
     };
-    const int ore = static_cast<int>(std::floor(f.arrivo_ora)) % 24, minuti = static_cast<int>(std::fmod(f.arrivo_ora * 60.0, 60.0));
-    const std::string arrivo = std::to_string(ore) + ":" + (minuti < 10 ? "0" : "") + std::to_string(minuti);
+    const auto alle = [](double ora) {
+        const int m = static_cast<int>(std::floor(std::fmod(ora, 24.0) * 60.0));
+        return std::to_string(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + std::to_string(m % 60);
+    };
+    const std::string arrivo = alle(f.arrivo_ora);
+    // i criteri, coi loro quadratini: in volo si spuntano sulla pagina FASC
+    const auto criteri = [&](int x, int y, int larghezza) {
+        for (const auto& c : f.classe.criteri) {
+            t.cornice(x, y + 1, 8, 8, tinta::S_NERO);
+            y = colonna(b10_, x + 14, y, maiuscola_iniziale(c.testo) + ".", larghezza - 14) + 3;
+        }
+        return y;
+    };
+    const auto fonti = [&](int x, int y, int larghezza) {
+        for (const FonteFasc& q : f.fonti) {
+            const std::string chi = q.genere == "satellite" ? "SATELLITE" : q.genere == "carta" ? "CARTA" : q.genere == "agente" ? "AGENTE" : "ALTRO";
+            const std::string che = q.genere == "satellite" ? "«Kobalt», " + numero(q.eta_giorni, 0) + " giorni fa, vede " + numero(q.qualita_m, 1) + " m"
+                                    : q.genere == "carta"   ? "1:50 000, edizione " + std::to_string(q.anno)
+                                    : q.genere == "agente"  ? numero(q.eta_giorni, 0) + " giorni fa, uno schizzo" + (q.nota.empty() ? std::string() : ": «" + q.nota + "»")
+                                                            : q.nota;
+            b7_.disegna(t, x, y + 2, chi, tinta::MATITA_ROSSA);
+            y = colonna(b10_, x + 62, y, che + ".", larghezza - 62) + 3;
+        }
+        return y;
+    };
     switch (fascicolo_b_) {
         case 0: {
-            // la carta di lavoro attorno alle coordinate del fascicolo, a 8 km, con la croce e la freccia d'arrivo
-            const Rettangolo rc{r.x + 12, y0, 392, 392};
+            // la carta di lavoro attorno alle coordinate del fascicolo, con la croce e la freccia d'arrivo; il suo foglio è suo, non quello del briefing
+            const Rettangolo& rc = fascicolo::CARTA;
             const Terreno& ter = volo_->terreno();
             VistaCarta v(ter.ovest(), ter.sud(), ter.est(), ter.nord(), rc);
             v.adatta(f.fx - 4000.0, f.fy - 4000.0, f.fx + 4000.0, f.fy + 4000.0);
+            std::swap(foglio_, foglio_fascicolo_);
             disegna_carta(t, v, false);
+            std::swap(foglio_, foglio_fascicolo_);
+            if (spia_scritte) spia_scritte->posa(rc.x, rc.y, rc.w, rc.h);
+            t.cornice(rc.x - 1, rc.y - 1, rc.w + 2, rc.h + 2, tinta::S_NERO);
             t.imposta_ritaglio(rc);
             int px, py;
             v.schermo(f.fx, f.fy, px, py);
@@ -188,34 +232,73 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
             for (std::size_t i = 1; i < f.rotta.size(); ++i)
                 if (std::hypot(f.rotta[i][0] - f.x, f.rotta[i][1] - f.y) < 300.0 || std::hypot(f.rotta[i][0] - f.fx, f.rotta[i][1] - f.fy) < 3000.0) {
                     const double dx = f.rotta[i][0] - f.rotta[i - 1][0], dy = f.rotta[i][1] - f.rotta[i - 1][1], l = std::max(std::hypot(dx, dy), 1.0);
-                    const int ax = px - static_cast<int>(dx / l * 60.0), ay = py + static_cast<int>(dy / l * 60.0);
+                    const int ax = px - static_cast<int>(dx / l * 70.0), ay = py + static_cast<int>(dy / l * 70.0);
                     matita(t, ax, ay, px - dx / l * 16.0, py + dy / l * 16.0, tinta::MATITA_ROSSA, 33);
-                    b7_.disegna(t, ax, ay - 12, "ARRIVO", tinta::MATITA_ROSSA, Allinea::centro);
+                    scrivi_chiaro(t, b7_, ax - b7_.misura("ARRIVO") / 2, ay - 12, "ARRIVO", tinta::MATITA_ROSSA);
                     break;
                 }
             t.togli_ritaglio();
             const FonteFasc* c = fonte("carta");
-            colonna(r.x + 416, y0, {"Carta topografica sovietica 1:50 000, foglio stampato nel " + std::to_string(c ? c->anno : 0) + ": gli edifici nuovi mancano.",
-                                    "Coordinate del bersaglio: N " + gp(lat) + ", E " + gp(lon) + ".", "Lato del ritaglio: 8 km, nord in alto.",
-                                    "Arrivo previsto alle " + arrivo + ". Rotta del piano a matita rossa.", "", "Il terreno cambia poco: è il riferimento più sicuro (dal grande al piccolo, dossier 18 §9.3)."},
-                    190);
+            const int x = destra(rc) + 20, l = xd - x;
+            fogli::sezione(t, b7_, x, y0, xd, "COORDINATE");
+            a14_.disegna(t, x, y0 + 16, "N " + gp(lat), tinta::S_NERO), a14_.disegna(t, x, y0 + 36, "E " + gp(lon), tinta::S_NERO);
+            int y = y0 + 70;
+            fogli::sezione(t, b7_, x, y, xd, "LA CARTA");
+            y = colonna(b10_, x, y + 15, "Carta topografica sovietica 1:50 000, foglio stampato nel " + std::to_string(c ? c->anno : 0) + ": gli edifici nuovi mancano.", l) + 6;
+            y = colonna(b10_, x, y, "Il ritaglio è di " + numero(rc.w * v.scala() / 1000.0, 1) + " × " + numero(rc.h * v.scala() / 1000.0, 1) + " km, nord in alto.", l) + 14;
+            fogli::sezione(t, b7_, x, y, xd, "L'ARRIVO");
+            y = colonna(b10_, x, y + 15, "Previsto alle " + arrivo + ". La rotta del piano è a matita rossa.", l) + 14;
+            fogli::sezione(t, b7_, x, y, xd, "COME SI USA");
+            colonna(b10_, x, y + 15, "Il terreno cambia poco: è il riferimento più sicuro. Si va dal grande al piccolo: la valle, il bosco, la strada, poi il bersaglio.", l, tinta::GRAFITE);
             break;
         }
         case 1: {
             const FonteFasc* s = fonte("satellite");
             const FonteFasc* a = fonte("agente");
             const ImmagineFasc& im = f.satellite;
-            stampa_sf(t, im, r.x + 12, y0, 384);
+            const Rettangolo& q = fascicolo::FOTO;
+            // un punto della foto è un punto dello schermo: di più non c'è, e non si ingrandisce. Se è più larga della finestra scorre
+            const int w = std::min(q.w, im.w), h = std::min(q.h, im.h);
+            const Rettangolo rf{q.x + (q.w - w) / 2, q.y + (q.h - h) / 2, w, h};
+            foto_f_[0] = std::clamp(foto_f_[0], -(im.w - w) / 2, (im.w - w) / 2), foto_f_[1] = std::clamp(foto_f_[1], -(im.h - h) / 2, (im.h - h) / 2);
+            const int ox = (im.w - w) / 2 + foto_f_[0], oy = (im.h - h) / 2 + foto_f_[1];
+            t.rettangolo_pieno(rf.x + 3, rf.y + 3, rf.w + 4, rf.h + 4, fogli::tinta8(tinta::FOGLIO + 8));
+            t.rettangolo_pieno(rf.x - 4, rf.y - 4, rf.w + 8, rf.h + 8, fogli::tinta8(tinta::FOGLIO + 15));   // il bordo bianco della stampa
+            t.cornice(rf.x - 4, rf.y - 4, rf.w + 8, rf.h + 8, fogli::tinta8(tinta::FOGLIO + 9));
+            if (!im.vuota())
+                for (int y = 0; y < h; ++y)
+                    for (int x = 0; x < w; ++x) t.pixel(rf.x + x, rf.y + y, fogli::tinta8(tinta::FOTO + std::min<int>(im.a(x + ox, y + oy), 15)));
+            if (spia_scritte) spia_scritte->posa(rf.x, rf.y, rf.w, rf.h);
             const double lato = im.w * im.m_px;
-            b7_.disegna(t, r.x + 12, y0 + 384 + 4,
-                        "Kobalt, " + numero(s ? s->eta_giorni : 0.0, 0) + " giorni fa, ore " + std::to_string(static_cast<int>(f.pass_ora)) + ":" + (static_cast<int>(std::fmod(f.pass_ora * 60.0, 60.0)) < 10 ? "0" : "") +
-                            std::to_string(static_cast<int>(std::fmod(f.pass_ora * 60.0, 60.0))) + ", scala " + numero(s ? s->qualita_m : 0.0, 1) + " m, lato " + numero(lato, 0) + " m, nord in alto",
-                        tinta::S_NERO);
-            b7_.disegna(t, r.x + 12, y0 + 384 + 14, "Sole a " + numero(f.pass_sole_el, 0) + "° sull'orizzonte, da " + verso_sf(std::sin(f.pass_sole_az * G_SF), std::cos(f.pass_sole_az * G_SF)) + "; nubi sul " + numero(f.pass_nubi * 100.0, 0) + " %",
-                        tinta::S_GRIGIO);
-            // lo schizzo d'agente, alla stessa scala del ritaglio, a matita
-            const int sx = r.x + 412, sy = y0, sl = 200;
-            t.cornice(sx, sy, sl, sl, tinta::S_GRIGIO);
+            // dentro la foto: il nord, la scala; e la fotografia intera in piccolo, col riquadro, se non ci sta
+            const auto bianca = [&](int x, int y, const std::string& testo, Allinea al = Allinea::sinistra) {
+                for (const auto& [dx, dy] : std::array<std::array<int, 2>, 4>{{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}}) b7_.disegna(t, x + dx, y + dy, testo, tinta::FOTO, al);
+                b7_.disegna(t, x, y, testo, tinta::FOTO + 15, al);
+            };
+            const double passo_m = lato / im.w * w > 600.0 ? 200.0 : 50.0;
+            const int lung = static_cast<int>(std::lround(passo_m / im.m_px));
+            t.rettangolo_pieno(rf.x + 9, fondo(rf) - 13, lung + 2, 5, tinta::FOTO), t.rettangolo_pieno(rf.x + 10, fondo(rf) - 12, lung, 3, tinta::FOTO + 15), t.rettangolo_pieno(rf.x + 10 + lung / 2, fondo(rf) - 11, lung / 2 - 1, 1, tinta::FOTO);
+            bianca(rf.x + 10, fondo(rf) - 24, numero(passo_m, 0) + " M");
+            t.linea_verticale(rf.x + 14, rf.y + 10, rf.y + 30, tinta::FOTO + 15), t.linea_verticale(rf.x + 15, rf.y + 10, rf.y + 30, tinta::FOTO);
+            for (int k = 1; k < 5; ++k) t.linea_orizzontale(rf.x + 14 - k, rf.x + 14 + k, rf.y + 9 + k, tinta::FOTO + 15);
+            bianca(rf.x + 20, rf.y + 10, "N");
+            if (im.w > w && !im.vuota()) {
+                constexpr int P = 72;
+                const Rettangolo pi{destra(rf) - P - 8, fondo(rf) - P - 8, P, P};
+                for (int y = 0; y < P; ++y)
+                    for (int x = 0; x < P; ++x) t.pixel(pi.x + x, pi.y + y, fogli::tinta8(tinta::FOTO + im.stampa(x, y, P, P)));
+                t.cornice(pi.x - 1, pi.y - 1, P + 2, P + 2, tinta::FOTO + 15), t.cornice(pi.x - 2, pi.y - 2, P + 4, P + 4, tinta::FOTO);
+                t.cornice(pi.x + ox * P / im.w, pi.y + oy * P / im.h, w * P / im.w, h * P / im.h, tinta::MATITA_ROSSA + 1);
+            }
+            const int x = destra(q) + 16, sl = 216;
+            fogli::sezione(t, b7_, x, y0, x + sl, "LA RIPRESA");
+            int y = colonna(b7_, x, y0 + 12, "KOBALT, " + numero(s ? s->eta_giorni : 0.0, 0) + " GIORNI FA, ORE " + alle(f.pass_ora) + ". VEDE " + numero(s ? s->qualita_m : 0.0, 1) + " M, LATO " + numero(lato, 0) + " M. SOLE A " + numero(f.pass_sole_el, 0) + "° DA " +
+                                                        verso_sf(std::sin(f.pass_sole_az * G_SF), std::cos(f.pass_sole_az * G_SF)) + ", NUBI " + numero(f.pass_nubi * 100.0, 0) + "%.", sl);
+            y += 6;
+            // lo schizzo d'agente, a matita su un foglio di quaderno, alla scala della foto intera
+            const int sx = x, sy = y;
+            fogli::foglio(t, {sx, sy, sl, sl}, 13.0, fogli::Carta::quadretti, 97, true);
+            std::vector<std::array<int, 2>> numeri;
             const double k = sl / lato;
             int numero_el = 0;
             std::vector<std::string> legenda;
@@ -227,79 +310,190 @@ void ScenaMissione::disegna_fascicolo_briefing(Tela& t) {
                 if (i == f.errori.schizzo) dx = f.errori.schizzo_dx, dy = f.errori.schizzo_dy, quanti = std::max(1, e.quanti + f.errori.schizzo_quanti);
                 ++numero_el;
                 for (int p = 0; p < quanti; ++p) {
-                    const auto& q = e.punti[static_cast<std::size_t>(std::min(p, static_cast<int>(e.punti.size()) - 1))];
-                    const double ex = q[0] + dx + (p >= static_cast<int>(e.punti.size()) ? 8.0 * (p - static_cast<int>(e.punti.size()) + 1) : 0.0);
-                    const int px = sx + sl / 2 + static_cast<int>(std::lround(ex * k)), py = sy + sl / 2 - static_cast<int>(std::lround((q[1] + dy) * k));
-                    if (px < sx + 2 || py < sy + 2 || px > sx + sl - 3 || py > sy + sl - 3) continue;
-                    const int rr = std::clamp(static_cast<int>(std::max(e.lung, e.larg) * k / 2.0), 1, 5);
-                    cerchio(t, px, py, rr, tinta::GRAFITE + 1);
-                    if (p == 0) b7_.disegna(t, px + rr + 1, py - 4, std::to_string(numero_el), tinta::GRAFITE);
+                    const auto& pt = e.punti[static_cast<std::size_t>(std::min(p, static_cast<int>(e.punti.size()) - 1))];
+                    const double ex = pt[0] + dx + (p >= static_cast<int>(e.punti.size()) ? 8.0 * (p - static_cast<int>(e.punti.size()) + 1) : 0.0);
+                    const int px = sx + sl / 2 + static_cast<int>(std::lround(ex * k)), py = sy + sl / 2 - static_cast<int>(std::lround((pt[1] + dy) * k));
+                    if (px < sx + 4 || py < sy + 4 || px > sx + sl - 5 || py > sy + sl - 5) continue;
+                    const int rr = std::clamp(static_cast<int>(std::max(e.lung, e.larg) * k / 2.0), 2, 6);
+                    cerchio(t, px, py, rr, tinta::GRAFITE), cerchio(t, px, py, rr - 1, tinta::GRAFITE + 1);
+                    if (p != 0) continue;
+                    // due cose nello stesso posto (il lanciatore e il suo terrapieno): il secondo numero va sotto il primo
+                    int nx = std::min(px + rr + 3, sx + sl - 9), ny = std::clamp(py - 4, sy + 3, sy + sl - 11);
+                    while (std::any_of(numeri.begin(), numeri.end(), [&](const auto& q0) { return std::abs(q0[0] - nx) < 8 && std::abs(q0[1] - ny) < 9; })) ny += 9;
+                    numeri.push_back({nx, ny});
+                    b7_.disegna(t, nx, ny, std::to_string(numero_el), tinta::S_NERO);
                 }
                 legenda.push_back(std::to_string(numero_el) + ". " + std::to_string(quanti) + " × " + carta_sf(e.nome));
             }
-            int yl = colonna(sx, sy + sl + 6, {"Schizzo d'agente, " + numero(a ? a->eta_giorni : 0.0, 0) + " giorni fa: da verificare (dossier 18 §9.1)."}, 200, tinta::S_NERO);
-            if (a && !a->nota.empty()) yl = colonna(sx, yl + 2, {"«" + a->nota + "»"}, 200, tinta::MATITA_BLU);   // 1.5.0: quel che l'agente ha scritto
-            colonna(sx, yl + 2, legenda, 200, tinta::GRAFITE);
+            y = sy + sl + 8;
+            fogli::sezione(t, b7_, x, y, x + sl, "SCHIZZO D'AGENTE, " + numero(a ? a->eta_giorni : 0.0, 0) + " GIORNI FA"), y += 12;
+            for (const std::string& riga : legenda) y = colonna(b7_, x, y, maiuscole_sf(riga), sl, tinta::GRAFITE);
+            const int xc = x + sl + 16;
+            fogli::sezione(t, b7_, xc, y0, xd, "CRITERI: DEVONO ESSERCI TUTTI");
+            y = criteri(xc, y0 + 15, xd - xc) + 8;
+            fogli::sezione(t, b7_, xc, y, xd, "FONTI");
+            y = fonti(xc, y + 15, xd - xc) + 8;
+            colonna(b7_, xc, y, "LO SCHIZZO È DA VERIFICARE: L'AGENTE PUÒ AVER CONTATO MALE O AVER VISTO UN GIORNO DIVERSO DALLA FOTO.", xd - xc, tinta::GRAFITE);
             break;
         }
         case 2: {
-            int y = colonna(r.x + 14, y0, {"Che cosa è: " + f.classe.titolo + (f.classe.reparto.empty() ? std::string(".") : ", " + f.classe.reparto + "."), "Che cosa conta: " + f.classe.conta + "."}, r.w - 30);
-            y += 6;
-            b10_.disegna(t, r.x + 14, y, "ELEMENTI", tinta::S_NERO);
-            b7_.disegna(t, r.x + 360, y + 3, "LUNGHEZZA × LARGHEZZA × ALTEZZA", tinta::S_GRIGIO);
-            y += 16;
+            const int xm = r.x + 560, l = xd - xm;
+            b10_.disegna(t, r.x + 16, y0, "CHE COSA È", tinta::MATITA_ROSSA);
+            int y = colonna(b10_, r.x + 16, y0 + 15, maiuscola_iniziale(f.classe.titolo) + (f.classe.reparto.empty() ? std::string(".") : ", " + f.classe.reparto + "."), xm - r.x - 40);
+            y = colonna(b10_, r.x + 16, y + 2, "Che cosa conta: " + f.classe.conta + ".", xm - r.x - 40) + 10;
+            // gli elementi, ognuno con la sua pianta in scala: la barra dice quanto è grande davvero
+            fogli::sezione(t, b7_, r.x + 16, y, xm - 24, "ELEMENTI, CON LA LORO PIANTA ALLA STESSA SCALA");
+            b7_.disegna(t, xm - 24, y + 12, "LUNGO × LARGO × ALTO, M", tinta::GRAFITE, Allinea::destra);
+            y += 25;
+            double massimo = 1.0;
+            int quanti = 0;
+            for (const ElementoFasc& e : f.elementi)
+                if (e.segnato) massimo = std::max(massimo, e.lung), ++quanti;
+            const double k = std::min(64.0 / massimo, 4.0);
+            const int passo = std::clamp((y1 - y) / std::max(quanti, 1), 16, 42);
             for (const ElementoFasc& e : f.elementi) {
-                if (!e.segnato || y > r.y + r.h - 120) continue;
-                b7_.disegna(t, r.x + 14, y, std::to_string(e.quanti) + " ×", tinta::S_NERO);
-                b7_.disegna(t, r.x + 44, y, carta_sf(e.nome) + (e.difesa ? "  (difesa)" : ""), e.difesa ? tinta::MATITA_ROSSA : tinta::S_NERO);
-                b7_.disegna(t, r.x + 360, y, numero(e.lung, 1) + " × " + numero(e.larg, 1) + " × " + numero(e.alto, 1) + " m", tinta::S_NERO);
-                y += 11;
+                if (!e.segnato || y + passo > y1 + 8) continue;
+                const int ym = y + passo / 2, pl = std::max(static_cast<int>(std::lround(e.lung * k)), 2), ph = std::clamp(static_cast<int>(std::lround(e.larg * k)), 2, passo - 4);
+                const int colore = e.difesa ? tinta::MATITA_ROSSA : tinta::GRAFITE;
+                for (int yy = 0; yy < ph; ++yy)
+                    for (int x = 0; x < pl; ++x)
+                        if (((x + yy) & 3) == 0) t.pixel(r.x + 16 + x, ym - ph / 2 + yy, fogli::tinta8(colore + 1));
+                t.cornice(r.x + 16, ym - ph / 2, pl, ph, fogli::tinta8(colore));
+                b10_.disegna(t, r.x + 116, ym - 5, std::to_string(e.quanti) + " ×", tinta::S_NERO, Allinea::destra);
+                b10_.disegna(t, r.x + 124, ym - 5, fogli::entro(b10_, carta_sf(e.nome) + (e.difesa ? " (difesa)" : ""), 290), fogli::tinta8(e.difesa ? tinta::MATITA_ROSSA : tinta::S_NERO));
+                b10_.disegna(t, xm - 24, ym - 5, numero(e.lung, 1) + " × " + numero(e.larg, 1) + " × " + numero(e.alto, 1), tinta::S_NERO, Allinea::destra);
+                y += passo;
+                for (int x = r.x + 16; x < xm - 24; x += 3) t.pixel(x, y - 1, tinta::GRAFITE + 1);
             }
-            y += 6;
-            b10_.disegna(t, r.x + 14, y, "DIFESE NOTE", tinta::S_NERO);
-            y = colonna(r.x + 14, y + 16, f.classe.difese_note, r.w - 30);
-            y += 6;
-            b10_.disegna(t, r.x + 14, y, "RAPPORTI DEGLI EQUIPAGGI", tinta::S_NERO);
-            colonna(r.x + 14, y + 16, {f.classe.rapporti.empty() ? std::string("Nessuno.") : f.classe.rapporti}, r.w - 30);
+            t.linea_verticale(xm - 12, y0, y1, tinta::GRAFITE + 1);
+            y = y0;
+            b10_.disegna(t, xm, y, "DIFESE NOTE", tinta::MATITA_ROSSA), y += 15;
+            for (const std::string& s : f.classe.difese_note) t.rettangolo_pieno(xm, y + 4, 3, 3, tinta::MATITA_ROSSA), y = colonna(b10_, xm + 10, y, s, l - 10) + 3;
+            y += 12;
+            b10_.disegna(t, xm, y, "RAPPORTI DEGLI EQUIPAGGI", tinta::MATITA_ROSSA);
+            y = colonna(b10i_, xm, y + 15, f.classe.rapporti.empty() ? std::string("Nessuno.") : f.classe.rapporti, l, tinta::PENNA + 1) + 12;
+            b10_.disegna(t, xm, y, "OGGETTI FINTI NOTI", tinta::MATITA_ROSSA), y += 15;
+            for (const std::string& s : f.classe.esche_note) y = colonna(b10_, xm, y, s, l) + 3;
             break;
         }
         case 3: {
-            const auto sagoma = [&](const ImmagineFasc& im, int x0, int yy, std::uint8_t c) {
-                if (im.vuota()) return;
-                for (int y = 0; y < im.h * 4; ++y)
-                    for (int x = 0; x < im.w * 4; ++x)
-                        if (im.a(x / 4, y / 4)) t.pixel(x0 + x, yy + y, c);
+            // le sagome dai modelli: piene, nere, come sulle tavole di riconoscimento; sotto, la barra dei metri
+            const int xm = r.x + 480;
+            const auto tavola = [&](const std::string& modello, int x, int y, int w, int h, bool alto, int colore) {
+                const std::string file = dati_ + "/modelli/" + modello + ".toml";
+                if (modello.empty() || !std::filesystem::exists(file)) {
+                    b10_.disegna(t, x, y + h / 2, "Nessuna sagoma.", tinta::GRAFITE);
+                    return;
+                }
+                // il modello e la sua proiezione si fanno una volta sola: rifarli costava più di 100 ms a fotogramma
+                static thread_local std::map<std::string, std::pair<DisegnoModello, double>> pronte;
+                const std::string chiave = file + (alto ? "|a|" : "|f|") + std::to_string(w) + "x" + std::to_string(h);
+                auto p = pronte.find(chiave);
+                if (p == pronte.end()) {
+                    const Modello m = Modello::carica(file);
+                    double lungo = 0.1, largo = 0.1, su = 0.1;
+                    for (std::size_t i = 0; i + 2 < m.vertici.size(); i += 3) lungo = std::max(lungo, 2.0 * std::abs(m.vertici[i])), largo = std::max(largo, 2.0 * std::abs(m.vertici[i + 1])), su = std::max(su, static_cast<double>(m.vertici[i + 2]));
+                    // la stessa scala per le due viste dello stesso modello
+                    const double k = std::min({static_cast<double>(w) / lungo, static_cast<double>(h) / largo, static_cast<double>(h) / su, 60.0});
+                    DisegnoModello d = DisegnoModello::di(m, alto ? DisegnoModello::Vista::alto_muso_su : DisegnoModello::Vista::fianco, k);
+                    if (alto) d = d.in_piedi();
+                    if (pronte.size() >= 24) pronte.clear();
+                    p = pronte.emplace(chiave, std::pair{std::move(d), k}).first;
+                }
+                const auto& [d, k] = p->second;
+                fogli::stendi(t, d, x + (w - d.w) / 2, y + (alto ? (h - d.h) / 2 : h - d.h), colore, 0.0, 1.0, 0, 1, tinta::GRAFITE + 1, tinta::S_NERO);
+                if (!alto) t.linea_orizzontale(x, x + w - 1, y + h, tinta::GRAFITE);
+                const double metri = k * 10.0 < w * 0.6 ? 10.0 : k * 5.0 < w * 0.9 ? 5.0 : 1.0;
+                const int l = static_cast<int>(std::lround(metri * k)), by = y + h + 10;
+                t.rettangolo_pieno(x, by, l / 2, 3, tinta::S_NERO), t.cornice(x, by, l, 3, tinta::S_NERO);
+                b7_.disegna(t, x + l + 6, by - 2, numero(metri, 0) + " M · " + (alto ? "DALL'ALTO" : "DI FIANCO"), tinta::GRAFITE);
             };
-            b10_.disegna(t, r.x + 14, y0, "IL TIPO: " + maiuscole_sf(f.classe.scala[2]), tinta::S_NERO);
-            sagoma(f.sagoma_alto, r.x + 14, y0 + 18, tinta::S_NERO);
-            b7_.disegna(t, r.x + 14, y0 + 18 + f.sagoma_alto.h * 4 + 2, "dall'alto, prua a destra", tinta::S_GRIGIO);
-            sagoma(f.sagoma_lato, r.x + 14, y0 + 160, tinta::S_NERO);
-            b7_.disegna(t, r.x + 14, y0 + 160 + f.sagoma_lato.h * 4 + 2, "di fianco", tinta::S_GRIGIO);
-            b10_.disegna(t, r.x + 320, y0, "OGGETTI FINTI NOTI", tinta::MATITA_ROSSA);
-            sagoma(f.esca_alto, r.x + 320, y0 + 18, tinta::GRAFITE + 1);
-            colonna(r.x + 320, y0 + 140, f.classe.esche_note, 280, tinta::S_NERO);
-            colonna(r.x + 320, y0 + 220, {"Un'esca ha la forma giusta: la tradiscono le tracce nel fango, le ombre, il freddo al termico all'alba, nessuna emissione, nessun mezzo di servizio (docs/05 §5.4; dossier 40 §4.5)."},
-                    280, tinta::S_GRIGIO);
+            b10_.disegna(t, r.x + 16, y0, "IL TIPO: " + fogli::entro(b10_, maiuscole_sf(f.classe.scala[2]), xm - r.x - 110), tinta::S_NERO);
+            tavola(f.classe.sagoma, r.x + 16, y0 + 20, xm - r.x - 48, 190, true, tinta::S_NERO);
+            tavola(f.classe.sagoma, r.x + 16, y0 + 238, xm - r.x - 48, 140, false, tinta::S_NERO);
+            b7_.disegna(t, r.x + 16, y1 - 6, "DA LONTANO: " + maiuscole_sf(f.classe.scala[0]) + ", POI " + maiuscole_sf(f.classe.scala[1]), tinta::MATITA_BLU);
+            t.linea_verticale(xm - 12, y0, y1, tinta::GRAFITE + 1);
+            b10_.disegna(t, xm, y0, "OGGETTI FINTI NOTI", tinta::MATITA_ROSSA);
+            int y = y0 + 20;
+            if (!f.classe.sagome_esche.empty()) tavola(f.classe.sagome_esche.front(), xm, y, xd - xm, 170, true, tinta::GRAFITE), y += 204;
+            for (const std::string& s : f.classe.esche_note) y = colonna(b10_, xm, y, s, xd - xm) + 3;
+            y += 8;
+            colonna(b10_, xm, y, "Un'esca ha la forma giusta. La tradiscono le tracce nel fango che mancano, le ombre, il freddo al termico all'alba, nessuna emissione, nessun mezzo di servizio.", xd - xm, tinta::GRAFITE);
             break;
         }
         default: {
-            std::vector<std::string> righe;
-            righe.push_back("CRITERI D'IDENTIFICAZIONE: devono esserci tutti. In volo si spuntano sulla pagina FASC, poi si dichiara.");
-            for (std::size_t i = 0; i < f.classe.criteri.size(); ++i) righe.push_back("  " + std::to_string(i + 1) + ". " + f.classe.criteri[i].testo + ".");
-            righe.push_back("");
-            righe.push_back("FONTI:");
-            for (const FonteFasc& q : f.fonti) {
-                if (q.genere == "satellite") righe.push_back("  satellite «Kobalt», " + numero(q.eta_giorni, 0) + " giorni, scala " + numero(q.qualita_m, 1) + " m.");
-                else if (q.genere == "carta") righe.push_back("  carta 1:50 000, edizione " + std::to_string(q.anno) + ".");
-                else if (q.genere == "agente") righe.push_back("  agente, " + numero(q.eta_giorni, 0) + " giorni, schizzo" + (q.nota.empty() ? std::string(".") : ": «" + q.nota + "»."));
-                else righe.push_back("  " + q.nota + ".");
+            // le fonti sulla linea del tempo: quanto sono vecchie, in scala logaritmica, dal giorno del volo all'indietro
+            const int xm = r.x + 520;
+            fogli::sezione(t, b7_, r.x + 16, y0, xm - 24, "QUANTO È VECCHIO QUEL CHE SAPPIAMO");
+            const int ya = y0 + 100, xa = r.x + 40, xb = xm - 48;
+            const auto dove = [&](double giorni) { return xb - static_cast<int>(std::lround((xb - xa) * std::log10(1.0 + giorni) / std::log10(1.0 + 365.0 * 25.0))); };
+            matita(t, xa, ya, xb + 8, ya, tinta::GRAFITE, 41);
+            for (const auto& [g, nome] : std::initializer_list<std::pair<double, const char*>>{{0.0, "OGGI"}, {7.0, "7 GIORNI"}, {30.0, "UN MESE"}, {365.0, "UN ANNO"}, {3650.0, "10 ANNI"}}) {
+                const int x = dove(g);
+                t.linea_verticale(x, ya - 3, ya + 3, tinta::S_NERO);
+                b7_.disegna(t, x, ya + 8, nome, tinta::GRAFITE, Allinea::centro);
             }
-            righe.push_back("");
-            righe.push_back("LUCE ALL'ARRIVO, ALLE " + arrivo + ": Sole a " + numero(f.sole_el, 0) + "°" + (f.sole_el > 0.0 ? std::string(" da ") + verso_sf(std::sin(f.sole_az * G_SF), std::cos(f.sole_az * G_SF)) : std::string(" (sotto l'orizzonte)")) +
-                            ", Luna " + (f.luna_el > 0.0 ? "a " + numero(f.luna_el, 0) + "°" : std::string("sotto l'orizzonte")) + ".");
-            righe.push_back("");
-            righe.push_back("Nessun automatismo dice «è lui»: la verità si sa al debriefing (docs/05 §5.4).");
-            colonna(r.x + 14, y0, righe, r.w - 30);
+            int piano = 0;
+            for (const FonteFasc& q : f.fonti) {
+                const double eta = q.genere == "carta" ? std::max(0.0, data_missione().anno - q.anno + 0.0) * 365.0 : q.eta_giorni;
+                if (q.genere != "carta" && q.genere != "satellite" && q.genere != "agente") continue;
+                const int x = dove(eta), y = ya - 26 - 18 * (piano++ % 3);
+                t.linea_verticale(x, y + 10, ya - 1, tinta::PENNA + 1), t.rettangolo_pieno(x - 1, ya - 2, 3, 5, tinta::MATITA_ROSSA);
+                const std::string s = maiuscole_sf(q.genere);
+                const int ws = b7_.misura(s), xs = std::clamp(x - ws / 2, xa - 8, xb + 16 - ws);
+                t.rettangolo_pieno(xs - 2, y - 1, ws + 4, 10, fogli::tinta8(tinta::FOGLIO + 14));
+                b7_.disegna(t, xs, y, s, tinta::PENNA + 1);
+            }
+            int y = ya + 34;
+            fogli::sezione(t, b7_, r.x + 16, y, xm - 24, "FONTI");
+            y = fonti(r.x + 16, y + 15, xm - r.x - 40) + 10;
+            fogli::sezione(t, b7_, r.x + 16, y, xm - 24, "CRITERI D'IDENTIFICAZIONE: DEVONO ESSERCI TUTTI");
+            y = criteri(r.x + 16, y + 15, xm - r.x - 40) + 6;
+            colonna(b10i_, r.x + 16, y, "Nessun automatismo dice «è lui»: la verità si sa al debriefing.", xm - r.x - 40, tinta::GRAFITE);
+            t.linea_verticale(xm - 12, y0, y1, tinta::GRAFITE + 1);
+            // la rosa della luce all'arrivo: il nord in alto, il Sole al suo azimut, più vicino al centro quanto più è alto; l'arrivo a matita rossa
+            fogli::sezione(t, b7_, xm, y0, xd, "LA LUCE ALL'ARRIVO, ALLE " + arrivo);
+            const int cx = (xm + xd) / 2, cy = y0 + 156, R = 116;
+            for (int yy = -R; yy <= R; ++yy)
+                for (int x = -R; x <= R; ++x) {
+                    const double d = std::sqrt(static_cast<double>(x * x + yy * yy)) / R;
+                    if (d > 1.0) continue;
+                    const double g = f.sole_el > 0.0 ? 8.0 + 5.0 * d : f.sole_el > -12.0 ? 1.2 + 1.8 * d : 0.3 + 0.7 * d;
+                    t.pixel(cx + x, cy + yy, fogli::sfuma(cx + x, cy + yy, f.sole_el > 0.0 ? 224 : 203, g, 0, f.sole_el > 0.0 ? 15 : 4));
+                }
+            const int filo = f.sole_el > 0.0 ? tinta::S_NERO : tinta::FOGLIO + 14;
+            for (const int q : {30, 60}) cerchio(t, cx, cy, R * (90 - q) / 90, fogli::tinta8(f.sole_el > 0.0 ? 228 : fogli::ACCIAIO + 3)), b7_.disegna(t, cx + 3, cy - R * (90 - q) / 90 + 3, std::to_string(q) + "°", fogli::tinta8(filo));
+            cerchio(t, cx, cy, R, tinta::S_NERO), cerchio(t, cx, cy, R + 1, tinta::S_NERO);
+            for (int g = 0; g < 360; g += 10) {
+                const double s = std::sin(g * G_SF), c = std::cos(g * G_SF);
+                const int l = g % 90 == 0 ? 8 : g % 30 == 0 ? 6 : 3;
+                t.linea(cx + static_cast<int>(std::lround((R + 2) * s)), cy - static_cast<int>(std::lround((R + 2) * c)), cx + static_cast<int>(std::lround((R + 2 + l) * s)), cy - static_cast<int>(std::lround((R + 2 + l) * c)), tinta::S_NERO);
+            }
+            b10_.disegna(t, cx, cy - R - 22, "N", tinta::S_NERO, Allinea::centro), b10_.disegna(t, cx, cy + R + 12, "S", tinta::S_NERO, Allinea::centro);
+            b10_.disegna(t, cx + R + 14, cy - 5, "E", tinta::S_NERO), b10_.disegna(t, cx - R - 14, cy - 5, "O", tinta::S_NERO, Allinea::destra);
+            for (std::size_t i = 1; i < f.rotta.size(); ++i)
+                if (std::hypot(f.rotta[i][0] - f.x, f.rotta[i][1] - f.y) < 300.0 || std::hypot(f.rotta[i][0] - f.fx, f.rotta[i][1] - f.fy) < 3000.0) {
+                    const double dx = f.rotta[i][0] - f.rotta[i - 1][0], dy = f.rotta[i][1] - f.rotta[i - 1][1], l = std::max(std::hypot(dx, dy), 1.0), ux = dx / l, uy = -dy / l;
+                    const int colore = f.sole_el > 0.0 ? tinta::MATITA_ROSSA : tinta::MATITA_ROSSA + 2;
+                    for (int k = 0; k < 2; ++k) t.linea(cx - static_cast<int>(ux * (R - 6)) + k, cy - static_cast<int>(uy * (R - 6)), cx - static_cast<int>(ux * 12) + k, cy - static_cast<int>(uy * 12), fogli::tinta8(colore));
+                    for (const double g : {2.6, -2.6}) t.linea(cx - static_cast<int>(ux * 12), cy - static_cast<int>(uy * 12), cx - static_cast<int>(ux * 12) + static_cast<int>(10.0 * (ux * std::cos(g) - uy * std::sin(g))), cy - static_cast<int>(uy * 12) + static_cast<int>(10.0 * (ux * std::sin(g) + uy * std::cos(g))), fogli::tinta8(colore));
+                    break;
+                }
+            t.rettangolo_pieno(cx - 2, cy - 2, 5, 5, tinta::MATITA_ROSSA);
+            if (f.sole_el > 0.0) {
+                const double q = R * (90.0 - std::min(f.sole_el, 90.0)) / 90.0;
+                const int px = cx + static_cast<int>(std::lround(q * std::sin(f.sole_az * G_SF))), py = cy - static_cast<int>(std::lround(q * std::cos(f.sole_az * G_SF)));
+                for (int yy = -7; yy <= 7; ++yy)
+                    for (int x = -7; x <= 7; ++x)
+                        if (const int d = x * x + yy * yy; d <= 50) t.pixel(px + x, py + yy, fogli::tinta8(d <= 30 ? 208 : 210));
+                for (int g = 0; g < 360; g += 45) t.linea(px + static_cast<int>(std::lround(9.0 * std::cos(g * G_SF))), py + static_cast<int>(std::lround(9.0 * std::sin(g * G_SF))), px + static_cast<int>(std::lround(12.0 * std::cos(g * G_SF))), py + static_cast<int>(std::lround(12.0 * std::sin(g * G_SF))), 210);
+            }
+            y = cy + R + 34;
+            const std::string sole = f.sole_el > 0.0 ? "Sole a " + numero(f.sole_el, 0) + "° da " + verso_minuscolo(verso_sf(std::sin(f.sole_az * G_SF), std::cos(f.sole_az * G_SF))) + "." : "Il Sole è " + numero(-f.sole_el, 0) + "° sotto l'orizzonte.";
+            y = colonna(b10_, xm, y, sole + (f.luna_el > 0.0 ? " Luna a " + numero(f.luna_el, 0) + "°." : " La Luna è sotto l'orizzonte."), xd - xm) + 4;
+            colonna(b10_, xm, y, f.sole_el > 0.0 ? "Le ombre vanno dalla parte opposta al Sole: chi arriva col Sole alle spalle le vede meno e abbaglia chi guarda." : "Senza Sole le ombre non aiutano: contano il termico e le sagome.", xd - xm, tinta::GRAFITE);
+            if (f.sole_el > 0.0) b7_.disegna(t, xm, y1 - 6, "PIÙ VICINO AL CENTRO, PIÙ ALTO · ROSSO: DA DOVE ARRIVI", tinta::GRAFITE);
+            else b7_.disegna(t, xm, y1 - 6, "ROSSO: DA DOVE ARRIVI", tinta::GRAFITE);
             break;
         }
     }

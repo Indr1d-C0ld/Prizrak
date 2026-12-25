@@ -426,20 +426,35 @@ void DatiMissione::scrivi_righe() {
     }
 }
 
+DataCalendario data_dal_17_ottobre(int giorni) {
+    static constexpr int LUNGHI[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};   // il 1988 bisestile è oltre ogni guerra del gioco
+    DataCalendario c{17 + giorni, 10, 1986};
+    while (c.giorno > LUNGHI[c.mese - 1]) {
+        c.giorno -= LUNGHI[c.mese - 1];
+        if (++c.mese > 12) c.mese = 1, ++c.anno;
+    }
+    while (c.giorno < 1) {
+        if (--c.mese < 1) c.mese = 12, --c.anno;
+        c.giorno += LUNGHI[c.mese - 1];
+    }
+    return c;
+}
+
 void DatiMissione::quando(double ore) {
     const int giorni = static_cast<int>(std::floor(ore / 24.0));
     const int s = static_cast<int>(std::lround((ore - giorni * 24.0) * 3600.0)) % 86400;
     ora[0] = s / 3600, ora[1] = s / 60 % 60, ora[2] = s % 60;
     giorno_anno = 290 + giorni;
-    // dal 17 ottobre: novembre comincia 15 giorni dopo. Una guerra non arriva a dicembre
-    const bool nov = giorni >= 15;
-    const int g = nov ? giorni - 14 : 17 + giorni;
-    mese = nov ? 11 : 10;
-    const std::string vecchia = protocollo.size() >= 8 ? protocollo.substr(protocollo.size() - 8) : std::string{};
+    // 1.12.0 (D106): il calendario vero, dal 17 ottobre 1986 in poi: dopo il 30 novembre viene il 1° dicembre, dopo il 31 dicembre il 1987. `giorno_anno`
+    // resta quello che era, contato dal 1986 anche oltre il 365: la luce e il tempo ne fanno un anno da sé
+    const DataCalendario c = data_dal_17_ottobre(giorni);
+    mese = c.mese, anno = c.anno;
     char breve[16];
-    std::snprintf(breve, sizeof breve, "%02d.%02d.86", g, mese);
-    if (!vecchia.empty() && vecchia.ends_with(".86")) protocollo.replace(protocollo.size() - 8, 8, breve);
-    data = std::to_string(g) + (nov ? " novembre 1986" : " ottobre 1986");
+    std::snprintf(breve, sizeof breve, "%02d.%02d.%02d", c.giorno, c.mese, c.anno % 100);
+    if (protocollo.ends_with(".86") || protocollo.ends_with(".87"))
+        if (protocollo.size() >= 8) protocollo.replace(protocollo.size() - 8, 8, breve);
+    static constexpr const char* MESI[12] = {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"};
+    data = std::to_string(c.giorno) + " " + MESI[c.mese - 1] + " " + std::to_string(c.anno);
     scrivi_righe();
 }
 

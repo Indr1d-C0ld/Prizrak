@@ -27,6 +27,16 @@ std::vector<char32_t> decodifica_utf8(std::string_view s) {
     return out;
 }
 
+void SpiaScritte::posa(int x, int y, int w, int h, bool copre) {
+    if (copre) {
+        std::erase_if(scritte, [&](const Scritta& s) { return s.x >= x && s.y >= y && s.x + s.w <= x + w && s.y + s.h <= y + h; });
+        for (const Scritta& s : scritte)
+            if (s.x < x + w && x < s.x + s.w && s.y < y + h && y < s.y + s.h) tagliate.push_back(s);
+        std::erase_if(fogli, [&](const Foglio& s) { return s.x >= x && s.y >= y && s.x + s.w <= x + w && s.y + s.h <= y + h; });
+    }
+    fogli.push_back({x, y, w, h});
+}
+
 std::string frazioni_decimali(std::string_view s) {
     std::string out;
     out.reserve(s.size() + 4);
@@ -142,6 +152,15 @@ int Carattere::disegna(Tela& t, int x, int y, std::string_view testo, std::uint8
                        std::optional<std::uint8_t> ombra) const {
     if (a == Allinea::destra) x -= misura(testo);
     else if (a == Allinea::centro) x -= misura(testo) / 2;
+    if (spia_scritte)
+        if (const Ingombro i = ingombro(testo); i.w > 0) {
+            const Rettangolo& r = t.ritaglio();
+            // l'ingombro è quello che si vede: ciò che il riquadro taglia non c'è, e una scritta tutta fuori nemmeno
+            const int x0 = std::max(x + i.dx, r.x), y0 = std::max(y + i.dy, r.y), x1 = std::min(x + i.dx + i.w, r.x + r.w), y1 = std::min(y + i.dy + i.h, r.y + r.h);
+            const bool ritagliata = r.w < LARGHEZZA_TELA || r.h < ALTEZZA_TELA;
+            if (!ritagliata) spia_scritte->scritte.push_back({x + i.dx, y + i.dy, i.w, i.h, std::string(testo), false});
+            else if (x0 < x1 && y0 < y1) spia_scritte->scritte.push_back({x0, y0, x1 - x0, y1 - y0, std::string(testo), true});
+        }
     for (const char32_t c : lettere(testo)) {
         if (c != U' ') {
             if (const Glifo* g = glifo(c)) {

@@ -48,6 +48,24 @@ private:
     std::unordered_map<char32_t, Glifo> glifi_;
 };
 
+// Per le prove (1.12.0, nodo 114): quel che si scrive, e i fogli su cui si scrive. Spenta di serie; accesa, ogni riga scritta lascia il suo ingombro, e un
+// foglio posato sopra le toglie quelle che copre intere. Non cambia un punto del disegno
+struct SpiaScritte {
+    struct Scritta {
+        int x = 0, y = 0, w = 0, h = 0;   // l'inchiostro
+        std::string testo;
+        bool ritagliata = false;          // scritta dentro un riquadro (una carta): la cornice può tagliarla
+    };
+    struct Foglio {
+        int x = 0, y = 0, w = 0, h = 0;
+    };
+    std::vector<Scritta> scritte;
+    std::vector<Foglio> fogli;
+    std::vector<Scritta> tagliate;        // coperte a metà da un foglio
+    void posa(int x, int y, int w, int h, bool copre = true);
+};
+inline SpiaScritte* spia_scritte = nullptr;
+
 std::vector<char32_t> decodifica_utf8(std::string_view s);
 
 // Le frazioni ¼ ½ ¾ come decimali, che ogni carattere sa scrivere (1.6.1, docs/09 D94): «2½ t» diventa «2,5 t», «×½» diventa «×0,5»

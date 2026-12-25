@@ -206,13 +206,13 @@ Con 1920 × 1080 a schermo intero la tela è a 2× sia oggi sia domani. I caratt
 ### 3.3 Briefing e carta
 
 - Ordine a sinistra, 312 px: stesso carattere, stesse righe.
-- **Carta 576 × 328 invece di 296 × 262**: quasi due volte e mezzo la superficie a parità di scala. È il guadagno più grande di tutto il passaggio.
-- Sotto: foto, **profilo della rotta**, legenda e bottoni. Il profilo è nuovo e risponde alla domanda del briefing, «dove mi vedono»: terreno, quota prevista, quota sotto cui il radar noto non vede.
+- **Carta 576 × 328 invece di 296 × 262**: quasi due volte e mezzo la superficie a parità di scala. È il guadagno più grande di tutto il passaggio. **Sbagliato per il livello 0**, come per F3: il teatro è 360 × 367 km, e un riquadro solo di 576 × 328 largo quanto lui ne mostrerebbe 205 in altezza, meno dei 319 di prima. **Fatto dal nodo 114 (1.12.0)**: a livello 0 la carta è 296 × 304 col teatro intero, 1216 m per pixel, e accanto c'è il foglio del piano; dal livello 1 è 576 × 328, coi metri per pixel di sempre.
+- Sotto: foto, **profilo della rotta**, legenda e bottoni. Il profilo è nuovo e risponde alla domanda del briefing, «dove mi vedono»: terreno, quota prevista, quota sotto cui il radar noto non vede. **La quota prevista nel piano non esiste** (un punto di rotta ha posto, nome e ora): il nodo 114 disegna una riga a 200 m sul terreno, dichiarata, che è l'altezza a cui il SAU sta da solo in SUO. Rossa dove lì si è in vista.
 - Da correggere nello stesso lavoro, visti nelle istantanee di oggi: «FASCICOLO DEL BERSAGLIO» tagliato nella barra; righe in alto che toccano il timbro; comandi accanto alla foto tagliati a destra.
 
 ### 3.4 Fascicolo del bersaglio
 
-Foglio 944 × 524. La foto del satellite nella 1.5.1 nasce a 384 × 384 (768 × 768 per un aeroporto): qui sta a **1:1**, senza ridurla. Accanto, criteri e fonti insieme, oggi su pagine diverse.
+Foglio 944 × 524. La foto del satellite nella 1.5.1 nasce a 384 × 384 (768 × 768 per un aeroporto): qui sta a **1:1**, senza ridurla. Accanto, criteri e fonti insieme, oggi su pagine diverse. **Fatto dal nodo 114**: la finestra è 432 × 432; una foto più larga ci scorre dentro col tasto destro.
 
 ### 3.5 Tavolo luminoso
 
@@ -224,10 +224,10 @@ Nove linguette da 106 px invece di 71: i nomi ci stanno. Carta a sinistra 560 px
 
 ### 3.7 Opzioni, menu, carico, addestramento, editor
 
-- **Opzioni**: il foglio ha già la metà destra vuota. Nella metà nuova la spiegazione della voce e, per GRAFICA e IMMAGINE, **un'anteprima viva** di 320 × 180. Correggere il testo della scala (§5).
+- **Opzioni**: il foglio ha già la metà destra vuota. Nella metà nuova la spiegazione della voce e, per GRAFICA e IMMAGINE, **un'anteprima viva** di 320 × 180. Correggere il testo della scala (§5). **Fatto dal nodo 114**: l'anteprima è un ritaglio 1:1 della vista frontale vera, non una riduzione, perché rimpicciolita non mostrerebbe i gradini, le righe e la grana di cui la voce parla.
 - **Ordini**: elenco a sinistra; a destra l'anteprima dell'ordine scelto (cartina, compito, luce, armi).
 - **Carico**: la sagoma del velivolo dall'alto fra le due baie.
-- **Addestramento**: centratura nuova, poco altro.
+- **Addestramento**: centratura nuova, poco altro. (Il nodo 114 l'ha ricomposto: le soglie dei voti in tabella e la cartina dell'esercizio.)
 - **Editor**: carta 620 × 470 e colonna degli oggetti da 300.
 
 ---
@@ -399,11 +399,11 @@ I numeri di nodo e versione sono indicativi e li assegna l'orchestratore. In ogn
 | **2. Una misura sola** (111, 1.7.0) | via i numeri a mano; focale unica; rettangoli per schermata in un posto solo. **Ancora 640 × 480** | tutti quelli di §1.2 | istantanee di tutte le schermate **identiche byte per byte** a quelle di prima | la ricerca di 640 e 480 trova solo la geometria congelata e i casi dichiarati |
 | **3. La tela** (112, 1.8.0) | 960 × 540; finestra; immagine su un altro filo; frontale, alta, fianchi, esterna; HUD; sei colonne; tablet; regola `tela_960`; il resto in cornice | `tela.hpp`, `finestra`, `immagine`, `cockpit`, `prizrak.toml`, `volo_hud`, `volo_prova`, `volo_sensori`, `tablet` | angoli del casco congelati; quattro pannelli identici spostati; tablet byte per byte; tempi | si vola «Porta aperta» intera a 960 × 540 e i tempi stanno nel traguardo |
 | **4. Il resto del cockpit** (113, 1.11.0, **fatto il 25/12/2026**) | F3, F6, F7, F8, F9, pieno schermo a 5× con l'altro MFD | `volo_mfd`, `volo_rotta`, `cockpit`, `prizrak.toml` | ogni comando raggiungibile; nessuna scritta fuori | nessuna vista di volo in cornice |
-| **5. Prima del volo** (114, 1.10.0) | briefing, carta, profilo della rotta, fascicolo, ordini, carico, addestramento, opzioni, pausa | `scena_missione`, `scena_carico`, `scena_addestramento`, `scena_fascicolo_bersaglio`, `opzioni` | scritte dentro i riquadri; profilo contro il calcolo del radar | dal menu al decollo senza cornici |
-| **6. Dopo il volo** (115, 1.11.0) | tavolo luminoso a 3×, debriefing, vista divina, editor, regia | `scena_tavolo`, `scena_debriefing`, `vista_divina`, `scena_editor`, `regia` | `.tav` vecchi con le marche allo stesso posto | nessuna cornice nel gioco |
-| **7. La mano del disegnatore** (116, 1.12.0, forse due) | vernice e ghiere, trame vicine, chiome, edifici, modelli; pagine MFD a griglia doppia (L5, L6, L7) | `cockpit`, `resa_terreno`, `resa_modelli`, `data/modelli` | la simulazione non legge le trame; tempi | l'utente guarda e approva |
+| **5. Prima del volo** (114, 1.12.0, **fatto il 25/12/2026**) | briefing, carta, profilo della rotta, fascicolo, ordini, carico, addestramento, opzioni, pausa | `scena_missione`, `scena_carico`, `scena_addestramento`, `scena_fascicolo_bersaglio`, `opzioni` | scritte dentro i riquadri; profilo contro il calcolo del radar | dal menu al decollo senza cornici |
+| **6. Dopo il volo** (115, 1.13.0) | tavolo luminoso a 3×, debriefing, vista divina, editor, regia | `scena_tavolo`, `scena_debriefing`, `vista_divina`, `scena_editor`, `regia` | `.tav` vecchi con le marche allo stesso posto | nessuna cornice nel gioco |
+| **7. La mano del disegnatore** (116, 1.14.0, forse due) | vernice e ghiere, trame vicine, chiome, edifici, modelli; pagine MFD a griglia doppia (L5, L6, L7) | `cockpit`, `resa_terreno`, `resa_modelli`, `data/modelli` | la simulazione non legge le trame; tempi | l'utente guarda e approva |
 
-**Le versioni dal nodo 113 in poi slittano**: la 1.9.0 è del nodo 117, il libretto (`docs/17`), scelto dall'utente il 24/12/2026, e la 1.10.0 dei nodi 118 e 119 (gli obiettivi). Il nodo 113 è la **1.11.0**. I numeri dei nodi restano.
+**Le versioni dal nodo 113 in poi slittano**: la 1.9.0 è del nodo 117, il libretto (`docs/17`), scelto dall'utente il 24/12/2026, e la 1.10.0 dei nodi 118 e 119 (gli obiettivi). Il nodo 113 è la **1.11.0**, il 114 la **1.12.0**, il 115 la **1.13.0**. I numeri dei nodi restano.
 
 L'ordine conta. Fatto il nodo 1, tutto il resto è solo disegno, salvo il casco. Fatto il nodo 2, il cambio della costante è una riga e il confronto delle immagini dice subito che cosa manca. Se si può fare una cosa sola, si fa il nodo 1.
 

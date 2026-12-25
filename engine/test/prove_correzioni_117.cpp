@@ -282,7 +282,7 @@ void chiudi_dalla_pausa(ScenaMissione& m, bool col_mouse, const ComandiBanco& te
     REQUIRE(m.in_pausa());
     if (col_mouse) {
         c = tenuti;
-        c.clic.tipo = ClicSchermo::Tipo::sinistro, c.clic.x = pausa::X + pausa::L / 2, c.clic.y = pausa::Y + 2 * pausa::H_RIGA + pausa::H_RIGA / 2;
+        c.clic.tipo = ClicSchermo::Tipo::sinistro, c.clic.x = mezzo_x(pausa::riga(2)), c.clic.y = mezzo_y(pausa::riga(2));
     } else {
         for (int i = 0; i < 2; ++i) {
             c = tenuti;

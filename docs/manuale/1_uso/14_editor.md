@@ -24,7 +24,11 @@ scrivere anche a mano. Tutte e tre si scambiano con un altro giocatore, e i loro
 | Difese | Tutto il teatro acceso, o solo quella del bersaglio |
 | Seme | Un numero: cambia il punto di passaggio, l'ora precisa, il vento, il bersaglio fra quelli del tipo |
 
-Sotto compare il **codice**, per esempio `R-14PBA-0001J6`. Con gli stessi parametri e lo stesso seme la missione è la stessa: basta scambiarsi il codice. La rotta passa il confine nel punto più vicino al bersaglio, con una corsa d'attacco di 13 km dal PI, e rientra da un altro punto almeno 25 km più in là. I tempi sono a 850 km/h, come nelle missioni del gioco.
+*Dalla 1.12.0* a destra c'è **la missione che ne esce**, prima di volarla: la cartina con la rotta e il bersaglio, il compito, l'ora sulla fascia del giorno e il carico. È la stessa che va al briefing.
+
+![La partita veloce](../../immagini/tela_960/partita_veloce.png)
+
+In cima a quel foglio c'è il **codice**, per esempio `R-14PBA-0001J6`. Con gli stessi parametri e lo stesso seme la missione è la stessa: basta scambiarsi il codice. La rotta passa il confine nel punto più vicino al bersaglio, con una corsa d'attacco di 13 km dal PI, e rientra da un altro punto almeno 25 km più in là. I tempi sono a 850 km/h, come nelle missioni del gioco.
 
 **Il codice, cifra per cifra.** `R-` e poi cinque segni: il tipo di bersaglio (0 a caso, 1 batteria HAWK, 2 radar, 3
 centro di controllo, 4 colonna in marcia, 5 sito militare), l'ora (0 a caso, 1 alba, 2 giorno, 3 tramonto, 4 notte),

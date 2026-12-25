@@ -205,16 +205,18 @@ TEST_CASE("0.88.1: dalla pista il pilota aspetta il verde; con la lampada rossa 
 }
 
 TEST_CASE("0.88.1 (D66, D68): il foglio degli ordini tiene la riga delle opzioni; le sigle dei punti vicini non si coprono; «VELOCITÀ»") {
-    // il foglio finisce sotto la riga «OPZIONI: CLIC QUI O TASTO O» (a y 454–461): a sinistra della riga, alla sua altezza, c'è carta e non legno
+    // 1.12.0: il foglio dell'elenco finisce sotto la riga «OPZIONI: CLIC QUI O TASTO O»: a sinistra della riga, alla sua altezza, c'è carta (colori
+    // del foglio) e non legno; sotto il foglio, l'ombra e il tavolo
     {
         ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
         m.apri_scelta();
         REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
         Tela t;
         m.disegna(t, 0.0, {});
-        CHECK(22 + FOGLIO_H >= 464);
-        for (const int y : {454, 458, 461, 463}) CHECK(t.at(TAVOLA.x + 60, TAVOLA.y + y) == tinta::FOGLIO + 13);
-        CHECK(t.at(TAVOLA.x + 60, TAVOLA.y + 470) != tinta::FOGLIO + 13);   // e sotto è ancora il tavolo
+        const auto carta = [&](int x, int y) { return t.at(x, y) >= tinta::FOGLIO && t.at(x, y) < tinta::FOGLIO + 16; };
+        CHECK(fondo(ordini::OPZIONI) < fondo(ordini::ELENCO));
+        for (int y = ordini::OPZIONI.y; y < fondo(ordini::OPZIONI); ++y) CHECK(carta(ordini::OPZIONI.x - 40, y));
+        CHECK_FALSE(carta(ordini::OPZIONI.x - 40, fondo(ordini::ELENCO) + 8));   // e sotto è ancora il tavolo
     }
     // quattro punti in fila a 8 punti l'uno dall'altro, come P3, P2, P1 ed E di «Misura» sulla pagina CART: nessuna sigla sopra un'altra
     {

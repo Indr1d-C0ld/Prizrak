@@ -689,22 +689,22 @@ TEST_CASE("carta di lavoro: la matita scrive senza toccare la rotta, un tocco ca
     const auto rotta = m.volo().rotta();
     clic(b.x + 5, b.y + 5);
     REQUIRE(m.forma_matita() == 1);
-    clic(TAVOLA.x + 400, TAVOLA.y + 100);
+    clic(briefing::CARTA.x + 60, briefing::CARTA.y + 260);
     REQUIRE(m.volo().annotazioni().size() == 1);
     CHECK(m.volo().annotazioni()[0].numero == 1);
     CHECK(m.volo().annotazioni()[0].genere == Annotazione::Genere::croce);
     // un tocco sulla stessa la toglie
-    clic(TAVOLA.x + 400, TAVOLA.y + 100);
+    clic(briefing::CARTA.x + 60, briefing::CARTA.y + 260);
     CHECK(m.volo().annotazioni().empty());
     // il tratto vuole due clic
     clic(b.x + 5, b.y + 5);
     clic(b.x + 5, b.y + 5);
     clic(b.x + 5, b.y + 5);
     REQUIRE(m.forma_matita() == 4);
-    clic(TAVOLA.x + 400, TAVOLA.y + 100);
+    clic(briefing::CARTA.x + 60, briefing::CARTA.y + 260);
     CHECK(m.volo().annotazioni().empty());
     CHECK(m.volo().tratto_aperto());
-    clic(TAVOLA.x + 450, TAVOLA.y + 160);
+    clic(briefing::CARTA.x + 110, briefing::CARTA.y + 300);
     REQUIRE(m.volo().annotazioni().size() == 1);
     CHECK_FALSE(m.volo().tratto_aperto());
     // la rotta non si è mossa

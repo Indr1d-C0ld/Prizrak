@@ -106,6 +106,8 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
     const auto qu = [&](int px, int py) { return static_cast<double>(quota[static_cast<std::size_t>(std::clamp(py, 0, H - 1)) * W + std::clamp(px, 0, W - 1)]); };
     const double forza = 2.0 + scala / 120.0;
     pix_.assign(celle, ti.carta);
+    abitato_.assign(retino_tela_ && n <= 2 ? celle : 0, 0);
+    citta_scura_ = ti.citta_scura;
     for (int py = 0; py < H; ++py)
         for (int px = 0; px < W; ++px) {
             const int k = cl(px, py);
@@ -123,7 +125,14 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
                     break;
                 case PRATO: c = retino ? ti.prato_ombra : ti.prato; break;
                 case ACQUA: c = bordo ? ti.acqua_linea : ti.acqua; break;
-                case ABITATO: c = bordo || (n <= 2 && (px % 3 == 0 || py % 3 == 0) && (px + py) % 2 == 0) ? ti.citta_scura : ti.citta; break;
+                case ABITATO:
+                    if (!abitato_.empty()) {
+                        c = bordo ? ti.citta_scura : ti.citta;
+                        abitato_[static_cast<std::size_t>(py) * W + px] = !bordo;
+                        break;
+                    }
+                    c = bordo || (n <= 2 && (px % 3 == 0 || py % 3 == 0) && (px + py) % 2 == 0) ? ti.citta_scura : ti.citta;
+                    break;
                 case INDUSTRIA: c = bordo ? ti.industria_bordo : ti.industria; break;
                 case ROCCIA: c = ti.roccia; break;
                 default: break;
@@ -140,7 +149,9 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
     // la rete sopra il fondo: i fiumi grandi, che da lontano la griglia spezza; le ferrovie nere; le autostrade a doppio bordo con l'interno arancio (TM 30-548)
     if (rete) {
         const auto punto_a = [&](int px, int py, std::uint8_t c) {
-            if (px >= 0 && py >= 0 && px < W && py < H) pix_[static_cast<std::size_t>(py) * W + px] = c;
+            if (px < 0 || py < 0 || px >= W || py >= H) return;
+            pix_[static_cast<std::size_t>(py) * W + px] = c;
+            if (!abitato_.empty()) abitato_[static_cast<std::size_t>(py) * W + px] = 0;
         };
         const double vx0 = mondo_x(0), vx1 = mondo_x(W), vy0 = mondo_y(H), vy1 = mondo_y(0);
         const auto a_pixel = [&](const std::array<double, 2>& p, int& px, int& py) {
@@ -200,6 +211,13 @@ void FoglioCarta::disegna(Tela& t, const VistaCarta& v) const {
     const int ox = std::clamp(MARGINE + static_cast<int>(std::lround((v.cx() - cx_) / scala_)), 0, 2 * MARGINE);
     const int oy = std::clamp(MARGINE + static_cast<int>(std::lround((cy_ - v.cy()) / scala_)), 0, 2 * MARGINE);
     for (int py = 0; py < r.h; ++py) std::copy_n(pix_.begin() + static_cast<std::ptrdiff_t>(py + oy) * w_ + ox, r.w, t.riga(r.y + py) + r.x);
+    if (abitato_.empty()) return;
+    for (int y = r.y; y < r.y + r.h; ++y) {
+        const std::uint8_t* m = abitato_.data() + static_cast<std::ptrdiff_t>(y - r.y + oy) * w_ + ox;
+        std::uint8_t* riga = t.riga(y);
+        for (int x = r.x; x < r.x + r.w; ++x)
+            if (m[x - r.x] && (x % 3 == 0 || y % 3 == 0) && (x + y) % 2 == 0) riga[x] = citta_scura_;
+    }
 }
 
 void scrivi_con_alone(Tela& t, const Carattere& f, int x, int y, const std::string& testo, std::uint8_t colore, std::uint8_t alone) {

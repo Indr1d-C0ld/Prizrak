@@ -19,9 +19,9 @@ il voto, da 2 a 5 (dossier 05 §3.2, §8.1). Le classi di pilota si conquistano 
 ## 13.1 Il foglio dell'addestramento
 
 Dalla scheda degli ordini: **ADDESTRAMENTO**, in cima al centro, o il tasto **A**. A sinistra gli esercizi, poi il
-**volo libero**; clic, tasto del numero (fino al 10) o **frecce su e giù** per sceglierne uno. Con più di sette righe si
-stringono: numero, nome e classe. Dalla 0.91.0 le righe sono diciannove: diciotto esercizi e il volo libero (alla 0.90.1 erano diciassette). A destra la scheda dell'esercizio scelto: la difficoltà, di che si tratta, le fasi e, per
-ogni misura, le tre soglie del 5, del 4 e del 3. **Invio** o **AL BRIEFING** va al briefing,
+**volo libero**; clic, tasto del numero (fino al 10) o **frecce su e giù** per sceglierne uno. Ogni riga ha
+numero, nome e classe. Dalla 0.91.0 le righe sono diciannove: diciotto esercizi e il volo libero (alla 0.90.1 erano diciassette). A destra la scheda dell'esercizio scelto: la difficoltà, di che si tratta, le fasi e, per
+ogni misura, le tre soglie del 5, del 4 e del 3 (*dalla 1.12.0* in tabella, tutte in vista, con la cartina dell'esercizio accanto; per il volo libero la fascia della luce all'ora scelta). **Invio** o **AL BRIEFING** va al briefing,
 **Esc** o **TORNA AGLI ORDINI** torna indietro.
 
 Un esercizio si vola come una missione: il briefing col foglio dell'esercizio, la carta e la foto del primo punto (la

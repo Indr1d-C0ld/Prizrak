@@ -5,6 +5,7 @@
 // cronologia, esposizione per radar, precisione, carburante, esito, voto a penna, l'ultima immagine del registratore).
 // Invio decolla dal briefing e ricomincia dal debriefing; E chiude la missione in volo.
 
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -14,6 +15,8 @@
 #include "fatti_sortita.hpp"
 #include "libretto.hpp"
 #include "opzioni.hpp"
+#include "disegno_modello.hpp"
+#include "profilo_rotta.hpp"
 #include "grafica/caratteri.hpp"
 #include "foglio_carta.hpp"
 #include "grafica/palette.hpp"
@@ -29,6 +32,9 @@
 namespace prizrak {
 
 class ScenaReplay;
+struct AnteprimaOpzioni;
+
+inline constexpr double BASE_LAT = 50.810, BASE_LON = 10.840;   // Oggetto «Sosna», nel poligono di Ohrdruf: dossier 26
 
 class ScenaMissione : public Scena {
 public:
@@ -241,7 +247,7 @@ public:
     static constexpr Rettangolo BOTTONE_CONSIGLIATO = foglio_carico::CONSIGLIATO, BOTTONE_DECOLLA = foglio_carico::DECOLLA, BOTTONE_BRIEFING = foglio_carico::BRIEFING;
     static Rettangolo riga_scheda(int i) { return foglio_carico::riga(i); }   // un clic a sinistra della metà toglie, a destra aggiunge
     // sul briefing: la carta di lavoro in cui si cambia il piano
-    static constexpr Rettangolo CARTA_BRIEFING = briefing::CARTA;
+    static constexpr Rettangolo CARTA_BRIEFING = briefing::CARTA;   // dal livello 1; a tutto il teatro briefing::CARTA_INTERA (vista_briefing().area())
     // i filtri della carta di lavoro: si accendono e si spengono sulla legenda
     enum Filtro { F_CITTA, F_AEROPORTI, F_CENTRALI, F_REPARTI, F_MISSILI, F_DEPOSITI, F_RADAR, F_SAM, F_PORTATE, F_NEMICO, F_NOSTRI, F_CIVILI, F_NOMI, F_RILIEVO, F_RETE, F_RETICOLO, N_FILTRI };
     bool filtro(Filtro f) const { return filtri_[f]; }
@@ -262,6 +268,7 @@ public:
         bool punto = false;
         bool gia_fuori_uso = false;
         double riparato_fra_h = 0.0;
+        std::shared_ptr<const DatiMissione> foglio;   // 1.12.0: il foglio com'è nel file, per l'anteprima
     };
     const std::vector<VoceOrdine>& ordini() const { return ordini_; }
     // L'addestramento (nodo 71, app/scena_addestramento.cpp): gli esercizi di data/addestramento e il volo libero. Non sono sortite: il teatro non cambia
@@ -284,11 +291,10 @@ public:
     int ordine_scelto() const { return ordine_scelto_; }
     void scegli_ordine(int i);   // carica quella missione e va al briefing
     const DatiMissione& dati_missione() const { return dm_; }
-    // sei ordini in righe larghe; sette e otto più strette. 0.89.1: la scheda è a pagine di otto righe, una per tasto da 1 a 8, e tiene tutti
-    // gli ordini, quelli del gioco e dopo quelli dell'editor. Con più di una pagina le righe sono di 38 punti, e sotto l'ultima c'è la riga
-    // della pagina. `i` è l'indice fra tutti gli ordini: il rettangolo è quello della sua riga sulla sua pagina
+    // 0.89.1: la scheda è a pagine di otto righe, una per tasto da 1 a 8, e tiene tutti gli ordini, quelli del gioco e dopo quelli dell'editor. Dalla
+    // 1.12.0 le righe sono alte uguali, e sotto l'ultima c'è la riga della pagina. `i` è l'indice fra tutti gli ordini: il rettangolo è quello della sua riga sulla sua pagina
     static constexpr int RIGHE_PAGINA_ORDINI = 8;
-    Rettangolo riga_ordine(int i) const { return ordini::riga(i % RIGHE_PAGINA_ORDINI, static_cast<int>(ordini_.size()), RIGHE_PAGINA_ORDINI); }
+    Rettangolo riga_ordine(int i) const { return ordini::riga(i % RIGHE_PAGINA_ORDINI); }
     int pagine_ordini() const { return std::max(1, (static_cast<int>(ordini_.size()) + RIGHE_PAGINA_ORDINI - 1) / RIGHE_PAGINA_ORDINI); }
     int pagina_ordini() const { return ordine_scelto_ / RIGHE_PAGINA_ORDINI; }   // la pagina che si vede è quella della riga scelta
     // PagSu e PagGiù (i comandi `bersaglio_prima` e `bersaglio_dopo`), o un clic a sinistra o a destra della riga della pagina: la scelta va
@@ -444,6 +450,7 @@ private:
     void prepara_fascicolo();
     void disegna_fascicolo_briefing(Tela& t);
     int fascicolo_b_ = -1;
+    std::array<int, 2> foto_f_{};   // 1.12.0: di quanto è scorsa la foto del satellite dal suo centro, se è più larga della finestra
 public:
     // 0.96: il fascicolo di questo volo, com'è sulla pagina (le prove lo leggono). Vuoto a regola spenta o prima della fine del volo
     std::vector<RigaFascicolo> fascicolo() const;
@@ -499,6 +506,34 @@ private:
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);
     void disegna_scelta(Tela& t);
+    // 1.12.0 (nodo 114, scena_ordini.cpp): l'anteprima dell'ordine scelto, e i pezzi che servono anche alla partita veloce e all'addestramento
+    void disegna_anteprima_ordine(Tela& t);
+    void disegna_cartina(Tela& t, FoglioCarta& c, const Rettangolo& r, const std::vector<VoloProva::Punto>& rotta, const std::array<double, 2>& partenza, bool base);
+    void disegna_fascia_luce(Tela& t, const Rettangolo& r, int giorno, double ora, bool scritte = true);
+    static std::string luce_in_parole(int giorno, double ora);
+    static std::vector<std::string> punto_dell_ordine(const std::vector<std::string>& righe, const std::string& nome);
+    CaricoMissione carico_consigliato_per(const DatiMissione& d, Gradino g) const;
+    std::string carico_in_parole(const CaricoMissione& c) const;
+    FoglioCarta cartina_ordini_, cartina_rapida_, cartina_esercizi_, foglio_fascicolo_;
+    // 1.12.0 (scena_briefing.cpp): i pezzi del tavolo, e il profilo della rotta (profilo_rotta.hpp), rifatto solo quando la rotta cambia
+    void disegna_ordine(Tela& t);
+    void disegna_appunti(Tela& t);
+    void disegna_piano(Tela& t, const Rettangolo& r);
+    void disegna_foto_briefing(Tela& t);
+    void disegna_profilo(Tela& t);
+    void disegna_comando(Tela& t);
+    void disegna_cartoncino(Tela& t);
+    std::vector<std::string> righe_appunti() const;
+public:
+    std::vector<RadarNoto> radar_noti() const;   // quelli che la carta del briefing segna, dove li segna
+    const ProfiloRotta& profilo_rotta();
+private:
+    ProfiloRotta profilo_;
+    std::vector<std::uint8_t> foto_g_;   // la foto ingrandita: ripresa di nuovo, più fitta, la prima volta che si apre
+    int foto_gw_ = 0, foto_gh_ = 0;
+    void sviluppa_foto(std::vector<std::uint8_t>& f, int w, int h);
+    std::array<double, 3> centro_foto_{};
+    bool foto_c_e_ = false;
     void passo_addestramento(const ComandiBanco& c);
     void disegna_addestramento(Tela& t);
     void disegna_striscia_esercizio(Tela& t);   // in volo: la fase, il compito e le misure
@@ -514,6 +549,9 @@ private:
     // La partita veloce e l'editor (nodo 64, app/scena_editor.cpp)
     void passo_rapida(const ComandiBanco& c);
     void disegna_rapida(Tela& t);
+    const DatiMissione* anteprima_rapida();   // 1.12.0: il foglio di quel codice, rifatto quando il codice cambia; niente se non si può
+    std::string codice_anteprima_, rapida_no_;
+    std::shared_ptr<const DatiMissione> foglio_rapida_;
     void apri_editor(const std::string& file);
     void aggiorna_editor();
     void passo_editor(const ComandiBanco& c);
@@ -566,6 +604,10 @@ private:
     int riga_carico_ = 0, dir_carico_ = 0;
     void passo_carico(const ComandiBanco& c);
     void disegna_carico(Tela& t);
+    // 1.12.0 (nodo 114): la pianta del velivolo con le baie aperte e quel che è appeso, dai modelli del gioco (disegno_modello.hpp), disegnati una volta sola
+    void disegna_pianta_carico(Tela& t, double dx, double dy);
+    const DisegnoModello& disegno_dell_arma(const std::string& id, bool pianta, double punti_m);
+    std::map<std::string, DisegnoModello> disegni_carico_;
     bool data_del_foglio_ = false;           // si vola il giorno della `data` del file (gli esercizi, dalla 0.73.1)
     std::uint64_t impronta_dati_0730_ = 0;   // prima di impronta_dati_, che la riempie: come la calcolava la 0.73.0, per i nastri di prima
     std::uint64_t impronta_dati_ = 0;
@@ -606,11 +648,14 @@ private:
     Fase torna_da_opzioni_ = Fase::scelta;
     void comandi_pausa(const ComandiBanco& c);
     void disegna_pausa(Tela& t);
-    static constexpr int X_PAUSA = pausa::X, Y_PAUSA = pausa::Y, L_PAUSA = pausa::L, H_RIGA_PAUSA = pausa::H_RIGA;
     void cambia_aiuti();
     void carica_opzioni();
     void applica_opzioni();   // a chi le usa, e sul file
     void disegna_opzioni(Tela& t);
+    // 1.12.0 (scena_opzioni.cpp): la finestra sul gioco delle schede GRAFICA e IMMAGINE. Il suo volo non è quello della missione
+    void disegna_anteprima_opzioni(Tela& t, const std::string& voce);
+    const Palette& palette_opzioni() const;
+    std::shared_ptr<AnteprimaOpzioni> anteprima_;
     static constexpr Rettangolo RIGA_OPZIONI = ordini::OPZIONI;
     std::vector<double> limiti_carta_;
     VistaCarta vista_briefing_;

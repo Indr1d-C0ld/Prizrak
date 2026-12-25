@@ -728,7 +728,7 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
         for (std::size_t i = 0; i < g.voci().size(); ++i) {
             CHECK_FALSE(g.voci()[i].descrizione.empty());
             CHECK(g.voci()[i].r.x + g.voci()[i].r.w <= PaginaOpzioni::PROVA.x);
-            CHECK(g.voci()[i].r.y + g.voci()[i].r.h <= TAVOLA.y + 396);
+            CHECK(g.voci()[i].r.y + g.voci()[i].r.h <= pagina_opzioni::SERIE.y);
             if (i > 0 && g.voci()[i].scheda == g.voci()[i - 1].scheda) CHECK(g.voci()[i].r.y >= g.voci()[i - 1].r.y + g.voci()[i - 1].r.h);
         }
         // i cartellini
@@ -2427,8 +2427,8 @@ TEST_CASE("briefing: la legenda è quella di F3, e un clic sulla foto la ingrand
     m.passo(c, 1.0 / 60.0);
     m.disegna(dopo, 0.0, {});
     int diversi = 0;
-    for (int y = TAVOLA.y + 322; y < fondo(TAVOLA); ++y)
-        for (int x = TAVOLA.x + 450; x < TAVOLA.x + 500; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
+    for (int y = briefing::CARTA.y + 100; y < briefing::CARTA.y + 200; ++y)   // la foto grande sta sopra la carta
+        for (int x = briefing::CARTA.x + 200; x < briefing::CARTA.x + 250; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
     CHECK(diversi > 100);
     CHECK(m.volo().rotta().size() == piano);
     m.passo(c, 1.0 / 60.0);

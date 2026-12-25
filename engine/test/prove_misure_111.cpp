@@ -38,35 +38,42 @@ struct Schermata {
 std::vector<Schermata> schermate() {
     std::vector<Schermata> v;
     {
-        Schermata s{"ordini", FOGLIO_SCHEDA, {{"veloce", ordini::VELOCE}, {"addestramento", ordini::ADDESTRAMENTO}, {"editor", ordini::EDITOR}, {"situazione", ordini::SITUAZIONE}, {"avversario", ordini::AVVERSARIO}, {"pagina", ordini::PAGINA}, {"opzioni", ordini::OPZIONI}}};
-        for (int i = 0; i < 8; ++i) s.pezzi.push_back({"riga " + std::to_string(i), ordini::riga(i, 20, 8)});
+        Schermata s{"ordini", ordini::ELENCO, {{"veloce", ordini::VELOCE}, {"addestramento", ordini::ADDESTRAMENTO}, {"editor", ordini::EDITOR}, {"situazione", ordini::SITUAZIONE}, {"avversario", ordini::AVVERSARIO}, {"pagina", ordini::PAGINA}, {"opzioni", ordini::OPZIONI}}};
+        for (int i = 0; i < 8; ++i) s.pezzi.push_back({"riga " + std::to_string(i), ordini::riga(i)});
         v.push_back(s);
-    }
-    for (const int quanti : {1, 6, 7, 8}) {   // una pagina sola: le righe sono più alte
-        Schermata s{"ordini, " + std::to_string(quanti), FOGLIO_SCHEDA, {{"avversario", ordini::AVVERSARIO}, {"opzioni", ordini::OPZIONI}}};
-        for (int i = 0; i < quanti; ++i) s.pezzi.push_back({"riga " + std::to_string(i), ordini::riga(i, quanti, 8)});
-        v.push_back(s);
+        v.push_back({"ordini, i due fogli", TELA, {{"elenco", ordini::ELENCO}, {"anteprima", ordini::ANTEPRIMA}}});
+        v.push_back({"ordini, l'anteprima", ordini::ANTEPRIMA, {{"cartina", ordini::CARTINA}}});
     }
     {
         namespace p = pagina_opzioni;
-        Schermata s{"opzioni", FOGLIO_SCHEDA, {{"prova", p::PROVA}, {"curva", p::CURVA}, {"serie", p::SERIE}, {"profilo", p::PROFILO}, {"copia", p::COPIA}, {"mascherina", p::MASCHERINA}, {"torna", p::TORNA}}};
-        for (int i = 0; i < PaginaOpzioni::N_SCHEDE; ++i) s.pezzi.push_back({"linguetta " + std::to_string(i), p::linguetta(i)});
+        Schermata s{"opzioni", p::FOGLIO, {{"spiegazione", p::SPIEGA}, {"prova", p::PROVA}, {"curva", p::CURVA}, {"serie", p::SERIE}, {"profilo", p::PROFILO}, {"copia", p::COPIA}, {"mascherina", p::MASCHERINA}, {"torna", p::TORNA}}};
         v.push_back(s);
-        v.push_back({"opzioni, i tasti", FOGLIO_SCHEDA, {{"lista", p::LISTA}, {"serie", p::SERIE}, {"profilo", p::PROFILO}, {"copia", p::COPIA}, {"mascherina", p::MASCHERINA}, {"torna", p::TORNA}}});
+        Schermata q{"opzioni, le linguette", TELA, {{"foglio", p::FOGLIO}}};
+        for (int i = 0; i < PaginaOpzioni::N_SCHEDE; ++i) q.pezzi.push_back({"linguetta " + std::to_string(i), p::linguetta(i)});
+        v.push_back(q);
+        v.push_back({"opzioni, l'anteprima", p::FOGLIO, {{"spiegazione", p::SPIEGA}, {"anteprima", p::ANTEPRIMA}, {"torna", p::TORNA}}});
+        v.push_back({"opzioni, i tasti", p::FOGLIO, {{"lista", p::LISTA}, {"tastiera", p::TASTIERA}, {"serie", p::SERIE}, {"profilo", p::PROFILO}, {"copia", p::COPIA}, {"mascherina", p::MASCHERINA}, {"torna", p::TORNA}}});
     }
     {
-        Schermata s{"rapida", FOGLIO_SCHEDA, {{"genera", rapida::GENERA}, {"editor", rapida::APRI_EDITOR}, {"seme", rapida::NUOVO_SEME}, {"torna", rapida::TORNA}}};
+        Schermata s{"rapida", rapida::MODULO, {{"genera", rapida::GENERA}, {"editor", rapida::APRI_EDITOR}, {"seme", rapida::NUOVO_SEME}, {"torna", rapida::TORNA}}};
         for (int i = 0; i < 8; ++i) s.pezzi.push_back({"riga " + std::to_string(i), rapida::riga(i)});
         v.push_back(s);
+        v.push_back({"rapida, i due fogli", TELA, {{"modulo", rapida::MODULO}, {"anteprima", rapida::ANTEPRIMA}}});
+        v.push_back({"rapida, l'anteprima", rapida::ANTEPRIMA, {{"cartina", rapida::CARTINA}}});
     }
     for (const int quanti : {7, 19}) {
-        Schermata s{"addestramento", FOGLIO_SCHEDA, {{"vai", addestramento::VAI}, {"torna", addestramento::TORNA}}};
-        for (int i = 0; i < 3; ++i) s.pezzi.push_back({"libero " + std::to_string(i), addestramento::libero(i)});
+        Schermata s{"addestramento", addestramento::ELENCO, {}};
         for (int i = 0; i < quanti; ++i) s.pezzi.push_back({"esercizio " + std::to_string(i), addestramento::esercizio(i, quanti)});
         v.push_back(s);
     }
     {
-        Schermata s{"carico", foglio_carico::FOGLIO, {{"consigliato", foglio_carico::CONSIGLIATO}, {"briefing", foglio_carico::BRIEFING}, {"decolla", foglio_carico::DECOLLA}}};
+        Schermata s{"addestramento, la scheda", addestramento::SCHEDA, {{"cartina", addestramento::CARTINA}, {"vai", addestramento::VAI}, {"torna", addestramento::TORNA}}};
+        for (int i = 0; i < 3; ++i) s.pezzi.push_back({"libero " + std::to_string(i), addestramento::libero(i)});
+        v.push_back(s);
+        v.push_back({"addestramento, i due fogli", TELA, {{"elenco", addestramento::ELENCO}, {"scheda", addestramento::SCHEDA}}});
+    }
+    {
+        Schermata s{"carico", foglio_carico::FOGLIO, {{"pianta", foglio_carico::PIANTA}, {"cartiglio", foglio_carico::CARTIGLIO}, {"consigliato", foglio_carico::CONSIGLIATO}, {"briefing", foglio_carico::BRIEFING}, {"decolla", foglio_carico::DECOLLA}}};
         for (int i = 0; i < 22; ++i) s.pezzi.push_back({"riga " + std::to_string(i), foglio_carico::riga(i)});
         v.push_back(s);
     }
@@ -78,13 +85,22 @@ std::vector<Schermata> schermate() {
         for (int i = -1; i < 24; ++i) q.pezzi.push_back({"riga " + std::to_string(i), editor::riga_testo(i)});
         v.push_back(q);
     }
-    v.push_back({"briefing", TAVOLA, {{"carico", briefing::CARICO}, {"fascicolo", briefing::FASCICOLO}, {"ordine", briefing::ORDINE}, {"carta", briefing::CARTA}, {"foto", briefing::FOTO}, {"legenda", briefing::BOTTONE_LEGENDA}, {"matita", briefing::BOTTONE_MATITA}}});
+    v.push_back({"briefing", TELA, {{"carico", briefing::CARICO}, {"fascicolo", briefing::FASCICOLO}, {"ordine", briefing::ORDINE}, {"appunti", briefing::APPUNTI}, {"foglio della carta", briefing::FOGLIO_CARTA}, {"foto", briefing::FOTO}, {"profilo", briefing::PROFILO}, {"comando", briefing::COMANDO}, {"cartoncino", briefing::CARTONCINO}}});
+    v.push_back({"briefing, la carta", briefing::FOGLIO_CARTA, {{"carta", briefing::CARTA}, {"filtri", briefing::BOTTONE_LEGENDA}, {"matita", briefing::BOTTONE_MATITA}}});
+    v.push_back({"briefing, il teatro intero e il piano", briefing::CARTA, {{"teatro", briefing::CARTA_INTERA}, {"piano", briefing::PIANO}}});
     {
         Schermata s{"legenda", briefing::LEGENDA, {}};
         for (int i = 0; i < ScenaMissione::N_FILTRI; ++i) s.pezzi.push_back({"filtro " + std::to_string(i), briefing::riga_legenda(i)});
         v.push_back(s);
     }
-    v.push_back({"fascicolo", fascicolo::FOGLIO, {{"chiudi", fascicolo::CHIUDI}}});
+    v.push_back({"fascicolo", fascicolo::FOGLIO, {{"chiudi", fascicolo::CHIUDI}, {"carta", fascicolo::CARTA}}});
+    v.push_back({"fascicolo, la foto", fascicolo::FOGLIO, {{"chiudi", fascicolo::CHIUDI}, {"foto", fascicolo::FOTO}}});
+    v.push_back({"proposta dello schermo", proposta_schermo::FOGLIO, {{"riempi", proposta_schermo::RIEMPI}, {"lascia", proposta_schermo::LASCIA}}});
+    {
+        Schermata s{"pausa", pausa::FOGLIO, {{"dati", pausa::DATI}}};
+        for (int i = 0; i < pausa::RIGHE; ++i) s.pezzi.push_back({"riga " + std::to_string(i), pausa::riga(i)});
+        v.push_back(s);
+    }
     {
         Schermata s{"debriefing", TAVOLA, {{"pagina", foglio_debriefing::PAGINA}, {"tempo", foglio_debriefing::TEMPO}}};
         for (int i = 0; i < foglio_debriefing::N_PAGINE; ++i) s.pezzi.push_back({"linguetta " + std::to_string(i), foglio_debriefing::linguetta(i)});
@@ -177,42 +193,13 @@ TEST_CASE("nodo 111: ogni rettangolo sta nel suo foglio e nella tela, e i botton
 }
 
 TEST_CASE("nodo 111: i rettangoli derivati sono quelli scritti a mano nella 1.6.1") {
+    // 1.12.0 (nodo 114): i fogli di prima del volo stanno sulla tela e non sono più in questa tabella; restano quelli del nodo 115
     const auto e = [](const Rettangolo& r, int x, int y, int w, int h) { return uguali(r, in(TAVOLA, x, y, w, h)); };
-    CHECK(e(ScenaMissione::BOTTONE_FASCICOLO, 226, 3, 104, 13));
-    CHECK(e(ScenaMissione::FOGLIO_FASCICOLO, 8, 6, 624, 468));
-    CHECK(e(ScenaMissione::RIGA_SITUAZIONE, 64, 83, 512, 14));
-    CHECK(e(ScenaMissione::RIGA_AVVERSARIO, 64, 99, 512, 14));
-    CHECK(e(ScenaMissione::FOGLIO_ORDINE, 6, 18, 312, 456));
     CHECK(e(ScenaMissione::TAVOLO_FOTO, 12, 100, 400, 300));
     CHECK(e(ScenaMissione::TAVOLO_STRISCIA, 12, 22, 616, 72));
     CHECK(ScenaMissione::TAVOLO_PANNELLO_X == TAVOLA.x + 424);
-    CHECK(e(ScenaMissione::BOTTONE_CARICO, 12, 3, 210, 13));
-    CHECK(e(ScenaMissione::BOTTONE_CONSIGLIATO, 64, 448, 150, 16));
-    CHECK(e(ScenaMissione::BOTTONE_DECOLLA, 426, 448, 150, 16));
-    CHECK(e(ScenaMissione::BOTTONE_BRIEFING, 245, 448, 150, 16));
-    CHECK(e(ScenaMissione::CARTA_BRIEFING, 334, 30, 296, 262));
-    CHECK(e(briefing::FOGLIO_CARTA, 322, 8, 318, 302));
-    CHECK(e(ScenaMissione::VAI_ESERCIZIO, 380, 372, 196, 22));
-    CHECK(e(ScenaMissione::TORNA_ESERCIZI, 380, 400, 196, 18));
-    CHECK(e(ScenaMissione::RIGA_PAGINA_ORDINI, 64, 403, 512, 10));
     CHECK(e(ScenaMissione::RIGA_PAGINA_SOMMARIO, 336, 422, 298, 10));
-    CHECK(e(ScenaMissione::FOTO_PICCOLA, 322, 322, 116, 154));
-    CHECK(e(ScenaMissione::BOTTONE_LEGENDA, 446, 325, 58, 11));
-    CHECK(e(ScenaMissione::BOTTONE_MATITA, 506, 325, 124, 11));
-    CHECK(e(ScenaMissione::FOGLIO_LEGENDA, 336, 322, 298, 154));
-    CHECK(e(PaginaOpzioni::PROVA, 396, 92, 176, 132));
-    CHECK(e(PaginaOpzioni::CURVA, 396, 262, 176, 90));
-    CHECK(e(PaginaOpzioni::SERIE, 66, 430, 100, 16));
-    CHECK(e(PaginaOpzioni::PROFILO, 170, 430, 130, 16));
-    CHECK(e(PaginaOpzioni::COPIA, 304, 430, 80, 16));
-    CHECK(e(PaginaOpzioni::MASCHERINA, 388, 430, 82, 16));
-    CHECK(e(PaginaOpzioni::TORNA, 474, 430, 100, 16));
-    CHECK(e(PaginaOpzioni::LISTA, 66, 86, 508, 300));
     for (int i = 0; i < 8; ++i) {
-        CHECK(e(ordini::riga(i, 20, 8), 64, 116 + i * 36, 512, 33));
-        CHECK(e(rapida::riga(i), 80, 96 + i * 28, 480, 26));
-        CHECK(e(PaginaOpzioni::linguetta(i), 66 + i * 63, 52, 62, 15));
-        CHECK(e(ScenaMissione::riga_scheda(i), 64, 62 + i * 15, 512, 14));
         CHECK(e(editor::riga(i), 430, 44 + i * 18, 196, 16));
         CHECK(e(editor::riga_testo(i - 1), 70, 82 + i * 14, 420, 13));
         CHECK(e(foglio_debriefing::linguetta(i), i * 71 + 2, 2, 67, 16));
@@ -239,7 +226,6 @@ TEST_CASE("nodo 111: i rettangoli derivati sono quelli scritti a mano nella 1.6.
     // il replay segue la tela: il pannello resta largo 192, la carta prende il resto
     CHECK(divina::PANNELLO.w == 192);
     CHECK(divina::CARTA.w == LARGHEZZA_TELA - 192);
-    CHECK((pausa::X == 380 && pausa::Y == 200));
     CHECK((CARTA_PROVA_X == 246 && CARTA_PROVA_Y == 250));
 }
 

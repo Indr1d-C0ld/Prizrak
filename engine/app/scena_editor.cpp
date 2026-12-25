@@ -11,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "fogli.hpp"
 #include "scena_missione.hpp"
 #include "tavolo.hpp"
 #include "toml.hpp"
@@ -21,7 +22,6 @@ namespace prizrak {
 namespace {
 
 constexpr double VELOCITA_PIANO = 850.0 / 3.6;   // come le missioni del gioco
-constexpr double BASE_LAT = 50.810, BASE_LON = 10.840;   // la Sosna, come in scena_missione.cpp
 // Quel che il Prizrak brucia a 850 km/h e bassa quota, a motori al regime di crociera: misurato col modello (prove_editor.cpp). Il pieno è 7000 kg
 constexpr double CONSUMO_KG_S = 1.15, PIENO_KG = 7000.0, RISERVA_KG = 800.0;
 
@@ -152,39 +152,107 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
     }
 }
 
+// 1.12.0: la missione che quel codice darebbe, fatta davvero con lo stesso generatore, così l'anteprima e il briefing dicono la stessa cosa
+const DatiMissione* ScenaMissione::anteprima_rapida() {
+    const std::string codice = rapida_.codice();
+    if (codice != codice_anteprima_) {
+        codice_anteprima_ = codice;
+        foglio_rapida_.reset(), rapida_no_.clear();
+        if (rapida_.offerta()) try {
+                foglio_rapida_ = std::make_shared<const DatiMissione>(DatiMissione::carica(cartella_missioni() + "/rapida_" + codice + ".toml", volo_->terreno(), genera_rapida(rapida_, dati_, volo_->terreno(), volo_->luoghi()).toml));
+            } catch (const std::exception& e) {
+                rapida_no_ = e.what();
+            }
+    }
+    return foglio_rapida_.get();
+}
+
 void ScenaMissione::disegna_rapida(Tela& t) {
-    const Rettangolo& fo = FOGLIO_SCHEDA;
+    const Rettangolo& fo = rapida::MODULO;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, FOGLIO_SCHEDA, tinta::FOGLIO + 13);
-    stampino_.disegna(t, mezzo_x(fo), fo.y + 12, "SEGЯETISSIMO", tinta::PENNA + 1, Allinea::centro);
-    a14_.disegna(t, mezzo_x(fo), fo.y + 38, "PARTITA VELOCE", tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, mezzo_x(fo), fo.y + 58, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE, Allinea::centro);
+    // il modulo della richiesta, da un blocco di cartoncini: i buchi in alto e i campi con le loro caselle
+    fogli::foglio(t, {fo.x + 3, fo.y + 3, fo.w, fo.h}, 11.0, fogli::Carta::cartoncino, 60);
+    fogli::foglio(t, fo, 13.0, fogli::Carta::cartoncino, 61);
+    fogli::foro(t, mezzo_x(fo) - 60, fo.y + 12), fogli::foro(t, mezzo_x(fo) + 60, fo.y + 12);
+    a14_.disegna(t, fo.x + 16, fo.y + 28, "PARTITA VELOCE", tinta::S_NERO);
+    b7_.disegna(t, fo.x + 16, fo.y + 48, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE);
+    b7_.disegna(t, destra(fo) - 16, fo.y + 34, "MODULO 9", tinta::GRAFITE, Allinea::destra);
+    t.linea_orizzontale(fo.x + 16, destra(fo) - 17, fo.y + 62, tinta::S_NERO);
     const std::string valori[RIGHE_RAPIDA] = {ParametriRapida::nome_tipo(rapida_.tipo), ParametriRapida::nome_ora(rapida_.ora), maiuscole(nome_gradino(rapida_.gradino)),
                                               maiuscole(nome_qualita(rapida_.avversario)), maiuscole(nome_qualita(rapida_.patto)), rapida_.in_volo ? "GIÀ IN VOLO" : "DECOLLO DALLA SOSNA",
                                               rapida_.teatro_acceso ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DEL BERSAGLIO", std::to_string(rapida_.seme)};
     static constexpr const char* NOMI[RIGHE_RAPIDA] = {"BERSAGLIO", "ORA", "SITUAZIONE", "AVVERSARIO", "PATTO", "PARTENZA", "DIFESE", "SEME"};
     for (int i = 0; i < RIGHE_RAPIDA; ++i) {
         const Rettangolo r = rapida::riga(i);
-        t.cornice(r.x, r.y, r.w, r.h - 4, tinta::GRAFITE + 2);
-        b7_.disegna(t, r.x + 8, r.y + 4, NOMI[i], tinta::MATITA_ROSSA);
-        b10_.disegna(t, r.x + r.w / 2, r.y + 12, valori[i], tinta::S_NERO, Allinea::centro);
-        b10_.disegna(t, r.x + 10, r.y + 12, "<", tinta::GRAFITE);
-        b10_.disegna(t, r.x + r.w - 10, r.y + 12, ">", tinta::GRAFITE, Allinea::destra);
+        b7_.disegna(t, r.x + 4, r.y + 14, std::to_string(i + 1), tinta::GRAFITE);
+        b7_.disegna(t, r.x + 18, r.y + 14, NOMI[i], tinta::MATITA_ROSSA);
+        // la casella, coi due tasti ai lati
+        const Rettangolo q{r.x + 108, r.y + 4, r.w - 108, r.h - 10};
+        t.rettangolo_pieno(q.x, q.y, q.w, q.h, fogli::tinta8(tinta::FOGLIO + 15));
+        t.cornice(q.x, q.y, q.w, q.h, tinta::GRAFITE);
+        t.linea_verticale(q.x + 20, q.y, fondo(q) - 1, tinta::GRAFITE + 1), t.linea_verticale(destra(q) - 21, q.y, fondo(q) - 1, tinta::GRAFITE + 1);
+        t.linea_orizzontale(q.x + 1, destra(q) - 2, q.y + 1, fogli::tinta8(tinta::FOGLIO + 11)), t.linea_verticale(q.x + 1, q.y + 1, fondo(q) - 2, fogli::tinta8(tinta::FOGLIO + 11));
+        b10_.disegna(t, q.x + 7, q.y + 8, "<", tinta::MATITA_ROSSA);
+        b10_.disegna(t, destra(q) - 7, q.y + 8, ">", tinta::MATITA_ROSSA, Allinea::destra);
+        scrivi(t, mezzo_x(q) - macchina_.misura(valori[i]) / 2, q.y + 6, valori[i], 600 + static_cast<std::uint64_t>(i));
     }
-    const auto bottone = [&](const Rettangolo& r, const std::string& s, std::uint8_t colore) {
-        t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
-        t.cornice(r.x, r.y, r.w, r.h, colore);
-        b7_.disegna(t, r.x + r.w / 2, r.y + r.h / 2 - 3, s, colore, Allinea::centro);
-    };
-    bottone(rapida::GENERA, "GENERA E VAI AL BRIEFING: INVIO", tinta::MATITA_ROSSA);
-    bottone(rapida::APRI_EDITOR, "GENERA E APRI NELL'EDITOR", tinta::S_NERO);
-    bottone(rapida::NUOVO_SEME, "UN ALTRO SEME", tinta::S_NERO);
-    bottone(rapida::TORNA, "TORNA AGLI ORDINI: ESC", tinta::S_NERO);
-    a14_.disegna(t, mezzo_x(fo), fo.y + 370, "CODICE " + rapida_.codice(), tinta::PENNA + 1, Allinea::centro);
-    // 0.85: la partita veloce ha solo attacchi, e in guerra fredda e in crisi non si colpisce
-    if (!rapida_.offerta()) b7_.disegna(t, mezzo_x(fo), fo.y + 388, std::string(rapida_.gradino == Gradino::crisi ? "IN CRISI" : "IN GUERRA FREDDA") + " NON SI COLPISCE: A QUESTA SITUAZIONE LA PARTITA VELOCE NON HA MISSIONI", tinta::MATITA_ROSSA, Allinea::centro);
-    if (!ed_messaggio_.empty()) b7_.disegna(t, mezzo_x(fo), fo.y + 398, ed_messaggio_, tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, mezzo_x(fo), fo.y + 418, "CLIC A SINISTRA O A DESTRA DI UNA RIGA: CAMBIA. IL FILE VA IN " + cartella_missioni(), tinta::S_NERO, Allinea::centro);
+    fogli::bottone(t, b7_, rapida::GENERA, "AL BRIEFING: INVIO", tinta::MATITA_ROSSA);
+    fogli::bottone(t, b7_, rapida::APRI_EDITOR, "GENERA E APRI NELL'EDITOR");
+    fogli::bottone(t, b7_, rapida::NUOVO_SEME, "UN ALTRO SEME");
+    fogli::bottone(t, b7_, rapida::TORNA, "TORNA AGLI ORDINI: ESC");
+    const int yp = fondo(rapida::TORNA) + 14;
+    b7_.disegna(t, mezzo_x(fo), yp, "CLIC NELLA METÀ SINISTRA O DESTRA D'UNA CASELLA: CAMBIA", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, mezzo_x(fo), yp + 12, fogli::entro(b7_, "IL FILE VA IN " + cartella_missioni(), fo.w - 32), tinta::GRAFITE, Allinea::centro);
+    // l'anteprima: il telegramma, con la striscia incollata del codice
+    const Rettangolo& an = rapida::ANTEPRIMA;
+    fogli::foglio(t, an, 12.6, fogli::Carta::macchina, 62);
+    b7_.disegna(t, an.x + 16, an.y + 12, "CODICE", tinta::MATITA_ROSSA);
+    const std::string cod = rapida_.codice();
+    const Rettangolo str{an.x + 66, an.y + 6, macchina_.misura(cod) + 20, 22};
+    for (int y = str.y; y < fondo(str); ++y)
+        for (int x = str.x; x < destra(str); ++x) t.pixel(x, y, fogli::sfuma(x, y, tinta::FOGLIO, 14.9 - 0.8 * (y - str.y) / str.h, 12, 15));
+    t.linea_orizzontale(str.x + 1, destra(str), fondo(str), fogli::tinta8(tinta::FOGLIO + 7)), t.linea_verticale(destra(str), str.y + 1, fondo(str), fogli::tinta8(tinta::FOGLIO + 7));
+    for (int y = str.y; y < fondo(str); ++y)   // strappata alle due estremità
+        for (const bool a_destra : {false, true})
+            for (int k = 0; k < static_cast<int>(rumore(static_cast<std::uint64_t>(y), a_destra, 9) * 3.0); ++k) t.pixel(a_destra ? destra(str) - 1 - k : str.x + k, y, fogli::tinta8(tinta::FOGLIO + 11));
+    scrivi(t, str.x + 10, str.y + 5, cod, 640);
+    const DatiMissione* d = anteprima_rapida();
+    if (!d) {
+        const std::string perche = !rapida_.offerta() ? std::string(rapida_.gradino == Gradino::crisi ? "IN CRISI" : "IN GUERRA FREDDA") + " NON SI COLPISCE. A QUESTA SITUAZIONE LA PARTITA VELOCE NON HA MISSIONI: SCEGLI LA GUERRA LIMITATA O QUELLA CONVENZIONALE." : rapida_no_;
+        int y = rapida::CARTINA.y + 40;
+        for (const std::string& r : fogli::a_capo_punti(b10_, perche, 380)) b10_.disegna(t, mezzo_x(an), y, r, tinta::MATITA_ROSSA, Allinea::centro), y += 16;
+        fogli::timbro(t, stampino_, mezzo_x(an) + stampino_.misura("NESSUN ORDINE") / 2 + 8, y + 30, "NESSUN ORDINE", tinta::MATITA_ROSSA + 1, 13);
+    } else {
+        std::vector<VoloProva::Punto> rotta;
+        int id = 0;
+        for (const auto& p : d->rotta) rotta.push_back({p.nome, p.x, p.y, p.tempo_s, ++id});
+        const bool base = d->decollo && !opzioni_.regole.partenza_in_volo;
+        std::array<double, 2> da{};
+        if (base) volo_->terreno().metri(BASE_LAT, BASE_LON, da[0], da[1]);
+        else volo_->terreno().metri(d->partenza[0], d->partenza[1], da[0], da[1]);
+        disegna_cartina(t, cartina_rapida_, rapida::CARTINA, rotta, da, base);
+        const int x0 = rapida::CARTINA.x, x1 = destra(rapida::CARTINA);
+        int y = fondo(rapida::CARTINA) + 10;
+        std::uint64_t n = 660;
+        for (const std::string& r : punto_dell_ordine(d->righe_al_gradino(rapida_.gradino), "Compito"))
+            if (y < an.y + 372) scrivi(t, x0, y, r, n++), y += 13;
+        const double ora = d->ora[0] + d->ora[1] / 60.0;
+        char oo[8];
+        std::snprintf(oo, sizeof oo, "%02d:%02d", d->ora[0], d->ora[1]);
+        const int yl = an.y + 384, giorno = d->giorno_del_volo(false);
+        b10_.disegna(t, x0, yl, "ORE " + std::string(oo), tinta::S_NERO);
+        b7_.disegna(t, x1, yl + 2, luce_in_parole(giorno, ora), tinta::S_NERO, Allinea::destra);
+        disegna_fascia_luce(t, {x0, yl + 18, x1 - x0, 32}, giorno, ora);
+        int yr = yl + 68;
+        const auto riga = [&](const char* nome, const std::string& valore) {
+            b7_.disegna(t, x0, yr, nome, tinta::MATITA_ROSSA);
+            for (const std::string& q : fogli::a_capo_punti(b7_, valore, x1 - x0 - 72)) b7_.disegna(t, x0 + 72, yr, q, tinta::S_NERO), yr += 11;
+            yr += 1;
+        };
+        riga("CARICO", carico_in_parole(carico_consigliato_per(*d, rapida_.gradino)));
+        riga("TEMPO", d->regime.empty() ? "QUELLO DEL GIORNO: NEL BRIEFING" : nome_regime(d->regime));
+    }
+    if (!ed_messaggio_.empty()) b7_.disegna(t, mezzo_x(an), fondo(an) - 16, fogli::entro(b7_, ed_messaggio_, an.w - 24), tinta::MATITA_ROSSA, Allinea::centro);
 }
 
 // ---------- l'editor
