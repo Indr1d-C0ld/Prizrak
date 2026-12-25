@@ -37,27 +37,6 @@ constexpr double G = std::numbers::pi / 180.0;
 bool contiene_hpi(const std::vector<std::string>& v) { return std::find(v.begin(), v.end(), "hpi") != v.end(); }
 
 
-// nel registro le parole sono maiuscole come sull'HUD; nell'analisi battuta a macchina vanno minuscole, tranne le sigle
-std::string da_registro(const std::string& s) {
-    std::string out, prima;
-    std::size_t p = 0;
-    while (p < s.size()) {
-        std::size_t q = s.find(' ', p);
-        if (q == std::string::npos) q = s.size();
-        std::string w = s.substr(p, q - p);
-        static const char* SIGLE[] = {"KAB-500L", "KAB", "MIM-23B", "HPI", "PAR", "CWAR", "BCC", "ICC", "M35", "A1", "A2", "A3", "B1", "B2", "B3"};
-        bool sigla = prima == "SEZIONE" || prima == "sezione";   // «sezione A»
-        for (const char* k : SIGLE) sigla = sigla || w == k;
-        prima = w;
-        if (!sigla)
-            for (auto& ch : w) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        out += w;
-        if (q < s.size()) out += ' ';
-        p = q + 1;
-    }
-    return out;
-}
-
 }  // namespace
 
 ScenaMissione::~ScenaMissione() = default;
