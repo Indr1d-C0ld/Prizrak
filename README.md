@@ -259,13 +259,15 @@ La 1.0.0 è la *vertical slice* della [visione del progetto](docs/00_VISIONE.md)
 - **Editor delle missioni e partita veloce.**
 - **Gli MFD sul tablet Android** (in collaudo): i due display della cabina su un tablet in rete locale, comandati al tocco.
 
-![Gli MFD sul tablet](docs/immagini/mfd_tablet.png)
+![La cabina coi due MFD](docs/immagini/mfd_tablet.png)
+
+*I due MFD al centro del pannello, gli stessi che arrivano sul tablet: a sinistra la foto del satellite, a destra la torretta.*
 
 ## Che cosa viene dopo
 
-Quattro progetti sono scritti. La tela è a metà; degli obiettivi ci sono i primi due passi, il libretto e il catalogo:
+Quattro progetti sono scritti. La tela è quasi finita; degli obiettivi ci sono i primi due passi, il libretto e il catalogo:
 - **le statistiche e gli obiettivi** ([docs/17](docs/17_progetto_obiettivi_e_statistiche.md)): dopo il libretto (1.9.0), il catalogo dei 184 obiettivi e le loro spille (1.10.0), un quaderno nel gioco con obiettivi, ore, statistiche per missione, arma e avversario, e la telemetria di due voli a confronto;
-- **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0), la tela larga col cockpit a sei colonne (1.8.0), il resto della cabina (1.11.0) e i fogli prima del volo (1.12.0), restano debriefing, tavolo luminoso, vista divina ed editor, senza ingrandire i pixel;
+- **la tela a 960 × 540** ([docs/14](docs/14_progetto_tela_960x540.md)): dopo le azioni sul nastro (1.6.0), la misura unica (1.7.0), la tela larga col cockpit a sei colonne (1.8.0), il resto della cabina (1.11.0) e i fogli prima del volo (1.12.0), restano debriefing, tavolo luminoso, vista divina ed editor, senza ingrandire i pixel. Le immagini del debriefing e del tavolo in questa pagina sono ancora quelle a 640 × 480: si rifanno con la 1.13.0;
 - **la NATO guarda noi** ([docs/15](docs/15_progetto_simmetria_ricognizione.md)): i ricognitori e il satellite che cercano il Prizrak alla sua base, e tre missioni di ricognizione nuove;
 - **il mondo popolato** ([docs/16](docs/16_progetto_mondo_popolato.md)): unità aggiunte a lotti attorno alle missioni, senza spostare quelle che ci sono.
 
