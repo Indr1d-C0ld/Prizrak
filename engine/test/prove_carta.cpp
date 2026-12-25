@@ -112,10 +112,21 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
     v.passo(vista("carta"), DT);
     REQUIRE(v.vista() == "carta");
     const Rettangolo r = v.cockpit().zona("carta", "carta");
-    CHECK(r.w == 432);
-    CHECK(r.h == 440);
-    CHECK(v.area_carta().w == 432);
+    // 1.11.0 (nodo 113): la zona è 752 × 500; al livello 0 il teatro intero sta in un riquadro di 492, col foglio del piano accanto
+    CHECK(r.w == 752);
+    CHECK(r.h == 500);
+    CHECK(v.area_carta().w == CARTA_TEATRO_W);
+    CHECK(v.area_carta().h == 500);
     CHECK(v.carta_controllo().livello() == 0);
+    {
+        double mx0, my0, mx1, my1;
+        v.carta_controllo().mondo(v.area_carta().x, fondo(v.area_carta()), mx0, my0);
+        v.carta_controllo().mondo(destra(v.area_carta()), v.area_carta().y, mx1, my1);
+        CHECK(mx0 <= v.terreno().ovest() + v.carta_controllo().scala());
+        CHECK(my0 <= v.terreno().sud() + v.carta_controllo().scala());
+        CHECK(mx1 >= v.terreno().est() - v.carta_controllo().scala());
+        CHECK(my1 >= v.terreno().nord() - v.carta_controllo().scala());
+    }
 
     const auto vuoto = static_cast<std::uint8_t>(blocco::NERI + 1);
     Tela t;
@@ -125,6 +136,7 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
     // la rotella: la carta, non le zone del cockpit
     v.passo(rotella(r.x + 100, r.y + 100, true), DT);
     CHECK(v.carta_controllo().livello() == 1);
+    CHECK(v.area_carta().w == r.w);   // dal livello 1 tutta la zona
     CHECK(v.livello_ingrandimento() == 1);
     for (int i = 1; i < VistaCarta::LIVELLO_MAX; ++i) v.passo(rotella(r.x + 100, r.y + 100, true), DT);
     CHECK(v.carta_controllo().livello() == VistaCarta::LIVELLO_MAX);
@@ -167,7 +179,7 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
 
     // fuori dalla carta la rotella non la tocca, e lontano da F3 il destro torna la leva
     const int livello = v.carta_controllo().livello();
-    v.passo(rotella(r.x + 500, r.y + 200, true), DT);
+    v.passo(rotella(destra(r) + 60, r.y + 200, true), DT);
     CHECK(v.carta_controllo().livello() == livello);
     v.passo(vista("frontale"), DT);
     v.scegli_pagina(0, VoloProva::NAV);
@@ -183,12 +195,12 @@ TEST_CASE("carta F3: zoom, spostamento e clic stanno sul nastro: il volo si rif�
     m.passo(go, DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     m.passo(vista("carta"), DT);
-    m.passo(rotella(TAVOLA.x + 216, TAVOLA.y + 220, true), DT);
-    m.passo(rotella(TAVOLA.x + 216, TAVOLA.y + 220, true), DT);
+    m.passo(rotella(216, 220, true), DT);
+    m.passo(rotella(216, 220, true), DT);
     m.passo(trascina(30, -10), DT);
     double mx, my;
-    m.volo().carta_controllo().mondo(TAVOLA.x + 200.5, TAVOLA.y + 150.5, mx, my);
-    m.passo(clic(TAVOLA.x + 200, TAVOLA.y + 150), DT);
+    m.volo().carta_controllo().mondo(200.5, 150.5, mx, my);
+    m.passo(clic(200, 150), DT);
     const std::size_t punti = m.volo().rotta().size();
     REQUIRE(punti == 6);
     for (int i = 0; i < 30; ++i) m.passo(ComandiBanco{}, DT);

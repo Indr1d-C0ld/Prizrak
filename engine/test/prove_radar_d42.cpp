@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "comandi_prova.hpp"
 #include "aggancio.hpp"
 #include "difesa.hpp"
 #include "doctest.h"
@@ -525,15 +526,14 @@ TEST_CASE("radar D42: un nastro col radar acceso si registra e, rigiocato dal fi
     PilotaProva::regole(m.opzioni_gioco().regole);
     m.passo(invio(), DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
-    const Rettangolo z = m.volo().cockpit().zona("console_d", "radar_pannello");
-    REQUIRE(z.w > 0);
+    const PuntoTela pul = punto_comando(m.volo().cockpit(), "console_d", "radar_pannello", "pul");
     PilotaProva pilota;
     constexpr int PASSI = 60 * 110;
     double emesso_a_meta = 0.0;
     for (int i = 0; i < PASSI && m.fase() == ScenaMissione::Fase::volo; ++i) {
         ComandiBanco c = pilota.comandi(m.volo());
         if (i == 600) c.vista = "console_d";
-        if (i == 620 || i == 640) c.clic = {ClicSchermo::Tipo::sinistro, z.x + 150, z.y + 82};
+        if (i == 620 || i == 640) c.clic = {ClicSchermo::Tipo::sinistro, pul.x, pul.y};
         if (i == 660) c.vista = "frontale";
         m.passo(c, DT);
         if (i == 700) CHECK(m.volo().pul() == 2);

@@ -1440,6 +1440,7 @@ public:
     static constexpr int INQUADRATURA_ARMA = 6;
     int inquadratura_seguente(int attuale) const;   // quella dopo nel ciclo; l'arma solo se ce n'è una in volo
     const Cockpit& cockpit() const { return cockpit_; }
+    int scritte_fuori_riquadro() const { return fuori_riquadro_; }   // 1.11.0, per le prove: le scritte uscite dai riquadri di volo_viste.cpp
     Rettangolo area_torretta() const;           // dove si trascina l'immagine della torretta (mouse a sfera)
     Rettangolo area_sfera() const override { return area_torretta(); }
 
@@ -1492,6 +1493,15 @@ private:
     // la camera sull'asse del corpo, girata a destra e abbassata (gradi), sul rettangolo r
     Camera camera_corpo(const Posa& a, const Rettangolo& r, double destra, double giu) const;
     void disegna_mondo(Tela& t, const Camera& cam);
+    // 1.11.0 (nodo 113): i pezzi nuovi delle viste a tutta tela. Solo disegno
+    void disegna_lati_sensore(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s);        // F6: le due colonne accanto all'immagine
+    void disegna_foglio_piano(Tela& t, const Rettangolo& r, const Posa& a);                               // F3, al livello 0: il piano di volo e il profilo del terreno
+    void disegna_bordi_torretta(Tela& t, double az, double el);                                            // TV a pieno schermo: la scala d'azimut e i dati
+    void disegna_altro_mfd(Tela& t, int mfd, const Posa& a, double az, double el, const StrumentiVolo& s);   // l'MFD accanto a quello a pieno schermo
+    void torretta_a_parte(Tela& t, const Rettangolo& r, const Posa& a, double az, double el);              // l'immagine senza toccare il registratore né il tubo
+    void scrivi_in(Tela& t, const Carattere& f, const Rettangolo& r, int x, int y, const std::string& testo, int colore, Allinea al = Allinea::sinistra);
+    std::string avviso_canale_;                                                                             // che cosa manca al canale: lo scrive disegna_torretta
+    int fuori_riquadro_ = 0;                                                                                // scritte uscite dal loro riquadro: le conta la prova
     void disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, double az, double el);
     // la vista di adesso; disegna() ci aggiunge il registratore, se la torretta non era a schermo (0.72.2)
     void copia_pannelli(const Tela& t, const StrumentiVolo& s, const Posa& a, double az, double el);
@@ -3032,6 +3042,7 @@ private:
     int rotta_rientro_id_ = -1;                     // il punto per cui si è già rientrati
     int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
+    VistaCarta carta_intera() const;   // la carta F3 col teatro tutto dentro
     VistaCarta carta_, carta_640_;   // quella sullo schermo, e la stessa nel riquadro dei nastri fino alla 1.5.1 (nodo 110): le azioni le muovono insieme
     bool carta_segue_ = false, limite_vicino_ = false;
     FoglioCarta foglio_;

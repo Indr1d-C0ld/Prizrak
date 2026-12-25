@@ -54,12 +54,12 @@ Dice che cosa avete fatto voi, non se l'altro l'ha visto: quello lo dice il debr
 | MAYDAY | avete dato «emergenza» con le luci, **e in ogni altro caso**, anche da soli | Sono in pericolo | la serie 6 |
 
 **Come si dice** (0.84.3): nessun tasto nuovo. Sul pannello RADIO (`F8`) la leva **SOCCORSO** ha tre posizioni, scritte accanto:
-**SPE** spento, **ASC** ascolto (com'è di serie), **TRASM** ascolto e trasmissione; un clic gira fra le tre. Con la leva su
-**TRASM**, la radio accesa e la leva **SILENZIO abbassata**, il **tasto 5 delle manette** (`F8`, MANETTE, col mouse; capitolo 2,
-§2.8) parla su 121,5, sempre, con o senza un intercettore accanto. Con la leva su ASC o su SPE il tasto parla sul canale
+**SPENTO**, **ASCOLTO** (com'è di serie), **TRASMISSIONE** (ascolta e trasmette); un clic gira fra le tre. Con la leva su
+**TRASMISSIONE**, la radio accesa e la leva **SILENZIO abbassata**, il **tasto 5 delle manette** (`F8`, MANETTE, col mouse; capitolo 2,
+§2.8) parla su 121,5, sempre, con o senza un intercettore accanto. Con la leva su ASCOLTO o su SPENTO il tasto parla sul canale
 scelto, sempre.
 
-**La cabina dice prima che cosa direte:** con la leva su TRASM l'ultima riga in basso a sinistra dell'HUD è la frase pronta.
+**La cabina dice prima che cosa direte:** con la leva su TRASMISSIONE l'ultima riga in basso a sinistra dell'HUD è la frase pronta.
 
 | Sul vetro | Vuol dire |
 |---|---|

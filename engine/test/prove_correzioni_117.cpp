@@ -519,7 +519,7 @@ TEST_CASE("correzioni 1.9.0: ogni clic dello schermo di oggi, in ogni vista e in
     using A = AzioneInterfaccia::Tipo;
     const Cockpit cockpit(DATI_C117);
     const GeometriaClic g = geometria_schermo(cockpit);
-    const VistaCarta carta(0.0, 0.0, 200000.0, 180000.0, g.zona("carta", "carta"));
+    const VistaCarta carta(0.0, 0.0, 200000.0, 180000.0, {0, 0, CARTA_TEATRO_W, 500}, g.zona("carta", "carta"));
     std::set<std::tuple<int, std::string, int, int, double>> viste;   // ogni azione diversa una volta: il punto preciso e i metri non contano
     std::set<std::string> zone;
     int rifiutate = 0, diverse = 0;

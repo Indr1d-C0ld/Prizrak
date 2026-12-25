@@ -122,11 +122,6 @@ public:
     std::string tasto(std::string_view vista) const;       // «F1», «F7», …
     // Rettangolo di una zona di una vista («frontale», «mondo»); {0,0,0,0} se manca
     Rettangolo zona(std::string_view vista, std::string_view zona) const;
-    // Il riquadro della vista nella tela (1.8.0): tutta la tela, o la tavola di 640 × 480 delle viste non ancora ricomposte (F3, F6, F7, F8, F9). Attorno
-    // disegna_cornice() mette un fondo di cabina
-    Rettangolo riquadro(std::string_view vista) const;
-    // Il fondo di cabina attorno a un riquadro della tela: lamiera verniciata, giunti e rivetti, e il telaio del riquadro. Dentro non tocca niente
-    void disegna_cornice(Tela& t, const Rettangolo& riquadro) const;
 
     // Disegna la vista: pannelli, strumenti, cornici degli MFD e dell'HUD. Le zone «mondo», «hud», l'interno degli
     // MFD e «minacce» restano alla scena, che le disegna prima (mondo) o dopo (il resto).
@@ -149,6 +144,16 @@ public:
     // Disegna le fasce di tasti grandi con le etichette; colore: la rampa (blocco::AMBRA o blocco::HUD)
     void disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu, const std::array<EtichettaMfd, 10>& tasti,
                        int colore) const;
+    // Un pannello del frontale da solo, dove si vuole (1.11.0, accanto a un MFD a pieno schermo): «volo», «quadro_motori», «mfd_s», «mfd_d» com'è lì, senza
+    // l'interno; «striscia_pieno» è la riga con Ekran, arma e SPO-15
+    void disegna_zona(Tela& t, std::string_view zona, const Rettangolo& dove, const StrumentiVolo& s) const;
+    // I vetri delle due colonne della vista sensore (1.11.0), relativi a «lato_s» e «lato_d»: lamiera e nomi li fa disegna(), i valori la scena
+    struct LatiSensore {
+        static constexpr Rettangolo PIANTA{10, 20, 88, 76}, AZIMUT{10, 100, 88, 15}, AZ{10, 119, 88, 15}, EL{10, 137, 88, 15}, CANALE{10, 188, 88, 15}, CAMPO{10, 218, 88, 15},
+            AVVISO{10, 248, 88, 15}, STATO{10, 292, 88, 15}, IDENTITA{10, 311, 88, 15};
+        static constexpr Rettangolo LASER{10, 20, 88, 15}, CALORE{16, 42, 22, 100}, DISTANZA{10, 188, 88, 15}, IMPATTO{10, 218, 88, 15}, ARMA{10, 262, 88, 15}, RIMASTE{10, 281, 88, 15},
+            BOMBE{10, 300, 88, 31};
+    };
     // Livello massimo di una zona secondo [ingrandimento]: 1 solo nella sua vista, 2 anche a 2×, 3 anche a pieno schermo
     int livello_massimo(std::string_view vista, std::string_view zona) const;
     // La zona ingrandibile sotto il punto; vuota se non ce n'è
@@ -245,7 +250,6 @@ private:
         std::string id, nome, tasto;
         std::vector<Zona> zone;
         Sguardo sguardo;
-        Rettangolo riquadro;
     };
     const Vista* vista(std::string_view id) const;
     void disegna_vista(Tela& t, std::string_view vista, const StrumentiVolo& s, std::vector<RiquadroPannello>* riquadri, bool senza_scritte) const;
@@ -255,7 +259,8 @@ private:
     void prepara_geometria();
     void prepara_fondi();
     void prepara_vetri();
-    Tela fondo_motori_{160, 168}, fondo_armi_{160, 168}, fondo_striscia_{960, 48}, fondo_cabina_;   // disegnati una volta sola: vernice, ghiere, lamiera
+    Tela fondo_motori_{160, 168}, fondo_armi_{160, 168}, fondo_striscia_{960, 48};   // disegnati una volta sola: vernice, ghiere, lamiera
+    std::map<std::string, Tela, std::less<>> fondi_viste_;   // nodo 113: F6, F7, F8 e F9 per intero, coi pannelli al loro posto
     // Le parti piene della calotta e il ciglio, vista per vista: i tratti di riga che coprono, coi loro colori
     struct Fermo {
         struct Tratto {

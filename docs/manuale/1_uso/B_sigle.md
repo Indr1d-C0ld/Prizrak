@@ -41,7 +41,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ARK** | Il radiogoniometro automatico sui radiofari | MFD NAV | 4 |
 | **ARM.**, **INSER.** | L'armamento inserito | pann. `F1`, `F7` | 9 |
 | **ARR**, **MIN**, **MAX**, **PC** | Le posizioni della manetta: arresto, minimo, massimo, postbruciatore | pann. `F8` | 3 |
-| **ASC**, **TRASM**, **GUARDIA** | Dalla 0.84.3, le posizioni della leva SOCCORSO: ascolto del 121,5, e ascolto e trasmissione (la terza è SPE, spento). GUARDIA, sotto la leva, è l'ascolto di guardia sulla frequenza d'emergenza. Fino alla 0.84.2 sotto la leva c'era ASCOLTO | pann. `F8` | 2, 12 |
+| **ASC**, **TRASM**, **GUARDIA** | Dalla 0.84.3, le posizioni della leva SOCCORSO: ascolto del 121,5, e ascolto e trasmissione (la terza è SPE, spento). GUARDIA, sotto la leva, è l'ascolto di guardia sulla frequenza d'emergenza. Fino alla 0.84.2 sotto la leva c'era ASCOLTO. Dalla 1.11.0 sono scritte per intero | pann. `F8` | 2, 12 |
 | **ASSERV**, **SERV**, **VAI** | Asservimento: la torretta va dove dice la lista | MFD TV, BERS | 7 |
 | **ATT** | Sull'HUD, il modo d'attacco; sul selettore del calcolatore, come NAV (§2.9); sul disturbo, l'attesa: si scalda e non emette (capitolo 10, §10.12) | HUD, pann. `F9` | 3, 4 |
 | **AUT** | Automatico: baie, sportello, sequenza dei serbatoi, registratore | pann. | 2, 9 |
@@ -315,8 +315,8 @@ dieci dell'angolo, e una è nuova.
 | **SONDA: / TROPPO VELOCI** | Oltre 700 km/h indicati con lo sportello della sonda aperto. Nel registro «SONDA: TROPPO VELOCI, OLTRE 700 KM/H» | HUD, registro | 16 (§16.2) |
 | **SPORTELLO SONDA / DEFORMATO** | Oltre 800 km/h con lo sportello aperto: non si chiude più fino a terra. Nel registro «SPORTELLO DELLA SONDA DEFORMATO: NON SI CHIUDE PIÙ»; sull'Ekran «SPORTELLO SONDA» | HUD, registro, Ekran | 16 (§16.2) |
 | **SONDA / BLOCCATA** | La sonda non esce (un guasto d'usura, dal decollo). Nel registro «SONDA: NON ESCE, BLOCCATA»; sull'Ekran «SONDA BLOCCATA» finché la leva è su | HUD, registro, Ekran | 16 (§16.2) |
-| **СЦЕПКА** (spia) | Dalla 0.90.1, la spia gialla sotto BARIC.: il cestello della cisterna è sulla sonda | `F7`, MOTORI E CARBURANTE, gruppo CARBURANTE | 16 (§16.11) |
-| **TRAVASO +n KG** | Dalla 0.90.1, in piccolo sotto il display TOT: i chili passati dalla sonda in questa sortita; solo se qualcosa è passato | `F7`, MOTORI E CARBURANTE | 16 (§16.11) |
+| **СЦЕПКА** (spia) | Dalla 0.90.1, la spia gialla sotto BARIC.: il cestello della cisterna è sulla sonda | `F7`, CARBURANTE | 16 (§16.11) |
+| **TRAVASO +n KG** | Dalla 0.90.1, in piccolo accanto al totale: i chili passati dalla sonda in questa sortita; solo se qualcosa è passato | `F7`, CARBURANTE | 16 (§16.11) |
 | **СЦЕПКА** (sul vetro) | Dalla 0.90.1, l'aggancio col cestello. Nel registro «СЦЕПКА: AGGANCIATI, CHIUSURA n M/S» | HUD, registro | 16 (§16.13) |
 | **DISTACCO** | Il cestello s'è sfilato arretrando. Nel registro «DISTACCO, ARRETRANDO A n M/S» | HUD, registro | 16 (§16.14) |
 | **NIENTE AGGANCIO** | Un tentativo fallito: fuori dalla bocca, chiusura troppo lenta o di traverso. Nel registro «CESTELLO: NIENTE AGGANCIO, …» col perché | HUD, registro | 16 (§16.13) |
@@ -348,6 +348,25 @@ scritta intera. Le sigle dell'HUD e degli MFD non sono cambiate: lì «spento» 
 | **FRED**, **CALD** | **FREDDO**, **CALDO** | `F9`, OSSIGENO |
 | **ACC.** sotto la leva POMPA | **ACC**, come le leve dei motori: la leva è la pompa d'accensione, e su è accesa | `F8`, AVVIAMENTO |
 | «RADAR EMISS.», «CAMPO TORR.» nella legenda delle manette | «RADAR EMISSIONE», «CAMPO TORRETTA» | `F8`, MANETTE |
+
+**Con la 1.11.0** `F7`, `F8` e `F9` hanno posto per le parole intere. Queste sigle sui pannelli non ci sono più (alcune restano nelle colonne di `F1` e sugli MFD):
+
+| Fino alla 1.10.0 | Dalla 1.11.0 | Dove |
+|---|---|---|
+| **INSER. ARM.**, **STAZ.**, **SPORT.**, **CHI**, **APR** (sportello) | ARMAMENTO INSERITO, STAZIONE, SPORTELLO, CHIUSO, APERTO | `F7`, ARMI. In `F1` INSER. ARM. resta |
+| **SEQ.**, **TOT** | SEQUENZA, TOTALE | `F7`, CARBURANTE; `F8`, POMPE |
+| **MOT 1**, **MOT 2**, **ACCENS.** | MOTORE 1, MOTORE 2, ACCENSIONE | `F8`, AVVIAMENTO |
+| **PROGR.** | PROGRAMMA | `F8`, CONTROMISURE |
+| **FORMAZ.** | FORMAZIONE | `F8`, LUCI |
+| **SPE**, **ASC**, **TRASM** (soccorso) | SPENTO, ASCOLTO, TRASMISSIONE | `F8`, RADIO |
+| **CARR. EM.** | CARRELLO, EMERGENZA | `F8`, accanto alle manette |
+| **PR-**, **PR+**, **CORR**, **ATT**, **RIT** | PRECEDENTE, PROSSIMO, CORREZIONE, ATTACCO, RITORNO | `F9`, NAVIGAZIONE |
+| **POT.RID** | POTENZA RIDOTTA | `F9`, RADAR. Sulla pagina MET resta POT.RID |
+| **SPE**, **ATT**, **ING**, **DIST.**, **LOCALIZZ.** | SPENTO, ATTESA, INGANNO, DISTURBATORE, LOCALIZZATORE | `F9`, GUERRA ELETTRONICA |
+| **GEN 1**, **GEN 2**, **BATT.** | GENERATORE 1, GENERATORE 2, BATTERIA | `F9`, ELETTRICO. In `F1` GEN e BATT. restano |
+| **PRESSUR.**, **REG.** | PRESSURIZZAZIONE; la leva del registratore scrive le posizioni, AUT e SPENTO | `F9`, OSSIGENO e REGISTRATORE |
+
+Nuove, sul selettore MODO del radar: **MET**, **KON**, **ZEM**, **SNO** (METEO, KONTUR, ZEMLIA, SNOS), che prima si leggevano solo una alla volta.
 
 Restano due sigle che si somigliano e dicono cose diverse: **AUT** (automatico: baie, sportello, sequenza, registratore) e **AUT.**
 col punto (l'autenticazione, accanto alle quattro ruote della radio); **NAV** (il modo del calcolatore e la pagina dell'MFD) e

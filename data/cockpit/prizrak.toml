@@ -263,8 +263,7 @@ console_d = 2
 # --- viste dello schermo 960×540: zone in pixel ---
 # Le zone nuove stanno a coordinate multiple di 4, salvo il vetro dell'HUD. Dei pannelli di prima è multiplo di 4 lo spostamento: il retino è di 4×4 e
 # fermo sullo schermo, e così un pannello spostato resta identico, punto per punto (docs/14 §4.2).
-# `riquadro`: le viste non ancora ricomposte per la tela larga (F3, F6, F7, F8, F9: nodo 113) sono quelle di 640×480 spostate di (+160, +28); il
-# riquadro è il loro posto, e attorno c'è un fondo di cabina. Senza riquadro la vista riempie la tela.
+# Dalla 1.11.0 ogni vista di volo è composta per tutta la tela.
 
 [[vista]]
 id = "frontale"
@@ -317,41 +316,44 @@ zone = [
 id = "sensore"
 nome = "Sensore a pieno schermo"
 tasto = "F6"
-riquadro = [160, 28, 640, 480]
+# l'immagine ha il rapporto di prima della 1.11.0 (640 × 372): la torretta non vede un grado in più, né in orizzontale né in verticale
 zone = [
-  ["tasti_su", 160, 28, 640, 40, "tasti dell'MFD"],
-  ["immagine", 160, 68, 640, 372, "TV, BL o IR"],
-  ["striscia", 160, 440, 640, 28, "Ekran, V, H, carburante, SPO-15"],
-  ["tasti_giu", 160, 468, 640, 40, "tasti dell'MFD"],
+  ["tasti_su", 0, 0, 960, 40, "tasti dell'MFD"],
+  ["lato_s", 0, 40, 108, 432, "brandeggio, campo e canale (1.11.0)"],
+  ["immagine", 108, 40, 744, 432, "TV, BL o IR"],
+  ["lato_d", 852, 40, 108, 432, "laser, distanza e arma (1.11.0)"],
+  ["striscia", 0, 472, 960, 28, "Ekran, V, H, carburante, SPO-15"],
+  ["tasti_giu", 0, 500, 960, 40, "tasti dell'MFD"],
 ]
 
 [[vista]]
 id = "carta"
 nome = "Carta a pieno schermo"
 tasto = "F3"
-riquadro = [160, 28, 640, 480]
+# a tutto il teatro la carta è larga 492 (carta_teatro) e accanto c'è il foglio del piano di volo; dal primo ingrandimento prende tutta la zona
 zone = [
-  ["carta", 160, 28, 432, 440, "carta di controllo: tutto il teatro, zoom e spostamento"],
-  ["carta_lato", 592, 28, 208, 440, "margine del foglio: scala, legenda, limite della zona, registro"],
-  ["striscia", 160, 468, 640, 40, "SPO-15, V, H, carburante"],
+  ["carta", 0, 0, 752, 500, "carta di controllo: tutto il teatro, zoom e spostamento"],
+  ["carta_lato", 752, 0, 208, 500, "margine del foglio: scala, legenda, limite della zona, registro"],
+  ["striscia", 0, 500, 960, 40, "SPO-15, V, H, carburante"],
 ]
 
 [[vista]]
 id = "basso"
 nome = "Pannello completo (sguardo in basso)"
 tasto = "F7"
-riquadro = [160, 28, 640, 480]
 zone = [
-  ["mondo", 160, 28, 640, 62, "vista esterna sopra la palpebra"],
-  ["palpebra", 160, 90, 640, 12, "Ekran, spie generali"],
-  ["volo", 160, 102, 160, 168, "strumenti di volo"],
-  ["mfd_s", 320, 102, 160, 168, "MFD sinistro"],
-  ["mfd_d", 480, 102, 160, 168, "MFD destro"],
-  ["minacce", 640, 102, 160, 168, "minacce e firma"],
-  ["armi", 160, 270, 160, 150, "armamento e carrello"],
-  ["motori", 320, 270, 320, 150, "motori e carburante"],
-  ["riserva", 640, 270, 160, 150, "strumenti di riserva"],
-  ["cloche", 420, 420, 120, 88, "cloche e tasti"],
+  ["mondo", 0, 0, 960, 64, "vista esterna sopra la palpebra"],
+  ["palpebra", 0, 64, 960, 12, "Ekran, spie generali"],
+  ["quadro_motori", 0, 76, 160, 168, "giri, gas, serbatoi, idraulica e olio"],
+  ["volo", 160, 76, 160, 168, "strumenti di volo"],
+  ["mfd_s", 320, 76, 160, 168, "MFD sinistro"],
+  ["mfd_d", 480, 76, 160, 168, "MFD destro"],
+  ["minacce", 640, 76, 160, 168, "minacce e firma"],
+  ["quadro_armi", 800, 76, 160, 168, "stazioni, baie, SAU, canale e ora"],
+  ["armi", 0, 244, 320, 152, "armamento e carrello: i comandi"],
+  ["motori", 320, 244, 320, 152, "sinottico del carburante, antincendio"],
+  ["riserva", 640, 244, 320, 152, "strumenti di riserva"],
+  ["cloche", 420, 396, 120, 144, "cloche e tasti"],
 ]
 
 [[vista]]
@@ -359,15 +361,14 @@ id = "console_s"
 nome = "Console sinistra"
 tasto = "F8"
 sguardo = [-75.0, 2.0]
-riquadro = [160, 28, 640, 480]
 zone = [
-  ["mondo", 160, 28, 640, 120, "fianco sinistro fuori"],
-  ["manette", 200, 168, 150, 300, "manette e tasti"],
-  ["avviamento", 370, 168, 190, 90, "avviamento motori"],
-  ["carburante_pompe", 580, 168, 200, 90, "pompe e sequenza"],
-  ["contromisure", 370, 278, 190, 90, "contromisure"],
-  ["luci", 580, 278, 200, 90, "luci"],
-  ["radio", 370, 388, 410, 100, "radio R-862"],
+  ["mondo", 0, 0, 960, 148, "fianco sinistro fuori"],
+  ["manette", 16, 164, 288, 364, "manette e tasti"],
+  ["avviamento", 320, 164, 304, 108, "avviamento motori"],
+  ["carburante_pompe", 640, 164, 304, 108, "pompe e sequenza"],
+  ["contromisure", 320, 284, 304, 108, "contromisure"],
+  ["luci", 640, 284, 304, 108, "luci"],
+  ["radio", 320, 404, 624, 124, "radio R-862"],
 ]
 
 [[vista]]
@@ -375,14 +376,13 @@ id = "console_d"
 nome = "Console destra"
 tasto = "F9"
 sguardo = [75.0, 2.0]
-riquadro = [160, 28, 640, 480]
 zone = [
-  ["mondo", 160, 28, 640, 120, "fianco destro fuori"],
-  ["navigazione_pnk", 180, 168, 200, 100, "navigazione"],
-  ["radar_pannello", 400, 168, 180, 100, "radar e inseguimento del terreno"],
-  ["guerra_elettronica", 600, 168, 180, 100, "guerra elettronica"],
-  ["iff", 180, 288, 200, 90, "IFF"],
-  ["sensori_alimentazione", 400, 288, 180, 90, "sensori"],
-  ["elettrico", 600, 288, 180, 90, "elettrico"],
-  ["ossigeno", 180, 398, 600, 90, "ossigeno e condizionamento"],
+  ["mondo", 0, 0, 960, 148, "fianco destro fuori"],
+  ["navigazione_pnk", 16, 164, 304, 108, "navigazione"],
+  ["radar_pannello", 328, 164, 304, 108, "radar e inseguimento del terreno"],
+  ["guerra_elettronica", 640, 164, 304, 108, "guerra elettronica"],
+  ["iff", 16, 284, 304, 108, "IFF"],
+  ["sensori_alimentazione", 328, 284, 304, 108, "sensori"],
+  ["elettrico", 640, 284, 304, 108, "elettrico"],
+  ["ossigeno", 16, 404, 928, 124, "ossigeno e condizionamento"],
 ]

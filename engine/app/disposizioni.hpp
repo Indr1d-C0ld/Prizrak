@@ -4,8 +4,8 @@
 //
 // Le schermate a terra (ordini, briefing, carico, opzioni, partita veloce, editor, addestramento, debriefing, tavolo luminoso, fascicolo) sono
 // composte su una TAVOLA di 640 × 480, che sta in mezzo alla tela: (+160, +28). Dalla 1.8.0 la tela è più grande, e loro restano com'erano, intere e coi
-// loro clic, finché il loro nodo non le ricompone: allora il foglio si ricava dalla TELA, e questa misura sparisce da sé. Lo stesso vale in volo per
-// F3, F6, F7, F8, F9 e un MFD a pieno schermo: il loro riquadro sta in data/cockpit/prizrak.toml ed è la stessa tavola.
+// loro clic, finché il loro nodo non le ricompone: allora il foglio si ricava dalla TELA, e questa misura sparisce da sé. In volo nessuna vista ci sta più
+// dalla 1.11.0 (nodo 113).
 
 #include "grafica/tela.hpp"
 
@@ -27,19 +27,24 @@ inline constexpr Rettangolo TAVOLA = in(TELA, (TELA.w - TAVOLA_W) / 2 / 4 * 4, (
 
 // --- in volo ---
 
-// un MFD a pieno schermo: i tasti in due fasce sopra e sotto, la pagina in mezzo. In cornice fino al nodo 113
-inline constexpr int PIENO_FASCIA = 40;
-inline constexpr Rettangolo PIENO_SU = in(TAVOLA, 0, 0, TAVOLA_W, PIENO_FASCIA), PIENO_GIU = in(TAVOLA, 0, TAVOLA_H - PIENO_FASCIA, TAVOLA_W, PIENO_FASCIA),
-    PIENO_PAGINA = in(TAVOLA, 0, PIENO_FASCIA, TAVOLA_W, TAVOLA_H - 2 * PIENO_FASCIA);
+// un MFD a pieno schermo (1.11.0): i tasti in due fasce sopra e sotto, la pagina in mezzo a cinque volte. Accanto, dal vivo, l'altro MFD intero a due
+// volte, e sotto di lui i dati di volo: le due colonne del frontale, volo e motori, e una striscia
+inline constexpr int PIENO_FASCIA = 40, PIENO_W = 640;
+inline constexpr Rettangolo PIENO_SU = in(TELA, 0, 0, PIENO_W, PIENO_FASCIA), PIENO_GIU = in(TELA, 0, TELA.h - PIENO_FASCIA, PIENO_W, PIENO_FASCIA),
+    PIENO_PAGINA = in(TELA, 0, PIENO_FASCIA, PIENO_W, TELA.h - 2 * PIENO_FASCIA);
+// l'immagine della torretta o del cercatore: 640 × 400, il campo di sempre in orizzontale e in verticale; sopra la scala d'azimut, sotto i dati
+inline constexpr Rettangolo PIENO_IMMAGINE = in(PIENO_PAGINA, 0, 28, PIENO_W, 400);
+inline constexpr Rettangolo PIENO_ALTRO = in(TELA, PIENO_W, 0, 320, 336), PIENO_VOLO = in(TELA, PIENO_W, 336, 160, 168), PIENO_MOTORI = in(TELA, PIENO_W + 160, 336, 160, 168),
+    PIENO_STRISCIA = in(TELA, PIENO_W, 504, 320, 36);
 // il blocco appunti in cabina: in alto a destra
 inline constexpr Rettangolo BLOCCO_APPUNTI = in(TELA, TELA.w - 268, 8, 262, 206);
 // lo schianto: la scritta sul mondo (in una vista senza mondo, un po' sopra la metà)
-inline constexpr int SCHIANTO_W = 400, SCHIANTO_H = 32, SCHIANTO_Y = mezzo_y(TAVOLA) - 20;
-// la striscia del compito (esercizi e tratti da volare): cresce verso l'alto, sotto l'HUD e sopra il cruscotto; finisce tanto sopra la palpebra del frontale.
-// Nelle viste in cornice, a tanto dalla cima del riquadro
-inline constexpr int STRISCIA_COMPITO_SOPRA = 4, STRISCIA_COMPITO_CORNICE = 296;
-// il punto della carta F3 su cui stringono i comandi di prova (--carta, la regia): in mezzo al suo riquadro, sopra la striscia
-inline constexpr int CARTA_PROVA_X = TAVOLA.x + TAVOLA_W / 2, CARTA_PROVA_Y = TAVOLA.y + (TAVOLA_H - 40) / 2;
+inline constexpr int SCHIANTO_W = 400, SCHIANTO_H = 32, SCHIANTO_Y = mezzo_y(TELA) - 20;
+// la striscia del compito (esercizi e tratti da volare): cresce verso l'alto e finisce tanto sopra il bordo di sotto del mondo, della carta o dell'immagine
+// (scena_addestramento.cpp, posto_compito)
+inline constexpr int STRISCIA_COMPITO_SOPRA = 4;
+// il punto della carta F3 su cui stringono i comandi di prova (--carta, la regia): il mezzo del teatro intero, che al livello 0 è largo CARTA_TEATRO_W
+inline constexpr int CARTA_TEATRO_W = 492, CARTA_PROVA_X = CARTA_TEATRO_W / 2, CARTA_PROVA_Y = 250;
 
 // --- il replay: la vista divina ---
 

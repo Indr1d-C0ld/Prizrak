@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "geometria_nastro_640.hpp"
+#include "comandi_prova.hpp"
 #include "doctest.h"
 #include "grafica/cockpit.hpp"
 #include "grafica/palette.hpp"
@@ -338,24 +339,27 @@ TEST_CASE("pannelli scritte: una parola ha una sola abbreviazione, e le forme sc
 TEST_CASE("pannelli scritte: la tabella dei comandi segue il disegno, e quella d'allora resta per i nastri di prima") {
     const Cockpit c(DATI);
     using T = Cockpit::TipoElemento;
-    // le due tabelle hanno gli stessi comandi, nello stesso ordine, dello stesso tipo: cambia solo dove stanno. Le due colonne della 1.8.0 e la palpebra
-    // larga 960 sono in più: si tolgono dal confronto
+    // le due tabelle hanno gli stessi comandi, dello stesso tipo, nello stesso pannello: cambia dove stanno (e dalla 1.11.0 in che ordine). Un comando
+    // d'allora non sparisce mai: un nastro lo nomina
+    const std::vector<Cockpit::ElementoPannello>& tutti = Cockpit::elementi();
     std::vector<Cockpit::ElementoPannello> ora;
-    for (const auto& e : Cockpit::elementi())
-        if (e.zona != "quadro_motori" && e.zona != "quadro_armi" && e.zona_w != LARGHEZZA_TELA) ora.push_back(e);
-    const auto& allora = Cockpit::elementi_0830();
-    REQUIRE(ora.size() == allora.size());
     int spostati = 0;
-    for (std::size_t i = 0; i < ora.size(); ++i) {
-        CAPTURE(ora[i].id);
-        CHECK(ora[i].id == allora[i].id);
-        CHECK(ora[i].zona == allora[i].zona);
-        CHECK(ora[i].tipo == allora[i].tipo);
-        // (0.84.3: la leva SOCCORSO ha una posizione in più, nello stesso rettangolo; per i nastri di prima resta a due)
-        if (ora[i].id == "soccorso") CHECK((ora[i].posizioni == 3 && allora[i].posizioni == 2));
-        else CHECK(ora[i].posizioni == allora[i].posizioni);
-        CHECK(ora[i].iniziale == allora[i].iniziale);
-        spostati += ora[i].x != allora[i].x || ora[i].y != allora[i].y || ora[i].w != allora[i].w || ora[i].h != allora[i].h;
+    for (const auto& a : Cockpit::elementi_0830()) {
+        CAPTURE(a.id);
+        CAPTURE(a.zona);
+        const auto e = std::find_if(tutti.begin(), tutti.end(), [&](const auto& q) { return q.id == a.id && q.zona == a.zona; });
+        // gli strumenti che la 1.11.0 ha lasciato alla colonna MOTORI, nella stessa vista: si leggono lì
+        if (e == tutti.end()) {
+            CHECK((a.zona == "motori" && a.tipo == T::strumento));
+            CHECK(std::any_of(tutti.begin(), tutti.end(), [&](const auto& q) { return q.zona == "quadro_motori" && q.tipo == T::strumento; }));
+            continue;
+        }
+        CHECK(e->tipo == a.tipo);
+        // (0.84.3: la leva SOCCORSO ha una posizione in più; per i nastri di prima resta a due)
+        if (a.id == "soccorso") CHECK((e->posizioni == 3 && a.posizioni == 2));
+        else CHECK(e->posizioni == a.posizioni);
+        CHECK(e->iniziale == a.iniziale);
+        spostati += e->x != a.x || e->y != a.y || e->w != a.w || e->h != a.h;
     }
     CHECK(spostati > 20);
     ora = Cockpit::elementi();
@@ -402,11 +406,12 @@ TEST_CASE("pannelli scritte: la tabella dei comandi segue il disegno, e quella d
     const Rettangolo z = c.zona("console_d", "radar_pannello");
     CHECK(c.comando_sotto("console_d", z.x + 124, z.y + 48, nullptr, true).id == "pot_rid");
     CHECK(c.comando_sotto("console_d", z.x + 124, z.y + 48).id != "pot_rid");
-    CHECK(c.comando_sotto("console_d", z.x + 113, z.y + 48).id == "pot_rid");
+    const PuntoTela pot = punto_comando(c, "console_d", "radar_pannello", "pot_rid"), sport = punto_comando(c, "basso", "armi", "sportello");
+    CHECK(c.comando_sotto("console_d", pot.x, pot.y).id == "pot_rid");
     const Rettangolo a = c.zona("basso", "armi");
     CHECK(c.comando_sotto("basso", a.x + 139, a.y + 47, nullptr, true).id == "sportello");
-    CHECK(c.comando_sotto("basso", a.x + 139, a.y + 47).id.empty());
-    CHECK(c.comando_sotto("basso", a.x + 96, a.y + 74).id == "sportello");
+    CHECK(c.comando_sotto("basso", a.x + 139, a.y + 47).id != "sportello");
+    CHECK(c.comando_sotto("basso", sport.x, sport.y).id == "sportello");
 }
 
 TEST_CASE("pannelli scritte: coi nastri di prima (regola pannelli_0831 spenta) il clic cade sul comando d'allora; di serie su quello di adesso") {

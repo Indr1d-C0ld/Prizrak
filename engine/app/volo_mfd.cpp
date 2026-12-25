@@ -1,7 +1,7 @@
 // Le pagine degli MFD coi loro tasti e l'ingrandimento delle zone del cockpit (nodo 7; concept 02 §4.3, telaio §4.1).
 //
 // Ogni pagina si disegna su una griglia di 128×90 a fosforo 5×7, come nelle tavole C1 e C2; nell'MFD si copia uguale, a
-// pieno schermo ogni pixel diventa 4×4. L'ingrandimento a 2× raddoppia i pixel già disegnati, quindi vale per ogni zona.
+// pieno schermo ogni pixel diventa 5×5 (4×4 fino alla 1.10.0). L'ingrandimento a 2× raddoppia i pixel già disegnati, quindi vale per ogni zona.
 // Pagine e livelli non toccano la simulazione: un tasto che agisce sui sistemi diventa un comando del passo (laser, baie,
 // campo, asservimento), come se fosse arrivato dal suo tasto.
 
@@ -12,6 +12,7 @@
 #include <numbers>
 
 #include "grafica/tela.hpp"
+#include "tavolo.hpp"
 #include "testo.hpp"
 #include "volo_prova.hpp"
 
@@ -52,11 +53,22 @@ bool VoloProva::mfd_pieno(int mfd) const { return ingr_.livello == 3 && ingr_.zo
 void VoloProva::disegna_mfd_pieno(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s) {
     const int n = mfd_pieno(0) ? 0 : 1;
     t.riempi(blocco::NERI);
-    cockpit_.disegna_cornice(t, TAVOLA);
     cockpit_.disegna_fasce(t, PIENO_SU, PIENO_GIU, s.tasti_mfd[n], n == 0 ? blocco::HUD : blocco::AMBRA);
-    if (n == 1 && pagina_[1] == TV) disegna_torretta(t, PIENO_PAGINA, a, az, el);
+    if (n == 1 && pagina_[1] == TV) {
+        disegna_torretta(t, PIENO_IMMAGINE, a, az, el);
+        disegna_bordi_torretta(t, az, el);
+    }
     else if (n == 0 && pagina_[0] == CART) disegna_mfd_carta(t, PIENO_PAGINA, a);
     else disegna_pagina(t, PIENO_PAGINA, n, a);
+    // accanto: i dati di volo, le stesse colonne del frontale, e l'altro MFD
+    cockpit_.disegna_zona(t, "volo", PIENO_VOLO, s);
+    cockpit_.disegna_zona(t, "quadro_motori", PIENO_MOTORI, s);
+    cockpit_.disegna_zona(t, "striscia_pieno", PIENO_STRISCIA, s);
+    if (notte_ && uv_ == 0)
+        for (int y = PIENO_VOLO.y; y < TELA.h; ++y)
+            for (int x = PIENO_VOLO.x; x < TELA.w; ++x)
+                if (BAYER4[y & 3][x & 3] < 14) t.pixel(x, y, blocco::NERI);
+    disegna_altro_mfd(t, 1 - n, a, az, el, s);
 }
 
 void VoloProva::indietro() {
@@ -1804,7 +1816,7 @@ void VoloProva::disegna_ingrandimento(Tela& t) {
     if (fi.x > 0 || fi.y > 0) t.cornice(std::max(fi.x - 1, 0), std::max(fi.y - 1, 0), std::min(fi.w + 2, LARGHEZZA_TELA), std::min(fi.h + 2, ALTEZZA_TELA), blocco::NERI);
     static const std::map<std::string, const char*, std::less<>> NOMI = {
         {"mfd_s", "MFD SINISTRO"}, {"mfd_d", "MFD DESTRO"}, {"volo", "STRUMENTI DI VOLO"}, {"minacce", "MINACCE E FIRMA"},
-        {"palpebra", "PALPEBRA"}, {"motori", "MOTORI E CARBURANTE"}, {"armi", "ARMAMENTO"}, {"riserva", "STRUMENTI DI RISERVA"}, {"quadro_motori", "MOTORI"}, {"quadro_armi", "ARMI E SAU"}};
+        {"palpebra", "PALPEBRA"}, {"motori", "CARBURANTE E ANTINCENDIO"}, {"armi", "ARMI E CARRELLO"}, {"riserva", "STRUMENTI DI RISERVA"}, {"quadro_motori", "MOTORI"}, {"quadro_armi", "ARMI E SAU"}};
     const auto it = NOMI.find(ingr_.zona);
     const std::string testo = std::string(it != NOMI.end() ? it->second : "CONSOLE") + " ×2 · ESC TORNA";
     const int w = b7_.misura(testo) + 6, y = fi.y >= 11 ? fi.y - 11 : fi.y + fi.h;

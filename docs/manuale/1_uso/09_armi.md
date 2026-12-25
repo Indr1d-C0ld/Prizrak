@@ -335,7 +335,7 @@ e l'interfaccia di serie.
 *Dalla 0.76 (nodo 76, regola `aggancio_076`; `docs/08_progetto_puntamento_e_cannone.md` §5). I numeri senza fonte sono PROPOSTA DI
 GIOCO o STIMA, come scritto.*
 
-**La stazione.** Il selettore **STAZ.** del pannello ARMAMENTO (F7), che prima non era collegato, e il tasto **ARMA** della
+**La stazione.** Il selettore **STAZIONE** del pannello ARMI (F7), che prima non era collegato, e il tasto **ARMA** della
 pagina ARMA scelgono la stazione: **B1**, **B2**, **L** (le due laterali insieme) o **CAN** (il cannone). L'arma è quella della
 stazione; se la stazione è vuota, la prossima che ha qualcosa, B1, B2, poi le laterali. Così, con due KAB-500L, dopo la prima
 tocca alla seconda come prima. L'HUD scrive in alto a sinistra il modo, «ATT-ZEM», e l'arma con quante ne restano: «KAB-500L×2» sotto il modo, oppure, se il nome non sta in dieci lettere, «FAB-500 M-62×3» in testa alle righe di stato in basso a destra (dalla 0.80.1; capitolo 3, §3.5).
@@ -1259,7 +1259,7 @@ inventato, sul precedente vero delle baie laterali dell'F-22 (volume 3, capitolo
 
 ### 9.17.2 Il gesto: due volte il pulsante di lancio
 
-Scegliete la stazione (`STAZ.` sul pannello `F7`, o `ARMA` sulla pagina ARMA): **L** per i missili delle laterali, **B1** o **B2** per
+Scegliete la stazione (`STAZIONE` sul pannello `F7`, o `ARMA` sulla pagina ARMA): **L** per i missili delle laterali, **B1** o **B2** per
 l'R-27R. L'HUD passa in **ATT-VOZ**.
 
 **R-73 e R-60M:**

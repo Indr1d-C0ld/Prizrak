@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "comandi_prova.hpp"
 #include "danni_mondo.hpp"
 #include "nucleo/radar.hpp"
 #include "doctest.h"
@@ -1437,9 +1438,8 @@ TEST_CASE("nodo 36: la manopola rossa dalla console, la polarità del termico e 
     v.imposta_sole(290, 23.5, 50.5, 10.0);
     // la manopola: col clic, in ciclo, come J
     Cockpit c(DATI);
-    const Rettangolo z = c.zona("console_s", "luci");
-    REQUIRE(z.w > 0);
-    const auto q = c.comando_sotto("console_s", z.x + 180, z.y + 46);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    const PuntoTela rossa = punto_comando(c, "console_s", "luci", "rossa");
+    const auto q = c.comando_sotto("console_s", rossa.x, rossa.y);
     CHECK(q.id == "rossa");
     for (int i = 1; i <= 4; ++i) v.cambia_luce_cabina();
     CHECK(v.luce_rossa() == 0);
@@ -1508,10 +1508,10 @@ TEST_CASE("nodo 36: il clic sulla manopola arriva alla lampada; col tempo del ge
     vista.vista = "console_s";
     v.passo(vista, 1.0 / 60.0);
     Cockpit c(DATI);
-    const Rettangolo z = c.zona("console_s", "luci");
+    const PuntoTela rossa = punto_comando(c, "console_s", "luci", "rossa");
     ComandiBanco clic;
     clic.clic.tipo = ClicSchermo::Tipo::sinistro;
-    clic.clic.x = z.x + 180, clic.clic.y = z.y + 46;   // 0.83.1: il comando si è spostato col riordino delle scritte
+    clic.clic.x = rossa.x, clic.clic.y = rossa.y;
     v.passo(clic, 1.0 / 60.0);
     CHECK(v.luce_rossa() == 1);
     Tela t;
@@ -1563,12 +1563,11 @@ TEST_CASE("sportello del cannone: si apre solo su APERTO, in poco tempo, e di fr
     vista.vista = "basso";
     v.passo(vista, 1.0 / 60.0);
     Cockpit c(DATI);
-    const Rettangolo z = c.zona("basso", "armi");
-    REQUIRE(z.w > 0);
-    CHECK(c.comando_sotto("basso", z.x + 96, z.y + 74).id == "sportello");   // 0.83.1: il comando si è spostato col riordino delle scritte
+    const PuntoTela sportello = punto_comando(c, "basso", "armi", "sportello");
+    CHECK(c.comando_sotto("basso", sportello.x, sportello.y).id == "sportello");
     ComandiBanco clic;
     clic.clic.tipo = ClicSchermo::Tipo::sinistro;
-    clic.clic.x = z.x + 96, clic.clic.y = z.y + 74;
+    clic.clic.x = sportello.x, clic.clic.y = sportello.y;
     v.passo(clic, 1.0 / 60.0);
     CHECK(v.sportello_modo() == 1);
     Tela t;

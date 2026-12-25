@@ -111,7 +111,7 @@ std::vector<Schermata> schermate() {
         v.push_back({"schema", tavolo::SCHEMA, {{"carta", tavolo::CARTA_SCHEMA}}});
     }
     v.push_back({"replay", TELA, {{"carta", divina::CARTA}, {"pannello", divina::PANNELLO}, {"tempo", divina::TEMPO}}});
-    v.push_back({"MFD a pieno schermo", TELA, {{"tasti sopra", PIENO_SU}, {"pagina", PIENO_PAGINA}, {"tasti sotto", PIENO_GIU}}});
+    v.push_back({"MFD a pieno schermo", TELA, {{"tasti sopra", PIENO_SU}, {"pagina", PIENO_PAGINA}, {"tasti sotto", PIENO_GIU}, {"l'altro MFD", PIENO_ALTRO}, {"volo", PIENO_VOLO}, {"motori", PIENO_MOTORI}, {"striscia", PIENO_STRISCIA}}});
     v.push_back({"in volo", TELA, {{"blocco", BLOCCO_APPUNTI}}});
     v.push_back({"banco di prova", TAVOLA, {{"sfera", foglio_banco::SFERA}, {"colonna", foglio_banco::COLONNA}}});
     return v;
@@ -137,7 +137,7 @@ TEST_CASE("nodo 111: la focale è una, e dà i numeri di prima fino all'ultima c
         const Rettangolo m = c.zona(vista, "mondo"), h = c.zona(vista, "hud");
         if (m.w <= 0) continue;
         INFO(vista);
-        // dalla 1.8.0 la focale è la stessa anche dove il mondo è largo 640, nelle viste in cornice
+        // dalla 1.8.0 la focale è la stessa in ogni vista
         CHECK(Camera({1000.0, 2000.0, 1500.0}, 33.0, -4.0, 17.0, m, Focale{FOCALE_MONDO}).focale() == FOCALE_MONDO);
         if (h.w <= 0) continue;
         ++col_vetro;
@@ -231,15 +231,16 @@ TEST_CASE("nodo 111: i rettangoli derivati sono quelli scritti a mano nella 1.6.
     CHECK(e(tavolo::campo(3, 2), 430, 240, 66, 18));
     CHECK(e(tavolo::SALTA, 400, 420, 180, 16));
     CHECK(e(tavolo::CONSEGNA, 60, 420, 200, 16));
-    // in volo: il pieno schermo nella tavola, in cornice fino al nodo 113; il blocco nell'angolo della tela
-    CHECK(e(PIENO_PAGINA, 0, 40, 640, 400));
+    // in volo: il pieno schermo di un MFD su tutta la tela dal nodo 113; il blocco nell'angolo della tela
+    CHECK(uguali(PIENO_PAGINA, {0, 40, 640, 460}));
+    CHECK(uguali(PIENO_IMMAGINE, {0, 68, 640, 400}));   // la torretta: la misura di sempre, lo stesso campo
+    CHECK(uguali(PIENO_ALTRO, {640, 0, 320, 336}));
     CHECK(uguali(BLOCCO_APPUNTI, {LARGHEZZA_TELA - 268, 8, 262, 206}));
     // il replay segue la tela: il pannello resta largo 192, la carta prende il resto
     CHECK(divina::PANNELLO.w == 192);
     CHECK(divina::CARTA.w == LARGHEZZA_TELA - 192);
     CHECK((pausa::X == 380 && pausa::Y == 200));
-    CHECK((CARTA_PROVA_X == 480 && CARTA_PROVA_Y == 248));
-    CHECK(STRISCIA_COMPITO_CORNICE == 296);
+    CHECK((CARTA_PROVA_X == 246 && CARTA_PROVA_Y == 250));
 }
 
 // Una spia per il nodo 112: quello che non viene ancora dalla tela è nel telaio del cockpit (data/cockpit/prizrak.toml), e ci sta dentro

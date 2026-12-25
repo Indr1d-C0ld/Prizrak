@@ -213,10 +213,14 @@ uscire tardi e rientrare appena finito.
 
 ## 6.7 La carta di controllo (F3)
 
-`F3` è la carta di tutto il teatro: una carta d'epoca vista dall'alto, 360 × 367 km, con a destra il margine del foglio
+`F3` è la carta di tutto il teatro: una carta d'epoca vista dall'alto, 360 × 367 km, con a destra il foglio del piano di volo e il margine,
 e in basso la striscia degli strumenti. `F1` torna al cockpit.
 
-**Si muove col mouse.** La **rotella** ingrandisce sul punto che ha sotto: ×1 (833 m per pixel), ×2, ×4, ×8, ×16, ×32 (26 m per pixel); le curve di
+![La carta di controllo](../../immagini/tela_960/carta_giorno.png)
+
+*`F3` a tutto il teatro (1.11.0), con un piano di volo.*
+
+**Si muove col mouse.** La **rotella** ingrandisce sul punto che ha sotto: ×1 (734 m per pixel), ×2, ×4, ×8, ×16, ×32 (23 m per pixel); le curve di
 livello passano da 500 a 200, 100, 50 e 20 m, e il reticolo da 50 a 10 km. Oltre ×32 una cella dei dati, da 90 m, sarebbe ancora più grande, non più dettagliata. Il
 **destro tenuto** sposta la carta. Il tasto **SEGUI L'AEREO** sul margine la tiene su di voi, finché non la spostate. La carta non esce mai dalla
 zona dei dati, quindi niente grigio; se ingrandita non vi comprende più, la vostra freccia resta sul bordo, in un quadrato, dalla vostra parte. Il
@@ -234,8 +238,13 @@ Sulla carta trovate:
 - i missili in volo (quadratini rossi) e le vostre bombe (quadratini vuoti); un radar distrutto è «SPENTO»;
 - il reticolo ogni 10 km, ogni 50 a tutto il teatro.
 
-Sul margine: la scala, le curve, la distanza dal limite della zona (capitolo 12, §12.4.1), la legenda e le ultime righe del registro della
-missione (sganci, impatti, lanci, danni).
+Sul margine: la scala, con la sua barra, le curve, la distanza dal limite della zona (capitolo 12, §12.4.1), la legenda e le ultime righe del registro della
+missione (sganci, impatti, lanci, danni), scritte intere, a capo.
+
+**Il foglio del piano di volo** (*versione 1.11.0*) sta fra la carta e il margine, a tutto il teatro. Per ogni punto: il nome, la prua per arrivarci, i chilometri, l'ora prevista;
+una spunta su quelli passati, il prossimo in un riquadro rosso. In fondo il **profilo del terreno** lungo la rotta: le quote del suolo sotto le tratte, coi punti come righe
+rosse tratteggiate e una croce dove siete, alla vostra quota. È la stessa carta che avete a bordo: non mostra ostacoli né dice se una quota è sicura. Quando ingrandite,
+la carta prende il posto del foglio; tornando a ×1 il foglio riappare.
 
 La stessa carta, in piccolo e a fosforo verde, è la pagina CART dell'MFD sinistro: da 10 a 80 km di lato (40 all'inizio,
 capitolo 2, §2.3.1), nord in alto, i cerchi dei radar, la scia, i missili e lo stato della batteria.

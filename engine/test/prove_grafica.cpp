@@ -126,7 +126,7 @@ TEST_CASE("volo: le viste del cockpit si scelgono e si disegnano, gli strumenti 
         // il mouse a sfera afferra la torretta dove la vista la mostra
         const Rettangolo a = v.area_torretta();
         if (id == "frontale" || id == "basso") CHECK(a.w == 128);
-        if (id == "sensore") CHECK(a.w == TAVOLA.w);
+        if (id == "sensore") CHECK((a.w == 744 && a.h == 432));
         if (id == "carta" || id == "alta") CHECK(a.w == 0);
     }
     const StrumentiVolo s = v.strumenti();

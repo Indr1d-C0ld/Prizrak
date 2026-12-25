@@ -20,10 +20,14 @@ bool dentro(const ClicSchermo& c, const Rettangolo& r) { return c.x >= r.x && c.
 constexpr const char* NOMI_ORA[4] = {"ALBA", "GIORNO", "TRAMONTO", "NOTTE"};
 constexpr int ORE_LIBERO[4] = {7, 11, 17, 22};   // il 17 ottobre il Sole sorge alle 6:50 e tramonta alle 17:15 (ora dell'Europa centrale)
 
-// Dove può stare la striscia del compito: la riga in fondo e quanto può essere larga. Nel cockpit finisce sopra la palpebra del frontale; nelle viste in
-// cornice (F3, F6, F7, F8, F9) resta dov'era nel loro riquadro
+// Dove può stare la striscia del compito: la riga in fondo e quanto può essere larga. Con un MFD a pieno schermo o in una vista senza fuori, in fondo alla pagina, alla carta o
+// all'immagine; nelle viste di cabina sopra il bordo di sotto del mondo. In F7 il mondo è una striscia sola: sta in fondo al pozzetto
 Rettangolo posto_compito(const Cockpit& c, const std::string& vista) {
-    if (const Rettangolo r = c.riquadro(vista); r.w < TELA.w) return {r.x + 2, r.y, r.w - 4, STRISCIA_COMPITO_CORNICE};
+    const auto sopra = [](const Rettangolo& r) { return Rettangolo{r.x + 2, r.y, r.w - 4, r.h - STRISCIA_COMPITO_SOPRA}; };
+    if (vista == "carta") return sopra(c.zona(vista, "carta"));
+    if (vista == "sensore") return sopra(c.zona(vista, "immagine"));
+    if (vista == "basso") return sopra(TELA);
+    if (const Rettangolo m = c.zona(vista, "mondo"); vista.starts_with("console") && m.w > 0) return sopra({m.x, m.y, m.w, m.h - 16});   // il davanzale resta libero
     return {TELA.x + 2, TELA.y, TELA.w - 4, c.zona("frontale", "palpebra").y - STRISCIA_COMPITO_SOPRA};
 }
 

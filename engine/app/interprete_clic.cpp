@@ -19,8 +19,17 @@ bool mfd_s_pieno(const StatoInterfaccia& s) { return s.livello == 3 && s.zona ==
 // quante volte la pagina sta nel riquadro
 int volte(const GeometriaClic& g, const Rettangolo& r) { return std::max(std::min(r.w / g.mfd.griglia_w, r.h / g.mfd.griglia_h), 1); }
 
-// quanti pixel dello schermo vale un punto della griglia: 1, 2 nella finestra, 4 a pieno schermo
+// L'altro MFD, accanto a quello a pieno schermo: il punto portato sull'MFD a grandezza naturale, relativo al suo angolo
+bool nell_altro(const GeometriaClic& g, const StatoInterfaccia& s, int& x, int& y) {
+    if (s.livello != 3 || !dentro(g.pieno_altro, x, y)) return false;
+    x = (x - g.pieno_altro.x) / 2, y = (y - g.pieno_altro.y) / 2;
+    return true;
+}
+bool altro_e_sinistro(const GeometriaClic& g, const StatoInterfaccia& s) { return s.livello == 3 && s.zona == "mfd_d" && g.pieno_altro.w > 0; }
+
+// quanti pixel dello schermo vale un punto della griglia: 1, 2 nella finestra o accanto a un pieno schermo, 5 a pieno schermo (4 fino alla 1.10.0)
 int pixel_per_griglia(const GeometriaClic& g, const StatoInterfaccia& s) {
+    if (altro_e_sinistro(g, s)) return 2;
     if (mfd_s_pieno(s)) return volte(g, g.pieno_pagina);
     return s.livello == 2 && s.zona == "mfd_s" ? 2 : 1;
 }
@@ -30,6 +39,7 @@ bool punto_in_pagina_piano(const GeometriaClic& g, const StatoInterfaccia& s, in
     punto_in_sorgente(g, s, x, y);
     Rettangolo r{};
     if (mfd_s_pieno(s)) r = g.pieno_pagina;
+    else if (altro_e_sinistro(g, s) && nell_altro(g, s, x, y)) r = g.mfd.schermo;
     else if (s.livello != 3) r = g.interno(s.vista, "mfd_s");
     if (r.w == 0) return false;
     const auto& m = g.mfd;
@@ -69,6 +79,11 @@ bool tasto_sotto(const GeometriaClic& g, const StatoInterfaccia& s, int x, int y
     mfd = 0;
     if (s.livello == 3) {
         mfd = s.zona == "mfd_s" ? 0 : 1;
+        if (nell_altro(g, s, x, y)) {
+            mfd = 1 - mfd;
+            tasto = g.tasto_in_mfd(x, y);
+            return tasto >= 0;
+        }
         tasto = g.tasto_fascia(g.pieno_su, g.pieno_giu, x, y);
         return tasto >= 0;
     }

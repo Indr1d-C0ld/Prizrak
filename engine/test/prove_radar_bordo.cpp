@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "comandi_prova.hpp"
 #include "aggancio.hpp"
 #include "difesa.hpp"
 #include "doctest.h"
@@ -480,10 +481,9 @@ TEST_CASE("radar nel volo: PUL collegato, parte spento; il radar scopre, la list
     ComandiBanco cv;
     cv.vista = "console_d";
     v.passo(cv, DT);
-    const Rettangolo z = v.cockpit().zona("console_d", "radar_pannello");
-    REQUIRE(z.w > 0);
+    const PuntoTela pul = punto_comando(v.cockpit(), "console_d", "radar_pannello", "pul");
     ComandiBanco clic;
-    clic.clic = {ClicSchermo::Tipo::sinistro, z.x + 150, z.y + 82};
+    clic.clic = {ClicSchermo::Tipo::sinistro, pul.x, pul.y};
     v.passo(clic, DT);
     CHECK(v.pul() == 1);
     CHECK(nel_registro(v, "PUL: ГОТ"));
@@ -868,10 +868,9 @@ TEST_CASE("radar nel volo: IFF PERICOLO collegato; il radar è un apparato: le s
     ComandiBanco cv;
     cv.vista = "console_d";
     v.passo(cv, DT);
-    const Rettangolo z = v.cockpit().zona("console_d", "iff");
-    REQUIRE(z.w > 0);
+    const PuntoTela pericolo = punto_comando(v.cockpit(), "console_d", "iff", "iff_pericolo");
     ComandiBanco clic;
-    clic.clic = {ClicSchermo::Tipo::sinistro, z.x + 160, z.y + 48};
+    clic.clic = {ClicSchermo::Tipo::sinistro, pericolo.x, pericolo.y};
     v.passo(clic, DT);
     CHECK(nel_registro(v, "IFF: PERICOLO INSERITO, MA L'IFF È SPENTO"));
     CHECK_FALSE(v.iff_pericolo());
@@ -927,14 +926,14 @@ TEST_CASE("radar nel volo: con la regola spenta PUL e IFF PERICOLO dicono «NON 
     ComandiBanco cv;
     cv.vista = "console_d";
     v.passo(cv, DT);
-    const Rettangolo z = v.cockpit().zona("console_d", "radar_pannello");
+    const PuntoTela pul = punto_comando(v.cockpit(), "console_d", "radar_pannello", "pul");
     ComandiBanco clic;
-    clic.clic = {ClicSchermo::Tipo::sinistro, z.x + 150, z.y + 82};
+    clic.clic = {ClicSchermo::Tipo::sinistro, pul.x, pul.y};
     v.passo(clic, DT);
     CHECK(nel_registro(v, "PUL: NON COLLEGATO"));
     CHECK(v.pul() == 0);
-    const Rettangolo zi = v.cockpit().zona("console_d", "iff");
-    clic.clic = {ClicSchermo::Tipo::sinistro, zi.x + 160, zi.y + 48};
+    const PuntoTela pericolo = punto_comando(v.cockpit(), "console_d", "iff", "iff_pericolo");
+    clic.clic = {ClicSchermo::Tipo::sinistro, pericolo.x, pericolo.y};
     v.iff_prova(1, 033);
     v.passo(clic, DT);
     CHECK(nel_registro(v, "IFF PERICOLO: NON COLLEGATO"));

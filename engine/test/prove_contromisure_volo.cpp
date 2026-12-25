@@ -1,5 +1,6 @@
 #include <cstdlib>
 
+#include "comandi_prova.hpp"
 #include "doctest.h"
 #include "contromisure.hpp"
 #include "grafica/tela.hpp"
@@ -86,10 +87,9 @@ TEST_CASE("contromisure nel volo: i programmi del pannello, le cartucce che esco
     // i tasti sulla manetta: una salva d'un tipo solo, subito
     v->prova_pannello("salva", 0);
     {
-        const Rettangolo z = v->cockpit().zona("console_s", "manette");
-        REQUIRE(z.w > 0);
+        const PuntoTela p = punto_comando(v->cockpit(), "console_s", "manette", "man_bengala");
         ComandiBanco k;
-        k.clic = {ClicSchermo::Tipo::sinistro, z.x + 14 + 20, z.y + 239 + 5};
+        k.clic = {ClicSchermo::Tipo::sinistro, p.x, p.y};
         v->prova_vista("console_s");
         v->passo(k, DT);
     }
@@ -125,11 +125,10 @@ TEST_CASE("contromisure nel volo: con la regola spenta le cartucce scalano e bas
     v->passo(lancio(), DT);   // il tasto nuovo non fa niente
     gira(*v, 3.0);
     CHECK(v->cartucce_chaff() == ppr0);
-    const Rettangolo z = v->cockpit().zona("console_s", "contromisure");
-    REQUIRE(z.w > 0);
+    const PuntoTela p = punto_comando(v->cockpit(), "console_s", "contromisure", "lancio");
     v->prova_vista("console_s");
     ComandiBanco k;
-    k.clic = {ClicSchermo::Tipo::sinistro, z.x + 144, z.y + 68};
+    k.clic = {ClicSchermo::Tipo::sinistro, p.x, p.y};
     v->passo(k, DT);
     CHECK(v->cartucce_chaff() == ppr0 - 2);
     CHECK(v->cartucce_bengala() == ppi0 - 2);

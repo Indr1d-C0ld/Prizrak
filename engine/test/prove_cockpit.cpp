@@ -147,7 +147,7 @@ TEST_CASE("cockpit: le zone dinamiche stanno nelle zone del telaio") {
     }
     // l'MFD: schermo 128×90 tra le righe delle etichette; minacce: SPO-15 sopra, firma sotto
     CHECK(uguali(c.interno("frontale", "mfd_s"), {336, 411, 128, 90}));
-    CHECK(uguali(c.interno("basso", "mfd_d"), {496, 141, 128, 90}));
+    CHECK(uguali(c.interno("basso", "mfd_d"), {c.zona("basso", "mfd_d").x + 16, c.zona("basso", "mfd_d").y + 39, 128, 90}));
     CHECK(dentro(c.interno("frontale", "spo15"), c.interno("frontale", "minacce")));
     CHECK(dentro(c.interno("frontale", "firma"), c.interno("frontale", "minacce")));
     CHECK(c.interno("console_s", "hud").w == 0);
@@ -187,6 +187,13 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
         void (*cambia)(StrumentiVolo&);
         Rettangolo dove;   // la differenza deve stare tutta qui
     };
+    const auto posto = [&](std::string_view zona, std::string_view id, int bordo) {
+        const std::string vista = zona == "contromisure" ? "console_s" : "basso";
+        const Rettangolo z = c.zona(vista, zona);
+        for (const auto& e : Cockpit::elementi())
+            if (e.zona == zona && e.id == id && (e.zona_w == 0 || e.zona_w == z.w)) return Rettangolo{z.x + e.x - bordo, z.y + e.y - bordo, e.w + 2 * bordo, e.h + 2 * bordo};
+        return Rettangolo{};
+    };
     const Prova prove[] = {
         {"velocità", "frontale", [](StrumentiVolo& s) { s.velocita_kmh = 400; }, {164, 472, 49, 49}},
         {"quota", "frontale", [](StrumentiVolo& s) { s.quota_m = 1720; }, {216, 472, 49, 49}},
@@ -199,27 +206,36 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
         {"Ekran", "frontale", [](StrumentiVolo& s) { s.ekran = "GENERATORE 1"; }, {4, 362, 250, 9}},
         {"spia pericolo", "frontale", [](StrumentiVolo& s) { s.spia_pericolo = true; }, {422, 362, 56, 9}},
         {"pagina dell'MFD", "frontale", [](StrumentiVolo& s) { s.mfd_acceso[0] = 3; }, {336, 400, 128, 11}},
-        {"giri", "basso", [](StrumentiVolo& s) { s.giri[1] = 40; }, {326, 294, 62, 62}},   // 0.83.1: i due quadranti quattro punti più su
-        {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, {388, 294, 62, 62}},
-        {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {166, 372, 148, 43}},   // 0.83.1: il gruppo CARRELLO è sei punti più giù
-        {"orologio", "basso", [](StrumentiVolo& s) { s.ore = 9; s.minuti = 5; }, {657, 357, 47, 47}},
-        {"bussola", "basso", [](StrumentiVolo& s) { s.bussola_deg = 92; }, {721, 367, 62, 24}},
-        {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {260, 306, 21, 21}},   // 0.83.1: la manopola a 110, 46
-        {"sportello", "basso", [](StrumentiVolo& s) { s.sportello_modo = 2; }, {204, 339, 104, 11}},   // 0.83.1: le tre spie in riga
-        {"manette", "console_s", [](StrumentiVolo& s) { s.manetta[0] = 0.2; }, {200, 168, 150, 300}},
-        {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, {200, 168, 150, 300}},
-        {"cartucce", "console_s", [](StrumentiVolo& s) { s.ppr = 6; }, {478, 304, 72, 12}},
-        {"SPO-15 nella striscia", "sensore", [](StrumentiVolo& s) { s.spo_rilevamento_deg = -80; }, {620, 440, 180, 28}},
+        // 1.11.0: il rettangolo di uno strumento si chiede alla tabella del cockpit
+        {"giri", "basso", [](StrumentiVolo& s) { s.giri[1] = 40; }, posto("quadro_motori", "giri", 4)},
+        {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, posto("quadro_motori", "tgas", 4)},
+        {"orologio", "basso", [](StrumentiVolo& s) { s.minuti = 25; }, {}},
+        {"bussola", "basso", [](StrumentiVolo& s) { s.bussola_deg = 92; }, posto("riserva", "bussola", 4)},
+        {"cartucce", "console_s", [](StrumentiVolo& s) { s.ppr = 6; }, posto("contromisure", "ppr", 4)},
+        {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {}},
+        {"sportello", "basso", [](StrumentiVolo& s) { s.sportello_modo = 2; }, c.zona("basso", "armi")},
+        {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {}},
+        {"manette", "console_s", [](StrumentiVolo& s) { s.manetta[0] = 0.2; }, c.zona("console_s", "manette")},
+        {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, c.zona("console_s", "manette")},
+        {"SPO-15 nella striscia", "sensore", [](StrumentiVolo& s) { s.spo_rilevamento_deg = -80; }, c.zona("sensore", "striscia")},
         {"quadrante del punto", "frontale", [](StrumentiVolo& s) { s.punto = "PI +0:12"; }, {336, 362, 58, 9}},
-        {"arma nella striscia", "carta", [](StrumentiVolo& s) { s.arma_scelta = 1; s.armi_rimaste[1] = 0; },
-         {160, 488, 400, 20}},
+        {"arma nella striscia", "carta", [](StrumentiVolo& s) { s.arma_scelta = 1; s.armi_rimaste[1] = 0; }, c.zona("carta", "striscia")},
     };
     for (const auto& p : prove) {
-        CAPTURE(p.nome);
+        CAPTURE(std::string(p.nome));
         StrumentiVolo s = base;
         p.cambia(s);
         const Rettangolo d = differenza(disegnata(c, p.vista, base), disegnata(c, p.vista, s));
         CHECK(d.w > 0);
+        if (p.dove.w == 0) {   // ora, baie e carrello stanno in due posti di F7: nella colonna di sopra e nel pannello che li comanda. Niente altrove
+            const Rettangolo su = c.zona("basso", "quadro_armi"), giu = c.zona("basso", "armi"), firma = c.zona("basso", "minacce");
+            CHECK((d.y >= std::min(su.y, firma.y) && (d.y + d.h) <= (giu.y + giu.h)));
+            continue;
+        }
+        CAPTURE(d.x);
+        CAPTURE(d.y);
+        CAPTURE(d.w);
+        CAPTURE(d.h);
         CHECK(dentro(d, p.dove));
     }
     // il carburante muove i serbatoi, il totale e il contatore della palpebra
@@ -228,10 +244,11 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
     std::fill(s.serbatoi_kg, s.serbatoi_kg + 5, 0.0);
     const Tela a = disegnata(c, "basso", base), b = disegnata(c, "basso", s);
     int cambiati = 0;
-    for (int y = 294; y < 364; ++y)
-        for (int x = 470; x < 590; ++x) cambiati += a.at(x, y) != b.at(x, y);
+    const Rettangolo m = c.zona("basso", "motori"), pal = c.zona("basso", "palpebra");
+    for (int y = m.y; y < m.y + m.h; ++y)
+        for (int x = m.x; x < m.x + m.w; ++x) cambiati += a.at(x, y) != b.at(x, y);
     CHECK(cambiati > 200);
-    CHECK(differenza(a, b).y < 74 + 28);   // il contatore della palpebra
+    CHECK(differenza(a, b).y < pal.y + pal.h);   // il contatore della palpebra
 }
 
 TEST_CASE("cockpit: le istantanee di ogni vista, di giorno e di notte") {

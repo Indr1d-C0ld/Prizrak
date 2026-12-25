@@ -482,9 +482,9 @@ void pagine(const std::string& quando, int mfd) {
         v->ingrandisci(z, r.x + r.w / 2, r.y + r.h / 2), foto(*v, chi + "_2x");
         v->ingrandisci(z, r.x + r.w / 2, r.y + r.h / 2), foto(*v, chi + "_pieno");
         for (int k = 0; k < 10; ++k) {
-            const Rettangolo f = v->cockpit().zona("sensore", k < 5 ? "tasti_su" : "tasti_giu");
+            const Rettangolo f = k < 5 ? PIENO_SU : PIENO_GIU;   // fino alla 1.10.0 stavano dov'erano quelli della vista sensore
             const int larga = f.w / 5;
-            v->passo(clic(f.x + larga / 2 + (k % 5) * larga, f.y + 20), DT), foto(*v, chi + "_tasto" + std::to_string(k));
+            v->passo(clic(f.x + larga / 2 + (k % 5) * larga, f.y + f.h / 2), DT), foto(*v, chi + "_tasto" + std::to_string(k));
         }
         for (int i = 0; i < 20; ++i) v->passo({}, DT);
         foto(*v, chi + "_dopo");

@@ -163,13 +163,13 @@ TEST_CASE("computer di bordo: la carta del tragitto risponde anche a 2× e a pie
     const int dx = (r.x - v.cockpit().zona("frontale", "mfd_s").x) * 2, dy = (r.y - v.cockpit().zona("frontale", "mfd_s").y) * 2;
     v.passo(clic(fi.x + dx + 128, fi.y + dy + 20), DT);
     CHECK(v.rotta().size() == 5);
-    // a pieno schermo la pagina è ×4: la rotella dentro la finestra
+    // a pieno schermo la pagina è ×5: la rotella dentro la finestra
     g.clic = {ClicSchermo::Tipo::ingrandisci, fi.x + 10, fi.y + 10};
     v.passo(g, DT);
     REQUIRE(v.livello_ingrandimento() == 3);
     CHECK(v.vista() == "frontale");   // il pieno schermo non è una vista
     const Rettangolo zp = v.area_carta();
-    CHECK(zp.w == VoloProva::PIANO_W * 4);
+    CHECK(zp.w == VoloProva::PIANO_W * 5);
     v.passo(clic(zp.x + zp.w / 2 + 60, zp.y + 20), DT);
     CHECK(v.rotta().size() == 6);
     ComandiBanco e;
@@ -583,11 +583,11 @@ TEST_CASE("computer di bordo: la carta della pagina PIAN ha zoom e pan, e i clic
     double dx1, dy1, ds1;
     v.griglia_piano(dx1, dy1, ds1);
     CHECK(dx1 == doctest::Approx(dx0 + 10.0 * ds0).epsilon(0.001));
-    // a pieno schermo ×4
+    // a pieno schermo ×5
     g.clic = {ClicSchermo::Tipo::ingrandisci, fz.x + 10, fz.y + 10};
     v.passo(g, DT);
     REQUIRE(v.livello_ingrandimento() == 3);
-    CHECK(v.area_carta().w == VoloProva::PIANO_W * 4);
+    CHECK(v.area_carta().w == VoloProva::PIANO_W * 5);
     Tela tela;
     v.disegna(tela, 0.5, {});
 }

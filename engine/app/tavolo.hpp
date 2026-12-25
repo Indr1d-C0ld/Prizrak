@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "disposizioni.hpp"
+#include "grafica/caratteri.hpp"
 #include "grafica/tela.hpp"
 
 namespace prizrak {

@@ -10,11 +10,11 @@
 namespace prizrak {
 
 // il tasto SEGUI, sul margine della carta F3
-inline Rettangolo rettangolo_segui(const Rettangolo& margine) { return {margine.x + 8, margine.y + 74, margine.w - 16, 13}; }
+inline Rettangolo rettangolo_segui(const Rettangolo& margine) { return {margine.x + 8, margine.y + 80, margine.w - 16, 17}; }
 
 inline GeometriaClic geometria_schermo(const Cockpit& cockpit) {
     GeometriaClic g = cockpit.geometria();
-    g.pieno_su = PIENO_SU, g.pieno_giu = PIENO_GIU, g.pieno_pagina = PIENO_PAGINA;
+    g.pieno_su = PIENO_SU, g.pieno_giu = PIENO_GIU, g.pieno_pagina = PIENO_PAGINA, g.pieno_altro = PIENO_ALTRO;
     g.segui = rettangolo_segui(cockpit.zona("carta", "carta_lato"));
     g.raggio_carta = 6.0;
     g.blocco = {BLOCCO_APPUNTI, 16, 4, 22, 18, 9};

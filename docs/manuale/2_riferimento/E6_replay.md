@@ -158,7 +158,7 @@ I formati 1 e 2 (prima del nodo 27) non si leggono più: «non è un file di rep
 #### E6.3.2.1 Le azioni, non i punti (*dal nodo 110, 1.6.0*)
 
 **Perché.** Fino alla 1.5.1 un clic stava sul nastro come punto della tela 640 × 480: spostato un pannello, lo stesso punto cadeva su un altro
-comando e il volo cambiava. Dalla 1.8.0 la tela è 960 × 540 e tutto il cockpit ha cambiato posto (`docs/14` §2): i nastri di prima restano fedeli. Dalla 1.6.0 sul nastro va **che cosa
+comando e il volo cambiava. Dalla 1.8.0 la tela è 960 × 540 e tutto il cockpit ha cambiato posto (`docs/14` §2): i nastri di prima restano fedeli. Dalla 1.11.0 hanno cambiato posto e misura anche la carta `F3`, le console e il pieno schermo (il nodo 113). Dalla 1.6.0 sul nastro va **che cosa
 vuol dire** il clic. La simulazione (`VoloProva::applica`) non riceve più coordinate dello schermo.
 
 **La strada di un clic.**
@@ -180,7 +180,7 @@ punto della tela + stato dell'interfaccia + geometria  →  interprete  →  azi
 
 | N. | Azione | Sul nastro dopo il tipo (u8) | Da che cosa nasce |
 |---|---|---|---|
-| 1 | `tasto` | u8: 10 · MFD + tasto | clic su un tasto degli MFD, nella vista, nella finestra a 2× o a pieno schermo |
+| 1 | `tasto` | u8: 10 · MFD + tasto | clic su un tasto degli MFD, nella vista, nella finestra a 2× o a pieno schermo (dalla 1.11.0 anche sull'altro MFD, accanto) |
 | 2 | `comando` | nome, quale rettangolo (u8), verso (u8: 0 indietro, 1 premuto, 2 avanti, 3 segue la posizione 0–1, `double`), u, v (`float`) | clic su un comando o uno strumento di un pannello. u e v, da 0 a 1 dentro il rettangolo, servono solo al cartellino della lettura |
 | 3 | `ingrandisci` | zona, livello (u8, 2 o 3), u, v (`float`) | rotella avanti su una zona: attorno a quale punto si apre la finestra |
 | 4 | `indietro` | — | rotella indietro: un livello in meno |
@@ -195,7 +195,8 @@ punto della tela + stato dell'interfaccia + geometria  →  interprete  →  azi
 | 13 | `blocco_spunta` | u8, 0–26 | voce della lista |
 
 Le posizioni sul mondo sono in **metri, in doppia precisione**: è il numero che la simulazione usava già, calcolato dal punto, quindi l'impronta non cambia. Per la carta F3
-c'è il **livello** d'ingrandimento e non i metri per pixel, che sono di una tela; il centro è quello già fermato ai bordi.
+c'è il **livello** d'ingrandimento e non i metri per pixel, che sono di una tela; il centro è quello già fermato ai bordi. *Dalla 1.11.0* il riquadro della carta è un altro, e lo stesso livello mostra un po' più o un po' meno teatro: chi rivede un nastro della 1.10.0 vede la stessa
+zona, coi punti del piano negli stessi metri. Per i nastri a punti il volo tiene una seconda carta nel riquadro di allora (`carta_640_`), mossa insieme alla prima.
 
 **Alla lettura** ogni campo si controlla: tipo da 1 a 13, comando e zona che esistono, posizioni e frazioni fra 0 e 1, metri finiti e sotto 10⁸, livelli e voci nei
 loro intervalli; altrimenti il nastro si rifiuta con la causa.

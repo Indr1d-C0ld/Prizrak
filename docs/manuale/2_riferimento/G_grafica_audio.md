@@ -122,11 +122,18 @@ angoli di allora, scritti nel codice (regola `tela_960`, capitolo A1, §A1.3.8).
 
 I pannelli del cockpit restano in `data/cockpit/prizrak.toml` (§G.3.12): sono dati.
 
-**In cornice** (*1.8.0*). Le viste non ancora ricomposte (`F3`, `F6`, `F7`, `F8`, `F9`) hanno nel file dati un `riquadro`: sono quelle di 640 × 480 spostate di (+160, +28), come la `TAVOLA`, e il pieno schermo dell'MFD
-con loro. Attorno `Cockpit::fondo_cabina` disegna una lamiera scura con la cornice del riquadro, una volta sola. Lo spostamento è multiplo di 4 nei due versi, quindi i retini cadono negli stessi posti e i punti dentro
-il riquadro sono quelli di prima; cambia solo la striscia di mondo di `F7`, `F8` e `F9`, che usa la focale nuova.
+**Niente più in cornice** (*1.11.0*). Fino alla 1.10.0 `F3`, `F6`, `F7`, `F8`, `F9` e il pieno schermo dell'MFD erano le viste di 640 × 480 spostate di (+160, +28), con una lamiera attorno. Il nodo 113 le ha
+ricomposte; il campo `riquadro` del file dati e il fondo di cabina non esistono più. Le misure:
 
-**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli, i riquadri delle viste in cornice, e `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
+| Vista | Zone |
+|---|---|
+| `F3` | carta 752 × 500 e margine 208 × 500, striscia 960 × 40. Al livello 0 la carta usa 492 × 500 (`CARTA_TEATRO_W`): il teatro è 360 × 367 km, quasi quadrato, e a riquadro pieno ne resterebbe fuori un terzo in altezza. I 260 punti accanto sono il foglio del piano (`disegna_foglio_piano`, `volo_viste.cpp`). `VistaCarta` ha due riquadri e sceglie dal livello |
+| `F6` | tasti 960 × 40 sopra e sotto, immagine **744 × 432**, due lati di 108, striscia 960 × 28. L'immagine conserva la forma di prima (640 × 372, 1,72): il campo orizzontale è della telecamera, il verticale viene dalla forma, quindi non si vede un grado in più. Un'immagine larga 960 ne avrebbe tagliato il 23 % in altezza |
+| `F7` | mondo 960 × 64, palpebra 12, le sei colonne di `F1` alte 168, tre pannelli di 320 × 152, la cloche in 120 × 144 |
+| `F8`, `F9` | mondo 960 × 148, manette 288 × 364, pannelli di 304 × 108 e uno largo in fondo |
+| MFD a pieno schermo | `app/disposizioni.hpp`, `PIENO_*`: pagina 640 × 450 (5×) fra due fasce di 40, altro MFD 320 × 336 (2×), volo e motori 160 × 168, una striscia di 320 × 36. La TV è 640 × 400, come prima |
+
+**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli a terra, e `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
 
 #### G.3.1.2 Lo strumento delle schermate (`tools/verifica_schermate/`)
 
@@ -300,8 +307,7 @@ beccheggio θ e rollio φ:
     f = (w/2) / tan(campo/2)              focale in pixel
     punto p: q = ((p−o)·destra, (p−o)·su, (p−o)·avanti);  x_s = cx + f q_x/q_z,  y_s = cy − f q_y/q_z
 
-con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. *Dalla 1.8.0* f = **614,4 px** (scelta di progetto, `docs/14` §3), 10,7 px per grado al centro: la vista larga 960 ha 2·atan(480/614,4) = 76°, quelle
-larghe 640 in cornice 55°. Fino alla 1.7.0 la vista larga 640 aveva 64°: f = 320/tan 32° ≈ **512 px**, circa 8,9 px per grado. Gli esempi più vecchi di questo capitolo usano f = 512.
+con o la posizione, w la larghezza della vista e (cx, cy) il suo centro. *Dalla 1.8.0* f = **614,4 px** (scelta di progetto, `docs/14` §3), 10,7 px per grado al centro: la vista larga 960 ha 2·atan(480/614,4) = 76°, e dalla 1.11.0 sono larghe 960 tutte. Fino alla 1.7.0 la vista larga 640 aveva 64°: f = 320/tan 32° ≈ **512 px**, circa 8,9 px per grado. Gli esempi più vecchi di questo capitolo usano f = 512.
 
 **Una focale sola** (*dalla 1.7.0*). `FOCALE_MONDO` (`grafica/tela.hpp`) vale per ogni vista di cabina, e la usano in quattro: la camera del mondo (`Focale`, `volo_prova.cpp`), il vetro della calotta
 (`cockpit.cpp`), lo sguardo della vista con l'HUD (`Cockpit::sguardo`) e la linea di mira del casco, che ne viene. Una zona del mondo più larga vede di più, non più grande. Fino alla 1.6.1 le formule erano due:
@@ -564,7 +570,7 @@ del cockpit; il cockpit non scrive mai nelle zone dinamiche (prova in §G.7). Co
 
 **Le due colonne nuove, l'abitacolo e la striscia larga** (*1.8.0*, `quadro_motori`, `quadro_armi`, `abitacolo`, `striscia_alta`). Seguono le regole di `docs/14` §4: ogni materiale ha almeno quattro gradini della sua
 rampa, la luce viene dall'alto a sinistra, ghiere, viti, usura e ombre sono disegnate, niente superfici di un colore solo. Le parti ferme (vernice, ghiere, tacche, lamiera) si disegnano **una volta** su tele a parte
-(`fondo_motori_`, `fondo_armi_`, `fondo_striscia_`, `fondo_cabina_`) e a ogni fotogramma si copiano; sopra vanno lancette, spie e cifre. I colori sono indici dei blocchi del cockpit, quindi la notte è la stessa
+(`fondo_motori_`, `fondo_armi_`, `fondo_striscia_`, dalla 1.11.0 `fondi_viste_`, uno per vista) e a ogni fotogramma si copiano; sopra vanno lancette, spie e cifre. I colori sono indici dei blocchi del cockpit, quindi la notte è la stessa
 palette notturna. I quattro pannelli di mezzo sono quelli di prima, punto per punto: li confronta una prova con l'impronta presa dalla 1.7.0 (§G.7). Da dove viene ogni valore:
 
 | Pezzo | Valore | Comando |
@@ -579,6 +585,19 @@ palette notturna. I quattro pannelli di mezzo sono quelli di prima, punto per pu
 | ORIZZ., QUOTA, ROTTA, SUOLO | `Aereo::modo_sau`, l'inseguimento del terreno | `cl_orizzonte`, e i tre nomi nuovi `sau_quota`, `sau_rotta`, `sau_suolo`: la stessa strada dei tasti della pagina SAU |
 | CANALE, ORA | canale della radio, ora di bordo | `canale`, `orologio` |
 | CARR., FLAP, FRENO | gambe, tacca dei flap, aerofreno | lettura |
+
+**I pannelli di `F7`, `F8` e `F9`** (*1.11.0*). Ogni pannello si scrive una volta con la classe `Quadro`, che lo percorre due volte: la prima disegna le parti ferme sul fondo della vista (lamiera, viti, usura a seme fisso,
+cornici, tacche), la seconda quel che cambia (leve, manopole, spie, cifre). Le consolle sono superfici inclinate: il bordo lontano prende la luce, quello vicino l'ombra. Le regole delle scritte
+(sopra una leva il nome, sotto un selettore; niente fuori cornice o sovrapposto) valgono per ogni pannello e le controlla la prova. Che cosa mostra ciò che è nuovo:
+
+| Pezzo | Valore o comando che c'era già |
+|---|---|
+| sinottico del carburante (`F7`) | `serbatoi_kg` e `pompa_spenta`; ogni serbatoio sta dov'è nel modello di volo, con le capacità di `app/sistemi.cpp`. La sagoma viene dal modello (`tools/stile/sagoma_quadro.py` → `sagoma_sinottico.hpp`) |
+| targhe della cloche | i sette tasti `cl_*`: il clic sul nome vale il tasto |
+| lati di `F6` | brandeggio, canale, campo, avviso del canale, stato e identificazione della torretta; calore del laser, distanza, tempo all'impatto, arma e bombe in volo: tutto era già sull'immagine o sulle pagine ARMA e LASER |
+| foglio del piano di `F3` | i punti di rotta con la prua, la distanza e l'ora che la pagina PIAN calcola; il profilo legge il terreno del gioco lungo le tratte |
+| strisce di `F3`, `F6` e pieno schermo | `StrumentiVolo`, come la striscia della vista alta |
+| struttura, cablaggi, cinghie, pedali | disegno: nessun nome, nessun comando |
 
 **Il vetro** (`disegna_vetro`). La calotta è quella del modello (`[calotta]`, `cockpit.hpp:156-159`), proiettata con la
 camera della vista. I pannelli di vetro tingono il mondo a retino, senza coprirlo: un pixel passa al livello di luce
@@ -606,8 +625,8 @@ fotogramma. È solo disegno, fuori dalla regola `correzioni_0731`. Di notte è p
 
 **Gli MFD** (`volo_mfd.cpp`). Ogni pagina si disegna su una griglia di **128 × 90** pixel in `fosforo_5x7`, tutta in una
 sola rampa: verde (48–55) per l'MFD sinistro, ambra (56–63) per il destro. Il fondo è il gradino 0, scritte e tratti
-stanno sui gradini più alti, le cose tenui (la carta sotto CART, i tasti che non funzionano ancora) su quelli bassi. Nell'ingrandimento a 2× i pixel si raddoppiano senza filtri; a pieno schermo la pagina è ×4, 512 × 360 px da
-(64, 46) dentro il riquadro in cornice. La carta a fosforo sotto la pagina CART si rifà solo quando cambia la scala.
+stanno sui gradini più alti, le cose tenui (la carta sotto CART, i tasti che non funzionano ancora) su quelli bassi. Nell'ingrandimento a 2× i pixel si raddoppiano senza filtri; a pieno schermo la pagina è ×5, 640 × 450 px da
+(0, 45) (×4, 512 × 360, fino alla 1.10.0), e a destra l'altro MFD è a 2×: si disegna su una tela a parte e si raddoppia, e un suo clic passa dalla stessa strada (`nell_altro`, `interprete_clic.cpp`). La carta a fosforo sotto la pagina CART si rifà solo quando cambia la scala.
 
 ### G.3.13 L'immagine finita: bordi lisci e tubi d'epoca
 
@@ -868,7 +887,7 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Retino | Bayer 4 × 4 ancorato allo schermo | — | `resa_terreno.cpp:20`; dossier 10 §2.3 [A] | [A] |
 | Passaggio notte–crepuscolo; crepuscolo–giorno | −9° … −5°; 5° … 7° di Sole | ° | `volo_prova.cpp:654-655` | STIMA |
 | Focale, una per ogni vista di cabina | 614,4 (512,107 fino alla 1.7.0) | px | `tela.hpp`, `FOCALE_MONDO`; `docs/14` §3 | scelta di progetto |
-| Campo di traverso: vista larga 960; vista in cornice, larga 640 | 76; 55 | ° | 2·atan(w / 2f) | CALCOLO |
+| Campo di traverso delle viste di cabina, larghe 960 (fino alla 1.10.0 quelle in cornice, larghe 640: 55) | 76 | ° | 2·atan(w / 2f) | CALCOLO |
 | Vista esterna, campo di traverso | 75,2 | ° | `volo_prova.cpp`, `disegna_esterna` | CALCOLO: la stessa altezza di prima |
 | Schermo da cui si propone SFUMATA; parte coperta | 2560; < 60 % | px; — | `schermo.hpp` | scelta dell'utente |
 | Titolo della finestra, prima di saperlo | 32 | px | `finestra.cpp`, `TITOLO_STIMA` | STIMA |
@@ -1034,16 +1053,18 @@ Da `engine/test/`. Dove un sottomodello non ha prove, è detto in fondo.
   alle 23, con ogni pagina degli MFD; ogni pezzo delle colonne nuove risponde al puntatore, ha il cartellino e sta nel suo pannello; un clic su ognuno fa la stessa cosa del comando che c'era già, e
   rivisto dal nastro dà lo stesso volo; le zone di ogni vista stanno nella tela e non si toccano; gli angoli del casco dei nastri di prima sono quelli della 1.7.0 bit per bit; la scala della finestra e la domanda su SFUMATA
   su tutti gli schermi della tabella; un `opzioni.txt` vecchio; lo scatto dei comandi premuti col mouse, e il silenzio di strumenti e manette; il filo dell'immagine, uguale e in ordine, e la chiusura con un fotogramma in mano.
-- «cockpit: gli strumenti seguono i valori»: ogni strumento cambia solo nel suo rettangolo, per esempio velocità a
+- «cockpit: gli strumenti seguono i valori»: ogni strumento cambia solo nel suo rettangolo (dalla 1.11.0 lo dà la tabella del cockpit), per esempio velocità a
   400 km/h in (164, 472, 49, 49), Ekran «GENERATORE 1» sulla palpebra, carburante a 2100 kg: più di 200 pixel nei
   serbatoi.
 - «cockpit: le istantanee di ogni vista, di giorno e di notte»: ogni BMP misura 14 + 40 + 1024 + 960 · 540 byte.
 - «calotta: i montanti sono tubi verniciati, fuori dal vetro dell'HUD, e il vetro tinge il mondo senza
   coprirlo»: ogni pixel tinto è `luce[22]`, `luce[20]` o `luce[18]` del colore di sotto, mai un colore fisso; davanti,
   dov'è l'HUD, la frazione tinta è minore che di lato; il cielo scurisce salendo nella sua rampa.
-- «mfd: ogni pagina si disegna nell'MFD e, uguale ×4, a pieno schermo»: ogni pixel dell'MFD destro sta in 56–63
+- «cabina 113: …» (`prove_cabina_113.cpp`, *1.11.0*): ogni vista di volo riempie la tela; a pieno schermo l'altro MFD è quello del frontale a due volte, e i suoi dieci tasti rispondono; l'immagine della torretta ha la forma e il
+  campo di prima; le scritte dei lati, delle fasce e del foglio del piano stanno nei loro riquadri, anche ai limiti e coi guasti; un volo che clicca ogni comando di `F7`, `F8`, `F9`, `F3`, `F6` e dell'altro MFD si rifà uguale dal nastro.
+- «mfd: ogni pagina si disegna nell'MFD e, uguale ×5, a pieno schermo»: ogni pixel dell'MFD destro sta in 56–63
   (ambra), del sinistro in 48–55 (verde), con più di 100 pixel accesi; a pieno schermo il pixel (x, y) della pagina è
-  uguale a (64 + 4x + k, 46 + 4y + k) del riquadro in cornice per k = 0 e 3: zero errori.
+  uguale a (5x + k, 45 + 5y + k) per k = 0 e 4: zero errori.
 - «ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indietro»: la finestra dell'MFD destro è 320 × 336 in
   (240, 144) e ogni suo pixel è uguale all'originale raddoppiato.
 

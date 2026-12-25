@@ -64,7 +64,6 @@ struct GeometriaClic {
         int piano_w, piano_h;       // la carta della pagina PIAN dentro la pagina
         double raggio_piano;        // quanto si è larghi di manica per dire «su un punto», in punti della griglia
     } mfd{};
-    int colonna_fascia = 0;         // i tasti larghi della vista sensore e del pieno schermo: la colonna
 
     // le manette (F8), relative alla zona «manette»
     struct TastoManetta {
@@ -88,7 +87,9 @@ struct GeometriaClic {
     } minacce{};
 
     int tela_w = 0, tela_h = 0;     // la tela: la finestra a 2× ne prende al più metà e ci resta dentro
+    int colonna_fascia = 0;         // la colonna dei tasti larghi: la scrive solo la geometria congelata; a zero è un quinto della fascia (1.11.0)
     Rettangolo pieno_su{}, pieno_giu{}, pieno_pagina{};   // un MFD a pieno schermo: le due fasce dei tasti e la pagina
+    Rettangolo pieno_altro{};       // e l'altro MFD accanto, intero, a due volte (1.11.0); w 0: non c'è, come nella geometria congelata
     Rettangolo segui{};             // il tasto SEGUI sul margine della carta F3
     double raggio_carta = 0.0;      // come raggio_piano, in pixel della carta F3
     struct Blocco {
@@ -108,6 +109,7 @@ struct GeometriaClic {
     // L'interno di un MFD, dello SPO-15 o della firma; {0,0,0,0} se nella vista non c'è
     Rettangolo interno(std::string_view vista, std::string_view zona) const;
     bool tasto_mfd(std::string_view vista, int x, int y, int& mfd, int& tasto) const;
+    int tasto_in_mfd(int x, int y) const;   // il punto è relativo all'angolo dell'MFD; −1: nessun tasto
     int tasto_fascia(const Rettangolo& su, const Rettangolo& giu, int x, int y) const;
     // Il comando sotto il punto. Senza le manette i tasti sulle impugnature non ci sono. `tabella_0830`: coi comandi d'allora, se la geometria li ha
     ComandoPannello comando_sotto(std::string_view vista, int x, int y, const PosizioneManette* m, bool tabella_0830 = false) const;

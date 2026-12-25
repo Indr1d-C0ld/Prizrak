@@ -45,18 +45,21 @@ TEST_CASE("cockpit: i tasti degli MFD e le zone ingrandibili secondo il telaio")
     REQUIRE(c.tasto_mfd("frontale", MFD_D_X + 20 + 2 * 25 + 9, MFD_Y + 152, m, k));
     CHECK(m == 1);
     CHECK(k == 7);
-    REQUIRE(c.tasto_mfd("basso", TAVOLA.x + 320 + 20 + 9, TAVOLA.y + 74 + 16, m, k));
+    const Rettangolo bassa = c.zona("basso", "mfd_d");
+    REQUIRE(c.tasto_mfd("basso", bassa.x + 20 + 9, bassa.y + 16, m, k));
+    CHECK(m == 1);
+    CHECK(k == 0);
     // dentro lo schermo, tra i tasti e nelle viste senza MFD non c'è niente da premere
     CHECK_FALSE(c.tasto_mfd("frontale", MFD_D_X + 80, MFD_Y + 78, m, k));
     CHECK_FALSE(c.tasto_mfd("frontale", MFD_D_X + 2, MFD_Y + 16, m, k));
     CHECK_FALSE(c.tasto_mfd("alta", MFD_D_X + 29, MFD_Y + 16, m, k));
-    // la vista sensore: colonne da 128 px, sopra e sotto
-    REQUIRE(c.tasto_mfd("sensore", TAVOLA.x + 64, TAVOLA.y + 20, m, k));
+    // la vista sensore: cinque colonne larghe un quinto della tela, sopra e sotto
+    REQUIRE(c.tasto_mfd("sensore", 96, 20, m, k));
     CHECK(m == 1);
     CHECK(k == 0);
-    REQUIRE(c.tasto_mfd("sensore", TAVOLA.x + 600, TAVOLA.y + 460, m, k));
+    REQUIRE(c.tasto_mfd("sensore", 900, 520, m, k));
     CHECK(k == 9);
-    CHECK_FALSE(c.tasto_mfd("sensore", TAVOLA.x + 320, TAVOLA.y + 200, m, k));
+    CHECK_FALSE(c.tasto_mfd("sensore", 480, 228, m, k));
     // i livelli di [ingrandimento]
     CHECK(c.livello_massimo("frontale", "mfd_d") == 3);
     CHECK(c.livello_massimo("frontale", "mfd_s") == 3);
@@ -70,9 +73,9 @@ TEST_CASE("cockpit: i tasti degli MFD e le zone ingrandibili secondo il telaio")
     CHECK(c.zona_ingrandibile("frontale", 80, MFD_Y + 88) == "quadro_motori");
     CHECK(c.zona_ingrandibile("frontale", 880, MFD_Y + 88) == "quadro_armi");
     CHECK(c.zona_ingrandibile("frontale", 480, 100).empty());
-    CHECK(c.zona_ingrandibile("basso", TAVOLA.x + 320, TAVOLA.y + 300) == "motori");
-    CHECK(c.zona_ingrandibile("console_d", TAVOLA.x + 100, TAVOLA.y + 180) == "navigazione_pnk");
-    CHECK(c.zona_ingrandibile("sensore", TAVOLA.x + 320, TAVOLA.y + 200).empty());
+    CHECK(c.zona_ingrandibile("basso", c.zona("basso", "motori").x + 8, c.zona("basso", "motori").y + 8) == "motori");
+    CHECK(c.zona_ingrandibile("console_d", c.zona("console_d", "navigazione_pnk").x + 100, c.zona("console_d", "navigazione_pnk").y + 40) == "navigazione_pnk");
+    CHECK(c.zona_ingrandibile("sensore", 480, 228).empty());
 }
 
 TEST_CASE("mfd: i tasti scelgono le pagine, col clic e con la tastiera sull'MFD attivo") {
@@ -219,12 +222,12 @@ TEST_CASE("ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indi
     medio(v, f.x + 10, f.y + 10);
     CHECK(v.livello_ingrandimento() == 3);
     CHECK(v.vista() == "frontale");
-    CHECK(v.area_sfera().w == PIENO_PAGINA.w);   // l'immagine della TV, a tutto schermo, si afferra
+    CHECK(v.area_sfera().w == PIENO_IMMAGINE.w);   // l'immagine della TV, a tutto schermo, si afferra
     // i tasti ai bordi: PAG in basso a destra
-    clic(v, TAVOLA.x + 576, TAVOLA.y + 460);
+    clic(v, mezzo_x(PIENO_GIU) + 256, mezzo_y(PIENO_GIU));
     CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
     v.scegli_pagina(1, VoloProva::TV);
-    medio(v, TAVOLA.x + 320, TAVOLA.y + 200);   // oltre non si va
+    medio(v, mezzo_x(PIENO_PAGINA), mezzo_y(PIENO_PAGINA));   // oltre non si va
     CHECK(v.livello_ingrandimento() == 3);
     // Esc: un livello per volta, tornando alla vista di prima
     ComandiBanco c;
@@ -283,12 +286,12 @@ TEST_CASE("ingrandimento: gli strumenti arrivano a 2×, le zone larghe attorno a
     CHECK(v.vista() == "frontale");
     CHECK(v.mfd_attivo() == 0);
     v.disegna(t, 0.0, {});
-    clic(v, TAVOLA.x + 64 + 3 * 128, TAVOLA.y + 20);   // RCS
+    clic(v, 64 + 3 * 128, 20);   // RCS
     CHECK(v.pagina_mfd(0) == VoloProva::RCS);
-    clic(v, TAVOLA.x + 64, TAVOLA.y + 20);             // CART
+    clic(v, 64, 20);             // CART
     CHECK(v.pagina_mfd(0) == VoloProva::CART);
     v.disegna(t, 0.0, {});
-    clic(v, TAVOLA.x + 64 + 128, TAVOLA.y + 20);       // i tasti rispondono anche da qui
+    clic(v, 64 + 128, 20);       // i tasti rispondono anche da qui
     CHECK(v.pagina_mfd(0) == VoloProva::NAV);
     // F3 è un'altra cosa: una vista, che chiude lo zoom, e lì non c'è un MFD da ingrandire
     ComandiBanco f3;
@@ -298,7 +301,7 @@ TEST_CASE("ingrandimento: gli strumenti arrivano a 2×, le zone larghe attorno a
     CHECK_FALSE(v.ingrandita());
 }
 
-TEST_CASE("mfd: ogni pagina si disegna nell'MFD e, uguale ×4, a pieno schermo") {
+TEST_CASE("mfd: ogni pagina si disegna nell'MFD e, uguale ×4 e ×5, in F6 e a pieno schermo") {
     VoloProva v(DATI);
     v.imposta_rotta({{"1", 1000.0, 1000.0, 60.0}, {"PI", 2000.0, 9000.0, 300.0}}, 500.0);
     ComandiBanco c;
@@ -347,16 +350,27 @@ TEST_CASE("mfd: ogni pagina si disegna nell'MFD e, uguale ×4, a pieno schermo")
     CHECK(diversi(t[VoloProva::LASER], t[VoloProva::REG], in) > 50);
     CHECK(diversi(s[VoloProva::NAV], s[VoloProva::PIAN], is) > 50);
     CHECK(diversi(s[VoloProva::PIAN], s[VoloProva::RCS], is) > 50);
-    // a pieno schermo la stessa pagina ×4, centrata nell'immagine (640×372 dentro la cornice): 512×360 da (64, 46)
+    // nella vista sensore la stessa pagina ×4, centrata nell'immagine
     v.scegli_vista("sensore");
     v.scegli_pagina(1, VoloProva::LASER);
     Tela piena;
     v.disegna(piena, 0.0, {});
-    int errori = 0;
-    for (int y = 0; y < in.h; ++y)
-        for (int x = 0; x < in.w; ++x)
-            for (const int k : {0, 3}) errori += piena.at(TAVOLA.x + 64 + x * 4 + k, TAVOLA.y + 46 + y * 4 + k) != t[VoloProva::LASER].at(in.x + x, in.y + y);
-    CHECK(errori == 0);
+    const auto errori = [&](const Tela& g, const Rettangolo& dove, int volte) {
+        const int x0 = dove.x + (dove.w - in.w * volte) / 2, y0 = dove.y + (dove.h - in.h * volte) / 2;
+        int n = 0;
+        for (int y = 0; y < in.h; ++y)
+            for (int x = 0; x < in.w; ++x)
+                for (const int k : {0, volte - 1}) n += g.at(x0 + x * volte + k, y0 + y * volte + k) != t[VoloProva::LASER].at(in.x + x, in.y + y);
+        return n;
+    };
+    CHECK(errori(piena, v.cockpit().zona("sensore", "immagine"), 4) == 0);
+    // e a pieno schermo ×5 (1.11.0; era ×4), con l'altro MFD accanto a due volte
+    v.scegli_vista("frontale");
+    v.ingrandisci("mfd_d", MFD_D_X + 80, MFD_Y + 84);
+    v.ingrandisci("mfd_d", MFD_D_X + 80, MFD_Y + 84);
+    REQUIRE(v.livello_ingrandimento() == 3);
+    v.disegna(piena, 0.0, {});
+    CHECK(errori(piena, PIENO_PAGINA, 5) == 0);
 }
 
 TEST_CASE("mfd: AUTO accende il laser a T−12 e la bomba arriva guidata; il nastro segna gli eventi") {

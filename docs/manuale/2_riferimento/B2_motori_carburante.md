@@ -163,7 +163,7 @@ conta per i motori resta un numero solo, in `Aereo`; i serbatoi lo seguono a ogn
 - **Se il bruciato viene negativo** (il carburante dell'aereo è salito): fino alla 0.89.1 la stessa formula gonfiava i serbatoi;
   dalla 0.90.0, a regola `rifornimento_090` accesa, si riempiono come nel §B2.3.10.
 
-La leva SEQ. sui motori (`F7`) e il selettore SEQ. sulle pompe (`F8`) sono lo stesso comando (`volo_comandi.cpp:570`).
+La leva SEQUENZA del pannello CARBURANTE (`F7`) e il selettore SEQUENZA delle pompe (`F8`) sono lo stesso comando (`volo_comandi.cpp:570`).
 
 **Pompe e isolamento.** Le pompe P1–P4 sono di T0–T3; le ali non ne hanno una. Una pompa spenta chiude il serbatoio:
 il suo carburante esce dal conto dei motori ma resta a bordo come **zavorra**, che pesa e non si brucia

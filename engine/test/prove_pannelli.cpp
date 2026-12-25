@@ -3,6 +3,7 @@
 #include <cmath>
 #include <numbers>
 
+#include "comandi_prova.hpp"
 #include "disposizioni.hpp"
 #include "doctest.h"
 #include "grafica/modello.hpp"
@@ -31,11 +32,10 @@ ComandiBanco vista(const std::string& id) {
     return c;
 }
 
-// il punto al centro di un comando: zona più scostamento, come nella tabella di Cockpit::comando_sotto
-ComandiBanco sul(const VoloProva& v, const char* vista_id, const char* zona, int dx, int dy) {
-    const Rettangolo z = v.cockpit().zona(vista_id, zona);
-    REQUIRE(z.w > 0);
-    return clic(z.x + dx, z.y + dy);
+// un clic su un comando, col suo nome (1.11.0: fino alla 1.10.0 i punti erano scritti qui uno per uno)
+ComandiBanco sul(const VoloProva& v, const char* vista_id, const char* zona, const char* id, int verso = 0) {
+    const PuntoTela p = punto_comando(v.cockpit(), vista_id, zona, id, verso);
+    return clic(p.x, p.y);
 }
 
 struct Volo {
@@ -215,14 +215,14 @@ TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
     // la vista F7: baie e armamento
     v.passo(vista("basso"), DT);
     CHECK_FALSE(v.baie_aperte());
-    v.passo(sul(v, "basso", "armi", 102, 48), DT);
+    v.passo(sul(v, "basso", "armi", "baie", 1), DT);
     f.avanti(3.0);
     CHECK(v.baie_aperte());
-    v.passo(sul(v, "basso", "armi", 102, 48), DT);
+    v.passo(sul(v, "basso", "armi", "baie", 1), DT);
     f.avanti(3.0);
     CHECK_FALSE(v.baie_aperte());
     CHECK(v.armamento_inserito());
-    v.passo(sul(v, "basso", "armi", 26, 40), DT);
+    v.passo(sul(v, "basso", "armi", "inserito"), DT);
     CHECK_FALSE(v.armamento_inserito());
     // disinserito: lo sgancio è negato, e l'HUD lo dice
     ComandiBanco s;
@@ -231,7 +231,7 @@ TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
     f.avanti(4.0);
     CHECK(v.kab_rimaste() == 2);
     CHECK_FALSE(v.baie_aperte());
-    v.passo(sul(v, "basso", "armi", 26, 40), DT);
+    v.passo(sul(v, "basso", "armi", "inserito"), DT);
     CHECK(v.armamento_inserito());
     v.passo(s, DT);
     f.avanti(4.0);
@@ -239,20 +239,20 @@ TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
     // l'estintore: la spia FUOCO a pulsante, una scarica sola
     v.sistemi_prova().incendia(0);
     CHECK(v.sistemi().motore(0).estintore);
-    v.passo(sul(v, "basso", "motori", 22, 116), DT);
+    v.passo(sul(v, "basso", "motori", "est1"), DT);
     CHECK_FALSE(v.sistemi().motore(0).estintore);
     // la console: motori, postbruciatore, manette
     v.passo(vista("console_s"), DT);
     CHECK(v.aereo().motore_acceso(1));
-    v.passo(sul(v, "console_s", "avviamento", 66, 50), DT);
+    v.passo(sul(v, "console_s", "avviamento", "mot2"), DT);
     CHECK_FALSE(v.aereo().motore_acceso(1));
     const auto pb = v.aereo().postbruciatore();
     CHECK(pb <= 0.02);
-    v.passo(sul(v, "console_s", "manette", 78, 66), DT);
-    const Rettangolo man = v.cockpit().zona("console_s", "manette");
-    // l'impugnatura si centra dove si clicca: y+183−70·m
-    v.passo(clic(man.x + 56, man.y + 183 - 42), DT);
-    CHECK(v.cockpit().comando_sotto("console_s", man.x + 56, man.y + 183 - 42).valore == doctest::Approx(0.6));
+    v.passo(sul(v, "console_s", "manette", "fermo_pc"), DT);
+    // l'impugnatura si centra dove si clicca
+    const PuntoTela man = punto_manetta(v.cockpit(), 0.6);
+    v.passo(clic(man.x, man.y), DT);
+    CHECK(v.cockpit().comando_sotto("console_s", man.x, man.y).valore == doctest::Approx(0.6).epsilon(0.01));
     Tela t;
     v.disegna(t, 0.0, {});
     // il frontale: LAS e AP
@@ -277,11 +277,12 @@ TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
     // col puntatore fermo su un comando, l'aiuto è il suo
     v.passo(vista("basso"), DT);
     const Rettangolo a = v.cockpit().zona("basso", "armi");
-    v.puntatore({a.x + 102, a.y + 48, VoloProva::AIUTO_DOPO_S + 0.1});
+    const PuntoTela baie = punto_comando(v.cockpit(), "basso", "armi", "baie");
+    v.puntatore({baie.x, baie.y, VoloProva::AIUTO_DOPO_S + 0.1});
     CHECK(v.aiuto_al_puntatore() == VoloProva::aiuto_comando("baie"));
     // fuori dai comandi niente
     CHECK(v.cockpit().comando_sotto("basso", a.x + 2, a.y + 2).id.empty());
-    CHECK(v.cockpit().comando_sotto("sensore", a.x + 128, a.y + 48).id.empty());
+    CHECK(v.cockpit().comando_sotto("sensore", baie.x, baie.y).id.empty());
 }
 
 TEST_CASE("pannelli: il clic dentro la finestra a 2× vale il comando che la finestra mostra") {
@@ -289,11 +290,12 @@ TEST_CASE("pannelli: il clic dentro la finestra a 2× vale il comando che la fin
     VoloProva& v = f.v;
     v.passo(vista("basso"), DT);
     const Rettangolo a = v.cockpit().zona("basso", "armi");
-    v.ingrandisci("armi", a.x + 10, a.y + 10);
+    v.ingrandisci("armi", a.x + 10, a.y + 60);
     REQUIRE(v.livello_ingrandimento() == 2);
     const Rettangolo fi = v.finestra_ingrandita();
     const Rettangolo so = v.sorgente_ingrandita();
-    const int x = a.x + 26, y = a.y + 40;
+    const PuntoTela ins = punto_comando(v.cockpit(), "basso", "armi", "inserito");
+    const int x = ins.x, y = ins.y;
     REQUIRE(x >= so.x);
     REQUIRE(y >= so.y);
     v.passo(clic(fi.x + (x - so.x) * 2, fi.y + (y - so.y) * 2), DT);
@@ -308,14 +310,14 @@ TEST_CASE("pannelli: i clic sono sul nastro e il replay li rifà uguali") {
     VoloProva& v = m.volo();
     m.passo(vista("basso"), DT);
     for (int i = 0; i < 60; ++i) m.passo({}, DT);
-    m.passo(sul(v, "basso", "armi", 102, 48), DT);
+    m.passo(sul(v, "basso", "armi", "baie", 1), DT);
     for (int i = 0; i < 60 * 3; ++i) m.passo({}, DT);
     REQUIRE(v.baie_aperte());
-    m.passo(sul(v, "basso", "armi", 26, 40), DT);
+    m.passo(sul(v, "basso", "armi", "inserito"), DT);
     m.passo(vista("console_s"), DT);
-    m.passo(sul(v, "console_s", "avviamento", 30, 50), DT);
+    m.passo(sul(v, "console_s", "avviamento", "mot1"), DT);
     REQUIRE_FALSE(v.aereo().motore_acceso(0));
-    m.passo(sul(v, "console_s", "manette", 56, 120), DT);
+    m.passo(sul(v, "console_s", "manette", "manetta"), DT);
     for (int i = 0; i < 60 * 5; ++i) m.passo({}, DT);
     m.passo(vista("fianco_d"), DT);
     for (int i = 0; i < 60; ++i) m.passo({}, DT);
@@ -392,8 +394,7 @@ TEST_CASE("cockpit col mouse: chi non ha un sistema dietro si muove e resta dov'
     const auto volo = [](bool tocca) {
         Volo g;
         g.v.passo(vista("console_s"), DT);
-        const Rettangolo z = g.v.cockpit().zona("console_s", "radio");
-        g.v.passo(tocca ? clic(z.x + 212, z.y + 48) : ComandiBanco{}, DT);
+        g.v.passo(tocca ? sul(g.v, "console_s", "radio", "canale", 1) : ComandiBanco{}, DT);
         g.avanti(0.5);
         return g.v.impronta();
     };
@@ -407,49 +408,48 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     v.passo(vista("console_d"), DT);
     // generatori: staccati tutti e due si va a batteria; staccata anche lei, i comandi sono morti
     CHECK(v.avionica().bus());
-    v.passo(sul(v, "console_d", "elettrico", 30, 48), DT);
-    v.passo(sul(v, "console_d", "elettrico", 70, 48), DT);
+    v.passo(sul(v, "console_d", "elettrico", "gen1"), DT);
+    v.passo(sul(v, "console_d", "elettrico", "gen2"), DT);
     v.passo({}, DT);
     CHECK_FALSE(v.avionica().bus());
     CHECK(v.avionica().su_batteria());
     CHECK(v.avionica().comandi_vivi());
-    v.passo(sul(v, "console_d", "elettrico", 110, 48), DT);
+    v.passo(sul(v, "console_d", "elettrico", "batt"), DT);
     CHECK_FALSE(v.avionica().comandi_vivi());
-    v.passo(sul(v, "console_d", "elettrico", 110, 48), DT);
-    v.passo(sul(v, "console_d", "elettrico", 30, 48), DT);
-    v.passo(sul(v, "console_d", "elettrico", 70, 48), DT);
+    v.passo(sul(v, "console_d", "elettrico", "batt"), DT);
+    v.passo(sul(v, "console_d", "elettrico", "gen1"), DT);
+    v.passo(sul(v, "console_d", "elettrico", "gen2"), DT);
     v.passo({}, DT);
     CHECK(v.avionica().bus());
     // il selettore del radar: spento, poi i modi
     CHECK_FALSE(v.radar_meteo_emette());
-    const Rettangolo rz = v.cockpit().zona("console_d", "radar_pannello");
-    v.passo(clic(rz.x + 46, rz.y + 50), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    v.passo(sul(v, "console_d", "radar_pannello", "radar_modo", 1), DT);
     CHECK(v.radar_meteo_emette());
-    v.passo(clic(rz.x + 16, rz.y + 50), DT);
+    v.passo(sul(v, "console_d", "radar_pannello", "radar_modo", -1), DT);
     CHECK_FALSE(v.radar_meteo_emette());
-    v.passo(clic(rz.x + 16, rz.y + 50), DT);
+    v.passo(sul(v, "console_d", "radar_pannello", "radar_modo", -1), DT);
     CHECK_FALSE(v.avionica().inserito(Avionica::radar_meteo));
-    v.passo(clic(rz.x + 46, rz.y + 50), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    v.passo(sul(v, "console_d", "radar_pannello", "radar_modo", 1), DT);
     CHECK(v.avionica().inserito(Avionica::radar_meteo));
     // il Relyef sotto il coperchio
-    v.passo(clic(rz.x + 160, rz.y + 50), DT);
+    v.passo(sul(v, "console_d", "radar_pannello", "terreno"), DT);
     CHECK_FALSE(v.avionica().inserito(Avionica::relyef));
-    v.passo(clic(rz.x + 160, rz.y + 50), DT);
+    v.passo(sul(v, "console_d", "radar_pannello", "terreno"), DT);
     CHECK(v.avionica().inserito(Avionica::relyef));
     // la pompa di un serbatoio: quel che c'è dentro non arriva, e torna
     v.passo(vista("console_s"), DT);
     const double kg0 = v.aereo().carburante();
     const double t0 = v.sistemi().serbatoio_kg(0);
     REQUIRE(t0 > 0.0);
-    v.passo(sul(v, "console_s", "carburante_pompe", 24, 45), DT);
+    v.passo(sul(v, "console_s", "carburante_pompe", "p1"), DT);
     CHECK(v.sistemi().pompa_spenta(0));
     CHECK(v.aereo().carburante() == doctest::Approx(kg0 - t0).epsilon(0.005));
-    v.passo(sul(v, "console_s", "carburante_pompe", 24, 45), DT);
+    v.passo(sul(v, "console_s", "carburante_pompe", "p1"), DT);
     CHECK_FALSE(v.sistemi().pompa_spenta(0));
     CHECK(v.aereo().carburante() == doctest::Approx(kg0).epsilon(0.005));
     // contromisure: due alla volta di serie, e il tasto sulla manetta è dove sta la manetta
     // 0.83: LANCIO fa partire il programma (di serie il 2: due salve a 2 s), e le cartucce d'una salva escono a un decimo di secondo
-    v.passo(sul(v, "console_s", "contromisure", 144, 68), DT);
+    v.passo(sul(v, "console_s", "contromisure", "lancio"), DT);
     for (int i = 0; i < 12; ++i) v.passo({}, DT);
     CHECK(v.cartucce_chaff() == 22);
     CHECK(v.cartucce_bengala() == 16);
@@ -462,14 +462,18 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
         return q;
     }();
     const Rettangolo m = v.cockpit().zona("console_s", "manette");
-    const int gy = m.y + 160 - 35;
-    CHECK(v.cockpit().comando_sotto("console_s", m.x + 48, gy + 8, &s).id == "man_radar");
-    CHECK(v.cockpit().comando_sotto("console_s", m.x + 108, gy + 8, &s).id == "man_campo");
-    CHECK(v.cockpit().comando_sotto("console_s", m.x + 48, gy + 8).id == "manetta");
+    const auto& gm = v.cockpit().geometria().manette;
+    const int gy = m.y + gm.minimo_y - gm.corsa / 2;   // la sommità delle impugnature a mezza corsa
+    for (const auto& k : gm.tasti) {
+        CAPTURE(k.id);
+        CHECK(v.cockpit().comando_sotto("console_s", m.x + k.x, gy + k.dy, &s).id == k.id);
+        CHECK(v.cockpit().comando_sotto("console_s", m.x + k.x, gy + k.dy).id == "manetta");   // senza sapere dove sta la manetta
+    }
     // le manette tenute seguono la mano
-    v.passo(clic(m.x + 56, m.y + 183 - 42), DT);
+    const PuntoTela presa = punto_manetta(v.cockpit(), 0.6), tirata = punto_manetta(v.cockpit(), 0.2);
+    v.passo(clic(presa.x, presa.y), DT);
     ComandiBanco tira;
-    tira.clic = {ClicSchermo::Tipo::trascina, m.x + 56, m.y + 183 - 14};
+    tira.clic = {ClicSchermo::Tipo::trascina, tirata.x, tirata.y};
     v.passo(tira, DT);
     v.passo({}, DT);
     CHECK(v.strumenti().manetta[0] == doctest::Approx(0.2).epsilon(0.05));
@@ -480,7 +484,7 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     v.passo(vista("basso"), DT);
     const Rettangolo am = v.cockpit().zona("basso", "armi");
     CHECK_FALSE(v.carrello_giu());
-    v.passo(clic(am.x + 26, am.y + 120), DT);
+    v.passo(sul(v, "basso", "armi", "carrello"), DT);
     CHECK(v.carrello_giu());
     CHECK(v.carrello_in_moto());
     f.avanti(8.1);
@@ -498,7 +502,7 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     CHECK(v.aiuto_al_puntatore().find("CONVENZIONE SOVIETICA") != std::string::npos);
     CHECK(v.aiuto_al_puntatore().find("BECCHEGGIO") != std::string::npos);
     CHECK(v.aiuto_al_puntatore().find("MANUALE") != std::string::npos);
-    v.puntatore({am.x + 3, am.y + 90, VoloProva::AIUTO_DOPO_S + 0.1});
+    v.puntatore({am.x + 1, am.y + 1, VoloProva::AIUTO_DOPO_S + 0.1});
     CHECK(v.aiuto_al_puntatore() == VoloProva::aiuto_pannello("armi"));
     // da fermo da poco, niente; sugli schermi degli MFD e sul mondo, niente
     v.puntatore({vz.x + 80, vz.y + 44, 0.0});
@@ -506,7 +510,7 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     const Rettangolo sc = v.cockpit().interno("basso", "mfd_s");
     v.puntatore({sc.x + sc.w / 2, sc.y + sc.h / 2, VoloProva::AIUTO_DOPO_S + 0.1});
     CHECK(v.aiuto_al_puntatore().empty());
-    v.puntatore({320, 10, VoloProva::AIUTO_DOPO_S + 0.1});
+    v.puntatore({480, 10, VoloProva::AIUTO_DOPO_S + 0.1});
     CHECK(v.aiuto_al_puntatore().empty());
 }
 
@@ -517,16 +521,16 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     v.passo(vista("console_d"), DT);
     CHECK(v.posizione_comando("pot_rid") == 0);
     CHECK_FALSE(v.radar_meteo_ridotto());
-    v.passo(sul(v, "console_d", "radar_pannello", 113, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    v.passo(sul(v, "console_d", "radar_pannello", "pot_rid"), DT);
     CHECK(v.radar_meteo_ridotto());
-    v.passo(sul(v, "console_d", "radar_pannello", 113, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    v.passo(sul(v, "console_d", "radar_pannello", "pot_rid"), DT);
     CHECK_FALSE(v.radar_meteo_ridotto());
     // REG.: giù, il nastro si ferma e il tasto della pagina REG non lo riaccende; su, riparte
     REQUIRE(v.nastro_acceso());
-    v.passo(sul(v, "console_d", "ossigeno", 500, 50), DT);
+    v.passo(sul(v, "console_d", "ossigeno", "reg"), DT);
     CHECK_FALSE(v.registratore_acceso());
     CHECK_FALSE(v.nastro_acceso());
-    v.passo(sul(v, "console_d", "ossigeno", 500, 50), DT);
+    v.passo(sul(v, "console_d", "ossigeno", "reg"), DT);
     CHECK(v.registratore_acceso());
     CHECK(v.nastro_acceso());
     // il calcolatore: in RIT la guida va alla Sosna, in NAV torna al prossimo punto
@@ -535,18 +539,18 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     v.imposta_rotta({{"1", v.aereo().stato().x + 30000.0, v.aereo().stato().y, -1.0, 0}}, 2000.0);
     REQUIRE(v.punto_guida());
     CHECK(v.punto_guida()->nome == "1");
-    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", 50, 74), DT);
+    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", "nav_modo", 1), DT);
     CHECK(v.posizione_comando("nav_modo") == 2);
     REQUIRE(v.punto_guida());
     CHECK(v.punto_guida()->x == base.x);
     CHECK(v.punto_guida()->y == base.y);
-    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", 22, 74), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", "nav_modo", -1), DT);
     CHECK(v.posizione_comando("nav_modo") == 0);
     CHECK(v.punto_guida()->nome == "1");
     // la sequenza: la leva sui motori e il selettore sulle pompe sono la stessa cosa. MAN vuota T0 per primo, e il baricentro arretra
     v.passo(vista("basso"), DT);
     CHECK(v.sistemi().dx_baricentro() == 0.0);
-    v.passo(sul(v, "basso", "motori", 288, 51), DT);
+    v.passo(sul(v, "basso", "motori", "seq_aut"), DT);
     CHECK(v.posizione_comando("seq_aut") == 0);
     CHECK(v.posizione_comando("seq_pompe") == 1);
     CHECK(v.sistemi().sequenza_manuale());
@@ -558,7 +562,7 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     CHECK(v.strumenti().baricentro_ok);   // un minuto non basta a spegnere la spia BARIC.
     CHECK(v.lettura("baricentro").find("SEQUENZA MANUALE") != std::string::npos);
     v.passo(vista("console_s"), DT);
-    v.passo(sul(v, "console_s", "carburante_pompe", 150, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    v.passo(sul(v, "console_s", "carburante_pompe", "seq_pompe", -1), DT);
     CHECK(v.posizione_comando("seq_pompe") == 0);
     CHECK(v.posizione_comando("seq_aut") == 1);
     CHECK_FALSE(v.sistemi().sequenza_manuale());
@@ -568,12 +572,12 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     r.comandi_cabina = false;
     g.v.imposta_regole(r);
     g.v.passo(vista("console_d"), DT);
-    g.v.passo(sul(g.v, "console_d", "radar_pannello", 113, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
+    g.v.passo(sul(g.v, "console_d", "radar_pannello", "pot_rid"), DT);
     CHECK_FALSE(g.v.radar_meteo_ridotto());
-    g.v.passo(sul(g.v, "console_d", "ossigeno", 500, 50), DT);
+    g.v.passo(sul(g.v, "console_d", "ossigeno", "reg"), DT);
     CHECK(g.v.nastro_acceso());
     g.v.passo(vista("basso"), DT);
-    g.v.passo(sul(g.v, "basso", "motori", 288, 51), DT);
+    g.v.passo(sul(g.v, "basso", "motori", "seq_aut"), DT);
     CHECK_FALSE(g.v.sistemi().sequenza_manuale());
 }
 

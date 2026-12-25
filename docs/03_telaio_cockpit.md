@@ -7,7 +7,7 @@ mostra uguale in ogni vista.
 
 Tavole: `tavole/telaio/t1_pianta_prospetto.png` (abitacolo in pianta e pannello frontale in prospetto, in stile
 cianografia) e `tavole/telaio/t2_viste.png` (le viste dello schermo con le loro zone, in scala 1:6). Dalla 1.8.0 (nodo 112) lo schermo è
-960×540; F3, F6, F7, F8 e F9 sono ancora quelle di 640×480, in cornice (`riquadro` nel file dati). Il piano delle zone, un'immagine per vista:
+960×540; F3, F6, F7, F8 e F9 l'hanno riempito alla 1.11.0 (nodo 113). Il piano delle zone, un'immagine per vista:
 `python3 tools/stile/zone_cockpit.py <cartella>`. Le tavole si rigenerano con:
 
 ```bash
@@ -34,7 +34,8 @@ ha due piani:
 
 - **in alto** (quello della vista frontale): strumenti di volo, MFD sinistro verde, MFD destro ambra, minacce e firma
   sul pannello turchese più vecchio;
-- **in basso** (visibile guardando in basso): armamento e carrello, motori e carburante, strumenti di riserva.
+- **in basso** (visibile guardando in basso): armamento e carrello, carburante e antincendio, strumenti di riserva. Dalla 1.11.0 giri, temperature, olio
+  e idraulica si leggono solo in alto, nella colonna dei motori: in alto si legge, in basso si comanda.
 
 Sopra stanno la **palpebra** con l'Ekran e le spie generali, l'**HUD** con il vetro combinatore e l'arco del
 tettuccio.
@@ -64,11 +65,11 @@ autopilota fuori, **ritorno all'orizzonte** (il tasto dei SAU sovietici che rime
 |---|---|---|
 | F1 | Cockpit frontale | Mondo 960×360 con l'HUD 288×271; palpebra; **sei colonne** da 160×168: motori, volo, i due MFD, minacce e firma, armi e SAU (le due esterne dalla 1.8.0; tavole 3 e 4 per le altre) |
 | F2 | Vista alta | Mondo 960×480; striscia di 60 px con tre display e gli strumenti sempre visibili |
-| F3 | Carta di tutto il teatro | Carta di controllo 432×440 con zoom e spostamento, margine del foglio 208×440; striscia |
-| F6 | Sensore a pieno schermo | Tasti dell'MFD sopra e sotto; immagine 640×372; striscia (tavola C4) |
-| F7 | Pannello completo | Una striscia di mondo, la palpebra, i due piani del pannello frontale, la cloche |
-| F8 | Console sinistra | Fianco sinistro fuori; manette e pannelli |
-| F9 | Console destra | Fianco destro fuori; pannelli |
+| F3 | Carta di tutto il teatro | Carta di controllo 752×500 con zoom e spostamento (a tutto il teatro 492×500, e accanto il foglio del piano di volo), margine del foglio 208×500; striscia 960×40 |
+| F6 | Sensore a pieno schermo | Tasti dell'MFD sopra e sotto; immagine 744×432, con lo stesso campo di prima; ai lati brandeggio, immagine, laser, bersaglio e arma; striscia (tavola C4) |
+| F7 | Pannello completo | Una striscia di mondo di 64 px, la palpebra, le sei colonne del frontale, tre pannelli di 320×152 (armi e carrello, carburante e antincendio, riserva), la cloche con le sue targhe |
+| F8 | Console sinistra | Fianco sinistro fuori, 960×148; manette alte 364 px e cinque pannelli |
+| F9 | Console destra | Fianco destro fuori, 960×148; sette pannelli |
 | `[`, `]` | Viste fisse a sinistra e a destra | Mondo 960×480, 90° di lato; davanzale della calotta; striscia di 60 px |
 | F5 | Vista esterna | In ciclo: dietro, destra, davanti, sinistra, sopra, sotto; dietro l'arma, se ne vola una |
 
@@ -81,7 +82,7 @@ console. Tre livelli:
 1. **normale**, nella sua vista;
 2. **2×**, in una finestra sopra il cockpit centrata sulla zona, con il mondo e gli strumenti fissi ancora visibili
    attorno;
-3. **pieno schermo**, solo per gli MFD: quell'MFD con la pagina che ha e i suoi tasti ai bordi. Non è una vista (decisione del 4/11/2026): le viste
+3. **pieno schermo**, solo per gli MFD: quell'MFD con la pagina che ha e i suoi tasti ai bordi; dalla 1.11.0 accanto ci sono l'altro MFD a 2×, il volo e i motori. Non è una vista (decisione del 4/11/2026): le viste
    F3 e F6 si raggiungono solo coi loro tasti, e l'ingrandimento non ci porta.
 
 Col puntatore fermo su un tasto d'MFD, un cartellino d'aiuto (nodo 8). Comandi (decisione del 4/11/2026): solo la rotella avanti sulla zona per passare al livello successivo; rotella indietro o `Esc` per tornare. Da ingrandita la zona risponde ai clic e ai tasti come nella sua vista. A 2× i pixel si raddoppiano
@@ -89,7 +90,7 @@ senza filtri, come il resto della grafica. Nel file dati `[ingrandimento]` dà i
 zone che non ci sono non si ingrandiscono.
 
 Nel motore dal nodo 7. Tre precisazioni venute facendolo: una zona che raddoppiata non entra nello schermo (la palpebra,
-la radio) si ingrandisce per la parte attorno al clic; a pieno schermo la pagina è ×4; `F6` da tastiera riporta
+la radio) si ingrandisce per la parte attorno al clic; a pieno schermo la pagina è ×4 (×5 dalla 1.11.0); `F6` da tastiera riporta
 sempre l'MFD destro sulla pagina TV, perché chi preme `F6` vuole l'immagine.
 
 ## 5. Il file dati

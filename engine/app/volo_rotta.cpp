@@ -233,11 +233,15 @@ void VoloProva::centra_carta() {
 }
 
 Rettangolo VoloProva::area_carta() const {
+    constexpr int PIENO_VOLTE = std::min(PIENO_PAGINA.w / 128, PIENO_PAGINA.h / 90);
     if (vista_ == "carta" && ingr_.livello != 3) return carta_.area();
     const bool cart = pagina_[0] == CART;
     if (!cart && (pagina_[0] != PIAN || piano_elenco_)) return {};
-    if (mfd_pieno(0)) return cart ? PIENO_PAGINA : in(PIENO_PAGINA, (PIENO_PAGINA.w - 128 * 4) / 2, (PIENO_PAGINA.h - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4);
-    if (ingr_.livello == 3) return {};
+    if (mfd_pieno(0)) return cart ? PIENO_PAGINA : in(PIENO_PAGINA, (PIENO_PAGINA.w - 128 * PIENO_VOLTE) / 2, (PIENO_PAGINA.h - 90 * PIENO_VOLTE) / 2, PIANO_W * PIENO_VOLTE, PIANO_H * PIENO_VOLTE);
+    if (ingr_.livello == 3) {   // nell'altro MFD, accanto, a due volte
+        const Rettangolo& q = geometria_.mfd.schermo;
+        return {PIENO_ALTRO.x + q.x * 2, PIENO_ALTRO.y + q.y * 2, (cart ? 128 : PIANO_W) * 2, (cart ? 90 : PIANO_H) * 2};
+    }
     Rettangolo r;
     for (const auto& z : cockpit_.zone_dinamiche(vista_))
         if (z.id == "mfd_s") r = z.r;

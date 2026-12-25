@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+#include "comandi_prova.hpp"
 #include "disposizioni.hpp"
 #include "doctest.h"
 #include "geometria_nastro_640.hpp"
@@ -82,12 +83,14 @@ std::vector<AzioneInterfaccia> una_per_tipo() {
     return v;
 }
 
-// Chi vola coi gesti di una mano sul mouse. Con le azioni i punti si cercano nella geometria dello schermo; a punti è un pilota della 1.5.1: clicca
-// sulla tela 640 × 480, e i suoi punti valgono con la geometria congelata (dalla 1.8.0 lo schermo è un altro)
+// Chi vola coi gesti di una mano sul mouse: un pilota della 1.5.1, che clicca sulla tela 640 × 480, e i suoi punti valgono con la geometria congelata.
+// `a_punti` dice solo che cosa ne scrive il nastro, i punti o le azioni. Fino alla 1.10.0 chi scriveva azioni cliccava sullo schermo di adesso, che aveva
+// la stessa carta e lo stesso pieno schermo di allora; dalla 1.11.0 sono d'un'altra misura, e gli stessi punti non sono più gli stessi gesti. Chi clicca sullo
+// schermo di adesso è in `prove_cabina_113.cpp`
 struct Volo {
     ScenaMissione m;
-    bool punti;
-    explicit Volo(bool a_punti, const std::string& dati = DATI) : m(dati, DATI + "/missioni/porta_aperta.toml"), punti(a_punti) {
+    bool punti;   // la mano clicca sulla tela 640 × 480
+    explicit Volo(bool a_punti, const std::string& dati = DATI, bool tela_640 = true) : m(dati, DATI + "/missioni/porta_aperta.toml"), punti(tela_640) {
         auto& r = m.opzioni_gioco().regole;
         r.partenza_in_volo = true, r.danni = 2, r.fisiologia = 2, r.guasti_avionica = false, r.imprevisti = 0;
         m.registra_a_punti(a_punti);
@@ -250,9 +253,9 @@ struct DatiSpostati {
             t.replace(p, a.size(), b);
         };
         metti("[\"mfd_s\", 320, 372,", "[\"mfd_s\", 160, 372,"), metti("[\"volo\", 160, 372,", "[\"volo\", 320, 372,");
-        metti("[\"carta\", 160, 28,", "[\"carta\", 368, 28,"), metti("[\"carta_lato\", 592, 28,", "[\"carta_lato\", 160, 28,");
-        metti("[\"carburante_pompe\", 580, 168,", "[\"carburante_pompe\", 580, 278,"), metti("[\"luci\", 580, 278,", "[\"luci\", 580, 168,");
-        metti("[\"radio\", 370, 388,", "[\"radio\", 385, 380,"), metti("[\"manette\", 200, 168,", "[\"manette\", 180, 178,");
+        metti("[\"carta\", 0, 0,", "[\"carta\", 208, 0,"), metti("[\"carta_lato\", 752, 0,", "[\"carta_lato\", 0, 0,");
+        metti("[\"carburante_pompe\", 640, 164,", "[\"carburante_pompe\", 640, 284,"), metti("[\"luci\", 640, 284,", "[\"luci\", 640, 164,");
+        metti("[\"radio\", 320, 404,", "[\"radio\", 312, 412,"), metti("[\"manette\", 16, 164,", "[\"manette\", 4, 172,");
         std::ofstream(d / "cockpit" / "prizrak.toml", std::ios::binary) << t;
     }
     ~DatiSpostati() {
@@ -351,8 +354,8 @@ TEST_CASE("azioni 110: la geometria congelata a 640 × 480 è quella della 1.7.0
 TEST_CASE("azioni 110: l'interprete. Fuori dallo schermo non c'è niente, e un punto torna nello stesso pixel") {
     const Cockpit cockpit(DATI);
     const GeometriaClic schermo = geometria_schermo(cockpit);
-    const VistaCarta carta(0.0, 0.0, 200000.0, 180000.0, schermo.zona("carta", "carta"));
-    for (const GeometriaClic* g : {&geometria_nastro_640(), &schermo})
+    for (const GeometriaClic* g : {&geometria_nastro_640(), &schermo}) {
+        const VistaCarta carta(0.0, 0.0, 200000.0, 180000.0, g->zona("carta", "carta"));   // ogni geometria ha la sua (dalla 1.11.0 la zona di oggi è più larga di quello schermo)
         for (const auto& v : g->viste) {
             CAPTURE(v.id);
             StatoInterfaccia s;
@@ -380,6 +383,7 @@ TEST_CASE("azioni 110: l'interprete. Fuori dallo schermo non c'è niente, e un p
                 CHECK(giusto);
             }
         }
+    }
     // la carta F3 rimessa da livello e centro è la stessa, al bit, anche contro i bordi
     for (int l = 0; l <= VistaCarta::LIVELLO_MAX; ++l)
         for (int i = 0; i < 400; ++i) {
@@ -391,6 +395,7 @@ TEST_CASE("azioni 110: l'interprete. Fuori dallo schermo non c'è niente, e un p
         }
     // un gesto che non prende niente non è un'azione: lasciare senza aver preso, la rotella indietro senza ingrandimento, la carta già al massimo
     StatoInterfaccia s;
+    const VistaCarta carta(0.0, 0.0, 200000.0, 180000.0, schermo.zona("carta", "carta"));
     s.vista = "carta", s.carta = &carta;
     CHECK_FALSE(static_cast<bool>(azione_del_clic(schermo, s, {C::rilascia, 100, 100})));
     CHECK_FALSE(static_cast<bool>(azione_del_clic(schermo, s, {C::riduci, 100, 100})));
@@ -530,7 +535,7 @@ TEST_CASE("azioni 110: con un pannello spostato apposta i due nastri si rigiocan
         // la geometria di prova è davvero un'altra
         const GeometriaClic g = geometria_schermo(Cockpit(d));
         CHECK_FALSE(uguali(g.zona("frontale", "mfd_s"), geometria_nastro_640().zona("frontale", "mfd_s")));
-        CHECK(g.segui.x == TAVOLA.x + 8);
+        CHECK(g.segui.x == 8);
     }
     for (const RegistroComandi* n : {&k.azioni, &k.punti}) {
         CAPTURE(n->a_punti());
@@ -543,10 +548,10 @@ TEST_CASE("azioni 110: con un pannello spostato apposta i due nastri si rigiocan
         r.disegna(t, 1.0, {});
     }
     // e chi clicca su quel cockpit fa le stesse cose, coi suoi punti: il tasto SEGUI ora sta a sinistra
-    Volo q(false, d);
+    Volo q(false, d, false);
     q.vista("carta");
     const Rettangolo s = q.v().tasto_segui();
-    q.clic(C::sinistro, TAVOLA.x + 440 + 5, TAVOLA.y + 74 + 5);   // dov'era: adesso è carta, e il clic è un punto del piano
+    q.clic(C::sinistro, 752 + 8 + 5, s.y + 5);   // dov'era: adesso non c'è più
     CHECK_FALSE(q.v().carta_segue());
     q.clic(C::sinistro, s.x + 5, s.y + 5);
     CHECK(q.v().carta_segue());
@@ -576,10 +581,10 @@ TEST_CASE("azioni 110: un replay ripreso da un nastro di prima si salva ad azion
         ComandiBanco c;
         c.vista = "console_d";
         passo(c);
-        const Rettangolo z = r.dal_vivo().volo().cockpit().zona("console_d", "radar_pannello");
+        const PuntoTela z = punto_comando(r.dal_vivo().volo().cockpit(), "console_d", "radar_pannello", "pot_rid");
         const int prima = r.dal_vivo().volo().posizione_comando("pot_rid");
         c = {};
-        c.clic = {C::sinistro, z.x + 113, z.y + 48};   // POT.RID dov'è dalla 0.83.1
+        c.clic = {C::sinistro, z.x, z.y};   // dov'è adesso
         passo(c);
         CHECK(r.dal_vivo().volo().posizione_comando("pot_rid") == 1 - prima);
         CHECK(r.dal_vivo().volo().regole().pannelli_0831 == !vecchi_pannelli);

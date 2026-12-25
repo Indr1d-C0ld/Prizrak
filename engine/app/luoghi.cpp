@@ -551,7 +551,7 @@ void disegna_legenda_carta(Tela& t, const Carattere& f, int x, int y, std::uint8
         Luogo l;
         l.tipo = tipo, l.segno = segno;
         disegna_simbolo(t, l, x + 4, y + 6, inchiostro);
-        f.disegna(t, x + 14, y, testo, inchiostro);
+        f.disegna(t, x + (passo_simboli >= 15 ? 18 : 14), y, testo, inchiostro);   // dove c'è posto il nome sta fuori dalla bandierina
         y += passo_simboli - sopra;
     };
     voce(Luogo::Tipo::aeroporto, "aeroporto", "AEROPORTO, IN ROSSO SE DEL PATTO");

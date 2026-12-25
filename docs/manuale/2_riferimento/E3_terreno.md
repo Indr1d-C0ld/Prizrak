@@ -435,8 +435,8 @@ RFT e RDT (il primo è del 1995 [M]); il resto è OSM di oggi [B]. I collegament
 
 Il fondo della carta di lavoro e della `F3` è lo stesso foglio (`FoglioCarta::prepara`, `foglio_carta.cpp:36`), fatto
 una volta su un foglio largo 48 pixel in più per lato e poi fatto scorrere. La `F3` ha sei livelli (`VistaCarta`,
-`LIVELLO_MAX` = 5): a livello 0 tutto il teatro in 432 × 440 pixel, **833 m per pixel**; ogni livello dimezza, fino a
-**26 m** (CALCOLO).
+`LIVELLO_MAX` = 5): a livello 0 tutto il teatro in 492 × 500 pixel, **734 m per pixel** (fino alla 1.10.0 432 × 440, 834 m); dal livello 1 la carta prende 752 × 500, e ogni livello dimezza, fino a
+**23 m** (CALCOLO).
 
 - Ogni pixel riassume *n* × *n* celle, *n* = clamp(round(scala/90 m), 1, 9) (a passo 2 da *n* = 6). La classe del pixel:
   acqua se le celle d'acqua sono almeno 1/*k* del totale (*k* = 8 da vicino, 6 da *n* = 2, 4 da *n* = 5), poi abitato o

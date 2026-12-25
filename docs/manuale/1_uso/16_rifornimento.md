@@ -235,11 +235,10 @@ finestra della cisterna.
 
 ## 16.11 La spia «СЦЕПКА» e il totalizzatore
 
-Sul pannello del carburante (gruppo CARBURANTE del pannello MOTORI E CARBURANTE: vista frontale col pannello, o `F7`, capitolo 2,
-§2.4):
+Sul pannello del carburante (il sinottico CARBURANTE in basso al centro di `F7`, capitolo 2, §2.4):
 - la **spia gialla «СЦЕПКА»** («aggancio»), sotto la spia BARIC.: accesa finché il cestello è sulla sonda. Il cartello che s'accende sui
   due aerei al contatto è documentato (dossier 34 §4.1);
-- sotto il display TOT, in piccolo, **«TRAVASO +n KG»**: i chili passati dalla sonda in questa sortita. Compare solo quando qualcosa è
+- accanto al totale, in piccolo, **«TRAVASO +n KG»**: i chili passati dalla sonda in questa sortita. Compare solo quando qualcosa è
   passato (in un aggancio «a secco» non si vede). PROPOSTA DI GIOCO: sul Su-24M non è documentato.
 
 Coi nastri di prima della 0.90.1 nessuno dei due si disegna. **Niente sull'HUD** (decisione R3-A): nessun simbolo di guida al
@@ -409,7 +408,7 @@ arriva.
 Di serie è **silenzio radio**: il Prizrak non dice niente, la cisterna nemmeno, il comando parla a una via. Ascoltare non lascia prove.
 
 Se parlate, lo fate col **tasto 5 delle manette** (`F8`, MANETTE), come sempre. Vicino alla cisterna (entro **2 km**), con la radio
-accesa sul **canale 20** (quello del comando e della cisterna), la leva SILENZIO abbassata, la leva SOCCORSO non su TRASM e nessun ordine
+accesa sul **canale 20** (quello del comando e della cisterna), la leva SILENZIO abbassata, la leva SOCCORSO non su TRASMISSIONE e nessun ordine
 del comando a cui rispondere, **il gioco sceglie la frase del momento**:
 
 | Quando | La frase | Sul vetro | Natura |

@@ -300,7 +300,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Serie 1** | «Seguimi»: l'intercettore davanti a sinistra dondola le ali, di notte lampeggia le luci, poi vira piano. Si risponde dondolando le ali e seguendolo |
 | **Serie 2** | «Puoi proseguire»: lo stacco brusco in salita dell'intercettore |
 | **WILCO, CAN NOT, MAYDAY** | Le frasi dell'intercettato sul canale di soccorso, dette due volte (ICAO, Annesso 2): «capito, eseguo», «non posso eseguire», «sono in pericolo». Nel gioco dalla 0.84.2 le dice il tasto 5 delle manette, quando la situazione le chiede; per il caccia della NATO valgono come il gesto, quello del Patto non ascolta 121,5 |
-| **SOCCORSO (leva)** | La leva del pannello RADIO per il 121,5, che non è fra i venti canali: dalla 0.84.3 a tre posizioni, SPE spento, ASC ascolto, TRASM ascolto e trasmissione. Con la leva su TRASM il tasto 5 delle manette parla lì (volume 1, §12.1.1 e appendice C) |
+| **SOCCORSO (leva)** | La leva del pannello RADIO per il 121,5, che non è fra i venti canali: dalla 0.84.3 a tre posizioni, SPENTO, ASCOLTO, TRASMISSIONE (fino alla 1.10.0 scritte SPE, ASC, TRASM). Con la leva su TRASMISSIONE il tasto 5 delle manette parla lì (volume 1, §12.1.1 e appendice C) |
 | **Serie 3** | «Atterra qui»: l'intercettore abbassa il carrello e sorvola la pista; di notte coi fari accesi |
 | **Serie 4** | «Campo inadatto»: l'intercettato rialza il carrello passando sopra la pista, fra 300 e 600 m; di notte lampeggia le luci |
 | **Serie 5** | «Non posso eseguire»: tutte le luci accese e spente a ritmo regolare. Esiste solo con le luci |

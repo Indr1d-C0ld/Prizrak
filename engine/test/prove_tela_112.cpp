@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include "comandi_prova.hpp"
 #include "doctest.h"
 #include "geometria_nastro_640.hpp"
 #include "grafica/camera.hpp"
@@ -427,7 +428,9 @@ TEST_CASE("tela 112: il mouse sui comandi fa lo scatto giusto: leva, manopola, t
     // le manette si prendono e scorrono: non c'è niente che scatti; i tasti sull'impugnatura invece sì
     v.scegli_vista("console_s");
     const Rettangolo m = v.cockpit().zona("console_s", "manette");
-    CHECK(scatti({m.x + 56, m.y + 141, 1, 1}).empty());
+    const PuntoTela presa = punto_manetta(v.cockpit(), 0.6);
+    CHECK((presa.x > m.x && presa.y > m.y));
+    CHECK(scatti({presa.x, presa.y, 1, 1}).empty());
 }
 
 TEST_CASE("tela 112: i comandi delle colonne nuove fanno quel che facevano già i loro, e sul nastro tornano uguali") {
@@ -532,18 +535,19 @@ TEST_CASE("tela 112: il terreno diviso in riquadri è quello di una fascia inter
     MESSAGE(viste << " viste, righe diverse " << diversi);
 }
 
-TEST_CASE("tela 112: le zone di ogni vista stanno nella tela o nella loro cornice, non si toccano, e i pannelli di prima si sono spostati di multipli di quattro") {
+TEST_CASE("tela 112: le zone di ogni vista stanno nella tela, non si toccano, e i pannelli di prima si sono spostati di multipli di quattro") {
     const Cockpit c(DATI_112);
     REQUIRE(c.viste().size() == 9);
     const GeometriaClic& allora = geometria_nastro_640();
     for (const auto& vista : c.viste()) {
         CAPTURE(vista);
-        const bool cornice = vista == "carta" || vista == "sensore" || vista == "basso" || vista == "console_s" || vista == "console_d";
-        const Rettangolo dentro = cornice ? Rettangolo{160, 28, 640, 480} : Rettangolo{0, 0, LARGHEZZA_TELA, ALTEZZA_TELA};
+        // le cinque viste della 1.11.0 (nodo 113) hanno pannelli d'altra misura: lì conta che comincino su un multiplo di quattro
+        const bool ricomposta = vista == "carta" || vista == "sensore" || vista == "basso" || vista == "console_s" || vista == "console_d";
+        const Rettangolo dentro{0, 0, LARGHEZZA_TELA, ALTEZZA_TELA};
         std::vector<std::pair<std::string, Rettangolo>> zone;
         for (const char* z : {"mondo", "hud", "palpebra", "striscia", "quadro_motori", "volo", "mfd_s", "mfd_d", "minacce", "quadro_armi", "carta", "carta_lato", "tasti_su", "tasti_giu",
-                              "immagine", "motori", "armi", "riserva", "cloche", "manette", "avviamento", "carburante_pompe", "contromisure", "luci", "radio", "navigazione",
-                              "radar_pannello", "guerra_elettronica", "iff", "sensori", "elettrico", "ossigeno"})
+                              "immagine", "lato_s", "lato_d", "motori", "armi", "riserva", "cloche", "manette", "avviamento", "carburante_pompe", "contromisure", "luci", "radio", "navigazione_pnk",
+                              "radar_pannello", "guerra_elettronica", "iff", "sensori_alimentazione", "elettrico", "ossigeno"})
             if (const Rettangolo r = c.zona(vista, z); r.w > 0) zone.push_back({z, r});
         CHECK(zone.size() >= 2);
         for (std::size_t i = 0; i < zone.size(); ++i) {
@@ -557,8 +561,8 @@ TEST_CASE("tela 112: le zone di ogni vista stanno nella tela o nella loro cornic
                 CHECK((a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
             }
             // stessa misura e retino fermo: i pannelli di allora, dov'erano della stessa misura
-            if (const Rettangolo p = allora.zona(vista, nome); p.w == a.w && p.h == a.h) CHECK(((a.x - p.x) % 4 == 0 && (a.y - p.y) % 4 == 0));
-            else if (cornice) CHECK_MESSAGE(p.w <= 0, "in cornice una zona ha cambiato misura");
+            if (ricomposta) CHECK((a.x % 4 == 0 && a.y % 4 == 0));
+            else if (const Rettangolo p = allora.zona(vista, nome); p.w == a.w && p.h == a.h) CHECK(((a.x - p.x) % 4 == 0 && (a.y - p.y) % 4 == 0));
         }
     }
 }

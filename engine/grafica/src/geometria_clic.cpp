@@ -38,8 +38,16 @@ Rettangolo GeometriaClic::interno(std::string_view vista_id, std::string_view zo
 int GeometriaClic::tasto_fascia(const Rettangolo& su, const Rettangolo& giu, int x, int y) const {
     const bool sopra = y >= su.y && y < su.y + su.h, sotto = y >= giu.y && y < giu.y + giu.h;
     if ((!sopra && !sotto) || x < su.x || x >= su.x + su.w) return -1;
-    const int i = (x - su.x) / colonna_fascia;   // il tasto è più stretto della sua colonna: conta tutta la colonna
+    const int i = (x - su.x) / (colonna_fascia > 0 ? colonna_fascia : su.w / 5);   // cinque colonne; il tasto è più stretto della sua colonna: conta tutta la colonna
     return i > 4 ? -1 : (sopra ? i : i + 5);
+}
+
+int GeometriaClic::tasto_in_mfd(int x, int y) const {
+    const bool sopra = y >= mfd.su0 && y < mfd.su1, sotto = y >= mfd.giu0 && y < mfd.giu1;
+    if (!sopra && !sotto) return -1;
+    for (int i = 0; i < 5; ++i)
+        if (x >= mfd.x0 + i * mfd.passo && x < mfd.x0 + i * mfd.passo + mfd.largo) return sopra ? i : i + 5;
+    return -1;
 }
 
 bool GeometriaClic::tasto_mfd(std::string_view vista_id, int x, int y, int& mfd_n, int& tasto_n) const {
@@ -51,15 +59,9 @@ bool GeometriaClic::tasto_mfd(std::string_view vista_id, int x, int y, int& mfd_
     for (int n = 0; n < 2; ++n) {
         const Rettangolo z = zona(vista_id, n == 0 ? "mfd_s" : "mfd_d");
         if (z.w == 0) continue;
-        const bool sopra = y >= z.y + mfd.su0 && y < z.y + mfd.su1, sotto = y >= z.y + mfd.giu0 && y < z.y + mfd.giu1;
-        if (!sopra && !sotto) continue;
-        for (int i = 0; i < 5; ++i) {
-            const int bx = z.x + mfd.x0 + i * mfd.passo;
-            if (x >= bx && x < bx + mfd.largo) {
-                mfd_n = n;
-                tasto_n = sopra ? i : i + 5;
-                return true;
-            }
+        if (const int i = tasto_in_mfd(x - z.x, y - z.y); i >= 0) {
+            mfd_n = n, tasto_n = i;
+            return true;
         }
     }
     return false;

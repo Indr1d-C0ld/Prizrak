@@ -232,7 +232,15 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
   vedono solo dopo, nella pagina FOTO del debriefing: in volo la pagina dice quanti fotogrammi restano, non che cosa valgono.
 
 Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno schermo ogni pixel della pagina diventa
-4×4, con i tasti ai bordi.
+5×5 (4×4 fino alla 1.10.0), con i tasti ai bordi e l'altro MFD accanto; sulla pagina TV l'immagine è disegnata a 640 × 400, non ingrandita.
+
+![Il sensore a pieno schermo](../../immagini/tela_960/sensore_giorno.png)
+
+**`F6`, il sensore a pieno schermo** (*versione 1.11.0*). L'immagine è 744 × 432 e inquadra gli stessi gradi di prima: più punti, non più campo. Le due colonne ai lati si leggono
+soltanto. A sinistra **BRANDEGGIO** (l'aereo di profilo col settore che la torretta copre, da 0° avanti a −160° indietro, e la linea di mira; sotto, la scala di
+lato fra −35° e +35°; i due angoli), **IMMAGINE** (canale, campo, che cosa manca all'immagine: luce, contrasto) e **TORRETTA** (libera, area, punto, limite). A destra **LASER** (lo stato e
+la barra del calore, sui 40 secondi), **BERSAGLIO** (distanza e tempo all'impatto) e **ARMA** (quella scelta, quante ne restano, quante in volo). Sono i dati che stavano sopra l'immagine e
+sulle altre pagine.
 
 *Figure: `tavole/concept/c1_pagina_tv.png`, `c2_pagine.png`, `c4_vista_sensore.png`.*
 

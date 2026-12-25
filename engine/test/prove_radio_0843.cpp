@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "comandi_prova.hpp"
 #include "doctest.h"
 #include "grafica/cockpit.hpp"
 #include "grafica/tela.hpp"
@@ -53,10 +54,9 @@ bool nel_verbale(const VoloProva& v, const std::string& s) {
 }
 // un clic vero sulla leva SOCCORSO: il punto dello schermo, come sta sul nastro
 ComandiBanco clic_soccorso(const VoloProva& v) {
-    const Rettangolo z = v.cockpit().zona("console_s", "radio");
-    REQUIRE(z.w > 0);
+    const PuntoTela p = punto_comando(v.cockpit(), "console_s", "radio", "soccorso");
     ComandiBanco q;
-    q.clic = {ClicSchermo::Tipo::sinistro, z.x + 324, z.y + 46};
+    q.clic = {ClicSchermo::Tipo::sinistro, p.x, p.y};
     return q;
 }
 ComandiBanco vista(const char* id) {
@@ -96,19 +96,15 @@ bool luci_regolari(VoloProva& v) {
 }
 }  // namespace
 
-TEST_CASE("radio 0.84.3: la leva SOCCORSO ha tre posizioni e un clic gira fra le tre; sta dov'era e grande com'era; a regola spenta ha le due di prima") {
+TEST_CASE("radio 0.84.3: la leva SOCCORSO ha tre posizioni e un clic gira fra le tre; a regola spenta ha le due di prima") {
     CHECK(RegoleVolo{}.radio_0843);
-    // lo stesso rettangolo nelle due tabelle: i clic dei nastri cadono sulla stessa leva
+    // la leva c'è nelle due tabelle; dal nodo 113 non sta più nello stesso posto: i punti dei nastri li legge la tabella d'allora
     const auto trova = [](const std::vector<Cockpit::ElementoPannello>& t) {
         const auto it = std::find_if(t.begin(), t.end(), [](const auto& e) { return e.id == "soccorso"; });
         REQUIRE(it != t.end());
         return *it;
     };
     const auto ora = trova(Cockpit::elementi()), allora = trova(Cockpit::elementi_0830());
-    CHECK(ora.x == allora.x);
-    CHECK(ora.y == allora.y);
-    CHECK(ora.w == allora.w);
-    CHECK(ora.h == allora.h);
     CHECK(ora.posizioni == 3);
     CHECK(allora.posizioni == 2);
     CHECK(ora.iniziale == 1);   // si parte in ascolto, come prima
@@ -133,7 +129,7 @@ TEST_CASE("radio 0.84.3: la leva SOCCORSO ha tre posizioni e un clic gira fra le
             v->prova_leva_soccorso(p);
             int viste = 0;
             for (const auto& q : v->cockpit().impagina("console_s", v->strumenti()))
-                if (q.pannello == "radio" && (q.testo == "SPE" || q.testo == "ASC" || q.testo == "TRASM")) ++viste;
+                if (q.pannello == "radio" && (q.testo == "SPENTO" || q.testo == "ASCOLTO" || q.testo == "TRASMISSIONE")) ++viste;
             CHECK(viste == 3);
         }
     }
@@ -152,7 +148,7 @@ TEST_CASE("radio 0.84.3: la leva SOCCORSO ha tre posizioni e un clic gira fra le
         int nuove = 0, ascolto = 0;
         for (const auto& q : v->cockpit().impagina("console_s", v->strumenti())) {
             if (q.pannello != "radio") continue;
-            nuove += q.testo == "SPE" || q.testo == "ASC" || q.testo == "TRASM" || q.testo == "GUARDIA";
+            nuove += q.testo == "SPENTO" || q.testo == "TRASMISSIONE" || q.testo == "GUARDIA";
             ascolto += q.testo == "ASCOLTO";
         }
         CHECK(nuove == 0);
@@ -346,9 +342,9 @@ TEST_CASE("radio 0.84.3: un nastro registrato coi clic sulla leva a due posizion
     m.passo(clic_soccorso(v), DT);
     CHECK(v.posizione_comando("soccorso") == 1);
     // la leva SILENZIO giù, e il tasto 5 delle manette, col mouse dov'è sull'impugnatura
-    const Rettangolo z = v.cockpit().zona("console_s", "radio");
+    const PuntoTela p = punto_comando(v.cockpit(), "console_s", "radio", "silenzio");
     ComandiBanco sil;
-    sil.clic = {ClicSchermo::Tipo::sinistro, z.x + 372, z.y + 46};
+    sil.clic = {ClicSchermo::Tipo::sinistro, p.x, p.y};
     m.passo(sil, DT);
     REQUIRE(v.posizione_comando("silenzio") == 0);
     const Rettangolo man = v.cockpit().zona("console_s", "manette");
