@@ -259,6 +259,7 @@ Voci D94 e D95 di `docs/09`. Solo disegno: nessuna regola in `RegoleVolo`, impro
 - Nessuna regola nuova e nessun comando nuovo: cambia dove stanno. I nastri a punti usano ancora `GeometriaNastro640`.
 - La carta `F3` ha due riquadri (`VistaCarta`): tutto il teatro in 492 × 500, poi 752 × 500.
 - L'immagine della torretta ha la forma di prima, 1,72: il campo non cambia.
+- Le barre dei serbatoi della colonna MOTORI (`CAPACITA_SERBATOI`) usano le capacità di `app/sistemi.cpp`: 800, 2300, 2400, 2000 e 1800 kg. Fino alla 1.10.0 erano altre, e il livello disegnato era sbagliato.
 - Le prove cliccano i comandi per nome (`test/comandi_prova.hpp`), non per coordinata. Quelle nuove sono in `test/prove_cabina_113.cpp`; con `PRIZRAK_NASTRO_113=<file>` una salva il suo nastro.
 - Il piano delle zone, un'immagine per vista: `python3 tools/stile/zone_cockpit.py <cartella>`.
 

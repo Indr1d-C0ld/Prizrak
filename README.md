@@ -32,6 +32,7 @@ La 1.8.0 aveva allargato il cockpit frontale; carta, sensore, pannello completo,
 - **La carta (`F3`)** mostra sempre tutto il teatro, e accanto ha il foglio del piano di volo, con prua, distanza e ora di ogni punto e il profilo del terreno lungo la rotta. Dal primo ingrandimento la carta si prende anche quello spazio.
 - **Il sensore (`F6`)** è più grande e inquadra gli stessi gradi: più punti, non più campo. Ai lati dove guarda la torretta, il calore del laser, la distanza e l'arma.
 - **Un MFD a pieno schermo** è a cinque volte, e accanto resta l'altro, vivo e cliccabile, con gli strumenti di volo e i motori: non si vola più alla cieca.
+- **Le barre dei serbatoi**, nella colonna MOTORI, segnano il livello giusto: fino alla 1.10.0 usavano capacità sbagliate.
 - **I nastri di prima restano fedeli**, e il tablet riceve gli stessi byte.
 
 | | |
@@ -251,8 +252,8 @@ Quattro progetti sono scritti. La tela è a metà; degli obiettivi ci sono i pri
 - **C++20 e SDL3**, resa in software su una tela a 256 colori, 960 × 540, col disegno dell'immagine finita su un altro filo.
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
-- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.11.0) e un centinaio di nastri di riferimento (100 alla 1.10.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1207 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.11.0) e un centinaio di nastri di riferimento (102 alla 1.11.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
+- **1214 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare

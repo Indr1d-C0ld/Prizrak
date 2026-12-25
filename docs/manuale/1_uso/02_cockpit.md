@@ -146,7 +146,7 @@ dice il valore esatto. Con la rotella si ingrandiscono come le altre zone (§2.2
 | **GIRI %**, **T GAS ×100** | giri e temperatura dei gas, due lancette ciascuno, numerate 1 e 2: gli stessi strumenti di `F7` |
 | **FUOCO** 1 e 2 | la spia è anche il pulsante: una scarica dell'estintore di quel motore |
 | **PC** 1 e 2 | accese col postbruciatore di quel motore |
-| **T0**, **T1**, **T2**, **T3**, **ALI** | quanto è pieno ogni serbatoio. Il bozzetto ne aveva due, uno per motore: il Prizrak ne ha cinque, e il carburante per motore non esiste |
+| **T0**, **T1**, **T2**, **T3**, **ALI** | quanto è pieno ogni serbatoio (fino alla 1.10.0 le barre erano sbagliate: usavano altre capacità). Il bozzetto ne aveva due, uno per motore: il Prizrak ne ha cinque, e il carburante per motore non esiste |
 | **TOT** | il carburante in tutto, in kg |
 | **IDRAUL.** | la pressione dei due impianti |
 | **OLIO** | quanto olio resta ai due motori, da vuoto a pieno: il gioco conosce il livello, non la pressione. Nel rosso, sotto un quarto, i cuscinetti scaldano |
@@ -231,7 +231,7 @@ idraulica e olio si leggono nella colonna MOTORI (§2.3.0) e non sono ripetuti.
 - **Carrello**: la leva, una spia verde e una rossa per gamba (capitolo 3, §3.8), il paracadute freno, il **getto d'emergenza** a strisce gialle e
   nere, sotto coperchio: due clic in 2 secondi lasciano cadere non armate le armi delle baie (capitolo 9, §9.2.1).
 - **Antincendio**: **FUOCO 1** e **FUOCO 2**, che sono spia e pulsante dell'estintore.
-- **Carburante**: *dalla 1.11.0* il disegno dell'aereo visto da sopra, coi cinque serbatoi (9300 kg in tutto) dove stanno davvero e il loro livello; il punto verde
+- **Carburante**: *dalla 1.11.0* il disegno dell'aereo visto da sopra, coi cinque serbatoi (9300 kg in tutto) con il loro livello (il posto di ognuno nel disegno è una STIMA); il punto verde
   sotto T0–T3 è la pompa accesa. Accanto la **sequenza**. Con la leva **SEQUENZA** su AUT il sequenziatore prende
   da tutti i serbatoi aperti in proporzione e il baricentro resta dov'è. Su **MAN** è escluso: si vuota un serbatoio alla
   volta, T0, T1, T2, T3 e le ali, e il baricentro arretra, fino a 37 cm dopo 3,1 t (l'ordine è PROPOSTA DI GIOCO). La
