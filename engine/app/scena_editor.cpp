@@ -10,10 +10,12 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <utility>
 
 #include "fogli.hpp"
 #include "scena_missione.hpp"
 #include "tavolo.hpp"
+#include "testo.hpp"
 #include "toml.hpp"
 #include "traffico_aereo.hpp"
 
@@ -268,7 +270,9 @@ void ScenaMissione::apri_editor(const std::string& file) {
     scrivi(false);
     volo_->imposta_altri_siti(ed_.altri_siti);
     prepara_missione();
-    vista_editor_ = vista_iniziale(CARTA_EDITOR);
+    // due riquadri come F3 (1.13.0): il teatro intero e accanto il piano; dal primo ingrandimento la carta prende tutto
+    const Terreno& tc = volo_->terreno();
+    vista_editor_ = VistaCarta(tc.ovest(), tc.sud(), tc.est(), tc.nord(), editor::CARTA_INTERA, editor::CARTA);
     fase_ = Fase::editor;
 }
 
@@ -533,17 +537,16 @@ void ScenaMissione::passo_testo(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_testo(Tela& t) {
-    const Rettangolo& fo = editor::FOGLIO;
+    const Rettangolo &fo = editor::FOGLIO_TESTO, &an = editor::AIUTO_TESTO;
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, editor::FOGLIO, tinta::FOGLIO + 13);
-    a14_.disegna(t, mezzo_x(TAVOLA), fo.y + 12, "TESTO DELL'ORDINE", tinta::S_NERO, Allinea::centro);
-    b7_.disegna(t, fo.x + 20, fo.y + 36, "CLIC SU UNA RIGA, POI SCRIVI · INVIO: RIGA NUOVA · FRECCE: SU E GIÙ · ESC: FATTO", tinta::S_NERO);
-    b7_.disegna(t, fo.x + 20, fo.y + 48, "<ordine> <data> <ora> <finestra> <codice>: LI RIEMPIE IL GIOCO", tinta::GRAFITE);
+    fogli::foglio(t, fo, 13.6, fogli::Carta::macchina, 61);
+    fogli::graffetta(t, fo.x + 28, fo.y - 6);
+    a14_.disegna(t, mezzo_x(fo), fo.y + 14, "TESTO DELL'ORDINE", tinta::S_NERO, Allinea::centro);
     const auto& r = ed_.righe_modello;
     for (int i = -1; i < static_cast<int>(r.size()); ++i) {
         const Rettangolo q = editor::riga_testo(i);
         const bool scelta = i == ed_riga_;
-        if (scelta) t.rettangolo_pieno(q.x - 2, q.y - 1, q.w, q.h + 1, tinta::FOGLIO + 15);
+        if (scelta) fogli::riga_scelta(t, {q.x - 4, q.y - 1, q.w + 8, q.h + 1});
         std::string s = i < 0 ? ed_.nome : r[static_cast<std::size_t>(i)];
         std::replace(s.begin(), s.end(), '{', '<');
         std::replace(s.begin(), s.end(), '}', '>');
@@ -552,13 +555,43 @@ void ScenaMissione::disegna_testo(Tela& t) {
         const int fine = (i < 0 ? b10_ : macchina_).disegna(t, x, q.y + (i < 0 ? 1 : 2), s, tinta::S_NERO);
         if (scelta) t.rettangolo_pieno(fine + 1, q.y + 1, 2, q.h - 2, tinta::MATITA_ROSSA);   // il cursore, in fondo alla riga
     }
-    for (const auto& [q, s] : {std::pair{editor::AGGIUNGI, "RIGA NUOVA"}, std::pair{editor::TOGLI, "TOGLI LA RIGA"}, std::pair{editor::FATTO, "FATTO: ESC"}}) {
-        t.rettangolo_pieno(q.x, q.y, q.w, q.h, tinta::FOGLIO + 15);
-        t.cornice(q.x, q.y, q.w, q.h, tinta::S_NERO);
-        b7_.disegna(t, q.x + q.w / 2, q.y + 6, s, tinta::S_NERO, Allinea::centro);
+    // il promemoria: i bottoni, i segnaposto con quel che ci scriverà il gioco, e l'ordine com'è sulla carta
+    fogli::foglio(t, an, 12.4, fogli::Carta::quadretti, 62);
+    b10_.disegna(t, an.x + 16, an.y + 16, "PER SCRIVERE", tinta::S_NERO);
+    for (const auto& [q, s] : {std::pair{editor::AGGIUNGI, "RIGA NUOVA"}, std::pair{editor::TOGLI, "TOGLI LA RIGA"}, std::pair{editor::FATTO, "FATTO: ESC"}}) fogli::bottone(t, b7_, q, s);
+    int y = fondo(editor::AGGIUNGI) + 14;
+    const auto nota = [&](const std::string& s, std::uint8_t c) {
+        for (const std::string& q : fogli::a_capo_punti(b7_, s, an.w - 32)) b7_.disegna(t, an.x + 16, y, q, c), y += 12;
+    };
+    nota("CLIC SU UNA RIGA, POI SCRIVI · INVIO: RIGA NUOVA · FRECCE: SU E GIÙ · ESC: FATTO", tinta::S_NERO);
+    y += 4;
+    nota(std::to_string(r.size()) + " RIGHE DI " + std::to_string(RIGHE_ORDINE) + " · " + std::to_string(LUNGA_ORDINE) + " LETTERE PER RIGA", tinta::GRAFITE);
+    y += 10;
+    fogli::sezione(t, b7_, an.x + 16, y, destra(an) - 16, "I SEGNAPOSTO: LI RIEMPIE IL GIOCO");
+    y += 16;
+    const std::pair<const char*, std::string> SEGNI[] = {{"<ordine>", std::to_string(ed_.ordine)}, {"<data>", ed_.data}, {"<ora>", due(ed_.ora[0]) + ":" + due(ed_.ora[1])},
+                                                         {"<finestra>", std::to_string(static_cast<int>(ed_.finestra_s / 60)) + " min"}, {"<codice>", "quello del giorno"}};
+    for (const auto& [nome, valore] : SEGNI) {
+        macchina_.disegna(t, an.x + 24, y, nome, tinta::PENNA);
+        for (int x = an.x + 120; x < an.x + 168; x += 4) t.pixel(x, y + 8, tinta::GRAFITE + 1);
+        macchina_.disegna(t, an.x + 176, y, valore, tinta::S_NERO);
+        y += 16;
     }
-    b7_.disegna(t, fo.x + 450, fo.y + 148, std::to_string(r.size()) + " RIGHE DI " + std::to_string(RIGHE_ORDINE), tinta::GRAFITE);
-    if (!servizi_) b7_.disegna(t, fo.x + 20, fo.y + 418, "SENZA FINESTRA NON SI SCRIVE", tinta::MATITA_ROSSA);
+    y += 8;
+    fogli::sezione(t, b7_, an.x + 16, y, destra(an) - 16, "LA MISSIONE");
+    y += 14;
+    // la rotta in piccolo: per scrivere guardando dove si va
+    const Rettangolo rc{an.x + 16, y, an.w - 32, editor::FATTO.y - 12 - y};
+    if (rc.h > 60 && !ed_.rotta.empty()) {
+        double xa = 1e18, xb = -1e18, ya = 1e18, yb = -1e18;
+        for (const PuntoRotta& p : ed_.rotta) xa = std::min(xa, p.x), xb = std::max(xb, p.x), ya = std::min(ya, p.y), yb = std::max(yb, p.y);
+        const Terreno& tc = volo_->terreno();
+        VistaCarta v(tc.ovest(), tc.sud(), tc.est(), tc.nord(), {rc.x, rc.y, rc.h, rc.h}, rc);
+        v.adatta(xa - 6000.0, ya - 6000.0, xb + 6000.0, yb + 6000.0);
+        disegna_carta(t, v, false);
+        t.cornice(rc.x - 1, rc.y - 1, v.area().w + 2, v.area().h + 2, tinta::S_NERO);
+    }
+    if (!servizi_) b7_.disegna(t, fo.x + 20, fondo(fo) - 14, "SENZA FINESTRA NON SI SCRIVE", tinta::MATITA_ROSSA);
 }
 
 void ScenaMissione::passo_editor(const ComandiBanco& c) {
@@ -752,10 +785,20 @@ void ScenaMissione::disegna_editor(Tela& t) {
         return;
     }
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
-    ombra_e_foglio(t, editor::FOGLIO, tinta::FOGLIO + 13);
-    b10_.disegna(t, CARTA_EDITOR.x, fo.y + 4, "EDITOR · " + ed_.nome, tinta::S_NERO);
+    fogli::foglio(t, fo, 13.0, fogli::Carta::cartoncino, 60);
+    b10_.disegna(t, CARTA_EDITOR.x, fo.y + 7, "EDITOR · " + ed_.nome, tinta::S_NERO);
+    // i nomi già scritti sulla carta: le etichette dei punti si mettono dove non li coprono
+    SpiaScritte sulla_carta, *const di_fuori = std::exchange(spia_scritte, &sulla_carta);
     disegna_carta(t, vista_editor_, false);
-    t.cornice(CARTA_EDITOR.x - 1, CARTA_EDITOR.y - 1, CARTA_EDITOR.w + 2, CARTA_EDITOR.h + 2, tinta::S_NERO);
+    spia_scritte = di_fuori;
+    if (di_fuori) di_fuori->scritte.insert(di_fuori->scritte.end(), sulla_carta.scritte.begin(), sulla_carta.scritte.end());
+    const Rettangolo& va = vista_editor_.area();
+    std::vector<Rettangolo> occupati;
+    for (const auto& q : sulla_carta.scritte) occupati.push_back({q.x, q.y, q.w, q.h});
+    if (vista_editor_.livello() == 0) occupati.push_back(editor::PIANO);
+    t.cornice(va.x - 1, va.y - 1, va.w + 2, va.h + 2, tinta::S_NERO);
+    if (vista_editor_.livello() == 0) disegna_piano_editor(t);
+    t.imposta_ritaglio(va);
     // i punti, coi loro nomi e tempi; lo scelto in rosso
     for (int i = 0; i < static_cast<int>(ed_.rotta.size()); ++i) {
         const auto& p = ed_.rotta[static_cast<std::size_t>(i)];
@@ -765,7 +808,28 @@ void ScenaMissione::disegna_editor(Tela& t) {
         const auto colore = static_cast<std::uint8_t>(i == ed_scelto_ ? tinta::MATITA_ROSSA : tinta::PENNA + 1);
         t.cornice(sx - 4, sy - 4, 9, 9, colore);
         if (i == ed_scelto_) t.cornice(sx - 6, sy - 6, 13, 13, colore);
-        b7_.disegna(t, sx + 8, sy - 3, p.nome + " " + std::to_string(static_cast<int>(p.tempo_s / 60)) + "'" + due(static_cast<int>(p.tempo_s) % 60), colore);
+    }
+    // prima lo scelto, poi gli altri in ordine: accanto al punto, o più su e più giù con un filo che ce li riporta (1.13.0; fino alla 1.12.0 si coprivano)
+    for (int giro_punti = -1; giro_punti < static_cast<int>(ed_.rotta.size()); ++giro_punti) {
+        const int i = giro_punti < 0 ? ed_scelto_ : giro_punti;
+        if (i < 0 || i >= static_cast<int>(ed_.rotta.size()) || (giro_punti >= 0 && i == ed_scelto_)) continue;
+        const auto& p = ed_.rotta[static_cast<std::size_t>(i)];
+        int sx = 0, sy = 0;
+        vista_editor_.schermo(p.x, p.y, sx, sy);
+        if (!vista_editor_.contiene(sx, sy)) continue;
+        const auto colore = static_cast<std::uint8_t>(i == ed_scelto_ ? tinta::MATITA_ROSSA : tinta::PENNA + 1);
+        const std::string testo = p.nome + " " + std::to_string(static_cast<int>(p.tempo_s / 60)) + "'" + due(static_cast<int>(p.tempo_s) % 60);
+        const int w = b7_.misura(testo) + 2;
+        for (int k = 0; k < 42; ++k) {
+            const int giro = (k / 2 + 1) / 2 * ((k / 2) % 2 ? 1 : -1);
+            const Rettangolo q{k % 2 == 0 ? sx + 7 : sx - 7 - w, sy - 4 + giro * 9, w, 9};
+            const bool fuori = q.x < va.x + 1 || destra(q) > destra(va) - 1 || q.y < va.y + 1 || fondo(q) > fondo(va) - 1;
+            if (k < 41 && (fuori || std::any_of(occupati.begin(), occupati.end(), [&](const Rettangolo& o) { return q.x < destra(o) && o.x < destra(q) && q.y < fondo(o) && o.y < fondo(q); }))) continue;
+            if (giro != 0) t.linea(sx, sy, k % 2 == 0 ? q.x - 1 : destra(q), q.y + 4, colore);
+            b7_.disegna(t, q.x + 1, q.y + 1, testo, colore);
+            occupati.push_back(q);
+            break;
+        }
     }
     // 0.93: i vertici della zona delle operazioni, in guerra limitata; lo scelto riquadrato
     if (zona_sulla_carta())
@@ -776,14 +840,10 @@ void ScenaMissione::disegna_editor(Tela& t) {
             t.rettangolo_pieno(sx - 2, sy - 2, 5, 5, tinta::MATITA_ROSSA);
             if (k == ed_vertice_) t.cornice(sx - 5, sy - 5, 11, 11, tinta::MATITA_ROSSA);
         }
+    t.togli_ritaglio();
     std::string bersaglio = ed_bersaglio_ >= 0 ? ed_bersagli_[static_cast<std::size_t>(ed_bersaglio_)].nome
                             : !ed_.posto.empty() ? ed_.posto : !ed_.colonna.empty() ? ed_.colonna : !ed_.luogo.empty() ? ed_.luogo : ed_.nome_primari;
     bersaglio = maiuscole(bersaglio);
-    if (lettere(bersaglio).size() > 24) {
-        std::string c;
-        for (const auto& l : lettere(bersaglio)) if (lettere(c).size() < 23) c += l;
-        bersaglio = c + ".";
-    }
     bersaglio = "BERSAGLIO: " + bersaglio;
     int tens = 0;
     while (tens < 3 && TENSIONI[tens] < ed_.tensione_minima - 1e-9) ++tens;
@@ -798,30 +858,78 @@ void ScenaMissione::disegna_editor(Tela& t) {
         "AGGIUNGI UN PUNTO", "TOGLI IL PUNTO SCELTO", "TESTO DELL'ORDINE E NOME", "SALVA", "SALVA E PROVA IN VOLO", "COPIA  ·  APPUNTI  ·  INCOLLA", "TORNA AGLI ORDINI: ESC"};
     for (int i = 0; i < N_RIGHE_EDITOR; ++i) {
         const Rettangolo r = editor::riga(i);
-        const bool doppio = i <= R_FINESTRA;
-        t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
-        t.cornice(r.x, r.y, r.w, r.h, i == R_PROVA ? tinta::MATITA_ROSSA : tinta::GRAFITE + 1);
-        b7_.disegna(t, r.x + r.w / 2, r.y + 5, valori[i], i == R_PROVA ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
-        if (doppio) {
-            b7_.disegna(t, r.x + 5, r.y + 5, "<", tinta::GRAFITE);
-            b7_.disegna(t, r.x + r.w - 5, r.y + 5, ">", tinta::GRAFITE, Allinea::destra);
+        const std::uint8_t c = i == R_PROVA ? tinta::MATITA_ROSSA : tinta::S_NERO;
+        if (i > R_FINESTRA) {
+            fogli::bottone(t, b7_, r, valori[i], c);
+            continue;
         }
+        // una voce che gira: la casella, e ai due capi i tasti delle frecce
+        if (spia_scritte) spia_scritte->posa(r.x, r.y, r.w, r.h);
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
+        t.cornice(r.x, r.y, r.w, r.h, tinta::GRAFITE + 1);
+        t.linea_orizzontale(r.x + 1, destra(r) - 2, r.y + 1, tinta::FOGLIO + 11);
+        fogli::bottone(t, b7_, {r.x, r.y, 18, r.h - 1}, "<", tinta::GRAFITE);
+        fogli::bottone(t, b7_, {destra(r) - 18, r.y, 18, r.h - 1}, ">", tinta::GRAFITE);
+        b7_.disegna(t, mezzo_x(r), r.y + 6, fogli::entro(b7_, valori[i], r.w - 44), c, Allinea::centro);
     }
-    int y = editor::riga(N_RIGHE_EDITOR).y;   // 0.92: con la riga AVVERSARIO in più la verifica sale di due punti e va a capo ogni 10, non 11
-    b7_.disegna(t, fo.x + 380, y, "VERIFICA", tinta::MATITA_ROSSA);
-    for (const auto& r : verifica_editor()) b7_.disegna(t, fo.x + 380, y += 10, r, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
+    const Rettangolo& ve = editor::VERIFICA;
+    fogli::sezione(t, b7_, ve.x, ve.y, destra(ve), "VERIFICA");
+    int y = ve.y + 2;
+    for (const auto& r : verifica_editor())
+        for (const std::string& q : fogli::a_capo_punti(b7_, r, ve.w)) b7_.disegna(t, ve.x, y += 11, q, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
     if (!ed_messaggio_.empty()) {
-        // il messaggio, spezzato a 38 caratteri: un percorso di file è lungo
+        // il messaggio, spezzato a 44 caratteri: un percorso di file è lungo
         const auto l = lettere(ed_messaggio_);
-        for (std::size_t k = 0, riga = 0; k < l.size() && riga < 2; k += 38, ++riga) {
+        for (std::size_t k = 0, riga = 0; k < l.size() && riga < 2; k += 44, ++riga) {
             std::string pezzo;
-            for (std::size_t j = k; j < std::min(k + 38, l.size()); ++j) pezzo += l[j];
-            b7_.disegna(t, fo.x + 380, y + 14 + static_cast<int>(riga) * 10, pezzo, tinta::MATITA_ROSSA);
+            for (std::size_t j = k; j < std::min(k + 44, l.size()); ++j) pezzo += l[j];
+            b7_.disegna(t, ve.x, y + 14 + static_cast<int>(riga) * 10, pezzo, tinta::MATITA_ROSSA);
         }
     }
     b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 6, "CLIC: SCEGLI UN PUNTO, POI PORTALO · ROTELLA: ZOOM · DESTRO: SPOSTA · FILE SULLA FINESTRA: SI APRE", tinta::S_NERO);
     // 0.93: in guerra limitata anche i vertici della zona, allo stesso modo
-    if (zona_sulla_carta()) b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 16, "IN GUERRA LIMITATA ANCHE I VERTICI ROSSI DELLA ZONA: CLIC, POI PORTALO", tinta::MATITA_ROSSA);
+    if (zona_sulla_carta()) b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 17, "IN GUERRA LIMITATA ANCHE I VERTICI ROSSI DELLA ZONA: CLIC, POI PORTALO", tinta::MATITA_ROSSA);
+}
+
+// Accanto al teatro intero, il piano com'è adesso nel foglio: tratta per tratta, coi tempi che l'editor calcola
+void ScenaMissione::disegna_piano_editor(Tela& t) {
+    const Rettangolo& r = editor::PIANO;
+    fogli::foglio(t, r, 14.4, fogli::Carta::macchina, 63, true);
+    fogli::graffetta(t, r.x + r.w - 24, r.y - 6);
+    fogli::sezione(t, b7_, r.x + 8, r.y + 12, destra(r) - 8, "IL PIANO");
+    double px = 0.0, py = 0.0, totale = 0.0, t_prima = 0.0;
+    volo_->terreno().metri(ed_.partenza[0], ed_.partenza[1], px, py);
+    int y = r.y + 28;
+    b10_.disegna(t, r.x + 8, y, ed_.decollo ? "SOSNA" : "PARTENZA", tinta::S_NERO);
+    b7_.disegna(t, destra(r) - 8, y + 2, due(ed_.ora[0]) + ":" + due(ed_.ora[1]), tinta::S_NERO, Allinea::destra);
+    y += 18;
+    std::size_t scritti = 0;
+    for (std::size_t i = 0; i < ed_.rotta.size(); ++i) {
+        if (y + 34 > fondo(r) - 40) break;
+        ++scritti;
+        const PuntoRotta& p = ed_.rotta[i];
+        const double d = std::hypot(p.x - px, p.y - py);
+        totale += d;
+        const int prua = static_cast<int>(std::lround(std::fmod(std::atan2(p.x - px, p.y - py) * 180.0 / 3.14159265358979 + 360.0, 360.0))) % 360;
+        const bool scelto = static_cast<int>(i) == ed_scelto_;
+        t.linea_verticale(r.x + 12, y, y + 13, tinta::GRAFITE + 1);
+        char q[48];
+        std::snprintf(q, sizeof q, "%03d°  %.0f KM", prua, d / 1000.0);
+        b7_.disegna(t, r.x + 20, y + 3, q, tinta::GRAFITE);
+        b7_.disegna(t, destra(r) - 8, y + 3, "+" + std::to_string(static_cast<int>(p.tempo_s - t_prima) / 60) + "'" + due(static_cast<int>(p.tempo_s - t_prima) % 60), tinta::GRAFITE, Allinea::destra);
+        y += 15;
+        t.cornice(r.x + 8, y + 1, 9, 9, scelto ? tinta::MATITA_ROSSA : tinta::PENNA + 1);
+        b10_.disegna(t, r.x + 22, y, p.nome, scelto ? tinta::MATITA_ROSSA : tinta::S_NERO);
+        b7_.disegna(t, destra(r) - 8, y + 2, std::to_string(static_cast<int>(p.tempo_s / 60)) + "'" + due(static_cast<int>(p.tempo_s) % 60), scelto ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::destra);
+        y += 15;
+        px = p.x, py = p.y, t_prima = p.tempo_s;
+    }
+    if (scritti < ed_.rotta.size()) b7_.disegna(t, r.x + 8, y + 2, "E ALTRI " + std::to_string(ed_.rotta.size() - scritti), tinta::GRAFITE);
+    t.linea_orizzontale(r.x + 8, destra(r) - 9, fondo(r) - 32, tinta::GRAFITE);
+    b7_.disegna(t, r.x + 8, fondo(r) - 26, "IN TUTTO", tinta::GRAFITE);
+    for (std::size_t i = scritti; i < ed_.rotta.size(); ++i) totale += std::hypot(ed_.rotta[i].x - px, ed_.rotta[i].y - py), px = ed_.rotta[i].x, py = ed_.rotta[i].y;
+    b7_.disegna(t, destra(r) - 8, fondo(r) - 26, numero(totale / 1000.0, 0) + " KM", tinta::S_NERO, Allinea::destra);
+    b7_.disegna(t, r.x + 8, fondo(r) - 14, "A 850 KM/H", tinta::GRAFITE);
 }
 
 }  // namespace prizrak

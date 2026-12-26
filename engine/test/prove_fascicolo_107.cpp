@@ -373,7 +373,7 @@ TEST_CASE("fascicolo 1.3.0: criteri spuntati e due dichiarazioni, una giusta e u
     Tela t;
     m.disegna(t, 1.0, {});
     ComandiBanco c;
-    c.clic = {ClicSchermo::Tipo::sinistro, TAVOLA.x + 300, TAVOLA.y + 70};
+    c.clic = {ClicSchermo::Tipo::sinistro, foglio_debriefing::DICHIARAZIONI.x + 60, foglio_debriefing::DICHIARAZIONI.y + 4};
     m.passo(c, DT_F);
     CHECK(m.rullo_debriefing() == 0);
     CHECK(m.foto_debriefing() == fotogramma_vicino(v.fotogrammi_fkp(), a.t));

@@ -1,5 +1,7 @@
 #include "scena_replay.hpp"
 
+#include "disposizioni.hpp"
+
 #include "qualita.hpp"
 
 #include <fstream>
@@ -291,7 +293,7 @@ void ScenaReplay::fine_analisi() {
     const VoloProva& v = live_->volo();
     for (const auto& e : live_->missione().cronologia(v)) eventi_.push_back({e.t, e.testo, tipo_di(e.testo), classifica_evento(e.testo)});
     // le strisce dei radar per la linea temporale, col loro nome nel debriefing
-    constexpr int COLONNE = 576;
+    constexpr int COLONNE = divina::STRISCE.w;   // 1.13.0: erano 576, e le strisce finivano prima della loro linea del tempo
     if (const DifesaAerea* d = v.difesa()) {
         const auto& es = live_->missione().esposizione();
         for (std::size_t i = 0; i < d->radar().size(); ++i) {

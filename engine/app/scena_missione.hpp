@@ -5,6 +5,7 @@
 // cronologia, esposizione per radar, precisione, carburante, esito, voto a penna, l'ultima immagine del registratore).
 // Invio decolla dal briefing e ricomincia dal debriefing; E chiude la missione in volo.
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -73,7 +74,7 @@ public:
     // 1.4.0 (regola tavolo_108): 6 il valore dell'informazione, voce per voce e marca per marca, fuori dal voto e dall'esito
     static constexpr int RULLI_FOTO = 7, RULLO_ID = 5, RULLO_VALORE = 6;
     int rulli_foto() const;   // quanti ne ha questo volo: 1 senza il «Rakurs», 5 senza il fascicolo, 6 senza il tavolo, 7
-    int larghezza_linguetta_rullo() const { return rulli_foto() >= RULLI_FOTO ? 40 : 48; }   // 1.4.0: sette linguette più strette, per non toccare il titolo
+    int larghezza_linguetta_rullo() const { return foglio_debriefing::LINGUETTA_RULLO; }
     // 1.3.0: il fascicolo del bersaglio sul tavolo del briefing, pagina per pagina (−1: chiuso). Da non confondere con la pagina FASCICOLO del
     // debriefing, che dice i giorni dopo
     static constexpr int PAGINE_FASCICOLO_B = 5;
@@ -208,8 +209,8 @@ public:
     std::vector<std::string> quadrati_rapido() const;
     std::vector<double> ore_rapido() const;
     static constexpr Rettangolo TAVOLO_FOTO = tavolo::FOTO, TAVOLO_STRISCIA = tavolo::STRISCIA;
-    static constexpr int TAVOLO_PANNELLO_X = tavolo::PANNELLO_X;
     Rettangolo riquadro_foto_tavolo() const;           // dove sta il fotogramma scelto, a grandezza di tavolo
+    Rettangolo foto_accanto(int verso) const;          // il fotogramma prima (−1) e dopo (1), per le strisce basse; vuoto se non ci sta
     void disegna_valore(Tela& t);                      // il debriefing alla pagina FOTO, rullo VAL, in ogni fase (per --istantanea-tavolo)
     double scala_foto_tavolo() const;
 
@@ -429,6 +430,8 @@ private:
     void comandi_tavolo(const ComandiBanco& c);
     void comandi_rapido(const ComandiBanco& c);
     void stampa_foto_tavolo(Tela& t, const FotoTavolo& f, Rettangolo r, bool velina) const;
+    void disegna_carta_muta(Tela& t, const VistaCarta& v);   // la carta di lavoro senza i segni delle difese e dei reparti
+    std::string testo_marca(const MarcaTavolo& m) const;     // «STAZIONE RADAR ×2»
     void segni_tavolo(Tela& t, const FotoTavolo& f, Rettangolo r, double scala, bool velina) const;
     std::vector<std::string> tipi_tavolo() const;      // le sagome del fascicolo, più «esca»
     Rientro rientro_ = Rientro::chiuso;
@@ -538,6 +541,12 @@ private:
     void disegna_addestramento(Tela& t);
     void disegna_striscia_esercizio(Tela& t);   // in volo: la fase, il compito e le misure
     void disegna_striscia_compiti(Tela& t);     // 0.87: lo stesso per i tratti d'un compito senza bombe
+    int passo_pellicola() const;                 // 1.13.0: le miniature sulla pellicola, per il disegno e per il clic
+    int viste_pellicola() const;
+    double tempo_al_puntatore() const;           // 1.13.0: il momento del volo sotto il mouse, sui grafici del debriefing; −1 fuori
+    void disegna_cursori(Tela& t, int y0, int y1);
+    void valori_ai_cursori(Tela& t, int y, const std::function<std::string(const CampioneVolo&)>& valore);
+    void tabella_oggetti(Tela& t, const std::vector<OggettoFkp>& oggetti, int tutti, const std::string& nessuno, const Rettangolo& r);
     void pagina_distanze(Tela& t);              // 0.87: nel debriefing, la tabella delle distanze di scoperta al posto delle strisce dei radar
     std::string scrivi_volo_libero();           // il file del volo libero, coi parametri scelti
     std::vector<VoceOrdine> esercizi_;
@@ -555,6 +564,7 @@ private:
     void apri_editor(const std::string& file);
     void aggiorna_editor();
     void passo_editor(const ComandiBanco& c);
+    void disegna_piano_editor(Tela& t);   // 1.13.0: le tratte accanto al teatro intero
     void disegna_editor(Tela& t);
     void ricalcola_tempi();
     std::vector<std::string> verifica_editor() const;
@@ -632,7 +642,7 @@ private:
     // Le opzioni e la loro pagina, che si apre dalla scheda degli ordini
     Opzioni opzioni_, opzioni_serie_;
     std::unique_ptr<PaginaOpzioni> pagina_opzioni_;
-    Puntatore puntatore_opzioni_;
+    Puntatore puntatore_opzioni_, punto_d_;   // punto_d_: il mouse sul debriefing, per i valori dei grafici
     int avviso_aiuti_ = 0;   // quanti fotogrammi resta scritto
     Comandi comandi_;
     // La proposta di SFUMATA (scena_missione_schermo.cpp): sopra gli ordini, finché non si risponde

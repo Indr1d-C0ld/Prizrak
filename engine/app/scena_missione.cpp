@@ -64,11 +64,11 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     if (testo_missione_.empty()) file_missione_ = missione;
     volo_->imposta_altri_siti(dm_.altri_siti);
     // il tavolo: venature del legno a retino (tavola 7)
-    // copre tutta la tela; le venature partono dall'angolo della tavola, e sotto i fogli restano le stesse
+    // copre tutta la tela; le venature partono da ORIGINE_FOGLI, e sotto i fogli restano le stesse
     legno_.resize(static_cast<std::size_t>(TELA.w) * TELA.h);
     for (int yt = 0; yt < TELA.h; ++yt)
         for (int xt = 0; xt < TELA.w; ++xt) {
-            const int x = xt - TAVOLA.x, y = yt - TAVOLA.y;
+            const int x = xt - ORIGINE_FOGLI_X, y = yt - ORIGINE_FOGLI_Y;
             const double v = 5.0 + 2.2 * std::sin(y / 7.0 + std::sin(x / 90.0) * 3.0) + (rumore(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y), 7) - 0.5);
             const int k = std::clamp(static_cast<int>(v), 0, 14);
             legno_[static_cast<std::size_t>(yt) * TELA.w + xt] =
@@ -612,6 +612,7 @@ Rettangolo ScenaMissione::area_carta() const {
 
 void ScenaMissione::puntatore(const Puntatore& q) {
     pagina_opzioni_->puntatore(q.x, q.y);
+    punto_d_ = q;
     if (in_pausa_) {
         volo_->puntatore({});   // in pausa niente cartellini sopra al menù
         return;
@@ -1437,7 +1438,6 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
     auto carta = [&](double x, double y, int& px, int& py) { v.schermo(x, y, px, py); };
     const FoglioCarta::Tinte tinte{tinta::FOGLIO + 14, tinta::FOGLIO + 12, tinta::FOGLIO + 11, tinta::T_PRATO, tinta::T_PRATO_OMBRA, tinta::T_BOSCO, tinta::T_BOSCO_SCURO, tinta::T_BOSCO_BORDO,
                                    tinta::T_ACQUA, tinta::T_ACQUA_LINEA, tinta::T_CITTA, tinta::T_CITTA_SCURA, tinta::T_INDUSTRIA, tinta::S_GRIGIO, tinta::T_ROCCIA, tinta::T_CURVE, tinta::T_CURVE_FORTI, tinta::S_NERO};
-    foglio_.retino_della_tela(fase_ == Fase::briefing);   // 1.12.0 (D98): sul tavolo del briefing i retini del foglio contano dalla tela; editor e debriefing restano come sono fino al nodo 115
     foglio_.prepara(v, volo_->terreno(), volo_->luoghi(), tinte, filtri_[F_RILIEVO], filtri_[F_RETE], curve_lavoro_m(v));
     foglio_.disegna(t, v);
     t.imposta_ritaglio(r);
@@ -1551,6 +1551,14 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
     const double km_scala = scala > 400.0 ? 50.0 : scala > 120.0 ? 20.0 : scala > 50.0 ? 10.0 : 5.0;
     // i posti presi, perché le scritte non si coprano: prima i segni e la rotta, poi i nomi dal più importante
     NomiSullaCarta nomi;
+    // un posto a pezzi di due punti: se il segno d'un punto ne copre uno, gli altri restano presi
+    const auto a_pezzi = [](NomiSullaCarta& n, int x, int y, int w, int h) {
+        for (int dy = 0; dy < h; dy += 2)
+            for (int dx = 0; dx < w; dx += 2) n.libero(x + dx, y + dy, 2, 2);
+    };
+    const auto posto_zona = [&](NomiSullaCarta& n) {
+        for (int riga = 0; riga < 2; ++riga) a_pezzi(n, (*nome_zona)[0], (*nome_zona)[1] - 1 + riga * 9, b7_.misura(riga ? "DENTRO GUERRA, FUORI CRISI" : "ZONA DELLE OPERAZIONI"), 9);
+    };
     // 0.88.1 (D68): le sigle dei punti non si coprono fra loro (posto_sigla, luoghi.hpp). Prima i segni dei punti, poi ogni sigla nel primo
     // posto libero attorno al suo punto: in alto a destra, come prima; poi sotto, a sinistra, più su, più giù
     std::vector<std::array<int, 2>> posti_sigle;
@@ -1561,25 +1569,32 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
             carta(p.x, p.y, px, py);
             sigle.libero(px - 5, py - 5, 10, 10);
         }
+        // 1.13.0 (D98): nell'editor e nel debriefing le sigle non vanno nemmeno sopra i gradi e il nome della zona; il briefing resta quello della 1.12.0
+        if (fase_ != Fase::briefing) {
+            if (nome_zona) posto_zona(sigle);
+            for (const Tacca& q : longitudini)
+                if (!q.testo.empty()) a_pezzi(sigle, q.x - b7_.misura(q.testo) / 2 - 2, r.y + 3, b7_.misura(q.testo) + 4, 12);
+            for (const Tacca& q : latitudini)
+                if (!q.testo.empty()) a_pezzi(sigle, r.x + 3, q.y - 6, b7_.misura(q.testo) + 4, 12);
+        }
         for (const auto& p : volo_->rotta()) {
             int px, py;
             carta(p.x, p.y, px, py);
             const int w = b10i_.misura(p.nome) + 2;
             posti_sigle.push_back(posto_sigla(sigle, px, py, w, 11, std::array<std::array<int, 2>, 6>{{{6, -12}, {6, 3}, {-6 - w, -12}, {-6 - w, 3}, {-w / 2, -24}, {-w / 2, 8}}}));
-            // 1.12.0: nel briefing il posto della sigla è preso anche per i nomi della carta
-            if (fase_ == Fase::briefing) nomi.libero(posti_sigle.back()[0] - 1, posti_sigle.back()[1] - 1, w + 2, 13);
+            // il posto della sigla è preso anche per i nomi della carta
+            nomi.libero(posti_sigle.back()[0] - 1, posti_sigle.back()[1] - 1, w + 2, 13);
         }
     }
     for (const auto& p : volo_->rotta()) {
         int px, py;
         carta(p.x, p.y, px, py);
-        // 1.12.0: nel briefing la sigla ha già il suo posto, e del punto si tiene libero il segno
-        if (fase_ == Fase::briefing) nomi.libero(px - 5, py - 5, 10, 10);
-        else nomi.libero(px - 6, py - 13, 22, 20);
+        nomi.libero(px - 5, py - 5, 10, 10);   // la sigla ha già il suo posto: del punto si tiene libero il segno
     }
-    // 1.12.0: nel briefing anche i gradi, la scala e il nome della zona hanno il loro posto. Editor e debriefing restano come sono fino al nodo 115
-    if (fase_ == Fase::briefing) {
-        if (nome_zona) nomi.libero((*nome_zona)[0] - 1, (*nome_zona)[1] - 1, std::max(b7_.misura("ZONA DELLE OPERAZIONI"), b7_.misura("DENTRO GUERRA, FUORI CRISI")) + 2, 20);
+    // anche i gradi, la scala e il nome della zona hanno il loro posto (D98)
+    {
+        if (nome_zona && fase_ == Fase::briefing) nomi.libero((*nome_zona)[0] - 1, (*nome_zona)[1] - 1, std::max(b7_.misura("ZONA DELLE OPERAZIONI"), b7_.misura("DENTRO GUERRA, FUORI CRISI")) + 2, 20);
+        else if (nome_zona) posto_zona(nomi);
         for (const Tacca& q : longitudini)
             if (!q.testo.empty()) nomi.libero(q.x - b7_.misura(q.testo) / 2 - 2, r.y + 3, b7_.misura(q.testo) + 4, 12);
         for (const Tacca& q : latitudini)
@@ -1738,8 +1753,8 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
                 carta(c.punti[0][0], c.punti[0][1], px, py);
                 const bool lato = c.fazione == "patto" ? filtri_[F_NOSTRI] : filtri_[F_NEMICO];
                 const int w = b7_.misura(c.nome);
-                // 1.12.0: nel briefing un nome che la cornice taglierebbe va a sinistra del segno
-                const int nx = fase_ == Fase::briefing && px + 10 + w > r.x + r.w ? px - 10 - w : px + 10;
+                // un nome che la cornice taglierebbe va a sinistra del segno
+                const int nx = px + 10 + w > r.x + r.w ? px - 10 - w : px + 10;
                 if (lato && v.contiene(px, py) && nomi.libero(nx, py - 7, w, 9)) scrivi_chiaro(t, b7_, nx, py - 7, c.nome, c.fazione == "patto" ? tinta::MATITA_ROSSA : tinta::MATITA_BLU);
             }
     }
@@ -1760,7 +1775,7 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
         }
         if (debriefing) {
             const double l = std::hypot(px - qx, py - qy);
-            const int fx = qx - TAVOLA.x, fy = qy - TAVOLA.y;
+            const int fx = qx - ORIGINE_FOGLI_X, fy = qy - ORIGINE_FOGLI_Y;
             for (double s = 0; s < l; s += 8.0)
                 matita_sul_foglio(t, fx + (px - qx) * s / l, fy + (py - qy) * s / l, fx + (px - qx) * std::min(s + 4.0, l) / l,
                                   fy + (py - qy) * std::min(s + 4.0, l) / l, tinta::MATITA_ROSSA + 1, 3);

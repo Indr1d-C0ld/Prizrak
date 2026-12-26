@@ -374,10 +374,10 @@ TEST_CASE("fascicolo 0.96, D81: nel debriefing dei giorni dopo nessuna riga esce
         m->pagina_debriefing(pagina);
         Tela t;
         m->disegna(t, 1.0, {});
-        // il foglio va da x = 6 a x = 633: oltre 628 nessun punto dell'inchiostro nero, dall'intestazione alla linea del tempo
+        // 1.13.0: gli ultimi sei punti della pagina: nessun punto dell'inchiostro nero, dall'intestazione alla linea del tempo
         int fuori = 0;
-        for (int y = TAVOLA.y + 24; y < TAVOLA.y + 432; ++y)
-            for (int x = TAVOLA.x + 628; x < destra(TAVOLA); ++x) fuori += t.riga(y)[x] == tinta::S_NERO;
+        for (int y = foglio_debriefing::PAGINA.y + 4; y < prizrak::fondo(foglio_debriefing::PAGINA) - 4; ++y)
+            for (int x = destra(foglio_debriefing::PAGINA) - 6; x < destra(foglio_debriefing::PAGINA); ++x) fuori += t.riga(y)[x] == tinta::S_NERO;
         CHECK(fuori == 0);
         foto_f(*m, pagina == 5 ? "debriefing_giorni_dopo_d81" : "debriefing_fascicolo_civile");
     }

@@ -14,6 +14,7 @@
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
 #include "disposizioni.hpp"
+#include "fogli.hpp"
 #include "scena_replay.hpp"
 #include "testo.hpp"
 
@@ -23,9 +24,8 @@ namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
 using divina::ATTESA, divina::CARTA, divina::PANNELLO, divina::STRISCE, divina::TEMPO, divina::TESTATA;
-constexpr int BLOCCO_H = 46;                                                      // un radar nel pannello
+constexpr int BLOCCO_H = 46, LEGENDA_H = 50;                                      // un radar nel pannello, e la legenda in fondo
 constexpr double SCALA_SEGUI = 100.0;                                             // m per pixel quando la carta segue l'aereo
-constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 
 constexpr std::uint8_t ROSSO = blocco::SPIE + 2, ROSSO_CUPO = blocco::ROSSI + 1, GIALLO = blocco::SPIE + 6, VERDE = blocco::SPIE + 10,
                        BIANCO = blocco::NERI + 7, GRIGIO = blocco::NERI + 5, SCURO = blocco::NERI + 3;
@@ -114,13 +114,19 @@ void ScenaReplay::disegna_sfondo(Tela& t, double scala, double cx, double cy) {
         std::copy_n(sfondo_.begin() + static_cast<std::ptrdiff_t>(py) * CARTA.w, CARTA.w, t.riga(CARTA.y + py) + CARTA.x);
 }
 
+// dove comincia il primo radar: sotto le righe dei centri e dei voli vivi. La usano il disegno e il clic
+int ScenaReplay::cima_radar() const {
+    const VoloProva& v = live_->volo();
+    return PANNELLO.y + 4 + 10 * (1 + v.quanti_centri() + (v.voli_vivi() ? 1 : 0)) + 14;
+}
+
 std::vector<std::size_t> ScenaReplay::radar_nel_pannello(const DifesaAerea& d, const BersaglioRadar& b) const {
-    // il pannello ne tiene cinque: i più vicini al Prizrak, nell'ordine dello scenario così non saltano a ogni fotogramma
+    // il pannello ne tiene quanti ce ne stanno fra le righe dei centri e la legenda (cinque o sei): i più vicini al Prizrak, nell'ordine dello scenario così non saltano a ogni fotogramma
     std::vector<std::size_t> v(d.radar().size());
     std::iota(v.begin(), v.end(), std::size_t{0});
     const auto distanza = [&](std::size_t i) { return std::hypot(d.radar()[i]->x() - b.x, d.radar()[i]->y() - b.y); };
     std::stable_sort(v.begin(), v.end(), [&](std::size_t p, std::size_t q) { return distanza(p) < distanza(q); });
-    v.resize(std::min<std::size_t>(v.size(), 5));
+    v.resize(std::min<std::size_t>(v.size(), static_cast<std::size_t>(std::clamp((fondo(PANNELLO) - LEGENDA_H - cima_radar()) / BLOCCO_H, 1, 6))));
     std::sort(v.begin(), v.end());
     return v;
 }
@@ -247,6 +253,13 @@ void ScenaReplay::disegna_divina(Tela& t) {
     else disegna_sfondo(t, std::ceil(std::max((lim[2] - lim[0]) / CARTA.w, (lim[3] - lim[1]) / CARTA.h)), (lim[0] + lim[2]) / 2.0, (lim[1] + lim[3]) / 2.0);
     aggiorna_bolle();
     t.imposta_ritaglio(CARTA);
+    // le etichette si raccolgono e si scrivono alla fine, ognuna dove non copre le altre (1.13.0)
+    struct Etichetta {
+        int x, y, importanza;
+        std::string testo;
+        std::uint8_t colore;
+    };
+    std::vector<Etichetta> etichette;
     disegna_bolle(t);
     int px, py, qx, qy;
     // la rotta prevista
@@ -263,7 +276,7 @@ void ScenaReplay::disegna_divina(Tela& t) {
             }
         }
         t.cornice(px - 2, py - 2, 5, 5, GRIGIO);
-        b7_.disegna(t, px + 5, py - 3, rotta[i].nome, GRIGIO);
+        etichette.push_back({px, py, 2, rotta[i].nome, GRIGIO});
     }
     // la scia di ciò che ha volato fin qui
     const auto& scia = v.scia();
@@ -282,11 +295,10 @@ void ScenaReplay::disegna_divina(Tela& t) {
             a_schermo(k.x, k.y, px, py);
             const std::uint8_t c = k.stato == Correlazione::sconosciuta ? ROSSO : k.stato == Correlazione::in_corso ? GIALLO : VERDE;
             t.cornice(px - 2, py - 2, 5, 5, c);
-            if (segui_ && !k.nominativo.empty()) b7_.disegna(t, px + 5, py - 3, v.mostra(k.nominativo), c);   // 0.94: coi nomi inventati
+            if (segui_ && !k.nominativo.empty()) etichette.push_back({px, py, 1, v.mostra(k.nominativo), c});   // 0.94: coi nomi inventati
         }
     if (const DifesaAerea* d = v.difesa()) {
         const double ora = tempo();
-        std::vector<std::array<int, 2>> sigle;   // i radar di un sito stanno a pochi pixel: le sigle si mettono in colonna
         for (std::size_t i = 0; i < d->radar().size(); ++i) {
             const Radar& rd = *d->radar()[i];
             int rx, ry;
@@ -322,7 +334,7 @@ void ScenaReplay::disegna_divina(Tela& t) {
                     a_schermo(storia.back().x, storia.back().y, px, py);
                     t.linea(rx, ry, px, py, storia.back().scoperto ? ROSSO : GRIGIO);
                     if (static_cast<int>(i) == scelto_)
-                        fosforo_.disegna(t, px + 6, py + 6, "PD " + numero(storia.back().pd, 2), storia.back().scoperto ? ROSSO : BIANCO, Allinea::sinistra, blocco::NERI);
+                        fosforo_.disegna(t, px + 6, std::max(py + 6, CARTA.y + 20), "PD " + numero(storia.back().pd, 2), storia.back().scoperto ? ROSSO : BIANCO, Allinea::sinistra, blocco::NERI);   // sotto la nota in cima
                 }
             }
             t.rettangolo_pieno(rx - 2, ry - 2, 5, 5, !rd.acceso() ? SCURO : rd.traccia(1) ? ROSSO : FASCIO);
@@ -332,12 +344,8 @@ void ScenaReplay::disegna_divina(Tela& t) {
             const Radar& rd = *d->radar()[i];
             int rx, ry;
             a_schermo(rd.x(), rd.y(), rx, ry);
-            int sy = ry - 3;
-            for (const auto& q : sigle)
-                if (std::abs(q[0] - rx) < 30 && std::abs(q[1] - sy) < 9) sy = q[1] + 9;
-            sigle.push_back({rx, sy});
             const bool scelto = static_cast<int>(i) == scelto_;
-            b7_.disegna(t, rx + 5, sy, i < corsie_.size() ? maiuscolo(corsie_[i].nome) : rd.dati().nome, !rd.acceso() ? GRIGIO : scelto ? BOLLA : BIANCO, Allinea::sinistra, blocco::NERI);
+            etichette.push_back({rx, ry, scelto ? 5 : rd.acceso() ? 4 : 3, i < corsie_.size() ? maiuscolo(corsie_[i].nome) : rd.dati().nome, !rd.acceso() ? GRIGIO : scelto ? BOLLA : BIANCO});
         }
         for (const auto& m : d->missili()) {
             a_schermo(m.o.x, m.o.y, px, py);
@@ -355,7 +363,7 @@ void ScenaReplay::disegna_divina(Tela& t) {
         for (const NubeCM& n : v.contromisure().nubi()) {
             a_schermo(n.x, n.y, px, py);
             t.cornice(px - 3, py - 3, 7, 7, BOLLA);
-            if (scritte++ % 4 == 0) b7_.disegna(t, px + 6, py - 3, n.di_chi == 1 ? "CHAFF" : "CHAFF NATO", BOLLA, Allinea::sinistra, blocco::NERI);
+            if (scritte++ % 4 == 0) etichette.push_back({px, py, 1, n.di_chi == 1 ? "CHAFF" : "CHAFF NATO", BOLLA});
         }
         for (const BengalaCM& b : v.contromisure().bengala()) {
             a_schermo(b.x, b.y, px, py);
@@ -380,10 +388,33 @@ void ScenaReplay::disegna_divina(Tela& t) {
     // scala
     const double km = segui_ ? 5.0 : 20.0;
     const int l = static_cast<int>(km * 1000.0 / scala_);
-    t.linea_orizzontale(CARTA.x + 8, CARTA.x + 8 + l, CARTA.y + CARTA.h - 8, BIANCO);
-    b7_.disegna(t, CARTA.x + 8, CARTA.y + CARTA.h - 19, numero(km, 0) + " KM", BIANCO);
-    b7_.disegna(t, CARTA.x + CARTA.w - 6, CARTA.y + CARTA.h - 19, "BOLLE: PD 0,5 ORA · QUOTA " + numero(s.z, 0) + " M", GRIGIO, Allinea::destra);
+    const int xs = destra(CARTA) - 8 - l, ys = fondo(CARTA) - 8;   // in basso a destra: a sinistra viene la figurina dell'evento
+    const std::string nota = "BOLLE: PD 0,5 ORA · QUOTA " + numero(s.z, 0) + " M";
+    // le etichette: le più importanti prime, a destra del segno; se lì c'è già qualcosa, più su, più giù o a sinistra, col filo che le lega al segno
+    std::vector<Rettangolo> occupati{{xs - 60, ys - 14, l + 68, 22}, {destra(CARTA) - 12 - b7_.misura(nota), CARTA.y, b7_.misura(nota) + 12, 14}, riquadro_figurina(), {px - 6, py - 6, 13, 13}};
+    std::stable_sort(etichette.begin(), etichette.end(), [](const Etichetta& p, const Etichetta& q) { return p.importanza > q.importanza; });
+    for (const Etichetta& e : etichette) {
+        if (e.x < CARTA.x || e.x >= destra(CARTA) || e.y < CARTA.y || e.y >= fondo(CARTA)) continue;
+        const int w = b7_.misura(e.testo) + 2;
+        bool scritta = false;
+        for (int k = 0; k < 18 && !scritta; ++k) {
+            const int giro = (k / 2 + 1) / 2 * ((k / 2) % 2 ? 1 : -1);   // 0, +1, −1, +2, −2 … righe da 10 punti
+            const Rettangolo q{k % 2 == 0 ? e.x + 5 : e.x - 5 - w, e.y - 4 + giro * 10, w, 10};
+            if (q.x < CARTA.x + 1 || destra(q) > destra(CARTA) - 1 || q.y < CARTA.y + 1 || fondo(q) > fondo(CARTA) - 1) continue;
+            if (std::any_of(occupati.begin(), occupati.end(), [&](const Rettangolo& o) { return q.x < destra(o) && o.x < destra(q) && q.y < fondo(o) && o.y < fondo(q); })) continue;
+            if (giro != 0) t.linea(e.x, e.y, k % 2 == 0 ? q.x - 1 : destra(q), q.y + 4, SCURO);
+            b7_.disegna(t, q.x + 1, q.y + 1, e.testo, e.colore, Allinea::sinistra, blocco::NERI);
+            occupati.push_back(q);
+            scritta = true;
+        }
+    }
+    t.linea_orizzontale(xs, xs + l, ys, BIANCO);
+    t.linea_verticale(xs, ys - 3, ys, BIANCO), t.linea_verticale(xs + l, ys - 3, ys, BIANCO);
+    b7_.disegna(t, xs - 6, ys - 6, numero(km, 0) + " KM", BIANCO, Allinea::destra, blocco::NERI);
+    b7_.disegna(t, destra(CARTA) - 6, CARTA.y + 4, nota, GRIGIO, Allinea::destra, blocco::NERI);
     t.togli_ritaglio();
+    if (spia_scritte)
+        for (const Rettangolo& r : {Rettangolo{0, 0, TELA.w, CARTA.y}, PANNELLO, TEMPO}) spia_scritte->posa(r.x, r.y, r.w, r.h, false);
     disegna_testata(t);
     disegna_pannello(t);
     disegna_tempo(t);
@@ -400,13 +431,13 @@ void ScenaReplay::disegna_pannello(Tela& t) {
     int y = PANNELLO.y + 4;
     if (d->ha_centro()) {
         std::string riga = d->nome_centro() + ": " + (d->batteria_assegnata() >= 0 ? d->nome_batteria(d->batteria_assegnata()) : d->centro_sa() ? "NESSUNA A TIRO" : "NON SA");
-        b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(riga), GRIGIO);
+        b7_.disegna(t, PANNELLO.x + 6, y, fogli::entro(b7_, maiuscolo(riga), PANNELLO.w - 12), GRIGIO);
     }
-    y += 8;
+    y += 10;
     for (int i = 0; i < v.quanti_centri(); ++i) {
         const QuadroRadar& q = v.quadro_del_centro(i);
-        b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(q.nome()) + ": " + std::to_string(q.tracce().size()) + " TR, " + std::to_string(q.quante(Correlazione::sconosciuta)) + " IGNOTE", q.quante(Correlazione::sconosciuta) > 0 ? ROSSO : GRIGIO);
-        y += 8;
+        b7_.disegna(t, PANNELLO.x + 6, y, maiuscolo(q.nome()) + ": " + std::to_string(q.tracce().size()) + " TR, " + std::to_string(q.quante(Correlazione::sconosciuta)) + " IGNOTE", q.quante(Correlazione::sconosciuta) > 0 ? ROSSO : GRIGIO);
+        y += 10;
     }
     if (const VoliVivi* w = v.voli_vivi()) {
         // chi vola da sé attorno al Prizrak, e quante trasmissioni ci sono nell'aria adesso
@@ -414,11 +445,12 @@ void ScenaReplay::disegna_pannello(Tela& t) {
         if (const EtereRadio* e = v.etere())
             for (const Trasmissione& q : e->recenti())
                 if (q.t0 <= v.ora_cielo() * 3600.0 && q.t1 > v.ora_cielo() * 3600.0) ++in_aria;
-        b7_.disegna(t, PANNELLO.x + 6, y - 2, "VIVI " + std::to_string(w->attivi()) + "+" + std::to_string(w->pieni()) + ", RADIO " + std::to_string(in_aria) + " IN ARIA", GRIGIO);
-        y += 8;
+        b7_.disegna(t, PANNELLO.x + 6, y, "VIVI " + std::to_string(w->attivi()) + "+" + std::to_string(w->pieni()) + ", RADIO " + std::to_string(in_aria) + " IN ARIA", GRIGIO);
+        y += 10;
     }
-    b7_.disegna(t, PANNELLO.x + 6, y, "VISTO ALMENO UNA VOLTA", GRIGIO);
-    y += 12;
+    t.linea_orizzontale(PANNELLO.x + 6, destra(PANNELLO) - 7, y - 1, SCURO);
+    b7_.disegna(t, PANNELLO.x + 6, y + 2, "VISTO ALMENO UNA VOLTA", GRIGIO);
+    y = cima_radar();
     for (const std::size_t i : radar_nel_pannello(*d, b)) {
         const Radar& rd = *d->radar()[i];
         const bool scelto = static_cast<int>(i) == scelto_;
@@ -451,42 +483,45 @@ void ScenaReplay::disegna_pannello(Tela& t) {
                                       numero(ora.sigma, ora.sigma < 1.0 ? 3 : 1) + " M²", GRIGIO);
         y += BLOCCO_H;
     }
-    y += 2;
+    y = fondo(PANNELLO) - LEGENDA_H + 2;   // la legenda sempre in fondo
     t.linea_orizzontale(PANNELLO.x + 6, PANNELLO.x + PANNELLO.w - 7, y, SCURO);
-    y += 5;
+    y += 6;
     static constexpr const char* LEGENDA[] = {"AMBRA  BOLLA DI SCOPERTA", "ROSSO  TRACCIA, SCOPERTA", "VERDE  FASCIO, TRACCIA CON NOME", "TURCHESE  LOBI DELLA FIRMA"};
     static constexpr std::uint8_t COLORI[] = {BOLLA, ROSSO, FASCIO, LOBI};
     for (std::size_t i = 0; i < std::size(LEGENDA) && y + 9 < PANNELLO.y + PANNELLO.h; ++i, y += 10) b7_.disegna(t, PANNELLO.x + 8, y, LEGENDA[i], COLORI[i]);
 }
 
-void ScenaReplay::disegna_figurina_evento(Tela& t) {
-    // L'ultimo evento grave resta qualche secondo in un angolo della carta, con la sua figurina: la scena o l'icona. In grigi, perché la palette è quella della carta
+// L'ultimo evento grave resta qualche secondo in un angolo della carta, con la sua figurina: la scena o l'icona. In grigi, perché la palette è quella della carta
+constexpr int FIG_W = 160, FIG_H = 100, FIG_RIGA = 10;
+
+int ScenaReplay::evento_grave() const {
     constexpr double RESTA_S = 6.0;
-    constexpr int GRAVE = 60, W = 112, H = 72;
+    constexpr int GRAVE = 60;
     int scelto = -1;
     for (int i = 0; i < static_cast<int>(eventi_.size()); ++i) {
         const auto& e = eventi_[static_cast<std::size_t>(i)];
         if (e.t <= tempo() && tempo() - e.t < RESTA_S && e.classe.gravita >= GRAVE) scelto = i;
     }
+    return scelto;
+}
+
+// il testo tutto, a capo sulle parole: il riquadro cresce verso l'alto. Vuoto se non c'è niente da mostrare
+Rettangolo ScenaReplay::riquadro_figurina() const {
+    const int k = evento_grave();
+    if (k < 0) return {};
+    const int alto = 6 + FIG_RIGA * static_cast<int>(fogli::a_capo_punti(b7_, maiuscolo(eventi_[static_cast<std::size_t>(k)].testo), FIG_W).size());
+    return {CARTA.x + 4, fondo(CARTA) - FIG_H - alto - 8, FIG_W + 4, FIG_H + alto + 4};
+}
+
+void ScenaReplay::disegna_figurina_evento(Tela& t) {
+    constexpr int W = FIG_W, H = FIG_H;
+    const int scelto = evento_grave();
     if (scelto < 0) return;
     const auto& e = eventi_[static_cast<std::size_t>(scelto)];
-    // il testo tutto, a capo sulle parole: il riquadro cresce verso l'alto
-    std::vector<std::string> righe;
-    std::string riga;
-    std::istringstream parole(maiuscolo(e.testo));
-    for (std::string p; parole >> p;) {
-        const std::string prova = riga.empty() ? p : riga + " " + p;
-        if (!riga.empty() && b7_.misura(prova) > W) {
-            righe.push_back(riga);
-            riga = p;
-        } else {
-            riga = prova;
-        }
-    }
-    if (!riga.empty()) righe.push_back(riga);
-    constexpr int H_RIGA = 9;
-    const int alto_testo = 4 + static_cast<int>(righe.size()) * H_RIGA;
-    const int x = CARTA.x + 6, y = CARTA.y + CARTA.h - H - alto_testo - 6;
+    const std::vector<std::string> righe = fogli::a_capo_punti(b7_, maiuscolo(e.testo), W);
+    const Rettangolo r = riquadro_figurina();
+    const int x = r.x + 2, y = r.y + 2, alto_testo = r.h - 4 - H;
+    if (spia_scritte) spia_scritte->posa(r.x, r.y, r.w, r.h);
     t.rettangolo_pieno(x - 2, y - 2, W + 4, H + alto_testo + 4, blocco::NERI);
     t.cornice(x - 2, y - 2, W + 4, H + alto_testo + 4, e.classe.gravita >= 70 ? ROSSO : BOLLA);
     if (e.classe.icona == IconaEvento::scena_aereo || e.classe.icona == IconaEvento::scena_terra) {
@@ -509,7 +544,7 @@ void ScenaReplay::disegna_figurina_evento(Tela& t) {
     } else {
         disegna_icona(t, x, y, W, H, e.classe.icona, blocco::NERI + 1, e.classe.gravita >= 70 ? ROSSO : BOLLA);
     }
-    for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, x, y + H + 3 + static_cast<int>(i) * H_RIGA, righe[i], BIANCO);
+    for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, x, y + H + 3 + static_cast<int>(i) * FIG_RIGA, righe[i], BIANCO);
 }
 
 void ScenaReplay::disegna_tempo(Tela& t) {
@@ -521,13 +556,17 @@ void ScenaReplay::disegna_tempo(Tela& t) {
     std::string ultimo;
     for (const auto& e : eventi_)
         if (e.t <= tempo()) ultimo = dati.orologio(e.t) + "  " + maiuscolo(e.testo);
-    b7_.disegna(t, 8, TEMPO.y + 4, ultimo, BIANCO);
+    b7_.disegna(t, 8, TEMPO.y + 4, fogli::entro(b7_, ultimo, TEMPO.w - 16), BIANCO);
     // i minuti, sotto le strisce; e sopra le tacche degli eventi: più alte quanto più gravi, come nel progetto 688. La nostra individuazione resta nelle strisce
     const int y_ev = STRISCE.y - 17;
+    // nei voli lunghi un minuto è più stretto della sua ora: se ne scrive uno ogni due, cinque o dieci
+    int ogni = 1;
+    for (const int k : {2, 5, 10, 20})
+        if (ogni * 60.0 / std::max(durata(), 1.0) * STRISCE.w < 36.0) ogni = k;
     for (double m = 0.0; m <= durata(); m += 60.0) {
         const int x = colonna(m);
         t.linea_verticale(x, STRISCE.y, STRISCE.y + STRISCE.h, blocco::NERI + 2);
-        if (x + 34 < STRISCE.x + STRISCE.w) b7_.disegna(t, x + 2, STRISCE.y + STRISCE.h, dati.orologio(m).substr(0, 5), GRIGIO);
+        if (static_cast<int>(m / 60.0) % ogni == 0 && x + 34 < STRISCE.x + STRISCE.w) b7_.disegna(t, x + 2, STRISCE.y + STRISCE.h, dati.orologio(m).substr(0, 5), GRIGIO);
     }
     std::vector<TaccaTempo> tacche;
     for (const auto& e : eventi_) {
@@ -547,25 +586,43 @@ void ScenaReplay::disegna_tempo(Tela& t) {
     for (std::size_t i = 0; i < corsie_.size(); ++i)
         if (std::any_of(corsie_[i].pd.begin(), corsie_[i].pd.end(), [](std::uint8_t k) { return k > 0; })) strisce.push_back(i);
     const int alto = strisce.empty() ? 0 : std::min(STRISCE.h / static_cast<int>(strisce.size()), 9);
+    // le sigle si scrivono dove ci sta una riga di testo: prima il radar scelto, poi gli altri dall'alto
+    std::vector<int> scritte;
+    const auto ci_sta = [&](int y) { return std::none_of(scritte.begin(), scritte.end(), [y](int q) { return std::abs(q - y) < 9; }); };
+    for (std::size_t riga = 0; riga < strisce.size(); ++riga)
+        if (static_cast<int>(strisce[riga]) == scelto_) scritte.push_back(STRISCE.y + static_cast<int>(riga) * alto);
+    const std::size_t riservate = scritte.size();
     for (std::size_t riga = 0; riga < strisce.size(); ++riga) {
         const std::size_t i = strisce[riga];
         const int y = STRISCE.y + static_cast<int>(riga) * alto;
         // sette lettere: per i siti del teatro le prime tre del posto e le ultime tre del radar
         std::string sigla = maiuscolo(corsie_[i].nome);
         if (sigla.size() > 7) sigla = sigla.substr(0, 3) + " " + sigla.substr(sigla.size() - 3);
-        b7_.disegna(t, 8, y + std::max(0, alto - 9) / 2, sigla, static_cast<int>(i) == scelto_ ? BOLLA : GRIGIO);
-        t.rettangolo_pieno(STRISCE.x, y + 1, STRISCE.w, alto - 2, blocco::NERI);
+        if (static_cast<int>(i) == scelto_ && riservate > 0) b7_.disegna(t, 8, y, sigla, BOLLA);
+        else if (ci_sta(y)) scritte.push_back(y), b7_.disegna(t, 8, y, sigla, GRIGIO);
+        t.rettangolo_pieno(STRISCE.x, y + 1, STRISCE.w, std::max(alto - 2, 1), blocco::NERI);
         for (std::size_t x = 0; x < corsie_[i].pd.size(); ++x) {
             const int k = corsie_[i].pd[x];
             if (k == 0) continue;
             const std::uint8_t c = k == 6 ? ROSSO : k == 1 ? static_cast<std::uint8_t>(blocco::NERI + 2) : static_cast<std::uint8_t>(blocco::AMBRA + k - 1);
-            t.linea_verticale(STRISCE.x + static_cast<int>(x), y + 1, y + alto - 2, c);
+            t.linea_verticale(STRISCE.x + static_cast<int>(x), y + 1, y + std::max(alto - 2, 1), c);
         }
     }
     // dove siamo
     const int x = colonna(tempo());
     t.linea_verticale(x, y_ev, STRISCE.y + STRISCE.h, BIANCO);
-    b7_.disegna(t, 8, TEMPO.y + TEMPO.h - 11, "SPAZIO PAUSA · SINISTRA E DESTRA EVENTI · SU E GIÙ VELOCITÀ · G SCALA · M RADAR · F1–F9 COCKPIT · R RIPRENDI · ESC ESCE", GRIGIO);
+    // i comandi, ognuno col suo tasto disegnato
+    static constexpr std::array<const char*, 2> TASTI[] = {{"SPAZIO", "PAUSA"}, {"SINISTRA, DESTRA", "EVENTI"}, {"SU, GIÙ", "VELOCITÀ"}, {"G", "SCALA"}, {"M", "RADAR"}, {"F1–F9", "COCKPIT"}, {"R", "RIPRENDI"}, {"ESC", "ESCE"}};
+    int xt = 8;
+    const int yt = fondo(TEMPO) - 12;
+    for (const auto& [tasto, che] : TASTI) {
+        const int w = b7_.misura(tasto) + 8;
+        t.rettangolo_pieno(xt, yt, w, 11, blocco::NERI + 3);
+        t.linea_orizzontale(xt + 1, xt + w - 2, yt, blocco::NERI + 5);
+        t.linea_orizzontale(xt + 1, xt + w - 2, yt + 10, blocco::NERI);
+        b7_.disegna(t, xt + 4, yt + 2, tasto, BIANCO);
+        xt = b7_.disegna(t, xt + w + 5, yt + 2, che, GRIGIO) + 14;
+    }
 }
 
 void ScenaReplay::disegna_testata(Tela& t) {
@@ -607,9 +664,9 @@ void ScenaReplay::clic(const ClicSchermo& k) {
     const DifesaAerea* d = live_->volo().difesa();
     if (!d) return;
     const int n = static_cast<int>(d->radar().size());
-    if (k.x >= PANNELLO.x && k.y >= PANNELLO.y + 22) {
+    if (k.x >= PANNELLO.x && k.y >= cima_radar()) {
         const auto nel_pannello = radar_nel_pannello(*d, live_->volo().bersaglio());
-        const auto i = static_cast<std::size_t>((k.y - (PANNELLO.y + 22)) / BLOCCO_H);
+        const auto i = static_cast<std::size_t>((k.y - cima_radar()) / BLOCCO_H);
         if (i < nel_pannello.size()) scelto_ = static_cast<int>(nel_pannello[i]);
         return;
     }

@@ -117,9 +117,8 @@ angoli di allora, scritti nel codice (regola `tela_960`, capitolo A1, §A1.3.8).
 
 - le schermate **in volo** vengono da `TELA`: la pagina a pieno schermo e i suoi tasti, il blocco appunti, la scritta dello schianto, la striscia del compito, la vista divina;
 - le schermate **prima del volo** (ordini, opzioni, partita veloce, addestramento, carico, briefing, fascicolo, proposta dello schermo, pausa) vengono da `TELA` anche loro, dalla 1.12.0;
-- le altre **a terra** (editor, debriefing, tavolo, banco di prova) stanno su `TAVOLA`, un riquadro di 640 × 480 in mezzo
-  alla tela. Nel passare alla tela larga la tavola si è spostata a multipli di quattro punti, perché i retini 4 × 4 cadano negli stessi posti, e il legno riempie il resto;
-- ogni foglio sta nella tavola, ogni riquadro nel suo foglio: `in(FOGLIO, x, y, w, h)`. Per spostare una schermata si sposta il foglio.
+- anche quelle **dopo il volo** (rapporto rapido, sviluppo, tavolo luminoso, velina, schema, debriefing), l'editor e il banco di prova, dalla 1.13.0. Fino alla 1.12.0 stavano su `TAVOLA`, un riquadro di 640 × 480 in mezzo alla tela, che non c'è più;
+- ogni foglio sta nella tela, ogni riquadro nel suo foglio: `in(FOGLIO, x, y, w, h)`. Per spostare una schermata si sposta il foglio.
 
 I pannelli del cockpit restano in `data/cockpit/prizrak.toml` (§G.3.12): sono dati.
 
@@ -151,9 +150,26 @@ ricomposte; il campo `riquadro` del file dati e il fondo di cabina non esistono 
 - **L'anteprima delle opzioni** (`app/scena_opzioni.cpp`) è un secondo `VoloProva`, fermo sopra Fulda, creato la prima volta che serve: la vista frontale vera, di cui si copia un ritaglio di 320 × 180. Non è una riduzione, che non mostrerebbe i gradini di cui la voce parla. Il volo della missione non lo tocca nessuno.
 - **I disegni dai modelli** (`app/disegno_modello.hpp`): la pianta del velivolo, le armi e le sagome del fascicolo sono proiezioni ortogonali dei modelli del gioco, con luce dall'alto a sinistra e gli spigoli a inchiostro.
 - **La carta di ogni foglio** (`app/fogli.hpp`): liscia, cartoncino, quadretti, millimetrata, con la grana a seme fisso, tenuta pronta fra un fotogramma e l'altro.
-- **Il retino degli abitati** (D98) nella carta del briefing si conta dalla tela: spostandola non cambia fase. `F3`, editor e debriefing sono ancora come prima.
+- **Il retino degli abitati** (D98) si conta dalla tela, non dal foglio: spostando la carta non cambia fase. Dalla 1.12.0 nel briefing, dalla 1.13.0 anche in `F3`, nell'editor e nel debriefing.
 
-**Che cosa resta di 640 × 480 nel codice**: `TAVOLA`, che è la misura dei fogli del dopo volo, dell'editor e del banco di prova, e `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
+**Dopo il volo** (*1.13.0*, nodo 115):
+
+| Schermata | Zone |
+|---|---|
+| Rapporto rapido, sviluppo | modulo 604 × 516 e quadrati 308 × 516; orario 460 × 516 e camera oscura 452 × 516 |
+| Tavolo luminoso | striscia 944 × 56; foto 600 × 450; a destra, larghi 336, strumenti 104, lente e misure 164, marca 88, segnate 80 |
+| Velina, schema | foto 600 × 450; carta 496 × 496 |
+| Debriefing | linguette 936 × 24, pagina 944 × 432, linea del tempo 944 × 48. Carta del sommario 560 × 256, numeri 352 × 432, grafici larghi 696 |
+| Vista divina | teatro 768 × 428, pannello 192 × 428, tempo 960 × 96 |
+| Editor | carta 620 × 464 (al livello 0 456 × 464, tutto il teatro, e accanto il foglio del piano), colonna 284 |
+| Banco di prova | torretta 512 × 384, brandeggio, valori, palette, ingressi |
+
+- **La foto del tavolo** è sempre a un ingrandimento intero: 3× il ФКП (200 × 150) e l'obliqua (128 × 128), 2× la panoramica e l'IR (256 × 56). Il clic diventa un punto del fotogramma sulla **griglia della 1.12.0**, `u = (⌊u·s₀⌋ + 0,5) / s₀` con `s₀ = min(400/w, 300/h)`: le marche possibili sono le stesse, e un `.tav` di prima si apre uguale.
+- **I grafici** hanno un asse del tempo solo, e il valore a destra è letto dalla telemetria nell'istante della riga, non dal disegno.
+- **Le scritte delle marche** al tavolo e sulla velina, e le etichette dei punti nell'editor, si posano dopo i segni, nel primo posto libero.
+- **La vista divina** scrive i minuti uno ogni due, cinque o dieci quando il volo è lungo, e raccoglie i nomi da scrivere, poi li posa uno per uno dove non coprono gli altri, con un filo se si allontanano dal loro segno.
+
+**Che cosa resta di 640 × 480 nel codice**: solo `GeometriaNastro640`, che è la geometria dei nastri di allora (capitolo E6, §E6.3.2.1).
 
 #### G.3.1.2 Lo strumento delle schermate (`tools/verifica_schermate/`)
 
@@ -165,8 +181,8 @@ Disegna ogni schermata, pagina e vista del gioco con un motore già compilato, s
 - I lavori sono indipendenti e vanno in parallelo (`PARI`, 12 di serie): missioni intere col pilota di prova, dieci e più nastri di riferimento, la vista divina, la regia, ogni vista del cockpit di giorno,
   di sera e di notte, ogni pagina degli MFD con ogni tasto, l'HUD coi bersagli, i guasti, ogni briefing, l'editor, le opzioni, il debriefing e il tavolo.
 - **L'orologio è fermo nello strumento, non nel gioco**: il programma ha il suo `steady_clock::now()`, e il tempo di resa scritto in alto è sempre lo stesso.
-- `--centrata` confronta le schermate a terra di una tela più grande con quelle di oggi: guarda il riquadro della tavola.
-- `schermate.cpp` usa solo ciò che i due motori hanno tutti e due: una schermata nuova si aggiunge lì.
+- `--centrata` confronta le schermate a terra di una tela più grande con quelle di 640 × 480: guarda il riquadro in mezzo (fino alla 1.11.0).
+- `schermate.cpp` usa solo ciò che i due motori hanno tutti e due: una schermata nuova si aggiunge lì. I clic vengono dai rettangoli di `disposizioni.hpp`; per disegnare con un motore di prima della 1.13.0 ci vuole `OPZIONI=-DPRIMA_DEL_115`.
 
 ### G.3.2 La palette a blocchi
 
@@ -1080,6 +1096,7 @@ Da `engine/test/`. Dove un sottomodello non ha prove, è detto in fondo.
 - «calotta: i montanti sono tubi verniciati, fuori dal vetro dell'HUD, e il vetro tinge il mondo senza
   coprirlo»: ogni pixel tinto è `luce[22]`, `luce[20]` o `luce[18]` del colore di sotto, mai un colore fisso; davanti,
   dov'è l'HUD, la frazione tinta è minore che di lato; il cielo scurisce salendo nella sua rampa.
+- «nodo 115: …» (`prove_dopo_il_volo_115.cpp`, *1.13.0*): nessuna scritta fuori posto dopo un volo d'attacco, di guerra, di ricognizione, finito a terra e di un esercizio, nell'editor per ogni ordine, nella vista divina e al banco; clic uguali ai tasti; le marche sulla griglia della 1.12.0; al tavolo nessun nome d'oggetto che il pilota non abbia segnato; il foglio dell'editor uguale prima e dopo;
 - «nodo 114: …» (`prove_prima_del_volo_114.cpp`, *1.12.0*): per ogni ordine, ogni esercizio, ogni voce delle opzioni e ogni casella della partita veloce nessuna scritta esce dal suo foglio o sta sopra un'altra (`spia_scritte`, `caratteri.hpp`); bottoni uguali ai tasti; il profilo contro `Radar::linea_di_vista`; il calendario oltre novembre; il retino della carta;
 - «cabina 113: …» (`prove_cabina_113.cpp`, *1.11.0*): ogni vista di volo riempie la tela; a pieno schermo l'altro MFD è quello del frontale a due volte, e i suoi dieci tasti rispondono; l'immagine della torretta ha la forma e il
   campo di prima; le scritte dei lati, delle fasce e del foglio del piano stanno nei loro riquadri, anche ai limiti e coi guasti; un volo che clicca ogni comando di `F7`, `F8`, `F9`, `F3`, `F6` e dell'altro MFD si rifà uguale dal nastro.

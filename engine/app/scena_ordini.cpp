@@ -78,7 +78,6 @@ void ScenaMissione::disegna_cartina(Tela& t, FoglioCarta& c, const Rettangolo& r
     v.adatta(x0 - m, y0 - m, x1 + m, y1 + m);
     const FoglioCarta::Tinte tinte{tinta::FOGLIO + 14, tinta::FOGLIO + 12, tinta::FOGLIO + 11, tinta::T_PRATO, tinta::T_PRATO_OMBRA, tinta::T_BOSCO, tinta::T_BOSCO_SCURO, tinta::T_BOSCO_BORDO,
                                    tinta::T_ACQUA, tinta::T_ACQUA_LINEA, tinta::T_CITTA, tinta::T_CITTA_SCURA, tinta::T_INDUSTRIA, tinta::S_GRIGIO, tinta::T_ROCCIA, tinta::T_CURVE, tinta::T_CURVE_FORTI, tinta::S_NERO};
-    c.retino_della_tela(true);
     c.prepara(v, ter, volo_->luoghi(), tinte, true, true, curve_lavoro_m(v));
     c.disegna(t, v);
     if (spia_scritte) spia_scritte->posa(r.x, r.y, r.w, r.h);

@@ -370,7 +370,7 @@ TEST_CASE("replay: pausa, velocità, eventi, clic sulla linea temporale, Esc") {
     Tela t;
     r.disegna(t, 1.0, {});
     c = {};
-    c.clic = {ClicSchermo::Tipo::sinistro, divina::PANNELLO.x + 52, divina::PANNELLO.y + 14 + 46 * 2 + 10};
+    c.clic = {ClicSchermo::Tipo::sinistro, divina::PANNELLO.x + 52, r.cima_radar() + 46 * 2 + 10};
     r.passo(c, DT);
     CHECK(r.radar_scelto() == 2);
     c = {};

@@ -334,7 +334,7 @@ TEST_CASE("debriefing: le pagine, la telemetria e le figurine, su un volo vero")
             m.disegna(t, 1.0, {});
         }
         int diversi = 0;
-        for (int x = TAVOLA.x; x < prizrak::destra(TAVOLA); x += 7) diversi += t.at(x, TAVOLA.y + 200) != t.at(0, 0);
+        for (int x = 0; x < LARGHEZZA_TELA; x += 7) diversi += t.at(x, foglio_debriefing::PAGINA.y + 200) != t.at(0, 0);
         CHECK(diversi > 3);
     }
     CHECK(m.fase() == ScenaMissione::Fase::debriefing);

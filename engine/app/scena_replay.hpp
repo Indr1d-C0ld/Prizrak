@@ -86,6 +86,7 @@ public:
     bool versione_diversa() const { return versione_diversa_; }
     const RegistroComandi& nastro() const { return nastro_; }
     ScenaMissione& dal_vivo() { return *live_; }
+    int cima_radar() const;              // 1.13.0: dove comincia il primo radar nel pannello
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }   // per quando si rientra in volo
 
 private:
@@ -132,6 +133,8 @@ private:
     int scelto_ = 0;
     std::vector<EventoNastro> eventi_;
     std::vector<Corsia> corsie_;
+    int evento_grave() const;            // l'evento da mostrare nella figurina, −1 nessuno
+    Rettangolo riquadro_figurina() const;
     std::vector<std::size_t> radar_nel_pannello(const DifesaAerea& d, const BersaglioRadar& b) const;
     std::optional<double> divergenza_;
     bool dati_diversi_ = false, versione_diversa_ = false;
