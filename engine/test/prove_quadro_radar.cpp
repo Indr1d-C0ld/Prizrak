@@ -4,6 +4,7 @@
 
 #include "difesa.hpp"
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "nucleo/radar.hpp"
 #include "nucleo/terreno.hpp"
 #include "quadro_radar.hpp"
@@ -216,12 +217,12 @@ TEST_CASE("quadro radar: il costo con 200 aerei") {
         d.h_antenna = 30.0;
         radar.push_back(std::make_unique<Radar>(d, 100 + i, -60000.0 + 12000.0 * i, -50000.0, 400.0));
     }
-    const auto inizio = std::chrono::steady_clock::now();
+    const auto inizio = prizrak::OrologioCpu::now();
     constexpr int PASSI = 60 * 60;
     double t = 0.0;
     for (int p = 0; p < PASSI; ++p, t += 1.0 / 60.0)
         for (auto& r : radar) r->passo(t, 1.0 / 60.0, cielo, B737, terreno(), 1986);
-    const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - inizio).count() / PASSI;
+    const double us = std::chrono::duration<double, std::micro>(prizrak::OrologioCpu::now() - inizio).count() / PASSI;
     MESSAGE("200 aerei, 10 radar: ", us, " µs per passo, su 16 667 disponibili");
     CHECK(us < 3000.0);   // meno di un quinto del passo, anche sotto carico delle prove
 }

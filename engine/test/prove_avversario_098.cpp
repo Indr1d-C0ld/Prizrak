@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/tela.hpp"
 #include "tavolo.hpp"
@@ -86,9 +87,9 @@ TEST_CASE("avversario 0.98: a regola spenta il calendario di prima; in guerra li
     const CalendarioAereo prima = giorno_g(e0);
     EventiCalendario e1 = e0;
     e1.avversario = 2;
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     const CalendarioAereo dopo = giorno_g(e1);
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const double ms = std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count();
     std::map<ChiaveG, const VoloCalendario*> vecchi;
     for (const auto& v : prima.voli()) vecchi[chiave_g(v)] = &v;
     int uguali = 0, nuovi = 0;
@@ -129,9 +130,9 @@ TEST_CASE("avversario 0.98: a regola spenta il calendario di prima; in guerra li
 TEST_CASE("avversario 0.98: un giorno di guerra convenzionale col teatro in guerra aperta: solo i voli di guerra, i due colpi a otto ore, il costo") {
     EventiCalendario e;
     e.avversario = 3;
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     const CalendarioAereo c = giorno_g(e);
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const double ms = std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count();
     std::map<std::string, int> per_missione;
     std::map<std::string, std::array<double, 2>> ore;   // la prima e l'ultima partenza di oggi
     int nato = 0, patto = 0;

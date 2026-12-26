@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "fascicolo_bersaglio.hpp"
 #include "fkp.hpp"
 #include "grafica/tela.hpp"
@@ -270,9 +271,9 @@ TEST_CASE("correzione 1.5.1, punto 5: la foto del satellite più leggibile, mai 
         REQUIRE(f.c_e);
         double ms = 1e9;
         for (int k = 0; k < 3; ++k) {
-            const auto t0 = std::chrono::steady_clock::now();
+            const auto t0 = prizrak::OrologioCpu::now();
             m->volo().prepara_fascicolo(richiesta_c(f, 0));
-            ms = std::min(ms, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+            ms = std::min(ms, std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count());
         }
         const ImmagineFasc& im = m->volo().fascicolo_bersaglio().satellite;
         CHECK(im.p == m->volo().fascicolo_bersaglio().satellite.p);
