@@ -46,9 +46,15 @@ constexpr double DT = 1.0 / 60.0;
 std::string dati, nastri, uscita, lavoro;
 int quante = 0;
 
-// Le schermate a terra sono composte su 640 × 480. Su una tela più grande (la controprova) stanno in mezzo, a multipli di quattro punti: lo stesso
-// posto che calcola il gioco. A 640 × 480 è zero
-constexpr int DX = (LARGHEZZA_TELA - 640) / 2 / 4 * 4, DY = (ALTEZZA_TELA - 480) / 2 / 4 * 4;
+// 1.13.0: anche le schermate dopo il volo stanno sulla tela, coi loro rettangoli in disposizioni.hpp: i clic si contano da lì e lo stesso sorgente si
+// compila coi due motori. Solo gli strumenti e il menù della marca, fino alla 1.12.0, non avevano un rettangolo: con -DPRIMA_DEL_115 valgono i punti di allora
+#ifdef PRIMA_DEL_115
+Rettangolo strumento_t(int k) { return {TAVOLA.x + 430, TAVOLA.y + 118 + k * 14, 20, 6}; }
+Rettangolo marca_t(int k) { return {TAVOLA.x + (k < 4 ? 610 : 430), TAVOLA.y + 118 + k * 14, 20, 6}; }
+#else
+Rettangolo strumento_t(int k) { return tavolo::strumento(k); }
+Rettangolo marca_t(int k) { const Rettangolo r = tavolo::voce_marca(k); return k < 4 ? Rettangolo{destra(r) - 20, r.y, 20, r.h} : r; }
+#endif
 
 void salva(const Tela& t, const Palette& p, const std::string& che) {
     char b[16];
@@ -67,7 +73,8 @@ ComandiBanco clic(int x, int y, Tipo tipo = Tipo::sinistro) {
     return c;
 }
 ComandiBanco in_mezzo(const Rettangolo& r, Tipo tipo = Tipo::sinistro) { return clic(r.x + r.w / 2, r.y + r.h / 2, tipo); }
-ComandiBanco a_terra(int x, int y, Tipo tipo = Tipo::sinistro) { return clic(x + DX, y + DY, tipo); }   // un punto delle schermate a terra
+// un punto d'un rettangolo, in parti della larghezza e dell'altezza
+ComandiBanco nel(const Rettangolo& r, double u, double v, Tipo tipo = Tipo::sinistro) { return clic(r.x + static_cast<int>(r.w * u), r.y + static_cast<int>(r.h * v), tipo); }
 ComandiBanco tasto(int k) {
     ComandiBanco c;
     c.mfd_tasto = k;
@@ -188,33 +195,33 @@ void editor(const std::string& quale) {
         fa(m, clic(x, y)), foto(m, "punto");
         fa(m, clic(x + 12, y + 9)), foto(m, "portato");
     }
-    fa(m, a_terra(240, 230, Tipo::ingrandisci)), foto(m, "zoom");
+    fa(m, nel(m.vista_editor().area(), 0.5, 0.5, Tipo::ingrandisci)), foto(m, "zoom");
     ComandiBanco c;
     c.carta_dx = 23, c.carta_dy = -17;
     fa(m, c), foto(m, "spostata");
-    fa(m, a_terra(240, 230, Tipo::riduci));
+    fa(m, nel(m.vista_editor().area(), 0.5, 0.5, Tipo::riduci));
     Servizi s;
     const Comandi serie = Comandi::predefiniti();
     if (quale == "porta_aperta") m.usa_comandi(&s, serie, serie);
     for (int riga = 0; riga < 17; ++riga)
-        for (const int xx : {440, 616}) {
+        for (const double u : {0.05, 0.95}) {
             if (riga == 13 || riga == 15) continue;   // il testo, sotto; la prova in volo, che cambia fase
             if (quale != "porta_aperta" && riga > 4) continue;
-            fa(m, a_terra(xx, 52 + riga * 18)), foto(m, "riga" + std::to_string(riga));
+            fa(m, nel(editor::riga(riga), u, 0.5)), foto(m, "riga" + std::to_string(riga));
         }
     if (!m.missione_editor().conflitto.zona.empty()) {
         const auto& q = m.missione_editor().conflitto.zona.front();
         m.vista_editor().schermo(q[0], q[1], x, y);
         fa(m, clic(x, y)), foto(m, "vertice");
     }
-    fa(m, a_terra(440, 52 + 13 * 18)), foto(m, "testo");
+    fa(m, nel(editor::riga(13), 0.05, 0.5)), foto(m, "testo");
     if (quale != "porta_aperta") return;
-    for (const int k : {-1, 0, 5, 20}) fa(m, a_terra(100, 86 + (k + 1) * 14)), foto(m, "riga_testo");
+    for (const int k : {-1, 0, 5, 20}) fa(m, nel(editor::riga_testo(k), 0.1, 0.5)), foto(m, "riga_testo");
     s.testo = "PROVA <ordine>";
     m.passo({}, DT), foto(m, "scritto");
-    fa(m, a_terra(560, 105)), foto(m, "riga_nuova");
-    fa(m, a_terra(560, 127)), foto(m, "riga_tolta");
-    fa(m, a_terra(560, 149)), foto(m, "fatto");
+    fa(m, in_mezzo(editor::AGGIUNGI)), foto(m, "riga_nuova");
+    fa(m, in_mezzo(editor::TOGLI)), foto(m, "riga_tolta");
+    fa(m, in_mezzo(editor::FATTO)), foto(m, "fatto");
 }
 
 void briefing(const std::string& quale) {
@@ -290,7 +297,7 @@ void opzioni() {
             PaginaOpzioni& g = *m.pagina_opzioni();
             if (k == PaginaOpzioni::comandi) {
                 for (int i = 0; i < 40; ++i) {
-                    fa(m, a_terra(200, 200, Tipo::riduci));
+                    fa(m, clic(360, 228, Tipo::riduci));
                     if (i % 4 == 0) foto(m, "lista");
                 }
                 for (const int x : {PaginaOpzioni::X_TASTO + 4, PaginaOpzioni::X_PULSANTE + 4}) {
@@ -326,20 +333,20 @@ void debriefing(ScenaMissione& m, const std::string& chi, bool tutti_gli_eventi)
     m.pagina_debriefing(0), foto(m, chi + "_sommario");
     for (int k = 0; k < 4; ++k) fa(m, volta(1)), foto(m, chi + "_sommario_giu");
     for (int p = 0; p < ScenaMissione::PAGINE_DEBRIEFING; ++p) {
-        fa(m, a_terra(p * (640 / ScenaMissione::PAGINE_DEBRIEFING) + 20, 6)), foto(m, chi + "_pagina" + std::to_string(p));
+        fa(m, in_mezzo(foglio_debriefing::linguetta(p))), foto(m, chi + "_pagina" + std::to_string(p));
         for (const int d : {1, 1, -1}) fa(m, frecce(0, d)), foto(m, chi + "_pagina" + std::to_string(p) + "_giu");
     }
     m.pagina_debriefing(1);
     for (int e = 0; e < m.eventi_debriefing(); e += tutti_gli_eventi ? 1 : 7) m.evento_debriefing(e), foto(m, chi + "_evento");
-    for (const int y : {60, 170, 300, 420}) fa(m, a_terra(480, y)), foto(m, chi + "_evento_clic");
-    for (const int x : {70, 200, 333, 500, 570}) fa(m, a_terra(x, 450)), foto(m, chi + "_tempo_clic");
+    for (const double v : {0.05, 0.3, 0.6, 0.95}) fa(m, nel(foglio_debriefing::ELENCO, 0.5, v)), foto(m, chi + "_evento_clic");
+    for (const double u : {0.05, 0.3, 0.5, 0.8, 0.95}) fa(m, nel(foglio_debriefing::TEMPO, u, 0.5)), foto(m, chi + "_tempo_clic");
     m.pagina_debriefing(ScenaMissione::PAGINA_FOTO);
     for (int r = 0; r < m.rulli_foto(); ++r) {
         m.pagina_debriefing(ScenaMissione::PAGINA_FOTO);
-        fa(m, a_terra(626 - m.larghezza_linguetta_rullo() * (m.rulli_foto() - r) + 8, 28)), foto(m, chi + "_rullo" + std::to_string(r));
+        fa(m, in_mezzo(foglio_debriefing::linguetta_rullo(r, m.rulli_foto(), m.larghezza_linguetta_rullo()))), foto(m, chi + "_rullo" + std::to_string(r));
         for (int f = 0; f < 12; f += 3) m.foto_debriefing(f), foto(m, chi + "_rullo" + std::to_string(r) + "_foto");
-        for (const int x : {30, 150, 270, 390, 510}) fa(m, a_terra(x, 80)), foto(m, chi + "_rullo" + std::to_string(r) + "_clic");
-        for (const int y : {70, 92, 114, 180}) fa(m, a_terra(300, y)), foto(m, chi + "_rullo" + std::to_string(r) + "_riga");
+        for (const double u : {0.1, 0.3, 0.5, 0.7, 0.9}) fa(m, nel(foglio_debriefing::MINIATURE, u, 0.5)), foto(m, chi + "_rullo" + std::to_string(r) + "_clic");
+        for (const double v : {0.05, 0.22, 0.4, 0.9}) fa(m, nel(foglio_debriefing::DICHIARAZIONI, 0.2, v)), foto(m, chi + "_rullo" + std::to_string(r) + "_riga");
     }
     Tela t;
     m.disegna_valore(t);
@@ -352,12 +359,11 @@ void rientro(ScenaMissione& m, const std::string& chi) {
     m.apri_rientro(R::rapido), foto(m, chi + "_rapido");
     for (int riga = 0; riga < 4; ++riga)
         for (int k = 0; k < 4; ++k) {
-            static constexpr int X[4] = {200, 380, 480, 550};
-            fa(m, a_terra(X[k], 158 + riga * 30));
+            fa(m, in_mezzo(tavolo::campo(riga, k)));
             if (riga < 2) foto(m, chi + "_rapido_campo");
         }
     foto(m, chi + "_rapido_pieno");
-    fa(m, a_terra(160, 428)), foto(m, chi + "_sviluppo");
+    fa(m, in_mezzo(tavolo::CONSEGNA)), foto(m, chi + "_sviluppo");
     m.apri_rientro(R::tavolo), foto(m, chi + "_tavolo");
     std::map<int, int> per_rullo;
     for (const FotoTavolo& f : m.foto_del_tavolo()) ++per_rullo[static_cast<int>(f.rullo)];
@@ -371,20 +377,20 @@ void rientro(ScenaMissione& m, const std::string& chi) {
             m.puntatore(p), foto(m, chi + "_lente_mouse"), m.puntatore({});
             m.lente_tavolo(-1.0, -1.0, 0);
             for (const int k : {4, 5, 6, 7}) {   // il lampo, il negativo, il grado, l'interprete
-                fa(m, a_terra(440, 100 + 18 + k * 14 + 3));
+                fa(m, in_mezzo(strumento_t(k)));
                 for (int i = 0; i < (k == 4 ? 18 : 1); ++i) foto(m, chi + "_strumento" + std::to_string(k));
                 if (k != 5) fa(m, tasto(k));
             }
             // quattro marche, una per livello e un'esca, col menù
             for (int livello = 0; livello < 4; ++livello) {
                 fa(m, clic(rf.x + rf.w * (livello + 1) / 5, rf.y + rf.h / 2)), foto(m, chi + "_menu");
-                for (int k = 0; k < livello; ++k) fa(m, a_terra(620, 100 + 18 + 3));
-                for (int k = 1; k < 4; ++k) fa(m, a_terra(620, 100 + 18 + k * 14 + 3)), foto(m, chi + "_menu_riga" + std::to_string(k));
-                fa(m, a_terra(440, 100 + 18 + 4 * 14 + 3)), foto(m, chi + "_marca");
+                for (int k = 0; k < livello; ++k) fa(m, in_mezzo(marca_t(0)));
+                for (int k = 1; k < 4; ++k) fa(m, in_mezzo(marca_t(k))), foto(m, chi + "_menu_riga" + std::to_string(k));
+                fa(m, in_mezzo(marca_t(4))), foto(m, chi + "_marca");
             }
-            for (const int x : {20, 150, 270, 400, 520}) fa(m, a_terra(x, 60)), foto(m, chi + "_striscia");
+            for (const double u : {0.05, 0.25, 0.45, 0.65, 0.85}) fa(m, nel(tavolo::STRISCIA, u, 0.5)), foto(m, chi + "_striscia");
         }
-    for (int k = 0; k < 5; ++k) fa(m, a_terra(20 + k * 70, 8)), foto(m, chi + "_linguetta" + std::to_string(k));
+    for (int k = 0; k < 5; ++k) fa(m, in_mezzo(tavolo::linguetta(k))), foto(m, chi + "_linguetta" + std::to_string(k));
     m.elint_tavolo(true), foto(m, chi + "_elint"), m.elint_tavolo(false);
     m.apri_rientro(R::velina), foto(m, chi + "_velina");
     for (int k = 0; k < 4; ++k) fa(m, frecce(1, 0)), foto(m, chi + "_velina");

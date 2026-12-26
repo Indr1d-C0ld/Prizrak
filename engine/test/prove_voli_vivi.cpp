@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "nucleo/terreno.hpp"
 #include "traffico_aereo.hpp"
 #include "voli_vivi.hpp"
@@ -299,10 +300,10 @@ TEST_CASE("voli vivi: il costo del cielo con la radio accesa") {
     auto v = davanti(nome, i, 6000.0);
     REQUIRE(v != nullptr);
     for (int n = 0; n < 60 * 5; ++n) v->passo({}, 1.0 / 60.0);
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     constexpr int PASSI = 60 * 30;
     for (int n = 0; n < PASSI; ++n) v->passo({}, 1.0 / 60.0);
-    const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count() / PASSI;
+    const double us = std::chrono::duration<double, std::micro>(prizrak::OrologioCpu::now() - t0).count() / PASSI;
     MESSAGE("un passo di tutto il volo: " << us << " µs su 16 667; vivi " << v->voli_vivi()->attivi() << "+" << v->voli_vivi()->pieni());
     CHECK(us < 16667.0);
 }

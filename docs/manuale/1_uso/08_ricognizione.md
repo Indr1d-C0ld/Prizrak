@@ -318,11 +318,23 @@ prime letture sul negativo bagnato (12–15 minuti dopo), la pellicola sviluppat
 dal seme della sortita: ogni sortita ha il suo). Lì si va al tavolo. **Al tavolo l'orologio è fermo**: è una missione singola. Il foglio
 dice anche a che ora il rapporto completo arriverà al comando: 1–3 ore dopo il film al laboratorio.
 
+*Dalla 1.13.0* accanto al modulo c'è la **cartina dei quadrati ripresi**, con quanti fotogrammi ci sono in ognuno, e accanto all'orario la **camera oscura**, con la pellicola appesa: sono i fotogrammi del
+vostro volo, in piccolo. Nessuna delle due dice che cosa c'è nelle foto.
+
 ### 8.7.3 Il tavolo
 
+![Il tavolo luminoso](../../immagini/tela_960/tavolo_luminoso.png)
+
 Il vetro illuminato. In alto le **linguette dei rulli**: ФКП, e se c'era il Rakurs PAN, OBL, IR, e il nastro ELINT con le sue ellissi.
-Sotto, la **striscia** del rullo scelto, cinque fotogrammi col numero e l'ora; al centro il fotogramma scelto, grande; a destra gli
-strumenti.
+Sotto, la **striscia** del rullo scelto, coi numeri e le ore. *Dalla 1.13.0* tiene nove fotogrammi, e il fotogramma scelto è a sinistra, ingrandito un numero intero di volte: tre il ФКП e l'obliqua,
+due la panoramica e l'IR a righe, che sono larghi. A destra, **sempre in vista** e mai sopra la foto, gli strumenti, la lente, le misure, la marca che state facendo e l'elenco di quelle fatte. Fino alla
+1.12.0 lente e menù si aprivano uno sull'altro. Quando due marche sono vicine le loro scritte si spostano, con un filo che le riporta al segno.
+Passando a un fotogramma più basso, la lente che cadrebbe fuori si rimette al centro.
+
+Il nastro **ELINT** al tavolo mostra le ellissi, la frequenza, la ripetizione e, *dalla 1.13.0*, **quando si sentiva** ogni radar e da che lato. Non dice più chi era il radar, né dov'era, né di quanto
+l'ellisse sbagliava: fino alla 1.12.0 lo diceva già qui, ma è la verità, e la dice il debriefing, nella pagina FOTO al rullo ELINT.
+
+Le marche stanno nei punti del fotogramma, non dello schermo: un tavolo lavorato con una versione di prima si apre con ogni segno al suo posto e lo stesso valore.
 
 | Tasto | Strumento |
 |---|---|

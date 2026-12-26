@@ -41,7 +41,7 @@ inline void ombra_e_foglio(Tela& t, int x, int y, int w, int h, std::uint8_t car
 }
 inline void ombra_e_foglio(Tela& t, const Rettangolo& r, std::uint8_t carta) { ombra_e_foglio(t, r.x, r.y, r.w, r.h, carta); }
 
-// Una riga a matita: tratto doppio, con buchi dove la grana del foglio non prende. In coordinate della TAVOLA: su un mezzo punto esatto
+// Una riga a matita: tratto doppio, con buchi dove la grana del foglio non prende. Si conta da ORIGINE_FOGLI: su un mezzo punto esatto
 // l'arrotondamento cade dalla stessa parte dovunque stia il foglio sulla tela (1.8.0)
 inline void matita_sul_foglio(Tela& t, double xa, double ya, double xb, double yb, std::uint8_t c, std::uint64_t seme, double densita = 0.85) {
     const double l = std::hypot(xb - xa, yb - ya);
@@ -49,12 +49,12 @@ inline void matita_sul_foglio(Tela& t, double xa, double ya, double xb, double y
     for (int i = 0; i <= n; ++i) {
         const double f = static_cast<double>(i) / n;
         const int x = static_cast<int>(std::lround(xa + (xb - xa) * f)), y = static_cast<int>(std::lround(ya + (yb - ya) * f));
-        if (rumore(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y), seme) < densita) t.pixel(TAVOLA.x + x, TAVOLA.y + y, c);
+        if (rumore(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y), seme) < densita) t.pixel(ORIGINE_FOGLI_X + x, ORIGINE_FOGLI_Y + y, c);
     }
 }
 // la stessa, in coordinate della tela
 inline void matita(Tela& t, double xa, double ya, double xb, double yb, std::uint8_t c, std::uint64_t seme, double densita = 0.85) {
-    matita_sul_foglio(t, xa - TAVOLA.x, ya - TAVOLA.y, xb - TAVOLA.x, yb - TAVOLA.y, c, seme, densita);
+    matita_sul_foglio(t, xa - ORIGINE_FOGLI_X, ya - ORIGINE_FOGLI_Y, xb - ORIGINE_FOGLI_X, yb - ORIGINE_FOGLI_Y, c, seme, densita);
 }
 
 inline void cerchio(Tela& t, int cx, int cy, int r, std::uint8_t c, int tratto = 0) {

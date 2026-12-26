@@ -106,7 +106,7 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
     const auto qu = [&](int px, int py) { return static_cast<double>(quota[static_cast<std::size_t>(std::clamp(py, 0, H - 1)) * W + std::clamp(px, 0, W - 1)]); };
     const double forza = 2.0 + scala / 120.0;
     pix_.assign(celle, ti.carta);
-    abitato_.assign(retino_tela_ && n <= 2 ? celle : 0, 0);
+    abitato_.assign(n <= 2 ? celle : 0, 0);
     citta_scura_ = ti.citta_scura;
     for (int py = 0; py < H; ++py)
         for (int px = 0; px < W; ++px) {
@@ -126,12 +126,8 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
                 case PRATO: c = retino ? ti.prato_ombra : ti.prato; break;
                 case ACQUA: c = bordo ? ti.acqua_linea : ti.acqua; break;
                 case ABITATO:
-                    if (!abitato_.empty()) {
-                        c = bordo ? ti.citta_scura : ti.citta;
-                        abitato_[static_cast<std::size_t>(py) * W + px] = !bordo;
-                        break;
-                    }
-                    c = bordo || (n <= 2 && (px % 3 == 0 || py % 3 == 0) && (px + py) % 2 == 0) ? ti.citta_scura : ti.citta;
+                    c = bordo ? ti.citta_scura : ti.citta;
+                    if (!abitato_.empty()) abitato_[static_cast<std::size_t>(py) * W + px] = !bordo;
                     break;
                 case INDUSTRIA: c = bordo ? ti.industria_bordo : ti.industria; break;
                 case ROCCIA: c = ti.roccia; break;

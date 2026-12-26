@@ -17,6 +17,7 @@
 #include "avvisi_hud.hpp"
 #include "conflitto.hpp"
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "eventi_teatro.hpp"
 #include "giudizio.hpp"
 #include "missione.hpp"
@@ -1084,10 +1085,10 @@ TEST_CASE("eventi 0.88: una giornata d'allarme generale nel volo. Il cielo amico
         REQUIRE(m.fase() == ScenaMissione::Fase::volo);
         PilotaTratti pilota;
         for (int i = 0; i < 120; ++i) m.passo(pilota.comandi(m.volo(), m.missione()), DT);   // il primo passo fa il calendario: fuori dalla misura
-        const auto t0 = std::chrono::steady_clock::now();
+        const auto t0 = prizrak::OrologioCpu::now();
         const int passi = 600;
         for (int i = 0; i < passi; ++i) m.passo(pilota.comandi(m.volo(), m.missione()), DT);
-        ms[k] = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / passi;
+        ms[k] = std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count() / passi;
         REQUIRE(m.volo().calendario_aereo());
         const double t_s = m.volo().ora_volo() * 3600.0;
         voli[k] = m.volo().calendario_aereo()->voli().size();

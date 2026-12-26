@@ -188,26 +188,58 @@ void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     const double az = precedente_.az() + (torretta_.az() - precedente_.az()) * alfa;
     const double el = precedente_.el() + (torretta_.el() - precedente_.el()) * alfa;
 
-    t.riempi(blocco::SUKHOI + 2);
-    t.rettangolo_pieno(TELA.x, TAVOLA.y, TELA.w, foglio_banco::TESTATA, blocco::NERI + 1);
-    a14_.disegna(t, TAVOLA.x + 12, TAVOLA.y + 7, "ПPИЗPAK · BAИCO DI PЯOVA DEL MOTOЯE", blocco::NERI + 7);
-    b7_.disegna(t, destra(TAVOLA) - 12, TAVOLA.y + 11, "NODO 1 · T-6S", blocco::NERI + 5, Allinea::destra);
+    // il pannello di lamiera del banco: il retino di Bayer, le giunte, le viti
+    const auto lamiera = [&](const Rettangolo& r, double base) {
+        for (int y = r.y; y < fondo(r); ++y)
+            for (int x = r.x; x < destra(r); ++x) {
+                const int b = std::min(std::min(x - r.x, y - r.y), std::min(destra(r) - 1 - x, fondo(r) - 1 - y));
+                const double luce = b == 0 ? (x == r.x || y == r.y ? 1.0 : -1.2) : 0.0;
+                const double v = base - 1.1 * (y - r.y) / r.h + luce;
+                const int g = static_cast<int>(v);
+                t.pixel(x, y, static_cast<std::uint8_t>(blocco::SUKHOI + std::clamp(g + ((v - g) * 16.0 > BAYER4[y & 3][x & 3] ? 1 : 0), 0, 7)));
+            }
+        for (const int vx : {r.x + 6, destra(r) - 7})
+            for (const int vy : {r.y + 6, fondo(r) - 7}) {
+                t.rettangolo_pieno(vx - 1, vy - 2, 3, 5, blocco::NERI + 4), t.rettangolo_pieno(vx - 2, vy - 1, 5, 3, blocco::NERI + 4);
+                t.linea(vx - 1, vy + 1, vx + 1, vy - 1, blocco::NERI + 1), t.pixel(vx - 1, vy - 1, blocco::NERI + 6);
+            }
+    };
+    const auto incasso = [&](const Rettangolo& r) {   // il vetro o la targa, incassati: ombra in alto a sinistra, luce in basso a destra
+        t.cornice(r.x - 2, r.y - 2, r.w + 4, r.h + 4, blocco::NERI);
+        t.linea_orizzontale(r.x - 2, destra(r) + 1, fondo(r) + 1, blocco::NERI + 5), t.linea_verticale(destra(r) + 1, r.y - 2, fondo(r) + 1, blocco::NERI + 5);
+        t.rettangolo_pieno(r.x - 1, r.y - 1, r.w + 2, r.h + 2, blocco::NERI + 1);
+    };
+    const Rettangolo &te = foglio_banco::TESTATA, &co = foglio_banco::COLONNA, &in_ = foglio_banco::INGRESSI, &pal = foglio_banco::PALETTE;
+    lamiera({0, te.h, TELA.w / 2 + 60, foglio_banco::INGRESSI.y - te.h - 8}, 3.2);
+    lamiera({TELA.w / 2 + 60, te.h, TELA.w / 2 - 60, foglio_banco::INGRESSI.y - te.h - 8}, 3.2);
+    lamiera({0, in_.y - 8, TELA.w, TELA.h - in_.y + 8}, 2.8);
+    if (spia_scritte)
+        for (const Rettangolo& r : {te, foglio_banco::SFERA, co, in_}) spia_scritte->posa(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
+    t.rettangolo_pieno(te.x, te.y, te.w, te.h, blocco::NERI + 1);
+    t.linea_orizzontale(te.x, destra(te) - 1, fondo(te) - 1, blocco::NERI + 3);
+    a14_.disegna(t, te.x + 16, te.y + 7, "ПPИЗPAK · BAИCO DI PЯOVA DEL MOTOЯE", blocco::NERI + 7);
+    b7_.disegna(t, destra(te) - 16, te.y + 11, "NODO 1 · T-6S", blocco::NERI + 5, Allinea::destra);
 
-    // la cornice dell'MFD e l'immagine
-    t.rettangolo_pieno(SX - 6, SY - 6, SW + 12, SH + 12, blocco::NERI + 2);
-    t.cornice(SX - 6, SY - 6, SW + 12, SH + 12, blocco::NERI + 4);
+    // la cornice dell'MFD, coi suoi tasti disegnati, e l'immagine
+    t.rettangolo_pieno(SX - 8, SY - 8, SW + 16, SH + 16, blocco::NERI + 2);
+    t.cornice(SX - 8, SY - 8, SW + 16, SH + 16, blocco::NERI + 4);
+    incasso(foglio_banco::SFERA);
     disegna_sensore(t, az, el);
 
     // colonna di destra: brandeggio e valori
-    b7_.disegna(t, foglio_banco::COLONNA.x, foglio_banco::COLONNA.y, "BRANDEGGIO", blocco::NERI + 7);
+    b7_.disegna(t, co.x, co.y, "BRANDEGGIO", blocco::NERI + 7);
     disegna_brandeggio(t, az, el);
     const auto& tr = torretta_;
     const std::uint8_t et = blocco::NERI + 6, va = blocco::AMBRA + 6;
-    int y = foglio_banco::COLONNA.y + 196;
+    const Rettangolo& tv = foglio_banco::VALORI;
+    b7_.disegna(t, tv.x, co.y, "VALORI", blocco::NERI + 7);
+    incasso(tv);
+    int y = tv.y + 10;
     auto riga = [&](const std::string& nome, const std::string& valore) {
-        b7_.disegna(t, foglio_banco::COLONNA.x, y, nome, et);
-        b7_.disegna(t, destra(foglio_banco::COLONNA), y, valore, va, Allinea::destra);
-        y += 12;
+        b7_.disegna(t, tv.x + 8, y, nome, et);
+        b7_.disegna(t, destra(tv) - 8, y, valore, va, Allinea::destra);
+        t.linea_orizzontale(tv.x + 8, destra(tv) - 9, y + 11, blocco::NERI + 2);
+        y += 19;
     };
     riga("CAMPO", numero(tr.campo_deg(), 1) + "°");
     riga("VEL AZ", numero(tr.vel_az(), 2, true) + "°/S");
@@ -221,14 +253,20 @@ void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     std::snprintf(imp, sizeof imp, "%016llX", static_cast<unsigned long long>(impronta()));
     riga("IMPRONTA", imp);
 
-    // in basso: la palette intera e la diagnostica degli ingressi
-    for (int i = 0; i < 256; ++i) t.rettangolo_pieno(SX + 2 * i, foglio_banco::Y_PALETTE, 2, 8, static_cast<std::uint8_t>(i));
-    b7_.disegna(t, SX + 520, foglio_banco::Y_PALETTE, "PALETTE «12»", blocco::NERI + 5);
-    y = foglio_banco::Y_PALETTE + 16;
+    // la palette intera, un quadro per colore: sedici blocchi per riga, coi loro numeri
+    b7_.disegna(t, pal.x, pal.y - 14, "PALETTE «12»", blocco::NERI + 7);
+    incasso(pal);
+    for (int i = 0; i < 256; ++i) t.rettangolo_pieno(pal.x + (i % 32) * 8, pal.y + (i / 32) * 16, 7, 15, static_cast<std::uint8_t>(i));
+    for (int k = 0; k < 8; ++k) b7_.disegna(t, destra(pal) + 8, pal.y + k * 16 + 4, std::to_string(k * 32) + "–" + std::to_string(k * 32 + 31), blocco::NERI + 6);
+
+    // in basso: la diagnostica degli ingressi, su due colonne
+    incasso(in_);
+    const int righe_colonna = (in_.h - 6) / 11;
+    int k = 0;
     for (const auto& r : d.righe) {
-        if (y > fondo(TAVOLA) - 12) break;
-        b7_.disegna(t, SX, y, r, blocco::NERI + 7);
-        y += 11;
+        if (k >= 2 * righe_colonna) break;
+        b7_.disegna(t, in_.x + 8 + (k / righe_colonna) * (in_.w / 2), in_.y + 5 + (k % righe_colonna) * 11, r, blocco::NERI + 7);
+        ++k;
     }
 }
 

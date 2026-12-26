@@ -9,6 +9,7 @@
 
 #include "disposizioni.hpp"
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "fascicolo_bersaglio.hpp"
 #include "pilota_prova.hpp"
 #include "replay.hpp"
@@ -155,9 +156,9 @@ TEST_CASE("fascicolo 1.3.0: il fascicolo di «Porta aperta» dal seme, uguale ne
     auto m = porta_aperta();
     const FascicoloBersaglio f = m->volo().fascicolo_bersaglio();   // una copia: sotto lo si rifà con altre sortite
     // quanto costa farlo: lo schema, la foto, la carta, le sagome (la partenza lo fa due volte, nel briefing e al decollo)
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     m->volo().prepara_fascicolo(richiesta(f, 0));
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const double ms = std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count();
     CHECK(m->volo().fascicolo_bersaglio().impronta() == f.impronta());
     REQUIRE(f.c_e);
     CHECK(f.nome() == "Batteria I-HAWK di Reiterswiesen");
@@ -373,7 +374,7 @@ TEST_CASE("fascicolo 1.3.0: criteri spuntati e due dichiarazioni, una giusta e u
     Tela t;
     m.disegna(t, 1.0, {});
     ComandiBanco c;
-    c.clic = {ClicSchermo::Tipo::sinistro, TAVOLA.x + 300, TAVOLA.y + 70};
+    c.clic = {ClicSchermo::Tipo::sinistro, foglio_debriefing::DICHIARAZIONI.x + 60, foglio_debriefing::DICHIARAZIONI.y + 4};
     m.passo(c, DT_F);
     CHECK(m.rullo_debriefing() == 0);
     CHECK(m.foto_debriefing() == fotogramma_vicino(v.fotogrammi_fkp(), a.t));

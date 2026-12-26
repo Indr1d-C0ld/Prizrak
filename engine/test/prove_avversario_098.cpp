@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/tela.hpp"
 #include "tavolo.hpp"
@@ -86,9 +87,9 @@ TEST_CASE("avversario 0.98: a regola spenta il calendario di prima; in guerra li
     const CalendarioAereo prima = giorno_g(e0);
     EventiCalendario e1 = e0;
     e1.avversario = 2;
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     const CalendarioAereo dopo = giorno_g(e1);
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const double ms = std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count();
     std::map<ChiaveG, const VoloCalendario*> vecchi;
     for (const auto& v : prima.voli()) vecchi[chiave_g(v)] = &v;
     int uguali = 0, nuovi = 0;
@@ -129,9 +130,9 @@ TEST_CASE("avversario 0.98: a regola spenta il calendario di prima; in guerra li
 TEST_CASE("avversario 0.98: un giorno di guerra convenzionale col teatro in guerra aperta: solo i voli di guerra, i due colpi a otto ore, il costo") {
     EventiCalendario e;
     e.avversario = 3;
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     const CalendarioAereo c = giorno_g(e);
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const double ms = std::chrono::duration<double, std::milli>(prizrak::OrologioCpu::now() - t0).count();
     std::map<std::string, int> per_missione;
     std::map<std::string, std::array<double, 2>> ore;   // la prima e l'ultima partenza di oggi
     int nato = 0, patto = 0;
@@ -396,10 +397,10 @@ TEST_CASE("avversario 0.98: l'istantanea (con PRIZRAK_FOTO_098): un giorno di gu
     std::array<double, 2> o{}, n{};
     terreno_g().metri(49.4, 6.0, o[0], o[1]);
     terreno_g().metri(52.2, 13.8, n[0], n[1]);
-    const double scala = std::max((n[0] - o[0]) / 310.0, (n[1] - o[1]) / 430.0);
+    const double scala = std::max((n[0] - o[0]) / 460.0, (n[1] - o[1]) / 270.0);
     const auto disegna = [&](const CalendarioAereo& c, int x0, const std::string& titolo, const std::string& riga) {
-        const auto sch = [&](double x, double y, int& px, int& py) { px = x0 + static_cast<int>((x - o[0]) / scala), py = 460 - static_cast<int>((y - o[1]) / scala); };
-        t.imposta_ritaglio({x0, 30, 312, 432});
+        const auto sch = [&](double x, double y, int& px, int& py) { px = x0 + static_cast<int>((x - o[0]) / scala), py = 312 - static_cast<int>((y - o[1]) / scala); };
+        t.imposta_ritaglio({x0, 40, 464, 280});
         for (const auto& v : c.voli()) {
             const bool nuovo = LIMITATA.count(v.missione) + GUERRA.count(v.missione) > 0;
             if (v.genere != GenereVolo::militare || !v.oggi) continue;
@@ -424,20 +425,36 @@ TEST_CASE("avversario 0.98: l'istantanea (con PRIZRAK_FOTO_098): un giorno di gu
         sch(qx, qy, sx, sy);
         t.cornice(sx - 3, sy - 3, 7, 7, tinta::S_NERO);
         t.imposta_ritaglio(TELA);
-        t.cornice(x0, 30, 312, 432, tinta::S_NERO);
-        b7.disegna(t, x0 + 4, 4, titolo, tinta::S_NERO);
-        b7.disegna(t, x0 + 4, 13, riga, tinta::MATITA_BLU);
+        t.cornice(x0, 40, 464, 280, tinta::S_NERO);
+        b7.disegna(t, x0 + 4, 12, titolo, tinta::S_NERO);
+        b7.disegna(t, x0 + 4, 25, riga, tinta::MATITA_BLU);
     };
     std::map<std::string, int> qa, qb;
     for (const auto& v : a.voli())
         if (v.oggi) ++qa[v.missione];
     for (const auto& v : b.voli())
         if (v.oggi) ++qb[v.missione];
-    disegna(a, 6, "GUERRA LIMITATA, 17.10.1986: NUOVI IN BLU",
+    disegna(a, 8, "GUERRA LIMITATA, 17.10.1986: NUOVI IN BLU",
             "RIC.ARMATA " + std::to_string(qa["RICOGNIZIONE_ARMATA"]) + ", COLPI " + std::to_string(qa["COLPO_RADAR"] + qa["COLPO_PONTE"] + qa["COLPO_COMANDO"]) + ", SCORTA " +
                 std::to_string(qa["SCORTA"]) + ", SOCCORSO " + std::to_string(qa["SOCCORSO"]));
-    disegna(b, 322, "GUERRA APERTA, 17.10.1986: NATO BLU, PATTO ROSSO",
+    disegna(b, 488, "GUERRA APERTA, 17.10.1986: NATO BLU, PATTO ROSSO",
             "PACCHETTI " + std::to_string(qb["PACCHETTO_SOSNA"] + qb["PACCHETTO_NOHRA"] + qb["PACCHETTO_HASSLEBEN"]) + ", SEAD " + std::to_string(qb["SOPPRESSIONE"]) + ", ONDATE " +
                 std::to_string(qb["ONDATA_1"] + qb["ONDATA_2"]));
+    // sotto, quanti voli per missione: una barra per tipo, dal calendario del giorno
+    const auto conti = [&](const std::map<std::string, int>& q, int x0) {
+        std::vector<std::pair<int, std::string>> v;
+        for (const auto& [nome, quanti] : q)
+            if (LIMITATA.count(nome) + GUERRA.count(nome) > 0) v.emplace_back(quanti, nome);
+        std::stable_sort(v.begin(), v.end(), [](const auto& p, const auto& z) { return p.first > z.first; });
+        for (std::size_t k = 0; k < v.size() && k < 15; ++k) {
+            const int y = 334 + static_cast<int>(k) * 13;
+            std::string nome = v[k].second;
+            std::replace(nome.begin(), nome.end(), '_', ' ');
+            b7.disegna(t, x0 + 4, y, nome, tinta::S_NERO);
+            t.rettangolo_pieno(x0 + 172, y, std::min(v[k].first * 5, 240), 7, tinta::GRAFITE + 1);
+            b7.disegna(t, x0 + 460, y, std::to_string(v[k].first), tinta::S_NERO, Allinea::destra);
+        }
+    };
+    conti(qa, 8), conti(qb, 488);
     t.salva_bmp(std::string(cartella) + "/giorno_di_guerra_traffico_militare.bmp", m.palette());
 }

@@ -61,7 +61,7 @@ RigaFascicolo::Parte parte_di(const std::string& chi) {
     return P::ovest;
 }
 
-const char* nome_chi(ParteProva p) { return p == ParteProva::nato ? "la NATO" : p == ParteProva::patto ? "il Patto" : "i civili"; }
+const char* a_chi(ParteProva p) { return p == ParteProva::nato ? "alla NATO" : p == ParteProva::patto ? "al Patto" : "ai civili"; }
 
 std::string km(double m) { return numero(m / 1000.0, 0) + " km"; }
 
@@ -169,7 +169,7 @@ std::vector<RigaFascicolo> componi_fascicolo(const FattiFascicolo& f) {
     for (const Conseguenza& q : f.esito.dopo) {
         std::string fonte = q.fonte;
         if (const Indizio* i = q.fonte_chiave.empty() ? nullptr : indizio(q.fonte_chiave))
-            fonte = "prova di grado " + std::to_string(i->grado) + " in mano a " + nome_chi(i->chi) + ", alle " + ora(i->t) + ": «" + i->testo + "»";
+            fonte = "prova di grado " + std::to_string(i->grado) + " in mano " + a_chi(i->chi) + ", alle " + ora(i->t) + ": «" + i->testo + "»";
         if (fonte.empty()) fonte = q.testo == "nessuno ha niente in mano" ? "nessuna prova raccolta in questo volo" : "i fatti del volo (edifici colpiti, ore dei caccia in aria)";
         const P p = parte_di(q.chi);
         ovest |= p == P::ovest, est |= p == P::est;

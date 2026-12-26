@@ -11,6 +11,7 @@
 
 #include "avversario.hpp"
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/tela.hpp"
 #include "tavolo.hpp"
@@ -140,11 +141,11 @@ TEST_CASE("avversario 0.97: i numeri dei file; la dispersione e l'informazione c
 TEST_CASE("avversario 0.97: a regola spenta il calendario di prima; un giorno di crisi generato, coerente, e quanto costa") {
     EventiCalendario e0, e1;
     e1.avversario = 1;
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     const CalendarioAereo base = giorno_a(e0);
-    const auto t1 = std::chrono::steady_clock::now();
+    const auto t1 = prizrak::OrologioCpu::now();
     const CalendarioAereo crisi = giorno_a(e1);
-    const auto t2 = std::chrono::steady_clock::now();
+    const auto t2 = prizrak::OrologioCpu::now();
     const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     MESSAGE("genera il 17 ottobre: di prima " << ms(t0, t1) << " ms, in crisi " << ms(t1, t2) << " ms; voli " << base.voli().size() << " e " << crisi.voli().size() << " (nuovi " << crisi.effetto_avversario().nuovi
                                               << ", addestramento a terra " << crisi.effetto_avversario().a_terra << ")");

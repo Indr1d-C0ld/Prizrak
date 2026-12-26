@@ -39,6 +39,10 @@ costruire la linea temporale e controllare che il volo torni. Un volo di 7 minut
 
 È la vista dall'alto, al buio. In alto l'ora della missione, i secondi sul totale e la velocità.
 
+![La vista divina](../../immagini/tela_960/divina.png)
+
+*Dalla 1.13.0* i nomi non si coprono: quello che non ci sta accanto al suo segno si sposta, con un filo che lo riporta lì. Le strisce dei radar sono lunghe quanto la linea del tempo che hanno sotto.
+
 **Sulla carta:**
 
 - il **fascio** di ogni radar di scoperta, verde, che gira col suo ritmo vero; il TPS-43E è lento, il PAR è veloce;

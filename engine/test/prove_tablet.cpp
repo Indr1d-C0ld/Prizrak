@@ -5,6 +5,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 
 using namespace prizrak;
 namespace {
@@ -40,6 +42,21 @@ struct BancoTablet {
         tablet.ingressi(s,c);
         return c;
     }
+    // Un tocco che deve valere. Vale 400 ms veri dall'immagine: a macchina carica può scadere, e allora si tocca un'immagine nuova
+    int accettato = 0;
+    ComandiBanco tocca(Scena& s, int tasto) {
+        ComandiBanco c;
+        for (int id = 1; id <= 50 && c.mfd_tasto < 0; ++id) {
+            if (id > 1) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(60));   // il tablet riceve al più venti immagini al secondo
+                mostra(s);
+            }
+            manda(tocco(id,tasto));
+            c = leggi(s);
+            accettato = id;
+        }
+        return c;
+    }
 };
 }
 
@@ -57,25 +74,24 @@ TEST_CASE("tablet: pannelli e palette della cabina, NAV una volta sola, preceden
         const auto p = b.tela.riga(372+y)+160*(2+i);
         REQUIRE(std::equal(p,p+160,b.b.begin()+TabletMfd::INIZIO+i*TabletMfd::LATO+y*160));
     }
-    const auto vecchio = b.tocco(2,0);
-    b.manda(b.tocco(1,1));
-    const auto c = b.leggi(v);
+    const auto vecchio = b.tocco(100,0);
+    const auto c = b.tocca(v,1);
     REQUIRE(c.mfd_attivo);
     REQUIRE(c.mfd_tasto == 1);
     v.passo(c,DT);
     CHECK(v.mfd_attivo() == 0);
     CHECK(v.pagina(0) == VoloProva::NAV);
     b.mostra(v);
-    CHECK(b.campo(2) == 1);
+    CHECK(b.campo(2) == static_cast<std::uint32_t>(b.accettato));
     b.manda(vecchio);
     CHECK(b.leggi(v).mfd_tasto == -1);
-    b.manda(b.tocco(2,0));
+    b.manda(b.tocco(100,0));
     CHECK(b.leggi(v).mfd_tasto == -1);
     ComandiBanco locale;
     locale.mfd_tasto = 2;
-    b.manda(b.tocco(3,0));
+    b.manda(b.tocco(101,0));
     CHECK(b.leggi(v,locale).mfd_tasto == 2);
-    b.manda(b.tocco(4,0));
+    b.manda(b.tocco(102,0));
     b.manda("OFF");
     CHECK(b.leggi(v).mfd_tasto == -1);
 }
@@ -92,8 +108,9 @@ TEST_CASE("tablet: nastro senza rete e pausa, nessun tocco fuori volo") {
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     b.mostra(m);
     REQUIRE(b.campo(3) == 2);
-    b.manda(b.tocco(1,1));
-    m.passo(b.leggi(m),DT);
+    const ComandiBanco tocco = b.tocca(m,1);
+    REQUIRE(tocco.mfd_tasto == 1);
+    m.passo(tocco,DT);
     REQUIRE(m.volo().pagina(0) == VoloProva::NAV);
     const auto reg = RegistroComandi::da_byte(m.registro().in_byte());
     REQUIRE(reg.passi() == 1);
@@ -106,7 +123,7 @@ TEST_CASE("tablet: nastro senza rete e pausa, nessun tocco fuori volo") {
     ComandiBanco pausa;
     pausa.pausa = true;
     m.passo(pausa,DT);
-    b.manda(b.tocco(2,0));
+    b.manda(b.tocco(100,0));
     CHECK(b.leggi(m).mfd_tasto == -1);
     b.mostra(m);
     CHECK(b.campo(3) == 0);
@@ -122,8 +139,7 @@ TEST_CASE("tablet: guardando di lato i pannelli restano vivi e la vista non camb
     b.mostra(v);
     CHECK(h == v.impronta());
     REQUIRE(b.campo(3) == 2);
-    b.manda(b.tocco(1,1));
-    v.passo(b.leggi(v),DT);
+    v.passo(b.tocca(v,1),DT);
     CHECK(v.vista() == "fianco_s");
     CHECK(v.pagina(0) == VoloProva::NAV);
     b.mostra(v);

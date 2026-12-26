@@ -216,11 +216,11 @@ Foglio 944 × 524. La foto del satellite nella 1.5.1 nasce a 384 × 384 (768 × 
 
 ### 3.5 Tavolo luminoso
 
-La foto ФКП è 200 × 150: oggi 400 × 300, domani **600 × 450, 3× esatto**. Restano 72 px in alto per la striscia e 324 a destra per lente, misure, marche e velina. Oggi si lavora con la lente quasi sempre aperta. Le marche non cambiano, perché sono in coordinate del fotogramma.
+La foto ФКП è 200 × 150: oggi 400 × 300, domani **600 × 450, 3× esatto**. Restano 72 px in alto per la striscia e 324 a destra per lente, misure, marche e velina. Oggi si lavora con la lente quasi sempre aperta. Le marche non cambiano, perché sono in coordinate del fotogramma. **Fatto dal nodo 115 (1.13.0)**, con due aggiunte. Panoramica e IR a righe sono 256 × 56: a 3× farebbero 768 punti, più del foglio, e stanno a 2×. E il clic va riportato alla griglia di prima, se no a 3× si potrebbero mettere marche che a 2× non esistevano.
 
 ### 3.6 Debriefing
 
-Nove linguette da 106 px invece di 71: i nomi ci stanno. Carta a sinistra 560 px, foglio a destra 380, cronologia sotto per tutta la larghezza. È la schermata con più coordinate a mano (100 righe): va riscritta per riquadri, non corretta numero per numero.
+Nove linguette da 106 px invece di 71: i nomi ci stanno. Carta a sinistra 560 px, foglio a destra 380, cronologia sotto per tutta la larghezza. È la schermata con più coordinate a mano (100 righe): va riscritta per riquadri, non corretta numero per numero. **Fatto dal nodo 115**: carta 560 × 256 nel sommario; le altre pagine usano tutta la larghezza.
 
 ### 3.7 Opzioni, menu, carico, addestramento, editor
 
@@ -228,7 +228,7 @@ Nove linguette da 106 px invece di 71: i nomi ci stanno. Carta a sinistra 560 px
 - **Ordini**: elenco a sinistra; a destra l'anteprima dell'ordine scelto (cartina, compito, luce, armi).
 - **Carico**: la sagoma del velivolo dall'alto fra le due baie.
 - **Addestramento**: centratura nuova, poco altro. (Il nodo 114 l'ha ricomposto: le soglie dei voti in tabella e la cartina dell'esercizio.)
-- **Editor**: carta 620 × 470 e colonna degli oggetti da 300.
+- **Editor**: carta 620 × 470 e colonna degli oggetti da 300. **Sbagliato per il livello 0**, come per F3 e per il briefing: un riquadro solo di 620 × 470 mostrerebbe 360 × 273 km, meno dei 342 × 367 di prima. **Fatto dal nodo 115 (1.13.0)**: al livello 0 la carta è 456 × 464 col teatro intero, 791 m per punto, e accanto c'è il foglio del piano; dal livello 1 è 620 × 464. La colonna è di 284.
 
 ---
 
@@ -400,7 +400,7 @@ I numeri di nodo e versione sono indicativi e li assegna l'orchestratore. In ogn
 | **3. La tela** (112, 1.8.0) | 960 × 540; finestra; immagine su un altro filo; frontale, alta, fianchi, esterna; HUD; sei colonne; tablet; regola `tela_960`; il resto in cornice | `tela.hpp`, `finestra`, `immagine`, `cockpit`, `prizrak.toml`, `volo_hud`, `volo_prova`, `volo_sensori`, `tablet` | angoli del casco congelati; quattro pannelli identici spostati; tablet byte per byte; tempi | si vola «Porta aperta» intera a 960 × 540 e i tempi stanno nel traguardo |
 | **4. Il resto del cockpit** (113, 1.11.0, **fatto il 25/12/2026**) | F3, F6, F7, F8, F9, pieno schermo a 5× con l'altro MFD | `volo_mfd`, `volo_rotta`, `cockpit`, `prizrak.toml` | ogni comando raggiungibile; nessuna scritta fuori | nessuna vista di volo in cornice |
 | **5. Prima del volo** (114, 1.12.0, **fatto il 25/12/2026**) | briefing, carta, profilo della rotta, fascicolo, ordini, carico, addestramento, opzioni, pausa | `scena_missione`, `scena_carico`, `scena_addestramento`, `scena_fascicolo_bersaglio`, `opzioni` | scritte dentro i riquadri; profilo contro il calcolo del radar | dal menu al decollo senza cornici |
-| **6. Dopo il volo** (115, 1.13.0) | tavolo luminoso a 3×, debriefing, vista divina, editor, regia | `scena_tavolo`, `scena_debriefing`, `vista_divina`, `scena_editor`, `regia` | `.tav` vecchi con le marche allo stesso posto | nessuna cornice nel gioco |
+| **6. Dopo il volo** (115, 1.13.0, **fatto il 25/12/2026**) | tavolo luminoso a 3×, debriefing, vista divina, editor, regia | `scena_tavolo`, `scena_debriefing`, `vista_divina`, `scena_editor`, `regia` | `.tav` vecchi con le marche allo stesso posto | nessuna cornice nel gioco |
 | **7. La mano del disegnatore** (116, 1.14.0, forse due) | vernice e ghiere, trame vicine, chiome, edifici, modelli; pagine MFD a griglia doppia (L5, L6, L7) | `cockpit`, `resa_terreno`, `resa_modelli`, `data/modelli` | la simulazione non legge le trame; tempi | l'utente guarda e approva |
 
 **Le versioni dal nodo 113 in poi slittano**: la 1.9.0 è del nodo 117, il libretto (`docs/17`), scelto dall'utente il 24/12/2026, e la 1.10.0 dei nodi 118 e 119 (gli obiettivi). Il nodo 113 è la **1.11.0**, il 114 la **1.12.0**, il 115 la **1.13.0**. I numeri dei nodi restano.

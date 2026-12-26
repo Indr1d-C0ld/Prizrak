@@ -32,19 +32,14 @@ public:
     bool prepara(const VistaCarta& v, const Terreno& ter, const Luoghi& luoghi, const Tinte& t, bool rilievo, bool rete, double curve_m);
     void disegna(Tela& t, const VistaCarta& v) const;
     const std::vector<Cima>& cime() const { return cime_; }
-    // 1.12.0 (D98): il retino degli abitati contato sulla griglia della tela, quando si disegna, e non sul foglio largo che le scorre sotto: spostando la
-    // carta nessun punto cambia fase. Lo accendono le carte prima del volo; F3, editor, debriefing e replay restano com'erano
-    void retino_della_tela(bool si) {
-        if (si != retino_tela_) scala_ = -1.0;
-        retino_tela_ = si;
-    }
 
 private:
     static constexpr int MARGINE = 48;   // in pixel, per lato
     std::vector<std::uint8_t> pix_;
     std::vector<Cima> cime_;
-    bool retino_tela_ = false;
-    std::vector<std::uint8_t> abitato_;   // dove va il retino, se è quello della tela
+    // Il retino degli abitati si conta sulla griglia della tela, quando si disegna, e non sul foglio largo che le scorre sotto: spostando la carta nessun
+    // punto cambia fase (D98: prima del volo dalla 1.12.0; F3, editor e debriefing dalla 1.13.0)
+    std::vector<std::uint8_t> abitato_;   // dove va
     std::uint8_t citta_scura_ = 0;
     double cx_ = 0, cy_ = 0, scala_ = -1, curve_ = 0;
     int w_ = 0, h_ = 0;

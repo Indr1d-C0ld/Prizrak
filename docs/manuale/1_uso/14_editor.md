@@ -42,6 +42,10 @@ le stesse righe e lo stesso seme, e sotto deve ricomparire lo stesso codice. Il 
 
 ## 14.2 L'editor
 
+![L'editor](../../immagini/tela_960/editor.png)
+
+*Dalla 1.13.0* l'editor prende tutta la tela. Alla scala più larga si vede il teatro intero, e accanto **il foglio del piano**, coi punti, i tempi e le distanze; dal primo ingrandimento la carta prende anche quello spazio. Il foglio del testo ha accanto la spiegazione dei segnaposto. Le etichette dei punti vicini si scostano, con un filo che le riporta al loro punto. I file che ne escono sono gli stessi di prima, byte per byte.
+
 Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l'ordine scelto. Sulla carta di lavoro:
 
 - **Clic su un punto** lo sceglie, e diventa rosso. **Clic altrove** ce lo porta: i tempi si rifanno a 850 km/h dalla partenza, e la finestra resta lo stesso margine dopo il bersaglio. Il punto **B** è il bersaglio e non si sposta.

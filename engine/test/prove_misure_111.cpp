@@ -78,10 +78,13 @@ std::vector<Schermata> schermate() {
         v.push_back(s);
     }
     {
-        Schermata s{"editor", editor::FOGLIO, {{"carta", editor::CARTA}}};
+        Schermata s{"editor", editor::FOGLIO, {{"carta", editor::CARTA}, {"verifica", editor::VERIFICA}}};
         for (int i = 0; i < 18; ++i) s.pezzi.push_back({"riga " + std::to_string(i), editor::riga(i)});
         v.push_back(s);
-        Schermata q{"testo dell'ordine", editor::FOGLIO, {{"aggiungi", editor::AGGIUNGI}, {"togli", editor::TOGLI}, {"fatto", editor::FATTO}}};
+        v.push_back({"editor, il teatro intero e il piano", editor::CARTA, {{"teatro", editor::CARTA_INTERA}, {"piano", editor::PIANO}}});
+        v.push_back({"testo dell'ordine, i due fogli", TELA, {{"testo", editor::FOGLIO_TESTO}, {"promemoria", editor::AIUTO_TESTO}}});
+        v.push_back({"testo dell'ordine, il promemoria", editor::AIUTO_TESTO, {{"aggiungi", editor::AGGIUNGI}, {"togli", editor::TOGLI}, {"fatto", editor::FATTO}}});
+        Schermata q{"testo dell'ordine", editor::FOGLIO_TESTO, {}};
         for (int i = -1; i < 24; ++i) q.pezzi.push_back({"riga " + std::to_string(i), editor::riga_testo(i)});
         v.push_back(q);
     }
@@ -102,13 +105,16 @@ std::vector<Schermata> schermate() {
         v.push_back(s);
     }
     {
-        Schermata s{"debriefing", TAVOLA, {{"pagina", foglio_debriefing::PAGINA}, {"tempo", foglio_debriefing::TEMPO}}};
-        for (int i = 0; i < foglio_debriefing::N_PAGINE; ++i) s.pezzi.push_back({"linguetta " + std::to_string(i), foglio_debriefing::linguetta(i)});
+        namespace d = foglio_debriefing;
+        Schermata s{"debriefing", TELA, {{"pagina", d::PAGINA}, {"tempo", d::TEMPO}, {"piede", {d::PAGINA.x, d::Y_PIEDE, d::PAGINA.w, 14}}}};
+        for (int i = 0; i < d::N_PAGINE; ++i) s.pezzi.push_back({"linguetta " + std::to_string(i), d::linguetta(i)});
         v.push_back(s);
-        v.push_back({"sommario", TAVOLA, {{"carta", foglio_debriefing::FOGLIO_CARTA}, {"registratore", foglio_debriefing::FOGLIO_REGISTRATORE}, {"numeri", foglio_debriefing::DESTRA}, {"tempo", foglio_debriefing::TEMPO}}});
-        v.push_back({"eventi", TAVOLA, {{"evento", foglio_debriefing::FOGLIO_EVENTO}, {"elenco", foglio_debriefing::ELENCO}, {"tempo", foglio_debriefing::TEMPO}}});
+        v.push_back({"sommario", d::PAGINA, {{"carta", d::FOGLIO_CARTA}, {"registratore", d::FOGLIO_REGISTRATORE}, {"quote", d::FOGLIO_QUOTE}, {"il posto del quaderno", d::POSTO_QUADERNO}, {"numeri", d::DESTRA}}});
+        v.push_back({"eventi", d::PAGINA, {{"evento", d::FOGLIO_EVENTO}, {"elenco", d::ELENCO}}});
+        v.push_back({"grafici", d::PAGINA, {{"grafici", d::GRAFICI}}});
+        v.push_back({"rullo ID e VAL", d::PAGINA, {{"dichiarazioni", d::DICHIARAZIONI}, {"al tavolo", d::AL_TAVOLO}}});
         for (const int quanti : {1, 5, 6, 7}) {
-            const int larga = quanti >= 7 ? 40 : 48;
+            const int larga = foglio_debriefing::LINGUETTA_RULLO;
             Schermata f{"foto", foglio_debriefing::PAGINA, {{"pellicola", foglio_debriefing::PELLICOLA}}};
             for (int k = 0; k < quanti; ++k) f.pezzi.push_back({"rullo " + std::to_string(k), foglio_debriefing::linguetta_rullo(k, quanti, larga)});
             v.push_back(f);
@@ -119,8 +125,16 @@ std::vector<Schermata> schermate() {
         for (int i = 0; i < 4; ++i)
             for (int k = 0; k < 4; ++k) s.pezzi.push_back({"campo " + std::to_string(i) + "," + std::to_string(k), tavolo::campo(i, k)});
         v.push_back(s);
-        v.push_back({"tavolo luminoso", tavolo::VETRO, {{"striscia", tavolo::STRISCIA}, {"foto", tavolo::FOTO}}});
-        Schermata q{"tavolo, i rulli", TAVOLA, {{"vetro", tavolo::VETRO}}};
+        v.push_back({"rapporto rapido, i due fogli", TELA, {{"modulo", tavolo::RAPIDO}, {"quadrati", tavolo::QUADRATI}}});
+        v.push_back({"sviluppo", TELA, {{"foglio", tavolo::SVILUPPO}, {"camera oscura", tavolo::CAMERA_OSCURA}}});
+        v.push_back({"tavolo luminoso", TELA, {{"striscia", tavolo::STRISCIA}, {"foto", tavolo::FOTO}, {"strumenti", tavolo::STRUMENTI}, {"lente", tavolo::LENTE}, {"misure", tavolo::MISURE}, {"marca", tavolo::MARCA}, {"segnate", tavolo::SEGNATE}}});
+        Schermata st{"tavolo, gli strumenti", tavolo::STRUMENTI, {}};
+        for (const int k : {0, 1, 2, 3, 4, 5, 6, 7, 9}) st.pezzi.push_back({"strumento " + std::to_string(k), tavolo::strumento(k)});
+        v.push_back(st);
+        Schermata mk{"tavolo, la marca", tavolo::MARCA, {}};
+        for (int k = 0; k < 7; ++k) mk.pezzi.push_back({"voce " + std::to_string(k), tavolo::voce_marca(k)});
+        v.push_back(mk);
+        Schermata q{"tavolo, i rulli", TELA, {{"vetro", tavolo::VETRO}}};
         for (int k = 0; k < 6; ++k) q.pezzi.push_back({"linguetta " + std::to_string(k), tavolo::linguetta(k)});
         v.push_back(q);
         v.push_back({"velina", tavolo::VELINA, {{"foto", tavolo::FOTO_VELINA}}});
@@ -129,7 +143,7 @@ std::vector<Schermata> schermate() {
     v.push_back({"replay", TELA, {{"carta", divina::CARTA}, {"pannello", divina::PANNELLO}, {"tempo", divina::TEMPO}}});
     v.push_back({"MFD a pieno schermo", TELA, {{"tasti sopra", PIENO_SU}, {"pagina", PIENO_PAGINA}, {"tasti sotto", PIENO_GIU}, {"l'altro MFD", PIENO_ALTRO}, {"volo", PIENO_VOLO}, {"motori", PIENO_MOTORI}, {"striscia", PIENO_STRISCIA}}});
     v.push_back({"in volo", TELA, {{"blocco", BLOCCO_APPUNTI}}});
-    v.push_back({"banco di prova", TAVOLA, {{"sfera", foglio_banco::SFERA}, {"colonna", foglio_banco::COLONNA}}});
+    v.push_back({"banco di prova", TELA, {{"testata", foglio_banco::TESTATA}, {"ingressi", foglio_banco::INGRESSI}, {"sfera", foglio_banco::SFERA}, {"colonna", foglio_banco::COLONNA}}});
     return v;
 }
 }  // namespace
@@ -163,13 +177,12 @@ TEST_CASE("nodo 111: la focale è una, e dà i numeri di prima fino all'ultima c
     CHECK(col_vetro >= 2);   // le viste con l'HUD: la frontale e quella col cruscotto basso
 }
 
-TEST_CASE("nodo 111: la tela del gioco è 960 × 540 (nodo 112), e la tavola delle schermate a terra ci sta in mezzo") {
+TEST_CASE("nodo 111: la tela del gioco è 960 × 540 (nodo 112), e la tavola 640 × 480 non c'è più") {
     CHECK(LARGHEZZA_TELA == 960);
     CHECK(ALTEZZA_TELA == 540);
     CHECK(FOCALE_MONDO == TELA_960.focale);
-    CHECK(uguali(TAVOLA, {160, 28, 640, 480}));
-    CHECK(dentro(TAVOLA, TELA));
-    CHECK((TAVOLA.x % 4 == 0 && TAVOLA.y % 4 == 0));   // i retini 4 × 4 cadono negli stessi posti
+    // 1.13.0 (nodo 115): resta solo il punto da cui si contano gli arrotondamenti delle carte (vista_carta.hpp), che non deve muoversi
+    CHECK((ORIGINE_FOGLI_X == 160 && ORIGINE_FOGLI_Y == 28));
     // la geometria dei nastri vecchi non viene da qui
     CHECK((NASTRO_640_W == 640 && NASTRO_640_H == 480));
 }
@@ -192,32 +205,12 @@ TEST_CASE("nodo 111: ogni rettangolo sta nel suo foglio e nella tela, e i botton
     CHECK(pezzi > 150);
 }
 
-TEST_CASE("nodo 111: i rettangoli derivati sono quelli scritti a mano nella 1.6.1") {
-    // 1.12.0 (nodo 114): i fogli di prima del volo stanno sulla tela e non sono più in questa tabella; restano quelli del nodo 115
-    const auto e = [](const Rettangolo& r, int x, int y, int w, int h) { return uguali(r, in(TAVOLA, x, y, w, h)); };
-    CHECK(e(ScenaMissione::TAVOLO_FOTO, 12, 100, 400, 300));
-    CHECK(e(ScenaMissione::TAVOLO_STRISCIA, 12, 22, 616, 72));
-    CHECK(ScenaMissione::TAVOLO_PANNELLO_X == TAVOLA.x + 424);
-    CHECK(e(ScenaMissione::RIGA_PAGINA_SOMMARIO, 336, 422, 298, 10));
-    for (int i = 0; i < 8; ++i) {
-        CHECK(e(editor::riga(i), 430, 44 + i * 18, 196, 16));
-        CHECK(e(editor::riga_testo(i - 1), 70, 82 + i * 14, 420, 13));
-        CHECK(e(foglio_debriefing::linguetta(i), i * 71 + 2, 2, 67, 16));
-        CHECK(e(tavolo::linguetta(i), 6 + i * 70, 2, 66, 14));
-        // un clic su una linguetta porta alla sua pagina: il conto di debriefing_comandi e di comandi_tavolo
+TEST_CASE("nodo 111: i conti dei clic portano dove si vede, e in volo le misure sono quelle di prima") {
+    // 1.13.0 (nodo 115): con l'ultima schermata uscita dalla TAVOLA la tabella dei rettangoli della 1.6.1 non ha più righe; restano i conti
+    for (int i = 0; i < foglio_debriefing::N_PAGINE; ++i)   // un clic su una linguetta porta alla sua pagina: il conto di debriefing_comandi e di comandi_tavolo
         CHECK((mezzo_x(foglio_debriefing::linguetta(i)) - foglio_debriefing::LINGUETTE.x) / foglio_debriefing::PASSO_LINGUETTA == i);
-        CHECK((mezzo_x(tavolo::linguetta(i)) - tavolo::linguetta(0).x) / tavolo::PASSO_LINGUETTA == i);
-    }
-    // i quattro pezzi del debriefing che il clic teneva scritti una seconda volta (docs/14 §1.4)
-    CHECK(e(foglio_debriefing::AL_TAVOLO, 500, 38, 126, 12));
-    CHECK(e(foglio_debriefing::MINIATURE, 20, 40, 600, 80));
-    CHECK(e(foglio_debriefing::DICHIARAZIONI, 216, 68, 424, 132));
-    CHECK(e(foglio_debriefing::ELENCO, 336, 44, 304, 386));
-    CHECK(e(foglio_debriefing::linguetta_rullo(6, 7, 40), 586, 23, 40, 12));
-    CHECK(e(foglio_debriefing::TEMPO, 6, 438, 628, 28));
-    CHECK(e(tavolo::campo(3, 2), 430, 240, 66, 18));
-    CHECK(e(tavolo::SALTA, 400, 420, 180, 16));
-    CHECK(e(tavolo::CONSEGNA, 60, 420, 200, 16));
+    for (int i = 0; i < 6; ++i) CHECK((mezzo_x(tavolo::linguetta(i)) - tavolo::linguetta(0).x) / tavolo::PASSO_LINGUETTA == i);
+    CHECK((tavolo::FOTO.w == 600 && tavolo::FOTO.h == 450));   // un fotogramma del ФКП a tre punti per punto
     // in volo: il pieno schermo di un MFD su tutta la tela dal nodo 113; il blocco nell'angolo della tela
     CHECK(uguali(PIENO_PAGINA, {0, 40, 640, 460}));
     CHECK(uguali(PIENO_IMMAGINE, {0, 68, 640, 400}));   // la torretta: la misura di sempre, lo stesso campo

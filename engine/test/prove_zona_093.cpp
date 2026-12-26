@@ -13,6 +13,7 @@
 #include "caccia.hpp"
 #include "conflitto.hpp"
 #include "doctest.h"
+#include "orologio_cpu.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/tela.hpp"
 #include "tavolo.hpp"
@@ -277,13 +278,13 @@ TEST_CASE("cielo civile per gradino: un giorno per ciascun gradino, coerente; ch
     e1.cielo = 1;
     e2.cielo = 2, e2.zona = zona_fulda();
     e2s.cielo = 2;   // guerra limitata senza zona
-    const auto t0 = std::chrono::steady_clock::now();
+    const auto t0 = prizrak::OrologioCpu::now();
     const CalendarioAereo base = giorno(e0);
-    const auto t1 = std::chrono::steady_clock::now();
+    const auto t1 = prizrak::OrologioCpu::now();
     const CalendarioAereo crisi = giorno(e1);
-    const auto t2 = std::chrono::steady_clock::now();
+    const auto t2 = prizrak::OrologioCpu::now();
     const CalendarioAereo limitata = giorno(e2);
-    const auto t3 = std::chrono::steady_clock::now();
+    const auto t3 = prizrak::OrologioCpu::now();
     const CalendarioAereo senza_zona = giorno(e2s);
     const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     MESSAGE("genera: di prima " << ms(t0, t1) << " ms, crisi " << ms(t1, t2) << " ms, guerra limitata " << ms(t2, t3) << " ms");
