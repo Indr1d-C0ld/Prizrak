@@ -5,6 +5,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 
 using namespace prizrak;
 namespace {
@@ -92,8 +94,19 @@ TEST_CASE("tablet: nastro senza rete e pausa, nessun tocco fuori volo") {
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     b.mostra(m);
     REQUIRE(b.campo(3) == 2);
-    b.manda(b.tocco(1,1));
-    m.passo(b.leggi(m),DT);
+    // Un tocco vale 400 ms veri dall'immagine: a macchina carica può scadere qui, e allora si tocca un'immagine nuova
+    ComandiBanco tocco;
+    for (int giro = 0; giro < 20 && tocco.mfd_tasto < 0; ++giro) {
+        if (giro) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(60));
+            b.tablet.disegna(m, b.tela, 1, {});
+            (void)recv(b.fd[1], b.b.data(), b.b.size(), MSG_DONTWAIT);
+        }
+        b.manda(b.tocco(1+giro,1));
+        tocco = b.leggi(m);
+    }
+    REQUIRE(tocco.mfd_tasto == 1);
+    m.passo(tocco,DT);
     REQUIRE(m.volo().pagina(0) == VoloProva::NAV);
     const auto reg = RegistroComandi::da_byte(m.registro().in_byte());
     REQUIRE(reg.passi() == 1);
@@ -106,7 +119,7 @@ TEST_CASE("tablet: nastro senza rete e pausa, nessun tocco fuori volo") {
     ComandiBanco pausa;
     pausa.pausa = true;
     m.passo(pausa,DT);
-    b.manda(b.tocco(2,0));
+    b.manda(b.tocco(100,0));
     CHECK(b.leggi(m).mfd_tasto == -1);
     b.mostra(m);
     CHECK(b.campo(3) == 0);

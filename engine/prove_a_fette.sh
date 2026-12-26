@@ -45,10 +45,14 @@ export PROVE OUT
 t0=$(date +%s)
 xargs -P "$J" -L 1 bash -c '
   a=$0; b=$1
+  # una cartella provvisoria per processo: più casi scrivono file con lo stesso nome, e insieme se li sovrascrivevano
+  export TMPDIR="$OUT/tmp_$a"
+  mkdir -p "$TMPDIR"
   s0=$(date +%s.%N)
   "$PROVE" --first="$a" --last="$b" --order-by=file -d > "$OUT/$a.log" 2>&1
   rc=$?
   s1=$(date +%s.%N)
+  rm -rf "$OUT/tmp_$a"
   echo "$a $b $rc $(awk -v x="$s0" -v y="$s1" "BEGIN { printf \"%.1f\", y - x }")" > "$OUT/$a.esito"
 ' < "$OUT/ordine.txt"
 t1=$(date +%s)

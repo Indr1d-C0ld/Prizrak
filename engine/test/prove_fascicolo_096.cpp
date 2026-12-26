@@ -174,7 +174,7 @@ TEST_CASE("fascicolo 0.96, componi_fascicolo: ogni riga ha la sua fonte; lo stes
         CHECK_FALSE(q.fonte.empty());
         for (const char* vietata : {"morti", "vittime", "dispersi", "passeggeri morti"}) CHECK(q.testo.find(vietata) == std::string::npos);
     }
-    CHECK(nel_fascicolo(a, "prova di grado 6 in mano a la NATO"));
+    CHECK(nel_fascicolo(a, "prova di grado 6 in mano alla NATO"));
     CHECK(nel_fascicolo(a, "il volo c'è stato"));   // P3: una foto in mano all'occidente
     // senza prove: il silenzio è una versione anche lui
     FattiFascicolo vuoto;
