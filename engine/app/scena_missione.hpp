@@ -413,6 +413,7 @@ private:
     void pagina_foto(Tela& t);        // 1.1.0 (regola fkp_105): i fotogrammi del ФКП in fila, e che cosa se ne poteva leggere, accanto alla verità
     int foto_d_ = 0;
     int rullo_d_ = 0;                 // 1.2.0: quale rullo mostra la pagina FOTO
+    void rullo_vuoto(Tela& t, SensoreRakurs s, int y0);   // 1.13.0: la scheda del sensore e il volo fatto, quando il rullo non ha fotogrammi
     void foto_rakurs(Tela& t);        // 1.2.0 (regola rakurs_106): i fotogrammi d'un sensore del «Rakurs», con l'annotazione a margine
     void foto_elint(Tela& t);         // 1.2.0: l'ELINT e l'analisi a terra, con le ellissi sulla carta
     void linguette_rullo(Tela& t);

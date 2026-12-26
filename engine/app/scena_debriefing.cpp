@@ -540,6 +540,20 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         volo_->disegna_strisce_rakurs(t, [&v](double x, double y, int& px, int& py) { v.schermo(x, y, px, py); }, tinta::MATITA_BLU + 3, tinta::MATITA_BLU + 1);
         t.togli_ritaglio();
     }
+    // dov'era l'aereo all'evento scelto sulla cronologia: un cerchio a matita rossa col suo filo di mira
+    if (!eventi_d_.empty() && !m.telemetria().empty()) {
+        const double te = eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t;
+        const CampioneVolo q = m.telemetria_a(te);
+        int px, py;
+        VistaCarta(xd, yd, xd + ld, yd + ad, rc).schermo(q.x, q.y, px, py);
+        t.imposta_ritaglio(rc);
+        for (const int r : {8, 7, 6}) cerchio(t, px, py, r, r == 7 ? tinta::MATITA_ROSSA : tinta::FOGLIO + 15);
+        for (const int v : {-1, 1}) t.linea(px + v * 7, py, px + v * 12, py, tinta::MATITA_ROSSA), t.linea(px, py + v * 7, px, py + v * 12, tinta::MATITA_ROSSA);
+        t.togli_ritaglio();
+        // l'ora sta nella legenda: sulla carta coprirebbe i nomi
+        cerchio(t, fo.x + 424, fo.y + 290, 4, tinta::MATITA_ROSSA);
+        b10i_.disegna(t, fo.x + 434, fo.y + 284, "evento, " + dm_.orologio(te), tinta::MATITA_ROSSA);
+    }
     b7_.disegna(t, destra(fo) - 12, fo.y + 7, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ("." + std::string(dm_.mese_del_volo(data_del_foglio_) < 10 ? "0" : "") + std::to_string(dm_.mese_del_volo(data_del_foglio_)) + "." + std::to_string(dm_.anno_del_volo(data_del_foglio_) % 100)), tinta::S_NERO, Allinea::destra);
     b10i_.disegna(t, fo.x + 14, fo.y + 284, "prevista", tinta::MATITA_ROSSA + 1);
     b10i_.disegna(t, fo.x + 124, fo.y + 284, "volata", tinta::PENNA);
@@ -1665,6 +1679,109 @@ void ScenaMissione::linguette_rullo(Tela& t) {
     }
 }
 
+// 1.13.0: un rullo senza fotogrammi non è un foglio bianco. A sinistra la scheda del sensore (rakurs.toml) e che cosa abbraccia; a destra il volo fatto:
+// la quota sul suolo contro il campo di quote del sensore, o per l'ELINT i contatti della Beryoza. Tutto dai dati e dalla telemetria
+void ScenaMissione::rullo_vuoto(Tela& t, SensoreRakurs s, int y0) {
+    const Rettangolo& fo = foglio_debriefing::PAGINA;
+    const DatiRakurs& dr = volo_->dati_rakurs();
+    const bool elint = s == SensoreRakurs::elint, ir = s == SensoreRakurs::ir, obl = s == SensoreRakurs::obliqua;
+    const auto& p = obl ? dr.obliqua : dr.panoramica;
+    const double q_min = ir ? dr.ir.quota_min : p.quota_min, q_max = ir ? dr.ir.quota_max : p.quota_max, utile = ir ? dr.ir.utile_deg : p.utile_deg;
+    const double RAD = std::numbers::pi / 180.0;
+    const int x0 = fo.x + 12, x1 = x0 + 360;
+    // --- la scheda ---
+    fogli::sezione(t, b7_, x0, y0, x1, std::string("IL SENSORE: ") + nome_sensore(s));
+    int y = y0 + 16;
+    const auto riga = [&](const std::string& a, const std::string& b) {
+        b7_.disegna(t, x0, y, a, tinta::S_GRIGIO);
+        b7_.disegna(t, x1, y, b, tinta::S_NERO, Allinea::destra);
+        for (int x = x0 + b7_.misura(a) + 4; x < x1 - b7_.misura(b) - 4; x += 4) t.pixel(x, y + 6, tinta::GRAFITE + 1);
+        y += 12;
+    };
+    if (elint) {
+        riga("BANDA", numero(dr.elint.f_min_ghz, 0) + "–" + numero(dr.elint.f_max_ghz, 0) + " GHZ");
+        riga("SETTORI, UNO PER LATO", numero(dr.elint.settore_deg, 1) + "°");
+        riga("IN ELEVAZIONE", "±" + numero(dr.elint.el_deg, 0) + "°");
+        riga("NASTRO", numero(dr.elint.nastro_h, 1) + " ORE");
+        riga("ANALISI A TERRA", numero(dr.elint.analisi_h_per_h, 0) + " ORE PER ORA DI NASTRO");
+    } else {
+        riga("CAMPO DI QUOTE SUL SUOLO", numero(q_min, 0) + "–" + numero(q_max, 0) + " M");
+        if (ir) {
+            riga("RISOLUZIONE ANGOLARE", numero(dr.ir.ifov_mrad, 1) + " MRAD");
+            riga("PELLICOLA", minuti_secondi(dr.ir.pellicola_s));
+            riga("LUCE", "NON SERVE: VEDE IL CALORE");
+        } else {
+            riga("OBIETTIVO", numero(p.focale_mm, p.focale_mm < 100.0 ? 1 : 0) + " MM, F/" + numero(p.diaframma, 1));
+            riga("PELLICOLA", std::to_string(p.fotogrammi) + " FOTOGRAMMI");
+            riga("LUCE MINIMA", numero(p.lux_min, 0) + " LUX, SOLE A " + numero(p.sole_min_deg, 0) + "°");
+        }
+        const auto largo = [&](double h) {
+            const auto a = traverso_obliqua(h, p.depressione_deg, p.campo_deg);
+            return obl ? std::abs(a[1] - a[0]) : 2.0 * h * std::tan(utile * RAD);
+        };
+        riga("STRISCIA A TERRA, ALLE DUE QUOTE", numero(largo(q_min) / 1000.0, 1) + " E " + numero(largo(q_max) / 1000.0, 1) + " KM");
+    }
+    // --- che cosa abbraccia: visto da dietro, o dall'alto per l'ELINT ---
+    y += 8;
+    fogli::sezione(t, b7_, x0, y, x1, elint ? "CHE COSA ASCOLTA, DALL'ALTO" : "CHE COSA ABBRACCIA, DA DIETRO", tinta::S_GRIGIO);
+    const Rettangolo rd{x0, y + 14, x1 - x0, fo.y + 412 - y - 14};
+    // l'obliqua guarda da un lato, quasi all'orizzonte: l'aereo sta a sinistra e il suolo vicino, così si vede dove il fascio lo tocca
+    const int cx = obl ? rd.x + 14 : mezzo_x(rd), ay = elint ? mezzo_y(rd) : rd.y + 12, terra = obl ? ay + 36 : fondo(rd) - 16;
+    const double g1 = obl ? p.depressione_deg - p.campo_deg / 2.0 : 0.0, g2 = obl ? p.depressione_deg + p.campo_deg / 2.0 : 0.0;
+    for (int yy = rd.y; yy < (elint ? fondo(rd) : terra); ++yy)
+        for (int xx = rd.x; xx < destra(rd); ++xx) {
+            const double dx = xx - cx, dy = yy - ay;
+            const double sotto = std::atan2(dy, std::abs(dx)) / RAD;   // gradi sotto l'orizzonte
+            const bool dentro = elint ? std::abs(sotto) <= dr.elint.settore_deg / 2.0 : obl ? dx > 0 && sotto >= g1 && sotto <= g2 : dy > 0 && 90.0 - sotto <= utile;
+            if (dentro && BAYER4[yy & 3][xx & 3] < 4) t.pixel(xx, yy, tinta::MATITA_BLU + 2);
+        }
+    if (!elint) {
+        for (int xx = rd.x; xx < destra(rd); ++xx)
+            for (int yy = terra; yy < terra + 5; ++yy) t.pixel(xx, yy, fogli::sfuma(xx, yy, tinta::LEGNO, 12.0 - (yy - terra), 6, 13));
+        t.linea(cx - 9, ay, cx + 9, ay, tinta::S_NERO), t.linea(cx - 5, ay - 4, cx - 3, ay, tinta::S_NERO), t.linea(cx + 5, ay - 4, cx + 3, ay, tinta::S_NERO);
+        t.rettangolo_pieno(cx - 2, ay - 1, 5, 3, tinta::S_NERO);
+        b7_.disegna(t, mezzo_x(rd), terra + 8, obl ? "DA UN LATO PER VOLTA, DA " + numero(g1, 1) + "° A " + numero(g2, 1) + "° SOTTO L'ORIZZONTE" : "±" + numero(utile, 0) + "° DI TRAVERSO", tinta::S_GRIGIO, Allinea::centro);
+    } else {
+        t.linea(cx, ay - 12, cx, ay + 10, tinta::S_NERO), t.linea(cx, ay - 4, cx - 10, ay + 6, tinta::S_NERO), t.linea(cx, ay - 4, cx + 10, ay + 6, tinta::S_NERO);
+        t.linea(cx - 10, ay + 6, cx + 10, ay + 6, tinta::S_NERO);
+        b7_.disegna(t, rd.x, fondo(rd) - 10, "IN VOLO DICE SOLO IL LATO", tinta::S_GRIGIO);
+    }
+    // --- il volo fatto ---
+    const auto& tel = missione_->telemetria();
+    const int gx = fo.x + 444, gx1 = destra(fo) - 16, gw = gx1 - gx, gy = y0 + 18, gh = fo.y + 376 - gy;
+    fogli::sezione(t, b7_, gx - 44, y0, gx1, elint ? "IN QUESTO VOLO: I CONTATTI SULLA BERYOZA" : "IN QUESTO VOLO: LA QUOTA SUL SUOLO E IL CAMPO DEL SENSORE");
+    if (tel.empty()) return;
+    const double durata = std::max(missione_->tempo(), 1.0);
+    const auto x_di = [&](double q) { return gx + std::clamp(static_cast<int>(q / durata * (gw - 1)), 0, gw - 1); };
+    const auto valore = [&](const CampioneVolo& q) { return elint ? static_cast<double>(q.minacce) : static_cast<double>(q.z - q.suolo); };
+    double v_max = elint ? 4.0 : q_min * 1.5;
+    for (const CampioneVolo& q : tel) v_max = std::max(v_max, valore(q));
+    const double passo = elint ? (v_max > 10.0 ? 5.0 : 1.0) : v_max > 6000.0 ? 2000.0 : v_max > 3000.0 ? 1000.0 : v_max > 1200.0 ? 500.0 : 200.0;
+    v_max = std::ceil(v_max / passo) * passo;
+    const auto y_di = [&](double v) { return gy + gh - static_cast<int>(std::clamp(v / v_max, 0.0, 1.0) * gh); };
+    if (!elint) {
+        for (int yy = y_di(q_max); yy <= y_di(q_min); ++yy)
+            for (int xx = gx; xx < gx1; ++xx)
+                if (BAYER4[yy & 3][xx & 3] < 2) t.pixel(xx, yy, tinta::MATITA_BLU + 2);
+        t.linea_orizzontale(gx, gx1 - 1, y_di(q_min), tinta::MATITA_BLU + 1);
+        if (q_max <= v_max) t.linea_orizzontale(gx, gx1 - 1, y_di(q_max), tinta::MATITA_BLU + 1);
+    }
+    for (double v = 0.0; v <= v_max; v += passo) {
+        t.linea_orizzontale(gx, gx1 - 1, y_di(v), tinta::FOGLIO + 8);
+        b7_.disegna(t, gx - 4, y_di(v) - 3, numero(v, 0), tinta::S_NERO, Allinea::destra);
+    }
+    const int ogni = durata > 3600.0 ? 10 : durata > 900.0 ? 5 : 1;
+    for (int k = 0; k * 60.0 < durata; k += ogni) {
+        t.linea_verticale(x_di(k * 60.0), gy + gh, gy + gh + 3, tinta::GRAFITE);
+        if (x_di(k * 60.0) < gx1 - 30) b7_.disegna(t, x_di(k * 60.0), gy + gh + 6, dm_.orologio(k * 60.0).substr(0, 5), tinta::S_GRIGIO);
+    }
+    int buoni = 0;   // la telemetria ha un campione al secondo
+    for (const CampioneVolo& q : tel) buoni += elint ? q.minacce > 0 : q.z - q.suolo >= q_min && q.z - q.suolo <= q_max;
+    for (std::size_t i = 1; i < tel.size(); ++i) t.linea(x_di(tel[i - 1].t), y_di(valore(tel[i - 1])), x_di(tel[i].t), y_di(valore(tel[i])), tinta::PENNA);
+    b10_.disegna(t, gx - 44, fo.y + 398, (elint ? "CON ALMENO UN CONTATTO: " : "DENTRO IL CAMPO DI QUOTE: ") + minuti_secondi(buoni) + " SU " + minuti_secondi(static_cast<double>(tel.size())), tinta::S_NERO);
+    b7_.disegna(t, gx - 44, fo.y + 414, elint ? "LA BERYOZA È L'AVVISATORE DI BORDO: NON È L'ELINT, E SENTE CON LE SUE BANDE" : "LA QUOTA NON BASTA: CONTANO ANCHE LUCE, VELOCITÀ, FOSCHIA E NUBI", tinta::S_GRIGIO);
+}
+
 void ScenaMissione::foto_rakurs(Tela& t) {
     const Rettangolo& fo = foglio_debriefing::PAGINA;
     const Rettangolo& pe = foglio_debriefing::PELLICOLA;
@@ -1688,6 +1805,7 @@ void ScenaMissione::foto_rakurs(Tela& t) {
                                                                                        : std::string("Nessun fotogramma: sensore spento, finestrelle chiuse, o mai sopra un punto B."),
                11);
         if (volo_->rakurs_a_bordo()) striscia_pellicola(t, in(fo, 4, 48, 936, 56));
+        rullo_vuoto(t, s, fo.y + (volo_->rakurs_a_bordo() ? 120 : 52));
         return;
     }
     foto_d_ = std::clamp(foto_d_, 0, n - 1);
@@ -1788,6 +1906,7 @@ void ScenaMissione::foto_elint(Tela& t) {
                                " H PER ORA (QUI " + numero(std::max(ore * dr.elint.analisi_h_per_h, 0.0), 1) + " H)", tinta::S_NERO);
     if (an.empty()) {
         scrivi(t, fo.x + 8, fo.y + 22, righe.empty() && !volo_->rakurs_a_bordo() ? std::string("In questo volo il Rakurs non era nel carico.") : std::string("L'ELINT non ha sentito niente: spento, o nessun radar fino a lui."), 11);
+        if (!al_tavolo) rullo_vuoto(t, SensoreRakurs::elint, fo.y + 52);
         return;
     }
     // la carta: la traccia del volo, le ellissi dell'analisi a matita blu, la verità a matita rossa

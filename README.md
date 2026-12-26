@@ -28,7 +28,7 @@ Era l'ultimo pezzo ancora fermo a 640 × 480: il tavolo luminoso, il debriefing,
 ![Il tavolo luminoso](docs/immagini/tavolo_luminoso.png)
 
 - **Il tavolo luminoso** tiene la foto a tre volte esatte, la pellicola in alto con nove fotogrammi, e a destra, sempre in vista, lente, misure, marca e strumenti: prima si aprivano uno sull'altro. Oltre quello che la pellicola ha visto la lente mostra la grana, non dettagli.
-- **Il debriefing** è scritto di nuovo. Il sommario dice quanto tempo siete stati a ogni altezza sul suolo; gli eventi mostrano il minuto prima e quello dopo; profilo, telemetria e radar hanno lo stesso asse del tempo, e il valore si legge sotto il cursore. Tutti i numeri vengono dalla registrazione del volo.
+- **Il debriefing** è scritto di nuovo. Il sommario dice quanto tempo siete stati a ogni altezza sul suolo; gli eventi mostrano il minuto prima e quello dopo; profilo, telemetria e radar hanno lo stesso asse del tempo, e il valore si legge sotto il cursore. Sulla carta un cerchio rosso dice dov'eravate all'evento scelto. Un rullo senza foto mostra il suo sensore e se eravate alla quota giusta per usarlo. Tutti i numeri vengono dalla registrazione del volo.
 - **La vista divina** non sovrappone più i nomi, e le strisce dei radar arrivano in fondo alla loro linea del tempo.
 - **L'editor** mostra il teatro intero col foglio del piano accanto: punti, tempi, distanze.
 - **Corretti:** al tavolo la pagina ELINT diceva già chi era davvero ogni radar, prima del debriefing; una frase usciva dal foglio nei voli di prima della 1.4.0; il retino delle città si muoveva trascinando la carta.
@@ -39,6 +39,8 @@ Era l'ultimo pezzo ancora fermo a 640 × 480: il tavolo luminoso, il debriefing,
 | Il sommario | La telemetria, coi valori all'evento scelto |
 | ![L'editor](docs/immagini/tela_960/editor.png) | ![La vista divina](docs/immagini/tela_960/divina.png) |
 | L'editor | La vista divina |
+| ![Il rullo della panoramica, vuoto](docs/immagini/tela_960/rullo_vuoto.png) | ![Il rullo ELINT, vuoto](docs/immagini/tela_960/rullo_vuoto_elint.png) |
+| Un rullo senza fotogrammi: il sensore, e la quota del volo contro il suo campo | Il rullo ELINT vuoto: che cosa ascolta, e i contatti della Beryoza |
 
 ## La versione 1.12.0: prima del volo
 
@@ -296,7 +298,7 @@ Quattro progetti sono scritti. Della tela resta solo la finitura; degli obiettiv
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
 - **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.13.0) e un centinaio di nastri di riferimento (107 alla 1.13.0) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1241 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **1244 prove automatiche** (doctest), lanciate a fette in parallelo.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare

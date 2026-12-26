@@ -445,3 +445,58 @@ TEST_CASE("nodo 115: le scritte del banco di prova e della vista divina; il clic
     }
     CHECK_FALSE(r.divergenza());
 }
+
+TEST_CASE("nodo 115: sulla carta del sommario c'è il segno dell'evento scelto, e si sposta con lui") {
+    ScenaMissione& m = ricognizione();
+    m.pagina_debriefing(0);
+    REQUIRE(m.eventi_debriefing() > 3);
+    const auto carta = [&](int e) {
+        m.evento_debriefing(e);
+        Tela t;
+        m.disegna(t, 1.0, {});
+        std::vector<std::uint8_t> v;
+        for (int y = fd::CARTA.y; y < fondo(fd::CARTA); ++y) v.insert(v.end(), t.riga(y) + fd::CARTA.x, t.riga(y) + destra(fd::CARTA));
+        return v;
+    };
+    const auto prima = carta(0), ultima = carta(m.eventi_debriefing() - 1);
+    CHECK(prima != ultima);
+    CHECK(prima == carta(0));   // lo stesso evento, lo stesso disegno
+    for (int e = 0; e < m.eventi_debriefing(); e += 5) m.evento_debriefing(e), controlla(m, "sommario, evento " + std::to_string(e));
+    m.evento_debriefing(0);
+}
+
+TEST_CASE("nodo 115: passando a un fotogramma più basso la lente guarda ancora dentro il fotogramma") {
+    ScenaMissione& m = ricognizione();
+    m.apri_rientro(R::tavolo);
+    bool provato = false;
+    for (const FotoTavolo& f : m.foto_del_tavolo()) {
+        if (f.w <= 0 || f.h >= 100 || provato) continue;
+        provato = true;
+        m.scegli_foto_tavolo(f.rullo, f.indice);
+        const auto disegno = [&](double u, double v) {
+            m.lente_tavolo(u, v, 10);
+            Tela t;
+            m.disegna(t, 1.0, {});
+            return std::vector<std::uint8_t>(t.riga(0), t.riga(0) + static_cast<std::size_t>(TELA.w) * TELA.h);
+        };
+        CHECK(disegno(100.0, 140.0) == disegno(100.0, f.h / 2.0));   // 140 è dentro il ФКП (150 punti), fuori da qui
+        CHECK(disegno(100.0, 10.0) != disegno(100.0, f.h / 2.0));    // un punto dentro resta dov'è
+    }
+    CHECK(provato);
+    m.lente_tavolo(-1.0, -1.0, 0);
+    m.chiudi_rientro();
+}
+
+TEST_CASE("nodo 115: un rullo senza fotogrammi dice il sensore e il volo fatto") {
+    const auto m = volo("porta_aperta", 90.0);
+    REQUIRE(m->fase() == ScenaMissione::Fase::debriefing);
+    m->pagina_debriefing(ScenaMissione::PAGINA_FOTO);
+    for (int r = 1; r <= 4; ++r) {
+        m->rullo_debriefing(r);
+        std::vector<std::string> difetti, testi;
+        CHECK(scritte_fuori_posto(*m, "rullo vuoto " + std::to_string(r), difetti, &testi) == 0);
+        for (const auto& q : difetti) MESSAGE(q);
+        CHECK(std::any_of(testi.begin(), testi.end(), [](const auto& q) { return q.find("IL SENSORE: ") == 0; }));
+        CHECK(std::any_of(testi.begin(), testi.end(), [](const auto& q) { return q.find("IN QUESTO VOLO: ") == 0; }));
+    }
+}

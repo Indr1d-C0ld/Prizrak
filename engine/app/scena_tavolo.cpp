@@ -1114,6 +1114,8 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
     const FascicoloBersaglio& fa = volo_->fascicolo_bersaglio();
     const bool riferimento = lampo_t_ && fa.c_e && !fa.satellite.vuota() && (disegni_t_ / 15) % 2 == 1;
     const bool lente_su = ingr_t_ > 0 && lente_u_ >= 0.0 && f.grigi && !f.grigi->empty();
+    // il punto guardato resta dov'era sul fotogramma di prima. Se in questo, più basso o più stretto, cade fuori, si guarda il centro: fuori la lente è nera
+    const double lente_u = lente_u_ < f.w ? lente_u_ : f.w / 2.0, lente_v = lente_v_ < f.h ? lente_v_ : f.h / 2.0;
     // le strisce basse: il fotogramma prima e quello dopo, per seguire il terreno da uno all'altro
     for (const int verso : {-1, 1}) {
         const Rettangolo r = foto_accanto(verso);
@@ -1147,7 +1149,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
             }
         }
         if (lente_su) {   // il cerchietto dice che cosa vede la lente
-            const int cx = rf.x + static_cast<int>(lente_u_ * s), cy = rf.y + static_cast<int>(lente_v_ * s), q = std::max(tavolo::RAGGIO_LENTE / ingr_t_, 3);
+            const int cx = rf.x + static_cast<int>(lente_u * s), cy = rf.y + static_cast<int>(lente_v * s), q = std::max(tavolo::RAGGIO_LENTE / ingr_t_, 3);
             cerchio(t, cx, cy, q + 1, tinta::S_NERO);
             cerchio(t, cx, cy, q, tinta::FOGLIO + 15);
         }
@@ -1185,7 +1187,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
     const auto quota = [&ter](double x, double y) { return ter.quota(x, y); };
     const Rettangolo& le = tavolo::LENTE;
     const int raggio = tavolo::RAGGIO_LENTE, cx = mezzo_x(le), cy = mezzo_y(le);
-    const double mpp = lente_su ? metri_per_punto(f.camera, f.w, f.h, lente_u_, lente_v_, quota) : 0.0;
+    const double mpp = lente_su ? metri_per_punto(f.camera, f.w, f.h, lente_u, lente_v, quota) : 0.0;
     fogli::foglio(t, le, 11.6, fogli::Carta::cartoncino, 25);
     for (int j = -raggio - 5; j <= raggio + 5; ++j)
         for (int i = -raggio - 5; i <= raggio + 5; ++i) {
@@ -1195,7 +1197,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
             t.pixel(cx + i, cy + j, q <= raggio + 0.5 ? tinta8(blocco::NERI + 1) : fogli::sfuma(cx + i, cy + j, fogli::ACCIAIO, 3.4 + 2.2 * luce - (q > raggio + 4.0 || q < raggio + 1.5 ? 2.2 : 0.0), 0, 7));
         }
     if (lente_su) {
-        const auto px = lente(*f.grigi, f.w, f.h, lente_u_, lente_v_, s, ingr_t_, raggio, sfocatura_punti(f.grd_m, f.grd_perp_m), d.grana,
+        const auto px = lente(*f.grigi, f.w, f.h, lente_u, lente_v, s, ingr_t_, raggio, sfocatura_punti(f.grd_m, f.grd_perp_m), d.grana,
                               0x7A70ull ^ (static_cast<std::uint64_t>(f.rullo) << 40) ^ static_cast<std::uint64_t>(f.indice));
         const int n = 2 * raggio + 1;
         const bool neg = negativo_t_ && f.termico;
@@ -1237,7 +1239,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
     misura("ORA", dm_.orologio(f.t));
     misura("QUADRATO AL CENTRO", f.cielo ? "CIELO" : quadrato_km(f.cx, f.cy));
     misura("INGRANDIMENTO", numero(s, 0) + "×" + (lente_su ? ", LENTE " + std::to_string(ingr_t_) + "×" : std::string{}));
-    misura("PUNTO GUARDATO", lente_su ? numero(lente_u_, 0) + ", " + numero(lente_v_, 0) : "—");
+    misura("PUNTO GUARDATO", lente_su ? numero(lente_u, 0) + ", " + numero(lente_v, 0) : "—");
     misura("UN PUNTO È", scala_su ? numero(mpp, 2) + " M" : "—");
     misura("LA LENTE VEDE", scala_su ? numero(mpp * (2 * raggio + 1) / (s * ingr_t_), 0) + " M" : "—");
     {
@@ -1247,7 +1249,7 @@ void ScenaMissione::disegna_tavolo(Tela& t) {
         for (const MarcaTavolo& m : tavolo_.marche)
             if (m.rullo == f.rullo && m.fotogramma == f.indice) ultima = &m;
         if (scala_su && ultima) {
-            const auto a = punto_a_terra_scatto(f.camera, f.w, f.h, ultima->u, ultima->v, quota), b = punto_a_terra_scatto(f.camera, f.w, f.h, lente_u_, lente_v_, quota);
+            const auto a = punto_a_terra_scatto(f.camera, f.w, f.h, ultima->u, ultima->v, quota), b = punto_a_terra_scatto(f.camera, f.w, f.h, lente_u, lente_v, quota);
             if (a && b) dist = numero(std::hypot((*a)[0] - (*b)[0], (*a)[1] - (*b)[1]), 0) + " M";
         }
         misura("DALL'ULTIMA MARCA", dist);
