@@ -19,7 +19,7 @@ obiettivi sono tutte [P], da tarare volando. I nodi hanno lettere: numeri e vers
 7. **Le icone sono spille smaltate da 48 × 48**, disegnate dal codice. I 100 soggetti sono disegnati (nodo 119, §5.4).
 8. **La notifica arriva a terra**, come cartoncini sul tavolo del debriefing. In volo, di serie, niente (§5.5).
 9. **Sei nodi** (§6). Il primo può andare subito, prima del resto della tela: da lì in poi ogni sortita è registrata. La bozza è al §7.
-10. **Otto decisioni per l'utente** al §8: sei prese il 24/12/2026 (libretto subito, uno per nome, 184 obiettivi, notifica a terra, niente con le regole cambiate, 20 nascosti), due aperte (4 e 8).
+10. **Otto decisioni per l'utente** al §8: sei prese il 24/12/2026 (libretto subito, uno per nome, 184 obiettivi, notifica a terra, niente con le regole cambiate, 20 nascosti), una il 30/12/2026 (la 8: globali è la somma dei libretti di questo computer), una aperta (la 4).
 
 ![Foglio dei bozzetti delle spille](immagini/obiettivi/foglio_icone.png)
 
@@ -224,7 +224,7 @@ di recente e i più vicini. Un nascosto mostra la forma della categoria e «?».
 
 ### 3.5 Personali e globali
 
-La visione (§10.3) chiede statistiche «personali e globali». Lettura proposta: **personali** quelle di un libretto, **globali** la somma di tutti i libretti di questo computer. Niente
+La visione (§10.3) chiede statistiche «personali e globali». Deciso dall'utente (30/12/2026): **personali** quelle di un libretto, **globali** la somma di tutti i libretti di questo computer. Niente
 rete.
 
 ---
@@ -764,7 +764,7 @@ Bozza. Le istruzioni definitive sono in `docs/07` §6, «Nodo 117 — Il librett
 
 ## 8. Decisioni per l'utente
 
-Le decisioni **1, 2, 3, 5, 6 e 7 sono prese** (utente, 24/12/2026), come raccomandato. Restano aperte la 4 e la 8, che servono ai nodi F e D.
+Le decisioni **1, 2, 3, 5, 6 e 7 sono prese** (utente, 24/12/2026), e anche la **8** (utente, 30/12/2026), come raccomandato. Resta aperta la 4, che serve al nodo F.
 
 | # | Domanda | Raccomandazione | Alternativa |
 |---|---|---|---|
@@ -775,7 +775,7 @@ Le decisioni **1, 2, 3, 5, 6 e 7 sono prese** (utente, 24/12/2026), come raccoma
 | 5 | **Quanti nascosti?** — **DECISO** | **20**: solo quelli che rovinerebbero una sorpresa, con categoria visibile | nessuno: tutto scritto |
 | 6 | **Quando si comincia?** — **DECISO** | **Il libretto (A) subito, prima del nodo 113**; schermate dopo il 115 | tutto dopo la tela, perdendo le sortite volate intanto |
 | 7 | **Il pilota ha un nome?** — **DECISO** | **Sì, facoltativo**, scritto da chi gioca alla prima apertura; un libretto per nome | un libretto solo, senza nome |
-| 8 | **«Globali» che cosa vuol dire?** | **La somma dei libretti di questo computer**, senza rete | confronto fra giocatori: servirebbe un servizio, oggi fuori dal progetto |
+| 8 | **«Globali» che cosa vuol dire?** — **DECISO** | **La somma dei libretti di questo computer**, senza rete | confronto fra giocatori: servirebbe un servizio, oggi fuori dal progetto |
 
 ---
 
