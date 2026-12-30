@@ -15,6 +15,7 @@
 #include "grafica/caratteri.hpp"
 #include "nucleo/radar.hpp"
 #include "replay.hpp"
+#include "telemetria_volo.hpp"
 #include "scena.hpp"
 #include "scena_missione.hpp"
 
@@ -65,6 +66,7 @@ public:
     bool chiede_uscita() const override { return ripreso() && live_->chiede_uscita(); }
     bool uscita() const { return uscita_; }                  // Esc: chi l'ha aperto torna al debriefing
     void completa();                                         // finisce subito l'analisi o il salto in corso
+    void parti_da(std::uint32_t passo) { parti_da_ = passo; }   // 1.15.0: finita l'analisi, va lì e si ferma. Prima che finisca
     void salta(double secondi);                              // va a quell'istante del nastro
     void pausa(bool si) { pausa_ = si; }
     bool in_pausa() const { return pausa_; }
@@ -85,6 +87,9 @@ public:
     bool dati_diversi() const { return dati_diversi_; }      // il nastro è stato scritto con altri dati
     bool versione_diversa() const { return versione_diversa_; }
     const RegistroComandi& nastro() const { return nastro_; }
+    // 1.15.0 (nodo 121): la telemetria del volo, com'era alla fine del nastro; niente finché l'analisi non è finita, e di un nastro che diverge
+    const std::optional<TelemetriaVolo>& telemetria() const { return telemetria_; }
+    double analizzato() const { return stato_ == Stato::analisi ? static_cast<double>(letto_) / std::max(nastro_.passi(), 1u) : 1.0; }   // da 0 a 1
     ScenaMissione& dal_vivo() { return *live_; }
     int cima_radar() const;              // 1.13.0: dove comincia il primo radar nel pannello
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }   // per quando si rientra in volo
@@ -140,6 +145,8 @@ private:
     bool dati_diversi_ = false, versione_diversa_ = false;
     bool nastro_vecchio_ = false;   // di prima della 0.72.7: il passo si decide dai controlli
     int tentativo_ = 0;             // 0: 1/60; 1: 16 667 µs; 2: nessuno dei due torna, si rivede a 1/60 e si dice che diverge
+    std::optional<TelemetriaVolo> telemetria_;
+    std::uint32_t parti_da_ = 0;
     std::uint32_t letto_ = 0;       // fin dove è arrivata l'analisi, contando i tentativi: la barra non torna indietro
     // la carta: la scala e il centro di questo fotogramma, lo sfondo già disegnato
     double scala_ = 100.0, cx_ = 0.0, cy_ = 0.0;

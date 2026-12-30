@@ -116,6 +116,7 @@ constexpr double ERFURT_LAT = 50.978, ERFURT_LON = 11.029;
 void ScenaMissione::debriefing_prepara() {
     pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = pagina_sommario_d_ = foto_d_ = rullo_d_ = valore_riga_ = 0;
     eventi_d_.clear();
+    serie_d_.reset(), finestra_d_ = {0, 1 << 30};
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
     int gravita = -1;
@@ -147,6 +148,7 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
             return;
         }
     }
+    if (pagina_d_ == PAGINA_TELEMETRIA) telemetria_comandi(c);   // 1.15.0
     if (pagina_d_ == PAGINA_FOTO && c.bersaglio != 0) foto_d_ = std::max(foto_d_ + 10 * c.bersaglio, 0);
     // 1.2.0: il tasto del canale (il / del tastierino) gira il rullo: il ФКП, poi i tre del «Rakurs», poi l'ELINT
     if (pagina_d_ == PAGINA_FOTO && c.canale && volo_->regole().rakurs_106) rullo_d_ = (rullo_d_ + 1) % rulli_foto(), foto_d_ = 0;   // 1.3.0: e il rullo ID
@@ -978,61 +980,93 @@ void ScenaMissione::pagina_profilo(Tela& t) {
     valori_ai_cursori(t, y3 + 44, [](const CampioneVolo& q) { return numero(q.mach, 2); });
 }
 
+// 1.15.0 (nodo 121): i numeri sono quelli del `.tel` e il disegno quello del quaderno (grafici.hpp). Alla fine del volo si preparano una volta
+const SerieTel* ScenaMissione::serie_del_volo() {
+    if (!serie_d_) serie_d_ = std::make_shared<const SerieTel>(std::make_shared<const TelemetriaVolo>(telemetria_adesso()));
+    return serie_d_->campioni() > 0 ? serie_d_.get() : nullptr;
+}
+
+grafici::Asse ScenaMissione::asse_telemetria() const {
+    const Rettangolo& g = foglio_debriefing::GRAFICI;
+    return {g.x, g.w, static_cast<double>(finestra_d_.da), static_cast<double>(std::max(finestra_d_.a(), finestra_d_.da + 1))};
+}
+
+void ScenaMissione::telemetria_comandi(const ComandiBanco& c) {
+    const SerieTel* s = serie_del_volo();
+    if (!s) return;
+    const int ultimo = s->campioni() - 1;
+    const Rettangolo& g = foglio_debriefing::GRAFICI;
+    finestra_d_ = grafici::finestra(finestra_d_.da, finestra_d_.quanti, 0, ultimo);
+    // da fermo si ingrandisce attorno all'evento scelto; con la rotella, attorno al puntatore
+    const int evento = eventi_d_.empty() ? (finestra_d_.da + finestra_d_.a()) / 2 : static_cast<int>(std::lround(eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t));
+    const int zoom = c.campo_stretto ? 1 : c.campo_largo ? -1 : c.volo.manetta_dir, lato = c.volo.pedale;
+    if (zoom != 0 && (zoom_d_++ % 20 == 0)) finestra_d_ = grafici::ingrandita(finestra_d_, 0, ultimo, zoom, evento);
+    if (zoom == 0) zoom_d_ = 0;
+    if (lato != 0 && (scorre_d_ == 0 || scorre_d_ > 24)) finestra_d_ = grafici::finestra(finestra_d_.da + lato * std::max(finestra_d_.quanti / (scorre_d_ == 0 ? 8 : 60), 1), finestra_d_.quanti, 0, ultimo);
+    scorre_d_ = lato == 0 ? 0 : scorre_d_ + 1;
+    if (c.ingrandisci) finestra_d_ = grafici::finestra(0, ultimo + 1, 0, ultimo);
+    if ((c.clic.tipo == ClicSchermo::Tipo::ingrandisci || c.clic.tipo == ClicSchermo::Tipo::riduci) && contiene(g, c.clic.x, c.clic.y))
+        finestra_d_ = grafici::ingrandita(finestra_d_, 0, ultimo, c.clic.tipo == ClicSchermo::Tipo::ingrandisci ? 1 : -1, static_cast<int>(std::lround(asse_telemetria().u_di(c.clic.x))));
+    // l'evento scelto resta in vista
+    if (c.volo.dir_y != 0 && !eventi_d_.empty() && (evento < finestra_d_.da || evento > finestra_d_.a())) finestra_d_ = grafici::finestra(evento - finestra_d_.quanti / 2, finestra_d_.quanti, 0, ultimo);
+}
+
 void ScenaMissione::pagina_telemetria(Tela& t) {
     const Rettangolo& fo = foglio_debriefing::PAGINA;
-    const auto& tel = missione_->telemetria();
     fogli::foglio(t, fo, 13.6, fogli::Carta::millimetrata, 45);
     scrivi(t, fo.x + 8, fo.y + 6, "TELEMETRIA", 5);
-    if (tel.empty()) return;
-    const double durata = std::max(missione_->tempo(), 1.0);
-    struct Serie {
+    const SerieTel* s = serie_del_volo();
+    if (!s) return;
+    finestra_d_ = grafici::finestra(finestra_d_.da, finestra_d_.quanti, 0, s->campioni() - 1);
+    using G = Grandezza;
+    struct Riga {
         const char* nome;
-        double (*valore)(const CampioneVolo&);
-        double zero;
+        G quale;
         int decimali;
+        bool fascia;        // dallo zero alla curva, a retino: si vede da che parte sta
     };
-    // la quota e l'altezza sul suolo in testa (1.13.0): le altre si leggono contro di loro
-    static const Serie SERIE[10] = {
-        {"QUOTA, M", [](const CampioneVolo& q) { return static_cast<double>(q.z); }, 0.0, 0},
-        {"SUL SUOLO, M", [](const CampioneVolo& q) { return static_cast<double>(q.z - q.suolo); }, 0.0, 0},
-        {"CARICO, G", [](const CampioneVolo& q) { return static_cast<double>(q.nz); }, 1.0, 1},
-        {"INCIDENZA, GRADI", [](const CampioneVolo& q) { return static_cast<double>(q.alfa); }, 0.0, 1},
-        {"ROLLIO, GRADI", [](const CampioneVolo& q) { return static_cast<double>(q.rollio); }, 0.0, 0},
-        {"BECCHEGGIO, GRADI", [](const CampioneVolo& q) { return static_cast<double>(q.becc); }, 0.0, 0},
-        {"VARIOMETRO, M/S", [](const CampioneVolo& q) { return static_cast<double>(q.vz); }, 0.0, 0},
-        {"MACH", [](const CampioneVolo& q) { return static_cast<double>(q.mach); }, 0.0, 2},
-        {"GIRI E POSTBRUCIATORE", [](const CampioneVolo& q) { return static_cast<double>(q.giri + q.pb); }, 0.0, 2},
-        {"CARBURANTE, KG", [](const CampioneVolo& q) { return static_cast<double>(q.carb); }, 0.0, 0},
-    };
+    // la quota e l'altezza sul suolo in testa (1.13.0): le altre si leggono contro di loro. La velocità indicata è della 1.15.0
+    static constexpr Riga RIGHE[11] = {{"QUOTA, M", G::quota, 0, false}, {"SUL SUOLO, M", G::sul_suolo, 0, true}, {"VELOCITÀ IND., KM/H", G::vi, 0, false}, {"CARICO, G", G::carico, 1, false}, {"INCIDENZA, GRADI", G::incidenza, 1, true},
+                                       {"ROLLIO, GRADI", G::rollio, 0, true}, {"BECCHEGGIO, GRADI", G::beccheggio, 0, true}, {"VARIOMETRO, M/S", G::vario, 0, true}, {"MACH", G::mach, 2, false}, {"GIRI E POSTBRUC., %", G::giri, 0, false},
+                                       {"CARBURANTE, KG", G::carburante, 0, false}};
     const Rettangolo& g = foglio_debriefing::GRAFICI;
-    const int passo = g.h / 10, alta = passo - 6;
-    const auto x_di = [&](double u) { return g.x + static_cast<int>(u / durata * (g.w - 1)); };
-    for (int i = 0; i < 10; ++i) {
-        const Serie& s = SERIE[i];
-        const int y = g.y + i * passo;
-        double lo = 1e18, hi = -1e18;
-        for (const CampioneVolo& q : tel) lo = std::min(lo, s.valore(q)), hi = std::max(hi, s.valore(q));
-        double a = std::min(lo, s.zero), b = std::max(hi, s.zero);
-        if (b - a < 1e-6) b = a + 1.0;
-        const auto y_di = [&](double v) { return y + alta - static_cast<int>((v - a) / (b - a) * alta); };
-        b7_.disegna(t, fo.x + 8, y + 4, s.nome, tinta::S_NERO);
-        b7_.disegna(t, fo.x + 8, y + 17, numero(lo, s.decimali) + " / " + numero(hi, s.decimali), tinta::S_GRIGIO);
-        t.rettangolo_pieno(g.x, y, g.w, alta + 1, tinta::FOGLIO + 15);
-        for (double u = 60.0; u < durata; u += 60.0)
-            for (int yy = y; yy <= y + alta; yy += 3) t.pixel(x_di(u), yy, tinta::FOGLIO + 10);
-        const int y0 = y_di(s.zero);
-        // l'area fra la linea dello zero e la curva, a retino chiaro: si vede da che parte sta
-        for (int x = g.x; x < destra(g); ++x) {
-            const int yv = y_di(s.valore(missione_->telemetria_a((x - g.x) * durata / (g.w - 1))));
-            for (int yy = std::min(y0, yv); yy <= std::max(y0, yv); ++yy)
-                if (BAYER4[yy & 3][x & 3] < 5) t.pixel(x, yy, tinta::MATITA_BLU + 3);
-        }
-        t.linea_orizzontale(g.x, destra(g) - 1, y0, tinta::GRAFITE + 2);
-        t.cornice(g.x, y, g.w, alta + 1, tinta::FOGLIO + 8);
-        for (std::size_t k = 1; k < tel.size(); ++k) t.linea(x_di(tel[k - 1].t), y_di(s.valore(tel[k - 1])), x_di(tel[k].t), y_di(s.valore(tel[k])), tinta::PENNA);
-        valori_ai_cursori(t, y + 6, [&s](const CampioneVolo& q) { return numero(s.valore(q), s.decimali); });
+    const grafici::Asse a = asse_telemetria();
+    const int posto = g.h / 11, tacca = grafici::passo_del_tempo(a, b7_, 0.0), destra_numeri = destra(fo) - 8;
+    // i giri e il postbruciatore insieme, come sulla leva: oltre il 100 % è postbruciatore
+    std::vector<double> leva = s->di(G::giri);
+    for (std::size_t i = 0; i < leva.size(); ++i) leva[i] += s->di(G::pb)[i];
+    const int ev = eventi_d_.empty() ? -1 : s->t->campione_a(static_cast<std::uint32_t>(std::lround(eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t * 60.0)));
+    const int pu = contiene(g, punto_d_.x, punto_d_.y) ? std::clamp(static_cast<int>(std::lround(a.u_di(punto_d_.x))), 0, s->campioni() - 1) : -1;
+    const auto al = [](const std::vector<double>& v, int i, int decimali) { return std::isfinite(v[static_cast<std::size_t>(i)]) ? numero_tel(v[static_cast<std::size_t>(i)], decimali) : std::string("—"); };
+    for (int i = 0; i < 11; ++i) {
+        const Riga& q = RIGHE[i];
+        const std::vector<double>& v = q.quale == G::giri ? leva : s->di(q.quale);
+        const GrandezzaTel& d = dati_grandezza(q.quale);
+        const Rettangolo r{g.x, g.y + i * posto, g.w, posto - 5};
+        grafici::Estremi e = grafici::estremi(v, a.u0, a.u1);
+        const grafici::Estremi veri = e;
+        if (q.quale == G::quota) e.unisci(grafici::estremi(s->suolo, a.u0, a.u1));
+        if (q.fascia && !e.vuoti) e.metti(0.0);
+        const grafici::Scala sc = grafici::scala_tonda(e, 3, d.minimo);
+        grafici::riquadro(t, b7_, r, a, sc, q.decimali, 0.0, tacca, false);
+        if (q.quale == G::quota) grafici::suolo(t, r, a, sc, s->suolo);
+        if (q.fascia) grafici::fascia(t, r, a, sc, v, 0, 0.0, tinta::MATITA_BLU + 3);
+        grafici::curva(t, r, a, sc, {&v, 0, tinta::PENNA, false, d.giro});
+        b7_.disegna(t, fo.x + 8, r.y + 4, q.nome, tinta::S_NERO);
+        if (!veri.vuoti) b7_.disegna(t, fo.x + 8, r.y + 17, numero_tel(veri.lo, q.decimali) + " / " + numero_tel(veri.hi, q.decimali), tinta::S_GRIGIO);
+        if (ev >= 0) b7_.disegna(t, destra_numeri, r.y + 6, al(v, ev, q.decimali), tinta::MATITA_ROSSA + 1, Allinea::destra);
+        if (pu >= 0) b7_.disegna(t, destra_numeri, r.y + 17, al(v, pu, q.decimali), tinta::MATITA_BLU + 1, Allinea::destra);
     }
-    disegna_cursori(t, g.y, g.y + 9 * passo + alta);
+    // i cursori: l'evento scelto in rosso, il puntatore in blu
+    const int y0 = g.y, y1 = g.y + 11 * posto - 6, xv = destra(g) + 8;
+    if (ev >= 0) {
+        if (ev >= finestra_d_.da && ev <= finestra_d_.a()) t.linea_verticale(a.x_di(ev), y0, y1, tinta::MATITA_ROSSA + 1);
+        b7_.disegna(t, xv, g.y - 18, "EVENTO", tinta::MATITA_ROSSA + 1), b7_.disegna(t, destra_numeri, g.y - 18, dm_.orologio(eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t), tinta::MATITA_ROSSA + 1, Allinea::destra);
+    }
+    if (pu >= 0) grafici::cursore(t, a.x_di(pu), y0, y1, tinta::MATITA_BLU + 1);
+    b7_.disegna(t, xv, g.y - 8, "MOUSE", pu >= 0 ? tinta::MATITA_BLU + 1 : tinta::S_GRIGIO), b7_.disegna(t, destra_numeri, g.y - 8, pu >= 0 ? dm_.orologio(s->t->tempo(pu)) : std::string("—"), pu >= 0 ? tinta::MATITA_BLU + 1 : tinta::S_GRIGIO, Allinea::destra);
+    const std::string tratto = finestra_d_.quanti >= s->campioni() ? "TUTTO IL VOLO" : "DA " + dm_.orologio(s->t->tempo(finestra_d_.da)) + " A " + dm_.orologio(s->t->tempo(finestra_d_.a()));
+    b7_.disegna(t, g.x, g.y - 12, tratto + " · ROTELLA, + E −: INGRANDISCE · , E .: SCORRE · G: TUTTO", tinta::S_GRIGIO);
 }
 
 // 0.87 (regola compiti_087): la tabella delle distanze di scoperta. Per ogni tratto, quale radar ha visto, a che distanza, con che

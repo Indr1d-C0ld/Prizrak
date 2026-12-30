@@ -78,6 +78,8 @@
 //   prizrak --obiettivi [<file>]               senza finestra: gli obiettivi del pilota (1.10.0): presi e da prendere, categoria per categoria. Senza il
 //                                              file: il libretto in uso. Legge soltanto. Con un catalogo sbagliato dice dove ed esce con 1
 //   prizrak --istantanea-quaderno <file> <cartella>   senza finestra: il quaderno del pilota (1.14.0), coi libretti di <cartella>/libretti; con --tasti
+//   prizrak --telemetria <nastro.prz> [--csv] [--in <cartella>]   senza finestra: rigioca il nastro e scrive la sua telemetria, il file .tel (1.15.0); con
+//                                              --csv anche la tabella. Accanto al nastro, o in quella cartella. Un nastro che diverge: niente, ed esce con 1
 //   prizrak --tasti <a,b,…> ...                con la precedente e con quelle della missione: i tasti da premere prima dell'istantanea (premi, più sotto)
 //   prizrak --cartella-replay <cartella> ...   con quelle della missione: lì si salvano il nastro e il libretto, come nel gioco in finestra
 //   prizrak --segno, --senza-cartoncini ...    con le stesse: l'opzione «segno in volo» accesa, i cartoncini del debriefing spenti
@@ -365,14 +367,21 @@ struct FintoServizi final : ServiziIngressi {
 
 
 // Senza finestra: i tasti premuti uno dopo l'altro, separati da virgole, ognuno col suo passo e uno a mani ferme (1.14.0). I numeri 1–0, `su`, `giu`, `sin`, `des`,
-// `pagsu`, `paggiu`, `invio`, `esc`, `l`, `r`, `o`, `pausa`, `clic:<x>:<y>`, `rotella:<x>:<tacche>` (giù se positive), `scrivi:<testo>`, `aspetta:<passi>`
+// `pagsu`, `paggiu`, `invio`, `esc`, `l`, `r`, `o`, `c`, `e`, `g`, `+`, `-`, `<` e `>` (la virgola e il punto), `pausa`, `clic:<x>:<y>`, `rotella:<x>:<tacche>[:<y>]`
+// (giù se positive), `scrivi:<testo>`, `aspetta:<passi>`, `tieni:<passi>:<tasto>` (tenuto), `rifai` (fino in fondo alla telemetria che si rifà da un nastro)
 void premi(Scena& s, FintoServizi& servizi, const std::string& tasti) {
     for (std::size_t p = 0; p < tasti.size();) {
         const std::size_t e = std::min(tasti.find(',', p), tasti.size());
-        const std::string q = tasti.substr(p, e - p);
+        std::string q = tasti.substr(p, e - p);
         p = e + 1;
+        if (q == "rifai") {
+            auto* m = dynamic_cast<ScenaMissione*>(&s);
+            while (m && m->telemetria_da_rifare()) s.passo({}, 1.0 / 60.0);
+            continue;
+        }
         ComandiBanco c;
-        int x = 0, y = 0, volte = 1;
+        int x = 0, y = 270, volte = 1, tenuto = 0;
+        if (int n = 0; std::sscanf(q.c_str(), "tieni:%d:%n", &tenuto, &n) == 1 && n > 0) q.erase(0, static_cast<std::size_t>(n));
         if (q.size() == 1 && q[0] >= '0' && q[0] <= '9') c.mfd_tasto = q[0] == '0' ? 9 : q[0] - '1';
         else if (q == "su") c.volo.dir_y = -1;
         else if (q == "giu") c.volo.dir_y = 1;
@@ -385,11 +394,19 @@ void premi(Scena& s, FintoServizi& servizi, const std::string& tasti) {
         else if (q == "l") c.laser = true;
         else if (q == "r") c.volo.riparti = true;
         else if (q == "o") c.opzioni = true;
+        else if (q == "c") c.carrello = true;
+        else if (q == "e") c.fine_missione = true;
+        else if (q == "g") c.ingrandisci = true;
+        else if (q == "+") c.volo.manetta_dir = 1;
+        else if (q == "-") c.volo.manetta_dir = -1;
+        else if (q == "<") c.volo.pedale = -1;
+        else if (q == ">") c.volo.pedale = 1;
         else if (q == "pausa") c.pausa = true;
         else if (std::sscanf(q.c_str(), "clic:%d:%d", &x, &y) == 2) c.clic = {ClicSchermo::Tipo::sinistro, x, y};
-        else if (std::sscanf(q.c_str(), "rotella:%d:%d", &x, &volte) == 2) c.clic = {volte > 0 ? ClicSchermo::Tipo::riduci : ClicSchermo::Tipo::ingrandisci, x, 270}, volte = std::abs(volte);
+        else if (std::sscanf(q.c_str(), "rotella:%d:%d:%d", &x, &volte, &y) >= 2) c.clic = {volte > 0 ? ClicSchermo::Tipo::riduci : ClicSchermo::Tipo::ingrandisci, x, y}, volte = std::abs(volte);
         else if (q.rfind("scrivi:", 0) == 0) servizi.testo = q.substr(7);
         else if (std::sscanf(q.c_str(), "aspetta:%d", &volte) != 1) throw std::runtime_error("--tasti: non so premere «" + q + "»");
+        for (int k = 1; k < tenuto; ++k) s.passo(c, 1.0 / 60.0);
         for (int k = 0; k < volte; ++k) {
             s.passo(c, 1.0 / 60.0);
             if (c != ComandiBanco{}) s.passo({}, 1.0 / 60.0);
@@ -405,8 +422,30 @@ int istantanea_quaderno(const std::string& dati, const std::string& file, const 
     m.salva_replay_in(cartella);   // prima: la scheda degli ordini legge da lì le opzioni e lo stato del teatro, come nel gioco in finestra
     m.apri_scelta();
     m.usa_comandi(&finto, serie, serie);
+    m.quaderno_senza_attese();
     premi(m, finto, "l" + (tasti.empty() ? std::string{} : "," + tasti));
     salva(m, file, "ISTANTANEA DEL QUADERNO");
+    return 0;
+}
+
+// Senza finestra: la telemetria di un nastro, rifatta come la rifà il quaderno (1.15.0). Il nastro si legge soltanto
+int telemetria_del_nastro(const std::string& dati, const std::string& nastro, const std::string& cartella, bool csv) {
+    ScenaReplay r(dati, RegistroComandi::carica(nastro));
+    r.completa();
+    if (r.divergenza() || !r.telemetria()) {
+        if (r.divergenza()) std::fprintf(stderr, "prizrak: %s diverge a %.1f s: niente telemetria\n", nastro.c_str(), *r.divergenza());
+        else std::fprintf(stderr, "prizrak: %s è vuoto: niente telemetria\n", nastro.c_str());
+        return 1;
+    }
+    const TelemetriaVolo& t = *r.telemetria();
+    const std::string base = cartella.empty() ? nastro : (std::filesystem::path(cartella) / std::filesystem::path(nastro).filename()).string();
+    std::string perche;
+    for (const bool tabella : {false, true}) {
+        if (tabella && !csv) continue;
+        const std::string f = tabella ? file_csv(base) : file_tel(base);
+        if (!(tabella ? salva_csv(t, f, &perche) : salva_tel(t, f, &perche))) throw std::runtime_error(perche);
+        std::printf("%s: %d campioni, %zu eventi, %zu radar, %ju byte\n", f.c_str(), t.campioni(), t.eventi.size(), t.radar.size(), static_cast<std::uintmax_t>(std::filesystem::file_size(f)));
+    }
     return 0;
 }
 
@@ -699,6 +738,8 @@ int main(int argc, char** argv) {
         double secondi_m = 0.0;
         bool attacco = false;
         double ora_h = -1.0;
+        std::string nastro_tel, cartella_tel;   // 1.15.0
+        bool csv_tel = false;
         int radio_scelta = 0;
         std::string regola_scelta;
         std::vector<double> scoppio, celle;
@@ -836,6 +877,9 @@ int main(int argc, char** argv) {
                 ric_scelti.push_back({v.front() * 60, std::vector<int>(v.begin() + 1, v.end())});
             }
             else if (a == "--istantanea-quaderno" && i + 2 < argc) istantanea_q = argv[++i], cartella_replay_scelta = argv[++i];
+            else if (a == "--telemetria" && i + 1 < argc) nastro_tel = argv[++i];
+            else if (a == "--csv") csv_tel = true;
+            else if (a == "--in" && i + 1 < argc) cartella_tel = argv[++i];
             else if (a == "--tasti" && i + 1 < argc) tasti_scelti = argv[++i];
             else if (a == "--cartella-replay" && i + 1 < argc) cartella_replay_scelta = argv[++i];
             else if (a == "--segno") segno_scelto = true;
@@ -915,6 +959,7 @@ int main(int argc, char** argv) {
                 if (i + 1 < argc && argv[i + 1][0] != '-') secondi = std::stod(argv[++i]);
             }
         }
+        if (!nastro_tel.empty()) return telemetria_del_nastro(dati, nastro_tel, cartella_tel, csv_tel);
         if (!istantanea_o.empty()) {
             // la pagina con una scheda, e un joystick finto: per vedere com'è fatta
             FintoServizi finto;

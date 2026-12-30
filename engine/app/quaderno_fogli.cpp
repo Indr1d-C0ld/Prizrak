@@ -198,10 +198,11 @@ void Quaderno::istogramma(Tela& t, const Rettangolo& r, const std::vector<Contri
 // --- la cornice ---
 
 void Quaderno::disegna_cornice(Tela& t) {
-    static constexpr const char* NOMI[] = {"LIBRETTO", "STATISTICHE", "OBIETTIVI"};
-    for (int i = 0; i < 3; ++i) {
+    static constexpr const char* NOMI[] = {"LIBRETTO", "STATISTICHE", "TELEMETRIA", "OBIETTIVI"};
+    const int sua = static_cast<int>(vista() == Vista::telemetria || vista() == Vista::scelta_telemetria ? Sezione::telemetria : sezione_);
+    for (int i = 0; i < 4; ++i) {
         const Rettangolo r = linguetta(i);
-        const bool su = i == static_cast<int>(sezione_);
+        const bool su = i == sua;
         const int y0 = r.y + (su ? 0 : 4);
         if (spia_scritte) spia_scritte->posa(r.x, y0, r.w, fondo(r) - y0);
         for (int y = y0; y < fondo(r); ++y) {
@@ -229,12 +230,16 @@ void Quaderno::disegna_cornice(Tela& t) {
     // il piede, sul legno
     std::string p;
     if (scrive_ != Scrive::no) p = "SI SCRIVE IL NOME   INVIO: CONFERMA   ESC: LASCIA COM'ERA";
-    else if (vista() == Vista::scheda) p = "R: RIVEDE IL NASTRO   PAG SU E GIÙ: PAGINA   1 2 3: LINGUETTA   ESC: INDIETRO   L: CHIUDE IL QUADERNO";
+    else if (vista() == Vista::scheda) p = "R: RIVEDE IL NASTRO   3: LA SUA TELEMETRIA   PAG SU E GIÙ: PAGINA   1 2 4: LINGUETTA   ESC: INDIETRO   L: CHIUDE IL QUADERNO";
     else if (vista() == Vista::elenco) p = "SU E GIÙ: SORTITA   INVIO: LA SUA SCHEDA   R: RIVEDE IL NASTRO   PAG SU E GIÙ: SCORRE   ESC: INDIETRO   L: CHIUDE IL QUADERNO";
     else if (vista() == Vista::titolare) p = "SU E GIÙ: LIBRETTO   DESTRA: CHE COSA FARNE   INVIO: SCEGLIE   ESC: INDIETRO   L: CHIUDE IL QUADERNO";
-    else if (sezione_ == Sezione::libretto) p = "1 2 3: LINGUETTA   FRECCE: SCEGLIE   INVIO: APRE   PAG SU E GIÙ: SCORRE   R: RIVEDE IL NASTRO   0: TITOLARE   ESC O L: CHIUDE";
-    else if (sezione_ == Sezione::statistiche) p = "1 2 3: LINGUETTA   PAG SU E GIÙ: FOGLIO   FRECCE: SCEGLIE   INVIO: LE SORTITE DI QUEL NUMERO   4: FILTRO   5: DI CHI   0: TITOLARE   ESC O L: CHIUDE";
-    else p = "1 2 3: LINGUETTA   PAG SU E GIÙ: CATEGORIA   FRECCE: SCEGLIE   INVIO: LA SORTITA CHE L'HA DATO   4: QUALI   5: DI CHI   0: TITOLARE   ESC O L: CHIUDE";
+    else if (rifa_) p = "SI RIGIOCA IL NASTRO, SENZA MOSTRARLO   ESC: SMETTE   L: SMETTE E CHIUDE IL QUADERNO";
+    else if (vista() == Vista::scelta_telemetria) p = "SU E GIÙ: SORTITA   INVIO: SCEGLIE   PAG SU E GIÙ: SCORRE   ESC: INDIETRO   L: CHIUDE IL QUADERNO";
+    else if (telemetria_in_vista() && tel_.vuoto()) p = "FRECCE: SCEGLIE   INVIO: FA   1 2 3 4: LINGUETTA   0: TITOLARE   ESC: INDIETRO   L: CHIUDE IL QUADERNO";
+    else if (telemetria_in_vista()) p = "PAG SU E GIÙ: FOGLIO   SINISTRA E DESTRA: CURSORE   SU E GIÙ: EVENTO   ROTELLA, + E −: INGRANDISCE   , E .: SCORRE   ESC: INDIETRO   L: CHIUDE";
+    else if (sezione_ == Sezione::libretto) p = "1 2 3 4: LINGUETTA   FRECCE: SCEGLIE   INVIO: APRE   PAG SU E GIÙ: SCORRE   R: RIVEDE IL NASTRO   0: TITOLARE   ESC O L: CHIUDE";
+    else if (sezione_ == Sezione::statistiche) p = "1 2 3 4: LINGUETTA   PAG SU E GIÙ: FOGLIO   FRECCE: SCEGLIE   INVIO: LE SORTITE DI QUEL NUMERO   5: FILTRO   6: DI CHI   0: TITOLARE   ESC O L: CHIUDE";
+    else p = "1 2 3 4: LINGUETTA   PAG SU E GIÙ: CATEGORIA   FRECCE: SCEGLIE   INVIO: LA SORTITA CHE L'HA DATO   5: QUALI   6: DI CHI   0: TITOLARE   ESC O L: CHIUDE";
     if (!avviso_.empty() && scrive_ == Scrive::no) b7_.disegna(t, SINISTRA.x, Y_PIEDE, avviso_, tinta8(tinta::FOGLIO + 14));
     else b7_.disegna(t, SINISTRA.x, Y_PIEDE, p, tinta8(tinta::FOGLIO + 8));
 }
@@ -249,7 +254,13 @@ void Quaderno::componi(Tela& t) {
         case Vista::elenco: disegna_elenco(t); break;
         case Vista::scheda: disegna_scheda(t); break;
         case Vista::titolare: disegna_titolare(t); break;
+        case Vista::telemetria: disegna_telemetria(t); break;
+        case Vista::scelta_telemetria: disegna_scelta(t); break;
         case Vista::sezione:
+            if (sezione_ == Sezione::telemetria) {
+                disegna_telemetria(t);
+                break;
+            }
             if (sezione_ == Sezione::libretto) disegna_libretto(t);
             else if (sezione_ == Sezione::obiettivi) disegna_obiettivi(t);
             else if (foglio_ == 0) disegna_volo_e_mezzo(t);
@@ -261,6 +272,10 @@ void Quaderno::componi(Tela& t) {
     if (scrive_ != Scrive::no) {
         celle_.clear();
         campo_nome(t, 0, 0, 0);
+    }
+    if (rifa_) {
+        celle_.clear();
+        disegna_rifacimento(t);
     }
 }
 
@@ -432,10 +447,10 @@ void Quaderno::bottoni_statistiche(Tela& t) {
         bottone(t, {x, Y_BOTTONI - 2, LARGHI[i], 14}, NOMI[i], Che::foglio, i, 0, i == foglio_);
         x += LARGHI[i] + 8;
     }
-    bottone(t, {X_D, Y_BOTTONI - 2, 208, 14}, std::string("4: ") + nome_filtro(filtro_), Che::filtro, 0, 0, filtro_ != FiltroSortite::tutte);
+    bottone(t, {X_D, Y_BOTTONI - 2, 208, 14}, std::string("5: ") + nome_filtro(filtro_), Che::filtro, 0, 0, filtro_ != FiltroSortite::tutte);
     if (foglio_ == 3) return;
     const int n = static_cast<int>(archivio_.piloti.size());
-    bottone(t, {X_D + 216, Y_BOTTONI - 2, 208, 14}, tutti_ ? "5: TUTTI I LIBRETTI, " + quante(n, "PILOTA", "PILOTI") : std::string("5: PERSONALI"), Che::ambito, 0, 0, tutti_);
+    bottone(t, {X_D + 216, Y_BOTTONI - 2, 208, 14}, tutti_ ? "6: TUTTI I LIBRETTI, " + quante(n, "PILOTA", "PILOTI") : std::string("6: PERSONALI"), Che::ambito, 0, 0, tutti_);
 }
 
 void Quaderno::disegna_volo_e_mezzo(Tela& t) {
@@ -938,6 +953,7 @@ void Quaderno::disegna_scheda(Tela& t) {
     const bool c_e = !nastro_di(s).empty();
     if (c_e) bottone(t, {X_S, Y_BOTTONI - 2, 164, 14}, "R: RIVEDE IL NASTRO", Che::rivedi, l.sortita, 0, false, true);
     else b7_.disegna(t, X_S, Y_BOTTONI + 2, s.f.nastro ? "IL NASTRO DI QUESTO VOLO NON C'È PIÙ" : "DI QUESTO VOLO NON C'È UN NASTRO", tinta8(GRIGIO));
+    if (!s.aperta) bottone(t, {X_D + (pagine > 1 ? 100 : 0), Y_BOTTONI - 2, 104, 14}, "3: TELEMETRIA", Che::telemetria, l.sortita, 0, false, true);   // 1.15.0
     if (pagine > 1) {
         bottone(t, {X_D + 216, Y_BOTTONI - 2, 100, 14}, "PAGINA PRIMA", Che::pagina, -1, 0, false, l.pagina > 0);
         bottone(t, {X_D + 324, Y_BOTTONI - 2, 100, 14}, "PAGINA DOPO", Che::pagina, 1, 0, false, l.pagina + 1 < pagine);
@@ -977,9 +993,9 @@ void Quaderno::disegna_obiettivi(Tela& t) {
         t.cornice(CATEGORIE.x, y + 13, CATEGORIE.w, 5, tinta8(tinta::GRAFITE + 2));
         barra(t, CATEGORIE.x + 1, y + 14, b ? (CATEGORIE.w - 2) * a / b : 0, 3, BLU);
     }
-    static constexpr const char* QUALI[] = {"4: TUTTI", "4: PRESI", "4: DA PRENDERE", "4: I PIÙ VICINI"};
+    static constexpr const char* QUALI[] = {"5: TUTTI", "5: PRESI", "5: DA PRENDERE", "5: I PIÙ VICINI"};
     bottone(t, {CATEGORIE.x, 396, CATEGORIE.w, 16}, QUALI[static_cast<int>(mostra_)], Che::mostra, 0, 0, mostra_ != Mostra::tutti);
-    bottone(t, {CATEGORIE.x, 420, CATEGORIE.w, 16}, tutti_ ? "5: TUTTI I PILOTI" : "5: PERSONALI", Che::ambito, 0, 0, tutti_);
+    bottone(t, {CATEGORIE.x, 420, CATEGORIE.w, 16}, tutti_ ? "6: TUTTI I PILOTI" : "6: PERSONALI", Che::ambito, 0, 0, tutti_);
     b7_.disegna(t, CATEGORIE.x, 452, "NASCOSTI", tinta8(GRIGIO)), b7_.disegna(t, CATEGORIE.x, 464, std::to_string(scoperti) + " PRESI SU " + std::to_string(nascosti), tinta8(NERO));
 
     const std::vector<int> v = elenco_obiettivi();

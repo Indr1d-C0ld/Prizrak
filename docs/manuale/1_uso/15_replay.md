@@ -205,12 +205,12 @@ gioco è aperto, il quaderno ricorda la pagina a cui eravate.
 
 | Tasto | Che cosa fa |
 |---|---|
-| `1`, `2`, `3` | le linguette LIBRETTO, STATISTICHE, OBIETTIVI |
+| `1`, `2`, `3`, `4` | le linguette LIBRETTO, STATISTICHE, TELEMETRIA (§15.8.1), OBIETTIVI |
 | Frecce | scelgono; la scelta ha una cornice a matita rossa |
 | `Invio`, o un clic | apre quello che è scelto: la scheda di una sortita, le sortite di un numero, la sortita di un obiettivo |
 | `PagSu`, `PagGiù` | il foglio, la categoria, o una pagina d'elenco; anche la rotella fa scorrere gli elenchi |
-| `4` | nelle statistiche quali sortite contano; negli obiettivi quali si vedono |
-| `5` | PERSONALI o TUTTI I LIBRETTI |
+| `5` | nelle statistiche quali sortite contano; negli obiettivi quali si vedono |
+| `6` | PERSONALI o TUTTI I LIBRETTI |
 | `0` | il titolare: di chi è il libretto |
 | `R` | rivede il nastro della sortita scelta, se c'è ancora; alla fine si torna qui |
 | `Esc`; `L` | indietro d'un passo; chiude il quaderno |
@@ -222,7 +222,7 @@ gioco è aperto, il quaderno ricorda la pagina a cui eravate.
 **A sinistra** il titolare, le ore per condizione (di giorno, di notte, oltre il confine, basso, in traccia) divise fra missioni, esercizi e volo libero, i conti, e durata e voto delle ultime venti sortite. **A destra** il registro intero, dalla più
 recente: data, missione, durata, esito, voto, negabilità, tempo in traccia. I segni: `A` regole di volo cambiate, `R` ripreso da un replay, `T` passato dal tavolo luminoso; una stella se quel volo ha dato un obiettivo.
 
-**La scheda di una sortita** (`Invio` su una riga) dice tutto quello che la riga registra. **«—» non è zero**: vuol dire che quel volo non lo dice, perché lì non aveva senso.
+**La scheda di una sortita** (`Invio` su una riga) dice tutto quello che la riga registra; da lì `3` apre la sua telemetria e `R` il suo replay. **«—» non è zero**: vuol dire che quel volo non lo dice, perché lì non aveva senso.
 
 ![La scheda di una sortita](../../immagini/quaderno/scheda.png)
 
@@ -238,8 +238,8 @@ recente: data, missione, durata, esito, voto, negabilità, tempo in traccia. I s
 ![Armi e avversari](../../immagini/quaderno/statistiche.png)
 
 - **Ogni numero porta alle sue sortite**: `Invio` o un clic aprono l'elenco dei voli che lo fanno, e da lì la scheda di ognuno. L'elenco dice anche quanti voli quel numero non lo registrano, e quanti restano fuori dal conto: per esempio il carico massimo non guarda i voli in cui l'aereo è andato perso, perché ci sarebbe dentro l'urto.
-- `4` sceglie quali sortite contano: tutte, quelle di una situazione, l'addestramento, quelle con le regole cambiate. I voli ripresi da un replay non entrano mai: hanno due righe a parte nel libretto.
-- `5` passa da un libretto alla **somma di tutti quelli di questo computer**. Non c'è rete.
+- `5` sceglie quali sortite contano: tutte, quelle di una situazione, l'addestramento, quelle con le regole cambiate. I voli ripresi da un replay non entrano mai: hanno due righe a parte nel libretto.
+- `6` passa da un libretto alla **somma di tutti quelli di questo computer**. Non c'è rete.
 - **Le macchine sono del reparto, non del pilota**: quattro, le stesse per tutti, come la guerra. Con un altro libretto cambiano solo le sortite e le ore scritte accanto.
 - Le vittorie aeree e i mezzi distrutti stanno in fondo, in piccolo. I civili colpiti si scrivono sempre.
 
@@ -289,12 +289,60 @@ toccano. Resta sul vostro computer: il gioco non lo manda a nessuno, e dentro no
 **Se qualcosa va storto.** Il gioco aggiunge righe in fondo e non riscrive mai quelle che ci sono: un guasto a metà scrittura costa al più l'ultima, che viene saltata e segnalata. Se il disco è pieno o la cartella è in
 sola lettura, il debriefing si apre lo stesso e la riga manca. Un libretto di una versione futura si legge per quel che si capisce, ma non ci si scrive.
 
+### 15.8.1 La telemetria di una sortita (*dalla 1.15.0*)
+
+Com'è andato davvero un volo, secondo per secondo, anche mesi dopo: a che quota eravate quando vi hanno agganciati, quanto avete tirato in virata, dove è finito il carburante. E due voli della stessa missione, uno sull'altro.
+
+**Come si apre.** `3` nel quaderno: mostra l'ultima sortita che ha la sua telemetria. Oppure `3`, o il bottone, sulla scheda di una sortita. `Invio` sceglie un'altra sortita senza uscire: accanto all'elenco c'è il profilo di quella evidenziata. Il quaderno ricorda la sortita, il foglio e il punto a cui eravate.
+
+![La telemetria di una sortita, foglio VOLO](../../immagini/quaderno/telemetria_volo.png)
+
+I grafici stanno su una strisciata sola, stesa sulle due pagine. A destra ci sono i valori al cursore e, sotto, il minimo, il massimo e la media **del tratto che si vede**. Tutti i fogli hanno lo stesso asse del tempo e lo stesso cursore: cambiando foglio resta dov'era.
+
+| Foglio (`PagSu`, `PagGiù`) | Che cosa c'è |
+|---|---|
+| **VOLO** | quota, col suolo sotto; altezza sul suolo; velocità indicata; carico. In fondo tre strisce: quando eravate IN TRACCIA, quando un radar di tiro vi illuminava, quando la Beryoza sentiva qualcuno |
+| **ASSETTO** | incidenza (dai 60 km/h in su: più piano è solo il vento sull'aereo fermo), rollio, beccheggio, prua, variometro, Mach |
+| **MOTORI** | giri, postbruciatore, carburante, e quanto ne è uscito nei sessanta secondi prima. Nel primo minuto quel numero non c'è |
+| **ESPOSIZIONE** | una striscia per ogni radar che vi ha avuti: da quando a quando, e il totale. Il filo nero in cima dice quando vi teneva sotto tiro. Se i radar sono troppi per un foglio, `7` mostra gli altri; se sono pochi, sotto ci sono l'altezza sul suolo e quanti radar sentiva la Beryoza |
+| **ROTTA** | la carta con la rotta volata, i minuti segnati (uno per uno, o ogni 2, 5 o 10 nei tratti lunghi), e dove eravate al cursore. Se il volo attraversa il teatro da nord a sud la carta si stende intera, più stretta |
+
+**Leggerla.**
+
+- `←` `→` spostano il cursore d'un secondo; tenute, corre. `↑` `↓` saltano da un evento all'altro: decollo, confine, sganci, prima traccia di ogni radar, ritorno a terra. Col mouse: un clic, o trascinando.
+- La **rotella**, `=` e `-` ingrandiscono il tempo; `,` e `.` lo scorrono; `G` torna a tutto il volo. La striscia in fondo mostra sempre il volo intero e quale pezzo state guardando.
+- Fra un campione e l'altro c'è un secondo: quello che dura meno può mancare. Sono gli stessi campioni della riga del libretto, e i massimi tornano. Quello che c'è, invece, si vede sempre, anche con un'ora di volo sullo schermo: un picco di un secondo non sparisce.
+- «—» vuol dire che il dato non c'è, non che è zero. Un «>» o un «<» davanti a un numero: il valore vero era oltre quello che il file può scrivere.
+
+**Confrontare due voli** (`C`). Si sceglie dall'elenco: in cima le sortite della stessa missione, poi le altre, anche di un altro pilota di questo computer. La prima è la linea rossa piena, la seconda quella blu **tratteggiata**. A destra i due valori e la loro differenza, la seconda meno la prima.
+
+![Due sortite a confronto](../../immagini/quaderno/telemetria_confronto.png)
+
+Le due partono allineate al **decollo**, o all'inizio se la missione comincia già in volo; `5` sceglie un altro momento che hanno tutte e due: il confine, il primo sgancio, la prima traccia, il ritorno a terra. Le scale sono le stesse per tutte e due. `6` le scambia, `C` toglie il confronto. Sul foglio ROTTA ci sono le due tracce.
+
+![Le due rotte sulla carta](../../immagini/quaderno/telemetria_rotta.png)
+
+**Al replay da quell'istante** (`R`). Il nastro si apre fermo al secondo del cursore; `Esc` vi riporta qui, allo stesso foglio e allo stesso punto. Ci vuole il nastro.
+
+**In un foglio di calcolo** (`E`). Il gioco scrive un file `.csv` accanto al nastro, in `replay/`, e in fondo alla pagina dice dove. Una riga per secondo, con le unità nell'intestazione; dopo una riga vuota gli eventi e i tratti in traccia, con l'inizio, la fine e la durata. Le colonne sono separate da punto e virgola e i decimali hanno la virgola: LibreOffice ed Excel in italiano lo aprono così com'è. Se lo aprite in inglese, dite al programma che il separatore è `;` e il decimale `,`.
+
+**I voli di prima.** Il file con la telemetria nasce con la 1.15.0, accanto al nastro, con lo stesso nome e l'estensione `.tel`. Un volo più vecchio non ce l'ha: se il nastro c'è ancora, il quaderno offre di **rifarla**, rigiocandolo senza mostrarlo. C'è una barra, e `Esc` smette quando volete. Per un volo di otto minuti ci vuole circa mezzo minuto, per uno di tre quarti d'ora qualche minuto. Lo stesso vale se il file è rovinato. Senza il nastro resta la scheda della sortita.
+
+- Il `.tel` è solo una copia comoda. Si può cancellare: il libretto, i voti e gli obiettivi non lo guardano mai.
+- **Un volo col tavolo luminoso ancora aperto** non ha telemetria finché non consegnate il rapporto: direbbe chi vi ha visti prima di voi.
+
+A gioco chiuso, `--telemetria` la rifà da un nastro; con `--csv` scrive anche la tabella, con `--in` in un'altra cartella:
+
+```bash
+engine/build/prizrak --telemetria replay/porta_aperta_20261230_210000.prz --csv
+```
+
 ## 15.9 Gli obiettivi (*versione 1.10.0*)
 
 Il gioco tiene 184 obiettivi: 42 serie in tre gradi, bronzo, argento e oro, e 58 singoli. Premiano **come** volate: non farsi vedere, non lasciare prove, portare a casa le informazioni, l'aereo e le armi. Nessuno conta gli
 aerei abbattuti, i mezzi distrutti o i morti. I loro numeri sono una proposta di gioco e potranno cambiare; quello che avete preso resta vostro.
 
-**Dove si vedono** (*dalla 1.14.0*). Nella terza pagina del quaderno (§15.8), e sul tavolo del debriefing quando ne prendete uno.
+**Dove si vedono** (*dalla 1.14.0*). Nella pagina OBIETTIVI del quaderno (`4`) (§15.8), e sul tavolo del debriefing quando ne prendete uno.
 
 ![La pagina degli obiettivi](../../immagini/quaderno/obiettivi.png)
 

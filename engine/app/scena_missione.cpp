@@ -666,7 +666,7 @@ void ScenaMissione::fine_volo() {
     tavolo_.versione = PRIZRAK_VERSIONE, tavolo_.impronta = registro_.testa.impronta_finale, tavolo_.passi = registro_.passi();
     rientro_ = Rientro::chiuso;
     if (rientro_al_tavolo_ && volo_->regole().tavolo_108 && materiale_del_volo() && !missione_->addestramento()) apri_rientro();
-    ultimo_replay_.clear();
+    ultimo_replay_.clear(), ultimo_tel_.clear();
     raccogli_libretto(fatti);   // 1.9.0: prima che il teatro vada avanti, che cambia il gradino
     // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
     if (!ordini_.empty() && !missione_->addestramento()) {
@@ -698,6 +698,7 @@ void ScenaMissione::fine_volo() {
         std::fprintf(stderr, "prizrak: %s\n", e.what());
     }
     scrivi_libretto(quando);   // 1.9.0
+    scrivi_telemetria();       // 1.15.0: l'unico posto che scrive il .tel di un volo
     segna_obiettivi(!giudizio_aperto());   // 1.10.0: con la pellicola da leggere, quando si lascia il debriefing
 }
 
@@ -971,6 +972,7 @@ void ScenaMissione::nuova() {
     else volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     conta_.azzera(dati_, volo_->terreno());   // 1.9.0: il libretto conta dal decollo
+    raccolta_tel_.azzera(dati_, volo_->terreno());   // 1.15.0
     fissa_libretto();   // 1.9.0: la riga va nel libretto in uso al decollo
     grilletto_arma_tenuto_ = false;   // 1.9.0: il grilletto tenuto alla fine del volo di prima
     // l'addestramento non è una sortita: si vola nel teatro in pace, senza quel che la guerra ha già rotto, e il teatro non cambia
@@ -1240,6 +1242,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, cc.fine_missione);
             conta_.passo(*missione_, *volo_);   // 1.9.0: legge soltanto
+            passo_volo_s_ = volo_->regole().passo_esatto ? 1.0 / 60.0 : PASSO_FINESTRA_FINO_0726, raccolta_tel_.passo(*missione_, *volo_);   // 1.15.0: anche questa
             passo_segno();                      // 1.14.0: anche questo; e con l'opzione spenta non fa niente
             if (const std::string g = missione_->prendi_guasto(); !g.empty()) volo_->guasto_esercizio(g);   // l'istruttore (nodo 72): dal passo dopo
             if (const std::string f = missione_->prendi_frase(); !f.empty()) volo_->radio_della_stazione(f);   // 0.87: la stazione dice del tratto appena chiuso, dal passo dopo

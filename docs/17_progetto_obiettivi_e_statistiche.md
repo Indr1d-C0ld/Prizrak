@@ -14,7 +14,7 @@ obiettivi sono tutte [P], da tarare volando. I nodi hanno lettere: numeri e vers
 3. **Il volo non se ne accorge.** Il libretto si scrive in `ScenaMissione::fine_volo()`, dopo l'impronta e il giudizio. Impronta di «Porta aperta» **`6A78DFAAD2A08B30`**
    invariata, nessuna regola nuova, formato del nastro invariato.
 4. **Un replay non conta due volte**: chi rivede non ha la cartella dove scrivere, e ogni riga ha una chiave unica (§2.4).
-5. **Quattro sezioni in un quaderno**: libretto, statistiche, telemetria, obiettivi (§3). Tre ci sono dalla 1.14.0 (nodo 120); la telemetria no.
+5. **Quattro sezioni in un quaderno**: libretto, statistiche, telemetria, obiettivi (§3). Tre ci sono dalla 1.14.0 (nodo 120), la telemetria dalla 1.15.0 (nodo 121).
 6. **184 obiettivi** [C]: 42 serie in tre gradi e 58 singoli, 20 dei quali nascosti, in 11 categorie (§4). Nessuno premia il numero di distruzioni o di morti.
 7. **Le icone sono spille smaltate da 48 × 48**, disegnate dal codice. I 100 soggetti sono disegnati (nodo 119, §5.4).
 8. **La notifica arriva a terra**, come cartoncini sul tavolo del debriefing. In volo, di serie, niente (§5.5). Nel gioco dalla 1.14.0.
@@ -67,7 +67,7 @@ File in `engine/app/`.
 | **Quale arma** ha fatto quale scarto: `impatti()` è una lista di punti senza nome [L] | senza un diario, niente statistica per arma |
 | Numeri che ci sono ma **privati** in `Missione`: `quadro_sconosciuto_s_`, `battute_nascoste_`; `eclissi_` in `VoloProva` [L] | servono accessori |
 | Un segno che il volo è stato **ripreso** da un replay: la testa del nastro non lo dice [L] | senza, il pezzo comune conterebbe due volte |
-| Nella pagina TELEMETRIA: velocità indicata, radar nel tempo, confronto fra sortite, scala del tempo, esportazione | §3.4 |
+| Nella pagina TELEMETRIA: velocità indicata, radar nel tempo, confronto fra sortite, scala del tempo, esportazione (*ci sono dalla 1.15.0, nel quaderno*) | §3.4 |
 | Il volo **chiuso con la finestra** non si salva (manuale 1, §15.1) [L] | §2.6 |
 
 ---
@@ -160,17 +160,20 @@ teatro va avanti come con «chiudi il volo» dalla pausa. È la parte di N1 che 
 
 ### 2.7 La telemetria di una sortita vecchia
 
-La traccia non sta nel nastro: per rivederla bisogna rigiocarlo. Proposta: un file `.tel` accanto al `.prz`, come il `.tav`, con i 18 valori del campione in interi a 16 bit.
+**Fatto nella 1.15.0 (nodo 121).** Il formato, campo per campo, è nel manuale, volume 2, §E6.3.13.
 
-- 33 byte al secondo [C]: per gli 8 minuti di «Porta aperta», 16 kB contro i 389 kB del nastro.
-- Se il `.tel` manca si rigioca il nastro; se manca anche quello, resta la riga del libretto.
-- Il `.tel` è una copia comoda, mai una fonte: non serve a nessun obiettivo.
+La traccia non sta nel nastro: per rivederla bisogna rigiocarlo. Ogni volo lascia accanto al `.prz` un file `.tel`, come il `.tav`, coi 18 valori del campione in interi a 16 bit.
+
+- **36 byte al secondo**, 2 per ognuno dei 18 valori, più eventi e tratti dei radar [C]. Il progetto diceva 33, contando un byte per i tre contatori: un formato solo per tutti i campi si legge e si controlla meglio, e la differenza è poca. «Porta aperta» fa 18 kB contro i 389 del nastro.
+- **I campioni da soli non bastavano**: servono gli eventi coi loro istanti e, radar per radar, quando ci teneva. Il motore di quest'ultimo ha solo la somma dei secondi; i tratti si ricavano guardandola crescere, passo per passo, senza toccare la simulazione.
+- Se il `.tel` manca si rigioca il nastro, ma **solo se chi gioca lo chiede**: costa circa mezzo minuto per otto minuti di volo, circa quattro minuti per tre quarti d'ora. Se manca anche il nastro, resta la riga del libretto.
+- Il `.tel` è una copia comoda, mai una fonte: non serve a nessun obiettivo, e rifatto dal nastro è uguale byte per byte.
 
 ---
 
 ## 3. Le schermate
 
-**Fatto nella 1.14.0 (nodo 120)** per le tre sezioni LIBRETTO, STATISTICHE e OBIETTIVI (§3.1–3.3, §3.5) e per la notifica (§5.5); la telemetria (§3.4) è un nodo a parte. Le immagini
+**Fatto nella 1.14.0 (nodo 120)** per le tre sezioni LIBRETTO, STATISTICHE e OBIETTIVI (§3.1–3.3, §3.5) e per la notifica (§5.5); la telemetria (§3.4) è venuta nella 1.15.0 (nodo 121). Le immagini
 qui sotto restano i bozzetti: com'è nel gioco sta nel manuale, volume 1, §15.8–15.9. Dove il gioco si scosta dal progetto lo dice «Com'è nel gioco».
 
 Un quaderno aperto sul tavolo di legno, con tre linguette. Si apre con **`L`** o dalla voce LIBRETTO sulla scheda degli ordini, e con `L` dal debriefing; `L` lo richiude e torna lì, `Esc`
@@ -237,6 +240,16 @@ condizione, coi numeri di quel volo. Con TUTTI I LIBRETTI, quanti piloti ce l'ha
 - Altri fogli: assetto, motori, esposizione radar per radar.
 - **`R`** porta il replay a quell'istante; **`E`** scrive un `.csv` accanto al nastro.
 - La pagina TELEMETRIA del debriefing resta. Lo stesso disegno serve a entrambe, col volo appena finito al posto del file.
+
+**Com'è nel gioco** (1.15.0, nodo 121; il disegno qui sopra è il bozzetto, coi numeri inventati):
+
+- **Cinque fogli**: VOLO, ASSETTO, MOTORI, ESPOSIZIONE e ROTTA, la carta con la traccia volata, che nel progetto non c'era.
+- **I grafici passano sopra la piega**, come nel bozzetto, ma su una strisciata di carta sola stesa sulle due pagine. Su una pagina sola il tempo avrebbe avuto metà dei punti.
+- **L'allineamento si sceglie**: decollo, confine, primo sgancio, prima traccia, ritorno a terra. Solo fra i momenti che hanno tutte e due.
+- **La seconda sortita è blu e tratteggiata**: il solo colore non basta a chi non lo distingue.
+- **Una linguetta in più ha spostato due tasti**: il filtro è il `5` e l'ambito il `6`; erano `4` e `5`.
+- **`C` è il carrello, `R` riparte, `E` chiude il volo**: a terra, nel quaderno, erano liberi [L].
+- La sortita ancora al tavolo luminoso non ha telemetria finché il rapporto non è consegnato: il progetto non lo diceva.
 
 ### 3.5 Personali e globali
 
@@ -702,7 +715,7 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 | **B — Gli obiettivi** (*fatto: nodo 118, 1.10.0*) | catalogo in `data/obiettivi/*.toml`, chi li valuta, righe `O`; `--obiettivi` li elenca | nessuna | nuovi `obiettivi.*`, `data/obiettivi/` | un testimone e un quasi per ognuno dei 184; un campo sconosciuto ferma il caricamento; ricalcolo uguale alla prima volta | ogni obiettivo è raggiungibile, o è tolto |
 | **C — Le spille** | 73 soggetti da disegnare, palette, `spille.bin` | nessuna | `tools/stile/smalti.py`, `palette.py`, `data/stile/` | i controlli del §5.4; schermate a terra identiche nei colori a prima | l'utente guarda il foglio intero e approva |
 | **D — Il quaderno** (*fatto: nodo 120, 1.14.0*) | libretto con la scelta del pilota, statistiche, obiettivi, cartoncini, opzione del segno in volo | nessuna | nuovo `scena_libretto.*`; `scena_missione.*`, `scena_debriefing.cpp`, `disposizioni.hpp`, `opzioni.*` | nessuna scritta fuori dal riquadro; libretto vuoto, con 1 riga e con 1000; tutto da tastiera; impronta con segno acceso e spento | dal debriefing si arriva a ogni numero, e da ogni numero alla sortita |
-| **E — La telemetria** | grafici, confronto, `.tel`, `.csv` | nessuna | nuovo `grafici.*`; `scena_libretto.*`, `scena_debriefing.cpp`, `scena_replay.cpp` | `.tel` scritto e riletto entro il suo passo; stessi numeri dal `.tel` e dal nastro | due voli della stessa missione si confrontano senza replay |
+| **E — La telemetria** (*fatto: nodo 121, 1.15.0*) | grafici, confronto, `.tel`, `.csv` | nessuna | nuovi `grafici.*`, `telemetria_volo.*`, `foglio_telemetria.*`, `quaderno_telemetria.cpp`; `quaderno.*`, `scena_quaderno.cpp`, `scena_libretto.cpp`, `scena_debriefing.cpp`, `scena_replay.*` | `.tel` scritto e riletto entro il suo passo; stessi numeri dal `.tel` e dal nastro | due voli della stessa missione si confrontano senza replay |
 | **F — I nastri vecchi** | importazione (§2.5) | nessuna | `libretto.*`, `main.cpp` | due importazioni di fila danno lo stesso file; un nastro infedele si salta e si dice | i nastri di riferimento entrano una volta sola |
 
 **L'ordine.** A, poi B; C può procedere in parallelo a B, perché tocca solo strumenti e `data/stile`; poi D, E, F.
