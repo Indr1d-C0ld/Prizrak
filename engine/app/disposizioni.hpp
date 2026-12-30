@@ -65,7 +65,7 @@ namespace ordini {
 inline constexpr Rettangolo ELENCO = in(TELA, 16, 12, 532, 516), ANTEPRIMA = in(TELA, 564, 12, 380, 516);
 inline constexpr Rettangolo VELOCE = in(ELENCO, 12, 60, 164, 16), ADDESTRAMENTO = in(ELENCO, 184, 60, 164, 16), EDITOR = in(ELENCO, 356, 60, 164, 16);
 inline constexpr Rettangolo SITUAZIONE = in(ELENCO, 12, 84, 508, 16), AVVERSARIO = in(ELENCO, 12, 100, 508, 16), PAGINA = in(ELENCO, 12, 448, 508, 12);
-inline constexpr Rettangolo OPZIONI = in(ELENCO, 160, 500, 212, 12);
+inline constexpr Rettangolo LIBRETTO = in(ELENCO, 48, 500, 212, 12), OPZIONI = in(ELENCO, 272, 500, 212, 12);   // 1.14.0: il quaderno del pilota, e le opzioni
 // otto righe per pagina, una per tasto da 1 a 8, sempre alte uguali
 inline constexpr int PASSO_RIGA = 40;
 constexpr Rettangolo riga(int nella_pagina) { return in(ELENCO, 12, 124 + nella_pagina * PASSO_RIGA, 508, PASSO_RIGA - 2); }
@@ -174,11 +174,11 @@ inline constexpr Rettangolo TEMPO = in(TELA, 8, 468, 944, 48);
 inline constexpr int X_TEMPO = TEMPO.x + 44, W_TEMPO = TEMPO.w - 88;   // la scala, fra le due ore
 inline constexpr int Y_PIEDE = 524;
 // il sommario: la carta del volo a sinistra, sotto il registratore e le quote; a destra i numeri e il giudizio.
-// Fra le quote e i numeri resta il legno, da (456, 340) a (592, 460): è il posto del quaderno del pilota (docs/17, nodo D), che ancora non c'è
+// Fra le quote e i numeri, da (456, 340) a (592, 460), dalla 1.14.0 c'è il quaderno del pilota: i cartoncini degli obiettivi presi, o il quaderno chiuso
 inline constexpr Rettangolo FOGLIO_CARTA = in(PAGINA, 0, 0, 584, 304), CARTA = in(FOGLIO_CARTA, 12, 20, 560, 256);
 inline constexpr Rettangolo FOGLIO_REGISTRATORE = in(PAGINA, 0, 312, 216, 120), REGISTRATORE = in(FOGLIO_REGISTRATORE, 8, 8, 200, 104);
 inline constexpr Rettangolo FOGLIO_QUOTE = in(PAGINA, 224, 312, 216, 120);
-inline constexpr Rettangolo POSTO_QUADERNO = in(PAGINA, 448, 312, 136, 120);   // non si disegna: solo perché nessuno ci metta altro
+inline constexpr Rettangolo POSTO_QUADERNO = in(PAGINA, 448, 312, 136, 120);
 inline constexpr Rettangolo DESTRA = in(PAGINA, 592, 0, 352, 432);
 inline constexpr Rettangolo RIGA_SOMMARIO = in(DESTRA, 0, 420, 352, 10);   // «PAG SU E GIÙ: LE ALTRE RIGHE»
 inline constexpr int CIMA_SOMMARIO = DESTRA.y + 42, FONDO_FASI = RIGA_SOMMARIO.y - 2, ALTO_VOTO = 42;
@@ -228,6 +228,24 @@ inline constexpr Rettangolo VELINA = in(TELA, 8, 8, 944, 524), FOTO_VELINA = in(
 inline constexpr Rettangolo SCHEMA = in(TELA, 8, 8, 944, 524), CARTA_SCHEMA = in(SCHEMA, 12, 12, 496, 496);
 }  // namespace tavolo
 
+// il quaderno del pilota (1.14.0; quaderno.hpp): un libro aperto sul tavolo. Le linguette in cima, col cartellino del titolare e il bottone per chiudere;
+// due pagine, e sotto, sul legno, il piede coi tasti. Ogni pagina ha la sua testata, e il corpo da Y_CORPO in giù
+namespace quaderno {
+inline constexpr Rettangolo COPERTINA = in(TELA, 12, 32, 936, 484), SINISTRA = in(TELA, 20, 36, 456, 476), DESTRA = in(TELA, 484, 36, 456, 476);
+constexpr Rettangolo linguetta(int i) { return in(TELA, 28 + i * 124, 8, 120, 28); }
+inline constexpr Rettangolo TITOLARE = in(TELA, 408, 8, 388, 20), CHIUDI = in(TELA, 804, 8, 136, 20);
+inline constexpr int X_S = 36, X_D = 500, W_TESTO = 424;   // il testo: 16 punti dai bordi
+inline constexpr int Y_TITOLO = 44, Y_FILO = 64, Y_BOTTONI = 72, Y_CORPO = 92, Y_FINE = 504;
+inline constexpr int Y_PIEDE = 524;
+// il registro del libretto: le righe, la legenda dei segni, il riquadro della riga scelta
+inline constexpr int RIGHE_REGISTRO = 19, PASSO_REGISTRO = 18;
+inline constexpr Rettangolo REGISTRO = in(TELA, X_D, 84, W_TESTO, RIGHE_REGISTRO * PASSO_REGISTRO), RIASSUNTO = in(TELA, X_D, 464, W_TESTO, 40);
+// gli obiettivi: le categorie, la griglia a cavallo della cucitura (quattro colonne e tre), la scheda
+inline constexpr Rettangolo CATEGORIE = in(TELA, 36, 72, 108, 312), SCHEDA = in(TELA, 740, 44, 184, 460);
+inline constexpr int COLONNE = 7, FILE = 4, PASSO_X = 76, PASSO_Y = 108;
+constexpr Rettangolo spilla(int i) { return in(TELA, (i % COLONNE < 4 ? 164 + (i % COLONNE) * PASSO_X : 496 + (i % COLONNE - 4) * PASSO_X), 72 + (i / COLONNE) * PASSO_Y, 72, 104); }
+}  // namespace quaderno
+
 // il banco di prova della torretta (--banco): l'immagine a sinistra, a destra il brandeggio, i valori e la palette, sotto gli ingressi
 namespace foglio_banco {
 inline constexpr Rettangolo TESTATA = in(TELA, 0, 0, TELA.w, 28);
@@ -251,6 +269,7 @@ inline constexpr Rettangolo FOGLIO = in(TELA, 268, 160, 424, 220);
 inline constexpr int RIGHE = 4;
 constexpr Rettangolo riga(int i) { return in(FOGLIO, 12, 44 + i * 36, 180, 32); }
 inline constexpr Rettangolo DATI = in(FOGLIO, 204, 44, 208, 140);
+inline constexpr Rettangolo OBIETTIVI = in(TELA, 268, 392, 424, 88);   // 1.14.0: sotto, quelli ancora possibili in questo volo
 }  // namespace pausa
 
 }  // namespace prizrak

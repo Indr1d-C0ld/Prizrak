@@ -144,11 +144,74 @@ ACCENTATE = {"à": ("a", "grave"), "è": ("e", "grave"), "é": ("e", "acuto"), "
              "Ä": ("A", "dieresi"), "Ö": ("O", "dieresi"), "Ü": ("U", "dieresi")}
 GLIFI["ı"] = (1, "0,3 0,9")
 
+# 1.14.0 (nodo 120): le lettere dei nomi dei piloti: il resto del cirillico, le maiuscole greche che non hanno una sorella, le latine dell'Europa.
+# Stanno a parte perché le hanno solo i tre caratteri con cui il quaderno scrive (gost_b7, gost_b10, gost_b10i): gli altri file restano com'erano
+GLIFI_NOMI = {
+    "Щ": (8, "0,0 0,9 6,9 6,0 | 3,0 3,9 | 6,9 7,9 7,11"),
+    "Ъ": (7, "0,0 2,0 2,9 5,9 6,8 6,5 5,4 2,4"),
+    "Ь": (6, "0,0 0,9 4,9 5,8 5,5 4,4 0,4"),
+    "Є": (6, "5,1 4,0 1,0 0,1 0,8 1,9 4,9 5,8 | 0,4 3,4"),
+    "Ґ": (5, "0,9 0,0 4,0 4,-2"),
+    "б": (5, "4,0 3,1 1,1 0,2 0,8 1,9 3,9 4,8 4,5 3,4 0,4"),
+    "в": (5, "0,3 0,9 3,9 4,8 4,7 3,6 0,6 | 0,3 3,3 4,4 4,5 3,6"),
+    "г": (4, "0,9 0,3 3,3"),
+    "ґ": (4, "0,9 0,3 3,3 3,1"),
+    "д": (6, "0,11 0,9 5,9 5,11 | 1,9 2,3 4,3 4,9"),
+    "ж": (7, "3,3 3,9 | 0,3 3,6 6,3 | 0,9 3,6 6,9"),
+    "з": (4, "0,4 1,3 2,3 3,4 3,5 2,6 1,6 | 2,6 3,7 3,8 2,9 1,9 0,8"),
+    "и": (5, "0,3 0,9 4,3 4,9"),
+    "й": (5, "0,3 0,9 4,3 4,9 | 1,0 2,1 3,0"),
+    "к": (4, "0,3 0,9 | 3,3 0,6 3,9"),
+    "л": (5, "0,9 1,8 2,3 4,3 4,9"),
+    "м": (7, "0,9 0,3 3,6 6,3 6,9"),
+    "н": (5, "0,3 0,9 | 4,3 4,9 | 0,6 4,6"),
+    "п": (5, "0,9 0,3 4,3 4,9"),
+    "т": (5, "0,3 4,3 | 2,3 2,9"),
+    "ф": (7, "3,1 3,11 | 1,4 5,4 6,5 6,7 5,8 1,8 0,7 0,5 1,4"),
+    "ц": (6, "0,3 0,9 4,9 4,3 | 4,9 5,9 5,11"),
+    "ч": (5, "0,3 0,5 1,6 4,6 | 4,3 4,9"),
+    "ш": (7, "0,3 0,9 6,9 6,3 | 3,3 3,9"),
+    "щ": (8, "0,3 0,9 6,9 6,3 | 3,3 3,9 | 6,9 7,9 7,11"),
+    "ъ": (6, "0,3 1,3 1,9 4,9 5,8 5,7 4,6 1,6"),
+    "ы": (7, "0,3 0,9 3,9 4,8 4,7 3,6 0,6 | 6,3 6,9"),
+    "ь": (5, "0,3 0,9 3,9 4,8 4,7 3,6 0,6"),
+    "э": (5, "0,4 1,3 3,3 4,4 4,8 3,9 1,9 0,8 | 2,6 4,6"),
+    "є": (5, "4,4 3,3 1,3 0,4 0,8 1,9 3,9 4,8 | 0,6 2,6"),
+    "ю": (8, "0,3 0,9 | 0,6 3,6 | 3,4 4,3 6,3 7,4 7,8 6,9 4,9 3,8 3,4"),
+    "я": (5, "4,9 4,3 1,3 0,4 0,5 1,6 4,6 | 2,6 0,9"),
+    "Δ": (7, "3,0 0,9 6,9 3,0"),
+    "Θ": (6, "1,0 4,0 5,1 5,8 4,9 1,9 0,8 0,1 1,0 | 2,4 3,4"),
+    "Λ": (6, "0,9 2,0 3,0 5,9"),
+    "Ξ": (5, "0,0 4,0 | 1,4 3,4 | 0,9 4,9"),
+    "Σ": (6, "5,0 0,0 3,4 0,9 5,9"),
+    "Ψ": (7, "0,0 0,3 1,5 5,5 6,3 6,0 | 3,0 3,9"),
+    "Ω": (7, "0,9 2,9 2,8 0,5 0,2 2,0 4,0 6,2 6,5 4,8 4,9 6,9"),
+    "Æ": (9, "0,9 3,0 8,0 | 5,0 5,9 8,9 | 1,5 5,5 | 5,4 7,4"),
+    "æ": (9, "4,6 1,6 0,7 0,8 1,9 3,9 4,8 5,9 8,9 | 1,3 3,3 4,4 4,8 | 4,4 5,3 7,3 8,4 8,6 4,6"),
+    "Œ": (9, "8,0 1,0 0,1 0,8 1,9 8,9 | 5,0 5,9 | 5,4 7,4"),
+    "œ": (9, "4,4 3,3 1,3 0,4 0,8 1,9 3,9 4,8 4,4 5,3 7,3 8,4 8,6 4,6 | 4,8 5,9 8,9"),
+    "Ø": (6, "1,0 4,0 5,1 5,8 4,9 1,9 0,8 0,1 1,0 | 0,9 5,0"),
+    "ø": (5, "1,3 3,3 4,4 4,8 3,9 1,9 0,8 0,4 1,3 | 0,9 4,3"),
+    "Ł": (6, "1,0 1,9 5,9 | 0,6 3,3"),
+    "ł": (4, "1,0 1,8 2,9 | 0,6 3,3"),
+    "Đ": (7, "1,0 1,9 4,9 6,7 6,2 4,0 1,0 | 0,4 3,4"),
+    "đ": (6, "4,0 4,9 1,9 0,8 0,4 1,3 3,3 4,4 | 2,1 5,1"),
+    "Þ": (6, "0,0 0,9 | 0,2 4,2 5,3 5,6 4,7 0,7"),
+    "þ": (5, "0,0 0,12 | 0,4 1,3 3,3 4,4 4,8 3,9 0,9"),
+    "ð": (5, "1,0 4,4 4,8 3,9 1,9 0,8 0,5 1,4 4,4 | 1,2 3,0"),
+}
+ACCENTATE_NOMI = {"Ё": ("E", "dieresi"), "ё": ("e", "dieresi"), "Ї": ("I", "dieresi"), "ї": ("ı", "dieresi"), "ÿ": ("y", "dieresi"), "Ÿ": ("Y", "dieresi")}
+for _acc, _coppie in {"acuto": "ÁA ÍI ÓO ÚU ÝY áa íı óo úu ýy ĆC ŃN ŚS ŹZ ćc ńn śs źz ŔR ŕr ŐO őo ŰU űu", "circonflesso": "ÂA ÊE ÎI ÔO ÛU âa êe îı ôo ûu ŴW ŵw ŶY ŷy",
+                      "dieresi": "ËE ÏI ëe ïı", "tilde": "ÃA ÑN ÕO ãa ñn õo", "caron": "ČC ŠS ŽZ ŘR ĚE ŇN ĎD ŤT čc šs žz řr ěe ňn",
+                      "anello": "ÅA åa ŮU ůu", "cediglia": "ÇC çc ŞS şs ŢT ţt ĄA ąa ĘE ęe", "breve": "ĂA ăa ĞG ğg ЎY ўy",
+                      "punto": "ĖE ėe ŻZ żz İI", "lineetta": "ĀA āa ĒE ēe ĪI īı ŌO ōo ŪU ūu"}.items():
+    ACCENTATE_NOMI.update({c: (b, _acc) for c, b in _coppie.split()})
+
 
 def tratti(car):
     """Restituisce (larghezza, lista di tratti) per un carattere, accentate comprese."""
-    if car in ACCENTATE:
-        base, acc = ACCENTATE[car]
+    if car in ACCENTATE or car in ACCENTATE_NOMI:
+        base, acc = ACCENTATE.get(car) or ACCENTATE_NOMI[car]
         w, tr = tratti(base)
         alto = -4 if base.isupper() else 0
         cx = (w - 1) / 2
@@ -157,13 +220,22 @@ def tratti(car):
             yd = alto + 1 if base.isupper() else 1
             tr = tr + [[(xa, yd)], [(xb, yd)]]
             return w, tr
+        if acc not in ("grave", "acuto"):
+            c = int(cx)
+            t = {"circonflesso": [[(c - 1, 2), (c, 1), (c + 1, 2)]], "caron": [[(c - 1, 0), (c, 1), (c + 1, 0)]], "anello": [[(c, 0), (c + 1, 1), (c, 2), (c - 1, 1), (c, 0)]],
+                 "tilde": [[(c - 1, 1)], [(c, 0)], [(c + 1, 1)], [(c + 2, 0)]], "breve": [[(c - 1, 0), (c, 1), (c + 1, 0)]], "punto": [[(c, 1)]],
+                 "lineetta": [[(c - 1, 1), (c + 1, 1)]]}
+            if acc == "cediglia":
+                return w, tr + [[(c, 9), (c + 1, 10), (c + 1, 11), (c, 12)]]
+            su = alto + 1 if base.isupper() and acc in ("circonflesso", "caron", "breve", "punto", "lineetta") else alto
+            return w, tr + [[(x, y + su - (1 if base.isupper() and acc == "circonflesso" else 0)) for x, y in q] for q in t[acc]]
         seg = [(xa, alto), (xb, alto + 2)] if acc == "grave" else [(xb, alto), (xa, alto + 2)]
         tr = tr + [seg]
         if w < 3:            # i senza punto e I: l'accento è più largo del fusto, si sposta tutto di 1
             tr = [[(x + 1, y) for x, y in s] for s in tr]
             w = 3
         return w, tr
-    w, testo = GLIFI[car]
+    w, testo = GLIFI.get(car) or GLIFI_NOMI[car]
     tr = []
     for parte in testo.split("|"):
         pts = [tuple(int(v) for v in p.split(",")) for p in parte.split()]

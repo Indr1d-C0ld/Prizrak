@@ -77,6 +77,10 @@
 //                                              non ha nome glielo dà; se no ne comincia uno. Il numero va in replay/opzioni.txt
 //   prizrak --obiettivi [<file>]               senza finestra: gli obiettivi del pilota (1.10.0): presi e da prendere, categoria per categoria. Senza il
 //                                              file: il libretto in uso. Legge soltanto. Con un catalogo sbagliato dice dove ed esce con 1
+//   prizrak --istantanea-quaderno <file> <cartella>   senza finestra: il quaderno del pilota (1.14.0), coi libretti di <cartella>/libretti; con --tasti
+//   prizrak --tasti <a,b,…> ...                con la precedente e con quelle della missione: i tasti da premere prima dell'istantanea (premi, più sotto)
+//   prizrak --cartella-replay <cartella> ...   con quelle della missione: lì si salvano il nastro e il libretto, come nel gioco in finestra
+//   prizrak --segno, --senza-cartoncini ...    con le stesse: l'opzione «segno in volo» accesa, i cartoncini del debriefing spenti
 //   prizrak --versione                         scrive la versione ed esce
 
 #include <algorithm>
@@ -110,6 +114,7 @@
 #include "mascherina.hpp"
 #include "opzioni.hpp"
 #include "scena_missione.hpp"
+#include "segno_volo.hpp"
 #include "tablet_mfd.hpp"
 #include "traffico_aereo.hpp"
 #include "regia.hpp"
@@ -217,6 +222,8 @@ bool irst_scelto = false;           // --irst: 0.96, un secondo dopo il decollo 
 double teatro_ore = -1.0;           // --teatro-ore: le ore passate nel teatro dalla mezzanotte del 17 ottobre (dopo una sortita): la missione vola a quell'ora di quel giorno, coi suoi eventi dal seme
 bool guerra_aperta_scelta = false;  // --guerra-aperta: 0.98, con --teatro-ore il teatro è già in guerra aperta (dopo la sortita che l'ha aperta): il cielo di guerra
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
+std::string tasti_scelti, cartella_replay_scelta;                   // --tasti, --cartella-replay (1.14.0)
+bool segno_scelto = false, senza_cartoncini_scelto = false;        // --segno, --senza-cartoncini
 int fascicolo_scelto = -1;   // --fascicolo: nel briefing, il fascicolo del bersaglio aperto a quella pagina, da 1 a 5 (1.3.0)
 int rientro_scelto = 0;              // --rientro: il passo del rientro, da 1 a 5 (1.4.0)
 std::string tavolo_scelto;           // --tavolo: il lavoro del tavolo da un file .tav (1.4.0)
@@ -343,6 +350,66 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     return 0;
 }
 
+// Senza finestra: un joystick finto e i tasti col loro nome, per le pagine dei comandi
+struct FintoServizi final : ServiziIngressi {
+    std::string nome_tasto(int sc) const override { return std::string(sc & ALT_PIU ? "Alt+" : "") + SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU)); }
+    std::vector<StatoDispositivo> dispositivi() const override { return {{"Thrustmaster T.A320 Pilot", {0.1, -0.4, 0.0, 0.6}, std::vector<bool>(17, false), 1, 1}}; }
+    void applica(const Comandi&) override {}
+    void cattura(bool) override {}
+    int tasto_catturato() override { return -1; }
+    bool salva(const Comandi&, const std::string&) override { return true; }
+    bool carica(const std::string&, Comandi&) override { return false; }
+    std::string testo;   // 1.14.0: quel che «si scrive»
+    std::string scritto() override { return std::exchange(testo, {}); }
+};
+
+
+// Senza finestra: i tasti premuti uno dopo l'altro, separati da virgole, ognuno col suo passo e uno a mani ferme (1.14.0). I numeri 1–0, `su`, `giu`, `sin`, `des`,
+// `pagsu`, `paggiu`, `invio`, `esc`, `l`, `r`, `o`, `pausa`, `clic:<x>:<y>`, `rotella:<x>:<tacche>` (giù se positive), `scrivi:<testo>`, `aspetta:<passi>`
+void premi(Scena& s, FintoServizi& servizi, const std::string& tasti) {
+    for (std::size_t p = 0; p < tasti.size();) {
+        const std::size_t e = std::min(tasti.find(',', p), tasti.size());
+        const std::string q = tasti.substr(p, e - p);
+        p = e + 1;
+        ComandiBanco c;
+        int x = 0, y = 0, volte = 1;
+        if (q.size() == 1 && q[0] >= '0' && q[0] <= '9') c.mfd_tasto = q[0] == '0' ? 9 : q[0] - '1';
+        else if (q == "su") c.volo.dir_y = -1;
+        else if (q == "giu") c.volo.dir_y = 1;
+        else if (q == "sin") c.volo.dir_x = -1;
+        else if (q == "des") c.volo.dir_x = 1;
+        else if (q == "pagsu") c.bersaglio = -1;
+        else if (q == "paggiu") c.bersaglio = 1;
+        else if (q == "invio") c.conferma = true;
+        else if (q == "esc") c.indietro = true;
+        else if (q == "l") c.laser = true;
+        else if (q == "r") c.volo.riparti = true;
+        else if (q == "o") c.opzioni = true;
+        else if (q == "pausa") c.pausa = true;
+        else if (std::sscanf(q.c_str(), "clic:%d:%d", &x, &y) == 2) c.clic = {ClicSchermo::Tipo::sinistro, x, y};
+        else if (std::sscanf(q.c_str(), "rotella:%d:%d", &x, &volte) == 2) c.clic = {volte > 0 ? ClicSchermo::Tipo::riduci : ClicSchermo::Tipo::ingrandisci, x, 270}, volte = std::abs(volte);
+        else if (q.rfind("scrivi:", 0) == 0) servizi.testo = q.substr(7);
+        else if (std::sscanf(q.c_str(), "aspetta:%d", &volte) != 1) throw std::runtime_error("--tasti: non so premere «" + q + "»");
+        for (int k = 0; k < volte; ++k) {
+            s.passo(c, 1.0 / 60.0);
+            if (c != ComandiBanco{}) s.passo({}, 1.0 / 60.0);
+        }
+    }
+}
+
+// Senza finestra: il quaderno del pilota coi libretti di <cartella>/libretti, quello in uso secondo <cartella>/opzioni.txt (1.14.0)
+int istantanea_quaderno(const std::string& dati, const std::string& file, const std::string& cartella, const std::string& tasti) {
+    static FintoServizi finto;
+    static const Comandi serie = Comandi::carica(dati + "/comandi/comandi.toml");
+    ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
+    m.salva_replay_in(cartella);   // prima: la scheda degli ordini legge da lì le opzioni e lo stato del teatro, come nel gioco in finestra
+    m.apri_scelta();
+    m.usa_comandi(&finto, serie, serie);
+    premi(m, finto, "l" + (tasti.empty() ? std::string{} : "," + tasti));
+    salva(m, file, "ISTANTANEA DEL QUADERNO");
+    return 0;
+}
+
 // Senza finestra, missione: il briefing (s = 0), il volo col pilota di prova fino a s secondi, o il debriefing (s < 0:
 // fino alla fine della missione, al più 15 minuti)
 int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const SceltaVista& vista,
@@ -368,6 +435,9 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         m.imposta_avversario(q);
     }
     m.foglio_regole(foglio_regole_scelto);
+    if (!cartella_replay_scelta.empty()) m.salva_replay_in(cartella_replay_scelta);   // 1.14.0: come nel gioco in finestra: il nastro, il libretto, gli obiettivi
+    m.opzioni_gioco().segno_in_volo = segno_scelto;
+    if (senza_cartoncini_scelto) m.opzioni_gioco().cartoncini = false;
     if (fascicolo_scelto >= 1) m.apri_fascicolo(fascicolo_scelto - 1);   // 1.3.0
     // 0.88: il teatro a un'altra ora (un altro giorno): per vedere gli eventi che escono dal seme in quel giorno, e averli sul nastro
     if (teatro_ore >= 0.0) {
@@ -415,6 +485,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         const int n = static_cast<int>((secondi > 0.0 ? secondi : da_pista ? 3600.0 : compiti ? 1500.0 : 900.0) * 60.0);
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
+        int segnato = -1;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
             ComandiBanco cp = vista.sau ? ComandiBanco{} : ricognizione ? pilota_ric.comandi(m.volo(), m.missione()) : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo(), m.missione());   // 0.88.2: col foglio, per la colonna assegnata
             if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
@@ -439,6 +510,8 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
                     m.volo().prova_bomba_a(x, y);
                 }
             m.passo(cp, 1.0 / 60.0);
+            if (const PossibileInVolo* q = segno_scelto ? m.segno_in_vista() : nullptr; q && q->obiettivo != segnato)   // 1.14.0: quando il cartellino compare
+                segnato = q->obiettivo, std::printf("segno in volo a %.1f s: %s\n", (i + 1) / 60.0, m.catalogo_obiettivi()->obiettivi[static_cast<std::size_t>(segnato)].nome.c_str());
             const auto& im = m.volo().impatti();
             if (i % 10 == 0 && (!m.volo().bombe().empty() || (!im.empty() && m.volo().registrazione().t > m.volo().tempo() - 1.5)))
                 m.disegna(t, 1.0, {});
@@ -465,6 +538,12 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
             if (lente_scelta[2] > 0.0) m.lente_tavolo(lente_scelta[0], lente_scelta[1], static_cast<int>(lente_scelta[2]));
         }
     }
+    if (!tasti_scelti.empty()) {   // 1.14.0
+        static FintoServizi finto;
+        static const Comandi serie = Comandi::carica(dati + "/comandi/comandi.toml");
+        m.usa_comandi(&finto, serie, serie);
+        premi(m, finto, tasti_scelti);
+    }
     salva(m, file, "ISTANTANEA DELLA MISSIONE");
     if (!salva_nastro.empty()) {
         m.registro().salva(salva_nastro);
@@ -487,17 +566,6 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     for (const auto& e : mi.cronologia(m.volo())) std::printf("  %s %s\n", mi.dati().orologio(e.t).c_str(), e.testo.c_str());
     return 0;
 }
-
-// Senza finestra: un joystick finto e i tasti col loro nome, per le pagine dei comandi
-struct FintoServizi final : ServiziIngressi {
-    std::string nome_tasto(int sc) const override { return std::string(sc & ALT_PIU ? "Alt+" : "") + SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU)); }
-    std::vector<StatoDispositivo> dispositivi() const override { return {{"Thrustmaster T.A320 Pilot", {0.1, -0.4, 0.0, 0.6}, std::vector<bool>(17, false), 1, 1}}; }
-    void applica(const Comandi&) override {}
-    void cattura(bool) override {}
-    int tasto_catturato() override { return -1; }
-    bool salva(const Comandi&, const std::string&) override { return true; }
-    bool carica(const std::string&, Comandi&) override { return false; }
-};
 
 // Senza finestra, la regia registrata: fotogrammi a 30 al secondo, k volte la tela, dentro ffmpeg. I tempi di ogni inquadratura in un file a parte, per chi monta
 int regia_video(const std::string& dati, const std::string& file, const std::string& video, const std::string& tempi, int k) {
@@ -623,7 +691,7 @@ int main(int argc, char** argv) {
         std::string cartella_m;
         int giorno_c = 0;
         double ora_c = -1.0;
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea_ord, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, istantanea_t, nastro, salva_nastro, replay;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea_ord, istantanea_q, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, istantanea_t, nastro, salva_nastro, replay;
         double secondi_r = 0.0;
         bool segui = false;
         SceltaVista vista;
@@ -767,6 +835,11 @@ int main(int argc, char** argv) {
                 if (v.size() < 2) throw std::runtime_error("--ric: secondi:tasto[:tasto…]");
                 ric_scelti.push_back({v.front() * 60, std::vector<int>(v.begin() + 1, v.end())});
             }
+            else if (a == "--istantanea-quaderno" && i + 2 < argc) istantanea_q = argv[++i], cartella_replay_scelta = argv[++i];
+            else if (a == "--tasti" && i + 1 < argc) tasti_scelti = argv[++i];
+            else if (a == "--cartella-replay" && i + 1 < argc) cartella_replay_scelta = argv[++i];
+            else if (a == "--segno") segno_scelto = true;
+            else if (a == "--senza-cartoncini") senza_cartoncini_scelto = true;
             else if (a == "--pag-giu" && i + 1 < argc) pag_giu_scelte = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
@@ -948,6 +1021,7 @@ int main(int argc, char** argv) {
             std::printf("%s: situazione %s\n", istantanea_ord.c_str(), nome_gradino(m.situazione()));
             return 0;
         }
+        if (!istantanea_q.empty()) return istantanea_quaderno(dati, istantanea_q, cartella_replay_scelta, tasti_scelti);
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
         if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
         if (!istantanea_t.empty()) return istantanea_tavolo(dati, istantanea_t, nastro, tavolo_scelto);

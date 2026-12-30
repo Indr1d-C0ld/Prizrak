@@ -53,6 +53,8 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         const std::string k = r.substr(0, u), t = r.substr(u + 1);
         double v = 0.0;
         if (k == "aiuti" && leggi_numero(t, 0, 1, v)) o.aiuti = v != 0.0;
+        if (k == "cartoncini" && leggi_numero(t, 0, 1, v)) o.cartoncini = v != 0.0;   // 1.14.0
+        if (k == "segno_in_volo" && leggi_numero(t, 0, 1, v)) o.segno_in_volo = v != 0.0;
         if (k == "uscita_nitida" && leggi_numero(t, 0, 1, v)) o.uscita_nitida = v != 0.0;
         if (k == "tastiera_italiana" && leggi_numero(t, 0, 1, v)) o.tastiera_italiana = v != 0.0;
         if (k == "nome_automatico_ricognizione" && leggi_numero(t, 0, 1, v)) o.nome_automatico_ricognizione = v != 0.0;   // 1.5.0
@@ -126,6 +128,7 @@ void Opzioni::scrivi(const std::string& percorso) const {
       << "\ni_righe=" << grafica.immagine.righe << "\ni_maschera=" << grafica.immagine.maschera << "\ni_curvatura=" << grafica.immagine.curvatura << "\ni_bagliore=" << grafica.immagine.bagliore
       << "\ni_persistenza=" << grafica.immagine.persistenza << "\ni_sbavatura=" << grafica.immagine.sbavatura << "\ni_convergenza=" << grafica.immagine.convergenza << "\ni_vignetta=" << grafica.immagine.vignetta
       << "\ni_rumore=" << grafica.immagine.rumore << "\ni_instabilita=" << grafica.immagine.instabilita << '\n'
+      << "cartoncini=" << cartoncini << "\nsegno_in_volo=" << segno_in_volo << '\n'
       << (numero_valido(libretto) ? "libretto=" + libretto + "\n" : std::string{})
       << regole.in_testo();
 }
@@ -310,6 +313,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     interr(grafica, "", "RIFLESSI SUL VETRO", "GLI MFD ACCESI CHE SI RIFLETTONO SUL TETTUCCIO.", o_.grafica.riflessi);
     interr(grafica, "", "PIOGGIA SUL VETRO", "LE RIGHE D'ACQUA SUL TETTUCCIO.", o_.grafica.pioggia_vetro);
     interr(grafica, "", "IMMAGINI AL SECONDO", "LA RIGA IN ALTO COI F/S E I TEMPI DEL DISEGNO.", o_.grafica.fps);
+    // 1.14.0: gli obiettivi. Valgono subito, e non toccano né il volo né il nastro
+    interr(grafica, "OBIETTIVI", "CARTONCINI AL DEBRIEFING", "LE SPILLE APPENA PRESE, POSATE SUL TAVOLO ACCANTO AL SOMMARIO. SPENTI: C'È IL LIBRETTO CHIUSO, E SI TROVANO LÀ.", o_.cartoncini, "ACCESI", "SPENTI");
+    interr(grafica, "", "SEGNO IN VOLO", "UN CARTELLINO DI QUATTRO SECONDI IN ALTO A DESTRA QUANDO UN OBIETTIVO SAREBBE PRESO SE IL VOLO FINISSE COSÌ. MUTO, MAI SOTTO MINACCIA NÉ A BASSA QUOTA, E SOLO DA QUEL CHE IL PILOTA PUÒ SAPERE.", o_.segno_in_volo, "ACCESO", "SPENTO");
     // l'immagine: i bordi e il tubo. Si vede subito, su questa stessa pagina
     {
         OpzioniImmagine& im = o_.grafica.immagine;

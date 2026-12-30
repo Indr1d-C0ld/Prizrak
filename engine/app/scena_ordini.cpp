@@ -386,6 +386,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     }
     if (!ed_messaggio_.empty()) b7_.disegna(t, mezzo_x(fo), y + (stato_.vuoto() ? 6 : -10), fogli::entro(b7_, ed_messaggio_, fo.w - 36), tinta::MATITA_ROSSA, Allinea::centro);
     b7_.disegna(t, mezzo_x(fo), fo.y + 488, "FRECCE: SITUAZIONE E AVVERSARIO · NUMERI: ORDINE · INVIO: BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
+    fogli::bottone(t, b7_, ordini::LIBRETTO, "LIBRETTO: CLIC QUI O TASTO L", tinta::MATITA_ROSSA);   // 1.14.0
     fogli::bottone(t, b7_, RIGA_OPZIONI, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA);
     fogli::bottone(t, b7_, BOTTONE_VELOCE, "PARTITA VELOCE: 9", tinta::MATITA_ROSSA);
     fogli::bottone(t, b7_, BOTTONE_ADDESTRAMENTO, "ADDESTRAMENTO: A", tinta::MATITA_ROSSA);

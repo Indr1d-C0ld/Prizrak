@@ -65,7 +65,7 @@ void sopra(Campi& c, const std::string& testo) {
 const std::string RIUSCITA = "genere=missione;missione=porta_aperta;gradino=guerra_convenzionale;regole_std=1;ripreso=0;esito=1;fine=rientro;aereo_perso=0;guerra=0;lampada=0";
 const std::string ESERCIZIO = "genere=esercizio;missione=es07;regole_std=1;ripreso=0;esito=1;fine=rientro;aereo_perso=0";
 
-struct Quaderno {
+struct QuadernoProva {
     Libretto l;
     int n = 0;
     void vola(const Campi& c) {
@@ -85,7 +85,7 @@ struct Quaderno {
 };
 
 // Quanti gradi di un obiettivo dà un libretto
-int gradi_presi(const Obiettivo& o, const Quaderno& q) {
+int gradi_presi(const Obiettivo& o, const QuadernoProva& q) {
     Catalogo solo;
     solo.categorie.push_back({"x", "X", 1});
     solo.obiettivi.push_back(o);
@@ -230,12 +230,12 @@ const std::vector<Testimone>& testimoni() {
 }
 
 // Un libretto che porta l'obiettivo proprio alla soglia; `guasto`, messo sull'ultimo volo, lo fa mancare. `giusto` = false: appena sotto, senza guasto
-Quaderno libretto_di(const Testimone& t, double soglia, bool giusto, const std::string& guasto) {
+QuadernoProva libretto_di(const Testimone& t, double soglia, bool giusto, const std::string& guasto) {
     using T = Testimone;
     const bool scuola = !t.volo.empty() && t.volo[0] == '@';
     const std::string base = scuola ? ESERCIZIO : RIUSCITA, suo = scuola ? t.volo.substr(1) : t.volo;
     const auto con = [&](const std::string& v) { return t.campo + "=" + v; };
-    Quaderno q;
+    QuadernoProva q;
     const int n = static_cast<int>(soglia);
     switch (t.modo) {
         case T::voli:
@@ -499,7 +499,7 @@ TEST_CASE("obiettivi 1.10.0: regole cambiate, volo ripreso, editor, escalation, 
     const Catalogo due = Catalogo::da_testi({{"c.toml", "[categoria]\nid = \"a\"\nnome = \"A\"\nordine = 1\n[[singolo]]\nid = \"x\"\nnome = \"X\"\ntesto = \"T\"\nvoli = \"riuscite\"\n"
                                                       "condizioni = [\"fuoco_subito >= 1 oppure illuminato_s >= 10\"]\n"}});
     const auto una_meta = [&](const std::string& campi) {
-        Quaderno q;
+        QuadernoProva q;
         q.vola(RIUSCITA, campi);
         return gradi_presi(due.obiettivi[0], q);
     };
@@ -509,7 +509,7 @@ TEST_CASE("obiettivi 1.10.0: regole cambiate, volo ripreso, editor, escalation, 
     CHECK(una_meta("fuoco_subito=0;illuminato_s=9") == 0);
     CHECK(una_meta("") == 0);
     // una guerra convenzionale non si allarga: lì uno scoppio fuori dalla zona o un sito protetto pesano sul voto, non cancellano il volo
-    Quaderno g;
+    QuadernoProva g;
     g.vola(RIUSCITA, "scarto_b_s=1;scoppi_fuori=1;protetti=1");
     CHECK(gradi_presi(*catalogo().trova("sull_attimo"), g) == 1);
 }
@@ -517,7 +517,7 @@ TEST_CASE("obiettivi 1.10.0: regole cambiate, volo ripreso, editor, escalation, 
 TEST_CASE("obiettivi 1.10.0: le strisce: un volo valido che non va le spezza, uno non valido non conta; la partita cancellata sì") {
     const Obiettivo& o = *catalogo().trova("cinque_di_fila");
     const auto dopo_quattro = [&](const std::string& in_mezzo, int ancora) {
-        Quaderno q;
+        QuadernoProva q;
         for (int i = 0; i < 4; ++i) q.vola(RIUSCITA, "voto=5");
         if (!in_mezzo.empty()) q.vola(RIUSCITA, "voto=5", in_mezzo);
         for (int i = 0; i < ancora; ++i) q.vola(RIUSCITA, "voto=5");
@@ -536,7 +536,7 @@ TEST_CASE("obiettivi 1.10.0: le strisce: un volo valido che non va le spezza, un
 }
 
 TEST_CASE("obiettivi 1.10.0: quanto su quanto, le righe nuove nell'ordine dei voli, e un ricalcolo che non aggiunge niente") {
-    Quaderno q;
+    QuadernoProva q;
     q.vola(RIUSCITA, "oltre_s=400;emesso_oltre_s=0;ombra_bassa_s=300;mai_visto_m=20000;illuminato_s=0;km=600");
     q.vola(RIUSCITA, "oltre_s=400;emesso_oltre_s=0;ombra_bassa_s=450;mai_visto_m=25000;illuminato_s=0;km=500");
     const auto stato = [&](const Valutazione& v, const std::string& id) { return v.stati[static_cast<std::size_t>(catalogo().trova(id) - catalogo().obiettivi.data())]; };
@@ -591,7 +591,7 @@ TEST_CASE("obiettivi 1.10.0: un preso resta preso: la soglia che sale, il volo r
     const auto con = [&](const std::string& gradi, const std::string& id) {
         return Catalogo::da_testi({{"c.toml", testa + "[[serie]]\nid = \"" + id + "\"\nnome = \"X\"\ntesto = \"T\"\ncondizioni = [\"voto = 5\"]\ngradi = [" + gradi + "]\n"}});
     };
-    Quaderno q;
+    QuadernoProva q;
     q.vola(RIUSCITA, "voto=5");
     Libretto l = q.l;
     const Valutazione v = valuta(con("1, 2, 3", "x"), l);
@@ -658,7 +658,7 @@ TEST_CASE("obiettivi 1.10.0: le condizioni di un volo in corso: soddisfatte, anc
     CHECK(stato("mai_stato_qui", true).stato == S::soddisfatta);
     CHECK(stato("mai_stato_qui", true).regge);
     CHECK(stato("antenne_mute", true).stato == S::perduta);
-    Quaderno q;
+    QuadernoProva q;
     q.l.righe.push_back(in_riga(f));
     q.l.stato = Libretto::Stato::buono;
     for (const Obiettivo& o : catalogo().obiettivi) {

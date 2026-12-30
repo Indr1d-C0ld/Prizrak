@@ -180,6 +180,7 @@ TEST_CASE("d93 0.104.1: la Beryoza spenta non dice niente: né la riga AGG, né 
         CHECK(v->strumenti().spo_contatto);
         CHECK(v->strumenti().spia_pericolo);
         CHECK(v->in_pericolo());
+        CHECK(v->allarme_in_cabina());
         CHECK(scritta_hud(*v, "AGG "));
         CHECK(v->lettura("spo15").find("TI HA AGGANCIATO") != std::string::npos);
         // spenta all'interruttore: il pannello è nero (sempre), e niente altro viene da lei
@@ -195,6 +196,15 @@ TEST_CASE("d93 0.104.1: la Beryoza spenta non dice niente: né la riga AGG, né 
         CHECK(v->in_pericolo() == (!regola || v->avionica().grave() || v->sistemi().grave(v->aereo())));
         CHECK(scritta_hud(*v, "AGG ") == !regola);
         CHECK((v->lettura("spo15") == "SPO-15: SPENTA O GUASTA, NON DICE NIENTE") == regola);
+        // 1.14.0: il segno in volo aspetta solo quello che si vede in cabina. Finito l'avviso sull'HUD l'HPI ci tiene ancora, ma con la Beryoza muta il pilota
+        // non lo sa, e `allarme_in_cabina` nemmeno
+        int k = 0;
+        for (; k < 60 * 10 && v->avviso_in_vista(); ++k) v->passo({}, DT_D);
+        MESSAGE("l'avviso sull'HUD finisce dopo ", k / 60.0, " s; avvisatore di lancio ", v->avviso_lancio());
+        REQUIRE(agganciato(*v));
+        REQUIRE_FALSE(v->avviso_in_vista());
+        REQUIRE_FALSE(v->avviso_lancio());
+        CHECK(v->allarme_in_cabina() == !regola);
     }
 }
 

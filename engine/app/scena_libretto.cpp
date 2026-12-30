@@ -13,6 +13,7 @@
 #include <filesystem>
 
 #include "scena_replay.hpp"
+#include "segno_volo.hpp"
 
 namespace prizrak {
 
@@ -46,8 +47,12 @@ FattiSortita ScenaMissione::fatti_adesso() const {
     return raccogli({}, fatti ? &*fatti : nullptr, volo_->esito_prove().negabilita);
 }
 
+// Per la pausa e il segno, che li chiedono di continuo. Il giudizio (raccogli_fatti) rifà la firma di tutto il volo e a mezz'ora costa secondi: ne vengono
+// solo campi che in volo non si sanno, e che qui si tolgono comunque
+FattiSortita ScenaMissione::fatti_del_pilota() const { return missione_ ? solo_noti(raccogli({}, nullptr, volo_->esito_prove().negabilita)) : FattiSortita{}; }
+
 // Il libretto si fissa al decollo (e quando si riprende un nastro in mano): cambiarlo dopo vale dal volo dopo
-void ScenaMissione::fissa_libretto() { numero_libretto_ = cartella_replay_.empty() ? std::string{} : libretto_in_uso(cartella_libretti(), opzioni_.libretto); }
+void ScenaMissione::fissa_libretto() { segno_da_capo(), numero_libretto_ = cartella_replay_.empty() ? std::string{} : libretto_in_uso(cartella_libretti(), opzioni_.libretto); }
 
 void ScenaMissione::scrivi_libretto(const std::string& quando) {
     nel_libretto_ = false;
@@ -124,7 +129,7 @@ void ScenaMissione::gioco_chiuso(double attesa_s) {
         segna_obiettivi(true);   // 1.10.0: il volo del debriefing da cui si era aperto
         return;
     }
-    if (fase_ == Fase::debriefing) segna_obiettivi(true);   // 1.10.0: al tavolo non si torna più
+    if (fase_ == Fase::debriefing || (fase_ == Fase::quaderno && torna_da_quaderno_ == Fase::debriefing)) segna_obiettivi(true);   // 1.10.0: al tavolo non si torna più
     if (!missione_ || !(fase_ == Fase::volo || (fase_ == Fase::opzioni && torna_da_opzioni_ == Fase::volo))) return;
     fase_ = Fase::volo;
     in_pausa_ = false;

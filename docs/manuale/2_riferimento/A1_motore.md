@@ -285,6 +285,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 1.11.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: sei viste ricomposte per tutta la tela (nodo 113). Solo disegno e posto dei comandi. Nessuna regola nuova |
 | 1.12.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i fogli prima del volo ricomposti per tutta la tela (nodo 114), il calendario oltre novembre (D106). Nessuna regola nuova |
 | 1.13.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i fogli dopo il volo, l'editor, la vista divina e il banco di prova ricomposti per tutta la tela (nodo 115). Solo disegno. Nessuna regola nuova |
+| 1.14.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: il quaderno del pilota (nodo 120) legge i libretti; cartoncini, pausa e segno in volo leggono i fatti e disegnano. Provata col quaderno aperto e mai aperto, col segno acceso e spento. Nessuna regola nuova |
 | 0.104.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i piccoli difetti della rilettura (regola `d93_01041`, `docs/09` D93). La sigla dell'SPO-15 e la Beryoza spenta sono disegno e suono; il generatore della sezione A cade con il suo HPI, sotto la stessa KAB. Invariati anche «Cavalleria a terra», il nodo 74 coi danni veri, «Cintura nord» nei due gradini e «Lauda»; il nastro rigiocato come 0.104.0 non diverge |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro

@@ -363,6 +363,9 @@ public:
     enum class Fermo { no, sosna, pista_amica, pista_nemica, fuori };
     // Nodo 61: la pancia, lo scarico, l'eiezione
     bool in_pericolo() const;                                  // agganciato o grave: la stessa spia PERICOLO
+    // 1.14.0: qualcosa che il pilota ha davanti adesso: un contatto sulla Beryoza che funziona, la spia PERICOLO, ПУСК, un avviso sull'HUD. Un radar che
+    // ci segue senza che lei lo senta qui non c'è: dalla cabina non si sa
+    bool allarme_in_cabina() const;
     bool beryoza_funziona() const;                             // 0.104.1 (regola d93_01041): accesa e sana; a regola spenta sempre
     std::string sigla_spo15(const Contatto& c) const;          // 0.104.1: la sigla del tipo sul pannello dell'SPO-15
     int acqua_classe() const { return acqua_classe_; }         // −1 non è toccata; 0 buono, 1 duro; il resto è uno schianto (dossier 24 §P2)
@@ -580,6 +583,7 @@ public:
     int marca_guida() const { return marker_; }   // 0 niente, 1 esterno, 2 interno
     std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
     // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
+    bool avviso_in_vista() const { return avviso_s_ > 0.0; }   // 1.14.0: c'è una riga d'avviso sull'HUD
     void prova_avviso(const std::string& s) { avviso_ = s, avviso_s_ = 4.0, avviso_breve_.clear(); }
     // 0.84.3 (regola radio_0843): la riga della frase pronta sul canale di soccorso, come la scrive l'HUD («121,5: WILCO»); vuota se la leva
     // SOCCORSO non è su trasmissione o la radio è spenta. E le righe corte dell'avviso di adesso (vuote se l'avviso va a capo da sé)

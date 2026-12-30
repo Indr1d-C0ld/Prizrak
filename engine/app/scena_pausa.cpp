@@ -91,6 +91,7 @@ void ScenaMissione::disegna_pausa(Tela& t) {
     const auto righe = fogli::a_capo_punti(b7_, carico_in_parole(carico_), 116);
     for (std::size_t i = 0; i < righe.size() && i < 3; ++i) b7_.disegna(t, destra(d) - 8, y + 10 * static_cast<int>(i), i == 2 && righe.size() > 3 ? righe[i] + "..." : righe[i], fogli::tinta8(NERI + 7), Allinea::destra);
     b7_.disegna(t, mezzo_x(fo), fondo(fo) - 25, "FRECCE E INVIO, O CLIC · IL VOLO È FERMO E IL NASTRO ASPETTA", fogli::tinta8(NERI + 6), Allinea::centro);
+    disegna_possibili(t);   // 1.14.0
 }
 
 void ScenaMissione::comandi_pausa(const ComandiBanco& c) {

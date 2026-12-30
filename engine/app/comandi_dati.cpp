@@ -108,7 +108,7 @@ const std::vector<VoceAzione>& catalogo_azioni() {
         {A::modo_vicino, "COMBATTIMENTO VICINO: VS, OPT, SHLEM, FI0 IN CICLO", "VICINO", "ARMI"}, {A::griglia, "GRIGLIA DELL'HUD", "GRIGLIA", "ARMI"},
         {A::iff, "INTERROGAZIONE IFF: EMETTE", "IFF", "ARMI"},
         {A::grilletto_arma, "GRILLETTO DELLA CLOCHE, TENUTO: IL CANNONE SE IL VPU È INSERITO, SE NO LANCIO O SGANCIO", "GRILL. ARMA", "ARMI"},
-        {A::baie, "BAIE APERTE O CHIUSE", "BAIE", "ARMI"}, {A::sgancio, "SGANCIO", "SGANCIO", "ARMI"}, {A::laser, "LASER", "LASER", "ARMI"},
+        {A::baie, "BAIE APERTE O CHIUSE", "BAIE", "ARMI"}, {A::sgancio, "SGANCIO", "SGANCIO", "ARMI"}, {A::laser, "LASER; ORDINI E DEBRIEFING: IL LIBRETTO", "LASER LIBRETTO", "ARMI"},
         {A::sportello, "SPORTELLO DEL CANNONE", "SPORTELLO", "ARMI"},
         {A::torretta, "TORRETTA FUORI O DENTRO", "TORRETTA", "TORRETTA"},
         {A::brandeggio_su, "MIRA SU", "MIRA SU", "TORRETTA"}, {A::brandeggio_giu, "MIRA GIÙ", "MIRA GIÙ", "TORRETTA"},

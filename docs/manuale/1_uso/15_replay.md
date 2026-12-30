@@ -4,7 +4,7 @@
 temporale, velocità e salti, il cockpit e la vista esterna nel replay, la ripresa del volo da un istante (nodo 8 del motore,
 versione 0.8.1, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Dalla 0.96.0 la striscia della radio
 (§15.4); dalla revisione del 12/12/2026 la scheda della missione letta in memoria dal nastro (§15.1). Riletto contro la 0.104.0. Dalla 1.6.0 il nastro scrive
-che cosa vuol dire un clic, non dov'era (§15.4, §15.5). Dalla 1.9.0 il volo chiuso con la finestra si salva (§15.1), quello chiuso dalla pausa si rivede fino in fondo (§15.6) e ogni volo lascia una riga nel **libretto** (§15.8).
+che cosa vuol dire un clic, non dov'era (§15.4, §15.5). Dalla 1.9.0 il volo chiuso con la finestra si salva (§15.1), quello chiuso dalla pausa si rivede fino in fondo (§15.6) e ogni volo lascia una riga nel **libretto** (§15.8), che dalla 1.14.0 si sfoglia nel gioco con gli obiettivi (§15.9).
 Riferimenti: visione §5.4 e §10.4, concept 02 §4.5, dossier 06.*
 
 Il replay è il modo per capire perché vi hanno visti, o perché non vi hanno visti. Non è un filmato: è **lo stesso volo
@@ -193,14 +193,62 @@ Un clic pesa poco di più di prima: da 1 a circa 30 byte, secondo che cosa fa. I
 
 Un nastro della 1.6.0 non si apre con una versione di prima.
 
-## 15.8 Il libretto del pilota (*versione 1.9.0*)
+## 15.8 Il libretto del pilota (*versione 1.9.0; nel gioco dalla 1.14.0*)
 
-Ogni volo che finisce lascia una riga in un file di testo, il libretto di chi vola, in `replay/libretti/`: missioni, esercizi, volo libero, partite veloci e missioni dell'editor. Per ora il libretto si legge solo dalla riga di comando (sotto): le
-pagine da sfogliare nel gioco, con le statistiche e gli obiettivi, vengono dopo. Gli obiettivi presi sono scritti qui dentro dalla 1.10.0 (§15.9). I voli fatti prima della 1.9.0 non ci sono.
+Ogni volo che finisce lascia una riga nel libretto di chi vola: missioni, esercizi, volo libero, partite veloci e missioni dell'editor. Dalla 1.14.0 si sfoglia nel gioco, come un quaderno aperto sul tavolo. I voli fatti prima
+della 1.9.0 non ci sono.
 
-![Il libretto come sarà, bozzetto](../../immagini/obiettivi/libretto.png)
+**Come si apre.** `L`, o la voce LIBRETTO in fondo alla scheda degli ordini; `L` anche dal debriefing. `L` lo richiude e vi riporta dov'eravate; `Esc` torna indietro d'un passo. In volo `L` resta il laser, e il quaderno non c'è. Finché il
+gioco è aperto, il quaderno ricorda la pagina a cui eravate.
 
-*Un bozzetto del quaderno che verrà: nel gioco non c'è ancora, e i numeri sono inventati.*
+**Come si usa.** Tutto con la tastiera o tutto col mouse; in fondo ci sono i tasti della pagina.
+
+| Tasto | Che cosa fa |
+|---|---|
+| `1`, `2`, `3` | le linguette LIBRETTO, STATISTICHE, OBIETTIVI |
+| Frecce | scelgono; la scelta ha una cornice a matita rossa |
+| `Invio`, o un clic | apre quello che è scelto: la scheda di una sortita, le sortite di un numero, la sortita di un obiettivo |
+| `PagSu`, `PagGiù` | il foglio, la categoria, o una pagina d'elenco; anche la rotella fa scorrere gli elenchi |
+| `4` | nelle statistiche quali sortite contano; negli obiettivi quali si vedono |
+| `5` | PERSONALI o TUTTI I LIBRETTI |
+| `0` | il titolare: di chi è il libretto |
+| `R` | rivede il nastro della sortita scelta, se c'è ancora; alla fine si torna qui |
+| `Esc`; `L` | indietro d'un passo; chiude il quaderno |
+
+![Il libretto nel gioco](../../immagini/quaderno/libretto.png)
+
+*Le figure di questo capitolo vengono da libretti d'esempio: li hanno volati i piloti di prova del gioco, non una persona.*
+
+**A sinistra** il titolare, le ore per condizione (di giorno, di notte, oltre il confine, basso, in traccia) divise fra missioni, esercizi e volo libero, i conti, e durata e voto delle ultime venti sortite. **A destra** il registro intero, dalla più
+recente: data, missione, durata, esito, voto, negabilità, tempo in traccia. I segni: `A` regole di volo cambiate, `R` ripreso da un replay, `T` passato dal tavolo luminoso; una stella se quel volo ha dato un obiettivo.
+
+**La scheda di una sortita** (`Invio` su una riga) dice tutto quello che la riga registra. **«—» non è zero**: vuol dire che quel volo non lo dice, perché lì non aveva senso.
+
+![La scheda di una sortita](../../immagini/quaderno/scheda.png)
+
+**Le statistiche** sono tre fogli, quattro se i libretti sono più d'uno.
+
+| Foglio | Che cosa c'è |
+|---|---|
+| **VOLO E MEZZO** | ore, distanze, quote, velocità, carico, ritorni, rifornimento; a destra le macchine del reparto |
+| **MISSIONI** | per ogni ordine quante volte, l'esito, il voto e la negabilità migliori; a destra tutte le prove di quella scelta |
+| **ARMI E AVVERSARI** | per ogni arma quante lasciate, quante a segno, lo scarto mediano e il migliore; cannone e contromisure; i radar che vi hanno tenuti e quanto vicino ci siete passati senza essere visti; chi vi ha sparato; negabilità, e quanto vi hanno visto |
+| **PILOTI** | gli stessi numeri, un libretto accanto all'altro |
+
+![Armi e avversari](../../immagini/quaderno/statistiche.png)
+
+- **Ogni numero porta alle sue sortite**: `Invio` o un clic aprono l'elenco dei voli che lo fanno, e da lì la scheda di ognuno. L'elenco dice anche quanti voli quel numero non lo registrano, e quanti restano fuori dal conto: per esempio il carico massimo non guarda i voli in cui l'aereo è andato perso, perché ci sarebbe dentro l'urto.
+- `4` sceglie quali sortite contano: tutte, quelle di una situazione, l'addestramento, quelle con le regole cambiate. I voli ripresi da un replay non entrano mai: hanno due righe a parte nel libretto.
+- `5` passa da un libretto alla **somma di tutti quelli di questo computer**. Non c'è rete.
+- **Le macchine sono del reparto, non del pilota**: quattro, le stesse per tutti, come la guerra. Con un altro libretto cambiano solo le sortite e le ore scritte accanto.
+- Le vittorie aeree e i mezzi distrutti stanno in fondo, in piccolo. I civili colpiti si scrivono sempre.
+
+**Il titolare** (`0`). L'elenco dei libretti di questo computer, con sortite e ore: se ne sceglie uno, se ne comincia uno nuovo, si scrive o si cambia il nome. Al più 24 lettere, di qualunque alfabeto; se il nome non va bene il quaderno dice perché. La prima volta che
+aprite un libretto senza nome il nome si chiede, e si può lasciare vuoto. Si cambia pilota solo a terra; un volo appena finito, e il suo tavolo luminoso, restano di chi ha volato.
+
+![Il titolare](../../immagini/quaderno/titolare.png)
+
+**Un volo col tavolo luminoso ancora da chiudere** (capitolo 8) sta nel registro, ma senza esito, voto e obiettivi, e non entra nei conti: lo decide il vostro rapporto.
 
 **Che cosa c'è in una riga.** Data e ora, missione, situazione e avversario; com'è finita, esito, voto, negabilità; durata, notte, tempo oltre il confine e in traccia, e di quale tipo di radar; quote, velocità,
 quanto siete stati bassi, quanto avete emesso; com'è andato l'atterraggio; per ogni arma quante sganciate, quante a segno e di quanto hanno sbagliato; cannone, contromisure, chi vi ha sparato; ricognizione e tavolo
@@ -213,7 +261,7 @@ cambiate dalle opzioni ci sono, e sono segnati.
 **Il tavolo luminoso** (capitolo 8). La riga si scrive appena il volo finisce, prima che guardiate le foto. Se poi al tavolo il giudizio cambia, il gioco ne aggiunge una seconda con quel che è cambiato, e nei totali
 vale quella.
 
-**Come si legge.**
+**A gioco chiuso.** Il libretto è un file di testo in `replay/libretti/`.
 
 ```bash
 engine/build/prizrak --libretto
@@ -222,7 +270,7 @@ engine/build/prizrak --libretto copia_del_libretto.txt
 
 Stampa i voli, uno per riga, e i totali: ore di giorno, di notte e oltre il confine, esiti, voti, per genere e per missione. Non apre il gioco e non scrive niente. Il file è testo, e si legge anche con un editor.
 
-**Un libretto per nome.** Se in casa si vola in più d'uno, ognuno può avere il suo. A gioco chiuso:
+**Un libretto per nome.** Se in casa si vola in più d'uno, ognuno può avere il suo. Si sceglie nel quaderno, o a gioco chiuso:
 
 ```bash
 engine/build/prizrak --pilota "Falco"
@@ -233,7 +281,7 @@ engine/build/prizrak --pilota "Falco"
 - Al più 24 lettere, di qualunque alfabeto, spazi compresi; non serve che sia il nome vero. Il gioco dice che cosa ha fatto; se il nome non va bene dice perché, e non cambia niente.
 - `--libretto` stampa quello in uso, e sotto l'elenco degli altri con sortite e ore.
 
-Un volo è di chi era in uso **al decollo**. Il teatro, le opzioni e i nastri restano in comune: la guerra è una sola. Una casella per il nome nel gioco verrà col quaderno.
+Un volo è di chi era in uso **al decollo**. Il teatro, le opzioni e i nastri restano in comune: la guerra è una sola.
 
 **Copiarlo, spostarlo, cancellarlo.** È un file per pilota, col nome scritto dentro: si copia dove volete, si rimette in `replay/libretti/`, si cancella per ricominciare da zero. Non cambiategli il numero: è così che il gioco ricorda qual è in uso. Una **guerra nuova** (capitolo 12) e una versione nuova del gioco non lo
 toccano. Resta sul vostro computer: il gioco non lo manda a nessuno, e dentro non ci sono cartelle né il nome dell'utente del sistema.
@@ -246,11 +294,26 @@ sola lettura, il debriefing si apre lo stesso e la riga manca. Un libretto di un
 Il gioco tiene 184 obiettivi: 42 serie in tre gradi, bronzo, argento e oro, e 58 singoli. Premiano **come** volate: non farsi vedere, non lasciare prove, portare a casa le informazioni, l'aereo e le armi. Nessuno conta gli
 aerei abbattuti, i mezzi distrutti o i morti. I loro numeri sono una proposta di gioco e potranno cambiare; quello che avete preso resta vostro.
 
-**Per ora si vedono solo dalla riga di comando.** Il gioco li valuta e li scrive nel libretto, ma non lo dice ancora: l'avviso sul tavolo del debriefing, le spille e la pagina del quaderno vengono dopo.
+**Dove si vedono** (*dalla 1.14.0*). Nella terza pagina del quaderno (§15.8), e sul tavolo del debriefing quando ne prendete uno.
 
-![Le spille degli obiettivi](../../immagini/obiettivi/spille_pubblico.png)
+![La pagina degli obiettivi](../../immagini/quaderno/obiettivi.png)
 
-*Le spille degli obiettivi, coi venti nascosti coperti. Sono pronte, ma il gioco non le mostra ancora.*
+A sinistra le categorie, in mezzo le spille, a destra la scheda di quella scelta: la condizione intera, i gradi con la data e la sortita, a che punto siete. Se un volo recente non è bastato, dice **quale condizione mancava, coi numeri di quel volo**. `4` gira fra tutti, presi, da prendere
+e **i più vicini**; `Invio` su una spilla presa apre la sortita che l'ha data. Con TUTTI I LIBRETTI si vede quanti piloti ce l'hanno.
+
+**Al debriefing** i nuovi si posano come **cartoncini** sul tavolo, accanto al sommario, col rumore della carta: la spilla, il nome, che cosa chiedeva. Al più tre, uno dopo l'altro, poi «E ALTRI 2». Non chiedono niente: un clic, o `L`, porta alla spilla. Se non ce ne sono, lì c'è il libretto
+chiuso, con una riga su quel volo. Dopo una ricognizione vengono dopo il tavolo luminoso.
+
+![I cartoncini al debriefing](../../immagini/quaderno/cartoncini.png)
+
+**In pausa** una lastra sotto il menù dice gli obiettivi ancora possibili in quel volo, i più vicini prima. Usa solo quello che potete sapere dalla cabina: se vi hanno in traccia, o com'è andata la missione, lì non c'è scritto.
+
+![Gli obiettivi ancora possibili, in pausa](../../immagini/quaderno/pausa.png)
+
+**In volo**, di serie, niente. Chi lo vuole accende **SEGNO IN VOLO** (OPZIONI, GRAFICA): un cartellino di quattro secondi in alto a destra, muto e senza colori, quando un obiettivo sarebbe preso **se il volo finisse così**. Aspetta che da dieci secondi non abbiate davanti
+niente: un contatto della Beryoza, la spia PERICOLO, l'avvisatore di lancio, un avviso sull'HUD; e non viene sotto i 300 m sul suolo. Fra un cartellino e l'altro passano altri dieci secondi. Sopra il teatro la Beryoza sente quasi sempre qualcuno, perciò compare di rado, e spesso solo quando si torna. **Non vuol dire che nessuno vi segue**: guarda la cabina, non i radar, e può venire anche con una traccia addosso che la Beryoza non sente. Per gli obiettivi che dipendono da cose che il pilota non può sapere non viene mai.
+
+![Il segno in volo](../../immagini/quaderno/segno_in_volo.png)
 
 **Le spille.** Ogni obiettivo ne ha una smaltata. La **forma** è la categoria: tondo per l'ombra, scudo per la negabilità, quadrato smussato per la ricognizione, disco con le ali per il volo, rombo per la rotta, esagono per le armi, ottagono
 per la casa, stendardo per l'addestramento, rettangolo ad angoli tagliati per gli ordini, bordo smerlato per il mondo, bordo raggiato per il reparto. Il **metallo** è il grado: bronzo, argento, oro; acciaio brunito col filo d'oro per gli
@@ -427,7 +490,6 @@ vostro risultato migliore, e più è basso meglio è.
 ## 15.10 Che cosa non c'è ancora
 
 - La camera libera e le camere sui mezzi nemici; per ora c'è la vista esterna del capitolo 2.
-- Il libretto, le statistiche e gli obiettivi nel gioco: per ora solo il file, `--libretto` (§15.8) e `--obiettivi` (§15.9). L'avviso di un obiettivo preso non c'è.
 - I segnalibri e il codice partita: il seme è quello dello scenario. Un codice c'è solo per la partita veloce (capitolo 14, §14.1); dalla 0.70 il nastro di una missione che non è del gioco porta con sé il suo file (§14.4).
 - La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
 - L'immagine del registratore nel debriefing è quella del volo: rivederlo non la cambia.

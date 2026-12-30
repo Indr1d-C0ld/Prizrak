@@ -5838,6 +5838,10 @@ bool VoloProva::in_pericolo() const {
     return false;
 }
 
+bool VoloProva::allarme_in_cabina() const {
+    return in_pericolo() || avviso_in_vista() || avviso_lancio() || (difesa_ && beryoza_funziona() && !difesa_->beryoza().empty());
+}
+
 void VoloProva::acqua_primo_contatto() {
     // Dossier 24 §P2. Il muso alto e piano: 3–5 g, salta, 100–200 m. Muso giù o caduta forte: 8–12 g. Le ruote fuori lo capovolgono
     const auto& s = aereo_.stato();

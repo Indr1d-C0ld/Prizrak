@@ -177,13 +177,6 @@ char32_t minuscola(char32_t c) {
     return c;
 }
 
-std::string ore_e_minuti(double ore) {
-    const long m = std::lround(ore * 60.0);
-    char b[32];
-    std::snprintf(b, sizeof b, "%ld:%02ld", m / 60, m % 60);
-    return b;
-}
-
 }  // namespace
 
 std::optional<std::string> nome_valido(const std::string& nome, std::string* perche) {
@@ -606,6 +599,13 @@ TotaliLibretto totali(const Libretto& l) {
         q->ultimo_voto = voto;
     }
     return t;
+}
+
+std::string ore_e_minuti(double ore) {
+    const long m = std::lround(ore * 60.0);
+    char b[32];
+    std::snprintf(b, sizeof b, "%ld:%02ld", m / 60, m % 60);
+    return b;
 }
 
 std::string in_colonna(std::string s, std::size_t n) {

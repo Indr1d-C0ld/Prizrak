@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.104.1 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); le versioni dopo non aggiungono tasti (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.104.1 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); alla 1.14.0 `L` a terra apre il quaderno del pilota (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -60,7 +60,7 @@ tastierino sono il campo della torretta. La mascherina, con le scritte italiane,
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
 | `B` | `baie` | baie aperte o chiuse (2,5 s) |
-| `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo |
+| `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo. *Dalla 1.14.0*, sulla scheda degli ordini e nel debriefing apre il **quaderno del pilota**, e lì lo chiude (sotto, «Nel quaderno del pilota») |
 | `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude. Dalla 0.77 lancia anche le guidate: Kh-29T e KAB-500Kr col cercatore agganciato e le baie già aperte da voi, la KAB-1500L come la KAB-500L, la Kh-58 col radar agganciato in ПРГ, che apre e richiude le baie da sé (capitolo 9, §9.13) Dalla 0.81 i missili aria-aria: con R-73 e R-60M la prima pressione porta fuori il trapezio e la seconda, col cercatore agganciato, lancia; con l'R-27R, radar in РНП, apre le baie e lancia (§9.17.2) |
 | `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; dalla 0.79 spara finché è tenuto, secondo il modo (§9.15). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
@@ -264,6 +264,27 @@ Gli stessi tasti di sempre, con un uso nuovo fuori dal volo: nessun tasto e ness
 
 Da riga di comando (non sono tasti): `--rientro <1–5>`, `--tavolo <file.tav>`, `--tavolo-foto <r>,<n>`, `--lente <u>,<v>,<x>`, `--interprete` con `--istantanea-debriefing`, e `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` (volume 2, §E6).
 
+## Nel quaderno del pilota (capitolo 15, §15.8; dalla 1.14.0)
+
+Si apre a terra: dalla scheda degli ordini e dal debriefing. Sono i tasti di sempre, con un altro significato; se li cambiate nelle opzioni, cambiano anche qui.
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| `L` | `laser` | apre e chiude il quaderno; anche col clic su LIBRETTO, in fondo alla scheda degli ordini, sul libretto o sui cartoncini del debriefing, e su L: CHIUDE |
+| `1`, `2`, `3` | `mfd_tasto_1`…`mfd_tasto_3` | LIBRETTO, STATISTICHE, OBIETTIVI |
+| `4` | `mfd_tasto_4` | statistiche: quali sortite contano; obiettivi: tutti, presi, da prendere, i più vicini |
+| `5` | `mfd_tasto_5` | PERSONALI o TUTTI I LIBRETTI |
+| `0` | `mfd_tasto_10` | il titolare: scegliere, cominciare o nominare un libretto |
+| Frecce | `dir_x`, `dir_y` | scelgono; tenute, ripetono |
+| `PageUp`, `PageDown` | `bersaglio_prima`, `bersaglio_dopo` | foglio, categoria, o una pagina d'elenco |
+| `Invio`, clic | `conferma` | apre quello che è scelto |
+| `R` | `riparti` | rivede il nastro della sortita scelta; `Esc` nel replay riporta alla sua scheda |
+| Rotella | | scorre l'elenco sotto il mouse |
+| `Esc` | `esci` | indietro d'un passo; dalla prima pagina chiude |
+| tasti che scrivono, `Invio`, `Backspace`, `Esc` | | solo mentre si scrive il nome: scrivono, confermano, cancellano, lasciano com'era |
+
+Da riga di comando (non sono tasti): `--istantanea-quaderno <immagine> <cartella dei replay>` con `--tasti <a,b,…>` (volume 2, §E6).
+
 ## Nel replay (capitolo 15)
 
 Gli stessi tasti, con un altro significato.
@@ -279,7 +300,7 @@ Gli stessi tasti, con un altro significato.
 | `M`, clic su un radar | sceglie il radar |
 | Clic sulla linea temporale | porta a quell'istante |
 | `R` | riprende il volo da quell'istante |
-| `Esc` | torna al debriefing; se il replay è stato aperto da un file, esce |
+| `Esc` | torna al debriefing, o alla scheda della sortita se è stato aperto dal quaderno; se il replay è stato aperto da un file, esce |
 
 ## Gamepad e joystick
 
@@ -393,5 +414,7 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *1.12.0 (nodo 114, «Prima del volo»): nessun tasto nuovo, cambiato o spostato, nessun bit sul nastro. I bottoni dei fogli a terra sono gli stessi, in posti nuovi. Il destro tenuto, che nel briefing sposta la carta, sulla foto del fascicolo aperto fa scorrere la foto, se è più larga della sua finestra (capitolo 8, §8.4).*
 
 *1.13.0 (nodo 115, «Dopo il volo»): nessun tasto nuovo, cambiato o spostato, nessun bit sul nastro. Al tavolo, nel debriefing, nell'editor e nella vista divina i bottoni sono gli stessi, in posti nuovi. Gli strumenti del tavolo restano in vista mentre si fa una marca, e lì si possono toccare anche col mouse.*
+
+*1.14.0 (nodo 120, «Il quaderno del pilota»): nessuna azione nuova nel catalogo dei comandi, nessun bit sul nastro. `L` (`laser`), che a terra non faceva niente, sulla scheda degli ordini e nel debriefing apre il quaderno e nel quaderno lo chiude; in volo resta il laser. Le voci LIBRETTO e OPZIONI stanno affiancate in fondo alla scheda degli ordini. Dentro valgono i tasti della tabella «Nel quaderno del pilota». La **mascherina** scrive LASER LIBRETTO sul tasto, e la **scheda dei comandi** delle opzioni «LASER; ORDINI E DEBRIEFING: IL LIBRETTO». Nelle **opzioni**, scheda GRAFICA, CARTONCINI AL DEBRIEFING e SEGNO IN VOLO.*
 
 *1.4.0 (nodo 108, «Il rientro, il tavolo luminoso e il valore dell'informazione», regola `tavolo_108`): nessun tasto diretto nuovo, nessuna azione nuova nel catalogo dei comandi, nessun bit sul nastro. Al rientro e al tavolo luminoso valgono i tasti di sempre (sopra, «Al rientro»): le frecce, `PageUp` e `PageDown`, `Invio`, i tasti `1`…`0` degli MFD, il clic e la rotella. Le marche e il rapporto rapido non sono comandi di volo: stanno nel file `.tav` accanto al nastro, e il nastro non cambia formato. Nel debriefing, sulla pagina FOTO, la settima linguetta **VAL** (il `/` del tastierino gira anche lei); lì su e giù scorrono le marche e `0` riporta al tavolo. Nelle **opzioni**, scheda GENERALE, la voce FASCICOLO SENZA ERRORI (SÌ o NO). `Esc` al rientro torna indietro d'un passo e non esce dal gioco. La mascherina e la scheda dei comandi delle opzioni si fanno dal catalogo dei comandi, che non cambia: restano quelle della 1.1.0.*
