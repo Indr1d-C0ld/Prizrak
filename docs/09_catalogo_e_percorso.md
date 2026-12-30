@@ -246,6 +246,8 @@ Questioni da sciogliere dentro i nodi:
 | D112 | Pagina NAV: con uno scarto di molte ore SCARTO e VENTO si accavallano | consegna 1.11.0, 25/12 | DA FARE; capita solo con un piano assurdo |
 | D113 | Opzioni, scheda GRAFICA: la prima volta che si apre esita circa 0,4 s, perché carica la scena dell'anteprima viva | consegna 1.12.0, 25/12 | DA GUARDARE col nodo 116 |
 | D114 | Carta del briefing col teatro intero (livello 0): dove i radar sono fitti i segni si sfiorano | consegna 1.12.0, 25/12 | DA GUARDARE |
+| D115 | `prizrak --help` non esiste: un argomento sconosciuto si ignora e si apre il gioco | consegna 1.14.0, 30/12 | DA FARE |
+| D116 | Il giudizio di fine volo cresce col volo: 0,7 s a cinque minuti, 5,6 s di CPU a quaranta, e il gioco sta fermo finché non ha finito. C'era già prima della 1.14.0 | consegna 1.14.0, 30/12 | DA FARE |
 
 ### 4.E Mondo e intelligenze
 
@@ -327,7 +329,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | H8 | Eventi in Lua isolato | V §15 | DA DECIDERE se serve ancora |
 | H9 | Difficoltà e regole di partita | README 45, 47 | DA VERIFICARE |
 | H10 | Enciclopedia interna, libretto di riconoscimento in volo, museo | mem, 04 §3.4 | DA FARE; licenze delle immagini storiche |
-| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). **B e C sono fatti** (118 e 119, insieme nella 1.10.0, 24/12/2026: il catalogo in `data/obiettivi`, le righe `O` nel libretto, `--obiettivi`, le 184 spille in `data/stile/spille.bin`; decisioni dell'utente dello stesso giorno: 184 che crescono, notifica a terra, niente con le regole cambiate, 20 nascosti). **Il nodo D è in corso** (120, 1.14.0, dal 30/12/2026: il quaderno nel gioco; globali = somma dei libretti di questo computer). Poi E; per F serve la decisione 4 di `docs/17` §8 |
+| H11 | Achievement, statistiche cumulative, registri e telemetrie consultabili in gioco | V §2.9; utente, 23/12/2026 | IN CORSO; progetto in `docs/17`, sei nodi (A libretto, B obiettivi, C spille, D quaderno, E telemetria, F nastri vecchi). **Il nodo A è fatto** (117, 1.9.0, 24/12/2026: il libretto, uno per nome, da riga di comando). **B e C sono fatti** (118 e 119, insieme nella 1.10.0, 24/12/2026: il catalogo in `data/obiettivi`, le righe `O` nel libretto, `--obiettivi`, le 184 spille in `data/stile/spille.bin`; decisioni dell'utente dello stesso giorno: 184 che crescono, notifica a terra, niente con le regole cambiate, 20 nascosti). **Il nodo D è fatto** (120, 1.14.0, 30/12/2026: il quaderno nel gioco, i cartoncini al debriefing, la riga della pausa, il segno in volo facoltativo; globali = somma dei libretti di questo computer). Poi E; per F serve la decisione 4 di `docs/17` §8 |
 | H12 | Addestramento: direttore dei voli che parla | 06 nodo 71 | DA FARE |
 
 ### 4.I Interfaccia, cockpit, carta
