@@ -14,10 +14,10 @@ obiettivi sono tutte [P], da tarare volando. I nodi hanno lettere: numeri e vers
 3. **Il volo non se ne accorge.** Il libretto si scrive in `ScenaMissione::fine_volo()`, dopo l'impronta e il giudizio. Impronta di «Porta aperta» **`6A78DFAAD2A08B30`**
    invariata, nessuna regola nuova, formato del nastro invariato.
 4. **Un replay non conta due volte**: chi rivede non ha la cartella dove scrivere, e ogni riga ha una chiave unica (§2.4).
-5. **Quattro sezioni in un quaderno**: libretto, statistiche, telemetria, obiettivi (§3).
+5. **Quattro sezioni in un quaderno**: libretto, statistiche, telemetria, obiettivi (§3). Tre ci sono dalla 1.14.0 (nodo 120); la telemetria no.
 6. **184 obiettivi** [C]: 42 serie in tre gradi e 58 singoli, 20 dei quali nascosti, in 11 categorie (§4). Nessuno premia il numero di distruzioni o di morti.
 7. **Le icone sono spille smaltate da 48 × 48**, disegnate dal codice. I 100 soggetti sono disegnati (nodo 119, §5.4).
-8. **La notifica arriva a terra**, come cartoncini sul tavolo del debriefing. In volo, di serie, niente (§5.5).
+8. **La notifica arriva a terra**, come cartoncini sul tavolo del debriefing. In volo, di serie, niente (§5.5). Nel gioco dalla 1.14.0.
 9. **Sei nodi** (§6). Il primo può andare subito, prima del resto della tela: da lì in poi ogni sortita è registrata. La bozza è al §7.
 10. **Otto decisioni per l'utente** al §8: sei prese il 24/12/2026 (libretto subito, uno per nome, 184 obiettivi, notifica a terra, niente con le regole cambiate, 20 nascosti), una il 30/12/2026 (la 8: globali è la somma dei libretti di questo computer), una aperta (la 4).
 
@@ -170,8 +170,11 @@ La traccia non sta nel nastro: per rivederla bisogna rigiocarlo. Proposta: un fi
 
 ## 3. Le schermate
 
-Un quaderno aperto sul tavolo di legno, con quattro linguette. Si apre con **`L`** o dalla voce LIBRETTO sulla scheda degli ordini, e con `L` dal debriefing. `L` in volo è il laser;
-su quei due fogli non fa niente [L: nessuna `scena_*.cpp` lo legge].
+**Fatto nella 1.14.0 (nodo 120)** per le tre sezioni LIBRETTO, STATISTICHE e OBIETTIVI (§3.1–3.3, §3.5) e per la notifica (§5.5); la telemetria (§3.4) è un nodo a parte. Le immagini
+qui sotto restano i bozzetti: com'è nel gioco sta nel manuale, volume 1, §15.8–15.9. Dove il gioco si scosta dal progetto lo dice «Com'è nel gioco».
+
+Un quaderno aperto sul tavolo di legno, con tre linguette. Si apre con **`L`** o dalla voce LIBRETTO sulla scheda degli ordini, e con `L` dal debriefing; `L` lo richiude e torna lì, `Esc`
+torna indietro d'un passo. `L` in volo è il laser; su quei due fogli prima della 1.14.0 non faceva niente [L].
 
 **Regole comuni** [P]
 
@@ -181,6 +184,7 @@ su quei due fogli non fa niente [L: nessuna `scena_*.cpp` lo legge].
 - Un asse solo per grafico. Il valore è scritto accanto alla barra, in inchiostro.
 - Ogni numero porta a ciò da cui viene: `Invio` su una riga apre le sortite che la compongono.
 - Si usa tutto con la sola tastiera. Niente resta nascosto dietro il mouse.
+- **Un campo che la riga non dice non è zero**: si scrive «—», e nelle sortite di un numero si legge quante non lo registrano.
 
 ### 3.1 Libretto
 
@@ -191,6 +195,10 @@ La riga TITOLARE apre l'elenco dei libretti: sceglierne uno, crearne uno, scrive
 A sinistra ore di volo per condizione, conti, durata e voto delle ultime venti sortite. A destra il registro: data, missione, durata, esito, voto, negabilità, tempo in traccia.
 Segni in riga: `A` regole cambiate, `R` ripreso da un replay, `T` giudicato al tavolo, una stella se quel volo ha dato un obiettivo.
 
+**Com'è nel gioco.** `Invio` su una sortita apre la sua **scheda**: ogni campo della riga, a gruppi, e gli obiettivi che ha dato; se il nastro c'è ancora, `R` lo rivede e alla fine si torna
+lì. Le ore «in condizioni diverse» sono quelle che la riga registra: giorno, notte, oltre il confine, sotto i 300 e i 150 m, in traccia. I voli ripresi da un replay hanno due numeri a parte
+e non entrano negli altri. Un volo col tavolo luminoso ancora da chiudere sta nel registro senza esito né voto: la verità non si anticipa.
+
 ### 3.2 Statistiche
 
 ![Bozzetto delle statistiche di armi e avversari](immagini/obiettivi/statistiche.png)
@@ -199,9 +207,14 @@ Tre fogli a due pagine, con un filtro (tutte, per gradino di conflitto, addestra
 
 | Foglio | A sinistra | A destra |
 |---|---|---|
-| **1 Volo e mezzo** | ore, chilometri, quote, velocità, carico, tocchi, prese dal cestello | le macchine del reparto (`StatoTeatro::Macchina`): ore, danni, fatica |
+| **1 Volo e mezzo** | ore, chilometri, quote, velocità, carico, tocchi, prese dal cestello | le macchine del reparto (`StatoTeatro::Macchina`): stato, fatica, consumo della pelle; sortite e ore dalle righe |
 | **2 Missioni** | per ogni ordine: voli, esito migliore, voto migliore, negabilità migliore, tempo | la missione scelta: tutte le prove, una colonna per volo |
 | **3 Armi e avversari** | per arma: sganciate, a segno, scarto mediano e migliore; cannone; contromisure | per radar: secondi in traccia e il passaggio più vicino senza essere visti; chi ha sparato e com'è finita; che cosa sanno di noi |
+
+**Le macchine non stanno nel libretto**: vengono dal teatro, che è uno solo per tutti i piloti di questo computer. Guardando il libretto di un altro sono le stesse, e il foglio lo dice;
+cambiano le ore e le sortite, che vengono dai libretti scelti.
+
+Con più di un libretto c'è un quarto foglio, **PILOTI**: gli stessi numeri uno accanto all'altro.
 
 Le vittorie aeree e i mezzi distrutti **ci sono, ma in fondo e in piccolo**: il titolo della pagina è quanto ci hanno visto. I civili colpiti si scrivono sempre.
 
@@ -211,6 +224,9 @@ Le vittorie aeree e i mezzi distrutti **ci sono, ma in fondo e in piccolo**: il 
 
 Categorie a sinistra, spille al centro, scheda a destra con la spilla a 96, la condizione intera, i tre gradi e la sortita in cui è stato preso. Ordine di serie: prima i presi più
 di recente e i più vicini. Un nascosto mostra la forma della categoria e «?».
+
+**Com'è nel gioco.** Quattro modi di guardarli (tutti, presi, da prendere, i più vicini). Per uno non ancora preso la scheda dice perché l'ultimo volo valido non è bastato, condizione per
+condizione, coi numeri di quel volo. Con TUTTI I LIBRETTI, quanti piloti ce l'hanno.
 
 ### 3.4 Telemetria di una sortita
 
@@ -659,15 +675,19 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 
 - Al debriefing i cartoncini si posano sul legno, a destra: spilla, nome, condizione. Suono: un fruscio di carta, volume basso.
 - Al più **tre**; se sono di più, l'ultimo dice «e altri 2». Non coprono il foglio e non chiedono un tasto. `L` apre il libretto su quella pagina.
+  *Com'è nel gioco (1.14.0)*: il posto lasciato libero dal nodo 115 è uno, 136 × 120, e i cartoncini ci si danno il cambio ogni cinque secondi, uno sull'altro. Senza obiettivi nuovi, o con
+  l'opzione CARTONCINI spenta, lì c'è il libretto chiuso, con una riga su quel volo.
 - Una ricognizione li mostra **dopo il tavolo**, quando il giudizio è definitivo.
-- La pausa ha una riga in più: gli obiettivi ancora possibili in questo volo, calcolati dai fatti fino a quel momento.
+- La pausa ha una lastra in più: gli obiettivi ancora possibili in questo volo, i più vicini prima, calcolati dai fatti fino a quel momento.
+- **Pausa e segno in volo usano solo ciò che il pilota può sapere** (`noto_in_volo`, `engine/app/segno_volo.cpp`): non il tempo in traccia, non l'esito, non la negabilità. Di una condizione che
+  guarda uno di quei campi non si dice niente, nemmeno facendo sparire l'obiettivo; e il segno per quell'obiettivo non viene mai.
 
 **Per chi lo vuole in volo**, un'opzione SEGNO IN VOLO, spenta di serie:
 
 ![Bozzetto del segno in volo](immagini/obiettivi/segno_in_volo.png)
 
 - cartellino 146 × 26 in alto a destra, fuori da HUD e strumenti, 4 secondi, senza suono e senza colore. Dice «se finisce così», perché non è ancora preso;
-- compare solo se da 10 secondi non ci sono tracce, illuminatori, contatti sulla Beryoza o avvisi, e non sotto i 300 m sul suolo; se no aspetta;
+- compare solo se da 10 secondi non ci sono tracce, illuminatori, contatti sulla Beryoza o avvisi, e non sotto i 300 m sul suolo; se no aspetta. Fra un cartellino e l'altro passano altri 10 secondi;
 - lo disegna `ScenaMissione::disegna()` sopra al volo, come l'avviso dei cartellini: non sta sul nastro e non tocca la simulazione. Col libretto in cabina (`V`) non c'entra: i suoi
   fogli sono azioni registrate [L].
 
@@ -680,7 +700,7 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 | **A — Il libretto** | `FattiSortita`, `ContaVolo`, i file, uno per nome, il volo chiuso a metà; `--libretto` stampa i conti, `--pilota` sceglie il libretto. Nessuna schermata | nessuna | nuovi `fatti_sortita.*`, `libretto.*`; `scena_missione.*`, `scena_tavolo.cpp`, `scena_replay.cpp`, `missione.hpp`, `volo_prova.*`, `opzioni.*`, `main.cpp` | §7 | si vola, si chiude, e la riga c'è; rivedere il nastro non ne aggiunge |
 | **B — Gli obiettivi** (*fatto: nodo 118, 1.10.0*) | catalogo in `data/obiettivi/*.toml`, chi li valuta, righe `O`; `--obiettivi` li elenca | nessuna | nuovi `obiettivi.*`, `data/obiettivi/` | un testimone e un quasi per ognuno dei 184; un campo sconosciuto ferma il caricamento; ricalcolo uguale alla prima volta | ogni obiettivo è raggiungibile, o è tolto |
 | **C — Le spille** | 73 soggetti da disegnare, palette, `spille.bin` | nessuna | `tools/stile/smalti.py`, `palette.py`, `data/stile/` | i controlli del §5.4; schermate a terra identiche nei colori a prima | l'utente guarda il foglio intero e approva |
-| **D — Il quaderno** | libretto con la scelta del pilota, statistiche, obiettivi, cartoncini, opzione del segno in volo | nessuna | nuovo `scena_libretto.*`; `scena_missione.*`, `scena_debriefing.cpp`, `disposizioni.hpp`, `opzioni.*` | nessuna scritta fuori dal riquadro; libretto vuoto, con 1 riga e con 1000; tutto da tastiera; impronta con segno acceso e spento | dal debriefing si arriva a ogni numero, e da ogni numero alla sortita |
+| **D — Il quaderno** (*fatto: nodo 120, 1.14.0*) | libretto con la scelta del pilota, statistiche, obiettivi, cartoncini, opzione del segno in volo | nessuna | nuovo `scena_libretto.*`; `scena_missione.*`, `scena_debriefing.cpp`, `disposizioni.hpp`, `opzioni.*` | nessuna scritta fuori dal riquadro; libretto vuoto, con 1 riga e con 1000; tutto da tastiera; impronta con segno acceso e spento | dal debriefing si arriva a ogni numero, e da ogni numero alla sortita |
 | **E — La telemetria** | grafici, confronto, `.tel`, `.csv` | nessuna | nuovo `grafici.*`; `scena_libretto.*`, `scena_debriefing.cpp`, `scena_replay.cpp` | `.tel` scritto e riletto entro il suo passo; stessi numeri dal `.tel` e dal nastro | due voli della stessa missione si confrontano senza replay |
 | **F — I nastri vecchi** | importazione (§2.5) | nessuna | `libretto.*`, `main.cpp` | due importazioni di fila danno lo stesso file; un nastro infedele si salta e si dice | i nastri di riferimento entrano una volta sola |
 
@@ -787,12 +807,12 @@ Le decisioni **1, 2, 3, 5, 6 e 7 sono prese** (utente, 24/12/2026), e anche la *
 - **Che ogni obiettivo si possa prendere** non è provato. In dubbio: `fra_i_temporali` e `ogni_cielo`, che dipendono dal tempo che la guerra genera; `luna_rossa`, legata alla sera del
   17 ottobre; `sotto_la_cupola`; `aliante`.
 - **Le sei condizioni che si leggono dalla `storia`** dipendono dall'ordine delle righe: con l'importazione bisogna decidere se vale la data del nastro o quella d'importazione.
-- **I nomi in cirillico** si salvano, ma non tutti si possono mostrare: in `gost_b7` e `gost_b10i` ci sono 17 maiuscole e nessuna minuscola, e mancano Щ, Ъ, Ь ed Ё [C]. Se scrivere tutto in
-  maiuscolo o aggiungere i glifi lo decide il nodo D.
+- **I nomi in cirillico** si salvano, ma non tutti si possono mostrare: in `gost_b7` e `gost_b10i` ci sono 17 maiuscole e nessuna minuscola, e mancano Щ, Ъ, Ь ed Ё [C]. *Risolto
+  nella 1.14.0 (nodo 120)*: aggiunti i glifi, latini accentati e cirillici, maiuscoli e minuscoli; nel quaderno ogni nome valido si legge per intero.
 - **Gli indici 164–207** sono liberi nelle 22 immagini guardate, non dimostrati liberi in tutto il codice.
 - **Le istantanee a terra dopo la palette nuova**: i colori a schermo restano gli stessi, ma la tavolozza dentro i PNG cambia. Una prova che confronta i file byte per byte va adattata.
 - **Tempi**: non misurati né il costo di `ContaVolo`, né la rilettura di un libretto lungo, né quanto dura importare i nastri.
-- **I bozzetti** usano dati inventati e coerenti fra loro solo a occhio. La sezione statistiche mostra scarti e colpi a segno per arma che **oggi il gioco non registra**. Il debriefing sotto
+- **I bozzetti** usano dati inventati e coerenti fra loro solo a occhio. La sezione statistiche mostra scarti e colpi a segno per arma che **allora il gioco non registrava** (il nodo 117 li ha aggiunti). Il debriefing sotto
   i cartoncini è l'istantanea vera di «Occhio della Rhön» a 640 × 480; col nodo 115 cambierà.
 - **`gost_b7` non ha i glifi delle frecce né «½»** [C]: nei bozzetti le frecce sono scritte a parole.
 - **La storia degli *znački*** come oggetto è di conoscenza comune, non viene da un dossier del progetto: se il manuale ne parla, serve una fonte.

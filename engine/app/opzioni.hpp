@@ -42,6 +42,9 @@ struct Opzioni {
     RegolazioniBrandeggio brandeggio;
     std::string libretto;            // 1.9.0: il libretto in uso, il numero di un file di replay/libretti/ (libretto.hpp); vuoto: il più basso. Lo sceglie `prizrak --pilota "NOME"`
 
+    bool cartoncini = true;          // 1.14.0: gli obiettivi presi, sul tavolo del debriefing
+    bool segno_in_volo = false;      // 1.14.0: «se finisce così», in volo
+
     bool operator==(const Opzioni&) const = default;
     // Un file sbagliato non ferma niente: le righe che non capisce o fuori campo restano al valore di base
     static Opzioni leggi(const std::string& percorso, const Opzioni& base);

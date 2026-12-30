@@ -1,4 +1,7 @@
 #include "scena_missione.hpp"
+
+#include "quaderno.hpp"
+#include "segno_volo.hpp"
 #include "prove.hpp"
 #include "tavolo.hpp"
 
@@ -411,10 +414,10 @@ void ScenaMissione::usa_comandi(ServiziIngressi* s, const Comandi& attuali, cons
 }
 
 const char* ScenaMissione::brano() const {
-    switch (fase_) {
+    switch (fase_ == Fase::quaderno ? torna_da_quaderno_ : fase_) {   // 1.14.0: sul quaderno la musica resta quella di prima
         case Fase::scelta: case Fase::opzioni: case Fase::rapida: case Fase::editor: case Fase::addestramento: return "tema";
         case Fase::briefing: case Fase::carico: return "briefing";
-        case Fase::replay: return nullptr;
+        case Fase::replay: case Fase::quaderno: return nullptr;
         case Fase::debriefing: {
             if (!missione_) return "tema";
             const EsitoMissione e = missione_->esito();
@@ -598,7 +601,7 @@ void ScenaMissione::decolla() {
 bool ScenaMissione::ingrandita() const {
     if (fase_ == Fase::opzioni || fase_ == Fase::volo || (fase_ == Fase::scelta && proposta_aperta())) return true;
     if (fase_ == Fase::debriefing && rientro_ != Rientro::chiuso) return true;   // 1.4.0: al tavolo Esc torna indietro d'un passo, non esce dal gioco   // Esc torna indietro o apre la pausa; si esce dalla pausa
-    if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento || fase_ == Fase::carico) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
+    if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento || fase_ == Fase::carico || fase_ == Fase::quaderno) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
     if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
     return fase_ == Fase::volo && volo_->ingrandita();
 }
@@ -613,6 +616,7 @@ Rettangolo ScenaMissione::area_carta() const {
 void ScenaMissione::puntatore(const Puntatore& q) {
     pagina_opzioni_->puntatore(q.x, q.y);
     punto_d_ = q;
+    if (fase_ == Fase::quaderno) quaderno().puntatore(q.x, q.y);
     if (in_pausa_) {
         volo_->puntatore({});   // in pausa niente cartellini sopra al menù
         return;
@@ -1236,6 +1240,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, cc.fine_missione);
             conta_.passo(*missione_, *volo_);   // 1.9.0: legge soltanto
+            passo_segno();                      // 1.14.0: anche questo; e con l'opzione spenta non fa niente
             if (const std::string g = missione_->prendi_guasto(); !g.empty()) volo_->guasto_esercizio(g);   // l'istruttore (nodo 72): dal passo dopo
             if (const std::string f = missione_->prendi_frase(); !f.empty()) volo_->radio_della_stazione(f);   // 0.87: la stazione dice del tratto appena chiuso, dal passo dopo
             figurine_del_volo();   // solo disegno: non tocca la simulazione
@@ -1268,6 +1273,9 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
         case Fase::carico:
             passo_carico(c);
             break;
+        case Fase::quaderno:
+            passo_quaderno(c);
+            break;
         case Fase::scelta:
             // 0.89: i tasti 1–8 scelgono gli ordini; il 9 e lo 0 sono la partita veloce e l'editor. 0.89.1: 1–8 sono le righe della pagina che si
             // vede; PagSu e PagGiù (bersaglio_prima e bersaglio_dopo, che sulla scheda non facevano niente) voltano pagina
@@ -1291,6 +1299,10 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             }
             if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(BOTTONE_EDITOR, c.clic.x, c.clic.y))) {
                 if (!ordini_.empty()) apri_editor(ordini_[static_cast<std::size_t>(ordine_scelto_)].file);
+                break;
+            }
+            if (c.laser || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(ordini::LIBRETTO, c.clic.x, c.clic.y))) {   // 1.14.0
+                apri_quaderno(Fase::scelta);
                 break;
             }
             if (c.opzioni || (c.clic.tipo == ClicSchermo::Tipo::sinistro && contiene(RIGA_OPZIONI, c.clic.x, c.clic.y))) {
@@ -1340,6 +1352,14 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 passo_rientro(c);
                 break;
             }
+            if (c.laser) {   // 1.14.0: il quaderno; con un cartoncino in vista, sulla sua spilla
+                const std::string id = cartoncino_in_vista();
+                apri_quaderno(Fase::debriefing);
+                if (!id.empty()) quaderno().apri_obiettivo(id);
+                break;
+            }
+            passo_cartoncini(c);
+            if (fase_ != Fase::debriefing) break;
             debriefing_comandi(c);
             if (c.conferma) {
                 segna_obiettivi(true);   // 1.10.0: si lascia il debriefing, e il tavolo non si riapre più
@@ -1361,10 +1381,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             break;
         case Fase::replay:
             replay_->passo(c, dt);
-            if (replay_->uscita()) {
-                replay_.reset();
-                fase_ = Fase::debriefing;
-            }
+            if (replay_->uscita()) chiudi_replay();
             break;
     }
 }
@@ -1376,6 +1393,7 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
         if (missione_->addestramento()) disegna_striscia_esercizio(t);
         else if (missione_->ha_compiti()) disegna_striscia_compiti(t);   // 0.87
         if (in_pausa_) disegna_pausa(t);
+        else disegna_segno(t);   // 1.14.0
     }
     else if (fase_ == Fase::briefing) disegna_briefing(t);
     else if (fase_ == Fase::scelta) {
@@ -1387,6 +1405,7 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     else if (fase_ == Fase::addestramento) disegna_addestramento(t);
     else if (fase_ == Fase::carico) disegna_carico(t);
     else if (fase_ == Fase::opzioni) disegna_opzioni(t);
+    else if (fase_ == Fase::quaderno) quaderno().disegna(t);
     else if (rientro_ != Rientro::chiuso) disegna_rientro(t);   // 1.4.0
     else disegna_debriefing(t);
     if (avviso_aiuti_ > 0) {

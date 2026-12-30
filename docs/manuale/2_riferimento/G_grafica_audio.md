@@ -164,6 +164,9 @@ ricomposte; il campo `riquadro` del file dati e il fondo di cabina non esistono 
 | Editor | carta 620 × 464 (al livello 0 456 × 464, tutto il teatro, e accanto il foglio del piano), colonna 284 |
 | Banco di prova | torretta 512 × 384, brandeggio, valori, palette, ingressi |
 
+**Il quaderno del pilota** (*1.14.0*, nodo 120): copertina 936 × 484 di tela blu, due pagine 456 × 476 con 424 punti di testo, linguette 120 × 24 in alto, piede coi comandi. Obiettivi: categorie 108, griglia di sette spille per quattro file, scheda a destra. Le spille sono a 48 × 48 e nella
+scheda a 96 × 96, il doppio esatto; quella non presa è a matita e si colora dal basso. La pagina composta si tiene su una tela a parte e si rifà solo quando cambia qualcosa: rifarla costa fra 1 e 5 ms, copiarla 0,04. I metalli delle spille sono nella carta a terra: in volo il segno ne disegna solo il contorno, 16 × 16.
+
 - **La foto del tavolo** è sempre a un ingrandimento intero: 3× il ФКП (200 × 150) e l'obliqua (128 × 128), 2× la panoramica e l'IR (256 × 56). Il clic diventa un punto del fotogramma sulla **griglia della 1.12.0**, `u = (⌊u·s₀⌋ + 0,5) / s₀` con `s₀ = min(400/w, 300/h)`: le marche possibili sono le stesse, e un `.tav` di prima si apre uguale.
 - **I grafici** hanno un asse del tempo solo, e il valore a destra è letto dalla telemetria nell'istante della riga, non dal disegno.
 - **Le scritte delle marche** al tavolo e sulla velina, e le etichette dei punti nell'editor, si posano dopo i segni, nel primo posto libero.

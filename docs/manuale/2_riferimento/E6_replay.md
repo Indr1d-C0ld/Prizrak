@@ -646,11 +646,36 @@ Per questo i voli della 1.9.0 contano, e una scrittura mancata si recupera al vo
 **Quando si scrive** (`ScenaMissione::segna_obiettivi`). In `fine_volo()`, dopo la riga `S`, nel libretto fissato al decollo. Se c'è pellicola da leggere il tavolo luminoso si può riaprire dal debriefing e l'esito cambia: allora quelle di questo volo si tengono in memoria (`obiettivi_presi()`),
 si rivalutano a ogni rapporto consegnato, e si scrivono quando si lascia il debriefing: con Invio, col gioco chiuso, o col volo dopo. `giudizio_fermo()` dice se è successo. Un volo ripreso non ne scrive. Senza poter scrivere, un messaggio su `stderr`.
 
-**Un volo solo** (`nel_volo`). Per ogni condizione: soddisfatta, ancora possibile, perduta. Ogni campo sa se può solo crescere, solo calare, se è fisso o se si sa alla fine. `ScenaMissione::fatti_adesso()` raccoglie i fatti di un volo in corso senza toccarlo. Servono al quaderno e al segno in volo che verranno: oggi nessuna schermata li usa.
+**Un volo solo** (`nel_volo`). Per ogni condizione: soddisfatta, ancora possibile, perduta. Ogni campo sa se può solo crescere, solo calare, se è fisso o se si sa alla fine. `ScenaMissione::fatti_adesso()` raccoglie i fatti di un volo in corso senza toccarlo, giudizio compreso: la firma si rifà da capo, e in un volo di quaranta minuti costa secondi. `fatti_del_pilota()` dà solo i campi noti in volo, senza giudizio, in un decimo di millisecondo. Servono alla pausa e al segno in volo (§E6.3.12).
 
 **Le spille.** `data/stile/spille.bin` (formato `SPIL`, versione 1): 184 spille e 11 forme nascoste da 48 × 48, un byte per pixel, indici in `palette_carta.pal`; 254 è trasparente. Lo scrive `tools/stile/spille.py`, che
 descrive il formato in testa e controlla che ogni obiettivo del catalogo abbia la sua. I soggetti sono in `tools/stile/smalti.py`. Le voci 164–207 della palette della carta sono dei metalli e degli smalti: nessun'altra schermata a
-terra le usa, e in volo gli stessi indici sono le vernici della scena. Il motore non legge ancora il file.
+terra le usa, e in volo gli stessi indici sono le vernici della scena. Dalla 1.14.0 lo legge `app/spille.*`.
+
+### E6.3.12 Il quaderno del pilota (*nodo 120, 1.14.0*)
+
+`app/quaderno.*` e `app/quaderno_fogli.cpp` (le pagine e i comandi), `app/statistiche.*` (i conti), `app/spille.*`, `app/segno_volo.*`, `app/scena_quaderno.cpp` (gli agganci in `ScenaMissione`). Nessuna regola di volo nuova; impronta, nastri e formato del libretto invariati.
+
+**Che cosa scrive.** Due cose sole, e le chiede chi gioca: la riga `N` di un libretto (`nomina_libretto`) e la riga `libretto=` di `opzioni.txt` (`Opzioni::scrivi_libretto`, che non tocca le altre). Tutto il resto legge.
+
+**La fase.** `Fase::quaderno` sta in fondo all'elenco: la fase entra nell'impronta, e i valori di prima restano quelli. Si apre da `scelta` e da `debriefing` e torna a quella da cui viene. Non si apre durante il rientro.
+
+**Un numero** (`Numero`) porta con sé le sortite che lo compongono, col contributo di ognuna, quante sortite dicono il campo e quante no. Il valore si calcola da lì, e l'elenco che si apre è lo stesso: non possono divergere. Modi: conta, somma, massimo, minimo, media, mediana. Senza neanche una
+sortita che lo dica è «—».
+
+**Quali sortite contano.** Quelle non riprese, secondo il filtro; quella dal giudizio ancora aperto no. Una chiave ripetuta in due libretti vale una volta. Le macchine del reparto vengono da `StatoTeatro`, uno per computer; le loro ore dalle righe che hanno il campo `macchina`. **I primari distrutti** si contano solo in guerra e se il volo ha lasciato un'arma o sparato: nei fogli coi compiti lo stesso campo conta i tratti di rotta. **Il carico massimo e il minimo** lasciano fuori i voli con l'aereo perso, perché sul nastro c'è anche l'urto; l'elenco dice quante sortite stanno fuori dal conto e perché, distinte da quelle che il campo non lo registrano.
+
+**Che cosa il libretto non registra**, e quindi il quaderno non mostra: i voli prima della 1.9.0; quanti colpi del cannone sono andati a segno (ci sono i colpi, le raffiche, i mezzi e gli aerei colpiti); da che quota e a che velocità è stata lasciata un'arma; quale stazione radar, fra quelle dello stesso tipo, ci teneva; quali sistemi si sono guastati. I danni e la fatica di una macchina li tiene il teatro.
+
+**In volo solo quel che il pilota sa** (`noto_in_volo`). Pausa e segno guardano l'ordine, gli strumenti, l'orologio, quello che si è emesso, aperto e lasciato. Non guardano il tempo in traccia, l'illuminazione, le distanze dai radar, l'esito, il voto, la negabilità, i danni fatti, i civili. Una condizione che usa uno di questi campi non si
+valuta: l'obiettivo resta nell'elenco della pausa, e il segno per lui non viene mai.
+
+**Il segno** (`SegnoInVolo`). Si rivaluta ogni 120 passi; chi reggeva già alla prima valutazione non è una notizia; gli altri si mettono in coda, una volta per volo. Serve calma da 600 passi: niente tracce, illuminatori, minacce nell'ultimo campione della telemetria, niente avvisi, almeno 300 m sul suolo. Resta 240 passi, e poi la calma si conta da capo: due cartellini non vengono mai di fila. Un contatto qualunque sulla Beryoza basta a tenerlo fermo, e sopra il teatro ce n'è quasi sempre uno: compare di rado. Non è sul nastro.
+
+**Le istantanee.** `--istantanea-quaderno <file> <cartella>` legge `<cartella>/libretti` e `<cartella>/opzioni.txt`; `--tasti` dice i tasti da premere, separati da virgole (`2,paggiu,invio`); `--cartella-replay <cartella>` con le istantanee della missione salva nastro e libretto come nel gioco in finestra; `--segno` e
+`--senza-cartoncini` le due opzioni. I libretti d'esempio delle prove e delle figure sono in `engine/test/libretti_esempio`: righe ricavate da nastri veri dei piloti di prova con `tools/libretto_esempio`.
+
+**Le prove**: `engine/test/prove_quaderno_120.cpp`.
 
 ## E6.4 Parametri
 
@@ -723,8 +748,7 @@ terra le usa, e in volo gli stessi indici sono le vernici della scena. Il motore
 - **Nessuna compressione**; un nastro col pilota di prova pesa circa 0,8 kB al secondo.
 - **Tempo d'analisi**: per 7 minuti di volo, poco meno di 2 secondi alla prima misura; l'8/11/2026 se ne misurano 8–10
   senza finestra (macchina con carico ≈ 3 su 24 thread). Il volume 1, §15.1, dà la forbice; non è stato rimisurato alla 0.104.0.
-- **Il libretto si legge solo da riga di comando**: il quaderno nel gioco, camera libera, camere sui mezzi e segnalibri non
-  ci sono. La telemetria è a 1 Hz: picchi di carico più brevi di un secondo possono mancare dal massimo del sommario.
+- **Camera libera, camere sui mezzi e segnalibri** non ci sono. La telemetria è a 1 Hz: picchi di carico più brevi di un secondo possono mancare dal massimo del sommario.
 - **«Percorsi»** misura in orizzontale fra campioni a 1 s: in virata stretta sottostima di poco.
 - **Il messaggio del nastro ricevuto** rimanda a un «menu dei replay» che non esiste (`scena_editor.cpp:418`).
 

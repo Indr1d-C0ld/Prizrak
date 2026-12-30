@@ -346,16 +346,22 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
         case PAGINA_FOTO: pagina_foto(t); break;
         case PAGINA_FASCICOLO: pagina_fascicolo(t); break;
         case PAGINA_VERBALE: pagina_verbale(t); break;
-        default: pagina_sommario(t); break;
+        default:
+            pagina_sommario(t);
+            disegna_cartoncini(t);   // 1.14.0: nel posto lasciato libero
+            break;
     }
     disegna_linea_tempo(t);
     // chi ha cambiato le regole lo vede scritto: il voto non vale come gli altri
     std::string piede = std::string("SINISTRA E DESTRA: PAGINA · SU E GIÙ: EVENTO · CLIC SULLA LINEA · INVIO: ") + (da_addestramento_ ? "AGLI ESERCIZI" : "NUOVA MISSIONE") + " · R: RIVEDI IL VOLO";
+    const std::string libretto = richiamo_libretto();   // 1.14.0: nel gioco in finestra
+    if (!libretto.empty()) piede = "FRECCE: PAGINA, EVENTO · INVIO: " + std::string(da_addestramento_ ? "AGLI ESERCIZI" : "NUOVA MISSIONE") + " · R: RIVEDI IL VOLO";
     const std::string q = volo_->regole().avviso();
     if (!q.empty()) piede = q;
     const Rettangolo cartellino{foglio_debriefing::PAGINA.x, foglio_debriefing::Y_PIEDE, foglio_debriefing::PAGINA.w, 14};
     fogli::foglio(t, cartellino, 11.4, fogli::Carta::cartoncino, 40);
-    b7_.disegna(t, cartellino.x + 6, cartellino.y + 4, fogli::entro(b7_, piede, cartellino.w - 12), q.empty() ? tinta::S_NERO : tinta::MATITA_ROSSA);
+    b7_.disegna(t, cartellino.x + 6, cartellino.y + 4, fogli::entro(b7_, piede, cartellino.w - 12 - (libretto.empty() ? 0 : b7_.misura(libretto) + 16)), q.empty() ? tinta::S_NERO : tinta::MATITA_ROSSA);
+    if (!libretto.empty()) b7_.disegna(t, destra(cartellino) - 6, cartellino.y + 4, libretto, tinta::S_NERO, Allinea::destra);
 }
 
 // 0.89.1 (regola correzione_0891): il richiamo eseguito vale come missione eseguita, e la riga dei tratti dice perché non sono tutti validi:

@@ -580,6 +580,7 @@ public:
     int marca_guida() const { return marker_; }   // 0 niente, 1 esterno, 2 interno
     std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
     // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
+    bool avviso_in_vista() const { return avviso_s_ > 0.0; }   // 1.14.0: c'è una riga d'avviso sull'HUD
     void prova_avviso(const std::string& s) { avviso_ = s, avviso_s_ = 4.0, avviso_breve_.clear(); }
     // 0.84.3 (regola radio_0843): la riga della frase pronta sul canale di soccorso, come la scrive l'HUD («121,5: WILCO»); vuota se la leva
     // SOCCORSO non è su trasmissione o la radio è spenta. E le righe corte dell'avviso di adesso (vuote se l'avviso va a capo da sé)

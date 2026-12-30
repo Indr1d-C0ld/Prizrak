@@ -229,7 +229,7 @@ del foglio, con la fase e la misura.
 
 ## 13.7 Che cosa non c'è ancora
 
-- La carriera: i voti non vanno ancora in un libretto di volo, le classi non si conquistano e non sbloccano niente.
+- La carriera: i voti degli esercizi sono nel libretto del pilota (capitolo 15, §15.8), ma le classi non si conquistano e non sbloccano niente.
 - Il direttore dei voli che parla: il compito è scritto, non detto alla radio.
 - Il volo in coppia: nessun esercizio.
 - Il rifornimento in volo: l'esercizio 16, «a secco» e di giorno, dalla 0.90.1; gli esercizi 17 e 18, il travaso vero di giorno e di

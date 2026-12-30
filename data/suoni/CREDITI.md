@@ -41,3 +41,4 @@ Generato da `tools/suoni/prepara.py`. Sorgenti: gli originali di Freesound, scar
 | marker_interno.wav | sintetico: tono a 1300 Hz | Prizrak | nostro, come il gioco | tools/suoni/prepara.py |
 | spo_scoperta.wav | sintetico: due note, 900 e 1200 Hz | Prizrak | nostro, come il gioco | tools/suoni/prepara.py |
 | spo_aggancio.wav | sintetico: trillo 1500/1800 Hz | Prizrak | nostro, come il gioco | tools/suoni/prepara.py |
+| fruscio.wav | sintetico: rumore filtrato | Prizrak | nostro, come il gioco | tools/suoni/prepara.py |

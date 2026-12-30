@@ -113,6 +113,14 @@ def sintetici():
     nota = np.where((tt % 0.05) < 0.025, 1500, 1800) * (tt < 0.42)
     fase = 2 * np.pi * np.cumsum(nota) / FS
     out["spo_aggancio"] = ((np.sign(np.sin(fase)) * 0.5 * (nota > 0))[:, None], "sintetico: trillo 1500/1800 Hz", -22)
+    # la carta (1.14.0): una pagina del quaderno che si volta. Lo sfregamento di molte fibre, coi suoi scricchiolii, e il colpetto quando si posa
+    tt = t(0.42)
+    sfrega = sosfilt(butter(2, [1400 / (FS / 2), 7500 / (FS / 2)], "band", output="sos"), rng.standard_normal(len(tt)))
+    passo = np.repeat(rng.uniform(0.25, 1.0, len(tt) // 220 + 1), 220)[:len(tt)]                 # la grana: ogni 5 ms prende di più o di meno
+    passo = sosfilt(butter(1, 160 / (FS / 2), "low", output="sos"), passo)
+    corpo = np.minimum(tt / 0.05, 1) * np.exp(-np.maximum(tt - 0.16, 0) * 13)
+    posa = sosfilt(butter(2, [250 / (FS / 2), 1500 / (FS / 2)], "band", output="sos"), rng.standard_normal(len(tt))) * np.where(tt > 0.27, np.exp(-(tt - 0.27) * 45), 0) * 0.9
+    out["fruscio"] = (((sfrega * passo * corpo + posa) * np.minimum((0.42 - tt) / 0.03, 1))[:, None], "sintetico: rumore filtrato", -26)
     return out
 
 

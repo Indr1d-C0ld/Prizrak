@@ -33,6 +33,8 @@ public:
     int altezza() const { return altezza_; }
     int interlinea() const { return interlinea_; }
     bool ha(char32_t c) const { return glifi_.contains(c); }
+    // 1.14.0: ogni lettera ha il suo disegno, o quello di una sorella uguale: nessuna esce «?» (i nomi dei piloti)
+    bool sa_scrivere(std::string_view testo) const;
 
 private:
     struct Glifo {
@@ -41,6 +43,7 @@ private:
         bool acceso(int x, int y) const { return bit[static_cast<std::size_t>(y) * ((w + 7) / 8) + x / 8] & (0x80 >> (x % 8)); }
     };
     const Glifo* glifo(char32_t c) const;
+    const Glifo* suo_glifo(char32_t c) const;   // niente se non ce l'ha
     int avanzamento(char32_t c) const;
     std::vector<char32_t> lettere(std::string_view testo) const;   // con le frazioni che il carattere non ha scritte coi decimali
 

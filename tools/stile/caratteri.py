@@ -105,10 +105,10 @@ def _mappa_y(tabella):
     return lambda y: float(np.interp(y, ya, yb, left=yb[0] + (y - ya[0]) * (yb[1] - yb[0]) / (ya[1] - ya[0])))
 
 
-def _gost(nome, altezza, interlinea, spazio, spaziatura, mappa_y=None, scala_x=1.0, inclina=0, base=9):
+def _gost(nome, altezza, interlinea, spazio, spaziatura, mappa_y=None, scala_x=1.0, inclina=0, base=9, nomi=False):
     car = Carattere(nome, altezza, interlinea, spazio, spaziatura)
     fy = mappa_y or (lambda y: y)
-    for c in list(glifi_gost.GLIFI) + list(glifi_gost.ACCENTATE):
+    for c in list(glifi_gost.GLIFI) + list(glifi_gost.ACCENTATE) + (list(glifi_gost.GLIFI_NOMI) + list(glifi_gost.ACCENTATE_NOMI) if nomi else []):
         if c == "ı":
             continue
         w, tratti = glifi_gost.tratti(c)
@@ -125,12 +125,12 @@ def _gost(nome, altezza, interlinea, spazio, spaziatura, mappa_y=None, scala_x=1
 
 
 def gost_b10():
-    return _gost("gost_b10", 10, 17, 6, 2)
+    return _gost("gost_b10", 10, 17, 6, 2, nomi=True)
 
 
 def gost_b10i():
     # inclinato a 75°: un pixel ogni 4 righe (dossier 10 §3.3)
-    return _gost("gost_b10i", 10, 17, 6, 2, inclina=4)
+    return _gost("gost_b10i", 10, 17, 6, 2, inclina=4, nomi=True)
 
 
 def gost_a14():
@@ -141,7 +141,7 @@ def gost_a14():
 
 def gost_b7():
     m = _mappa_y([(0, 0), (3, 2), (9, 6), (12, 8)])
-    return _gost("gost_b7", 7, 12, 4, 1, mappa_y=m, scala_x=0.8)
+    return _gost("gost_b7", 7, 12, 4, 1, mappa_y=m, scala_x=0.8, nomi=True)
 
 
 # --- stampino: tratto largo con i ponti dove i tratti si incontrano ---

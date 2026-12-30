@@ -148,6 +148,7 @@ std::string stampa_libretto(const Libretto& l, const std::string& file);
 // Lo stesso per quello in uso di una cartella, e poi gli altri: numero, nome, sortite e ore
 std::string stampa_libretti(const std::string& cartella, const std::string& voluto);
 std::string in_colonna(std::string s, std::size_t n);       // a sinistra in un campo largo n lettere (non byte: l'UTF-8 conta una volta), e uno spazio
+std::string ore_e_minuti(double ore);                        // «1:34»
 std::string quando_a_parole(const std::string* quando);     // «20261224_213000» diventa «24/12/2026 21:30»; assente o illeggibile, «—»
 
 }  // namespace prizrak

@@ -96,16 +96,33 @@ static char32_t latina_uguale(char32_t c) {
         case U'А': return U'A'; case U'В': return U'B'; case U'Е': return U'E'; case U'К': return U'K'; case U'М': return U'M';
         case U'Н': return U'H'; case U'О': return U'O'; case U'Р': return U'P'; case U'С': return U'C'; case U'Т': return U'T';
         case U'У': return U'Y'; case U'Х': return U'X';
+        // 1.14.0: le minuscole e le greche, per i nomi dei piloti
+        case U'а': return U'a'; case U'е': return U'e'; case U'о': return U'o'; case U'р': return U'p'; case U'с': return U'c'; case U'у': return U'y';
+        case U'х': return U'x'; case U'і': return U'i'; case U'І': return U'I'; case U'ј': return U'j'; case U'Ј': return U'J'; case U'ѕ': return U's'; case U'Ѕ': return U'S';
+        case U'Α': return U'A'; case U'Β': return U'B'; case U'Γ': return U'Г'; case U'Ε': return U'E'; case U'Ζ': return U'Z'; case U'Η': return U'H';
+        case U'Ι': return U'I'; case U'Κ': return U'K'; case U'Μ': return U'M'; case U'Ν': return U'N'; case U'Ο': return U'O'; case U'Π': return U'П';
+        case U'Ρ': return U'P'; case U'Τ': return U'T'; case U'Υ': return U'Y'; case U'Φ': return U'Ф'; case U'Χ': return U'X'; case U'Ð': return U'Đ';
+        case U'ο': return U'o'; case U'ν': return U'v';
         default: return 0;
     }
 }
 
-const Carattere::Glifo* Carattere::glifo(char32_t c) const {
+const Carattere::Glifo* Carattere::suo_glifo(char32_t c) const {
     if (const auto it = glifi_.find(c); it != glifi_.end()) return &it->second;
     if (const char32_t l = latina_uguale(c))
         if (const auto it = glifi_.find(l); it != glifi_.end()) return &it->second;
+    return nullptr;
+}
+
+const Carattere::Glifo* Carattere::glifo(char32_t c) const {
+    if (const Glifo* g = suo_glifo(c)) return g;
     if (const auto it = glifi_.find(U'?'); it != glifi_.end()) return &it->second;
     return nullptr;
+}
+
+bool Carattere::sa_scrivere(std::string_view testo) const {
+    const auto v = decodifica_utf8(testo);
+    return std::all_of(v.begin(), v.end(), [this](char32_t c) { return c == U' ' || suo_glifo(c); });
 }
 
 std::vector<char32_t> Carattere::lettere(std::string_view testo) const {

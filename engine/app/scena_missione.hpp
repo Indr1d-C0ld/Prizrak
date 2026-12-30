@@ -32,6 +32,10 @@
 
 namespace prizrak {
 
+class Quaderno;
+class SegnoInVolo;
+struct PossibileInVolo;
+
 class ScenaReplay;
 struct AnteprimaOpzioni;
 
@@ -39,7 +43,7 @@ inline constexpr double BASE_LAT = 50.810, BASE_LON = 10.840;   // Oggetto «Sos
 
 class ScenaMissione : public Scena {
 public:
-    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor, addestramento, carico };
+    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor, addestramento, carico, quaderno };   // `quaderno` (1.14.0) in fondo: gli altri numeri restano quelli dell'impronta
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
     ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {}, const std::string& testo_missione = {});
@@ -57,6 +61,7 @@ public:
     bool tono_morse() const override { return fase_ == Fase::volo && volo_->tono_morse(); }
     void suoni(StatoSuoni& s) override {
         if (fase_ == Fase::volo) volo_->suoni(s);
+        suoni_di_carta(s);   // 1.14.0: il quaderno e i cartoncini, a terra
     }
     SuonoRadio suono_radio() const override { return fase_ == Fase::volo ? volo_->suono_radio() : SuonoRadio{}; }
 
@@ -382,9 +387,12 @@ public:
     // Un volo ripreso da un nastro non ne dà; se il gioco muore prima, li scrive il volo dopo
     const std::vector<RigaLibretto>& obiettivi_presi() const { return obiettivi_presi_; }
     bool giudizio_fermo() const { return giudizio_fermo_; }
+    Quaderno& quaderno();   // 1.14.0
+    const PossibileInVolo* segno_in_vista() const;   // 1.14.0: il cartellino del segno in volo, se c'è; coll'opzione spenta mai
     const Catalogo* catalogo_obiettivi();   // letto alla prima richiesta; niente se non si legge, e lo si dice una volta su stderr
     // Il volo in corso com'è adesso, per dire quali obiettivi sono ancora possibili (`nel_volo`, obiettivi.hpp). Legge soltanto
     FattiSortita fatti_adesso() const;
+    FattiSortita fatti_del_pilota() const;   // 1.14.0: gli stessi, ma solo i campi che si sanno in volo; costa un decimo di millisecondo, non secondi
     const std::string& cartella_dati() const { return dati_; }
     const VistaCarta& vista_briefing() const { return vista_briefing_; }
     const std::vector<double>& limiti_carta() const { return limiti_carta_; }   // x0, y0, x1, y1: la zona della carta, m
@@ -674,6 +682,30 @@ private:
     std::unique_ptr<VoloProva> volo_;
     std::unique_ptr<Missione> missione_;
     Fase fase_ = Fase::briefing;
+    // --- 1.14.0 (nodo 120; scena_quaderno.cpp, quaderno.hpp, segno_volo.hpp): il quaderno del pilota ---
+    void apri_quaderno(Fase da);
+    void passo_quaderno(const ComandiBanco& c);
+    void chiudi_replay();                     // al debriefing, o alla scheda della sortita da cui si era aperto
+    bool volo_al_tavolo() const;              // il giudizio del volo del debriefing può ancora cambiare: non se ne dice niente
+    void passo_cartoncini(const ComandiBanco& c);
+    int cartoncino_di_adesso() const;         // −1: nessuno; dopo il terzo, «e altri N»
+    std::string cartoncino_in_vista() const;  // l'identificativo dell'obiettivo
+    void disegna_cartoncini(Tela& t);
+    std::string richiamo_libretto() const;    // sul piede del debriefing
+    const std::vector<PossibileInVolo>* possibili_adesso();
+    void passo_segno();
+    void segno_da_capo();                     // a ogni decollo
+    void disegna_segno(Tela& t);
+    void disegna_possibili(Tela& t);
+    void suoni_di_carta(StatoSuoni& s);
+    std::unique_ptr<Quaderno> quaderno_;      // nasce alla prima apertura, e ricorda dov'era
+    Fase torna_da_quaderno_ = Fase::scelta;
+    bool replay_dal_quaderno_ = false;
+    std::unique_ptr<Valutazione> prima_del_volo_;
+    std::vector<PossibileInVolo> possibili_;
+    std::unique_ptr<SegnoInVolo> segno_;
+    long segno_passi_ = 0, cartoncini_passi_ = 0;
+    int fruscii_ = 0;
     Palette carta_;
     Carattere macchina_, stampino_, b7_, b10_, b10i_, a14_, cifre5_;
     FoglioCarta foglio_;
