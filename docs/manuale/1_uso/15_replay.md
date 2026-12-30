@@ -310,8 +310,8 @@ chiuso, con una riga su quel volo. Dopo una ricognizione vengono dopo il tavolo 
 
 ![Gli obiettivi ancora possibili, in pausa](../../immagini/quaderno/pausa.png)
 
-**In volo**, di serie, niente. Chi lo vuole accende **SEGNO IN VOLO** (OPZIONI, GRAFICA): un cartellino di quattro secondi in alto a destra, muto e senza colori, quando un obiettivo sarebbe preso **se il volo finisse così**. Non viene mai con una traccia, un illuminatore, un contatto
-della Beryoza o un avviso negli ultimi dieci secondi, né sotto i 300 m sul suolo: aspetta. Fra un cartellino e l'altro passano altri dieci secondi. Sopra il teatro la Beryoza sente quasi sempre qualcuno, perciò compare di rado, e spesso solo quando si torna. Per gli obiettivi che dipendono da cose che il pilota non può sapere non viene mai.
+**In volo**, di serie, niente. Chi lo vuole accende **SEGNO IN VOLO** (OPZIONI, GRAFICA): un cartellino di quattro secondi in alto a destra, muto e senza colori, quando un obiettivo sarebbe preso **se il volo finisse così**. Aspetta che da dieci secondi non abbiate davanti
+niente: un contatto della Beryoza, la spia PERICOLO, l'avvisatore di lancio, un avviso sull'HUD; e non viene sotto i 300 m sul suolo. Fra un cartellino e l'altro passano altri dieci secondi. Sopra il teatro la Beryoza sente quasi sempre qualcuno, perciò compare di rado, e spesso solo quando si torna. **Non vuol dire che nessuno vi segue**: guarda la cabina, non i radar, e può venire anche con una traccia addosso che la Beryoza non sente. Per gli obiettivi che dipendono da cose che il pilota non può sapere non viene mai.
 
 ![Il segno in volo](../../immagini/quaderno/segno_in_volo.png)
 

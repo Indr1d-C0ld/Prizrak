@@ -35,7 +35,8 @@ public:
     static constexpr double SUOLO_M = 300.0;
     void azzera() { *this = {}; }
     void valuta(const std::vector<PossibileInVolo>& p);
-    // A ogni passo: `allarme` è una traccia, un illuminatore, un contatto Beryoza o un avviso che il pilota ha davanti
+    // A ogni passo: `allarme` è quello che il pilota ha davanti (`VoloProva::allarme_in_cabina`), mai una traccia o un illuminatore che dalla cabina non si sentono:
+    // il segno direbbe, comparendo, che nessuno ci segue
     void passo(bool allarme, double agl_m);
     const PossibileInVolo* in_vista() const { return resta_ > 0 ? &*mostra_ : nullptr; }
 

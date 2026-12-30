@@ -206,7 +206,7 @@ const std::vector<PossibileInVolo>* ScenaMissione::possibili_adesso() {
 void ScenaMissione::passo_segno() {
     if (!opzioni_.segno_in_volo || !segno_ || cartella_replay_.empty() || ripreso_ || missione_->finita() || missione_->telemetria().empty()) return;
     const CampioneVolo& q = missione_->telemetria().back();
-    segno_->passo(q.tracce > 0 || q.illuminato > 0 || q.minacce > 0 || volo_->in_pericolo() || volo_->avviso_in_vista() || volo_->avviso_lancio(), static_cast<double>(q.z - q.suolo));
+    segno_->passo(volo_->allarme_in_cabina(), static_cast<double>(q.z - q.suolo));
     if (++segno_passi_ % 120 == 1)
         if (const auto* p = possibili_adesso()) segno_->valuta(*p);
 }

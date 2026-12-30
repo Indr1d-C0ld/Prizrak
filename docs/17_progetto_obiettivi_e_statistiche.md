@@ -687,7 +687,8 @@ Spille smaltate, gli *znački* che un pilota di quegli anni poteva appuntare. Un
 ![Bozzetto del segno in volo](immagini/obiettivi/segno_in_volo.png)
 
 - cartellino 146 × 26 in alto a destra, fuori da HUD e strumenti, 4 secondi, senza suono e senza colore. Dice «se finisce così», perché non è ancora preso;
-- compare solo se da 10 secondi non ci sono tracce, illuminatori, contatti sulla Beryoza o avvisi, e non sotto i 300 m sul suolo; se no aspetta. Fra un cartellino e l'altro passano altri 10 secondi;
+- compare solo se da 10 secondi il pilota non ha davanti niente: contatti sulla Beryoza, spia PERICOLO, ПУСК, avvisi sull'HUD (`VoloProva::allarme_in_cabina`); e non sotto i 300 m sul suolo. Se no aspetta. Fra un cartellino
+  e l'altro passano altri 10 secondi. *Cambiato il 30/12/2026, deciso dall'utente*: il progetto contava anche le tracce e gli illuminatori veri, e il segno, comparendo, avrebbe detto che nessuno ci seguiva;
 - lo disegna `ScenaMissione::disegna()` sopra al volo, come l'avviso dei cartellini: non sta sul nastro e non tocca la simulazione. Col libretto in cabina (`V`) non c'entra: i suoi
   fogli sono azioni registrate [L].
 
