@@ -165,6 +165,8 @@ Mascherina Mascherina::crea(const Comandi& c, bool italiana, const std::string& 
         f.testi.push_back({MARGINE, y + 12.0, 8.0, "ESC È FISSO: TORNA INDIETRO, E IN VOLO APRE LA PAUSA. ALT+M: MUSICA ACCESA O SPENTA. ALT+B: GETTO D'EMERGENZA DEI CARICHI, DUE VOLTE IN 2 SECONDI.", -1, false});
         // 0.90: la leva della sonda del rifornimento in volo
         f.testi.push_back({MARGINE, y + 16.0, 8.0, "ALT+S: SONDA DEL RIFORNIMENTO, FUORI O DENTRO. ALT SINISTRO È IL GRILLETTO DEL CANNONE: ALT+M, ALT+B E ALT+S PREMUTI IN FRETTA NON SPARANO, A GRILLETTO TENUTO NON VALGONO.", -1, false});
+        // 1.15.0: la sezione TELEMETRIA del quaderno
+        f.testi.push_back({MARGINE, y + 20.0, 8.0, "NEL QUADERNO, TELEMETRIA: FRECCE CURSORE ED EVENTI, PAG SU E GIÙ FOGLIO, MANETTA INGRANDISCE, PEDALI SCORRE, G TUTTO, C CONFRONTO, R REPLAY, E SCRIVE IL .CSV.", -1, false});
         m.fogli.push_back(std::move(f));
     }
     // --- foglio 2: a grandezza vera, da ritagliare ---

@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.104.1 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); alla 1.14.0 `L` a terra apre il quaderno del pilota (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.104.1 (15/12/2026), riletti contro `data/comandi/comandi.toml` e il codice. L'ultimo tasto nuovo è `Alt+S` (la sonda, 0.90.0); alla 1.15.0 la sezione TELEMETRIA del quaderno; alla 1.14.0 `L` a terra apre il quaderno del pilota (le note in fondo). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -271,9 +271,9 @@ Si apre a terra: dalla scheda degli ordini e dal debriefing. Sono i tasti di sem
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
 | `L` | `laser` | apre e chiude il quaderno; anche col clic su LIBRETTO, in fondo alla scheda degli ordini, sul libretto o sui cartoncini del debriefing, e su L: CHIUDE |
-| `1`, `2`, `3` | `mfd_tasto_1`…`mfd_tasto_3` | LIBRETTO, STATISTICHE, OBIETTIVI |
-| `4` | `mfd_tasto_4` | statistiche: quali sortite contano; obiettivi: tutti, presi, da prendere, i più vicini |
-| `5` | `mfd_tasto_5` | PERSONALI o TUTTI I LIBRETTI |
+| `1`, `2`, `3`, `4` | `mfd_tasto_1`…`mfd_tasto_4` | LIBRETTO, STATISTICHE, TELEMETRIA, OBIETTIVI (*fino alla 1.14.0* `3` era OBIETTIVI). Sulla scheda di una sortita `3` apre la telemetria di quella |
+| `5` | `mfd_tasto_5` | statistiche: quali sortite contano; obiettivi: tutti, presi, da prendere, i più vicini |
+| `6` | `mfd_tasto_6` | PERSONALI o TUTTI I LIBRETTI (*fino alla 1.14.0* `4` e `5`) |
 | `0` | `mfd_tasto_10` | il titolare: scegliere, cominciare o nominare un libretto |
 | Frecce | `dir_x`, `dir_y` | scelgono; tenute, ripetono |
 | `PageUp`, `PageDown` | `bersaglio_prima`, `bersaglio_dopo` | foglio, categoria, o una pagina d'elenco |
@@ -283,7 +283,30 @@ Si apre a terra: dalla scheda degli ordini e dal debriefing. Sono i tasti di sem
 | `Esc` | `esci` | indietro d'un passo; dalla prima pagina chiude |
 | tasti che scrivono, `Invio`, `Backspace`, `Esc` | | solo mentre si scrive il nome: scrivono, confermano, cancellano, lasciano com'era |
 
-Da riga di comando (non sono tasti): `--istantanea-quaderno <immagine> <cartella dei replay>` con `--tasti <a,b,…>` (volume 2, §E6).
+### Nella sezione TELEMETRIA (capitolo 15, §15.8.1; dalla 1.15.0)
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| Frecce a sinistra e a destra | `dir_x` | il cursore, un secondo al tocco; tenute, corre sempre più svelto |
+| Frecce su e giù | `dir_y` | il cursore all'evento dopo e a quello prima |
+| `PageUp`, `PageDown` | `bersaglio_prima`, `bersaglio_dopo` | il foglio: VOLO, ASSETTO, MOTORI, ESPOSIZIONE, ROTTA |
+| `=` e `-`; `+` e `-` del tastierino | `manetta_piu`, `manetta_meno`; `campo_stretto`, `campo_largo` | ingrandiscono e rimpiccioliscono il tempo attorno al cursore |
+| `,` e `.` | `pedale_sinistro`, `pedale_destro` | scorrono il tempo, quando è ingrandito |
+| `G` | `ingrandisci` | tutto il volo |
+| Rotella | | sui grafici ingrandisce attorno al mouse; sulla scala dei tempi e sulla striscia di tutto il volo scorre |
+| Clic e trascinamento | | sui grafici il cursore; su un evento, a quell'evento; sulla striscia in fondo, a quel momento del volo |
+| `Invio` | `conferma` | sceglie un'altra sortita |
+| `C` | `carrello` | sceglie la sortita da confrontare; a confronto aperto, lo toglie |
+| `5` | `mfd_tasto_5` | a confronto: a quale momento si allineano le due (decollo, confine, primo sgancio, prima traccia, ritorno a terra) |
+| `6` | `mfd_tasto_6` | a confronto: scambia le due |
+| `7` | `mfd_tasto_7` | sul foglio ESPOSIZIONE, quando i radar non ci stanno tutti: gli altri |
+| `R` | `riparti` | apre il replay fermo a quell'istante; `Esc` riporta qui |
+| `E` | `fine_missione` | scrive il `.csv` accanto al nastro |
+| `Esc`; `L` | `esci`; `laser` | indietro d'un passo; chiude il quaderno. Mentre si rifà la telemetria da un nastro, `Esc` smette |
+
+Nella pagina **TELEMETRIA del debriefing** valgono gli stessi `=`, `-`, `,`, `.`, `G` e rotella; le frecce restano quelle del debriefing (pagina ed evento), e l'ingrandimento si fa attorno all'evento scelto.
+
+Da riga di comando (non sono tasti): `--istantanea-quaderno <immagine> <cartella dei replay>` con `--tasti <a,b,…>`, e `--telemetria <nastro.prz>` (volume 2, §E6).
 
 ## Nel replay (capitolo 15)
 
@@ -416,5 +439,7 @@ il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nomin
 *1.13.0 (nodo 115, «Dopo il volo»): nessun tasto nuovo, cambiato o spostato, nessun bit sul nastro. Al tavolo, nel debriefing, nell'editor e nella vista divina i bottoni sono gli stessi, in posti nuovi. Gli strumenti del tavolo restano in vista mentre si fa una marca, e lì si possono toccare anche col mouse.*
 
 *1.14.0 (nodo 120, «Il quaderno del pilota»): nessuna azione nuova nel catalogo dei comandi, nessun bit sul nastro. `L` (`laser`), che a terra non faceva niente, sulla scheda degli ordini e nel debriefing apre il quaderno e nel quaderno lo chiude; in volo resta il laser. Le voci LIBRETTO e OPZIONI stanno affiancate in fondo alla scheda degli ordini. Dentro valgono i tasti della tabella «Nel quaderno del pilota». La **mascherina** scrive LASER LIBRETTO sul tasto, e la **scheda dei comandi** delle opzioni «LASER; ORDINI E DEBRIEFING: IL LIBRETTO». Nelle **opzioni**, scheda GRAFICA, CARTONCINI AL DEBRIEFING e SEGNO IN VOLO.*
+
+*1.15.0 (nodo 121, «La telemetria nel quaderno»): nessuna azione nuova nel catalogo dei comandi, nessun bit sul nastro. Nel quaderno le linguette sono quattro (`1`–`4`), il filtro passa da `4` a `5` e l'ambito da `5` a `6`. Nella sezione TELEMETRIA, e in parte nella pagina TELEMETRIA del debriefing, prendono un significato `C`, `E`, `G`, `=`, `-`, `,`, `.` e i tasti del campo (tabella sopra). La mascherina e la scheda dei comandi lo dicono alle voci di questi tasti.*
 
 *1.4.0 (nodo 108, «Il rientro, il tavolo luminoso e il valore dell'informazione», regola `tavolo_108`): nessun tasto diretto nuovo, nessuna azione nuova nel catalogo dei comandi, nessun bit sul nastro. Al rientro e al tavolo luminoso valgono i tasti di sempre (sopra, «Al rientro»): le frecce, `PageUp` e `PageDown`, `Invio`, i tasti `1`…`0` degli MFD, il clic e la rotella. Le marche e il rapporto rapido non sono comandi di volo: stanno nel file `.tav` accanto al nastro, e il nastro non cambia formato. Nel debriefing, sulla pagina FOTO, la settima linguetta **VAL** (il `/` del tastierino gira anche lei); lì su e giù scorrono le marche e `0` riporta al tavolo. Nelle **opzioni**, scheda GENERALE, la voce FASCICOLO SENZA ERRORI (SÌ o NO). `Esc` al rientro torna indietro d'un passo e non esce dal gioco. La mascherina e la scheda dei comandi delle opzioni si fanno dal catalogo dei comandi, che non cambia: restano quelle della 1.1.0.*

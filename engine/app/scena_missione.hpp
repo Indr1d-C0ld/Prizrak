@@ -20,6 +20,7 @@
 #include "profilo_rotta.hpp"
 #include "grafica/caratteri.hpp"
 #include "foglio_carta.hpp"
+#include "foglio_telemetria.hpp"
 #include "grafica/palette.hpp"
 #include "missione.hpp"
 #include "missione_rapida.hpp"
@@ -28,6 +29,7 @@
 #include "eventi_volo.hpp"
 #include "scena.hpp"
 #include "tavolo_luminoso.hpp"
+#include "telemetria_volo.hpp"
 #include "volo_prova.hpp"
 
 namespace prizrak {
@@ -71,7 +73,7 @@ public:
     ParametriRapida& rapida() { return rapida_; }
     // 0.84.1: la settima era il verbale dell'intercettazione; 0.96: dopo le prove il fascicolo, e il verbale in fondo; 1.1.0: dopo le prove le foto del ФКП
     static constexpr int PAGINE_DEBRIEFING = foglio_debriefing::N_PAGINE;
-    static constexpr int PAGINA_FOTO = 6, PAGINA_FASCICOLO = 7, PAGINA_VERBALE = 8;
+    static constexpr int PAGINA_TELEMETRIA = 3, PAGINA_FOTO = 6, PAGINA_FASCICOLO = 7, PAGINA_VERBALE = 8;
     int foto_debriefing() const { return foto_d_; }   // 1.1.0: il fotogramma scelto sulla pagina FOTO
     void foto_debriefing(int f) { foto_d_ = f; }
     // 1.2.0: sulla pagina FOTO il rullo: 0 il ФКП, 1 la panoramica, 2 l'obliqua, 3 l'IR a righe del «Rakurs», 4 l'ELINT con l'analisi a terra;
@@ -377,7 +379,13 @@ public:
     // I fatti dell'ultimo volo finito. La riga si scrive solo con la cartella dei replay, cioè solo nel gioco in finestra
     const FattiSortita& fatti_sortita() const { return fatti_sortita_; }
     const ContaVolo& conta_volo() const { return conta_; }
-    void raccolta(bool si) { conta_.raccolta(si); }   // per le prove e le misure
+    void raccolta(bool si) { conta_.raccolta(si), raccolta_tel_.raccolta(si); }   // per le prove e le misure
+    // --- 1.15.0 (nodo 121; telemetria_volo.hpp): la telemetria della sortita ---
+    // Quella del volo com'è adesso; a volo finito, quella che va nel .tel accanto al nastro
+    TelemetriaVolo telemetria_adesso() const;
+    void scrive_telemetria(bool si) { scrive_tel_ = si; }   // per le prove: il volo è lo stesso col file e senza
+    void raccolta_telemetria(bool si) { raccolta_tel_.raccolta(si); }   // idem, senza nemmeno guardare il volo
+    const std::string& ultima_telemetria() const { return ultimo_tel_; }   // il file scritto, o vuoto
     void segna_ripreso() { ripreso_ = true, fissa_libretto(); }   // il volo in corso continua da un nastro: da ScenaReplay::riprendi()
     std::string cartella_libretti() const { return cartella_replay_.empty() ? std::string{} : cartella_replay_ + "/libretti"; }
     const std::string& numero_libretto() const { return numero_libretto_; }   // dove va la riga di questo volo; vuoto: non ce n'è ancora nessuno
@@ -388,6 +396,8 @@ public:
     const std::vector<RigaLibretto>& obiettivi_presi() const { return obiettivi_presi_; }
     bool giudizio_fermo() const { return giudizio_fermo_; }
     Quaderno& quaderno();   // 1.14.0
+    void quaderno_senza_attese();          // 1.15.0, per le istantanee e le prove: la carta della rotta si aspetta
+    bool telemetria_da_rifare() const { return rifacimento_ != nullptr; }   // il nastro si sta rigiocando
     const PossibileInVolo* segno_in_vista() const;   // 1.14.0: il cartellino del segno in volo, se c'è; coll'opzione spenta mai
     const Catalogo* catalogo_obiettivi();   // letto alla prima richiesta; niente se non si legge, e lo si dice una volta su stderr
     // Il volo in corso com'è adesso, per dire quali obiettivi sono ancora possibili (`nel_volo`, obiettivi.hpp). Legge soltanto
@@ -413,6 +423,12 @@ private:
     void pagina_eventi(Tela& t);
     void pagina_profilo(Tela& t);
     void pagina_telemetria(Tela& t);
+    void telemetria_comandi(const ComandiBanco& c);
+    const SerieTel* serie_del_volo();        // 1.15.0: la telemetria del volo finito, com'è nel suo .tel; niente se è vuota
+    grafici::Asse asse_telemetria() const;
+    std::shared_ptr<const SerieTel> serie_d_;
+    grafici::Finestra finestra_d_;           // il tratto che si guarda
+    int zoom_d_ = 0, scorre_d_ = 0;          // i tasti tenuti
     void pagina_radar(Tela& t);
     void pagina_prove(Tela& t);
     void pagina_verbale(Tela& t);   // 0.84.1 (S10): il verbale dell'intercettazione, riga per riga, coi perché
@@ -638,6 +654,11 @@ private:
     void scrivi_libretto(const std::string& quando);
     void rettifica_libretto();   // il tavolo ha cambiato qualcosa
     ContaVolo conta_;
+    RaccoltaTelemetria raccolta_tel_;   // 1.15.0: come ContaVolo, guarda soltanto
+    double passo_volo_s_ = 1.0 / 60.0;
+    bool scrive_tel_ = true;
+    std::string ultimo_tel_;
+    void scrivi_telemetria();
     bool ripreso_ = false;
     FattiSortita fatti_sortita_;
     std::string numero_libretto_;   // il libretto in uso al decollo
@@ -679,6 +700,7 @@ private:
     std::vector<double> limiti_carta_;
     VistaCarta vista_briefing_;
     std::unique_ptr<ScenaReplay> replay_;
+    std::unique_ptr<ScenaReplay> rifacimento_;   // 1.15.0: il nastro da cui si rifà una telemetria, rigiocato senza mostrarlo
     std::unique_ptr<VoloProva> volo_;
     std::unique_ptr<Missione> missione_;
     Fase fase_ = Fase::briefing;

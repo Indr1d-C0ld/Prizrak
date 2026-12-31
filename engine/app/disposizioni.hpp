@@ -232,8 +232,8 @@ inline constexpr Rettangolo SCHEMA = in(TELA, 8, 8, 944, 524), CARTA_SCHEMA = in
 // due pagine, e sotto, sul legno, il piede coi tasti. Ogni pagina ha la sua testata, e il corpo da Y_CORPO in giù
 namespace quaderno {
 inline constexpr Rettangolo COPERTINA = in(TELA, 12, 32, 936, 484), SINISTRA = in(TELA, 20, 36, 456, 476), DESTRA = in(TELA, 484, 36, 456, 476);
-constexpr Rettangolo linguetta(int i) { return in(TELA, 28 + i * 124, 8, 120, 28); }
-inline constexpr Rettangolo TITOLARE = in(TELA, 408, 8, 388, 20), CHIUDI = in(TELA, 804, 8, 136, 20);
+constexpr Rettangolo linguetta(int i) { return in(TELA, 28 + i * 124, 8, 120, 28); }   // quattro dalla 1.15.0
+inline constexpr Rettangolo TITOLARE = in(TELA, 532, 8, 264, 20), CHIUDI = in(TELA, 804, 8, 136, 20);
 inline constexpr int X_S = 36, X_D = 500, W_TESTO = 424;   // il testo: 16 punti dai bordi
 inline constexpr int Y_TITOLO = 44, Y_FILO = 64, Y_BOTTONI = 72, Y_CORPO = 92, Y_FINE = 504;
 inline constexpr int Y_PIEDE = 524;
@@ -245,6 +245,24 @@ inline constexpr Rettangolo CATEGORIE = in(TELA, 36, 72, 108, 312), SCHEDA = in(
 inline constexpr int COLONNE = 7, FILE = 4, PASSO_X = 76, PASSO_Y = 108;
 constexpr Rettangolo spilla(int i) { return in(TELA, (i % COLONNE < 4 ? 164 + (i % COLONNE) * PASSO_X : 496 + (i % COLONNE - 4) * PASSO_X), 72 + (i / COLONNE) * PASSO_Y, 72, 104); }
 }  // namespace quaderno
+
+// La telemetria nel quaderno (nodo 121): una strisciata di carta millimetrata stesa sopra le due pagine, e i numeri nella colonna di destra. Il grafico, l'asse
+// del tempo e il cursore stanno alle stesse x in ogni foglio
+namespace telemetria {
+inline constexpr Rettangolo STRISCIATA = in(TELA, 28, 92, 680, 404);
+inline constexpr int X_GRAFICO = 72, W_GRAFICO = 628;                                   // a sinistra i numeri delle scale
+inline constexpr Rettangolo EVENTI = in(TELA, X_GRAFICO, 96, W_GRAFICO, 20);            // due righe di nomi
+inline constexpr Rettangolo FASCE = in(TELA, X_GRAFICO, 116, W_GRAFICO, 308);           // i grafici del foglio, o le strisce, o la carta
+inline constexpr Rettangolo TEMPI = in(TELA, X_GRAFICO, 424, W_GRAFICO, 16);
+inline constexpr Rettangolo TUTTO = in(TELA, X_GRAFICO, 444, W_GRAFICO, 28);            // tutta la sortita, con la finestra che si guarda
+inline constexpr Rettangolo LEGENDA = in(TELA, 36, 476, 664, 16);
+inline constexpr int TESTA_FASCIA = 12, STACCO = 4;                                     // il nome sopra ogni grafico, e lo spazio sotto
+inline constexpr Rettangolo COLONNA = in(TELA, 720, 92, 204, 412);
+inline constexpr int Y_VALORI = 132, PASSO_VALORI = 12, Y_TRATTO = 344, Y_RIGHE_TRATTO = 368, PASSO_TRATTO = 11;
+constexpr Rettangolo linguetta_foglio(int i) { return in(TELA, 36 + i * 84, 72, 80, 16); }
+inline constexpr Rettangolo ALTRI_RADAR = in(TELA, 580, 476, 120, 16);   // solo se non ci stanno tutti
+inline constexpr Rettangolo ALLINEA = in(TELA, 720, 488, 132, 16), SCAMBIA = in(TELA, 856, 488, 68, 16);
+}  // namespace telemetria
 
 // il banco di prova della torretta (--banco): l'immagine a sinistra, a destra il brandeggio, i valori e la palette, sotto gli ingressi
 namespace foglio_banco {

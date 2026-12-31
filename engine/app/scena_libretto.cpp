@@ -70,6 +70,28 @@ void ScenaMissione::scrivi_libretto(const std::string& quando) {
     if (!perche.empty()) std::fprintf(stderr, "prizrak: libretto: %s\n", perche.c_str());   // il debriefing si apre lo stesso
 }
 
+// --- 1.15.0 (nodo 121): la telemetria ---
+
+TelemetriaVolo ScenaMissione::telemetria_adesso() const {
+    const auto& testa = registro_.testa;
+    return raccolta_tel_.finita(testa.impronta_finale, registro_.passi(), testa.seme, testa.missione, passo_volo_s_);
+}
+
+// Dopo il nastro e la riga, e solo accanto al nastro: senza nastro non ce n'è. Non riuscirci non toglie niente: si rifà quando serve
+void ScenaMissione::scrivi_telemetria() {
+    if (!scrive_tel_ || ultimo_replay_.empty()) return;
+    std::string perche;
+    try {
+        const TelemetriaVolo t = telemetria_adesso();
+        if (t.vuota()) return;
+        const std::string f = file_tel(ultimo_replay_);
+        if (salva_tel(t, f, &perche)) ultimo_tel_ = f, std::printf("telemetria: %s\n", f.c_str());
+    } catch (const std::exception& e) {
+        perche = e.what();
+    }
+    if (!perche.empty()) std::fprintf(stderr, "prizrak: telemetria: %s\n", perche.c_str());
+}
+
 void ScenaMissione::rettifica_libretto() {
     if (!nel_libretto_ || !missione_) return;
     FattiSortita f;

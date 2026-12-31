@@ -32,7 +32,7 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Camera libera, camere sui mezzi, segnalibri | *concept* | visione §10.4 |
 | **Il libretto del pilota**: una riga per ogni volo finito, coi totali da `--libretto`; il volo chiuso con la finestra si salva (§E6.3.10) | *nel gioco*, senza schermate | nodo 117 (1.9.0) |
 | **Gli obiettivi**: il catalogo in `data/obiettivi`, chi li valuta, le righe `O`, `--obiettivi` (§E6.3.11) | *nel gioco*, senza schermate né avvisi | nodo 118 (1.10.0) |
-| Il quaderno: statistiche, telemetrie a confronto, obiettivi | *progetto* | `docs/17`, visione §10.3 |
+| Il quaderno: libretto, statistiche, obiettivi (§E6.3.12); la telemetria di ogni sortita e il confronto (§E6.3.13) | *nel gioco* | nodi 120 e 121 (1.14.0, 1.15.0); `docs/17`, visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
 Stato all'8/11/2026, versione 0.73.1; le righe dopo la 0.73.1 aggiunte alla rilettura della 0.104.0 (15/12/2026). Le regole di ogni versione, coi nastri di prima, sono nel §E6.3.1 e nel capitolo A1, §A1.3.8. Dalla 0.96.0 il debriefing ha otto pagine, dalla 1.1.0 nove (la FOTO, fra PROVE e FASCICOLO).
@@ -375,7 +375,7 @@ Tutto quel che il debriefing mostra viene da `Missione` mentre vola (`missione.c
 che rifà la missione: è il senso della visione §10.4, «statistiche e debriefing nascono dalla stessa traccia del
 replay». Niente di questo entra nell'impronta.
 
-**La telemetria**: un `CampioneVolo` al secondo, al primo passo di ogni secondo (`passi mod 60 = 1`,
+**La telemetria** (dalla 1.15.0 resta anche in un file, §E6.3.13): un `CampioneVolo` al secondo, al primo passo di ogni secondo (`passi mod 60 = 1`,
 `missione.cpp:222`), con posizione, quota del suolo, velocità indicata, Mach, variometro, fattore di carico,
 incidenza, rollio, beccheggio, prua, giri, postbruciatore, carburante (in `float`) e tre contatori: radar con la
 traccia (più gli E-3), illuminatori agganciati, contatti della Beryoza. Anche la scia della rotta (`traccia`) è al
@@ -426,6 +426,7 @@ lo si lancia da `engine/build`, non un eseguibile. Tutto passa da `engine/build/
 | `--istantanea-tavolo <immagine> <nastro.prz> [<file.tav>]` | dalla 1.4.0, senza finestra: rigioca il nastro fino in fondo, legge il lavoro del tavolo (di serie il `.tav` accanto al nastro), disegna il rullo VAL e scrive il valore e ogni marca col suo giudizio; dalla 1.5.1 per una ricognizione l'esito, il voto e il valore sugli EEI, uno per riga (prima stampava il valore del nodo 108, anche 0) |
 | `--libretto [<file>]` | dalla 1.9.0, senza finestra: stampa il libretto, un volo per riga, e i totali. Senza il file, quello in uso (`libretto=` in `replay/opzioni.txt`), e sotto l'elenco degli altri: numero, nome, sortite, ore. Non scrive niente; esce con 1 se il file non è un libretto o non si legge |
 | `--pilota "NOME"` | dalla 1.9.0, senza finestra: sceglie il libretto in cui si scrivono i prossimi voli (§E6.3.10). Se uno ha già quel nome lo mette in uso; se quello in uso è senza nome glielo dà; altrimenti ne crea uno. Dice che cosa ha fatto. Con un nome non valido non scrive niente ed esce con 1 |
+| `--telemetria <nastro.prz> [--csv] [--in <cartella>]` | dalla 1.15.0, senza finestra: rigioca il nastro e scrive il suo `.tel`, con `--csv` anche la tabella (§E6.3.13). Accanto al nastro, o nella cartella detta. Se il nastro diverge non scrive niente ed esce con 1 |
 | `--obiettivi [<file>]` | dalla 1.10.0, senza finestra: gli obiettivi di quel libretto (senza il file, quello in uso), per categoria: presi con grado, data e missione, poi l'avanzamento degli altri; i nascosti non presi solo contati; il conto in fondo. Segue `--dati`. Non scrive niente; esce con 1 se il file non è un libretto o il catalogo è sbagliato |
 | `--versione` | la versione, che è anche quella scritta nei nastri |
 
@@ -672,10 +673,84 @@ valuta: l'obiettivo resta nell'elenco della pausa, e il segno per lui non viene 
 
 **Il segno** (`SegnoInVolo`). Si rivaluta ogni 120 passi; chi reggeva già alla prima valutazione non è una notizia; gli altri si mettono in coda, una volta per volo. Serve calma da 600 passi: `VoloProva::allarme_in_cabina()` falso (contatti di una Beryoza che funziona, spia PERICOLO, ПУСК, avvisi sull'HUD) e almeno 300 m sul suolo. Le tracce e gli illuminatori veri non contano: il segno, comparendo, direbbe che nessuno ci segue. Resta 240 passi, e poi la calma si conta da capo: due cartellini non vengono mai di fila. Un contatto qualunque sulla Beryoza basta a tenerlo fermo, e sopra il teatro ce n'è quasi sempre uno: compare di rado. Non è sul nastro.
 
-**Le istantanee.** `--istantanea-quaderno <file> <cartella>` legge `<cartella>/libretti` e `<cartella>/opzioni.txt`; `--tasti` dice i tasti da premere, separati da virgole (`2,paggiu,invio`); `--cartella-replay <cartella>` con le istantanee della missione salva nastro e libretto come nel gioco in finestra; `--segno` e
+**Le istantanee.** `--istantanea-quaderno <file> <cartella>` legge `<cartella>/libretti` e `<cartella>/opzioni.txt`; `--tasti` dice i tasti da premere, separati da virgole (`2,paggiu,invio`; dalla 1.15.0 anche `c`, `e`, `g`, `+`, `-`, `<`, `>`, `tieni:<passi>:<tasto>`, `rifai`); `--cartella-replay <cartella>` con le istantanee della missione salva nastro e libretto come nel gioco in finestra; `--segno` e
 `--senza-cartoncini` le due opzioni. I libretti d'esempio delle prove e delle figure sono in `engine/test/libretti_esempio`: righe ricavate da nastri veri dei piloti di prova con `tools/libretto_esempio`.
 
 **Le prove**: `engine/test/prove_quaderno_120.cpp`.
+
+### E6.3.13 La telemetria di una sortita, il file `.tel` (*nodo 121, 1.15.0*)
+
+Codice: `app/telemetria_volo.*` (il file, il `.csv`, chi raccoglie), `app/grafici.*` (assi, scale, curve, strisce: gli stessi nel quaderno e nel debriefing), `app/foglio_telemetria.*` (i cinque fogli), `app/quaderno_telemetria.cpp` (che cosa si guarda, e i comandi). Nessuna regola di volo; impronta, nastri e libretto invariati.
+
+**È una copia comoda, mai una fonte.** Ogni volo che finisce lascia accanto al `.prz` un file con lo stesso nome e l'estensione `.tel`. Nessun obiettivo, voto, statistica o riga del libretto lo legge. Cancellarlo costa solo il tempo di rifarlo dal nastro, e quello rifatto è uguale byte per byte.
+
+**Chi raccoglie** (`RaccoltaTelemetria`). `ScenaMissione` lo chiama dopo ogni passo della missione, accanto a `ContaVolo`. Legge e basta: non entra nell'impronta e non chiede numeri a caso.
+
+- **I campioni** sono i `CampioneVolo` della missione, uno al secondo: il campione *i* è al passo 60·*i* + 1.
+- **Gli eventi** vengono da quello che il motore sa già: a terra o in aria (il decollo vale dopo tre secondi in aria, e si segna al primo), schianto, lato del confine interno (`ConfineInterno::a_est`), armi lasciate, prima traccia e primo tiro di ogni radar. L'istante è il passo esatto, non il secondo.
+- **I tratti in traccia.** Il motore tiene per ogni radar solo la somma dei secondi (`Missione::esposizione`). A ogni passo si guarda quali somme sono cresciute: i tratti nascono da lì, e il loro totale è quello della pagina RADAR. **I tratti sotto tiro** sono i passi in cui il radar illumina noi (`emette_su`).
+
+**Il formato**, versione 1. Byte in ordine *little endian*; `d` è un numero a 64 bit IEEE; `t` è un testo: un byte di lunghezza, poi UTF-8.
+
+| Byte | Che cosa |
+|---|---|
+| 8 | `PRZTEL`, 0x1A, 0x0A |
+| 4 | versione del formato: 1 |
+| 4 | lunghezza di tutto il file |
+| 8, 8, 4 | di quale nastro è: impronta finale, seme della difesa, passi |
+| `d` | secondi di un passo: 1/60, o 0,016667 per i nastri in finestra di prima della 0.72.7 |
+| `t` | la missione |
+| 4 | quanti campioni |
+| 1 | quanti campi: 18. Per ognuno `t` la sigla, `d` il passo, `d` lo zero |
+| 2 per campione | i campioni, un campo dopo l'altro |
+| 2 | quanti eventi. Per ognuno: 4 il passo, 1 il tipo, `t` il nome (l'arma, il radar) |
+| 2 | quanti radar. Per ognuno: `t` il nome, poi due elenchi, in traccia e sotto tiro: 2 quanti tratti, e per tratto 4 il primo passo e 4 l'ultimo |
+| 8 | il controllo: FNV-1a a 64 bit di tutti i byte prima |
+
+Un campione è un intero a 16 bit: `valore = zero + passo · (codice − 2)`. Codice 0: il valore non c'è. 1 e 65 535: era più basso o più alto della portata; si mostra il limite, con «<» o «>» davanti. Tipi d'evento: 0 inizio, 1 decollo, 2 a terra, 3 aereo perso (contro il suolo o abbattuto), 4 oltre il confine, 5 di qua dal confine, 6 sgancio, 7 prima traccia di un radar, 8 suo primo tiro, 9 fine.
+
+| Sigla | Che cosa | Unità | Passo | Portata | Trovato nei nastri |
+|---|---|---|---|---|---|
+| `x` | posto, verso est | m | 8 | ±262 km | da −46 a 170 km |
+| `y` | posto, verso nord | m | 8 | ±262 km | da −66 a 131 km |
+| `quota` | quota sul mare | m | 1/3 | da −500 a 21 344 | da 148 a 8656 |
+| `sul_suolo` | altezza sul suolo | m | 1/3 | da −500 a 21 344 | da 2 a 8523 |
+| `vi` | velocità indicata | km/h | 0,04 | da 0 a 2621 | da 0 a 1286 |
+| `mach` | numero di Mach |  | 0,0004 | da 0 a 26 | da 0 a 1,118 |
+| `variometro` | velocità verticale | m/s | 0,02 | ±655 | da −208 a 183 |
+| `carico` | fattore di carico | g | 0,004 | ±131 | da −1,6 a 4,0; 64,5 nello schianto di «Lauda» |
+| `incidenza` | incidenza | gradi | 0,02 | ±655 | ±180, da fermi col vento |
+| `rollio` | rollio | gradi | 0,04 | ±1310 | da −130 a 77 |
+| `beccheggio` | beccheggio | gradi | 0,02 | ±655 | da −57 a 78 |
+| `prua` | prua | gradi | 0,04 | da 0 a 2621 | da 0 a 360 |
+| `giri` | giri dei motori | % | 0,02 | da 0 a 1311 | da 0 a 100 |
+| `postbruciatore` | postbruciatore | % | 0,04 | da 0 a 2621 | da 0 a 100 |
+| `carburante` | carburante a bordo | kg | 0,2 | da 0 a 13 106 | da 1147 a 7000 |
+| `tracce` | radar che ci tengono in traccia | radar | 1 | da 0 a 65 532 | al più 7 |
+| `illuminato` | radar di tiro che ci illuminano | radar | 1 | come sopra | al più 1 |
+| `beryoza` | radar sentiti dalla Beryoza | radar | 1 | come sopra | al più 18 |
+
+Gli estremi trovati vengono dai 109 nastri di riferimento: 69 006 campioni, nessuno tagliato e nessuno assente.
+
+Il passo è sempre una parte dispari dell'unità che si mostra (un terzo di metro, 0,04 km/h): così il numero arrotondato nel file e poi sullo schermo è lo stesso che si avrebbe dal valore intero, e il massimo della telemetria coincide con quello della riga del libretto.
+
+**Quanto pesa**: 36 byte per campione, più eventi, tratti dei radar e testata: da 2,17 a 2,44 kB al minuto. Gli otto minuti di «Porta aperta» fanno 18 kB, contro i 389 del nastro; il volo più lungo fra i nastri di riferimento, 54 minuti, 118 kB.
+
+**Quando non si usa.** Il file si legge tutto e si controlla prima di mostrarne un numero: marchio, lunghezza, somma di controllo, versione, conti, sigle dei campi, ordine degli eventi e dei tratti; infine la chiave (impronta, passi, seme, missione), che dev'essere quella della riga `S`. Il quaderno dice quale controllo è caduto, e offre di rifarlo dal nastro.
+
+**Si scrive** in `fine_volo()`, dopo il nastro e dopo la riga del libretto (`ScenaMissione::scrivi_telemetria`): un file provvisorio `.tel.nuovo`, poi il cambio di nome. Se non ci si riesce lo dice su stderr, e il debriefing si apre lo stesso.
+
+**Rifarlo** (`Esito::rifai`). La scena apre un `ScenaReplay` in disparte e gli dà 10 ms a immagine, con la barra; `Esc` smette e non lascia niente. Sette minuti di volo costano 14 secondi di calcolo, quarantacinque minuti 147, misurati a macchina molto carica: con 10 ms a immagine, circa 25 secondi e 4 minuti di attesa. Il processo arriva a 471 e 658 MB in tutto. Un nastro che diverge racconta un altro volo: non se ne prende niente, e si dice a che secondo diverge. Un nastro di un'altra versione che torna passo per passo va bene. Se accanto al nastro non si può scrivere, la telemetria vale finché il quaderno è aperto.
+
+**Mai due numeri per la stessa cosa.** Velocità, Mach, carico e quota massimi della riga `S` vengono dagli stessi campioni, e coincidono. Fanno eccezione i secondi in traccia: la scheda e il SOMMARIO contano i secondi in cui almeno un radar ci teneva; il foglio ESPOSIZIONE dà i secondi radar per radar, al sessantesimo, come la pagina RADAR.
+
+**A confronto** le due sortite si spostano l'una sull'altra di un numero intero di campioni: ogni valore è quello di un campione vero, e l'allineamento è preciso al mezzo secondo. La differenza si calcola sui numeri scritti sullo schermo. Per prua e rollio è l'angolo più corto.
+
+**Il `.csv`** (`in_csv`): UTF-8 col suo segno in testa, `;` fra le colonne, virgola nei decimali, righe chiuse da CR LF. Prima i campioni, uno per riga: il tempo in secondi, i 18 campi con l'unità nell'intestazione, il consumo dei sessanta secondi prima. Poi una riga vuota e una seconda tabella: `evento;da (s);a (s);durata (s);che cosa`, con gli eventi e i tratti di ogni radar. Un valore che non c'è è una casella vuota.
+
+**A tavolo aperto** (`Contesto::aperta`) quella sortita non ha telemetria né `.csv`: direbbe chi ci ha visti prima del rapporto.
+
+**Le prove**: `engine/test/prove_telemetria_121.cpp`.
 
 ## E6.4 Parametri
 

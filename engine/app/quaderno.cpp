@@ -120,7 +120,9 @@ Quaderno::Quaderno(const std::string& dati, const Catalogo* catalogo, const std:
 }
 
 void Quaderno::apri(Contesto c) {
+    lascia();
     c_ = std::move(c);
+    tel_.terreno(c_.terreno, c_.luoghi, c_.confine);
     guardato_ = c_.del_volo.empty() ? c_.in_uso : c_.del_volo;
     sopra_.clear();
     avviso_.clear(), errore_.clear();
@@ -152,6 +154,8 @@ void Quaderno::rileggi() {
     if (tutti_) leggi_tutti();
     foglio_ = std::min(foglio_, fogli_statistiche() - 1);
     if (const std::vector<int> r = registro(); !r.empty()) base_[0].scelto = {Che::sortita, r.front(), 0}, base_[0].cima[0] = 0;
+    lette_.clear();   // i file possono essere cambiati
+    if (telemetria_in_vista()) prepara_telemetria();
     sporco_ = true;
 }
 
@@ -186,17 +190,19 @@ const Valutazione* Quaderno::valutazione(int p) {
     return &valutazioni_.emplace(p, valuta(*catalogo_, libretti_[static_cast<std::size_t>(p)].libretto, c_.aperta)).first->second;
 }
 
+std::string Quaderno::accanto(const SortitaArchivio& s) const {
+    if (!s.f.nastro || c_.cartella.empty()) return {};
+    const fs::path nome(*s.f.nastro);
+    return nome.filename() == nome && !nome.empty() ? (fs::path(c_.cartella).parent_path() / nome).string() : std::string{};   // un nome, mai una cartella
+}
+
 std::string Quaderno::nastro_di(const SortitaArchivio& s) const {
     if (!s.f.nastro || c_.cartella.empty()) return {};
     const auto q = nastri_.find(*s.f.nastro);
     if (q != nastri_.end()) return q->second;
-    std::string f;
-    const fs::path nome(*s.f.nastro);
-    if (nome.filename() == nome && !nome.empty()) {   // un nome, mai una cartella
-        const fs::path dove = fs::path(c_.cartella).parent_path() / nome;
-        std::error_code e;
-        if (fs::is_regular_file(dove, e)) f = dove.string();
-    }
+    std::string f = accanto(s);
+    std::error_code e;
+    if (!f.empty() && !fs::is_regular_file(f, e)) f.clear();
     nastri_[*s.f.nastro] = f;
     return f;
 }
@@ -331,6 +337,7 @@ void Quaderno::vai(Sezione s, int foglio) {
         foglio_ = std::clamp(foglio, 0, fogli_statistiche() - 1);
         if (foglio_ == 3) leggi_tutti();
     }
+    if (s == Sezione::telemetria) prepara_telemetria();
     sporco_ = true;
 }
 
@@ -338,6 +345,7 @@ void Quaderno::tutti_i_libretti(bool si) {
     tutti_ = si;
     if (si) leggi_tutti();
     if (!sopra_.empty()) sopra_.clear();
+    if (sezione_ == Sezione::telemetria) prepara_telemetria();
     sporco_ = true;
 }
 
@@ -391,6 +399,7 @@ void Quaderno::indietro() {
     if (sopra_.empty()) return;
     volta();
     sopra_.pop_back();
+    if (telemetria_in_vista()) prepara_telemetria();
 }
 
 void Quaderno::usa(int p) {
@@ -405,6 +414,7 @@ void Quaderno::usa(int p) {
     if (c_.scegli) c_.scegli(guardato_);
     sopra_.clear();
     sezione_ = Sezione::libretto;
+    tel_a_ = tel_b_ = {};
     volta();
     rileggi();
     avviso_ = "DAL PROSSIMO VOLO SI SCRIVE QUI";
@@ -670,27 +680,83 @@ void Quaderno::apri_cella(const Cella& q) {
             break;
         case Che::conferma: finisci_di_scrivere(true); break;
         case Che::lascia: finisci_di_scrivere(false); break;
+        case Che::telemetria: apri_telemetria(c.a); break;
+        case Che::tel_foglio: tel_.foglio(static_cast<FoglioTelemetria::Foglio>(c.a)), ++fruscii_; break;
+        case Che::tel_scegli: apri_scelta(c.a == 1); break;
+        case Che::tel_sortita: {
+            const bool seconda = luogo().pagina == 1;
+            const int i = c.a;
+            if (archivio_.sortite[static_cast<std::size_t>(i)].aperta) {
+                avviso_ = "QUEL VOLO È ANCORA AL TAVOLO: LA SUA TELEMETRIA SI APRE COL RAPPORTO CONSEGNATO";
+                break;
+            }
+            if (telemetria_di(i)) {
+                sopra_.pop_back();
+                volta();
+                if (seconda) confronta(i);
+                else tel_a_ = quale(i), tel_b_ = {}, carica_telemetria(true);
+            } else {
+                comincia_a_rifare(i, seconda);
+            }
+            break;
+        }
+        case Che::tel_togli: confronta(-1); break;
+        case Che::tel_rivedi:
+            if (const int i = trova(tel_a_); i >= 0) nastro_ = nastro_di(archivio_.sortite[static_cast<std::size_t>(i)]);
+            if (nastro_.empty()) avviso_ = "IL NASTRO DI QUEL VOLO NON C'È PIÙ: RESTANO I GRAFICI";
+            else passo_nastro_ = tel_.passo_al_cursore();
+            break;
+        case Che::tel_csv: scrive_csv(); break;
+        case Che::tel_tutto: tel_.tutto(); break;
+        case Che::tel_zoom: tel_.ingrandisci(c.a, tel_.cursore()); break;
+        case Che::tel_allinea: tel_.allinea_dopo(); break;
+        case Che::tel_scambia:
+            if (tel_.a_confronto()) {
+                // il cursore resta sullo stesso istante, e la finestra pure
+                const int u = tel_.cursore() + tel_.spostamento(), da = tel_.da() + tel_.spostamento(), quanti = tel_.a() - tel_.da() + 1;
+                std::swap(tel_a_, tel_b_);
+                carica_telemetria(false);
+                tel_.finestra(da, quanti), tel_.cursore(u);
+            }
+            break;
+        case Che::tel_rifai: comincia_a_rifare(c.a, false); break;
+        case Che::tel_radar: tel_.altri_radar_dopo(); break;
+        case Che::tel_smetti: rifa_.reset(); break;
     }
     sporco_ = true;
 }
 
 Quaderno::Esito Quaderno::passo(const ComandiBanco& c) {
-    nastro_.clear(), chiude_ = false;
+    nastro_.clear(), chiude_ = false, passo_nastro_ = 0, chiede_di_rifare_ = false;
     if (scrive_ != Scrive::no) {
         passo_scrittura(c);
         return Esito::resta;
     }
+    if (tel_.pronta()) sporco_ = true;   // la carta della rotta è stesa
     if (c.laser) return Esito::chiudi;
+    if (rifa_) {
+        // intanto si può solo smettere
+        bool basta = c.indietro;
+        if (c.clic.tipo == ClicSchermo::Tipo::sinistro)
+            for (const Cella& q : celle()) basta |= q.che == Che::tel_smetti && contiene(q.r, c.clic.x, c.clic.y);
+        if (basta) rifa_.reset(), avviso_ = "SMESSO: LA TELEMETRIA NON È STATA RIFATTA", sporco_ = true;
+        return Esito::resta;
+    }
     if (c.indietro) {
         if (sopra_.empty()) return Esito::chiudi;
         indietro();
         return Esito::resta;
     }
-    if (c.mfd_tasto >= 0 && c.mfd_tasto <= 2) vai(static_cast<Sezione>(c.mfd_tasto), foglio_);
+    if (c.mfd_tasto >= 0 && c.mfd_tasto <= 3) {
+        // dalla scheda di una sortita il 3 apre la sua telemetria, non l'ultima guardata
+        if (c.mfd_tasto == 2 && vista() == Vista::scheda) apri_telemetria(luogo().sortita);
+        else if (c.mfd_tasto != 2 || !telemetria_in_vista()) vai(static_cast<Sezione>(c.mfd_tasto), foglio_);
+    }
     if (c.mfd_tasto == 9) apri_titolare();
-    if (sopra_.empty() && sezione_ != Sezione::libretto) {
-        if (c.mfd_tasto == 3) apri_cella({{}, sezione_ == Sezione::obiettivi ? Che::mostra : Che::filtro});
-        if (c.mfd_tasto == 4) apri_cella({{}, Che::ambito});
+    if (telemetria_in_vista() && !tel_.vuoto()) return passo_telemetria(c);
+    if (sopra_.empty() && (sezione_ == Sezione::statistiche || sezione_ == Sezione::obiettivi)) {
+        if (c.mfd_tasto == 4) apri_cella({{}, sezione_ == Sezione::obiettivi ? Che::mostra : Che::filtro});
+        if (c.mfd_tasto == 5) apri_cella({{}, Che::ambito});
     }
     if (c.bersaglio != 0) {
         // PagSu e PagGiù: una pagina di elenco, un foglio delle statistiche, una categoria
@@ -698,7 +764,7 @@ Quaderno::Esito Quaderno::passo(const ComandiBanco& c) {
         if (vista() == Vista::scheda) luogo().pagina += v, sporco_ = true;
         else if (!sopra_.empty() || sezione_ == Sezione::libretto) mx_ = sopra_.empty() || vista() == Vista::elenco ? TELA.w - 1 : 0, scorri(v * (quaderno::RIGHE_REGISTRO - 1)), mx_ = -1;
         else if (sezione_ == Sezione::statistiche) vai(sezione_, (foglio_ + v + fogli_statistiche()) % fogli_statistiche());
-        else if (catalogo_) {
+        else if (catalogo_ && sezione_ == Sezione::obiettivi) {
             const int n = static_cast<int>(catalogo_->categorie.size()) + 1;
             apri_cella({{}, Che::categoria, (categoria_ + 1 + v + n) % n - 1});
         }
@@ -729,7 +795,7 @@ Quaderno::Esito Quaderno::passo(const ComandiBanco& c) {
             }
     }
     if (c.clic.tipo == ClicSchermo::Tipo::ingrandisci || c.clic.tipo == ClicSchermo::Tipo::riduci) mx_ = c.clic.x, scorri(c.clic.tipo == ClicSchermo::Tipo::ingrandisci ? -3 : 3);
-    return chiude_ ? Esito::chiudi : nastro_.empty() ? Esito::resta : Esito::rivedi;
+    return chiude_ ? Esito::chiudi : chiede_di_rifare_ ? Esito::rifai : nastro_.empty() ? Esito::resta : Esito::rivedi;
 }
 
 }  // namespace prizrak

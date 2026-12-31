@@ -308,11 +308,17 @@ void ScenaReplay::fine_analisi() {
             corsie_.push_back(std::move(c));
         }
     }
+    if (!divergenza_) {   // 1.15.0: prima che il volo riparta da capo
+        telemetria_ = live_->telemetria_adesso();
+        telemetria_->impronta = nastro_.testa.impronta_finale, telemetria_->passi = nastro_.passi(), telemetria_->seme = nastro_.testa.seme, telemetria_->missione = nastro_.testa.missione;
+        if (telemetria_->campioni() == 0) telemetria_.reset();
+    }
     live_->decolla();
     cursore_ = 0;
     obiettivo_ = 0;
     stato_ = Stato::riproduzione;
     bolle_vecchie_ = true;
+    if (parti_da_ > 0) salta(parti_da_ / 60.0), pausa_ = true;   // 1.15.0: dal cursore della telemetria
 }
 
 void ScenaReplay::completa() {

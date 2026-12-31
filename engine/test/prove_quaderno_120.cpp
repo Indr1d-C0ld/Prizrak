@@ -154,7 +154,7 @@ void controlla(Scena& s, const std::string& nome, std::vector<std::string>* test
     CHECK_MESSAGE(male == 0, nome << ": " << male << " scritte fuori posto");
 }
 
-// Ogni pagina del quaderno aperto: le tre sezioni coi loro fogli, filtri e categorie, ogni numero e ogni genere di sortita. `f` la guarda
+// Ogni pagina del quaderno aperto: le sezioni coi loro fogli, filtri e categorie, ogni numero e ogni genere di sortita. `f` la guarda
 void ogni_pagina(ScenaMissione& m, const std::function<void(const std::string&)>& f, bool a_fondo = true) {
     Q& q = m.quaderno();
     for (const bool tutti : {false, true}) {
@@ -168,6 +168,7 @@ void ogni_pagina(ScenaMissione& m, const std::function<void(const std::string&)>
                 f("statistiche " + std::to_string(g + 1) + ", filtro " + std::to_string(k) + (tutti ? ", tutti" : ""));
             }
         q.filtro(FiltroSortite::tutte);
+        q.vai(Q::Sezione::telemetria), f("telemetria");   // 1.15.0: qui i nastri non ci sono, è il foglio che lo dice
         q.vai(Q::Sezione::obiettivi);
         q.tutti_i_libretti(tutti);
         for (int k = -1; k < static_cast<int>(catalogo().categorie.size()); ++k)
@@ -200,7 +201,7 @@ TEST_CASE("nodo 120: il volo, il nastro e la riga sono gli stessi col quaderno a
         const auto sfoglia = [&] {
             fa(*m, laser());
             REQUIRE(m->fase() == ScenaMissione::Fase::quaderno);
-            for (const int k : {1, 2, 0}) fa(*m, tasto(k)), fa(*m, freccia(0, 1)), fa(*m, invio());
+            for (const int k : {1, 2, 3, 0}) fa(*m, tasto(k)), fa(*m, freccia(0, 1)), fa(*m, invio());
             Tela t;
             m->disegna(t, 1.0, {});
             fa(*m, laser());
@@ -511,7 +512,7 @@ TEST_CASE("nodo 120: sfogliare a caso con tasti e mouse non cambia un byte") {
     for (int i = 0; i < 2500; ++i) {
         ComandiBanco k;
         switch (caso() % 10) {
-            case 0: k = tasto(static_cast<int>(caso() % 5)); break;
+            case 0: k = tasto(static_cast<int>(caso() % 7)); break;
             case 1: k = freccia(static_cast<int>(caso() % 3) - 1, 0); break;
             case 2: case 3: k = freccia(0, static_cast<int>(caso() % 3) - 1); break;
             case 4: k = invio(); break;
@@ -618,7 +619,7 @@ TEST_CASE("nodo 120: i libretti strani si dicono e non si toccano; un nome valid
         Q& q = m->quaderno();
         CHECK(q.archivio().piloti.size() >= 1u);
         int k = 0;
-        for (const Q::Sezione s : {Q::Sezione::libretto, Q::Sezione::statistiche, Q::Sezione::obiettivi}) q.vai(s), controlla(*m, n + ", sezione " + std::to_string(k++));
+        for (const Q::Sezione s : {Q::Sezione::libretto, Q::Sezione::statistiche, Q::Sezione::telemetria, Q::Sezione::obiettivi}) q.vai(s), controlla(*m, n + ", sezione " + std::to_string(k++));
         q.apri_titolare();
         controlla(*m, n + ", titolare");
         fa(*m, esc());
@@ -894,7 +895,7 @@ TEST_CASE("nodo 120: mille sortite si leggono, si contano e si valutano in un at
     fa(*m, laser());
     Q& q = m->quaderno();
     Tela tela;
-    for (int s = 0; s < 3; ++s)
+    for (int s = 0; s < 4; ++s)
         for (int g = 0; g < (s == 1 ? 3 : 1); ++g) {
             const double rifatta = ms([&] { q.vai(static_cast<Q::Sezione>(s), g), q.messaggio(""), q.disegna(tela); });
             const double copiata = ms([&] { q.disegna(tela); });

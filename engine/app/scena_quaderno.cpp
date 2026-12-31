@@ -44,6 +44,8 @@ Quaderno& ScenaMissione::quaderno() {
     return *quaderno_;
 }
 
+void ScenaMissione::quaderno_senza_attese() { quaderno().grafici().subito(true); }
+
 void ScenaMissione::apri_quaderno(Fase da) {
     Quaderno::Contesto c;
     c.cartella = cartella_libretti();
@@ -53,6 +55,7 @@ void ScenaMissione::apri_quaderno(Fase da) {
     if (da == Fase::debriefing && volo_al_tavolo() && fatti_sortita_.chiave) c.aperta = *fatti_sortita_.chiave;
     c.missioni = cartella_missioni();
     c.teatro = &stato_;
+    if (volo_) c.terreno = &volo_->terreno(), c.luoghi = &volo_->luoghi(), c.confine = &raccolta_tel_.confine().linea;   // la carta della rotta
     c.servizi = servizi_;
     c.scegli = [this](const std::string& numero) {
         opzioni_.libretto = numero;
@@ -64,13 +67,29 @@ void ScenaMissione::apri_quaderno(Fase da) {
 }
 
 void ScenaMissione::passo_quaderno(const ComandiBanco& c) {
-    switch (quaderno().passo(c)) {
+    const Quaderno::Esito esito = quaderno().passo(c);
+    if (!quaderno().rifacendo()) rifacimento_.reset();   // smesso, o chiuso
+    switch (esito) {
         case Quaderno::Esito::resta: break;
-        case Quaderno::Esito::chiudi: fase_ = torna_da_quaderno_; break;
+        case Quaderno::Esito::chiudi:
+            quaderno().lascia();
+            rifacimento_.reset();
+            fase_ = torna_da_quaderno_;
+            break;
+        case Quaderno::Esito::rifai:
+            // 1.15.0: il nastro si rigioca in disparte, come all'apertura di un replay, un pezzo a ogni passo
+            try {
+                rifacimento_ = std::make_unique<ScenaReplay>(dati_, RegistroComandi::carica(quaderno().nastro_da_rivedere()), regolazioni_);
+            } catch (const std::exception& e) {
+                rifacimento_.reset();
+                quaderno().rifatta(std::nullopt, fogli::maiuscole(e.what()));
+            }
+            return;
         case Quaderno::Esito::rivedi:
             try {
                 replay_ = std::make_unique<ScenaReplay>(dati_, RegistroComandi::carica(quaderno().nastro_da_rivedere()), regolazioni_);
                 replay_->salva_replay_in(cartella_replay_);
+                replay_->parti_da(quaderno().passo_da_rivedere());   // 1.15.0: dall'istante del cursore
                 replay_dal_quaderno_ = true;
                 fase_ = Fase::replay;
             } catch (const std::exception& e) {
@@ -79,6 +98,13 @@ void ScenaMissione::passo_quaderno(const ComandiBanco& c) {
             }
             break;
     }
+    if (!rifacimento_) return;
+    rifacimento_->passo({}, 1.0 / 60.0);
+    if (rifacimento_->stato() == ScenaReplay::Stato::analisi) return quaderno().avanzamento(rifacimento_->analizzato());
+    // un nastro che diverge racconta un altro volo: non se ne prende niente. Di un'altra versione va bene, se torna passo per passo
+    if (rifacimento_->telemetria()) quaderno().rifatta(rifacimento_->telemetria());
+    else quaderno().rifatta(std::nullopt, rifacimento_->divergenza() ? "IL NASTRO NON TORNA COM'ERA, DIVERGE A " + in_unita(*rifacimento_->divergenza(), Unita::tempo) : std::string("IL NASTRO È VUOTO"));
+    rifacimento_.reset();
 }
 
 void ScenaMissione::chiudi_replay() {

@@ -2,8 +2,11 @@
 // Il quaderno del pilota (nodo 120; docs/17_progetto_obiettivi_e_statistiche.md §3): il libretto, le statistiche e gli obiettivi, sfogliati nel gioco.
 //
 // È un pezzo a sé: legge i libretti della cartella (libretto.hpp), li conta (statistiche.hpp), valuta gli obiettivi (obiettivi.hpp) e disegna. Non conosce il
-// volo né la simulazione. Scrive in due casi soli, e tutti e due li chiede chi gioca: il nome di un libretto (`nomina_libretto`) e quale libretto è in uso
-// (`Contesto::scegli`, che lo mette nelle opzioni). Chi lo apre è ScenaMissione (scena_quaderno.cpp).
+// volo né la simulazione. Scrive in pochi casi, e tutti li chiede chi gioca: il nome di un libretto (`nomina_libretto`), quale libretto è in uso
+// (`Contesto::scegli`, che lo mette nelle opzioni) e, dalla 1.15.0, la telemetria rifatta da un nastro (`.tel`) e la sua tabella (`.csv`). Chi lo apre è
+// ScenaMissione (scena_quaderno.cpp), che rigioca anche i nastri da cui rifare una telemetria.
+//
+// La sezione TELEMETRIA (nodo 121) è in quaderno_telemetria.cpp, i suoi grafici in foglio_telemetria.hpp.
 //
 // Le pagine si disegnano una volta sola, quando qualcosa cambia, e poi si copiano. Disegnandosi, ogni pagina lascia l'elenco delle sue `Cella`: quello che si può
 // scegliere con le frecce e aprire con Invio o con un clic. Tastiera e mouse passano tutti e due da lì.
@@ -12,12 +15,14 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "disegno_modello.hpp"
 #include "disposizioni.hpp"
+#include "foglio_telemetria.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/palette.hpp"
 #include "obiettivi.hpp"
@@ -32,9 +37,10 @@ struct StatoTeatro;
 
 class Quaderno {
 public:
-    enum class Sezione { libretto, statistiche, obiettivi };
-    // sopra le tre sezioni si aprono, uno sull'altro, l'elenco delle sortite di un numero, la scheda di una sortita, l'elenco dei libretti
-    enum class Vista { sezione, elenco, scheda, titolare };
+    enum class Sezione { libretto, statistiche, telemetria, obiettivi };
+    // sopra le sezioni si aprono, uno sull'altro, l'elenco delle sortite di un numero, la scheda di una sortita, l'elenco dei libretti, la telemetria aperta da
+    // una scheda, la scelta della sortita da guardare o da mettere a confronto
+    enum class Vista { sezione, elenco, scheda, titolare, telemetria, scelta_telemetria };
     enum class Mostra { tutti, presi, da_prendere, vicini };
     struct Contesto {
         std::string cartella;      // dei libretti; vuota: non ce ne sono, e non si scrive niente
@@ -43,10 +49,13 @@ public:
         std::string aperta;        // la chiave di un volo dal giudizio ancora aperto: si vede che c'è, e nient'altro
         std::string missioni;      // la cartella delle missioni dell'editor, per i nomi
         const StatoTeatro* teatro = nullptr;
+        const Terreno* terreno = nullptr;                     // per la carta della rotta: fino a `lascia`
+        const Luoghi* luoghi = nullptr;
+        const std::vector<std::array<double, 2>>* confine = nullptr;
         ServiziIngressi* servizi = nullptr;                   // per scrivere il nome; senza, non si scrive
         std::function<void(const std::string&)> scegli;       // da adesso è in uso questo
     };
-    enum class Esito { resta, chiudi, rivedi };
+    enum class Esito { resta, chiudi, rivedi, rifai };       // rifai: la telemetria dal nastro, con avanzamento(), rifatta() e smesso()
 
     Quaderno(const std::string& dati, const Catalogo* catalogo, const std::vector<std::uint8_t>& legno);
     void apri(Contesto c);                                    // rilegge i libretti; torna dov'era
@@ -56,12 +65,19 @@ public:
     void disegna(Tela& t);
     void puntatore(int x, int y) { mx_ = x, my_ = y; }
     const std::string& nastro_da_rivedere() const { return nastro_; }   // il file, con la cartella
+    std::uint32_t passo_da_rivedere() const { return passo_nastro_; }   // da quale passo; 0: da capo
+    void lascia();                                            // si chiude: il terreno e i luoghi non servono più
+    // La telemetria che si rifà da un nastro: chi rigioca dice a che punto è, e alla fine la dà, o dice perché no
+    bool rifacendo() const { return rifa_.has_value(); }
+    void avanzamento(double parte);                           // da 0 a 1
+    void rifatta(const std::optional<TelemetriaVolo>& t, const std::string& perche = {});
     void messaggio(const std::string& m) { avviso_ = m, sporco_ = true; }
     bool scrive() const { return scrive_ != Scrive::no; }     // la tastiera scrive il nome
     int fruscii() { return std::exchange(fruscii_, 0); }      // le pagine voltate dall'ultima volta
 
     // --- quello che si può scegliere ---
-    enum class Che { linguetta, titolare, chiudi, foglio, filtro, ambito, numero, sortita, categoria, obiettivo, mostra, missione, rivedi, pilota, usa, nomina, nuovo, pagina, conferma, lascia };
+    enum class Che { linguetta, titolare, chiudi, foglio, filtro, ambito, numero, sortita, categoria, obiettivo, mostra, missione, rivedi, pilota, usa, nomina, nuovo, pagina, conferma, lascia,
+                     telemetria, tel_foglio, tel_scegli, tel_sortita, tel_togli, tel_rivedi, tel_csv, tel_tutto, tel_zoom, tel_allinea, tel_scambia, tel_radar, tel_rifai, tel_smetti };
     struct Cella {
         Rettangolo r;
         Che che = Che::numero;
@@ -88,6 +104,14 @@ public:
     void apri_sortita(int i);                                 // indice in archivio().sortite
     void apri_titolare();
     void apri_numero(const Numero& n);
+    void apri_telemetria(int sortita);                        // sopra la scheda da cui si viene
+    void confronta(int sortita);                              // con quella che si guarda; −1: nessuna
+    void apri_scelta(bool seconda);                           // l'elenco da cui si sceglie
+    FoglioTelemetria& grafici() { return tel_; }
+    int telemetria_prima() const { return trova(tel_a_); }    // indici in archivio().sortite, −1 nessuna
+    int telemetria_seconda() const { return trova(tel_b_); }
+    bool scrive_csv();
+    const std::string& avviso() const { return avviso_; }
     const Archivio& archivio() const { return archivio_; }
     int pilota() const { return pilota_; }                    // quello che si guarda, in archivio().piloti; −1: nessun libretto
     const Valutazione* valutazione(int pilota);
@@ -113,6 +137,23 @@ private:
 
     // --- i dati ---
     void leggi_tutti();              // gli altri libretti, la prima volta che servono
+    // Una sortita per nome: gli indici dell'archivio cambiano quando si leggono gli altri libretti
+    struct Quale {
+        std::string libretto;
+        int posto = 0;
+        bool operator==(const Quale&) const = default;
+    };
+    int trova(const Quale& q) const;
+    Quale quale(int sortita) const;
+    std::string accanto(const SortitaArchivio& s) const;     // dove sta, o starebbe, il suo nastro; vuoto se non si sa
+    std::shared_ptr<const TelemetriaVolo> telemetria_di(int sortita, std::string* perche = nullptr);
+    bool telemetria_in_vista() const { return vista() == Vista::telemetria || (sopra_.empty() && sezione_ == Sezione::telemetria); }
+    void prepara_telemetria();                               // quale, se non è già scelta; e la legge
+    void carica_telemetria(bool da_capo);
+    std::vector<int> da_scegliere() const;                   // l'elenco della scelta, con la stessa missione in cima
+    void comincia_a_rifare(int sortita, bool seconda);
+    Esito passo_telemetria(const ComandiBanco& c);
+    std::string nome_telemetria(int sortita, bool corto = false) const;
     std::string nastro_di(const SortitaArchivio& s) const;   // il file, se c'è ancora
     std::string nome_missione(const FattiSortita& f) const;
     std::string nome_del_pilota(int p) const;
@@ -125,7 +166,7 @@ private:
     int piloti_con(int obiettivo);
 
     // --- i comandi ---
-    Luogo& luogo() { return sopra_.empty() ? base_[sezione_ == Sezione::statistiche ? 1 + static_cast<std::size_t>(foglio_) : sezione_ == Sezione::libretto ? 0 : 5] : sopra_.back(); }
+    Luogo& luogo() { return sopra_.empty() ? base_[sezione_ == Sezione::statistiche ? 1 + static_cast<std::size_t>(foglio_) : sezione_ == Sezione::libretto ? 0 : sezione_ == Sezione::obiettivi ? 5 : 6] : sopra_.back(); }
     void componi(Tela& t);
     void aggiorna();                                         // rifà la pagina se è cambiata
     const Cella* scelta() const;
@@ -152,6 +193,11 @@ private:
     void disegna_elenco(Tela& t);
     void disegna_scheda(Tela& t);
     void disegna_titolare(Tela& t);
+    void disegna_telemetria(Tela& t);                        // quaderno_telemetria.cpp, coi tre qui sotto
+    void disegna_senza_telemetria(Tela& t);
+    void disegna_scelta(Tela& t);
+    void disegna_anteprima(Tela& t, int i);
+    void disegna_rifacimento(Tela& t);
     void disegna_cornice(Tela& t);                           // linguette, cartellino, piede
     void bottoni_statistiche(Tela& t);
     void titolo(Tela& t, int x, const std::string& s, const std::string& a_destra = {});
@@ -192,8 +238,23 @@ private:
     Mostra mostra_ = Mostra::tutti;
     bool tutti_ = false;
     std::string obiettivo_;
-    std::array<Luogo, 6> base_;      // uno per sezione, e uno per foglio delle statistiche: ognuno ricorda dov'era
+    std::array<Luogo, 7> base_;      // uno per sezione, e uno per foglio delle statistiche: ognuno ricorda dov'era
     std::vector<Luogo> sopra_;
+
+    // --- la telemetria ---
+    struct Rifacimento {
+        Quale quale;
+        bool seconda = false;
+        double parte = 0.0;
+    };
+    FoglioTelemetria tel_;
+    Quale tel_a_, tel_b_, tel_ultima_;   // `ultima`: la più recente quando si è scelto; dopo un volo nuovo si sceglie di nuovo
+    std::string perche_a_;               // perché la prima non c'è
+    std::optional<Rifacimento> rifa_;
+    std::map<std::string, std::shared_ptr<const TelemetriaVolo>> lette_;   // file → quello che c'è dentro
+    int zoom_tenuto_ = 0, pedale_tenuto_ = 0;
+    std::uint32_t passo_nastro_ = 0;
+    bool chiede_di_rifare_ = false;
 
     Tela pagina_;
     bool sporco_ = true, chiude_ = false;
