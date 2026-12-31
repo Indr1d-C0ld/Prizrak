@@ -143,7 +143,7 @@ Questioni da sciogliere dentro i nodi:
 | D9 | Torretta a campo stretto e crateri sulla griglia da 90 m | mem 11, 43 | DA FARE |
 | D10 | Crateri: case, strade e relitti non seguono la buca; piste e strade non cambiano | README 0.43.1 | DA FARE |
 | D11 | Traffico: niente code né deviazioni per un ponte rotto; i danni al traffico non passano alla sortita dopo | README 41, 43 | DA FARE |
-| D12 | Rigenerare `mondo.bin` sposta i corpi e i danni delle partite vecchie | README 38, 41 | limite dichiarato; da risolvere prima di popolare il teatro (E1). Soluzione scelta in `docs/16` §1: mondo congelato e lotti (22/12/2026) |
+| D12 | Rigenerare `mondo.bin` sposta i corpi e i danni delle partite vecchie | README 38, 41 | limite dichiarato; da risolvere prima di popolare il teatro (E1). Soluzione scelta in `docs/16` §1: mondo congelato e lotti (22/12/2026), **confermata dall'utente il 31/12/2026**; IN CORSO nel nodo 122 (1.16.0) |
 | D13 | `tools/modelli/costruisci.py` non va lanciato: i blocchi `[corpo]` e alcuni modelli sono scritti a mano; `anteprime.py` cade | README 56, mem | DA FARE prima di E1. Misurato in `docs/16` §2: 7 modelli a mano su 1208 (22/12/2026) |
 | D14 | Terreno squilibrato fra le fasce di disegno; 12–17 ms sopra le città | README 0.72.3, 37 | DA FARE con la rifinitura |
 | D15 | Difetti nel codice elencati dal dossier 27 §5: massa tolta isolando un serbatoio, capacità, limite di g fisso, `estrai()` con un contatore unico, estintore troppo efficace | 27 | DA VERIFICARE se la 0.58.1 li ha chiusi |
@@ -254,7 +254,7 @@ Questioni da sciogliere dentro i nodi:
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| E1 | Popolare il teatro a lotti con le unità del censimento (655 + 496 modelli pronti e non messi nel mondo): basi coi loro elementi, radar, SAM, mezzi, sorveglianza di tutte le fazioni, infrastrutture | mem, README 0.36.4 | DA FARE; prima D12 e D13. Progetto in `docs/16` (22/12/2026) |
+| E1 | Popolare il teatro a lotti con le unità del censimento (655 + 496 modelli pronti e non messi nel mondo): basi coi loro elementi, radar, SAM, mezzi, sorveglianza di tutte le fazioni, infrastrutture | mem, README 0.36.4 | DA FARE; prima D12 (IN CORSO, nodo 122, con un lotto campione a Eichhof) e D13. Progetto in `docs/16` (22/12/2026) |
 | E2 | Catalogo dei luoghi: popolazioni, pennacchi, centrali e basi come bersagli, reattori e piste che si rompono; cinque centrali da rivedere | README 18, 27 | DA FARE |
 | E3 | Lacune di posizione: Nike tedeschi, radar e batterie sovietiche, Patriot, anno 1986 incerto per alcune batterie | README 19, 21 | ricerca |
 | E4 | Distribuzione delle missioni sul teatro | data/missioni, ScenaMissione, docs/13 | IN PARTE. Sei schede attivano `altri_siti`. Minimo della tappa 2 coperto da «Cintura nord». Distribuzione geografica da valutare. |
