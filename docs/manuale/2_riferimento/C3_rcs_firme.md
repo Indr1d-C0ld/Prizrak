@@ -48,8 +48,8 @@ del Prizrak c'è dalla 0.82.0, come una classe della tabella degli aerei (§C4.3
 La firma del Prizrak è una **PROPOSTA DI GIOCO [B]**: nessuno ha misurato un aereo che non esiste. La fonte è la tabella
 del dossier 01 §7.9, intervalli in m² per settore e banda (VHF 0,15; L 1,3; S 3; C 5,5; X 10; Ku 15 GHz), configurazione
 pulita, elevazione ±10°. Lo script `tools/radar/genera_firma.py` la trasforma in `data/aerei/prizrak/firma.toml` con il
-metodo del dossier 06 §4.4. **Il file è generato**: non si corregge a mano, si cambia lo script e si rigenera
-(`python3 -I tools/radar/genera_firma.py`). L'8/11/2026 lo script, fatto scrivere in una cartella a parte, ha dato un file
+metodo del dossier 06 §4.4. **Il file è generato**: non si corregge a mano, si cambia lo script, si guarda la
+differenza (`python3 -I tools/radar/genera_firma.py`, che non scrive) e si scrive con `--scrivi aerei/prizrak/firma.toml`. L'8/11/2026 lo script, fatto scrivere in una cartella a parte, ha dato un file
 identico a quello della 0.72.6.
 
 **Le configurazioni scritte a mano, fino alla 0.89.** Il nodo 81 aveva aggiunto `porta_laterale` **a mano** in fondo al file generato:

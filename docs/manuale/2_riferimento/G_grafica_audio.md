@@ -871,7 +871,7 @@ con `length_scale` 0,92; il silenzio ai capi si taglia al 3% del picco lasciando
 22 050 Hz), si dimezza la frequenza a 11 025 Hz (la radio passa da 300 a 3000 Hz) e si normalizza a 0,85. Otto voci,
 45 MB (46,6 milioni di byte). Piper non dà due volte gli stessi campioni per la stessa chiave (provato: tre sintesi di
 «Clipper», tre lunghezze diverse), quindi rifare tutto cambia tutti i file. Per le parole nuove c'è
-`python3 -I tools/voci/genera.py --solo-mancanti`: rilegge ogni `.vox`, sintetizza solo le chiavi che non ha e ricopia le
+`python3 -I tools/voci/genera.py --scrivi voci/ru_denis.vox … --solo-mancanti`, coi file da toccare: rilegge ogni `.vox`, sintetizza solo le chiavi che non ha e ricopia le
 altre byte per byte. Così sono entrati i nomi inventati delle compagnie (0.94.0, E4 §E4.14.2): 11 chiavi per voce,
 +1,5 MB. A regola `civili_094` spenta la striscia ha i nomi d'allora, e la voce dice quelli, che restano nella banca:
 

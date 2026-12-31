@@ -1,9 +1,10 @@
 """Il file delle spille per il motore, i suoi controlli e i fogli da guardare (docs/17_progetto_obiettivi_e_statistiche.md §4.3 e §5).
 
 Uso, dalla radice del progetto:
-  python3 -B tools/stile/spille.py .                     disegna, controlla, scrive data/stile/spille.bin, lo rilegge e fa i fogli
-  python3 -B tools/stile/spille.py . --controlla         disegna e controlla soltanto; confronta anche il file che c'è, al byte
-  --senza-fogli                                          non rifà le immagini
+  python3 -B tools/stile/spille.py                             disegna, controlla e confronta il file che c'è, al byte; non scrive (--controlla è lo stesso)
+  python3 -B tools/stile/spille.py --scrivi stile/spille.bin   se i controlli passano scrive data/stile/spille.bin e rifà i fogli
+  python3 -B tools/stile/spille.py --uscita CARTELLA           scrive altrove, senza fogli
+  --senza-fogli                                          con --scrivi, non rifà le immagini
   --fogli-di-lavoro <cartella>                           scrive lì anche i fogli con tutti i soggetti, nascosti compresi: non vanno pubblicati
   --obiettivi <cartella>                                 legge i .toml degli obiettivi da un'altra cartella (di serie data/obiettivi)
 Se un controllo non passa, lo dice, non scrive niente ed esce con 1.
@@ -27,7 +28,6 @@ data/stile/spille.bin, formato SPIL versione 1, little endian:
     u32 posizione dei pixel dall'inizio del file
   pixel: lato × lato byte per immagine, per righe dall'alto, indici nella palette della carta (data/stile/palette_carta.pal)
 """
-import argparse
 import glob
 import os
 import re
@@ -40,8 +40,12 @@ import zlib
 import numpy as np
 from scipy import ndimage as nd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+QUI = os.path.dirname(os.path.abspath(__file__))
+RADICE = os.path.dirname(os.path.dirname(QUI))
+sys.path.insert(0, QUI)
+sys.path.append(os.path.dirname(QUI))
 
+import guardia  # noqa: E402
 import palette as P  # noqa: E402
 import smalti as S  # noqa: E402
 
@@ -306,17 +310,15 @@ def fogli(radice, di_lavoro=None):
     return scritti, GRADI
 
 
-def main():
-    a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    a.add_argument("radice")
-    a.add_argument("--controlla", action="store_true")
-    a.add_argument("--senza-fogli", action="store_true")
-    a.add_argument("--fogli-di-lavoro")
-    a.add_argument("--obiettivi")
-    o = a.parse_args()
-    percorso = os.path.join(o.radice, "data", "stile", "spille.bin")
+def opzioni(p):
+    p.add_argument("--senza-fogli", action="store_true")
+    p.add_argument("--fogli-di-lavoro", metavar="CARTELLA")
+    p.add_argument("--obiettivi", metavar="CARTELLA")
+
+
+def fai(cartella, nomi, o):
     spille, forme = disegna()
-    ok, no = controlla(o.radice, spille, forme, o.obiettivi or os.path.join(o.radice, "data", "obiettivi"))
+    ok, no = controlla(RADICE, spille, forme, o.obiettivi or os.path.join(RADICE, "data", "obiettivi"))
     dati = impacchetta(spille, forme)
     niente, s2, f2 = leggi(dati)
     prima = [(c, CATEGORIE.index(k), g, int(nasc)) for c, k, g, nasc, _ in spille + forme]
@@ -328,25 +330,20 @@ def main():
         no.append("disegnate due volte, le spille non sono uguali al byte")
     else:
         ok.append("disegnate due volte: stesso file al byte")
-    if o.controlla and (not os.path.exists(percorso) or open(percorso, "rb").read() != dati):
-        no.append(f"{percorso} non è quello che esce da qui: va riscritto")
     for r in ok:
         print("  ", r)
     if no:
         for r in no:
             print("NO", r)
         print(f"{len(no)} controlli non passati, niente scritto")
-        return 1
-    if o.controlla:
-        print(f"passano tutti; {percorso} è a posto")
-        return 0
-    with open(percorso, "wb") as f:
+        sys.exit(1)
+    os.makedirs(os.path.join(cartella, "stile"), exist_ok=True)
+    with open(os.path.join(cartella, "stile", "spille.bin"), "wb") as f:
         f.write(dati)
-    print(f"passano tutti; scritto {percorso}, {len(dati)} byte, CRC {TESTA.unpack_from(dati)[-1]:08X}")
-    if not o.senza_fogli:
-        print("fogli:", ", ".join(fogli(o.radice, o.fogli_di_lavoro)[0]))
-    return 0
+    print(f"i controlli passano tutti; {len(dati)} byte, CRC {TESTA.unpack_from(dati)[-1]:08X}")
+    if o.scrivi and not o.senza_fogli:
+        print("fogli:", ", ".join(fogli(RADICE, o.fogli_di_lavoro)[0]))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(guardia.esegui(__doc__, ["stile/spille.bin"], fai, aggiungi=opzioni))

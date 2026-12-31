@@ -2316,3 +2316,5 @@ tastierino, mostra i valori di tutti gli assi dei joystick e l'ultimo comando co
 | `data/missioni/*.toml` | missioni: partenza, rotta, obiettivi, ordine (commentato nel file) | a mano, dossier 08 §4.9 |
 | `data/stile/palette_carta.pal` | la palette del tavolo di briefing e debriefing | `tools/stile/esporta_motore.py` |
 | `data/terreno/fulda/quote.ter`, `suolo.ter`, `terreno.toml` | `TER1` e `SUO1` (formato in `tools/terreno/README.md`), griglia 4000 × 4078 da 90 m | `tools/terreno/costruisci_fulda.py` |
+
+**Gli strumenti che fanno questi file si lanciano senza danno** (nodo 123, D13): senza opzioni confrontano e non scrivono, in `data/` scrivono solo i file nominati dopo `--scrivi`, con `--uscita` altrove (`tools/guardia.py`). `mondo.bin` e `ostacoli.bin` in `data/` non li riscrive nessuno. Un modello usato nel mondo è congelato: `test/prove_strumenti_123.cpp` ne confronta ingombro, volume, massa e solidi con `test/modelli_congelati_123.txt`. Tutto insieme lo prova `tools/verifica_strumenti/verifica.sh CARTELLA [BUILD]`, su una copia. Le ricette scritte nelle sezioni dei nodi vecchi sono quelle d'allora.

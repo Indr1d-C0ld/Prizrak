@@ -7,15 +7,50 @@ nodo 6 ci sono anche il Prizrak e le due armi che si vedono volare, la KAB-500L 
 `data/modelli/FORMATO.md`, che il motore legge così com'è (`engine/grafica/src/modello.cpp`).
 
 ```bash
-python3 -I tools/modelli/costruisci.py .
+python3 -I tools/modelli/costruisci.py                 # modelli di base e siti: li rifà in memoria e li confronta coi file
+python3 -I tools/modelli/unita/costruisci_unita.py     # le unità del teatro, circa un minuto con 8 processi
+python3 -I tools/modelli/corpi.py                      # solo i blocchi [corpo], pochi secondi
 ```
 
-Il comando rigenera da zero `data/modelli/*.toml`, `data/siti/*.toml` e le anteprime in `tavole/modelli/`, e alla
-fine lancia la verifica. Le anteprime di tutti i modelli oggi si fermano su `pista_tratto` (`IndexError`, da capire): quelle delle armi si fanno una a una con `anteprime.tavola_modello`. Con `--senza-anteprime` salta le tavole, che richiedono circa 15 s. La verifica si lancia
-anche da sola:
+**Nessuno dei tre scrive in `data/`** (nodo 123). Dicono un file per riga che cosa non torna (facce, quote, ordine, corpo…) ed escono con 0 se ogni file è
+uguale alla sua sorgente o dichiarato in `a_mano.json`, con 1 se no. Per scrivere si dice che cosa: `--scrivi NOME …`, coi nomi del gioco (`hangar`,
+`unita/u171_m49_autocisterna`, `siti/batteria_ihawk`). «Tutti» non c'è. `--uscita CARTELLA` scrive altrove, anche tutto. Le opzioni sono le stesse per ogni
+strumento che scrive in `data/`, e stanno in testa a `tools/guardia.py`.
+
+### Aggiungere un modello
+
+1. **La forma.** Un modello di base: una funzione nel suo file (`luoghi_modelli.py`, `armi_modelli.py`…) e una riga nel suo `MODELLI`. Un'unità: un record in
+   `unita/forme_*.json`, con la `voce` dentro se non è nel censimento (`unita/SCHEMA.md`). Il nome del file viene dal titolo, a meno che la voce abbia il campo `file`:
+   **un titolo si può correggere dopo, il nome del file no**, perché il mondo lo cita; se il titolo cambia, si mette `file` col nome vecchio.
+2. **La massa.** Una riga in `masse/*.json`, con la fonte o la stima. Il volume viene dalla geometria. Senza massa il modello non si scrive.
+3. **Guardarlo prima**, senza toccare `data/`: `costruisci_unita.py --uscita /una/cartella unita/u4000_nome`.
+4. **Scriverlo:** `python3 -I tools/modelli/unita/costruisci_unita.py --scrivi unita/u4000_nome` (o `costruisci.py --scrivi nome`). Esce già col suo `[corpo]`.
+   Se `verifica.py` ci trova un errore, un modello nuovo non si scrive.
+5. **L'anteprima**, per i modelli di base: `python3 -I tools/modelli/anteprime.py` disegna solo quelle che mancano. Per le unità, `unita/fogli.py`.
+6. **I conti delle prove:** `engine/test/prove_missione.cpp` conta i file (1112 unità, 1208 modelli in tutto): si aggiornano.
+7. **Quando entra nel mondo**, con un lotto (`tools/mondo/README.md`) o in un altro file di dati, diventa **congelato**: si rifà l'elenco delle misure con
+   `python3 -I tools/modelli/costruisci.py --elenco-congelati > engine/test/modelli_congelati_123.txt`, e nel confronto devono comparire solo righe nuove.
+
+Un file in più in `data/modelli` cambia l'impronta dei dati scritta in testa ai nastri: quelli di prima diranno «altri dati».
+
+### Congelati e fatti a mano
+
+- **Congelato** è un modello già usato: da `mondo.bin`, dai lotti, dai luoghi, dai siti, dalle colonne, dagli scenari, o nominato nel codice del motore. L'elenco si
+  ricava ogni volta dai dati (`registro.usati`). Volume, massa e solidi decidono chi cede a uno scoppio, l'ingombro gli urti. `--scrivi` si rifiuta, dice chi lo usa e quali misure
+  cambierebbero; per farlo lo stesso ci vuole `--anche-congelati`, e poi impronta e nastri. Di solito si fa invece un modello nuovo con un altro nome.
+- **`a_mano.json`** dichiara i file che non tornano, con il campo che differisce, il motivo e lo SHA-256. Sono sette: `carrello_caccia`, `detrito`, `sedile_eiettabile` e
+  `vela_eiezione` non hanno una sorgente; `piazzale_tratto`, `raccordo_tratto` e `prizrak` hanno un `[corpo]` più vecchio della geometria, che resta perché conta nella
+  simulazione. Una differenza non dichiarata è un errore; anche una dichiarata che non c'è più.
+
+### Verifica e anteprime
+
+`verifica.py` controlla la forma dei file e i siti, a parte: su sei modelli vecchi (il Prizrak, piazzali e raccordi, `carrello_caccia`, `detrito`, `vela_eiezione`) dà errori noti. `anteprime.py` disegna in
+`tavole/modelli/` quelle che mancano e lascia le altre; `--rifai NOME` ne rifà una. L'`IndexError` su `pista_tratto` veniva da `tools/stile/raster3d.py`: un modello
+piatto visto di fianco non copre nessun pixel, e la maschera del più vicino aveva un elemento in più. È corretto dalla 0.36.4.
 
 ```bash
 python3 -I tools/modelli/verifica.py .
+python3 -I tools/modelli/anteprime.py
 ```
 
 ## File
@@ -30,7 +65,9 @@ python3 -I tools/modelli/verifica.py .
 | `siti.py` | Piante della batteria e del sito del TPS-43E |
 | `verifica.py` | Controllo di modelli e siti, indipendente dalla libreria: legge solo i TOML |
 | `anteprime.py` | Tavole 640 × 480 con la palette «12» e la luce delle tavole del Prizrak |
-| `costruisci.py` | Lancia tutto in ordine |
+| `costruisci.py` | Confronta modelli di base e siti con le sorgenti; scrive quelli nominati |
+| `registro.py` | Le regole comuni: confronto campo per campo, `[corpo]`, congelati, scrittura |
+| `a_mano.json` | I file che non vengono da una sorgente, o ne differiscono: campo, motivo, SHA-256 |
 
 ## Modelli
 
@@ -169,13 +206,13 @@ differenza non conta.
 
 ## Le unità del censimento
 
-Con un generatore cambiato si rilancia anche `corpi.py`. `unita/` raffigura 1151 voci: le 655 del censimento e 496 aggiunte, con le strutture e i mezzi da lavoro che nel censimento stavano riuniti in una riga o non c'erano. Sono 1111 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
+`unita/` raffigura 1151 voci: le 655 del censimento e 496 aggiunte, con le strutture e i mezzi da lavoro che nel censimento stavano riuniti in una riga o non c'erano. Sono 1111 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
 
 ```
-python3 -I tools/modelli/unita/costruisci_unita.py          # tutti; --solo forme_navi.json per un gruppo, --conta per contare
+python3 -I tools/modelli/unita/costruisci_unita.py          # confronta tutte; --solo forme_navi.json per un gruppo, --conta per contare
 python3 -I tools/modelli/verifica.py data/modelli/unita/*.toml
 python3 -I tools/modelli/unita/fogli.py                     # i fogli in tavole/unita; --solo forme_x.json --uscita cartella per un gruppo
-python3 -I tools/modelli/corpi.py                           # massa e volume di ogni modello: dopo ogni ricostruzione, perché i generatori cancellano il blocco
+python3 -I tools/modelli/corpi.py                           # confronta massa e volume di ogni modello; i generatori scrivono già il blocco
 ```
 
 | File | Cosa contiene |

@@ -5,8 +5,9 @@ Strumenti che preparano rilievo, copertura del suolo e acque delle zone giocabil
 
 | File | Che cosa fa |
 |---|---|
-| `costruisci_fulda.py` | scarica le fonti che mancano e scrive `quote.ter`, `suolo.ter` e `terreno.toml` |
-| `verifica_fulda.py` | rilegge i tre file, controlla quote note e fiumi, disegna `anteprima.png` |
+| `costruisci_fulda.py` | scarica le fonti che mancano e rifà `quote.ter`, `suolo.ter` e `terreno.toml` |
+| `verifica_fulda.py` | rilegge i tre file, controlla quote note e fiumi, confronta `anteprima.png` |
+| `spianate.py` | rifà `spianate.toml`: le piste sulle loro spianate, dal catalogo dei luoghi |
 | `luoghi.py` | riquadro, luoghi con quota nota, punti di controllo dei fiumi |
 
 ## Procedura
@@ -14,8 +15,12 @@ Strumenti che preparano rilievo, copertura del suolo e acque delle zone giocabil
 Dalla radice del progetto:
 
 ```bash
-python3 -I tools/terreno/costruisci_fulda.py
+python3 -I tools/terreno/costruisci_fulda.py                         # dice che cosa farebbe: non scrive e non va in rete
+python3 -I tools/terreno/costruisci_fulda.py --controlla --scarica   # rifà i tre file e confronta quote.ter e suolo.ter
+python3 -I tools/terreno/costruisci_fulda.py --uscita CARTELLA --scarica
 ```
+
+In `data/` si scrive solo con `--scrivi terreno/fulda/quote.ter …`. Senza opzioni confronta e non scrive; `--scrivi NOME`, `--uscita CARTELLA` e il resto sono in testa a `tools/guardia.py`. `terreno.toml` porta la data in cui si fa, quindi non torna mai uguale.
 
 ```bash
 python3 -I tools/terreno/verifica_fulda.py

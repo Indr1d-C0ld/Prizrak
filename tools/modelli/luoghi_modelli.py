@@ -65,19 +65,25 @@ def pista_tratto():
 
 def pista_riga():
     m = _modello("Riga di vernice sulla pista, 30 × 1,5 m", "struttura", ["STIMA: mezzeria e soglia, come sulle piste militari del dossier 15 §3.1"])
-    m.scatola(-15, 15, -0.75, 0.75, 0, 0.06, "riga")
+    # faccia per faccia, nell'ordine in cui il modello è nato (nodo 59): `scatola`, su un corpo così sottile, le girerebbe da un altro vertice
+    x, y, z = 15, 0.75, 0.06
+    v = [(-x, y, 0), (-x, -y, 0), (-x, -y, z), (-x, y, z), (x, -y, 0), (x, -y, z), (x, y, 0), (x, y, z)]
+    for f in ((0, 1, 2, 3), (2, 1, 4, 5), (6, 4, 1, 0), (3, 2, 5, 7), (6, 0, 3, 7), (5, 4, 6, 7)):
+        m.faccia([v[i] for i in f], "riga")
     return m
 
 
 def piazzale_tratto():
     m = _modello("Tratto di piazzale, 300 × 300 m", "struttura", ["STIMA: non si sono trovate le piante dei piazzali del 1986; ci stanno la fila delle piazzole e il raccordo"])
     m.scatola(-150, 150, -150, 150, -40, 1, "pista")   # sotto, il terrapieno: il cemento sta alla quota più alta del suo tratto
+    m.interrato = 40.0
     return m
 
 
 def raccordo_tratto():
     m = _modello("Tratto di raccordo, 300 × 25 m", "struttura", ["STIMA: larghezza da raccordo per aerei di linea"])
     m.scatola(-150, 150, -12.5, 12.5, -40, 1, "pista")
+    m.interrato = 40.0
     return m
 
 

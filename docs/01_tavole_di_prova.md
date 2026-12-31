@@ -11,6 +11,7 @@ python3 -I tools/stile/tavole.py /home/randolph/Claude/melchior-f19_f117
 
 Si possono indicare le tavole volute come argomenti in più (per esempio `1 3`). Servono Python 3 con Pillow e NumPy
 (quelli di sistema bastano). Le tavole finiscono in `tavole/`, le anteprime in `tavole/anteprime_2x/`.
+In `data/stile/` non scrivono: palette e caratteri del motore li fa `tools/stile/esporta_motore.py` (nodo 123).
 
 | File | Ruolo |
 |---|---|

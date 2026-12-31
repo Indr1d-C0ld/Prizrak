@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """Prepara data/suoni (nodo 62): dai file scaricati ai wav del gioco, a 44,1 kHz, con livelli uniformi e anelli senza stacco.
-Uso: python3 -I tools/suoni/prepara.py pre_assets/suoni_originali data/suoni   (i 30 originali, 163 MB: stanno nel progetto, ma non nel repository)
-Solo CC0: la licenza si rilegge dalla pagina di Freesound, ogni volta (--senza-rete la salta). Quelli senza sorgente li sintetizza qui: sono nostri.
+Uso, dalla radice del progetto:  python3 -I tools/suoni/prepara.py   rifà i suoni sintetici e li confronta; non scrive
+  --controlla                         anche quelli dagli originali (tornano uguali al byte)
+  --scrivi suoni/fruscio.wav ...      scrive in data/ quelli, e solo quelli: CREDITI.md va nominato a parte;  --uscita CARTELLA   altrove, tutti
+  --da CARTELLA                       gli originali, di serie pre_assets/suoni_originali: 30, 163 MB, stanno nel progetto ma non nel repository
+Solo CC0: quando si scrive, la licenza si rilegge ogni volta dalla pagina di Freesound (--senza-rete la salta). Quelli senza sorgente li sintetizza qui: sono nostri.
 Tiene una riga per suono in CREDITI.md. Non si ascolta: controlla picco, volume e il salto al giro; il giudizio resta a chi ha le orecchie."""
 import glob, json, os, re, subprocess, sys, tempfile, urllib.request
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
+
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.join(R, "tools"))
+import guardia  # noqa: E402
 
 FS = 44100
 # id del gioco: (id di Freesound, anello?, secondi massimi, volume voluto in dB RMS). L'anello prende il tratto più uniforme
@@ -146,11 +153,15 @@ def scrivi(path, x, db):
     return x
 
 
-def main():
-    da, a = sys.argv[1], sys.argv[2]
-    rete = "--senza-rete" not in sys.argv
+def fai(cartella, nomi, o):
+    da, a = o.da, f"{cartella}/suoni"
+    os.makedirs(a, exist_ok=True)
+    rete = bool(o.scrivi or o.uscita) and not o.senza_rete
+    crediti = "suoni/CREDITI.md" in nomi   # la tabella li vuole tutti
     righe, misure = [], []
     for nome, (ident, e_anello, secondi, db) in SUONI.items():
+        if not crediti and f"suoni/{nome}.wav" not in nomi:
+            continue
         x, sorgente = carica(da, ident)
         titolo, autore = sorgente, ""
         if rete:
@@ -174,5 +185,12 @@ def main():
     print("totale MB:", sum(os.path.getsize(f) for f in glob.glob(f"{a}/*.wav")) / 1e6)
 
 
+def opzioni(p):
+    p.add_argument("--da", default=os.path.join(R, "pre_assets", "suoni_originali"), metavar="CARTELLA", help="gli originali di Freesound")
+    p.add_argument("--senza-rete", action="store_true", help="non rilegge le licenze")
+
+
 if __name__ == "__main__":
-    main()
+    originali = {f"suoni/{n}.wav": "viene dagli originali (--da) con ffmpeg: qualche secondo in tutto" for n in SUONI}
+    sys.exit(guardia.esegui(__doc__, [*originali, *(f"suoni/{n}.wav" for n in sintetici()), "suoni/CREDITI.md"], fai, lenti=originali,
+                            irripetibili={"suoni/CREDITI.md": "titoli e autori vengono dalle pagine di Freesound"}, aggiungi=opzioni))

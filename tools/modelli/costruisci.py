@@ -1,45 +1,28 @@
-"""Rigenera da zero i modelli 3D della slice, le piante dei siti e le anteprime, poi li verifica.
+"""I modelli 3D di data/modelli (fuori da unita/) e le piante di data/siti: li rifà dalle sorgenti e li confronta coi file, campo per campo.
 
-Uso, dalla radice del progetto:  python3 -I tools/modelli/costruisci.py [radice] [--senza-anteprime]
-
-Scrive data/modelli/<nome>.toml (FORMATO.md resta com'è), data/siti/<nome>.toml e tavole/modelli/*.png.
+Uso, dalla radice del progetto:
+  python3 -I tools/modelli/costruisci.py                    controlla tutto, in pochi secondi; non scrive
+  python3 -I tools/modelli/costruisci.py --scrivi NOME ...  scrive quei modelli, ognuno col suo [corpo]
+  python3 -I tools/modelli/costruisci.py --uscita CARTELLA  li scrive tutti altrove
+  python3 -I tools/modelli/costruisci.py --elenco-congelati le misure dei modelli usati nel mondo, per la prova del motore
+I nomi sono quelli del gioco: «prizrak», «siti/batteria_ihawk». Le altre opzioni e le regole: tools/guardia.py e tools/modelli/registro.py.
+Le unità del teatro stanno in unita/costruisci_unita.py. La verifica della forma (verifica.py) e le anteprime (anteprime.py) si lanciano a parte.
 """
 import os
-import subprocess
 import sys
 
-QUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, QUI)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import armi_modelli  # noqa: E402
-import catalogo  # noqa: E402
-import luoghi_modelli  # noqa: E402
-import siti  # noqa: E402
-import velivolo  # noqa: E402
+import registro  # noqa: E402
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    radice = os.path.abspath(args[0] if args else ".")
-    cm, cs = os.path.join(radice, "data", "modelli"), os.path.join(radice, "data", "siti")
-    os.makedirs(cm, exist_ok=True)
-    os.makedirs(cs, exist_ok=True)
-    for nome, f in {**catalogo.MODELLI, **velivolo.MODELLI, **luoghi_modelli.MODELLI, **armi_modelli.MODELLI}.items():
-        testo, d = f().toml()
-        with open(os.path.join(cm, nome + ".toml"), "w", encoding="utf-8") as fh:
-            fh.write(testo)
-        print(f"scritto data/modelli/{nome}.toml: {len(d['facce'])} facce")
-    for nome, f in siti.SITI.items():
-        with open(os.path.join(cs, nome + ".toml"), "w", encoding="utf-8") as fh:
-            fh.write(siti.toml(f()))
-        print(f"scritto data/siti/{nome}.toml")
-    esito = subprocess.run([sys.executable, "-I", os.path.join(QUI, "verifica.py"), radice])
-    if esito.returncode:
-        sys.exit(esito.returncode)
-    if "--senza-anteprime" not in sys.argv:
-        import anteprime
-        anteprime.genera(radice)
+    o = registro.opzioni(__doc__, lambda p: p.add_argument("--elenco-congelati", action="store_true", help="stampa engine/test/modelli_congelati_123.txt"))
+    if o.elenco_congelati:
+        print(registro.elenco_congelati())
+        return 0
+    return registro.esegui(o, registro.sorgenti_base(), lambda p: p.startswith("siti/") or p.startswith("modelli/") and not p.startswith("modelli/unita/"))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

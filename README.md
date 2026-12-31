@@ -366,7 +366,8 @@ Quattro progetti sono scritti. Della tela resta solo la finitura:
 - **Fisica di volo a sei gradi di libertà** col fly-by-wire, passo fisso di 1/60 s e RK4.
 - **Determinismo bit per bit:** il caso viene solo dal seme, e si compila con `-ffp-contract=off`. Un volo si riproduce identico da un nastro che registra solo i comandi; dalla 1.6.0 anche i clic sono azioni, non punti dello schermo.
 - **Impronta di riferimento.** Il pilota di prova vola «Porta aperta» a ogni cambiamento; la sua impronta (`6A78DFAAD2A08B30` dalla 0.102.1 alla 1.16.1) e un centinaio di nastri di riferimento (112 alla 1.16.1) devono restare uguali. Ogni comportamento nuovo sta dietro una regola che si spegne per i nastri vecchi.
-- **1326 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **1328 prove automatiche** (doctest), lanciate a fette in parallelo.
+- **Gli strumenti che fanno i dati si lanciano senza danno** (`tools/`): senza opzioni confrontano e non scrivono; per scrivere si nomina il file. I modelli già nel mondo sono congelati, e `tools/verifica_strumenti/verifica.sh` prova tutto su una copia.
 - **Terreno di 360 × 367 km** a 90 m, dal Copernicus DEM, con la copertura del suolo e gli oggetti del 1986.
 
 ## Compilare e giocare

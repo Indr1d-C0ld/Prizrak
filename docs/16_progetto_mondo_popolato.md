@@ -194,6 +194,14 @@ anteprime (`pista_tratto`, LETTO in `tools/modelli/README.md`). Chi lo lancia si
 
 Lo stesso riguarda `tools/luoghi/costruisci.py` (D63: perderebbe «Sosna») e `tools/mondo/genera.py`: per ora devono **rifiutarsi di sovrascrivere**.
 
+> **Fatto dal nodo 123 (31/12/2026).** Conto rifatto: gli stessi nove casi. Ora 1201 modelli su 1208 e i 3 siti tornano dalla sorgente al byte, `[corpo]` compreso;
+> 7 sono dichiarati in `tools/modelli/a_mano.json`: i quattro senza sorgente (portarli in un generatore avrebbe cambiato i file) e i tre `[corpo]` vecchi. Tornano
+> nella sorgente le quote di piazzali e raccordi, l'ordine e la massa di `pista_riga`, il nome di u434 (campo `file`); la cisterna sta con le altre unità.
+> Tre cose di questo paragrafo non erano più vere: `anteprime.py` non cade più dalla 0.36.4, `tools/luoghi/costruisci.py` rifà il catalogo al byte dalla 0.88.1 (D63), e
+> il confronto completo dura circa un minuto, non 90 s, perché `inviluppo` scarta in blocco le terne che non possono stare su una faccia.
+> La guardia è una sola, `tools/guardia.py`, e vale per ogni strumento che scrive in `data/`. Il confronto con le sorgenti è in `tools/verifica_strumenti/verifica.sh` e
+> non nella suite, che non chiama Python; nella suite c'è la misura dei modelli congelati. Come si aggiunge un modello: `tools/modelli/README.md`.
+
 ## 3. Il censimento vero
 
 ### 3.1 Quanti sono (CONTO sui file)
@@ -449,7 +457,7 @@ In sequenza. Ogni nodo è una versione minore, salvo B, che non cambia il gioco.
 | Nodo | Che cosa | Regola | File principali | Prove | Finito quando |
 |---|---|---|---|---|---|
 | **A — Fondamenta** (fatto: nodo 122, 1.16.0) | strato 0 congelato, lotti, identità, lapidi, presenza per tensione, **lotto campione** a Eichhof | `lotti_NNN` | `popolamento.*`, `volo_prova.*`, `regole.*`, `scena_replay.cpp`, `data/mondo/lotti/`, `tools/mondo/lotti.py` | id; salvataggi; danni riportati; ogni consumatore vede gli stessi corpi | nastri fedeli, coi danni riportati sugli stessi corpi; il campione si vede, si colpisce, si fotografa |
-| **B — Strumenti sicuri** (D13) | §2.3 | nessuna: il gioco non cambia | `tools/modelli/*`, guardia in `genera.py` e `tools/luoghi/costruisci.py`, una prova | sorgente e file uguali o dichiarati | lanciare ogni strumento senza opzioni non cambia un byte in `data/` |
+| **B — Strumenti sicuri** (D13) | §2.3 | nessuna: il gioco non cambia | `tools/modelli/*`, guardia in `genera.py` e `tools/luoghi/costruisci.py`, una prova | sorgente e file uguali o dichiarati | lanciare ogni strumento senza opzioni non cambia un byte in `data/`. **FATTO, nodo 123** |
 | **C — Pezzi del Patto** | modelli collegati, rampa S-75, radar separati, squadra di tiratori | `pezzi_patto_NNN` | `patto_fulda.toml` o un file accanto, `nato.cpp`, modelli nuovi | istanze per sistema; ФКП a regola spenta come prima | ogni sistema si riconosce in volo e nella foto; Ohrdruf senza doppioni |
 | **D — Lotto 1** Fulda, Rhön, Hersfeld | §4.3 | `lotto_1` | un file di lotto; scenario se serve | presenza ai quattro gradini; limiti del §5 | sei missioni rigiocate dal pilota di prova; fascicoli riletti |
 | **E — Lotto 2** Sosna, Ohrdruf, Nohra | §4.3; colonna della 39ª | `lotto_2` | come D, e un file nuovo di colonne | decollo e rientro senza urti nuovi; zona della base | il rientro mostra una zona abitata, diversa in crisi |

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dagli spartiti di brani.py ai wav di data/musica: uno per scheda sonora, due sintesi scritte qui, nessun campione.
-Uso: python3 -I tools/musica/rendi.py [brani]
+Uso, dalla radice del progetto:  python3 -I tools/musica/rendi.py   controlla gli spartiti; i wav non li rifà, costano tre minuti; non scrive
+  --controlla   li rifà e li confronta (tornano uguali al byte);  --scrivi musica/mt32/tema.wav ...   scrive in data/ quelli;  --uscita CARTELLA   altrove
 mt32: il gusto della sintesi LA del Roland MT-32: un attacco breve e brillante sopra un corpo sottrattivo, coro e riverbero, 32 kHz, 15 bit. È un'imitazione del carattere, non un'emulazione.
 sb:   la FM a due operatori dell'OPL di una Sound Blaster: sinusoidi modulate, inviluppi secchi, batteria di rumore, niente riverbero. A 32 kHz anche questa, per caricarle allo stesso modo.
 Nessuno ha ascoltato: lo strumento controlla note in scala, picco e giunta dell'anello; il gusto lo giudica chi ha le orecchie."""
@@ -11,7 +12,9 @@ from scipy.signal import butter, lfilter, sosfilt
 
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(R, "tools", "musica"))
+sys.path.append(os.path.join(R, "tools"))
 import brani as B  # noqa: E402
+import guardia  # noqa: E402
 
 FS = 32000
 SEMI = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -204,7 +207,7 @@ def note_del_brano(b):
     return ev, lunghezza
 
 
-def rendi(nome, b, scheda):
+def rendi(nome, b, scheda, cartella):
     ev, battiti = note_del_brano(b)
     s_per_b = 60.0 / b["bpm"]
     durata = battiti * s_per_b
@@ -245,7 +248,7 @@ def rendi(nome, b, scheda):
     picco = np.abs(fuori).max()
     fuori = fuori / picco * 0.8
     rms = np.sqrt((fuori ** 2).mean())
-    p = os.path.join(R, "data", "musica", scheda, nome + ".wav")
+    p = os.path.join(cartella, "musica", scheda, nome + ".wav")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     livello = 32767 if scheda == "sb" else 32766
     y = (fuori * livello).astype(np.int16)
@@ -274,16 +277,17 @@ def controlla():
         print(f"{nome:10s} {batt / 4:.0f} battute, {batt * 60 / b['bpm']:.1f} s")
 
 
-def main():
+def fai(cartella, nomi, _):
     controlla()
-    solo = sys.argv[1:]
     for scheda in ("mt32", "sb"):
         for nome, b in B.BRANI.items():
-            if not solo or nome in solo:
-                rendi(nome, b, scheda)
-    with open(os.path.join(R, "data", "musica", "CREDITI.md"), "w") as f:
+            if f"musica/{scheda}/{nome}.wav" in nomi:
+                rendi(nome, b, scheda, cartella)
+    os.makedirs(os.path.join(cartella, "musica"), exist_ok=True)
+    with open(os.path.join(cartella, "musica", "CREDITI.md"), "w") as f:
         f.write("# La musica\n\nScritta per Prizrak (`tools/musica/brani.py`) e sintetizzata da `tools/musica/rendi.py`: nessun campione, nessuna citazione. È del gioco, con la sua licenza. I due suoni imitano il carattere di un Roland MT-32 e di una Sound Blaster: non vengono da quelle macchine.\n")
 
 
 if __name__ == "__main__":
-    main()
+    WAV = [f"musica/{s}/{n}.wav" for s in ("mt32", "sb") for n in B.BRANI]
+    sys.exit(guardia.esegui(__doc__, WAV + ["musica/CREDITI.md"], fai, lenti=dict.fromkeys(WAV, "una dozzina di secondi l'uno")))

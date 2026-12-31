@@ -1,4 +1,4 @@
-"""Genera le tavole di prova in tavole/ e i dati di palette in data/stile/.
+"""Genera le tavole di prova in tavole/. In data/ non scrive: palette e caratteri per il motore li fa esporta_motore.py.
 
 Uso: python3 -I tools/stile/tavole.py <radice del progetto> [numeri delle tavole]
 """
@@ -26,7 +26,6 @@ def main():
         import tavola1_palette
         for var in ("giorno", "crepuscolo", "notte"):
             salva(f"01_palette_{var}", *tavola1_palette.disegna(var, f))
-        palette.salva_dati(os.path.join(radice, "data", "stile"))
     if not scelte or "2" in scelte:
         import tavola2_caratteri
         salva("02_caratteri", *tavola2_caratteri.disegna(f))

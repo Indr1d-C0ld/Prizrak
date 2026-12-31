@@ -3,8 +3,9 @@ all'ottavo punto, sotto la fusoliera, e la sua finestra di coda (da dove esce il
 famiglia; il contenitore è un prisma ottagonale con l'ogiva davanti e la coda tronca, scura. Misure STIMA [B]: circa 5,8 m e 0,6 m di
 diametro (dossier 34 §3.1 non dà il diametro). Il tubo, il cestello e le tre luci sono oggetti del mondo (nodo 90.1), non del modello.
 
-Uso, dalla radice del progetto:  python3 -I tools/modelli/unita/cisterna_upaz.py
-Scrive data/modelli/unita/u322_su_24m_upaz.toml; poi va rilanciato tools/modelli/corpi.py (la massa sta in masse/aerei.json).
+Uso, dalla radice del progetto:  python3 -I tools/modelli/unita/cisterna_upaz.py   la rifà e la confronta con data/modelli/unita/u322_su_24m_upaz.toml; non scrive
+  --scrivi unita/u322_su_24m_upaz   la scrive, col suo [corpo] (è nel mondo: ci vuole anche --anche-congelati);  --uscita CARTELLA   altrove
+La controlla e la scrive anche costruisci_unita.py, con tutte le altre. La massa sta in masse/aerei.json.
 """
 import math
 import os
@@ -15,11 +16,15 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(os.path.dirname(os.path.dirname(QUI)))
 sys.path.insert(0, os.path.dirname(QUI))
 
+import registro  # noqa: E402
+
 import numpy as np  # noqa: E402
 from forme import Modello  # noqa: E402
 
+NOME = "unita/u322_su_24m_upaz"
 
-def main():
+
+def testo():
     sorgente = os.path.join(RADICE, "data", "modelli", "unita", "u322_su_24_su_24m.toml")
     with open(sorgente, "rb") as f:
         s = tomllib.load(f)
@@ -40,12 +45,8 @@ def main():
     punta = (2.8, 0.0, zc)
     corpo = np.array(A + B + C + [punta])
     m.solido(corpo, lambda nn, c: "finestra_coda" if nn[0] < -0.9 else "contenitore")
-    testo, d = m.toml()
-    uscita = os.path.join(RADICE, "data", "modelli", "unita", "u322_su_24m_upaz.toml")
-    with open(uscita, "w", encoding="utf-8") as f:
-        f.write(testo)
-    print(f"scritto {os.path.relpath(uscita, RADICE)}: {len(d['facce'])} facce, ingombro {d['dim']}")
+    return m.toml()[0]
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(registro.esegui(registro.opzioni(__doc__), {NOME: testo}, None))

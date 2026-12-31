@@ -3,8 +3,10 @@
 Popola tutti i 360 × 367 km. Dalla radice del progetto:
 
 ```
-python3 -I tools/mondo/scarica_osm.py   # una volta sola: in data/grezzi/osm/
-python3 -I tools/mondo/genera.py        # circa 6 minuti: data/mondo/mondo.bin e ostacoli.bin
+python3 -I tools/mondo/scarica_osm.py --scarica          # una volta sola: in data/grezzi/osm/. Senza opzione dice che cosa manca
+python3 -I tools/mondo/genera.py                         # confronta traffico.toml: non scrive
+python3 -I tools/mondo/genera.py --scrivi mondo/traffico.toml
+python3 -I tools/mondo/genera.py --uscita CARTELLA       # rifà tutto altrove, mondo.bin e ostacoli.bin compresi: circa 6 minuti
 ```
 
 | File | Cosa contiene |
@@ -17,7 +19,7 @@ python3 -I tools/mondo/genera.py        # circa 6 minuti: data/mondo/mondo.bin e
 | `data/mondo/lotti/*.toml` | Gli oggetti aggiunti dalla 1.16.0 in poi, scritti a mano. Sotto, «I lotti» |
 | `lotti.py` | Controlla i lotti e guarda che cosa c'è già in un posto. Non scrive niente in `data/` |
 
-> **Dalla 1.16.0 `mondo.bin`, `ostacoli.bin` e `ricette.toml` sono congelati.** Rigenerarli sposta su altri corpi i danni riportati nei nastri, e i nastri divergono. Si aggiunge con un lotto, si toglie con una lapide. Una prova controlla lo SHA-256 dei due file e di ogni lotto pubblicato.
+> **Dalla 1.16.0 `mondo.bin`, `ostacoli.bin` e `ricette.toml` sono congelati.** Rigenerarli sposta su altri corpi i danni riportati nei nastri, e i nastri divergono. `genera.py` in `data/` non li scrive mai, nemmeno a chiederlo. Oggi si ferma anche con `--uscita`: `militare.json` nomina dei luoghi che il catalogo non ha più, e lo dice prima di cominciare (`docs/16` §1.4). Si aggiunge con un lotto, si toglie con una lapide. Una prova controlla lo SHA-256 dei due file e di ogni lotto pubblicato.
 
 ## Formato di `mondo.bin`
 
@@ -27,7 +29,7 @@ Little endian: `MON1`; `u32` modelli, ognuno `u16` lunghezza e nome; `u32` celle
 
 ## I lotti
 
-Un lotto è un file di testo in `data/mondo/lotti/`, che il gioco legge all'avvio col teatro. Aggiunge oggetti senza spostare quelli che ci sono.
+Un lotto è un file di testo in `data/mondo/lotti/`, che il gioco legge all'avvio col teatro. Aggiunge oggetti senza spostare quelli che ci sono. Un modello nuovo si fa prima, come dice `tools/modelli/README.md`; quando entra in un lotto è congelato, e il suo rigo va in `engine/test/modelli_congelati_123.txt`.
 
 ```toml
 lotto = 2                      # da 1 a 65535, mai riusato

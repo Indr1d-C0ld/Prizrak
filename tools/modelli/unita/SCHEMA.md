@@ -10,6 +10,7 @@
 ```
 
 - `id`: quello di `voci.json`.
+- `file` (nella voce, non nel record; facoltativo): il nome del modello, quando il titolo è cambiato dopo che il modello era già nel mondo. Senza, il nome viene dal titolo.
 - `famiglia`: `aereo`, `elicottero`, `corazzato`, `veicolo`, `difesa`, `nave`, `struttura`.
 - `L`, `La`, `H`: metri. Lunghezza, larghezza o apertura, altezza. Numeri, mai intervalli: di un intervallo prendi il valore centrale.
 - `fonte`: da dove vengono le misure: il dossier o un URL che hai letto davvero. `conf`: `A`, `M` o `B`.
