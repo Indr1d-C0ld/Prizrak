@@ -11,6 +11,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "grafica/lotti.hpp"
 #include "grafica/modello.hpp"
 #include "grafica/resa_terreno.hpp"
 
@@ -23,6 +24,12 @@ class Popolamento {
 public:
     // Senza data/mondo/mondo.bin il mondo è vuoto; lancia std::runtime_error se il file è sbagliato
     static std::shared_ptr<Popolamento> carica(const std::string& dati, const Terreno& terreno);
+
+    // I lotti (1.16.0, grafica/lotti.hpp): letti col teatro, tutti; quali valgono in un volo lo dice `scegli`, funzione pura del contesto. Un file sbagliato
+    // si salta intero e lascia una riga in errori_lotti(), col nome del file e dell'oggetto: il resto del mondo non cambia
+    const std::vector<Lotto>& lotti() const { return lotti_; }
+    const std::vector<std::string>& errori_lotti() const { return errori_lotti_; }
+    SceltaLotti scegli(const ContestoLotti& c) const;
 
     // Quel che si vede da questa camera in questa foschia: tre liste, che si riusano da un fotogramma all'altro
     struct Scena {
@@ -42,7 +49,7 @@ public:
     };
     // cadute: chi sta venendo giù in questo momento, da 0 a 1; la chiave è blocco << 32 | indice
     using Cadute = std::unordered_map<std::uint64_t, float>;
-    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, const Cadute* cadute, Scena& s);
+    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, const Cadute* cadute, Scena& s, const SceltaLotti* scelta = nullptr);
     struct Veicolo {
         std::uint64_t id = 0;
         float x = 0, y = 0, z = 0, prua = 0;
@@ -61,18 +68,21 @@ public:
         const std::string* file = nullptr;   // il modello sotto data/modelli, senza .toml
         float alto = 0, largo = 0;
         float prua = 0;
+        int parte = -1;                      // 0 militare, 1 civile, dichiarata dal lotto; -1 per lo strato 0, dove lo dice il numero del modello
     };
-    void corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori);
-    bool corpo(std::uint32_t blocco, std::uint32_t indice, CorpoVicino& c);   // falso se non c'è
+    // Con una scelta di lotti si vedono anche i loro oggetti, e non i corpi sotto una lapide. Prima lo strato 0, nell'ordine di sempre, poi i lotti per
+    // numero e uid. Senza (nullptr) è il mondo dello strato 0. Nel volo si passa da MondoDelVolo, che la scelta ce la mette sempre
+    void corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori, const SceltaLotti* scelta = nullptr);
+    bool corpo(std::uint32_t blocco, std::uint32_t indice, CorpoVicino& c, const SceltaLotti* scelta = nullptr);   // falso se non c'è
     // Il primo corpo con dei muri che contiene quel punto: per la bomba che ci entra. Falso se è aria
-    bool dentro_un_corpo(double x, double y, double z, const Danni* danni);
+    bool dentro_un_corpo(double x, double y, double z, const Danni* danni, const SceltaLotti* scelta = nullptr);
     // Il primo corpo con dei muri che il segmento a → b tocca (0.73): la frazione del segmento, la faccia (il tetto o una parete) e la base del corpo.
     // Le stesse scatole di dentro_un_corpo, con il tetto all'85% dell'altezza. Falso se il segmento non tocca niente
     struct UrtoCorpo {
         double f = 1.0, base = 0.0;
         bool tetto = true;
     };
-    bool urto_corpo(const std::array<double, 3>& a, const std::array<double, 3>& b, const Danni* danni, UrtoCorpo& u);
+    bool urto_corpo(const std::array<double, 3>& a, const std::array<double, 3>& b, const Danni* danni, UrtoCorpo& u, const SceltaLotti* scelta = nullptr);
     // Quanti modelli e fin dove, dalle opzioni: 1 è il di serie. Solo il disegno
     void dettaglio(double f) { dettaglio_ = f; }
     // Una strada entro quei metri: la sua larghezza, 0 se non ce n'è
@@ -84,11 +94,7 @@ public:
     std::size_t quanti_pezzi_di_strada() const { return n_pezzi_; }
     std::size_t quanti_modelli() const { return modelli_.size(); }
     // Le cose di un blocco, generate dal suo seme: la prova del determinismo le confronta
-    struct Cosa {
-        std::uint16_t modello = 0;
-        std::uint8_t prua = 0;
-        float x = 0, y = 0, z = 0;
-    };
+    using Cosa = CosaMondo;
     const std::vector<Cosa>& cose_del_blocco(int bc, int br);
     int blocchi_c() const { return bc_; }
     int blocchi_r() const { return br_; }
@@ -137,6 +143,11 @@ private:
         double totale = 0.0;
     };
     Blocco* blocco(int bc, int br) { return bc < 0 || br < 0 || bc >= bc_ || br >= br_ ? nullptr : &blocchi_[static_cast<std::size_t>(br) * bc_ + bc]; }
+    std::uint32_t blocco_sotto(double x, double y) const;   // il blocco del mondo in cui cade quel punto, o tutti uno se è fuori
+    static ModelloMondo carica_modello(const std::string& dati, const std::string& nome);
+    void carica_lotti(const std::string& dati);             // lotti.cpp
+    bool leggi_lotto(const std::string& dati, const std::string& percorso, Lotto& l, std::vector<std::pair<Lapide, std::string>>& lapidi);
+    CorpoVicino vicino(std::uint32_t blocco, std::uint32_t indice, const Cosa& o, int parte = -1) const;
     void prepara_punti(Blocco& b);
     void genera_celle(Blocco& b);
     float quota_sotto(double x, double y, double raggio) const;
@@ -149,6 +160,10 @@ private:
     std::vector<Flusso> flussi_;
     std::vector<int> ordine_;
     std::vector<std::pair<double, int>> vicini_;
+    std::vector<std::pair<double, int>> vicini_lotti_;   // i gruppi di lotto nel campo
+    std::vector<Lotto> lotti_;                // per numero
+    std::vector<std::string> errori_lotti_;
+    std::size_t n_modelli_base_ = 0;          // i modelli dello strato 0; quelli che servono solo ai lotti stanno in coda
     int bc_ = 0, br_ = 0;
     double x0_ = 0, y0_ = 0, lato_ = 90.0;
     std::size_t n_punti_ = 0, n_celle_ = 0, n_pezzi_ = 0;

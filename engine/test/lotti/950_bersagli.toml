@@ -1,0 +1,91 @@
+# Lotto DI PROVA (engine/test/prove_lotti_122.cpp): il gioco non lo legge. Un campo vuoto a sud, coi corpi che servono a provare chi legge il mondo.
+# In crisi (secondo gradino) non c'è niente: è il caso dell'oggetto assente. La casa è dichiarata militare e il camion civile apposta, al contrario di
+# quel che dice il numero del modello: deve contare la parte scritta qui.
+lotto = 950
+dalla = "1.16.0"
+nome = "prova: bersagli"
+
+[[posto]]
+nome = "Campo di prova"
+fonti = ["nessuna: è una prova"]
+natura = "inventato per la prova"
+
+[[posto.cosa]]
+uid = 1
+modello = "unita/u544_casa_unifamiliare_195080"
+parte = "militare"
+lat = 50.1794772
+lon = 10.4422307
+prua = 0
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "muri, schermi, urti, foto"
+
+[[posto.cosa]]
+uid = 2
+modello = "m35_camion"
+parte = "civile"
+lat = 50.1794772
+lon = 10.4430808
+prua = 90
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "il conto dei civili"
+
+[[posto.cosa]]
+uid = 3
+modello = "unita/u1063_scuola"
+parte = "civile"
+lat = 50.1808262
+lon = 10.4422307
+prua = 0
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "i siti protetti"
+
+[[posto.cosa]]
+uid = 4
+modello = "unita/u002_f_16a_b_e_c_d"
+parte = "militare"
+lat = 50.1794772
+lon = 10.4443560
+prua = 0
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "i velivoli a terra"
+
+[[posto.cosa]]
+uid = 5
+modello = "unita/u1051_fienile_in_legno"
+parte = "civile"
+lat = 50.1794772
+lon = 10.4401054
+prua = 0
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "il fuoco"
+
+[[posto.cosa]]
+uid = 6
+modello = "unita/u1051_fienile_in_legno"
+parte = "civile"
+lat = 50.1796751
+lon = 10.4401054
+prua = 0
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "il fuoco che passa"
+
+[[posto.cosa]]
+uid = 7
+modello = "unita/u1051_fienile_in_legno"
+parte = "civile"
+lat = 50.1794772
+lon = 10.4404171
+prua = 0
+presenza = [1.0, 0.0, 1.0, 1.0]
+nota = "il fuoco che passa"
+
+[[posto.cosa]]
+uid = 8
+modello = "m35_camion"
+parte = "militare"
+lat = 50.1789376
+lon = 10.4430808
+prua = 0
+presenza = [0.5, 0.5, 0.5, 0.5]
+nota = "la presenza a metà"

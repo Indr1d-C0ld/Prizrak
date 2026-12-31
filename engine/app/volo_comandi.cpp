@@ -124,6 +124,7 @@ void VoloProva::imposta_regole(const RegoleVolo& r) {
     }
     aereo_.regole_fisica(r.spinta, r.resistenza, r.consumo, r.nz_max, r.alfa_max);
     firma_.prima_riga(r.correzioni_0727);
+    scegli_lotti();   // 1.16.0: la regola può accenderli o spegnerli
 }
 
 void VoloProva::grafica(const OpzioniGrafica& g) {

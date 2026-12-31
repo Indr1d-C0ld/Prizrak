@@ -37,6 +37,7 @@ e le bombe scavano crateri che restano da una sortita all'altra.
 | Crateri nel suolo della simulazione | correzione 0.43.1 | 6/11/2026 |
 | Spianata della Sosna; le altre 42 piste spianate | nodo 59, 0.59.0; nodo 66, 0.66.0 | 7/11/2026 |
 | Oggetti a terra sul suolo disegnato | 0.70.0 | 8/11/2026 |
+| Strato 0 congelato, lotti, identità, lapidi, presenza (§E3.3.9.1) | nodo 122, 1.16.0 | 31/12/2026 |
 
 *Concept* (dossier 08 §3): gli altri teatri (fianco nord, Turchia, Iran, Golfo). *Non previsto per ora*: celle più fini
 della slice, chiome tolte dal modello di superficie (E3.6).
@@ -393,6 +394,60 @@ per le bombe: `corpi_vicini` e `corpo` danno a ogni oggetto un numero (blocco, i
 **traffico** (`traffico.toml`: genere, lato RFT o RDT, km/h, mezzi per km nell'ora di punta, modelli con peso; STIMA [B])
 è una legge del tempo lungo ogni linea, senza stato: è descritto con il mondo vivo (volume 1, §12.1.5).
 
+### E3.3.9.1 I lotti: aggiungere al mondo senza spostarlo
+
+*Nodo 122, versione 1.16.0, regola `lotti_122`. Codice: `grafica/lotti.hpp`, `grafica/mondo_del_volo.hpp`, `lotti.cpp`,
+`popolamento.cpp`, `VoloProva::scegli_lotti`. Dati: `data/mondo/lotti/*.toml`. Strumento: `tools/mondo/lotti.py`. Prove:
+`engine/test/prove_lotti_122.cpp`.*
+
+**Il problema.** L'identità di un corpo è la sua posizione in `mondo.bin`. Un oggetto in più, o un seme diverso, sposta
+tutti gli altri: i danni riportati in testa a un nastro finirebbero su altri corpi, e un nastro che colpisce il mondo divergerebbe.
+
+**La soluzione.** `mondo.bin`, `ostacoli.bin` e le ricette sono lo **strato 0**, congelato. Il resto si aggiunge con i
+**lotti**, file di testo letti col teatro. Una prova controlla lo SHA-256 dei due file binari e di ogni lotto pubblicato.
+
+**Il file.** `lotto` (1–65535, mai riusato), `dalla` (la versione che lo porta), `nome`. Ogni `[[posto]]` ha `nome`,
+`fonti` e `natura` (di che natura sono i numeri: DATO, CONTO, STIMA o PROPOSTA DI GIOCO), tutti obbligatori, e le sue
+`[[posto.cosa]]`:
+
+| Chiave | Che cosa dice |
+|---|---|
+| `uid` | numero dell'oggetto nel lotto, da 1 a 2³¹−1: mai riusato, mai cambiato |
+| `modello` | un file di `data/modelli`, senza `.toml`; più basso di 25 m |
+| `parte` | `militare` o `civile`: decide il conto dei civili e la foto del ФКП. Nello strato 0 lo si deduce dal numero del modello |
+| `lat`, `lon`, `prua` | gradi; la prua è quella del modello, 0 a nord |
+| `presenza` | quattro probabilità da 0 a 1: guerra fredda, crisi, guerra limitata, guerra convenzionale |
+| `ore` | facoltativa: per ogni gradino, la fascia `[da, a]` in cui può esserci, sull'ora del **decollo**; `[]` sempre |
+
+Un file sbagliato si salta **intero**: il motivo va sul terminale, col nome del file, del posto e dell'oggetto, e la riga
+di diagnostica del volo dice che un lotto è sbagliato. Il resto del mondo non cambia. Due file con lo stesso numero si
+saltano tutti e due, perché non si può sapere quale sia quello dei nastri. L'ordine dei file non conta.
+
+**L'identità.** `blocco` = 2³¹ + numero del lotto, `indice` = 2 · `uid`. I blocchi dello strato 0 sono circa 17 000, quindi
+il bit più alto è libero. La riga `M|id|stato` dei danni riportati non cambia forma. `corpi_vicini` dà prima lo strato 0, nel
+suo ordine di sempre, poi i lotti per numero e `uid`.
+
+**Le lapidi.** Una `[[lapide]]` (con `motivo` e `fonti`) nasconde un corpo dello strato 0 (`blocco`, `indice`, e il
+`modello` per controllo) o di un altro lotto (`lotto`, `uid`). Nascosto vuol dire nascosto per tutti: disegno, ombre, urti,
+bombe, incendi, macerie, foto, fascicolo. Alla 1.16.0 i dati del gioco non ne hanno nessuna.
+
+**La presenza.** Un oggetto c'è se `sorte(seme, giorno, lotto, uid) < presenza[gradino]`, dentro la fascia delle ore.
+`sorte_oggetto` è una mescolanza di interi tradotta in [0, 1): non consuma nessuna serie di numeri casuali del volo.
+
+- Il **seme** è quello del teatro (1986), non quello della sortita: due sortite dello stesso giorno danno la stessa risposta.
+- La sorte **non dipende dal gradino**: chi c'è con una presenza c'è anche con una più alta.
+- Tutto si decide **prima del primo passo** e resta fermo per l'intero volo, anche se in volo la guerra si apre.
+- **Un oggetto distrutto** (stato 2 o 3) in una sortita di prima c'è sempre, come relitto. Lo ricordano il nastro e la campagna in
+  corso; questa però vale per una versione sola, perché il gioco scarta `teatro.txt` di un'altra (`ScenaMissione::carica_stato`).
+
+**Volo e replay.** Il teatro è condiviso fra più voli; la scelta (`SceltaLotti`) sta nel volo (`MondoDelVolo`), così due voli
+con regole diverse non si disturbano. Il nastro porta già gradino, giorno e ora, e la sua versione dice quali lotti
+esistevano (`dalla`): prima della 1.16.0 la regola è spenta, e un nastro della 1.16.0 non vedrà i lotti di domani.
+
+*Limiti.* Gli oggetti di lotto stanno fermi, non hanno luci proprie, non emettono e non sparano; sotto i 25 m non sono
+ostacoli per l'aereo e non coprono la linea di vista dei sensori, come ogni corpo basso dello strato 0. Per gli obiettivi
+di missione contano come gli altri velivoli a terra.
+
 ### E3.3.10 Gli ostacoli
 
 Un ostacolo è un **cilindro**: centro, raggio, cima (quota sul mare). Ne fa uno (`Luoghi::carica`):
@@ -522,6 +577,8 @@ sceglie, per le prove dell'acqua (D2).
 | Blocchi in memoria | 256 | — | `popolamento.cpp:24` | — |
 | Scarpata su cui non si costruisce | 10 | m | `popolamento.cpp:429` | STIMA |
 | Larghezze: autostrada, statale, secondaria, ferrovia | 28, 9, 6, 7 | m | `popolamento.cpp:31` | STIMA |
+| Altezza sotto cui sta ogni oggetto di lotto | 25 | m | `LOTTO_ALTEZZA_MAX`, `lotti.hpp` | PROPOSTA |
+| Presenze e ore del lotto 1 | nel file | — | `data/mondo/lotti/01_eichhof.toml` | STIMA |
 | Ricette delle celle | tabella di E3.3.9 | — | `ricette.toml`; dossier 15 §16.4 | STIMA [B] |
 
 Le classi del suolo con i loro effetti sono nella tabella di E3.3.4; le confidenze del catalogo dei luoghi, voce per voce,

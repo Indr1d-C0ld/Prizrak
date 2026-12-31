@@ -61,6 +61,7 @@
 #include "interprete_clic.hpp"
 #include "meteo.hpp"
 #include "termico.hpp"
+#include "grafica/mondo_del_volo.hpp"
 #include "grafica/popolamento.hpp"
 #include "luoghi.hpp"
 #include "stato_teatro.hpp"
@@ -185,6 +186,7 @@ public:
     void fuoco_prova(int giri) { for (int i = 0; i < giri; ++i) passo_fuoco_campi(); }
     const std::vector<Schermo>& schermi_ora() const { return schermi_; }
     const Popolamento::Danni& danni_mondo() const { return danni_mondo_; }
+    const MondoDelVolo& mondo() const { return mondo_; }   // 1.16.0: i corpi come li vede questo volo, coi suoi lotti
     bool ostacolo_abbattuto(const Ostacolo* o) const { return std::find(abbattuti_.begin(), abbattuti_.end(), o) != abbattuti_.end(); }
     const Aereo& aereo() const { return aereo_; }
     bool schiantato() const { return schianto_; }
@@ -1685,6 +1687,10 @@ private:
     };
     std::vector<Fuoco> fuochi_;
     void prepara_strutture();
+    // 1.16.0 (regola lotti_122): quali oggetti dei lotti ci sono in questo volo. È l'unico punto che lo decide: dipende solo da regola, versione del mondo,
+    // gradino, giorno e ora del decollo, seme del teatro e stato di prima, e si rifà ogni volta che uno di questi si imposta, finché non si vola. Dal primo
+    // passo non cambia più
+    void scegli_lotti();
     void passo_armi(const ComandiBanco& c, double dt);
     void esiti_difesa();
     void annota(const std::string& riga);
@@ -1892,7 +1898,7 @@ private:
     std::shared_ptr<Terreno> terreno_possesso_;   // la griglia è di tutti, i crateri di questo volo
     const Terreno& terreno_;
     std::shared_ptr<const Luoghi> luoghi_;
-    std::shared_ptr<Popolamento> mondo_;       // abitati, oggetti e strade: solo da vedere
+    MondoDelVolo mondo_;                       // abitati, oggetti e strade, coi lotti di questo volo (1.16.0)
     Popolamento::Scena scena_mondo_;
     // Il traffico aereo (nodo 48): solo da vedere, come le strade. Si carica al primo disegno
     std::unique_ptr<CalendarioAereo> calendario_;
@@ -2225,10 +2231,10 @@ public:
         return true;
     }
     void armi_ferme(bool si) { armi_ferme_ = si; }   // in pace: la difesa non lancia finché non cade una bomba
-    void guerra_aperta(bool si) { guerra_aperta_ = si; }
+    void guerra_aperta(bool si) { guerra_aperta_ = si, scegli_lotti(); }
     // 0.85 (regola conflitto_085): il gradino di conflitto di questo volo, da chi lo conosce (la missione). Senza, o a regola spenta, il livello
     // delle difese viene come prima dalla guerra e dalla tensione
-    void gradino(std::optional<Gradino> g) { gradino_ = g; }
+    void gradino(std::optional<Gradino> g) { gradino_ = g, scegli_lotti(); }
     std::optional<Gradino> gradino() const { return gradino_; }   // la missione lo dice: i SAM non aspettano
     // 0.93 (regola zona_093): la zona delle operazioni della guerra limitata, dal foglio, nel piano locale. Vale solo in guerra limitata e a regola
     // accesa (zona_attiva); vuota: dappertutto il livello di fuori, come alla 0.92

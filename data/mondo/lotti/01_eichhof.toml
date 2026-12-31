@@ -1,0 +1,156 @@
+# Lotto 1: il deposito di carburante di Eichhof (50,8556 N; 9,7233 E), il campione del nodo 122.
+#
+# Che cosa racconta: un deposito che lavora. In guerra fredda, di giorno, un paio di autobotti caricano; in crisi la fila arriva al cancello e ci sono le
+# tende della guardia; in guerra non c'è quasi più nessuno, e i mezzi stanno sparsi ai margini del bosco, uno sotto una rete.
+#
+# DATO: il luogo e i modelli dei camion, dalle fonti di ogni posto. Le autobotti sono M49, 4540 litri su telaio M35. STIMA: quanti sono, dove stanno, le presenze e le ore.
+# presenza: guerra fredda, crisi, guerra limitata, guerra convenzionale. ore: la fascia dell'ora del decollo, per gradino; [] sempre.
+#
+# Un lotto pubblicato NON SI MODIFICA: i nastri di volo lo ricordano com'è, coi danni che riportano. Per correggere si fa un lotto nuovo con una lapide
+# (tools/mondo/README.md). Lo controlla una prova, con lo SHA-256.
+lotto = 1
+dalla = "1.16.0"
+nome = "Eichhof, il campione"
+
+[[posto]]
+nome = "Deposito di Eichhof, banchina di carico"
+fonti = ["dossier 08 §4.5 [M]: deposito di carburante di classe III di Eichhof; §4.8: logistica del reggimento", "dossier 12 §4.3: autocisterna M49 su telaio M35, 4540 litri", "docs/16 §4.2: autocisterne ai depositi"]
+natura = "STIMA: numero, posti, presenze e ore; si entra dal cancello a nord e si carica sotto la pensilina, un'autobotte per corsia, la cisterna sotto un braccio"
+
+[[posto.cosa]]
+uid = 2
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.855645
+lon = 9.724827
+prua = 180
+presenza = [0.8, 1.0, 0.2, 0.1]
+ore = [[7, 17], [], [], []]
+nota = "sotto la pensilina, corsia di ovest"
+
+[[posto.cosa]]
+uid = 1
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.855516
+lon = 9.724890
+prua = 0
+presenza = [0.35, 1.0, 0.0, 0.0]
+ore = [[7, 17], [], [], []]
+nota = "sotto la pensilina, corsia di est, col muso verso l'uscita"
+
+[[posto.cosa]]
+uid = 4
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.855861
+lon = 9.724823
+prua = 180
+presenza = [0.0, 1.0, 0.2, 0.0]
+nota = "la fila: prima in attesa"
+
+[[posto.cosa]]
+uid = 5
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.855987
+lon = 9.724819
+prua = 182
+presenza = [0.0, 1.0, 0.0, 0.0]
+nota = "la fila: seconda"
+
+[[posto.cosa]]
+uid = 6
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.856113
+lon = 9.724829
+prua = 178
+presenza = [0.0, 0.8, 0.0, 0.0]
+nota = "la fila: terza, quasi al cancello"
+
+[[posto]]
+nome = "Deposito di Eichhof, piazzale delle autobotti"
+fonti = ["dossier 08 §4.5 [M]: deposito di carburante di classe III di Eichhof; §4.8: logistica del reggimento", "dossier 12 §4.3: autocisterna M49 su telaio M35, 4540 litri"]
+natura = "STIMA: uno stallo a spina di pesce occupato, il muso verso la corsia"
+
+[[posto.cosa]]
+uid = 3
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.855636
+lon = 9.725937
+prua = 124
+presenza = [0.6, 0.5, 0.0, 0.0]
+ore = [[6, 19], [], [], []]
+nota = "in sosta nello stallo"
+
+[[posto]]
+nome = "Deposito di Eichhof, guardia al cancello"
+fonti = ["dossier 08 §4.5 [M]: deposito di carburante di classe III di Eichhof; §4.8: logistica del reggimento", "docs/16 §4.2 e §4.3: tende di guardia ai depositi in crisi"]
+natura = "STIMA: due tende piccole accanto al posto di guardia, montate quando sale la tensione"
+
+[[posto.cosa]]
+uid = 7
+modello = "unita/u2068_tenda_general_purpose_small"
+parte = "militare"
+lat = 50.856652
+lon = 9.724419
+prua = 0
+presenza = [0.0, 1.0, 1.0, 0.5]
+nota = "la tenda della guardia montante"
+
+[[posto.cosa]]
+uid = 8
+modello = "unita/u2068_tenda_general_purpose_small"
+parte = "militare"
+lat = 50.856535
+lon = 9.724419
+prua = 0
+presenza = [0.0, 1.0, 1.0, 0.5]
+nota = "la tenda di chi riposa"
+
+[[posto]]
+nome = "Margini del bosco a ovest e a est del deposito"
+fonti = ["dossier 08 §4.5 [M]: deposito di carburante di classe III di Eichhof; §4.8: logistica del reggimento", "dossier 12 §4.3: autocisterna M49 su telaio M35, 4540 litri", "dossier 12 §4.3: camion M939 da 5 tonnellate", "docs/16 §4.2: in guerra le autocisterne si disperdono"]
+natura = "PROPOSTA DI GIOCO: i posti di dispersione non hanno fonte; sono i margini di bosco in piano più vicini al deposito"
+
+[[posto.cosa]]
+uid = 9
+modello = "unita/u2069_rete_mimetica_su_pali"
+parte = "militare"
+lat = 50.851247
+lon = 9.694226
+prua = 100
+presenza = [0.0, 0.0, 1.0, 1.0]
+nota = "la rete sull'autobotte qui sotto"
+
+[[posto.cosa]]
+uid = 10
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.851274
+lon = 9.694233
+prua = 100
+presenza = [0.0, 0.0, 1.0, 0.9]
+nota = "sotto la rete, fra i pali"
+
+[[posto.cosa]]
+uid = 11
+modello = "unita/u172_m939_m923_5_t"
+parte = "militare"
+lat = 50.851103
+lon = 9.693376
+prua = 75
+presenza = [0.0, 0.0, 0.9, 0.6]
+nota = "a sessanta metri dalla rete, lungo il bosco: il camion telonato, coi materiali"
+
+[[posto.cosa]]
+uid = 12
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"
+lat = 50.849521
+lon = 9.734720
+prua = 115
+presenza = [0.0, 0.0, 0.7, 0.4]
+nota = "dall'altra parte, da sola"

@@ -53,6 +53,8 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Barra** | Una passata del fascio del radar a una data elevazione: più barre, più cielo e un quadro più lento (capitolo 9, §9.16.2) |
 | **Eco** | Quel che il radar vede in una passata, prima che diventi una traccia: una distanza e un azimut (capitolo 9, §9.16.2) |
 | **Quaderno del pilota** | Il quaderno che si apre con `L` dagli ordini e dal debriefing: libretto, statistiche, obiettivi (dalla 1.14.0) e telemetria (dalla 1.15.0; capitolo 15, §15.8) |
+| **Lotto (del mondo)** | Dalla 1.16.0, un gruppo di oggetti aggiunto al mondo in un file a parte, senza spostare quelli che ci sono (capitolo 12, §12.1.5; volume 2, §E3.3.9.1) |
+| **Lapide (del mondo)** | La riga di un lotto che nasconde un corpo messo prima: si corregge così, perché un lotto pubblicato non si tocca (volume 2, §E3.3.9.1) |
 | **Quadro** | Un giro intero del fascio sul settore; e l'immagine distanza–azimut del radar sulla pagina ВОЗД. (capitolo 9, §9.16.3) |
 | **Tacca Doppler** | Chi vola al traverso della linea di vista ha per il radar la velocità del terreno, e sparisce (capitolo 9, §9.16.3; volume 2, C1) |
 | **Lobo principale, lobi laterali** | Dove l'antenna manda quasi tutta la potenza, e il poco che va altrove: nel primo vi sentono da oltre cento km, nei secondi a una ventina (capitolo 9, §9.16.7) |

@@ -610,6 +610,9 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
     // le prime undici sono quelle fino alla 0.73.0, nello stesso ordine: l'impronta di allora è quella a metà strada
     static const char* CARTELLE[] = {"aerei", "armi", "danni", "missioni", "modelli", "radar", "scenari", "sensori", "siti", "terreno", "luoghi", "mondo", "carta", "traffico_aereo"};
     constexpr std::size_t FINO_0730 = 11;
+    // 1.16.0: i lotti non contano. Un nastro vede quelli fino alla sua versione (RegoleVolo::lotti_fino), e un lotto pubblicato non cambia più: contarli
+    // farebbe dire «altri dati» a ogni nastro vecchio appena se ne aggiunge uno, senza che per lui sia cambiato niente
+    static const std::string LOTTI = "mondo/lotti/";
     std::uint64_t h = 14695981039346656037ull;
     const auto mescola = [&h](const char* p, std::size_t n) {
         for (std::size_t i = 0; i < n; ++i) h = (h ^ static_cast<unsigned char>(p[i])) * 1099511628211ull;
@@ -625,6 +628,7 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
         std::vector<char> buf(1 << 16);
         for (const auto& p : file) {
             const std::string nome = fs::relative(p, cartella_dati).generic_string();
+            if (nome.compare(0, LOTTI.size(), LOTTI) == 0) continue;
             mescola(nome.data(), nome.size());
             std::ifstream f(p, std::ios::binary);
             while (f.read(buf.data(), static_cast<std::streamsize>(buf.size())) || f.gcount() > 0)

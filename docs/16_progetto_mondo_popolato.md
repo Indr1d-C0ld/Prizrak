@@ -92,19 +92,28 @@ servisse rigenerare tutto, cioè la densità delle città (L3).
 
 ```toml
 lotto = 1                     # numero del lotto: mai riusato
-regola = "lotto_1"            # la regola di RegoleVolo che lo accende
+dalla = "1.16.0"              # la versione che lo porta: un nastro di prima non lo vede
 [[posto]]
 nome = "Deposito di Eichhof, piazzale"
 fonti = ["dossier 08 §4.5 [M]", "dossier 12 §4.3"]
-natura = "STIMA"              # la disposizione dei mezzi
+natura = "STIMA: numero e posti"   # la disposizione dei mezzi
 [[posto.cosa]]
 uid = 1                       # mai riusato, mai cambiato dentro il lotto
-modello = "unita/u173_hemtt_m977_m978"
+modello = "unita/u171_m49_autocisterna"
+parte = "militare"            # o "civile"
 lat = 50.8557
 lon = 9.7236
 prua = 90
-presenza = [1.0, 0.5, 0.2, 0.0]   # guerra fredda, crisi, guerra limitata, guerra aperta
+presenza = [0.8, 1.0, 0.2, 0.1]   # guerra fredda, crisi, guerra limitata, guerra convenzionale
+ore = [[7, 17], [], [], []]   # facoltativa: la fascia dell'ora del decollo, per gradino
 ```
+
+> **Corretto dal nodo 122 (1.16.0, 31/12/2026).** Il formato in uso è questo; la descrizione completa è nel manuale, volume 2, §E3.3.9.1.
+> - **`dalla` al posto di `regola`.** Con una regola per lotto un nastro avrebbe dovuto portarle tutte. La versione del nastro c'è già e basta:
+>   una regola sola, `lotti_122`, accende il meccanismo, e `dalla` dice quali lotti (e quali lapidi) esistevano.
+> - **`parte`.** Nello strato 0 militare o civile si deduce dal numero del modello, e un camion può essere dell'uno o dell'altro: nel lotto si scrive.
+> - **Le presenze** dell'esempio di prima (piena in guerra fredda, zero in guerra) contraddicevano il §4.2: vale il §4.2.
+> - **Un distrutto c'è sempre**, come relitto, qualunque sia la presenza di quel giorno.
 
 **Identità.** `blocco` con il bit più alto acceso e il numero del lotto; `indice` = `uid × 2`. Lo spazio c'è: i blocchi veri sono circa 17 000 (CONTO,
 col margine del terreno), meno di 2¹⁵ su 32 bit. Il formato `M|id|stato` non cambia, perché l'id è già letto come intero senza segno di 64 bit.
@@ -122,7 +131,12 @@ col margine del terreno), meno di 2¹⁵ su 32 bit. Il formato `M|id|stato` non 
 `scena_missione.cpp`). I lotti si caricano tutti insieme al teatro; al decollo si accendono quelli della regola e si decide la presenza dei loro
 oggetti. L'oggetto `Popolamento` è condiviso fra più voli: la scelta deve stare nel volo, non nell'oggetto condiviso.
 
-**Partite salvate.** Una campagna della 1.5 continuata con i lotti tiene tutti i danni vecchi. Gli oggetti nuovi compaiono intatti al primo volo.
+**Danni riportati.** I nastri che portano in testa i danni di una sortita di prima (`M|id|stato`) li ritrovano sugli stessi corpi. Dentro la stessa versione
+il relitto resta nella sortita dopo.
+
+> **Corretto dal nodo 122.** Qui c'era scritto che una campagna della 1.5 continua nella versione nuova. Non è così: il gioco scarta `teatro.txt` se è di
+> un'altra versione (`ScenaMissione::carica_stato`), e a ogni versione nuova la campagna ricomincia, con o senza lotti. Era così anche prima. Dove questo
+> documento parla di salvataggi vecchi (§1.2, §1.3, §8) vale per il formato e per gli id, cioè per i nastri.
 
 **`genera.py` oggi non gira (CONTO).** `militare()` lanciato su una copia si ferma con `KeyError`: `assegna` di `tools/mondo/militare.json` nomina
 sei luoghi che il catalogo non ha più (51ª brigata contraerea, FRA 5121, 5122, 5123, 5124, 5125). Tolti i sei nomi, i 60 917 elementi militari e di
@@ -317,7 +331,7 @@ stretta».
 | Sickels (50,542; 9,645) | autocisterne, M939, HEMTT, rimorchi, shelter, tende; in crisi FARP fuori dal campo | 08 §4.5 [M]; 11 §3.0; 12 §4.5; 15 §29.3 | posizione [B]; posti dei FARP: PROPOSTA |
 | Wasserkuppe (50,4976; 9,9363) | mezzi della Luftwaffe (Unimog, MAN), generatori, guardia | 08 §4.6 [A] posizione | numero di mezzi: STIMA |
 | Reiterswiesen (50,18; 10,10) | servizi della batteria I-HAWK: camion, generatori, tende, reti; ROR nello **scenario** | 08 §4.6; 04 §4.2 | pianta vera della batteria (15 §30, n. 5); posizione [B] |
-| Eichhof (50,8556; 9,7233) | HEMTT, M939, tende di guardia | 08 §4.5 [M] | quantità: STIMA |
+| Eichhof (50,8556; 9,7233): **fatto, lotto campione, 1.16.0** | 8 autobotti M49, 1 camion M939, 2 tende di guardia, 1 rete | 08 §4.5 [M] | quantità: STIMA |
 | Point Alpha (50,7237; 9,9323) | pattuglia dell'11° (M113, jeep), M577 in crisi | 08 §4.5 [A] | confronto col modello 303 |
 | Wildflecken (50,383; 9,835) | reparti al poligono in guerra fredda, vuoto in crisi | 08 §4.5 [A] | turni del poligono non trovati |
 | Caserme di Fulda, Hersfeld, Kissingen | **niente finché mancano le coordinate** di Downs, McPheeters e Daley | 08 §4.5 «non trovate» | ricerca, da fare prima del lotto |
@@ -411,7 +425,7 @@ Il criterio: **ogni oggetto deve avere un motivo per stare lì a quell'ora e con
 | **Radio** | solo i reparti dello scenario parlano, con le procedure che ci sono. Un sito popolato non aggiunge messaggi. Eccezione utile: chi segnala un aereo basso, con ritardo ed errore | 15 §28.3; 32 §5.1 (3–4 minuti) [M] | ritardo [M], resto PROPOSTA |
 | **Carta (F3)** | il lotto non aggiunge simboli. La carta mostra solo ciò che il fascicolo o la ricognizione sanno | `docs/05` | PROPOSTA |
 | **Fascicolo e ФКП** | contano già i corpi del mondo attorno al bersaglio: i mezzi nuovi vi entrano da soli, coi loro errori e con l'età della foto | `volo_fascicolo_bersaglio.cpp`, `volo_fkp.cpp` | LETTO |
-| **Danni** | restano per la campagna: `M\|id\|stato`, con l'id di lotto. Un mezzo distrutto non ricompare | `stato_teatro.cpp` | LETTO |
+| **Danni** | restano per la campagna, dentro la stessa versione del gioco: `M\|id\|stato`, con l'id di lotto. Un mezzo distrutto non ricompare | `stato_teatro.cpp` | LETTO |
 
 **Da fare con attenzione**
 
@@ -431,7 +445,7 @@ In sequenza. Ogni nodo è una versione minore, salvo B, che non cambia il gioco.
 
 | Nodo | Che cosa | Regola | File principali | Prove | Finito quando |
 |---|---|---|---|---|---|
-| **A — Fondamenta** | strato 0 congelato, lotti, identità, lapidi, presenza per tensione, **lotto campione** a Eichhof | `lotti_NNN` | `popolamento.*`, `volo_prova.*`, `regole.*`, `scena_replay.cpp`, `data/mondo/lotti/`, `tools/mondo/lotti.py` | id; salvataggi; danni riportati; ogni consumatore vede gli stessi corpi | nastri fedeli; una campagna vecchia continua coi suoi danni; il campione si vede, si colpisce, si fotografa |
+| **A — Fondamenta** (fatto: nodo 122, 1.16.0) | strato 0 congelato, lotti, identità, lapidi, presenza per tensione, **lotto campione** a Eichhof | `lotti_NNN` | `popolamento.*`, `volo_prova.*`, `regole.*`, `scena_replay.cpp`, `data/mondo/lotti/`, `tools/mondo/lotti.py` | id; salvataggi; danni riportati; ogni consumatore vede gli stessi corpi | nastri fedeli, coi danni riportati sugli stessi corpi; il campione si vede, si colpisce, si fotografa |
 | **B — Strumenti sicuri** (D13) | §2.3 | nessuna: il gioco non cambia | `tools/modelli/*`, guardia in `genera.py` e `tools/luoghi/costruisci.py`, una prova | sorgente e file uguali o dichiarati | lanciare ogni strumento senza opzioni non cambia un byte in `data/` |
 | **C — Pezzi del Patto** | modelli collegati, rampa S-75, radar separati, squadra di tiratori | `pezzi_patto_NNN` | `patto_fulda.toml` o un file accanto, `nato.cpp`, modelli nuovi | istanze per sistema; ФКП a regola spenta come prima | ogni sistema si riconosce in volo e nella foto; Ohrdruf senza doppioni |
 | **D — Lotto 1** Fulda, Rhön, Hersfeld | §4.3 | `lotto_1` | un file di lotto; scenario se serve | presenza ai quattro gradini; limiti del §5 | sei missioni rigiocate dal pilota di prova; fascicoli riletti |
@@ -523,11 +537,14 @@ Nella forma di `docs/07` §6. `NNN` e `1.X.0` li mette l'orchestratore.
 **Fine del nodo:** nastri e salvataggi vecchi identici; Eichhof mostra i suoi mezzi in guerra fredda e quasi nessuno in guerra; un mezzo distrutto resta distrutto
 nella sortita dopo.
 
+> **Fatto col nodo 122, versione 1.16.0 (31/12/2026).** Il testo eseguito è in `docs/07` §6 e in più punti supera questo: Eichhof ha qualche mezzo in guerra
+> fredda, **si riempie in crisi** e si svuota in guerra, come dice il §4.2. Le autobotti sono M49, per scelta dell'utente dello stesso giorno: il modello dell'HEMTT non ha la cisterna.
+
 ## 9. Decisioni per l'utente
 
 | # | Domanda | Raccomandazione | Alternativa |
 |---|---|---|---|
-| 1 | **Il mondo di oggi resta congelato e si aggiunge a lotti?** Le città non diventano più fitte in questa tappa | **Sì** (strada B). I nastri e le partite restano fedeli; la densità delle città si riprende dopo, da sola | rigenerare tutto subito: più lungo, prima va riparato `genera.py` |
+| 1 | **Il mondo di oggi resta congelato e si aggiunge a lotti?** Le città non diventano più fitte in questa tappa. **DECISO dall'utente il 31/12/2026: sì** | **Sì** (strada B). I nastri restano fedeli; la densità delle città si riprende dopo, da sola | rigenerare tutto subito: più lungo, prima va riparato `genera.py` |
 | 2 | **Da quale zona si comincia?** | **Fulda, Rhön e Hersfeld**: sei missioni hanno lì il bersaglio | Sosna e Ohrdruf: si vedono in ogni sortita, ma serve prima il nodo dei pezzi del Patto |
 | 3 | **I lotti prima o dopo la tela a 960 × 540?** | **Dopo.** Fondamenta e strumenti (A, B) possono andare prima | lotti subito, e qualità e costi da rivedere poi |
 | 4 | **Un reparto noto solo per città si mette?** Vale per le caserme di Fulda, Hersfeld e Kissingen | **No**, come oggi: prima una ricerca delle posizioni, e se non si trovano restano fuori | metterlo in un posto plausibile, dichiarato STIMA nel manuale |

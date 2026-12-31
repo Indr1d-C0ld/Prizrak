@@ -1,0 +1,89 @@
+# Lotto DI PROVA (engine/test/prove_lotti_122.cpp): il gioco non lo legge. Sta per un lotto di una versione futura, la 1.17.0: un nastro della 1.16.0 non lo
+# vede, e non vede nemmeno le sue lapidi. Nasconde i bersagli del lotto 950, un'autobotte di Eichhof e due corpi dello strato 0: una casa generata (indice
+# dispari) e un M35 posato (indice pari).
+lotto = 951
+dalla = "1.17.0"
+nome = "prova: lapidi"
+
+[[posto]]
+nome = "Campo di prova, dopo"
+fonti = ["nessuna: è una prova"]
+natura = "inventato per la prova"
+
+[[posto.cosa]]
+uid = 1
+modello = "m35_camion"
+parte = "militare"
+lat = 50.1821752
+lon = 10.4464813
+prua = 45
+presenza = [1.0, 1.0, 1.0, 1.0]
+nota = "quello che c'è solo dalla 1.17.0"
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 1
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 2
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 3
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 4
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 5
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 6
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 7
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 950
+uid = 8
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+lotto = 1
+uid = 1
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+blocco = 8117
+indice = 13
+modello = "unita/u544_casa_unifamiliare_195080"
+
+[[lapide]]
+motivo = "prova"
+fonti = ["nessuna: è una prova"]
+blocco = 6948
+indice = 48
+modello = "m35_camion"
