@@ -260,8 +260,7 @@ sul posto, un gruppo esaurito blocca il pezzo per sempre.
 | `Y` | ora del teatro (come `orologio_h`) della fine dell'ultimo volo di guerra fredda o di crisi in cui la NATO ha avuto una nostra prova dal grado 3: «dopo che ci ha scoperti»; solo dalla 0.97, e solo se c'è stata (§E5.3.22) |
 
 I reali sono scritti con 6 decimali (le posizioni con 1, le ore delle ricerche con 3). Il file `replay/teatro.txt` è
-la prima riga con la versione del gioco e poi questo testo (`salva_stato`, `scena_missione.cpp:270`); lo stato di
-un'altra versione non si carica (`carica_stato`, `:386`), perché le voci del catalogo sono per indice. Senza la riga
+la prima riga con la versione del gioco, questo testo e, dalla 1.16.1, la somma e l'identità delle cose rotte (§E5.3.4.1). Senza la riga
 `G`, uno stato con sortite è in guerra: così si leggono i nastri fino alla 0.54.
 
 **Lo stato sul nastro.** Al decollo il testo dello stato del volo va nell'intestazione del nastro (`testa.stato`), se
@@ -275,6 +274,47 @@ volo al teatro si toglie l'aggiunta: `tensione_dopo = max(tensione_fine − max(
 
 **L'addestramento non è una sortita.** Un esercizio vola con un `StatoTeatro` vuoto, in pace, e alla fine non chiama
 `chiudi_sortita` (`scena_missione.cpp:758`).
+
+#### E5.3.4.1 `teatro.txt` da una versione all'altra
+
+*Correzione 1.16.1, D118.* `engine/app/campagna.hpp`, `campagna.cpp`. Fino alla 1.16.0 lo stato di un'altra versione non si caricava,
+perché nelle righe `P` strutture e mezzi sono **indici nel catalogo**. Ora accanto all'indice il file scrive che cosa è:
+
+```
+1.16.1                                                     la versione che ha scritto
+Z|1|<somma>|<catalogo>                                     somma FNV-1a a 64 bit di tutti i byte dopo questa riga; impronta del catalogo
+T|… … P|…                                                  StatoTeatro::in_testo, byte per byte come prima
+ZS|chiave|luogo|modello|x|y|dx|dy|sola                     una per struttura persa: posizione, posto dentro il luogo, 1 se è sola del suo genere lì
+ZM|chiave|colonna|posto|modello                            una per mezzo perso
+```
+
+Il testo di `in_testo` non cambia, e la testa dei nastri nemmeno: le righe `Z` stanno solo nel file.
+
+**L'impronta del catalogo** è una somma di tutte le strutture e di tutti i mezzi, in ordine, coi nomi, i modelli e i posti (a 10 cm). Se è
+uguale gli indici valgono; se è diversa ogni cosa si cerca per quello che è:
+
+| Che cosa | Si riconosce da | Se no |
+|---|---|---|
+| struttura | luogo, modello e posizione entro 1 m; se il luogo si è spostato, luogo, modello e posto dentro il luogo, purché di quel nome ce ne sia uno solo di qua e di là | fuori |
+| mezzo | colonna, posto nella colonna e modello | fuori |
+| elemento di un sito, batteria spostata, ritardo di una colonna | nome (era già così) | fuori |
+| corpo del mondo | id: lo strato 0 è congelato, i lotti hanno id fissi | resta scritto |
+| crateri, strade, ricerche, macchine, ricambi, notizie | sono posizioni o numeri: valgono sempre | — |
+
+«Fuori» vuol dire che la riga non si carica e si conta. Due candidati per lo stesso posto fanno un «fuori», mai una scelta.
+
+**Quali versioni si leggono.** Dalla 0.84.0 a quella che gira. Dalla 0.84.0 alla 1.16.0 il file non ha né somma né identità, ma il catalogo
+di quelle versioni è lo stesso (`CATALOGO_0840`, `0xF7DB107C4C10B0ED`: 3600 strutture, 114 mezzi), quindi gli indici valgono finché il gioco ha
+quel catalogo. **Chi cambia `luoghi.toml` o `colonne_fulda.toml`** fa fallire una prova (`prove_campagna_1161.cpp`) che spiega che cosa fare: senza il
+catalogo di allora, le strutture e i mezzi di quei file resterebbero fuori.
+
+**Un file rovinato non si carica a metà.** Con la somma basta un byte. Senza, ogni riga si controlla per intero (numero dei campi, numeri,
+intervalli, a capo finale) e un errore mette da parte tutto. Limite: un file fino alla 1.16.0 tagliato esattamente alla fine di una riga `P` o di una dopo,
+o con una cifra cambiata in un'altra, non si riconosce.
+
+**La copia** (`conserva_campagna`): `teatro_<versione>.txt`, o `teatro_illeggibile.txt` senza una versione leggibile; `_2`, `_3` solo se lì c'è già un'altra
+guerra, diversa. Si fa quando il file non si carica o si carica in parte, prima di qualsiasi scrittura; se non riesce, `salva_stato` non scrive.
+La scrittura passa da `teatro.txt.nuovo` e da un cambio di nome (`scrivi_intero`).
 
 ### E5.3.5 La partita veloce
 

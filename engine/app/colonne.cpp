@@ -68,7 +68,7 @@ Colonne::Colonne(const std::string& dati, const Terreno& terreno, std::uint64_t 
             for (std::size_t k = 0; k + 2 < mod->vertici.size(); k += 3) rmax = std::max(rmax, std::hypot(mod->vertici[k], mod->vertici[k + 1]));
             Mezzo z;
             z.ruolo = nome.starts_with("carro") ? "carro" : nome.starts_with("cingolato") ? "cingolato" : "camion";
-            z.nome = mod->nome;
+            z.nome = mod->nome, z.modello = nome;
             z.colonna = static_cast<int>(colonne_.size());
             z.posto = posto++;
             z.dimensione_m = 2.0 * rmax;

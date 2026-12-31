@@ -101,6 +101,7 @@ std::string perche_non_si_usa(LetturaTel::Stato s);
 std::string file_tel(const std::string& nastro);   // lo stesso nome, con .tel
 std::string file_csv(const std::string& nastro);
 // Su un file provvisorio e poi il cambio di nome: o tutto il file, o quello di prima. Falso, e `perche`, se non ci si riesce
+bool scrivi_intero(const std::string& file, const char* dati, std::size_t n, std::string* perche = nullptr);
 bool salva_tel(const TelemetriaVolo& t, const std::string& file, std::string* perche = nullptr);
 bool salva_csv(const TelemetriaVolo& t, const std::string& file, std::string* perche = nullptr);
 std::string in_csv(const TelemetriaVolo& t);

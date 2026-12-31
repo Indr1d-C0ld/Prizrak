@@ -309,6 +309,8 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     fogli::foglio(t, fo, 13.0, fogli::Carta::macchina, 11);
     a14_.disegna(t, fo.x + 16, fo.y + 12, "ORDINI", tinta::S_NERO);
     b7_.disegna(t, fo.x + 16, fo.y + 34, "REGISTRO DEL REPARTO, T-6S", tinta::GRAFITE);
+    // 1.16.1: da che versione continua la guerra, o dov'è quella che non si è letta
+    if (!avviso_campagna_.empty()) b7_.disegna(t, fo.x + 16, fo.y + 47, fogli::entro(b7_, avviso_campagna_, fo.w - 32), avviso_rosso_ ? tinta::MATITA_ROSSA : tinta::S_NERO);
     if (dm_.timbro != "PER SERVIZIO") fogli::timbro(t, stampino_, destra(fo) - 16, fo.y + 12, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro);
     else fogli::timbro(t, stampino_, destra(fo) - 16, fo.y + 12, "SEGЯETISSIMO");
     {

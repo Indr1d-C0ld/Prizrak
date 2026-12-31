@@ -438,7 +438,8 @@ bombe, incendi, macerie, foto, fascicolo. Alla 1.16.0 i dati del gioco non ne ha
 - La sorte **non dipende dal gradino**: chi c'è con una presenza c'è anche con una più alta.
 - Tutto si decide **prima del primo passo** e resta fermo per l'intero volo, anche se in volo la guerra si apre.
 - **Un oggetto distrutto** (stato 2 o 3) in una sortita di prima c'è sempre, come relitto. Lo ricordano il nastro e la campagna in
-  corso; questa però vale per una versione sola, perché il gioco scarta `teatro.txt` di un'altra (`ScenaMissione::carica_stato`).
+  corso, che dalla 1.16.1 passa da una versione all'altra (§E5.3.4). Un corpo di un lotto che la versione non conosce resta scritto nello
+  stato: non fa niente, e torna a valere se il lotto torna.
 
 **Volo e replay.** Il teatro è condiviso fra più voli; la scelta (`SceltaLotti`) sta nel volo (`MondoDelVolo`), così due voli
 con regole diverse non si disturbano. Il nastro porta già gradino, giorno e ora, e la sua versione dice quali lotti

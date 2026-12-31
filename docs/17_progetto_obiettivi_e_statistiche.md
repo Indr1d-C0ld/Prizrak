@@ -62,7 +62,7 @@ File in `engine/app/`.
 
 | Manca | Conseguenza |
 |---|---|
-| Un file che ricordi le sortite. `replay/teatro.txt` è lo stato della **guerra**: `carica_stato()` lo scarta a ogni cambio di versione, e `R` due volte lo azzera [L] | serve un file proprio |
+| Un file che ricordi le sortite. `replay/teatro.txt` è lo stato della **guerra**: `carica_stato()` lo scarta a ogni cambio di versione (*dalla 1.16.1 non più*, D118), e `R` due volte lo azzera [L] | serve un file proprio |
 | **Durate** che oggi sono solo istanti: `emette()`, `baie_aperte()`, `laser_acceso()`, `di_notte()`, `lux()`, `segue_suolo()`, motore acceso | serve chi li conta una volta al secondo (§2.2) |
 | **Quale arma** ha fatto quale scarto: `impatti()` è una lista di punti senza nome [L] | senza un diario, niente statistica per arma |
 | Numeri che ci sono ma **privati** in `Missione`: `quadro_sconosciuto_s_`, `battute_nascoste_`; `eclissi_` in `VoloProva` [L] | servono accessori |

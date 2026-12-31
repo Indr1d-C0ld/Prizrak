@@ -225,7 +225,23 @@ Il voto pieno è venuto solo da Occhio spento e, dalla 0.88.2, da Colonna di Her
 
 ## 12.1.2 Le sortite si seguono
 
-*Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto. Lo stato di un'altra versione del gioco non si carica.
+*Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto.
+
+**La guerra continua anche quando aggiornate il gioco** (*dalla 1.16.1*, correzione D118). Fino alla 1.16.0 ogni versione nuova ricominciava da un teatro intatto. Ora riprende dov'era: le stesse cose rotte negli stessi posti, le macchine perse, i ricambi consumati, le ore di guerra. Vale per le guerre salvate dalla 0.84.0 in poi. Al primo avvio la scheda lo dice, sotto il numero del reparto:
+
+![La scheda dopo un aggiornamento: la guerra continua](../../immagini/campagna_continua.png)
+
+| La riga sulla scheda | Che cosa vuol dire |
+|---|---|
+| **LA GUERRA CONTINUA DALLA VERSIONE 1.16.0** | tutto riportato |
+| **LA GUERRA CONTINUA DALLA 1.16.0. 3 COSE NON SI RITROVANO: IL FILE DI PRIMA È IN replay/teatro_1.16.0.txt** (in rosso) | la versione nuova ha cambiato il teatro, e tre cose rotte non ci sono più o non si riconoscono con certezza. Restano fuori: il gioco non mette mai un danno sulla cosa sbagliata |
+| **LA GUERRA DI PRIMA (1.16.0) NON SI PUÒ LEGGERE: È IN replay/teatro_1.16.0.txt** (in rosso) | il file è rovinato, è di una versione più nuova della vostra, o è di prima della 0.84.0. Si comincia da un teatro intatto, e il file è conservato |
+
+- **La riga sparisce** quando aprite un ordine. Torna all'avvio dopo, finché non finite una sortita: è allora che il gioco riscrive `replay/teatro.txt`.
+- **Il file di prima non si perde.** Se qualcosa non si riporta, il gioco ne tiene una copia accanto, col numero della versione nel nome, prima di scriverci sopra. Per riprovarla: a gioco chiuso, rimettetela al posto di `replay/teatro.txt`. Se avevate già una copia diversa della stessa versione, la nuova si chiama `teatro_1.16.0_2.txt`.
+- **Se la cartella non si può scrivere**, la riga dice «RESTA IN teatro.txt»: giocate lo stesso, ma quel file non si tocca e le sortite nuove non si salvano.
+- **Tornare indietro no.** La 1.16.0 e quelle di prima non sanno leggere la guerra di una versione più nuova: ricominciano da capo, e alla prima sortita ci scrivono sopra. Prima di tornare a una versione vecchia, copiate `replay/teatro.txt`.
+- Libretto, obiettivi e quaderno non c'entrano con questo file: ci sono sempre, da una versione all'altra.
 
 **Il tempo.** *Nodo 28, versione 0.28.0; dal nodo 34 anche di notte.* Fra una sortita e l'altra passano la durata del volo più almeno 4 ore (stima). L'ordine riporta data e ora vere della guerra, a partire dal 17 ottobre 1986, e si parte a qualunque ora. Dal nodo 35 la luce va avanti col volo (§12.1.3).
 
@@ -411,7 +427,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 | **Guerra convenzionale** | come sopra, e ne restano meno |
 
 - **Lo stesso giorno dà la stessa risposta.** Se rifai la sortita, trovi gli stessi mezzi. Cambiano con il giorno, con la situazione e, in guerra fredda, con l'ora del decollo. In volo non compare e non sparisce niente.
-- **Sono oggetti come gli altri.** Si vedono, si fotografano col ФКП, entrano nel fascicolo del bersaglio, si colpiscono. **Un mezzo distrutto resta distrutto** nella sortita dopo, anche se quel giorno non ci sarebbe stato: trovi il relitto. Vale finché dura la campagna, che ricomincia a ogni versione nuova del gioco. Le autobotti portano carburante: una che scoppia può far saltare tutta la fila.
+- **Sono oggetti come gli altri.** Si vedono, si fotografano col ФКП, entrano nel fascicolo del bersaglio, si colpiscono. **Un mezzo distrutto resta distrutto** nella sortita dopo, anche se quel giorno non ci sarebbe stato: trovi il relitto. Vale finché dura la campagna, anche se nel frattempo aggiornate il gioco (dalla 1.16.1, §12.1.2). Le autobotti portano carburante: una che scoppia può far saltare tutta la fila.
 - **Sono militari o civili**, e il conto dei civili (§12.5) lo sa.
 - **I nastri di prima** della 1.16.0 si rivedono nel mondo di allora, senza questi mezzi.
 

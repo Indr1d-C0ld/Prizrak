@@ -387,8 +387,8 @@ TEST_CASE("lotti 1.16.0: attorno a 72 punti gli stessi corpi, nello stesso ordin
 }
 
 TEST_CASE("lotti 1.16.0: i danni riportati scritti dalla 1.15.0 stanno sugli stessi corpi, con e senza lotti") {
-    // le righe che la 1.15.0 mette in testa a un nastro, scritte e misurate da lei. (La campagna in corso no: ScenaMissione::carica_stato scarta
-    // teatro.txt di un'altra versione)
+    // le righe che la 1.15.0 mette in testa a un nastro, scritte e misurate da lei. (Dalla 1.16.1 anche la campagna in
+    // corso passa da una versione all'altra: prove_campagna_1161.cpp)
     const std::string salvato = "T|0.000000|0|0.000000|3\nM|29841432772642|2\nM|29841432772656|3\nM|29841432772668|3\nM|29841432772674|2\nM|34862249541645|3\nM|35416300322835|2\nM|35416300323007|3\n";
     for (const bool lotti : {false, true}) {
         CAPTURE(lotti);

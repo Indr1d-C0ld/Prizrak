@@ -1,0 +1,74 @@
+ELEMENTO|generatore della sezione A|generatore|14064.2|-46643.2
+ELEMENTO|lanciatore A1|lanciatore|14068.1|-46572.9
+ELEMENTO|lanciatore A2|lanciatore|14125.0|-46580.4
+ELEMENTO|generatore della sezione B|generatore|14174.5|-46753.5
+ELEMENTO|lanciatore B3|lanciatore|14191.8|-46657.7
+ELEMENTO|generatore 1|generatore|2532.0|-11368.4
+ELEMENTO|generatore 2|generatore|2532.0|-11378.4
+ELEMENTO|M35 1|camion|2517.0|-11396.4
+STRUTTURA|Ramstein|hangar|-161759.9|-129681.0
+STRUTTURA|Sembach|torre_controllo|-143156.4|-121643.0
+STRUTTURA|Würgassen|torre_ventilata_49|-36034.0|115601.5
+STRUTTURA|Würgassen|torre_ventilata_49|-36034.0|115461.5
+STRUTTURA|Sottostazione presso Francoforte sul Meno|trasformatore|-96196.1|-58032.6
+STRUTTURA|Sottostazione presso Francoforte sul Meno|trasformatore|-96156.1|-58032.6
+STRUTTURA|Sottostazione presso Francoforte sul Meno|portale_at|-96196.1|-57992.6
+STRUTTURA|Ponte presso Schlüchtern 2|ponte_stradale|-28328.9|-30040.4
+STRUTTURA|Ponte presso Schlüchtern 3|ponte_stradale|-26355.5|-28401.4
+STRUTTURA|Wasserkuppe|radome|2587.0|-11386.4
+MEZZO|Colonna della 3ª corazzata|2|carro M1 Abrams|carro
+MEZZO|Colonna della 79ª corazzata|2|carro T-72|carro
+ELEMENTO|CWAR|cwar|14119.3|-46726.6
+ELEMENTO|BCC con l'ICC|bcc|14076.9|-46740.8
+ELEMENTO|generatore del BCC|generatore|14052.2|-46744.3
+ELEMENTO|generatore dei radar di scoperta|generatore|14073.4|-46765.5
+ELEMENTO|M35 2 (rifornimento missili e servizi)|camion|14034.5|-46769.1
+ELEMENTO|M35 3 (rifornimento missili e servizi)|camion|14048.6|-46783.2
+STRUTTURA|Finthen|hangar|-123316.7|-70561.3
+STRUTTURA|Finthen|hangar|-123121.3|-70603.9
+STRUTTURA|Lünen|ciminiera_200|-167836.4|113418.8
+STRUTTURA|Vockerode|ciminiera_200|173200.4|138326.5
+STRUTTURA|Sottostazione di Redwitz|trasformatore|91316.0|-48694.5
+STRUTTURA|Sottostazione di Würgau|trasformatore|85133.1|-69075.4
+MEZZO|1° squadrone, 11° ACR|5|cingolato M2 Bradley|cingolato
+MEZZO|1° squadrone, 11° ACR|7|cingolato M2 Bradley|cingolato
+MEZZO|Colonna della 4ª motorizzata (RDT)|5|cingolato BMP|cingolato
+ELEMENTO|lanciatore A3|lanciatore|14160.0|-46625.9
+ELEMENTO|HPI della sezione B|hpi|14172.4|-46730.2
+ELEMENTO|antenna ponte 1|mcc_antenne|-13440.0|-115677.7
+ELEMENTO|antenna ponte 2|mcc_antenne|-13415.0|-115692.7
+ELEMENTO|antenna ponte 3|mcc_antenne|-13390.0|-115677.7
+ELEMENTO|generatore del centro|generatore|-13445.0|-115617.7
+STRUTTURA|Allstedt|hangar|109285.4|86608.2
+STRUTTURA|Allstedt|hangar|109459.3|86707.0
+STRUTTURA|Sottostazione di Etzenricht|trasformatore|156251.1|-107744.5
+STRUTTURA|Sottostazione di Etzenricht|trasformatore|156291.1|-107744.5
+STRUTTURA|Sottostazione di Etzenricht|portale_at|156251.1|-107704.5
+MEZZO|2° squadrone, 11° ACR|7|cingolato M2 Bradley|cingolato
+MEZZO|2° squadrone, 11° ACR|8|cingolato M113A2|cingolato
+MEZZO|Colonna della 39ª motorizzata|8|cingolato BMP|cingolato
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|-36064.0|115566.0|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|-36020.6|115640.5|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|-36043.9|115543.8|2
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|-36025.5|115621.6|3
+CORPO|unita/u325_su_17m3_su_17m4|109456.8|86964.4|2
+CORPO|unita/u1111_fabbrica_con_tetto_a_shed|30002.8|41420.8|3
+CORPO|unita/u1049_isolato_del_centro_storico|30044.7|41419.8|2
+CORPO|unita/u1049_isolato_del_centro_storico|30045.7|41472.6|2
+CORPO|m35_camion|-13501.8|29649.4|2
+CORPO|unita/u1051_fienile_in_legno|-15875.0|-5234.6|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|91317.0|-48671.1|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|91305.0|-48704.5|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|91311.3|-48687.8|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|91300.0|-48722.3|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|85109.6|-69117.7|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|85154.0|-69088.7|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|85125.1|-69057.6|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|85101.8|-69075.4|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|85177.3|-69071.0|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|156296.8|-107775.7|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|156214.9|-107776.8|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|156272.1|-107749.0|3
+CORPO|unita/u552_traliccio_a_380_kv_con_conduttori|156294.7|-107751.2|3
+CORPO|unita/u2027_faro_rotante_d_aeroporto|-143242.6|-121610.2|2
+CORPO|unita/u003_f_4e_e_f_4f_phantom_ii|-161779.5|-129511.8|2

@@ -11,6 +11,18 @@
 
 namespace prizrak {
 
+std::string genere_struttura(const std::string& m) {
+    if (m == "blocco_caserma" || m == "hangar" || m == "sala_macchine" || m == "torre_controllo") return "edificio";
+    if (m == "radome" || m == "torre_guardia" || m == "rampa_s75" || m == "cabina_fan_song") return "leggero";
+    if (m == "serbatoio") return "serbatoio";
+    if (m == "trasformatore") return "trasformatore";
+    if (m == "portale_at") return "leggero";
+    if (m == "ponte_stradale") return "ponte";
+    if (m == "ricovero_gama") return "rinforzato";
+    if (m.starts_with("ciminiera") || m.starts_with("torre_")) return "torre";
+    return {};
+}
+
 CorpoFisico corpo_del_modello(const Modello& m) {
     float largo = 0.0f, alto = 0.0f;
     for (std::size_t i = 0; i + 2 < m.vertici.size(); i += 3) {
