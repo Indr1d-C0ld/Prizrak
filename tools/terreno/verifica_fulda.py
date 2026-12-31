@@ -1,6 +1,7 @@
-"""Rilegge quote.ter, suolo.ter e terreno.toml di Fulda, confronta quote note e fiumi, disegna anteprima.png.
+"""Rilegge quote.ter, suolo.ter e terreno.toml di Fulda, confronta quote note e fiumi, e rifà anteprima.png.
 
-Uso: python3 -I tools/terreno/verifica_fulda.py [radice del progetto]
+Uso, dalla radice del progetto:  python3 -I tools/terreno/verifica_fulda.py   controlla, e confronta l'anteprima; non scrive
+  --scrivi terreno/fulda/anteprima.png   la scrive in data/;  --uscita CARTELLA   altrove
 
 Il lettore segue solo il formato scritto in tools/terreno/README.md, senza importare lo script di costruzione.
 Esce con codice 1 se un controllo fallisce.
@@ -17,9 +18,11 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-RADICE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(QUI, "..", ".."))
+RADICE = os.path.dirname(os.path.dirname(QUI))
 sys.path.insert(0, QUI)
+sys.path.append(os.path.dirname(QUI))
 
+import guardia         # noqa: E402
 import luoghi as L      # noqa: E402
 
 CARTELLA = os.path.join(RADICE, "data", "terreno", "fulda")
@@ -96,7 +99,7 @@ def anteprima(t, percorso):
     img.save(percorso, optimize=True)
 
 
-def main():
+def fai(cartella, nomi, _):
     t = Terreno(CARTELLA)
     with open(os.path.join(CARTELLA, "terreno.toml"), "rb") as f:
         meta = tomllib.load(f)
@@ -163,9 +166,9 @@ def main():
             comuni = e if comuni is None else comuni & e
         controlla(bool(comuni), f"{fiume}: {', '.join(p[0] for p in punti)}")
 
-    percorso = os.path.join(CARTELLA, "anteprima.png")
+    percorso = os.path.join(cartella, "terreno", "fulda", "anteprima.png")
+    os.makedirs(os.path.dirname(percorso), exist_ok=True)
     anteprima(t, percorso)
-    print(f"anteprima in {percorso}")
     if errori:
         print(f"{len(errori)} controlli falliti")
         sys.exit(1)
@@ -173,4 +176,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(guardia.esegui(__doc__, ["terreno/fulda/anteprima.png"], fai))

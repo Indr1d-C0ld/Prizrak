@@ -1,6 +1,8 @@
-# Genera data/aerei/prizrak/firma.toml dalla tabella RCS del dossier 01 §7.9 con il metodo del dossier 06 §4.4.
-# Uso: python3 -I tools/radar/genera_firma.py [uscita.toml]
-# Le scelte sono scritte nei commenti del file generato; qui ci sono solo i numeri d'ingresso.
+"""Rifà data/aerei/prizrak/firma.toml dalla tabella RCS del dossier 01 §7.9 con il metodo del dossier 06 §4.4.
+Le scelte sono scritte nei commenti del file generato; qui ci sono solo i numeri d'ingresso.
+
+Uso, dalla radice del progetto:  python3 -I tools/radar/genera_firma.py   lo rifà e lo confronta; non scrive
+  --scrivi aerei/prizrak/firma.toml   lo scrive in data/;  --uscita CARTELLA   altrove"""
 
 import math
 import os
@@ -9,6 +11,8 @@ import sys
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(os.path.dirname(QUI))
 sys.path.insert(0, QUI)
+sys.path.append(os.path.dirname(QUI))
+import guardia  # noqa: E402
 import modello  # noqa: E402
 
 # Dossier 01 §7.9, m² [B]: intervalli per settore nelle bande VHF (~150 MHz), L (~1,3), S (~3), C (~5,5), X (~10),
@@ -236,5 +240,11 @@ def genera(uscita):
         f.write("\n".join(L) + "\n")
 
 
+def fai(cartella, nomi, _):
+    uscita = os.path.join(cartella, "aerei", "prizrak", "firma.toml")
+    os.makedirs(os.path.dirname(uscita), exist_ok=True)
+    genera(uscita)
+
+
 if __name__ == "__main__":
-    genera(sys.argv[1] if len(sys.argv) > 1 else os.path.join(RADICE, "data", "aerei", "prizrak", "firma.toml"))
+    sys.exit(guardia.esegui(__doc__, ["aerei/prizrak/firma.toml"], fai))

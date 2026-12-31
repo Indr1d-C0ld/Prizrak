@@ -3,7 +3,13 @@
 Si disegnano i file TOML, cioè quello che legge il motore: facce piatte, luce per faccia come nella tavola del Prizrak
 (ambiente 8, diffusa 22, lampo speculare), ombre portate sul prato. Le facce rivolte altrove si scartano: una normale
 girata farebbe un buco visibile. Sotto, due viste tecniche in stile cianografia con gli spigoli dove cambia faccia.
+
+Uso, dalla radice del progetto:
+  python3 -I tools/modelli/anteprime.py                     disegna solo quelle che mancano: chi c'è già resta com'è
+  python3 -I tools/modelli/anteprime.py --rifai NOME ...    rifà quelle (prizrak, sito_batteria_ihawk …)
+  python3 -I tools/modelli/anteprime.py --uscita CARTELLA   le disegna tutte in un'altra cartella
 """
+import argparse
 import math
 import os
 import sys
@@ -348,25 +354,33 @@ def tavola_sito(nome, s, modelli, f, dist, elev, focale, scala_pianta):
     return tela, pal
 
 
-def genera(radice):
-    f = caratteri.tutti()
-    out = os.path.join(radice, "tavole", "modelli")
-    os.makedirs(os.path.join(out, "anteprime_2x"), exist_ok=True)
-    cm = os.path.join(radice, "data", "modelli")
+def genera(radice, out, rifai=()):
+    """Le anteprime che in `out` mancano, più quelle nominate in `rifai`. Ritorna il codice d'uscita."""
+    cm, cs = os.path.join(radice, "data", "modelli"), os.path.join(radice, "data", "siti")
     modelli = {n[:-5]: carica(os.path.join(cm, n)) for n in sorted(os.listdir(cm)) if n.endswith(".toml")}
-
-    def salva(nome, tela, pal):
-        tela.salva(os.path.join(out, nome + ".png"), pal, os.path.join(out, "anteprime_2x", nome + ".png"))
-        print("scritta tavole/modelli/" + nome + ".png")
-
-    for nome, t in modelli.items():
-        salva(nome, *tavola_modello(nome, t, f))
-    cs = os.path.join(radice, "data", "siti")
-    salva("sito_batteria_ihawk", *tavola_sito("batteria_ihawk", carica(os.path.join(cs, "batteria_ihawk.toml")),
-                                              modelli, f, dist=175.0, elev=16.0, focale=470.0, scala_pianta=0.55))
-    salva("sito_radar_tps43e", *tavola_sito("radar_tps43e", carica(os.path.join(cs, "radar_tps43e.toml")),
-                                            modelli, f, dist=80.0, elev=22.0, focale=600.0, scala_pianta=1.35))
+    f = caratteri.tutti()
+    sito = lambda n, **kw: lambda: tavola_sito(n, carica(os.path.join(cs, n + ".toml")), modelli, f, **kw)
+    tavole = {n: (lambda n=n, t=t: tavola_modello(n, t, f)) for n, t in modelli.items()}
+    tavole["sito_batteria_ihawk"] = sito("batteria_ihawk", dist=175.0, elev=16.0, focale=470.0, scala_pianta=0.55)
+    tavole["sito_radar_tps43e"] = sito("radar_tps43e", dist=80.0, elev=22.0, focale=600.0, scala_pianta=1.35)
+    no = [n for n in rifai if n not in tavole]
+    if no:
+        print("nome sconosciuto: " + ", ".join(no) + ". Niente disegnato")
+        return 2
+    da_fare = rifai or [n for n in tavole if not os.path.exists(os.path.join(out, n + ".png"))]
+    os.makedirs(os.path.join(out, "anteprime_2x"), exist_ok=True)
+    for n in da_fare:
+        tela, pal = tavole[n]()
+        tela.salva(os.path.join(out, n + ".png"), pal, os.path.join(out, "anteprime_2x", n + ".png"))
+        print("scritta " + os.path.join(out, n + ".png"))
+    print(f"disegnate {len(da_fare)} anteprime; {len(tavole) - len(da_fare)} lasciate com'erano")
+    return 0
 
 
 if __name__ == "__main__":
-    genera(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "."))
+    RADICE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--rifai", nargs="+", default=[], metavar="NOME")
+    p.add_argument("--uscita", metavar="CARTELLA", default=os.path.join(RADICE, "tavole", "modelli"))
+    o = p.parse_args()
+    sys.exit(genera(RADICE, o.uscita, o.rifai))

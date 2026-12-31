@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Genera data/voci: le parole e le frasi della radio, una voce per file, con Piper (tools/deps/piper_pkg, voci in tools/deps/piper_voci, fuori dal repository).
-Uso: python3 -I tools/voci/genera.py   Dopo non serve più: il gioco legge solo i .vox, e Piper non si distribuisce.
-     python3 -I tools/voci/genera.py --solo-mancanti   Solo le chiavi che un .vox non ha ancora (per esempio i nomi inventati della 0.94):
+Uso, dalla radice del progetto:  python3 -I tools/voci/genera.py   dice che cosa farebbe e non scrive: rifatte, le voci non tornano uguali
+  --scrivi voci/ru_denis.vox ...   rifà da capo in data/ quelle voci;  --uscita CARTELLA   altrove, tutte
+  Dopo non serve più: il gioco legge solo i .vox, e Piper non si distribuisce.
+  --scrivi voci/ru_denis.vox ... --solo-mancanti   Solo le chiavi che un .vox non ha ancora (per esempio i nomi inventati della 0.94):
      le voci già dette si ricopiano byte per byte dal .vox di prima, e non si rigenerano. Rifare tutto costa ~45 MB e non dà gli stessi byte.
 Solo voci CC0, di pubblico dominio o CC-BY, da MODEL_CARD: vedi CREDITI.md. A 11 025 Hz: la radio passa da 300 a 3000 Hz."""
 import concurrent.futures, os, struct, sys, tomllib
@@ -11,7 +13,9 @@ from scipy.signal import resample_poly
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(R, "tools", "voci"))
 sys.path.insert(0, os.path.join(R, "tools", "deps", "piper_pkg"))
+sys.path.append(os.path.join(R, "tools"))
 import frasario as F  # noqa: E402
+import guardia  # noqa: E402
 
 # id: (lingua, modello, voce dentro al modello, licenza, fonte)
 VOCI = {
@@ -88,7 +92,7 @@ def leggi_vox(percorso):
     return uscita
 
 
-def genera(id_voce, solo_mancanti=False):
+def genera(id_voce, cartella, solo_mancanti=False):
     from piper import PiperVoice, SynthesisConfig
     lingua, modello, speaker, _, _ = VOCI[id_voce]
     v = PiperVoice.load(f"{R}/tools/deps/piper_voci/{modello}.onnx")
@@ -115,25 +119,29 @@ def genera(id_voce, solo_mancanti=False):
         x = resample_poly(x, 1, 2)
         x = x / max(np.abs(x).max(), 1e-3) * 0.85
         uscita[chiave] = (x * 32767.0).astype(np.int16)
-    os.makedirs(f"{R}/data/voci", exist_ok=True)
-    with open(f"{R}/data/voci/{id_voce}.vox", "wb") as f:
+    nuovo = f"{cartella}/voci/{id_voce}.vox"
+    with open(nuovo, "wb") as f:
         f.write(b"VOX1" + struct.pack("<II", 11025, len(uscita)))
         for k, x in sorted(uscita.items()):
             b = k.encode("utf-8")
             f.write(struct.pack("<H", len(b)) + b + struct.pack("<I", len(x)) + x.tobytes())
-    return id_voce, len(uscita), os.path.getsize(f"{R}/data/voci/{id_voce}.vox") / 1e6
+    return id_voce, len(uscita), os.path.getsize(nuovo) / 1e6
 
 
-def main():
-    solo = "--solo-mancanti" in sys.argv[1:]
-    with concurrent.futures.ProcessPoolExecutor(4) as e:
-        for r in e.map(genera, VOCI, [solo] * len(VOCI)):
-            print(*r, flush=True)
-    with open(f"{R}/data/voci/CREDITI.md", "w") as f:
+def fai(cartella, nomi, o):
+    os.makedirs(f"{cartella}/voci", exist_ok=True)
+    voci = [v for v in VOCI if f"voci/{v}.vox" in nomi]
+    if voci:
+        with concurrent.futures.ProcessPoolExecutor(4) as e:
+            for r in e.map(genera, voci, [cartella] * len(voci), [o.solo_mancanti] * len(voci)):
+                print(*r, flush=True)
+    with open(f"{cartella}/voci/CREDITI.md", "w") as f:
         f.write("# Le voci della radio\n\nGenerate da `tools/voci/genera.py` con Piper (piper-tts 1.8.0, GPL-3.0, solo per generarle: non si distribuisce col gioco). Frasario: `tools/voci/frasario.py`.\n\n| File | Lingua | Modello | Licenza del modello | Dati di partenza |\n|---|---|---|---|---|\n")
         for k, (l, m, s, lic, fonte) in VOCI.items():
             f.write(f"| {k}.vox | {l} | {m}{' voce ' + str(s) if s is not None else ''} | {lic} | {fonte} |\n")
 
 
 if __name__ == "__main__":
-    main()
+    vox = {f"voci/{v}.vox": "Piper non ridà gli stessi byte" for v in VOCI}
+    sys.exit(guardia.esegui(__doc__, [*vox, "voci/CREDITI.md"], fai, irripetibili=vox,
+                            aggiungi=lambda p: p.add_argument("--solo-mancanti", action="store_true", help="tiene le voci già dette e aggiunge le chiavi che mancano")))

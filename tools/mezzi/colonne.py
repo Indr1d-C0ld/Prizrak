@@ -4,7 +4,8 @@
 I reparti e le città sono quelli del catalogo (tools/luoghi/catalogo.py); le destinazioni, la composizione e gli orari sono PROPOSTA DI GIOCO, non storia: nessuno sa
 come sarebbe andata. Velocità e intervalli da dossier 12 §2 (colonna aperta, 100 m e più di giorno; una ventina di mezzi per unità di marcia, FM 55-30 [M], non letto).
 
-Uso: python3 -I tools/mezzi/colonne.py
+Uso, dalla radice del progetto:  python3 -I tools/mezzi/colonne.py   le rifà da data/grezzi/osm/ e le confronta; non scrive
+  --scrivi scenari/colonne_fulda.toml   le scrive in data/;  --uscita CARTELLA   altrove;  --scarica   prende da OpenStreetMap i grezzi che mancano
 """
 import heapq
 import json
@@ -15,10 +16,10 @@ import sys
 RADICE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(RADICE, "tools", "carta"))
 import rete  # noqa: E402
+import guardia  # noqa: E402  (la strada di tools/ la mette rete)
 
 GREZZI = os.path.join(RADICE, "data", "grezzi", "osm")
 LAT_S, LAT_N, LON_O, LON_E = 49.8, 51.3, 8.5, 11.8   # il pezzo di rete che serve alle colonne
-USCITA = os.path.join(RADICE, "data", "scenari", "colonne_fulda.toml")
 LAT_C = 50.6
 GIUNTA_M = 400.0    # i capi si giuntano qui: l'estratto non ha rampe
 
@@ -142,7 +143,7 @@ def percorso(adj, da, a):
     return rete.semplifica(punti, 25.0)
 
 
-def main():
+def fai(cartella, nomi, _):
     adj = grafo()
     print(len(adj), "nodi")
     r = ["# generato da tools/mezzi/colonne.py: non modificare a mano. Reparti dal catalogo; destinazioni, composizione e orari PROPOSTA DI GIOCO; strade da OpenStreetMap, ODbL.", ""]
@@ -153,10 +154,12 @@ def main():
         print(f"{nome}: {len(p)} punti, {lung / 1000:.1f} km (in linea d'aria {retta / 1000:.1f}), {len(mezzi)} mezzi, {lung / 1000 / kmh * 60:.0f} min")
         r += ["[[colonna]]", f'nome = "{nome}"', f'fazione = "{faz}"', f"partenza_s = {part}", f"velocita_km_h = {kmh}", f"intervallo_m = {inter}",
               "mezzi = [" + ", ".join(f'"{m}"' for m in mezzi) + "]", "punti = [" + ", ".join(f"{la}, {lo}" for la, lo in p) + "]", ""]
-    with open(USCITA, "w", encoding="utf-8") as f:
+    uscita = os.path.join(cartella, "scenari", "colonne_fulda.toml")
+    os.makedirs(os.path.dirname(uscita), exist_ok=True)
+    with open(uscita, "w", encoding="utf-8") as f:
         f.write("\n".join(r))
-    print(USCITA, os.path.getsize(USCITA) // 1024, "KB")
+    print("colonne_fulda.toml,", os.path.getsize(uscita) // 1024, "KB")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(guardia.esegui(__doc__, ["scenari/colonne_fulda.toml"], fai, grezzi=[f"grezzi/osm/{n}.json" for n in ("autostrade", "statali", "secondarie")], rete=True))

@@ -5,13 +5,16 @@ Il catalogo unico di ciò che esiste nel teatro di Fulda nel 1986, a lotti. Prim
 | File | Che cosa fa |
 |---|---|
 | `catalogo.py` | le voci, ognuna con fazione, anni, confidenza e fonte, e le piante delle centrali |
-| `costruisci.py` | controlla le voci coi poligoni CORINE 1990 di `data/grezzi/clc1990_teatro/` e scrive `data/luoghi/luoghi.toml` |
+| `costruisci.py` | controlla le voci coi poligoni CORINE 1990 di `data/grezzi/clc1990_teatro/` e rifà `data/luoghi/luoghi.toml` |
 
 Dalla radice del progetto:
 
 ```bash
-python3 -I tools/luoghi/costruisci.py
+python3 -I tools/luoghi/costruisci.py                                # lo rifà e lo confronta, mezzo minuto: non scrive
+python3 -I tools/luoghi/costruisci.py --scrivi luoghi/luoghi.toml    # lo scrive
 ```
+
+Servono i poligoni in `data/grezzi/`, fuori da git: se mancano lo dice e si ferma. Voci con pianta o pista solo in fondo (`docs/16` §1).
 
 ## Regole
 

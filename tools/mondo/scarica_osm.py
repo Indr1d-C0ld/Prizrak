@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Gli oggetti del mondo da OpenStreetMap, per tutto il teatro. Scarica una volta in data/grezzi/osm/ e riusa.
 
-Dati © OpenStreetMap contributors, licenza ODbL. Uso: python3 -I tools/mondo/scarica_osm.py
+Dati © OpenStreetMap contributors, licenza ODbL. Uso, dalla radice del progetto:
+  python3 -I tools/mondo/scarica_osm.py             dice che cosa c'è e che cosa manca; non scrive e non va in rete
+  python3 -I tools/mondo/scarica_osm.py --scarica   prende ciò che manca
 """
 import json
 import os
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -50,9 +53,17 @@ def scarica(R, percorso):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1:] != ["--scarica"]:
+        print(__doc__)
+        return 2
     if os.path.exists(USCITA):
-        return
+        print(f"{os.path.relpath(USCITA, RADICE)} c'è già: niente da fare. Per rifarlo da capo lo si toglie a mano")
+        return 0
     cartella = os.path.join(os.path.dirname(USCITA), PEZZI)
+    if sys.argv[1:] != ["--scarica"]:
+        ci_sono = sum(os.path.exists(os.path.join(cartella, f"{a}_{b}.json")) for a in range(N_LAT) for b in range(N_LON))
+        print(f"manca {os.path.relpath(USCITA, RADICE)}: tasselli già presi {ci_sono} di {N_LAT * N_LON}. Con --scarica li prende da OpenStreetMap; niente scritto")
+        return 2
     os.makedirs(cartella, exist_ok=True)
     visti = {}
     for a in range(N_LAT):
@@ -70,7 +81,8 @@ def main():
         json.dump({"elements": list(visti.values())}, f)
     os.replace(USCITA + ".tmp", USCITA)
     print(len(visti), "oggetti")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

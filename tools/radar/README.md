@@ -18,7 +18,7 @@ python3 -I tools/radar/genera_firma.py
 | File | Che cosa fa |
 |---|---|
 | `modello.py` | le formule qui sotto; le usano gli altri due script |
-| `genera_firma.py` | scrive `data/aerei/prizrak/firma.toml` dalla tabella del dossier 01 §7.9. Il file è generato: si cambia lo script e si rigenera |
+| `genera_firma.py` | rifà `data/aerei/prizrak/firma.toml` dalla tabella del dossier 01 §7.9 e lo confronta. Il file è generato: si cambia lo script, si guarda la differenza e si scrive con `--scrivi aerei/prizrak/firma.toml` |
 | `verifica.py` | legge `data/radar/*.toml`, `firma.toml` e `data/sensori/spo15.toml` e stampa la tabella atteso / calcolato / scarto / tolleranza / esito. Esce con 1 se una prova non passa |
 
 ## Formule (il C++ deve riprodurle uguali)

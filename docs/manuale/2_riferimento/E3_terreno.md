@@ -75,7 +75,8 @@ restano a x = ±180 000 m, y = ±183 510 m (`Terreno::ovest`, `est`, `nord`, `su
 
 ### E3.3.2 Dalla fonte al file
 
-`tools/terreno/costruisci_fulda.py` fa tutto in un passaggio (circa 6 minuti con le fonti già scaricate):
+`tools/terreno/costruisci_fulda.py` fa tutto in un passaggio (circa 6 minuti con le fonti già scaricate). Come ogni strumento che
+fa dei file di `data/`, senza opzioni non scrive: `--scrivi` coi nomi dei file, `--uscita` per un'altra cartella (`tools/guardia.py`). I passi:
 
 1. **Rilievo.** Scarica 30 tasselli 1° × 1° del Copernicus DEM GLO-90 (DEM: modello digitale di elevazione; GLO-90: la
    versione mondiale a 3″, circa 90 m) da 48 a 52° N e da 7 a 12° E. I tasselli sono *PixelIsPoint*: il pixel
@@ -96,8 +97,8 @@ restano a x = ±180 000 m, y = ±183 510 m (`Terreno::ovest`, `est`, `nord`, `su
    115 468 celle di suolo su 1 814 240: il bosco misto e i fiumi ricalcolati).
 5. **Scrive** `quote.ter`, `suolo.ter` e `terreno.toml` (metadati, statistiche, fonti, licenze, attribuzioni).
 
-`tools/terreno/verifica_fulda.py` rilegge i file, controlla quote note e continuità dei fiumi e disegna `anteprima.png`.
-`tools/terreno/spianate.py` scrive `spianate.toml` dal catalogo dei luoghi (E3.3.5). I dati grezzi stanno in
+`tools/terreno/verifica_fulda.py` rilegge i file, controlla quote note e continuità dei fiumi e confronta `anteprima.png`.
+`tools/terreno/spianate.py` fa `spianate.toml` dal catalogo dei luoghi (E3.3.5). I dati grezzi stanno in
 `data/grezzi/` (fuori da git, non si distribuiscono): `dem_glo90/` (124 MB), `clc1990/` e `clc1990_teatro/` (304 MB),
 `osm/` (251 MB).
 
@@ -321,7 +322,7 @@ luogo si vede secondo la scala: sopra 400 m per pixel solo il rango 1, sopra 120
 ### E3.3.9 Il mondo popolato
 
 `tools/mondo/genera.py` (con `scarica_osm.py`, che scarica da OpenStreetMap a 30 tasselli) scrive `data/mondo/mondo.bin`
-e `ostacoli.bin`. Tre livelli, come propone il dossier 15 §16.1:
+e `ostacoli.bin`. Dalla 1.16.0 i due file sono congelati: lo strumento li scrive solo in un'altra cartella. Tre livelli, come propone il dossier 15 §16.1:
 
 1. **Celle abitate**: dove il suolo è 5 o 6, il codice CORINE (1–10, sotto) e la direzione della strada più vicina in 16
    settori di 11,25°. Le case non sono nel file: il motore le genera.

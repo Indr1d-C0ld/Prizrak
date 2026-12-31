@@ -1,6 +1,7 @@
 """Esporta per il motore i dati della guida di stile: palette e colormap (palette.salva_dati) e i caratteri.
 
-Uso, dalla radice del progetto:  python3 -I tools/stile/esporta_motore.py .
+Uso, dalla radice del progetto:  python3 -I tools/stile/esporta_motore.py   li rifà e li confronta con data/stile; non scrive
+  --scrivi stile/luce.cmap stile/caratteri/gost_b7.fnt ...   scrive in data/ quei file;  --uscita CARTELLA   altrove, tutti
 
 Caratteri in data/stile/caratteri/<nome>.fnt, formato FNT2 (little endian):
   "FNT2", u8 altezza, u8 interlinea, u8 spazio, u8 spaziatura, u8 monospazio (0 = proporzionale), u16 glifi;
@@ -12,9 +13,12 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+sys.path.append(os.path.dirname(QUI))
 
 import caratteri  # noqa: E402
+import guardia  # noqa: E402
 import palette  # noqa: E402
 
 
@@ -37,8 +41,8 @@ def scrivi_fnt(car, percorso):
         f.write(out)
 
 
-def main(radice):
-    stile = os.path.join(radice, "data", "stile")
+def fai(uscita, nomi, _):
+    stile = os.path.join(uscita, "stile")
     palette.salva_dati(stile)
     cartella = os.path.join(stile, "caratteri")
     os.makedirs(cartella, exist_ok=True)
@@ -47,5 +51,10 @@ def main(radice):
         print(f"{nome}: {len(car.glifi)} glifi")
 
 
+def file():
+    colori = [f"{q}_{v}.{e}" for v in palette.CIELI for q, e in (("palette", "pal"), ("nebbia", "cmap"))] + ["palette_notte_cockpit.pal", "luce.cmap", "palette_carta.pal"]
+    return ["stile/" + n for n in colori] + [f"stile/caratteri/{n}.fnt" for n in caratteri.tutti()]
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else ".")
+    sys.exit(guardia.esegui(__doc__, file(), fai))

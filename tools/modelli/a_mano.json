@@ -1,0 +1,9 @@
+[
+{"file": "piazzale_tratto", "campo": "corpo", "motivo": "Volume e massa sono quelli d'un tratto spesso 1 m, senza i 40 m di terrapieno sotto il suolo. Restano: rifarli cambierebbe la simulazione (nodo 123).", "sha256": "6a9360194dfbbbef358346ee83a5caf369432b79f95742073c1fced59fd76e80"},
+{"file": "raccordo_tratto", "campo": "corpo", "motivo": "Come piazzale_tratto: 1 m di spessore, senza il terrapieno. Resta.", "sha256": "004acddfe103f5548a100c4a3c979987a09d3ffdebc6ab5a1b2c8bc6c478afde"},
+{"file": "prizrak", "campo": "corpo", "motivo": "Volume e solidi sono quelli del modello del nodo 37, che aveva 374 facce; la massa è la stessa. Resta: il volume entra nella simulazione (nodo 123).", "sha256": "e974315ec17d6f2f00fa7864afa1b70296e3a71805448208b179f850e5b07f50"},
+{"file": "carrello_caccia", "campo": "tutto", "motivo": "Scritto a mano nella correzione 0.84.1: un carrello generico, solo disegno. Nessuna sorgente lo fa.", "sha256": "cb1639517a22424713908392759078f87aa91973c24de7f671993f307ef2b04c"},
+{"file": "detrito", "campo": "tutto", "motivo": "Scritto a mano: il pezzo generico di chi si rompe. Nessuna sorgente lo fa.", "sha256": "e674b2c548cdf45f5147057decbe726a5898d6e7be49a50153c760f7b7f41dcd"},
+{"file": "sedile_eiettabile", "campo": "tutto", "motivo": "La testa dice «generato da», ma nessuna sorgente lo fa: i numeri hanno una scrittura che toml() non produce. Portarlo in un generatore cambierebbe il file.", "sha256": "29541ee120d5de897a46ba12737d44459db2d3e2bf83bf142b8a531491bd4f41"},
+{"file": "vela_eiezione", "campo": "tutto", "motivo": "Come sedile_eiettabile; e il volume del suo [corpo] non viene dalla geometria, è scritto a mano.", "sha256": "2366a0d00aa27cf0d012910d05135522dca671d304612b70b5c8a77a2b7a7250"}
+]

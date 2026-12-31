@@ -10,7 +10,7 @@ vere. In più, perché il motore li legge così come sono:
   dentro il brandeggio del lanciatore) e il suo intervallo di facce sta dentro quello della madre;
 - il materiale «mimetica» diventa verde, marrone o nero secondo un disegno a bande larghe sul baricentro della
   faccia: le macchie del verde NATO a tre colori come poligoni di colore (dossier 14 §10.3, dossier 12 §2.8);
-- all'esportazione il modello si centra: origine al suolo, al centro dell'ingombro.
+- all'esportazione il modello si centra: origine al suolo, al centro dell'ingombro. `interrato` dice quanti metri del modello stanno sotto il suolo.
 """
 import math
 from contextlib import contextmanager
@@ -49,11 +49,28 @@ def _senza_allineati(pts, tol=1e-7):
     return np.array(out)
 
 
+def _terne(P, tol):
+    """Le terne che possono stare su una faccia, nell'ordine di combinations: un setaccio largo e veloce. Chi passa si ricalcola uno per uno in `inviluppo`, come
+    si è sempre fatto: i numeri dei modelli non cambiano, si saltano solo i conti che finivano nel nulla (nodo 123)."""
+    if len(P) < 3:
+        return []
+    t = np.array(list(combinations(range(len(P)), 3)))
+    buone = []
+    for a in range(0, len(t), 20000):
+        q = t[a:a + 20000]
+        n = np.cross(P[q[:, 1]] - P[q[:, 0]], P[q[:, 2]] - P[q[:, 0]])
+        lung = np.linalg.norm(n, axis=1)
+        q, n = q[lung > 0.5e-9], n[lung > 0.5e-9] / lung[lung > 0.5e-9, None]
+        s = n @ P.T - np.sum(n * P[q[:, 0]], axis=1)[:, None]
+        buone.append(q[(s.max(1) <= 2 * tol) | (s.min(1) >= -2 * tol)])
+    return np.concatenate(buone).tolist()
+
+
 def inviluppo(punti, tol=1e-6):
     """Inviluppo convesso per forza bruta (bastano poche decine di punti): poligoni con la normale verso fuori."""
     P = np.unique(np.round(np.asarray(punti, float), 9), axis=0)
     piani = []
-    for i, j, k in combinations(range(len(P)), 3):
+    for i, j, k in _terne(P, tol):
         n = np.cross(P[j] - P[i], P[k] - P[i])
         lung = np.linalg.norm(n)
         if lung < 1e-9:
@@ -99,6 +116,7 @@ class Modello:
         self.parti = []        # dizionari: nome, perno, asse, giri_min, pila
         self._pila = ()
         self.seme = seme
+        self.interrato = 0.0  # metri sotto il suolo: un terrapieno, non l'origine nel punto più basso
 
     # --- parti mobili ---
     @contextmanager
@@ -239,7 +257,7 @@ class Modello:
         """Vertici saldati, facce, materiali e parti, col modello centrato (origine al suolo, centro dell'ingombro)."""
         tutti = np.concatenate([p for p, _, _ in self.facce])
         lo, hi = tutti.min(0), tutti.max(0)
-        sposta = np.array([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+        sposta = np.array([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2] - self.interrato])
         vertici, chiavi, facce, mats, pile = [], {}, [], [], []
         for p, mat, pila in self.facce:
             q = np.round(p + sposta, 3) + 0.0

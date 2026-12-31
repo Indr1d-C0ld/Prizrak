@@ -7,7 +7,8 @@ OSM è di oggi (dossier 08 §1.5). Il 1986 si ottiene così, ed è un'approssima
 - la rete a 110 kV e la distribuzione non ci sono: una città prende dalle sottostazioni vicine (motore, `Luoghi`).
 
 Dati © OpenStreetMap contributors, licenza ODbL: data/carta/rete_elettrica.toml è un database derivato, sotto la stessa licenza.
-Scarica una volta in data/grezzi/osm/ e riusa. Uso: python3 -I tools/carta/rete_elettrica.py
+Uso, dalla radice del progetto:  python3 -I tools/carta/rete_elettrica.py   la rifà da data/grezzi/osm/ e la confronta; non scrive
+  --scrivi carta/rete_elettrica.toml   la scrive in data/;  --uscita CARTELLA   altrove;  --scarica   prende da OpenStreetMap i grezzi che mancano
 """
 import json
 import math
@@ -20,8 +21,10 @@ import urllib.request
 
 RADICE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(RADICE, "tools", "luoghi"))
+sys.path.append(os.path.join(RADICE, "tools"))
+import guardia  # noqa: E402
+
 GREZZI = os.path.join(RADICE, "data", "grezzi", "osm")
-USCITA = os.path.join(RADICE, "data", "carta", "rete_elettrica.toml")
 RIQUADRO = "48.95,7.35,52.25,12.45"
 URL = "https://overpass-api.de/api/interpreter"
 TENSIONI = '"voltage"~"(^|;)(220000|380000)(;|$)"'
@@ -100,7 +103,7 @@ def nome_pulito(tag, vicino, usati):
     return finale
 
 
-def main():
+def fai(cartella, nomi, _):
     linee = json.load(open(scarica("elettrodotti"), encoding="utf-8"))["elements"]
     sotto = json.load(open(scarica("sottostazioni"), encoding="utf-8"))["elements"]
     cc = citta()
@@ -169,7 +172,9 @@ def main():
     def lato_punto(la, lo):
         c = min(cc, key=lambda q: (q[1] - la) ** 2 + ((q[2] - lo) * 0.63) ** 2)
         return "rdt" if c[3].endswith("rdt") else "rft"
-    with open(USCITA, "w", encoding="utf-8") as f:
+    uscita = os.path.join(cartella, "carta", "rete_elettrica.toml")
+    os.makedirs(os.path.dirname(uscita), exist_ok=True)
+    with open(uscita, "w", encoding="utf-8") as f:
         f.write("# generato da tools/carta/rete_elettrica.py: non modificare a mano. Dati © OpenStreetMap contributors, licenza ODbL; il filtro del 1986 è approssimato: vedi lo strumento.\n")
         for k in sorted(con_linee):
             n = nodi[k]
@@ -183,7 +188,7 @@ def main():
             p = semplifica(t)
             f.write("\n[[tratto]]\npunti = [" + ", ".join(f"{la:.5f}, {lo:.5f}" for la, lo in p) + "]\n")
             nt += 1
-    print(len(nodi), "sottostazioni,", len(con_linee), "con linee;", len(coppie), "linee,", len(tolte), "tolte sul confine;", nt, "tratti;", os.path.getsize(USCITA) // 1024, "kB")
+    print(len(nodi), "sottostazioni,", len(con_linee), "con linee;", len(coppie), "linee,", len(tolte), "tolte sul confine;", nt, "tratti;", os.path.getsize(uscita) // 1024, "kB")
     for k in sorted(con_linee)[:12]:
         print(" ", nodi[k]["nome"], nodi[k]["kv"], nodi[k]["lato"])
     # un controllo: quanti pezzi fa la rete
@@ -202,4 +207,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(guardia.esegui(__doc__, ["carta/rete_elettrica.toml"], fai, grezzi=[f"grezzi/osm/{n}.json" for n in RICHIESTE], rete=True))

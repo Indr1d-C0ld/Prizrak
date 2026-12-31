@@ -1,6 +1,9 @@
-"""Scrive data/luoghi/luoghi.toml dal catalogo, e controlla ogni posizione coi poligoni CORINE 1990 di data/grezzi.
+"""Rifà data/luoghi/luoghi.toml dal catalogo, e controlla ogni posizione coi poligoni CORINE 1990 di data/grezzi.
 
-Uso: python3 -I tools/luoghi/costruisci.py [radice del progetto]
+Uso, dalla radice del progetto:
+  python3 -I tools/luoghi/costruisci.py                                  lo rifà e lo confronta (mezzo minuto); non scrive
+  python3 -I tools/luoghi/costruisci.py --scrivi luoghi/luoghi.toml      lo scrive in data/
+  python3 -I tools/luoghi/costruisci.py --uscita CARTELLA                lo scrive altrove
 
 Le città devono cadere vicino a un abitato (111, 112), gli aeroporti su un poligono 124, da cui si prende anche la direzione e la lunghezza della pista,
 che è una stima: il lato lungo del poligono. Le centrali si cercano vicino a un'area industriale (121) e, se non c'è, lo dice: le coordinate restano quelle
@@ -16,11 +19,13 @@ import tomllib
 import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-RADICE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(QUI, "..", ".."))
+RADICE = os.path.dirname(os.path.dirname(QUI))
 sys.path.insert(0, QUI)
 sys.path.insert(0, os.path.join(RADICE, "tools", "terreno"))
+sys.path.append(os.path.dirname(QUI))
 
 import catalogo as C      # noqa: E402
+import guardia            # noqa: E402
 import luoghi as T        # noqa: E402
 
 KM_LAT = 111.195
@@ -153,7 +158,7 @@ def valore(x):
     return stringa(x) if isinstance(x, str) else x
 
 
-def main():
+def fai(cartella, nomi, _):
     pg = poligoni()
     usciti, voci, avvisi = [], [], []
     dentro = lambda la, lo: T.LAT_S <= la <= T.LAT_N and T.LON_O <= lo <= T.LON_E
@@ -233,19 +238,19 @@ def main():
         if not dentro(la, lo):
             errori.append(f"fuori dal teatro: {nome}")
         r += ["[[toponimo]]", f"nome = {stringa(nome)}", f"lat = {la}", f"lon = {lo}", f'genere = "{genere}"', f"rango = {rango}", f"fonte = {stringa(C.F_GEO)}", ""]
-    os.makedirs(os.path.join(RADICE, "data", "luoghi"), exist_ok=True)
-    with open(os.path.join(RADICE, "data", "luoghi", "luoghi.toml"), "w", encoding="utf-8") as f:
+    os.makedirs(os.path.join(cartella, "luoghi"), exist_ok=True)
+    with open(os.path.join(cartella, "luoghi", "luoghi.toml"), "w", encoding="utf-8") as f:
         f.write("\n".join(r))
     conti = {t: sum(v["tipo"] == t for v in voci) for t in ("citta", "aeroporto", "centrale", "base", "radar", "sam")}
-    print(f"scritte {len(voci)} voci: {conti}; piste: {sum('pista_m' in v for v in voci)}")
+    print(f"{len(voci)} voci: {conti}; piste: {sum('pista_m' in v for v in voci)}")
     print("confidenza:", {c: sum(v['conf'] == c for v in voci) for c in "AMB"})
     for a in avvisi:
         print("  da controllare:", a)
     for e in errori:
         print("  ERRORE:", e)
     if errori:
-        sys.exit(1)
+        sys.exit("il catalogo ha errori: niente scritto in data/")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(guardia.esegui(__doc__, ["luoghi/luoghi.toml"], fai, grezzi=["grezzi/clc1990_teatro"]))

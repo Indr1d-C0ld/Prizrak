@@ -1,6 +1,8 @@
 """Terreno del teatro di Fulda (1986) per il motore: quote.ter, suolo.ter e terreno.toml. Il riquadro di partenza resta al centro, identico, con otto uguali attorno.
 
-Uso: python3 -I tools/terreno/costruisci_fulda.py [radice del progetto]
+Uso, dalla radice del progetto:  python3 -I tools/terreno/costruisci_fulda.py   dice che cosa farebbe; non scrive e non va in rete
+  --controlla --scarica                          lo rifà e lo confronta: circa 6 minuti, e il servizio CORINE lo interroga anche coi grezzi già presi
+  --scrivi terreno/fulda/quote.ter ... --scarica  scrive in data/ quei file;  --uscita CARTELLA --scarica   altrove
 
 Passi (formato e scelte in tools/terreno/README.md):
 1. scarica in data/grezzi/ i tasselli Copernicus GLO-90 e i poligoni CORINE Land Cover 1990 che mancano;
@@ -25,15 +27,16 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-RADICE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(QUI, "..", ".."))
+RADICE = os.path.dirname(os.path.dirname(QUI))
 sys.path.insert(0, QUI)
 sys.path.insert(0, os.path.join(RADICE, "tools", "stile"))
+sys.path.append(os.path.dirname(QUI))
 
+import guardia                          # noqa: E402
 import luoghi as L                      # noqa: E402
 from carta import _riempi_conche        # noqa: E402  priority-flood delle tavole 5 e 7
 
 GREZZI = os.path.join(RADICE, "data", "grezzi")
-USCITA = os.path.join(RADICE, "data", "terreno", "fulda")
 
 R = 6_371_000.0
 K = R * math.pi / 180                   # metri per grado di latitudine
@@ -504,8 +507,12 @@ def scrivi_toml(percorso, colonne, righe, x0, y0, zq, classe, controlli, n_polig
 
 # ---------------------------------------------------------------- principale
 
-def main():
-    os.makedirs(USCITA, exist_ok=True)
+def fai(cartella, nomi, o):
+    if not o.scarica:
+        print("serve la rete: quanti sono i poligoni lo dice il servizio CORINE. Con --scarica ci va; niente scritto")
+        sys.exit(2)
+    uscita = os.path.join(cartella, "terreno", "fulda")
+    os.makedirs(uscita, exist_ok=True)
     colonne, righe, x0, y0 = griglia()
     print(f"griglia {colonne} × {righe} celle da {CELLA:.0f} m, centro nord-ovest ({x0}, {y0}) m")
     dem_dir = scarica_dem(DEM_IDRO)
@@ -522,7 +529,7 @@ def main():
     zu = np.clip(np.round((z - OFFSET) / SCALA), 0, 65535).astype("<u2")
     diverse, dc, dr = rimetti_centro(zu, x0, y0, "quote.ter", 44, "<u2", c0_colonne, c0_righe, cx0, cy0)
     print(f"centro a colonna {dc}, riga {dr}: {diverse} quote su {c0_colonne * c0_righe} differivano prima di rimetterle")
-    zq = scrivi_quote(os.path.join(USCITA, "quote.ter"), (zu.astype(np.float64) * SCALA + OFFSET), colonne, righe, x0, y0)
+    zq = scrivi_quote(os.path.join(uscita, "quote.ter"), (zu.astype(np.float64) * SCALA + OFFSET), colonne, righe, x0, y0)
     print(f"quote: {zq.min():.1f}–{zq.max():.1f} m")
 
     fine, codici = rasterizza_clc(elementi, colonne, righe, x0, y0)
@@ -535,13 +542,14 @@ def main():
     classe[fiume] = 4
     diverse, _, _ = rimetti_centro(classe, x0, y0, "suolo.ter", 8, "u1", c0_colonne, c0_righe, cx0, cy0)
     print(f"suolo: {diverse} celle su {c0_colonne * c0_righe} differivano prima di rimetterle")
-    scrivi_suolo(os.path.join(USCITA, "suolo.ter"), classe, colonne, righe)
+    scrivi_suolo(os.path.join(uscita, "suolo.ter"), classe, colonne, righe)
     for k, nome in enumerate(CLASSI):
         print(f"  {k} {nome:22s} {100.0 * (classe == k).mean():5.1f} %")
-    scrivi_toml(os.path.join(USCITA, "terreno.toml"), colonne, righe, x0, y0, zq, classe, controlli, len(elementi),
+    scrivi_toml(os.path.join(uscita, "terreno.toml"), colonne, righe, x0, y0, zq, classe, controlli, len(elementi),
                 vuote, clc_dir, dem_dir)
-    print(f"scritti quote.ter, suolo.ter e terreno.toml in {USCITA}")
 
 
 if __name__ == "__main__":
-    main()
+    ter = [f"terreno/fulda/{n}" for n in ("quote.ter", "suolo.ter", "terreno.toml")]
+    sys.exit(guardia.esegui(__doc__, ter, fai, lenti=dict.fromkeys(ter, "circa 6 minuti, e serve la rete (--scarica)"),
+                            irripetibili={ter[2]: "porta la data in cui si fa"}, rete=True))

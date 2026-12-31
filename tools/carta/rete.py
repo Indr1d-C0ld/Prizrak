@@ -8,19 +8,23 @@ OSM è di oggi, e la sua cronologia parte dal 2007 (dossier 08 §1.5): il 1986 s
 - Statali: `trunk` e `primary`, com'è oggi: tracciati vecchi per lo più, ma circonvallazioni e varianti recenti non si sanno togliere [B].
 
 Dati © OpenStreetMap contributors, licenza ODbL: data/carta/rete.toml è un database derivato, sotto la stessa licenza.
-Scarica una volta in data/grezzi/osm/ e riusa. Uso: python3 -I tools/carta/rete.py
+Uso, dalla radice del progetto:  python3 -I tools/carta/rete.py   la rifà da data/grezzi/osm/ e la confronta; non scrive
+  --scrivi carta/rete.toml   la scrive in data/;  --uscita CARTELLA   altrove;  --scarica   prende da OpenStreetMap i grezzi che mancano
 """
 import json
 import math
 import os
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 RADICE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.join(RADICE, "tools"))
+import guardia  # noqa: E402
+
 GREZZI = os.path.join(RADICE, "data", "grezzi", "osm")
-USCITA = os.path.join(RADICE, "data", "carta", "rete.toml")
 RIQUADRO = "48.95,7.35,52.25,12.45"
 URL = "https://overpass-api.de/api/interpreter"
 
@@ -120,7 +124,7 @@ def unisci(tratti):
     return linee
 
 
-def main():
+def fai(cartella, nomi, _):
     righe = ["# generato da tools/carta/rete.py: non modificare a mano. Dati © OpenStreetMap contributors, licenza ODbL; il filtro del 1986 è nel programma.", ""]
     for nome in RICHIESTE:
         with open(scarica(nome), encoding="utf-8") as f:
@@ -146,11 +150,12 @@ def main():
         print(f"{nome}: {len(el)} tratti, {scartati} scartati, {len(linee)} linee, {sum(len(l) for l in linee)} punti")
         for l in linee:
             righe += ["[[linea]]", f'genere = "{nome}"', "punti = [" + ", ".join(f"{a}, {o}" for a, o in l) + "]", ""]
-    os.makedirs(os.path.dirname(USCITA), exist_ok=True)
-    with open(USCITA, "w", encoding="utf-8") as f:
+    uscita = os.path.join(cartella, "carta", "rete.toml")
+    os.makedirs(os.path.dirname(uscita), exist_ok=True)
+    with open(uscita, "w", encoding="utf-8") as f:
         f.write("\n".join(righe))
-    print(USCITA, os.path.getsize(USCITA) // 1024, "KB")
+    print("rete.toml,", os.path.getsize(uscita) // 1024, "KB")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(guardia.esegui(__doc__, ["carta/rete.toml"], fai, grezzi=[f"grezzi/osm/{n}.json" for n in RICHIESTE], rete=True))

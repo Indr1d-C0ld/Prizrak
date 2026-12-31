@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Massa e volume di ogni corpo: scrive il blocco [corpo] in ogni modello di data/modelli, per il modello di danno.
+"""Massa e volume di ogni corpo: il blocco [corpo] dei modelli di data/modelli, per il modello di danno.
 
 Il volume viene dalla geometria: la somma dei solidi chiusi del modello, anche per materiale. Dove i solidi si compenetrano conta due volte: è per difetto di modello, non si corregge.
 La massa viene da tools/modelli/masse/*.json: una lista di {"modello", "massa_kg" oppure "densita_kg_m3", "massa_max_kg" (facoltativa), "nota", "fonte" oppure "stima", "conf"}.
-Un generatore che riscrive un modello cancella il blocco: si rilancia questo. Una prova del motore controlla che ci sia sempre.
+Dal nodo 123 un generatore scrive il modello già col suo blocco (`con_corpo`): questo strumento serve a controllare i blocchi, o a rifarne uno dopo che una massa è cambiata.
 
 Uso, dalla radice del progetto:
-  python3 -I tools/modelli/corpi.py               scrive; errore se a un modello manca la massa
-  python3 -I tools/modelli/corpi.py --volumi f    non scrive niente: una riga per modello in f, con nome e volume
+  python3 -I tools/modelli/corpi.py                 confronta ogni [corpo] con la geometria del suo file e con le masse; non scrive
+  python3 -I tools/modelli/corpi.py --scrivi NOME   rifà il blocco di quel modello, e solo quello (se è già nel mondo ci vuole anche --anche-congelati)
+  python3 -I tools/modelli/corpi.py --volumi f      una riga per modello in f, con nome e volume: serve a cercare le masse
 """
+import functools
 import glob
 import json
 import os
@@ -66,6 +68,7 @@ def nome_di(p):
     return os.path.relpath(p, MODELLI)[:-5]
 
 
+@functools.cache
 def masse():
     fuori = {}
     for f in sorted(glob.glob(os.path.join(MASSE, "*.json"))):
@@ -97,41 +100,41 @@ def blocco(vol, per_mat, solidi, r):
     return "\n".join(righe) + "\n\n"
 
 
+def senza_corpo(testo):
+    return re.sub(r"\[corpo\]\n.*?(?=\[materiali\])", "", testo, flags=re.S)
+
+
+def con_corpo(nome, testo, tab):
+    """Il testo di un modello col suo [corpo]. Senza la massa si ferma: un modello non esce mai senza."""
+    if nome not in tab:
+        raise LookupError(f"manca la massa: si aggiunge una riga per «{nome}» in tools/modelli/masse/*.json")
+    testo = senza_corpo(testo)
+    vol, per_mat, solidi = volumi(tomllib.loads(testo)["geometria"])
+    return testo.replace("[materiali]", blocco(vol, per_mat, solidi, tab[nome]) + "[materiali]", 1)
+
+
 def main():
-    args = sys.argv[1:]
-    if "--volumi" in args:
-        with open(args[args.index("--volumi") + 1], "w", encoding="utf-8") as f:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import registro   # qui e non in testa: registro importa questo modulo
+    o = registro.opzioni(__doc__, lambda p: p.add_argument("--volumi", metavar="FILE", help="scrive l'elenco dei volumi in FILE"))
+    if o.volumi:
+        with open(o.volumi, "w", encoding="utf-8") as f:
             for p in tutti():
                 with open(p, "rb") as h:
                     t = tomllib.load(h)
                 vol, _, solidi = volumi(t["geometria"])
                 f.write(f"{nome_di(p)}\t{t.get('nome', '?')}\t{t.get('categoria', '?')}\t{'x'.join(str(d) for d in t.get('dimensioni_m', []))}\t{vol:.1f}\t{solidi}\n")
-        return
-    tab = masse()
-    mancano, scritti, usati = [], 0, set()
-    for p in tutti():
-        n = nome_di(p)
-        with open(p, encoding="utf-8") as h:
-            testo = h.read()
-        t = tomllib.loads(testo)
-        if n not in tab:
-            mancano.append(n)
-            continue
-        usati.add(n)
-        vol, per_mat, solidi = volumi(t["geometria"])
-        nuovo = re.sub(r"\[corpo\]\n.*?(?=\[materiali\])", "", testo, flags=re.S)
-        nuovo = nuovo.replace("[materiali]", blocco(vol, per_mat, solidi, tab[n]) + "[materiali]", 1)
-        if nuovo != testo:
-            with open(p, "w", encoding="utf-8") as h:
-                h.write(nuovo)
-        scritti += 1
-    print(f"modelli con la massa: {scritti}; mancano {len(mancano)}; nomi sconosciuti {len(set(tab) - usati)}")
-    for n in mancano[:40]:
-        print("MANCA", n)
-    for n in sorted(set(tab) - usati)[:40]:
-        print("SCONOSCIUTO", n)
-    sys.exit(1 if mancano or set(tab) - usati else 0)
+        return 0
+    a_mano = {n for n, r in registro.dichiarati().items() if r["campo"] == "tutto"}
+    ci_sono = [nome_di(p) for p in tutti()]
+    # la sorgente, qui, è il file stesso senza il suo blocco
+    esito = registro.esegui(o, {n: (lambda n=n: senza_corpo(registro.leggi(n))) for n in ci_sono if n not in a_mano}, None)
+    sconosciuti = sorted(set(masse()) - set(ci_sono))
+    for n in sconosciuti if not (o.nomi or o.scrivi or o.uscita) else ():
+        print(f"DIVERSO     tools/modelli/masse: {n} ha una massa ma non c'è fra i modelli")
+        esito = 1
+    return esito
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

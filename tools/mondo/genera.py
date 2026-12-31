@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Popola tutto il teatro: scrive data/mondo/mondo.bin (ciò che si vede) e data/mondo/ostacoli.bin (ciò che alto 25 m o più si urta).
+"""Popola tutto il teatro: rifà mondo.bin (ciò che si vede), ostacoli.bin (ciò che alto 25 m o più si urta) e traffico.toml.
+
+Dalla 1.16.0 mondo.bin e ostacoli.bin sono CONGELATI: in data/ questo strumento non li scrive mai. Si aggiunge con un lotto (tools/mondo/README.md).
+Uso, dalla radice del progetto:
+  python3 -I tools/mondo/genera.py                                confronta traffico.toml, che è subito fatto; non scrive
+  python3 -I tools/mondo/genera.py --scrivi mondo/traffico.toml   scrive quello solo
+  python3 -I tools/mondo/genera.py --uscita CARTELLA              rifà tutto altrove, mondo.bin compreso: circa 6 minuti
 
 Tre livelli, come propone il dossier 15 §16.1:
 - celle abitate: classe CORINE 1990 e direzione della strada vicina, una riga per cella; le case le genera il motore con un seme per cella (data/mondo/ricette.toml);
@@ -8,7 +14,7 @@ Tre livelli, come propone il dossier 15 §16.1:
 - strade: autostrade, statali e ferrovie filtrate al 1986 da data/carta/rete.toml; le secondarie di OSM come sono oggi.
 
 OSM è di oggi: ciò che è più recente del 1986 si toglie per regola dove si sa (vedi le note qui sotto), il resto resta [B]. Dati © OpenStreetMap contributors, licenza ODbL,
-e © EEA per CORINE. Scarica prima con tools/mondo/scarica_osm.py. Uso: python3 -I tools/mondo/genera.py
+e © EEA per CORINE. Scarica prima con tools/mondo/scarica_osm.py.
 """
 import glob
 import json
@@ -17,6 +23,7 @@ import os
 import random
 import re
 import struct
+import sys
 import tomllib
 
 import numpy as np
@@ -26,7 +33,9 @@ from scipy import ndimage
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(os.path.dirname(QUI))
 DATI = os.path.join(RADICE, "data")
-USCITA = os.path.join(DATI, "mondo")
+sys.path.append(os.path.dirname(QUI))
+import guardia  # noqa: E402
+
 LAT_C, LON_C, R = 50.6, 9.9, 6371000.0
 COS_C = math.cos(math.radians(LAT_C))
 COLONNE, RIGHE, CELLA, X0, Y0 = 4000, 4078, 90.0, -179955.0, 183465.0
@@ -262,8 +271,25 @@ def scarta(zone):
     return lambda x, y: any(math.hypot(x - a, y - b) < r for a, b, r in griglia.get((int(x // 2000), int(y // 2000)), ()))
 
 
-def main():
-    os.makedirs(USCITA, exist_ok=True)
+def senza_luogo():
+    """I reparti di militare.json che il catalogo dei luoghi non ha più: con uno solo di questi il mondo non si rifà (docs/16 §1.4)."""
+    with open(os.path.join(QUI, "militare.json"), encoding="utf-8") as f:
+        m = json.load(f)
+    with open(os.path.join(DATI, "luoghi", "luoghi.toml"), "rb") as f:
+        catalogo = {l["nome"] for l in tomllib.load(f)["luogo"]}
+    solo_citta = set(m.get("avvisi", {}).get("posizione_solo_citta", {}).get("luoghi", []))
+    return [n for n in m.get("assegna", {}) if n not in solo_citta and n not in catalogo]
+
+
+def fai(cartella, nomi, _):
+    uscita = os.path.join(cartella, "mondo")
+    os.makedirs(uscita, exist_ok=True)
+    if "mondo/traffico.toml" in nomi:
+        scrivi_traffico(uscita)
+    if not set(nomi) & set(CONGELATI):
+        return
+    if no := senza_luogo():
+        raise SystemExit("mondo.bin non si rifà: militare.json nomina luoghi che il catalogo non ha più: " + ", ".join(no) + " (docs/16 §1.4)")
     casuale = random.Random(1986)
     with open(os.path.join(DATI, "terreno", "fulda", "suolo.ter"), "rb") as f:
         f.read(8)
@@ -400,8 +426,7 @@ def main():
                 mondo.metti(o["modello"], x, y, float(o.get("prua", 0.0)), "oggetti con nome")
     militare(mondo)
 
-    scrivi_traffico()
-    scrivi(mondo, celle, linee)
+    scrivi(uscita, mondo, celle, linee)
     print("modelli", len(mondo.modelli), "punti", len(mondo.punti), "ostacoli", len(mondo.ostacoli))
     for k, v in sorted(mondo.contati.items()):
         print(f"  {k}: {v}")
@@ -531,7 +556,7 @@ def militare(mondo):
             mondo.metti(el["modello"], cx + el["x"], cy + el["y"], float(el.get("prua", 0.0)), "confine")
 
 
-def scrivi_traffico():
+def scrivi_traffico(uscita):
     """Chi gira sulle strade. Densità: traffico medio giornaliero STIMA [B] per classe di strada, col massimo orario del dossier 14 §2.4, per corsia. Il traffico vero del 1985 non si è trovato (lacuna del dossier)."""
     # genere, RDT, km/h, mezzi per km al massimo per verso, vagoni, voci con peso
     F = [
@@ -547,7 +572,7 @@ def scrivi_traffico():
         (4, False, 12, 0.3, 0, [(536, 100)]),
         (4, True, 12, 0.1, 0, [(536, 100)]),
     ]
-    with open(os.path.join(USCITA, "traffico.toml"), "w", encoding="utf-8") as f:
+    with open(os.path.join(uscita, "traffico.toml"), "w", encoding="utf-8") as f:
         f.write("# Chi gira sulle strade (tools/mondo/genera.py). genere: 0 autostrada, 1 statale, 2 secondaria, 3 ferrovia, 4 fiume. per_km: mezzi per km e per verso nell'ora di punta: STIMA [B]. Andamento orario e guerra: app/volo_tempo, dossier 14 §2.4 e §2.7.\n")
         for g, rdt, kmh, km, vag, voci in F:
             f.write(f"\n[[flusso]]\ngenere = {g}\nrdt = {'true' if rdt else 'false'}\nkm_h = {kmh}\nper_km = {km}\n")
@@ -559,8 +584,8 @@ def scrivi_traffico():
             f.write("]\n")
 
 
-def scrivi(mondo, celle, linee):
-    with open(os.path.join(USCITA, "mondo.bin"), "wb") as f:
+def scrivi(uscita, mondo, celle, linee):
+    with open(os.path.join(uscita, "mondo.bin"), "wb") as f:
         f.write(b"MON1")
         f.write(struct.pack("<I", len(mondo.modelli)))
         for m in mondo.modelli:
@@ -575,11 +600,19 @@ def scrivi(mondo, celle, linee):
         for g, p in linee:
             f.write(struct.pack("<BxxxI", g, len(p)))
             f.write(np.array(p, dtype="<f4").tobytes())
-    with open(os.path.join(USCITA, "ostacoli.bin"), "wb") as f:
+    with open(os.path.join(uscita, "ostacoli.bin"), "wb") as f:
         f.write(b"OST1" + struct.pack("<I", len(mondo.ostacoli)))
         for x, y, r, h in mondo.ostacoli:
             f.write(struct.pack("<ffff", x, y, r, h))
 
 
+PERCHE = "congelato dalla 1.16.0: rifarlo sposta su altri corpi i danni riportati nei nastri. Si aggiunge con un lotto, si toglie con una lapide (tools/mondo/README.md)"
+CONGELATI = {"mondo/mondo.bin": PERCHE, "mondo/ostacoli.bin": PERCHE}
+
+
+def grezzi(nomi):
+    return ["grezzi/osm/mondo_teatro.json", "grezzi/osm/secondarie.json", "grezzi/clc1990_teatro"] if set(nomi) & set(CONGELATI) else []
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(guardia.esegui(__doc__, ["mondo/traffico.toml", *CONGELATI], fai, lenti=CONGELATI, mai=CONGELATI, grezzi=grezzi))
