@@ -8,6 +8,7 @@
 #include <bit>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <map>
 #include <numbers>
@@ -71,6 +72,8 @@ TeatroCaricato& teatro(const std::string& d) {
         auto terreno = std::make_shared<const Terreno>(veri ? Terreno::carica(fulda, Terreno::MARGINE_CELLE, !terreno_di_allora) : Terreno::procedurale());
         c.luoghi = Luoghi::carica(d, *terreno);   // se lancia, non resta un teatro a metà
         c.mondo = Popolamento::carica(d, *terreno);
+        // 1.16.0: un lotto sbagliato si salta e si dice, una volta sola; nel volo lo ricorda la riga di diagnostica
+        for (const std::string& e : c.mondo->errori_lotti()) std::fprintf(stderr, "prizrak: data/mondo/lotti: %s\n", e.c_str());
         c.resa = ResaTerreno::precalcola(*terreno);
         c.terreno = std::move(terreno);
     }
@@ -575,6 +578,7 @@ void VoloProva::imposta_sole(int giorno_anno, double ore, double lat, double lon
     cielo_ora0_ = ore, cielo_lat_ = lat, cielo_lon_ = lon;
     regime_termico_.clear();
     aggiorna_cielo(ore);
+    scegli_lotti();   // 1.16.0: il giorno e l'ora del decollo
 }
 
 void VoloProva::luce_notte(double lux, double e_luna, Illuminazione& il) const {
@@ -1518,7 +1522,26 @@ std::vector<std::string> VoloProva::dal_comando() const {
     return r;
 }
 
+void VoloProva::scegli_lotti() {
+    if (passi_ > 0) return;   // si decide al decollo
+    ContestoLotti c;
+    c.accesi = regole_.lotti_122;
+    static const VersioneMondo motore = versione_mondo(PRIZRAK_VERSIONE);
+    c.versione = regole_.lotti_fino[0] > 0 ? regole_.lotti_fino : motore;
+    // senza gradino (il volo libero, le istantanee): quello che dice la guerra
+    c.gradino = static_cast<int>(gradino_.value_or(guerra_aperta_ || stato_.guerra_aperta ? Gradino::guerra_convenzionale : Gradino::guerra_fredda));
+    c.giorno = cielo_giorno_;
+    c.ora_h = cielo_giorno_ >= 0 ? std::fmod(std::fmod(cielo_ora0_, 24.0) + 24.0, 24.0) : 12.0;   // senza Sole impostato è il giorno di serie
+    c.seme = difesa_ ? difesa_->seme() : 1986u;   // del teatro. Non quello della sortita: due sortite dello stesso giorno vedrebbero mezzi diversi
+    c.distrutto = [this](std::uint64_t id) {
+        const auto it = stato_.corpi.find(id);
+        return it != stato_.corpi.end() && it->second >= 2;
+    };
+    mondo_.scegli(c);
+}
+
 void VoloProva::prepara_strutture() {
+    scegli_lotti();   // prima dei danni: chi è rotto da prima deve già esserci
     // il mondo: nuovo a ogni partenza, salvo quel che è rotto da prima
     azzera_danni();
     danni_mondo_.clear();
@@ -1776,7 +1799,7 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg, const Sco
             else secondari_.push_back({static_cast<double>(passi_) / 60.0 + 2.0 + 8.0 * uniforme_danni(id, 33u), c.x, c.y, c.z, cott->kg, cott->ritmo_s, cott->scoppi});
         }
         if (prima < 2) {
-            const bool civile = !corpo_militare(*c.file, regole_.sickels_104), protetto = corpo_protetto(c.modello->nome);
+            const bool civile = c.parte < 0 ? !corpo_militare(*c.file, regole_.sickels_104) : c.parte == 1, protetto = corpo_protetto(c.modello->nome);
             civili += civile;
             protetti += protetto;
         }
@@ -6303,10 +6326,11 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
                      Allinea::centro);
     }
     // diagnostica del motore in un angolo del mondo (F11 è il banco con quella completa)
-    if (mondo.w > 0 && mondo.h >= 100 && (grafica_.fps || !errore_difesa_.empty())) {
+    if (mondo.w > 0 && mondo.h >= 100 && (grafica_.fps || !errore_difesa_.empty() || !mondo_.condiviso().errori_lotti().empty())) {
         const auto& st = resa_->statistiche();
         std::string diag = numero(d.fps, 0) + " F/S · " + numero(ms_resa_, 1) + " MS · " + std::to_string(st.triangoli) + " TR";
         if (!errore_difesa_.empty()) diag += " · ERRORE NEI DATI DELLA DIFESA";
+        if (!mondo_.condiviso().errori_lotti().empty()) diag += " · UN LOTTO DEL MONDO È SBAGLIATO";
         b7_.disegna(t, mondo.x + 4, mondo.y + 3, diag, blocco::NERI + 5, Allinea::sinistra, blocco::NERI);
     }
 }

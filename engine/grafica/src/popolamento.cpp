@@ -330,33 +330,9 @@ std::shared_ptr<Popolamento> Popolamento::carica(const std::string& dati, const 
         }
     }
 
-    d.modelli_.resize(nomi.size());
-    for (std::size_t i = 0; i < nomi.size(); ++i) {
-        ModelloMondo& m = d.modelli_[i];
-        m.nome = nomi[i];
-        m.pieno = std::make_unique<Modello>(Modello::carica(dati + "/modelli/" + nomi[i] + ".toml"));
-        m.pieno->chiuso = true;
-        // Niente colori fissi nel mondo: un tetto o una gru sono vernice, e di notte non restano accesi
-        for (auto& mat : m.pieno->materiali) mat.fisso = false;
-        if (auto sc = scatola(*m.pieno)) {
-            m.medio = semplificato(*m.pieno, 36);
-            m.basso = std::move(sc);
-        } else {
-            m.medio = semplificato(*m.pieno, 36);
-            m.basso = semplificato(*m.pieno, 12);
-        }
-        m.raggio = m.pieno->raggio;
-        for (std::size_t k = 2; k < m.pieno->vertici.size(); k += 3) {
-            m.altezza = std::max(m.altezza, m.pieno->vertici[k]);
-            m.largo = std::max({m.largo, std::abs(m.pieno->vertici[k - 2]), std::abs(m.pieno->vertici[k - 1])});
-        }
-        // il colore da lontano: quello della faccia più grande, fra quelle di sopra
-        if (!m.basso->facce.empty()) {
-            const auto& mat = m.basso->materiali[static_cast<std::size_t>(m.basso->materiale_faccia[0])];
-            m.colore = mat.indice;
-            m.fisso = mat.fisso;
-        }
-    }
+    d.modelli_.reserve(nomi.size());
+    for (const std::string& n : nomi) d.modelli_.push_back(carica_modello(dati, n));
+    d.n_modelli_base_ = d.modelli_.size();
     for (const auto& c : punti) {
         if (c.modello >= d.modelli_.size()) throw std::runtime_error(percorso + ": modello sconosciuto");
         if (Blocco* b = d.blocco(static_cast<int>(std::floor((c.x - d.x0_) / d.lato_ / LATO_BLOCCO)), static_cast<int>(std::floor((d.y0_ - c.y) / d.lato_ / LATO_BLOCCO)))) {
@@ -364,7 +340,46 @@ std::shared_ptr<Popolamento> Popolamento::carica(const std::string& dati, const 
             b->altezza = std::max(b->altezza, d.modelli_[c.modello].altezza);
         }
     }
+    d.carica_lotti(dati);   // 1.16.0: in coda, senza toccare niente di quel che c'è
     return out;
+}
+
+Popolamento::ModelloMondo Popolamento::carica_modello(const std::string& dati, const std::string& nome) {
+    ModelloMondo m;
+    m.nome = nome;
+    m.pieno = std::make_unique<Modello>(Modello::carica(dati + "/modelli/" + nome + ".toml"));
+    m.pieno->chiuso = true;
+    // Niente colori fissi nel mondo: un tetto o una gru sono vernice, e di notte non restano accesi
+    for (auto& mat : m.pieno->materiali) mat.fisso = false;
+    if (auto sc = scatola(*m.pieno)) {
+        m.medio = semplificato(*m.pieno, 36);
+        m.basso = std::move(sc);
+    } else {
+        m.medio = semplificato(*m.pieno, 36);
+        m.basso = semplificato(*m.pieno, 12);
+    }
+    m.raggio = m.pieno->raggio;
+    for (std::size_t k = 2; k < m.pieno->vertici.size(); k += 3) {
+        m.altezza = std::max(m.altezza, m.pieno->vertici[k]);
+        m.largo = std::max({m.largo, std::abs(m.pieno->vertici[k - 2]), std::abs(m.pieno->vertici[k - 1])});
+    }
+    // il colore da lontano: quello della faccia più grande, fra quelle di sopra
+    if (!m.basso->facce.empty()) {
+        const auto& mat = m.basso->materiali[static_cast<std::size_t>(m.basso->materiale_faccia[0])];
+        m.colore = mat.indice;
+        m.fisso = mat.fisso;
+    }
+    return m;
+}
+
+std::uint32_t Popolamento::blocco_sotto(double x, double y) const {
+    const int c = static_cast<int>(std::floor((x - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - y) / lato_ / LATO_BLOCCO));
+    return c < 0 || r < 0 || c >= bc_ || r >= br_ ? 0xFFFFFFFFu : static_cast<std::uint32_t>(r) * static_cast<std::uint32_t>(bc_) + static_cast<std::uint32_t>(c);
+}
+
+Popolamento::CorpoVicino Popolamento::vicino(std::uint32_t n_blocco, std::uint32_t indice, const Cosa& o, int parte) const {
+    const ModelloMondo& m = modelli_[o.modello];
+    return {n_blocco, indice, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo, o.prua * 360.0f / 256.0f, parte};
 }
 
 float Popolamento::quota_sotto(double x, double y, double raggio) const {
@@ -538,12 +553,16 @@ void Popolamento::veicoli_vicini(double x, double y, double raggio, const Traffi
 }
 
 const Modello* Popolamento::modello_di(const std::string& parte) const {
-    for (const ModelloMondo& m : modelli_)
-        if (m.nome.find(parte) != std::string::npos) return m.pieno.get();
+    for (std::size_t i = 0; i < n_modelli_base_; ++i)   // non quelli dei soli lotti: la risposta non cambia quando se ne aggiunge uno
+        if (modelli_[i].nome.find(parte) != std::string::npos) return modelli_[i].pieno.get();
     return nullptr;
 }
 
-void Popolamento::corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori) {
+namespace {
+bool sotto_lapide(const std::vector<std::uint32_t>* nascosti, std::uint32_t indice) { return nascosti && std::binary_search(nascosti->begin(), nascosti->end(), indice); }
+}  // namespace
+
+void Popolamento::corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori, const SceltaLotti* scelta) {
     fuori.clear();
     if (blocchi_.empty()) return;
     const double passo = LATO_BLOCCO * lato_;
@@ -556,33 +575,71 @@ void Popolamento::corpi_vicini(double x, double y, double raggio, std::vector<Co
             prepara_punti(*b);
             genera_celle(*b);
             const auto n_blocco = static_cast<std::uint32_t>(r) * static_cast<std::uint32_t>(bc_) + static_cast<std::uint32_t>(c);
+            const auto* nascosti = scelta ? scelta->nascosti_di(n_blocco) : nullptr;
             const auto guarda = [&](const std::vector<Cosa>& lista, std::uint32_t pari) {
                 for (std::size_t i = 0; i < lista.size(); ++i) {
                     const Cosa& o = lista[i];
-                    const ModelloMondo& m = modelli_[o.modello];
-                    if (std::hypot(o.x - x, o.y - y) > raggio + m.largo) continue;
-                    fuori.push_back({n_blocco, static_cast<std::uint32_t>(i) * 2u + pari, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo, o.prua * 360.0f / 256.0f});
+                    if (std::hypot(o.x - x, o.y - y) > raggio + modelli_[o.modello].largo) continue;
+                    const std::uint32_t indice = static_cast<std::uint32_t>(i) * 2u + pari;
+                    if (sotto_lapide(nascosti, indice)) continue;
+                    fuori.push_back(vicino(n_blocco, indice, o));
                 }
             };
             guarda(b->punti, 0u);
             guarda(b->generate, 1u);
         }
+    if (!scelta) return;
+    for (const SceltaLotti::Tratto& t : scelta->tratti) {
+        if (x + raggio < t.x0 || x - raggio > t.x1 || y + raggio < t.y0 || y - raggio > t.y1) continue;
+        for (std::size_t k = t.da; k < t.a; ++k) {
+            const SceltaLotti::Posato& p = scelta->posati[k];
+            if (std::hypot(p.cosa.x - x, p.cosa.y - y) > raggio + modelli_[p.cosa.modello].largo) continue;
+            fuori.push_back(vicino(p.blocco, p.indice, p.cosa, p.civile));
+        }
+    }
 }
 
-bool Popolamento::corpo(std::uint32_t n_blocco, std::uint32_t indice, CorpoVicino& c) {
-    if (n_blocco >= blocchi_.size()) return false;
+bool Popolamento::corpo(std::uint32_t n_blocco, std::uint32_t indice, CorpoVicino& c, const SceltaLotti* scelta) {
+    if ((n_blocco & LOTTO_BIT) != 0u) {
+        if (!scelta) return false;
+        const auto it = std::lower_bound(scelta->posati.begin(), scelta->posati.end(), std::pair{n_blocco, indice}, [](const SceltaLotti::Posato& p, const std::pair<std::uint32_t, std::uint32_t>& q) { return std::pair{p.blocco, p.indice} < q; });
+        if (it == scelta->posati.end() || it->blocco != n_blocco || it->indice != indice) return false;
+        c = vicino(n_blocco, indice, it->cosa, it->civile);
+        return true;
+    }
+    if (n_blocco >= blocchi_.size() || (scelta && sotto_lapide(scelta->nascosti_di(n_blocco), indice))) return false;
     Blocco& b = blocchi_[n_blocco];
     prepara_punti(b);
     genera_celle(b);
     const std::vector<Cosa>& lista = indice % 2u == 0u ? b.punti : b.generate;
     if (indice / 2u >= lista.size()) return false;
-    const Cosa& o = lista[indice / 2u];
-    const ModelloMondo& m = modelli_[o.modello];
-    c = {n_blocco, indice, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo, o.prua * 360.0f / 256.0f};
+    c = vicino(n_blocco, indice, lista[indice / 2u]);
     return true;
 }
 
-bool Popolamento::dentro_un_corpo(double x, double y, double z, const Danni* danni) {
+namespace {
+using Rotti = std::unordered_map<std::uint32_t, std::uint8_t>;
+const Rotti* rotti_di(const Popolamento::Danni* danni, std::uint32_t blocco) {
+    if (!danni) return nullptr;
+    const auto it = danni->find(blocco);
+    return it == danni->end() ? nullptr : &it->second;
+}
+bool gia_giu(const Rotti* rotti, std::uint32_t indice) {
+    if (!rotti) return false;
+    const auto it = rotti->find(indice);
+    return it != rotti->end() && it->second >= 3;
+}
+}  // namespace
+
+bool Popolamento::dentro_un_corpo(double x, double y, double z, const Danni* danni, const SceltaLotti* scelta) {
+    const auto dentro = [&](const Cosa& o, const Rotti* rotti, std::uint32_t indice) {
+        const ModelloMondo& m = modelli_[o.modello];
+        if (m.altezza < 2.5f || m.altezza >= 4.0f * 2.0f * m.largo) return false;   // piazzali e tralicci: la bomba non li prende così
+        const float dx = o.x - static_cast<float>(x), dy = o.y - static_cast<float>(y), lim = m.largo * 0.75f;
+        if (std::abs(dx) > lim || std::abs(dy) > lim) return false;
+        if (z >= o.z + m.altezza * 0.85f || z <= o.z) return false;
+        return !gia_giu(rotti, indice);
+    };
     const int c = static_cast<int>(std::floor((x - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - y) / lato_ / LATO_BLOCCO));
     for (int a = -1; a <= 1; ++a)
         for (int b = -1; b <= 1; ++b) {
@@ -590,75 +647,77 @@ bool Popolamento::dentro_un_corpo(double x, double y, double z, const Danni* dan
             if (!bl) continue;
             prepara_punti(*bl);
             genera_celle(*bl);
-            const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
-            if (danni)
-                if (const auto it = danni->find(static_cast<std::uint32_t>(bl - blocchi_.data())); it != danni->end()) rotti = &it->second;
+            const auto n_blocco = static_cast<std::uint32_t>(bl - blocchi_.data());
+            const Rotti* rotti = rotti_di(danni, n_blocco);
+            const auto* nascosti = scelta ? scelta->nascosti_di(n_blocco) : nullptr;
             const auto guarda = [&](const std::vector<Cosa>& lista, std::uint32_t pari) {
                 for (std::size_t k = 0; k < lista.size(); ++k) {
-                    const Cosa& o = lista[k];
-                    const ModelloMondo& m = modelli_[o.modello];
-                    if (m.altezza < 2.5f || m.altezza >= 4.0f * 2.0f * m.largo) continue;   // piazzali e tralicci: la bomba non li prende così
-                    const float dx = o.x - static_cast<float>(x), dy = o.y - static_cast<float>(y), lim = m.largo * 0.75f;
-                    if (std::abs(dx) > lim || std::abs(dy) > lim) continue;
-                    if (z >= o.z + m.altezza * 0.85f || z <= o.z) continue;
-                    if (rotti)
-                        if (const auto it = rotti->find(static_cast<std::uint32_t>(k) * 2u + pari); it != rotti->end() && it->second >= 3) continue;   // è già giù
-                    return true;
+                    const std::uint32_t indice = static_cast<std::uint32_t>(k) * 2u + pari;
+                    if (dentro(lista[k], rotti, indice) && !sotto_lapide(nascosti, indice)) return true;
                 }
                 return false;
             };
             if (guarda(bl->punti, 0u) || guarda(bl->generate, 1u)) return true;
         }
+    if (scelta)
+        for (const SceltaLotti::Tratto& t : scelta->tratti) {
+            if (x < t.x0 || x > t.x1 || y < t.y0 || y > t.y1) continue;
+            for (std::size_t k = t.da; k < t.a; ++k)
+                if (const SceltaLotti::Posato& p = scelta->posati[k]; dentro(p.cosa, rotti_di(danni, p.blocco), p.indice)) return true;
+        }
     return false;
 }
 
-bool Popolamento::urto_corpo(const std::array<double, 3>& a, const std::array<double, 3>& b, const Danni* danni, UrtoCorpo& u) {
+bool Popolamento::urto_corpo(const std::array<double, 3>& a, const std::array<double, 3>& b, const Danni* danni, UrtoCorpo& u, const SceltaLotti* scelta) {
     const int c = static_cast<int>(std::floor((a[0] - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - a[1]) / lato_ / LATO_BLOCCO));
     const double d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
     bool trovato = false;
     u.f = 2.0;
+    const auto tocca = [&](const Cosa& o, const Rotti* rotti, const std::vector<std::uint32_t>* nascosti, std::uint32_t indice) {
+        const ModelloMondo& m = modelli_[o.modello];
+        if (m.altezza < 2.5f || m.altezza >= 4.0f * 2.0f * m.largo) return;   // piazzali e tralicci, come dentro_un_corpo
+        const double lim = m.largo * 0.75f;
+        const double lo[3] = {o.x - lim, o.y - lim, static_cast<double>(o.z)}, hi[3] = {o.x + lim, o.y + lim, o.z + m.altezza * 0.85f};
+        // le tre lastre: dove il segmento entra ed esce dalla scatola
+        double t0 = 0.0, t1 = 1.0;
+        int faccia = 2;
+        bool fuori = false;
+        for (int q = 0; q < 3 && !fuori; ++q) {
+            if (std::abs(d[q]) < 1e-12) {
+                fuori = a[q] < lo[q] || a[q] > hi[q];
+                continue;
+            }
+            double e = (lo[q] - a[q]) / d[q], s = (hi[q] - a[q]) / d[q];
+            if (e > s) std::swap(e, s);
+            if (e > t0) t0 = e, faccia = q;
+            t1 = std::min(t1, s);
+            fuori = t0 > t1;
+        }
+        if (fuori || t0 >= u.f || gia_giu(rotti, indice) || sotto_lapide(nascosti, indice)) return;
+        u.f = t0;
+        u.base = o.z;
+        u.tetto = faccia == 2;
+        trovato = true;
+    };
     for (int i = -1; i <= 1; ++i)
         for (int j = -1; j <= 1; ++j) {
             Blocco* bl = blocco(c + i, r + j);
             if (!bl) continue;
             prepara_punti(*bl);
             genera_celle(*bl);
-            const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
-            if (danni)
-                if (const auto it = danni->find(static_cast<std::uint32_t>(bl - blocchi_.data())); it != danni->end()) rotti = &it->second;
-            const auto guarda = [&](const std::vector<Cosa>& lista, std::uint32_t pari) {
-                for (std::size_t k = 0; k < lista.size(); ++k) {
-                    const Cosa& o = lista[k];
-                    const ModelloMondo& m = modelli_[o.modello];
-                    if (m.altezza < 2.5f || m.altezza >= 4.0f * 2.0f * m.largo) continue;   // piazzali e tralicci, come dentro_un_corpo
-                    const double lim = m.largo * 0.75f;
-                    const double lo[3] = {o.x - lim, o.y - lim, static_cast<double>(o.z)}, hi[3] = {o.x + lim, o.y + lim, o.z + m.altezza * 0.85f};
-                    // le tre lastre: dove il segmento entra ed esce dalla scatola
-                    double t0 = 0.0, t1 = 1.0;
-                    int faccia = 2;
-                    bool fuori = false;
-                    for (int q = 0; q < 3 && !fuori; ++q) {
-                        if (std::abs(d[q]) < 1e-12) {
-                            fuori = a[q] < lo[q] || a[q] > hi[q];
-                            continue;
-                        }
-                        double e = (lo[q] - a[q]) / d[q], s = (hi[q] - a[q]) / d[q];
-                        if (e > s) std::swap(e, s);
-                        if (e > t0) t0 = e, faccia = q;
-                        t1 = std::min(t1, s);
-                        fuori = t0 > t1;
-                    }
-                    if (fuori || t0 >= u.f) continue;
-                    if (rotti)
-                        if (const auto it = rotti->find(static_cast<std::uint32_t>(k) * 2u + pari); it != rotti->end() && it->second >= 3) continue;   // è già giù
-                    u.f = t0;
-                    u.base = o.z;
-                    u.tetto = faccia == 2;
-                    trovato = true;
-                }
-            };
-            guarda(bl->punti, 0u);
-            guarda(bl->generate, 1u);
+            const auto n_blocco = static_cast<std::uint32_t>(bl - blocchi_.data());
+            const Rotti* rotti = rotti_di(danni, n_blocco);
+            const auto* nascosti = scelta ? scelta->nascosti_di(n_blocco) : nullptr;
+            for (std::size_t k = 0; k < bl->punti.size(); ++k) tocca(bl->punti[k], rotti, nascosti, static_cast<std::uint32_t>(k) * 2u);
+            for (std::size_t k = 0; k < bl->generate.size(); ++k) tocca(bl->generate[k], rotti, nascosti, static_cast<std::uint32_t>(k) * 2u + 1u);
+        }
+    if (scelta)
+        for (const SceltaLotti::Tratto& t : scelta->tratti) {
+            if (std::max(a[0], b[0]) < t.x0 || std::min(a[0], b[0]) > t.x1 || std::max(a[1], b[1]) < t.y0 || std::min(a[1], b[1]) > t.y1) continue;
+            for (std::size_t k = t.da; k < t.a; ++k) {
+                const SceltaLotti::Posato& p = scelta->posati[k];
+                tocca(p.cosa, rotti_di(danni, p.blocco), nullptr, p.indice);
+            }
         }
     return trovato;
 }
@@ -681,7 +740,7 @@ float Popolamento::strada_vicina(double x, double y, double metri) {
     return largo;
 }
 
-void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, const Cadute* cadute, Scena& s) {
+void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, const Cadute* cadute, Scena& s, const SceltaLotti* scelta) {
     s.modelli.clear();
     s.luci.clear();
     s.vicini.clear();
@@ -697,25 +756,36 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
     // i blocchi nel campo, dal più vicino: a riempire il tetto sono loro
     vicini_.clear();
     const double oltre = visibilita + RAGGIO_BLOCCO + 1.0;   // uno scarto svelto, senza radici, un metro più largo di quello vero qui sotto
+    // la distanza del blocco se è nel campo, un numero negativo se no. alto: quanto si vede di più alto lì, una casa, l'oggetto più alto, o una strada
+    const auto nel_campo = [&](int r, int c, double alto) {
+        const double x = x0_ + (c + 0.5) * LATO_BLOCCO * lato_, y = y0_ - (r + 0.5) * LATO_BLOCCO * lato_;
+        if ((x - cp.x) * (x - cp.x) + (y - cp.y) * (y - cp.y) > oltre * oltre) return -1.0;
+        const double dd = std::hypot(x - cp.x, y - cp.y) - RAGGIO_BLOCCO;
+        if (dd > visibilita) return -1.0;
+        const double fin_dove = std::max({f * RAGGIO_CASA / PX_PUNTO, f * std::max(alto, 1.0) / PX_PUNTO, PORTATA_STRADA[0]});
+        if (dd > fin_dove) return -1.0;
+        const V3 q = cam.in_camera({x, y, cp.z});
+        const double marg = RAGGIO_BLOCCO + 300.0;
+        if (q.z < -marg) return -1.0;
+        const double zz = std::max(q.z, 0.0);
+        if (std::abs(q.x) > zz * tgx + marg * 1.4) return -1.0;
+        if (std::abs(q.y) > zz * tgy + std::abs(cp.z - t_->quota(x, y)) + marg * 1.4) return -1.0;
+        return std::max(dd, 0.0);
+    };
     for (int r = 0; r < br_; ++r)
         for (int c = 0; c < bc_; ++c) {
             const Blocco& b = blocchi_[static_cast<std::size_t>(r) * bc_ + c];
             if (b.celle.empty() && b.punti.empty() && b.strade.empty()) continue;
-            const double x = x0_ + (c + 0.5) * LATO_BLOCCO * lato_, y = y0_ - (r + 0.5) * LATO_BLOCCO * lato_;
-            if ((x - cp.x) * (x - cp.x) + (y - cp.y) * (y - cp.y) > oltre * oltre) continue;
-            const double dd = std::hypot(x - cp.x, y - cp.y) - RAGGIO_BLOCCO;
-            if (dd > visibilita) continue;
-            // quanto si vede di più alto lì: una casa, l'oggetto più alto del blocco, o una strada
-            const double fin_dove = std::max({f * RAGGIO_CASA / PX_PUNTO, f * std::max<double>(b.altezza, 1.0) / PX_PUNTO, PORTATA_STRADA[0]});
-            if (dd > fin_dove) continue;
-            const V3 q = cam.in_camera({x, y, cp.z});
-            const double marg = RAGGIO_BLOCCO + 300.0;
-            if (q.z < -marg) continue;
-            const double zz = std::max(q.z, 0.0);
-            if (std::abs(q.x) > zz * tgx + marg * 1.4) continue;
-            if (std::abs(q.y) > zz * tgy + std::abs(cp.z - t_->quota(x, y)) + marg * 1.4) continue;
-            vicini_.push_back({std::max(dd, 0.0), static_cast<int>(r) * bc_ + c});
+            if (const double dd = nel_campo(r, c, b.altezza); dd >= 0.0) vicini_.push_back({dd, static_cast<int>(r) * bc_ + c});
         }
+    // i lotti, a gruppi: ognuno si disegna subito dopo i punti fissi del suo blocco. Contati a parte, perché il blocco può essere vuoto o più basso di loro
+    vicini_lotti_.clear();
+    if (scelta)
+        for (std::size_t k = 0; k < scelta->gruppi.size(); ++k) {
+            const SceltaLotti::Gruppo& g = scelta->gruppi[k];
+            if (const double dd = nel_campo(static_cast<int>(g.sotto) / bc_, static_cast<int>(g.sotto) % bc_, g.raggio); dd >= 0.0) vicini_lotti_.push_back({dd, static_cast<int>(k)});
+        }
+    std::sort(vicini_lotti_.begin(), vicini_lotti_.end());
     std::sort(vicini_.begin(), vicini_.end());
 
     const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
@@ -773,18 +843,30 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
         }
     };
 
+    std::size_t lotti_messi = 0;
+    const auto metti_lotti = [&](double fin_qui) {
+        for (; lotti_messi < vicini_lotti_.size() && vicini_lotti_[lotti_messi].first <= fin_qui; ++lotti_messi)
+            for (const std::uint32_t k : scelta->gruppi[static_cast<std::size_t>(vicini_lotti_[lotti_messi].second)].quali) {
+                const SceltaLotti::Posato& p = scelta->posati[k];
+                blocco_ora = p.blocco;
+                rotti = rotti_di(danni, p.blocco);
+                metti(p.cosa, p.indice, PX_BASSO);
+            }
+    };
     for (const auto& [dd, indice] : vicini_) {
         Blocco& b = blocchi_[static_cast<std::size_t>(indice)];
         prepara_punti(b);
-        rotti = nullptr;
-        blocco_ora = static_cast<std::uint32_t>(indice);
-        if (danni)
-            if (const auto it = danni->find(static_cast<std::uint32_t>(indice)); it != danni->end()) rotti = &it->second;
-        for (std::size_t k = 0; k < b.punti.size(); ++k) metti(b.punti[k], static_cast<std::uint32_t>(k) * 2u, PX_BASSO);
+        const auto* nascosti = scelta ? scelta->nascosti_di(static_cast<std::uint32_t>(indice)) : nullptr;
+        const auto del_blocco = [&] { blocco_ora = static_cast<std::uint32_t>(indice), rotti = rotti_di(danni, blocco_ora); };
+        del_blocco();
+        for (std::size_t k = 0; k < b.punti.size(); ++k)
+            if (!sotto_lapide(nascosti, static_cast<std::uint32_t>(k) * 2u)) metti(b.punti[k], static_cast<std::uint32_t>(k) * 2u, PX_BASSO);
+        if (lotti_messi < vicini_lotti_.size()) metti_lotti(dd), del_blocco();
         // la generazione si paga solo se la casa si vede
         if (!b.celle.empty() && dd < f * RAGGIO_CASA / PX_PUNTO) {
             genera_celle(b);
-            for (std::size_t k = 0; k < b.generate.size(); ++k) metti(b.generate[k], static_cast<std::uint32_t>(k) * 2u + 1u, PX_BASSO);
+            for (std::size_t k = 0; k < b.generate.size(); ++k)
+                if (!sotto_lapide(nascosti, static_cast<std::uint32_t>(k) * 2u + 1u)) metti(b.generate[k], static_cast<std::uint32_t>(k) * 2u + 1u, PX_BASSO);
         }
         for (const Pezzo& z : b.strade) {
             const double dist = std::hypot(0.5 * (z.ax + z.bx) - cp.x, 0.5 * (z.ay + z.by) - cp.y);
@@ -810,6 +892,7 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
                 });
         }
     }
+    metti_lotti(1e300);   // quelli in blocchi senz'altro
 }
 
 }  // namespace prizrak

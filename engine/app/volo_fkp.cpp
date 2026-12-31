@@ -328,7 +328,8 @@ std::vector<VoloProva::PezzoVisto> VoloProva::pezzi_nel_riquadro(const Camera& c
         for (const auto& k : corpi) {
             if (!k.modello || !k.file) continue;
             const bool rete = dati_fkp().e_rete(k.modello->nome);
-            if (!rete && !militare_fkp(*k.file) && k.modello->categoria != "velivolo") continue;
+            const bool militare = k.parte < 0 ? militare_fkp(*k.file) : k.parte == 0;   // un lotto dichiara la parte
+            if (!rete && !militare && k.modello->categoria != "velivolo") continue;
             PezzoFkp q;
             q.modello = k.modello, q.nome = k.modello->nome, q.x = k.x, q.y = k.y, q.z = k.z, q.rete = rete;
             q.termico = k.modello->categoria == "struttura" ? 2 : 1;

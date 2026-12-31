@@ -143,7 +143,7 @@ Questioni da sciogliere dentro i nodi:
 | D9 | Torretta a campo stretto e crateri sulla griglia da 90 m | mem 11, 43 | DA FARE |
 | D10 | Crateri: case, strade e relitti non seguono la buca; piste e strade non cambiano | README 0.43.1 | DA FARE |
 | D11 | Traffico: niente code né deviazioni per un ponte rotto; i danni al traffico non passano alla sortita dopo | README 41, 43 | DA FARE |
-| D12 | Rigenerare `mondo.bin` sposta i corpi e i danni delle partite vecchie | README 38, 41 | limite dichiarato; da risolvere prima di popolare il teatro (E1). Soluzione scelta in `docs/16` §1: mondo congelato e lotti (22/12/2026), **confermata dall'utente il 31/12/2026**; IN CORSO nel nodo 122 (1.16.0) |
+| D12 | Rigenerare `mondo.bin` sposta i corpi e i danni delle partite vecchie | README 38, 41 | limite dichiarato; da risolvere prima di popolare il teatro (E1). Soluzione scelta in `docs/16` §1: mondo congelato e lotti (22/12/2026), confermata dall'utente e **FATTA nel nodo 122 (1.16.0, 31/12/2026)** per i corpi; per le strutture del catalogo vedi D118 |
 | D13 | `tools/modelli/costruisci.py` non va lanciato: i blocchi `[corpo]` e alcuni modelli sono scritti a mano; `anteprime.py` cade | README 56, mem | DA FARE prima di E1. Misurato in `docs/16` §2: 7 modelli a mano su 1208 (22/12/2026) |
 | D14 | Terreno squilibrato fra le fasce di disegno; 12–17 ms sopra le città | README 0.72.3, 37 | DA FARE con la rifinitura |
 | D15 | Difetti nel codice elencati dal dossier 27 §5: massa tolta isolando un serbatoio, capacità, limite di g fisso, `estrai()` con un contatore unico, estintore troppo efficace | 27 | DA VERIFICARE se la 0.58.1 li ha chiusi |
@@ -249,12 +249,17 @@ Questioni da sciogliere dentro i nodi:
 | D115 | `prizrak --help` non esiste: un argomento sconosciuto si ignora e si apre il gioco | consegna 1.14.0, 30/12 | DA FARE |
 | D116 | Il giudizio di fine volo cresce col volo: 0,7 s a cinque minuti, 5,6 s di CPU a quaranta, e il gioco sta fermo finché non ha finito. C'era già prima della 1.14.0 | consegna 1.14.0, 30/12 | DA FARE |
 | D117 | Un tasto con Alt si tiene come `SDL_Scancode` 1048592, fuori dai valori dell'enumerazione (`engine/piattaforma/src/comandi.cpp:95`): UBSan lo segnala, in pratica funziona. C'era già prima della 1.15.0 | consegna 1.15.0, 30/12 | DA FARE |
+| D118 | La campagna in corso ricomincia a ogni versione nuova: `ScenaMissione::carica_stato` scarta `teatro.txt` se la versione non è identica, perché le voci del catalogo sono per indice. C'era già prima della 1.16.0; coi lotti gli identificativi dei corpi non sono più un ostacolo, restano le strutture del catalogo | consegna 1.16.0, 31/12 | DA FARE; proposta come 1.16.1 |
+| D119 | Eichhof, strato 0: stazione di pompaggio (u2006), collettore (u2087) e baracca (u2056) stanno sulla carreggiata dell'autostrada; il piazzale delle autobotti affonda per metà nel terreno in pendenza | consegna 1.16.0, 31/12 | DA FARE col lotto 1, con una lapide |
+| D120 | toml++: una lettera accentata o cirillica fuori dalle virgolette porta la libreria in un comportamento non definito (UBSan). Il lettore dei lotti se ne guarda; gli altri lettori TOML del gioco no (dedotto dal codice, non provato) | consegna 1.16.0, 31/12 | DA FARE |
+| D121 | Il nastro `v1.16.0_danni_riportati.prz` non si accorge se un danno riportato finisce su un altro corpo, finché il volo non lo tocca: gli identificativi li controllano le prove. Serve un nastro con una bomba accanto a un corpo già rotto | consegna 1.16.0, 31/12 | DA FARE |
+| D122 | Il modello dell'HEMTT (u173) è una cabina con un telaio vuoto, senza cassone né cisterna: non si posa finché non è completo | revisione 1.16.0, 31/12 | DA FARE col nodo C |
 
 ### 4.E Mondo e intelligenze
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| E1 | Popolare il teatro a lotti con le unità del censimento (655 + 496 modelli pronti e non messi nel mondo): basi coi loro elementi, radar, SAM, mezzi, sorveglianza di tutte le fazioni, infrastrutture | mem, README 0.36.4 | DA FARE; prima D12 (IN CORSO, nodo 122, con un lotto campione a Eichhof) e D13. Progetto in `docs/16` (22/12/2026) |
+| E1 | Popolare il teatro a lotti con le unità del censimento (655 + 496 modelli pronti e non messi nel mondo): basi coi loro elementi, radar, SAM, mezzi, sorveglianza di tutte le fazioni, infrastrutture | mem, README 0.36.4 | DA FARE; D12 è fatto (nodo 122, 1.16.0, con un lotto campione a Eichhof); prima dei lotti D13 e i pezzi del Patto (`docs/16` §7, B e C). Progetto in `docs/16` (22/12/2026) |
 | E2 | Catalogo dei luoghi: popolazioni, pennacchi, centrali e basi come bersagli, reattori e piste che si rompono; cinque centrali da rivedere | README 18, 27 | DA FARE |
 | E3 | Lacune di posizione: Nike tedeschi, radar e batterie sovietiche, Patriot, anno 1986 incerto per alcune batterie | README 19, 21 | ricerca |
 | E4 | Distribuzione delle missioni sul teatro | data/missioni, ScenaMissione, docs/13 | IN PARTE. Sei schede attivano `altri_siti`. Minimo della tappa 2 coperto da «Cintura nord». Distribuzione geografica da valutare. |

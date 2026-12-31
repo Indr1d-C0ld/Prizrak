@@ -287,6 +287,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 1.13.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i fogli dopo il volo, l'editor, la vista divina e il banco di prova ricomposti per tutta la tela (nodo 115). Solo disegno. Nessuna regola nuova |
 | 1.14.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: il quaderno del pilota (nodo 120) legge i libretti; cartoncini, pausa e segno in volo leggono i fatti e disegnano. Provata col quaderno aperto e mai aperto, col segno acceso e spento. Nessuna regola nuova |
 | 1.15.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: la telemetria nel quaderno (nodo 121) si raccoglie guardando il volo, e si scrive a volo finito. Provata col `.tel` scritto, non scritto, non raccolto e con la cartella in sola lettura. Nessuna regola nuova |
+| 1.16.0 | **`6A78DFAAD2A08B30`** | 28.776 | invariata, a regola `lotti_122` spenta e accesa: il mondo a lotti (nodo 122) aggiunge oggetti a Eichhof, lontano dalla rotta, e la loro presenza non consuma numeri casuali del volo |
 | 0.104.1 | **`6A78DFAAD2A08B30`** | 28.776 | invariata: i piccoli difetti della rilettura (regola `d93_01041`, `docs/09` D93). La sigla dell'SPO-15 e la Beryoza spenta sono disegno e suono; il generatore della sezione A cade con il suo HPI, sotto la stessa KAB. Invariati anche «Cavalleria a terra», il nodo 74 coi danni veri, «Cintura nord» nei due gradini e «Lauda»; il nastro rigiocato come 0.104.0 non diverge |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
@@ -369,7 +370,8 @@ Le righe aggiunte le scrive il lettore (`replay.cpp:378–379`), perché quei vo
 
 `impronta_dati` (`replay.cpp:405–429`) è un FNV-1a sui nomi e sui byte di tutti i file di `aerei`, `armi`, `danni`,
 `missioni`, `modelli`, `radar`, `scenari`, `sensori`, `siti`, `terreno`, `luoghi`, e dalla 0.73.1 `mondo`, `carta` e
-`traffico_aereo` (14 cartelle, `replay.cpp`, `CARTELLE`), in ordine alfabetico. Se differisce,
+`traffico_aereo` (14 cartelle, `replay.cpp`, `CARTELLE`), in ordine alfabetico. Dalla 1.16.0 i lotti (`mondo/lotti`) non contano:
+un nastro vede solo quelli fino alla sua versione (E3, §E3.3.9.1). Se differisce,
 il replay scrive ALTRI DATI (volume 1, §15.6). I tasti (`comandi`) non contano: alla 0.90.0 la riga nuova di `comandi.toml`
 (`Alt+S`) non tocca l'impronta, che cambia per `firma.toml`, `prizrak.toml`, `militari.toml` e il modello della cisterna.
 

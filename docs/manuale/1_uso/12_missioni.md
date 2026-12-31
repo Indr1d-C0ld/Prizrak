@@ -401,6 +401,22 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Che cosa non fa.** Questi oggetti non fermano il laser. La bomba invece sì: scoppia sul primo tetto che incontra, e lì non fa cratere (§12.1.5, nodo 43).
 
+**Il mondo cambia con la tensione** (*nodo 122, versione 1.16.0, regola `lotti_122`*). Fino alla 1.15.0 un deposito era lo stesso in pace e in guerra. Dalla 1.16.0 i mezzi a terra possono esserci o no secondo la situazione (§12.1.6), il giorno e l'ora del decollo. Per ora succede in un posto solo, il **deposito di carburante di Eichhof** (50,86° N, 9,72° E, a ovest di Bad Hersfeld):
+
+| Situazione | Che cosa si vede a Eichhof |
+|---|---|
+| **Guerra fredda** | di giorno un paio di autobotti: una sotto la pensilina di carico, a volte una seconda, una in sosta. Di notte nessuna |
+| **Crisi** | la pensilina è piena, la fila arriva quasi al cancello, e accanto al posto di guardia ci sono due tende. Anche di notte |
+| **Guerra limitata** | il piazzale è quasi vuoto. I mezzi sono sparsi ai margini del bosco, a due chilometri: un'autobotte sotto una rete mimetica, un camion telonato poco più in là, un'altra autobotte da sola |
+| **Guerra convenzionale** | come sopra, e ne restano meno |
+
+- **Lo stesso giorno dà la stessa risposta.** Se rifai la sortita, trovi gli stessi mezzi. Cambiano con il giorno, con la situazione e, in guerra fredda, con l'ora del decollo. In volo non compare e non sparisce niente.
+- **Sono oggetti come gli altri.** Si vedono, si fotografano col ФКП, entrano nel fascicolo del bersaglio, si colpiscono. **Un mezzo distrutto resta distrutto** nella sortita dopo, anche se quel giorno non ci sarebbe stato: trovi il relitto. Vale finché dura la campagna, che ricomincia a ogni versione nuova del gioco. Le autobotti portano carburante: una che scoppia può far saltare tutta la fila.
+- **Sono militari o civili**, e il conto dei civili (§12.5) lo sa.
+- **I nastri di prima** della 1.16.0 si rivedono nel mondo di allora, senza questi mezzi.
+
+*Quanto è vero.* Il deposito c'era; i tipi di camion anche. Quanti fossero, dove e in che ore è una stima, e i posti di dispersione nel bosco sono una proposta di gioco (volume 3, capitolo 6). Le autobotti sono M49, 4540 litri su un camion M35. Come si scrivono: volume 2, §E3.3.9.1.
+
 **Il traffico** (*nodo 41, versione 0.41.0*). Sulle strade girano auto, camion, furgoni e autobus; sulle ferrovie i treni; sui fiumi grandi i rimorchiatori. Oltre il confine ci sono Trabant, Wartburg e IFA. Di quanti sono deciso io (densità: stima; il dossier non ha trovato i conteggi del 1985), ma seguono l'ora: punte al mattino e alla sera, poca gente di notte, meno nel fine settimana. E seguono la guerra: alla prima sortita c'è ancora gente per strada, dopo le strade si svuotano e i treni si fermano quasi tutti. Di notte vale l'oscuramento: fanali fiochi.
 
 **Il cielo** (*nodo 48, versione 0.48.0*). Sopra di te c'è il traffico civile di un giorno vero del 1986, e ogni aereo vola perché ha un orario:
@@ -572,6 +588,8 @@ Prima del volo si sa **in che mondo si vola stanotte**. Il mondo ha quattro grad
 | **Crisi** | le forze sono fuori dalle caserme, nessuno ha ancora sparato | il fatto che fa precipitare la crisi in guerra |
 | **Guerra limitata** | si spara, sotto regole strette, e le due parti cercano di non allargarla | allargare la guerra |
 | **Guerra convenzionale** | la prima ora dell'operazione aerea di fronte | perdere l'aereo dove altri lo raccolgono |
+
+*Dalla 1.16.0* col gradino cambia anche quello che si trova a terra, per ora solo al deposito di Eichhof (§12.1.5).
 
 A ogni gradino l'escalation resta il fallimento: cambia che cosa vuol dire. **La guerra limitata è inventata**: davanti a Fulda nel 1986 non c'è stata, e nessuna fonte la descrive (volume 3, capitolo 6).
 

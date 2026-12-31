@@ -224,6 +224,12 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && (a < 1 || (a == 1 && b < 8))) live_->opzioni_gioco().regole.tela_960 = false;
         // 1.9.0: un lancio contro un altro aereo non vale per l'autodifesa (regola autodifesa_190). Un nastro di prima tiene il voto d'allora
         if (letti >= 2 && (a < 1 || (a == 1 && b < 9))) live_->opzioni_gioco().regole.autodifesa_190 = false;
+        // 1.16.0: i lotti del mondo popolato (regola lotti_122). Un nastro di prima ha il mondo di mondo.bin; uno dalla 1.16.0 in poi vede i lotti fino alla
+        // sua versione, e non quelli aggiunti dopo
+        if (letti >= 2) {
+            if (a < 1 || (a == 1 && b < 16)) live_->opzioni_gioco().regole.lotti_122 = false;
+            live_->opzioni_gioco().regole.lotti_fino = {a, b, k};
+        }
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

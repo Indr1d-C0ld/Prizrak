@@ -95,6 +95,17 @@ catalogo con la fonte e la confidenza di ogni voce.
 La data è il **17 ottobre 1986**, con l'eclissi di Luna di quella sera, e i giorni dopo. La base del Prizrak, la Sosna,
 è a Ohrdruf, a 48 km dal confine (capitolo 3).
 
+**Il deposito di Eichhof** (*dalla 1.16.0*). A ovest di Bad Hersfeld, 50,86° N e 9,72° E, l'esercito americano aveva un
+deposito di carburante di classe III, cioè carburanti e lubrificanti, che serviva i reparti di quel tratto di confine (dossier
+08 §4.5 e §4.8, [M]: una fonte, non confermata da altre). È il primo posto del gioco che cambia con la tensione (volume 1, §12.1.5).
+
+- **Dato:** il luogo, il tipo di deposito, i camion. L'autobotte M49 porta 4540 litri sul telaio dell'M35 da 2 tonnellate e mezza,
+  in servizio dagli anni '60 e ancora diffuso; gli M939 da 5 tonnellate arrivano dal 1982 (dossier 12 §4.3, [M]).
+- **Stima:** quante autobotti, in che ore, la fila in crisi, le tende della guardia. La pianta dei serbatoi e della pensilina è
+  una disposizione tipica, non quella vera.
+- **Proposta di gioco:** i posti nel bosco dove i mezzi si disperdono in guerra. Che un deposito si sparpagliasse sotto minaccia
+  è una regola generale; dove lo avrebbe fatto quello di Eichhof non lo dice nessuna fonte.
+
 Il teatro arriva più in là del varco. Nell'angolo ovest passa il Reno fra Magonza e Coblenza; nel catalogo ci sono il
 sito dei Pershing II di Waldheide, i missili da crociera di Wüschheim, le basi di Ramstein, Sembach e Zweibrücken.
 Restano fuori, oltre i bordi, Mutlangen e Neu-Ulm a sud, Hahn, Büchel, Spangdahlem e Bitburg a ovest.
