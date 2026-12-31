@@ -137,6 +137,9 @@ il relitto resta nella sortita dopo.
 > **Corretto dal nodo 122.** Qui c'era scritto che una campagna della 1.5 continua nella versione nuova. Non è così: il gioco scarta `teatro.txt` se è di
 > un'altra versione (`ScenaMissione::carica_stato`), e a ogni versione nuova la campagna ricomincia, con o senza lotti. Era così anche prima. Dove questo
 > documento parla di salvataggi vecchi (§1.2, §1.3, §8) vale per il formato e per gli id, cioè per i nastri.
+>
+> **Superato dalla correzione 1.16.1 (D118).** Ora la campagna continua da una versione all'altra, dai file della 0.84.0 in poi: i corpi dei lotti passano
+> col loro id, e quelli di un lotto che non c'è restano scritti senza effetto. Manuale, volume 2, §E5.3.4.1.
 
 **`genera.py` oggi non gira (CONTO).** `militare()` lanciato su una copia si ferma con `KeyError`: `assegna` di `tools/mondo/militare.json` nomina
 sei luoghi che il catalogo non ha più (51ª brigata contraerea, FRA 5121, 5122, 5123, 5124, 5125). Tolti i sei nomi, i 60 917 elementi militari e di

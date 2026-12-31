@@ -1380,7 +1380,7 @@ TEST_CASE("libretto 1.9.0: il libretto sopravvive al cambio di versione e alla g
     m->passo(r, DT_117);
     CHECK(leggi_117(c + "/teatro.txt") != teatro);   // la guerra è ricominciata
     CHECK(leggi_117(f) == due);
-    // il teatro di una versione di prima si butta; il libretto no
+    // un teatro che non si legge si mette da parte (1.16.1: prima si buttava, come ogni altra versione); il libretto non cambia
     scrivi_117(c + "/teatro.txt", "0.1.0\nqualcosa\n");
     auto n = missione_117();
     n->salva_replay_in(c);

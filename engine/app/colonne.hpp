@@ -29,7 +29,7 @@ public:
         int primo = 0, quanti = 0;       // i suoi mezzi in mezzi(), dalla testa
     };
     struct Mezzo {
-        std::string ruolo, nome;
+        std::string ruolo, nome, modello;   // modello: il file, come lo scrive la colonna (1.16.1, per app/campagna.hpp)
         int colonna = 0, posto = 0;
         double dimensione_m = 0, vx = 0, vy = 0;
         bool distrutto = false, danneggiato = false;

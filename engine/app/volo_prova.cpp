@@ -363,21 +363,6 @@ void VoloProva::imposta_partenza(double lat, double lon, double sul_terreno, dou
     riparti();
 }
 
-namespace {
-// il genere per i danni, dal file del modello; vuoto: non si rompe
-std::string genere_struttura(const std::string& m) {
-    if (m == "blocco_caserma" || m == "hangar" || m == "sala_macchine" || m == "torre_controllo") return "edificio";
-    if (m == "radome" || m == "torre_guardia" || m == "rampa_s75" || m == "cabina_fan_song") return "leggero";
-    if (m == "serbatoio") return "serbatoio";
-    if (m == "trasformatore") return "trasformatore";
-    if (m == "portale_at") return "leggero";
-    if (m == "ponte_stradale") return "ponte";
-    if (m == "ricovero_gama") return "rinforzato";
-    if (m.starts_with("ciminiera") || m.starts_with("torre_")) return "torre";
-    return {};
-}
-}  // namespace
-
 void VoloProva::crea_difesa() {
     // la difesa della slice, se ci sono i dati (scenario, siti, modelli, radar); altrimenti si vola senza
     difesa_.reset();

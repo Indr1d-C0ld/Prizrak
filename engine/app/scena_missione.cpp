@@ -1,5 +1,6 @@
 #include "scena_missione.hpp"
 
+#include "campagna.hpp"
 #include "quaderno.hpp"
 #include "segno_volo.hpp"
 #include "prove.hpp"
@@ -21,6 +22,7 @@
 #include "nucleo/terreno.hpp"
 #include "scena_replay.hpp"
 #include "sole.hpp"
+#include "telemetria_volo.hpp"
 #include "testo.hpp"
 
 namespace prizrak {
@@ -371,15 +373,25 @@ void ScenaMissione::aggiorna_ordini() {
     volo_->imposta_altri_siti(dm_.altri_siti);
 }
 
-void ScenaMissione::salva_stato() const {
+void ScenaMissione::salva_stato() {
     if (cartella_replay_.empty()) return;
-    try {
-        std::filesystem::create_directories(cartella_replay_);
-        std::ofstream f(cartella_replay_ + "/teatro.txt");
-        f << PRIZRAK_VERSIONE << '\n' << stato_.in_testo();
-    } catch (const std::exception& e) {
-        std::fprintf(stderr, "prizrak: %s\n", e.what());
+    std::error_code e;
+    std::filesystem::create_directories(cartella_replay_, e);
+    if (campagna_da_copiare_ && copia_campagna().empty()) {
+        std::fprintf(stderr, "prizrak: teatro.txt non si legge e non riesco a copiarlo: non ci scrivo sopra, questa sortita non si salva\n");
+        return;
     }
+    const std::string testo = scrivi_campagna(stato_, PRIZRAK_VERSIONE, catalogo_teatro(volo_->luoghi(), volo_->colonne(), nullptr, volo_->terreno()));
+    std::string perche;
+    if (!scrivi_intero(cartella_replay_ + "/teatro.txt", testo.data(), testo.size(), &perche)) std::fprintf(stderr, "prizrak: %s\n", perche.c_str());
+}
+
+std::string ScenaMissione::copia_campagna() {
+    const std::string file = cartella_replay_ + "/teatro.txt";
+    std::string testo, nome;
+    if (leggi_file(file, testo)) nome = conserva_campagna(cartella_replay_, testo, versione_campagna_);
+    campagna_da_copiare_ = nome.empty();
+    return nome;
 }
 
 void ScenaMissione::carica_opzioni() {
@@ -439,18 +451,35 @@ void ScenaMissione::cambia_uscita() {
 }
 
 void ScenaMissione::carica_stato() {
-    // le voci del catalogo sono per indice: lo stato di un'altra versione non vale
+    // 1.16.1 (D118): fino alla 1.16.0 lo stato di un'altra versione si buttava, e la sortita dopo gli scriveva sopra. Ora la guerra continua, e quel che
+    // non si riporta si dice e si conserva (app/campagna.hpp)
     if (cartella_replay_.empty()) return;
-    std::ifstream f(cartella_replay_ + "/teatro.txt");
-    std::string versione;
-    if (!f || !std::getline(f, versione) || versione != PRIZRAK_VERSIONE) return;
-    std::ostringstream o;
-    o << f.rdbuf();
-    stato_ = StatoTeatro::da_testo(o.str());
+    const std::string file = cartella_replay_ + "/teatro.txt";
+    std::error_code e;
+    if (!std::filesystem::exists(file, e)) return;
+    Campagna c;
+    if (std::string testo; leggi_file(file, testo)) {
+        volo_->imposta_altri_siti(true);   // per ritrovare i pezzi della difesa serve tutto il teatro acceso
+        c = leggi_campagna(std::move(testo), PRIZRAK_VERSIONE, catalogo_teatro(volo_->luoghi(), volo_->colonne(), volo_->difesa(), volo_->terreno()));
+        volo_->imposta_altri_siti(dm_.altri_siti);
+    } else {
+        c.esito = Campagna::Esito::da_parte, c.perche = "non riesco a leggerlo";
+    }
+    if (c.esito != Campagna::Esito::da_parte) stato_ = std::move(c.stato);
+    std::string copia;
+    if (c.da_conservare()) {
+        versione_campagna_ = c.versione;
+        copia = copia_campagna();
+        std::fprintf(stderr, "prizrak: %s: %s; %s\n", file.c_str(), c.perche.c_str(), copia.empty() ? "non riesco a farne una copia" : ("com'era è in " + copia).c_str());
+        if (const std::string dir = std::filesystem::path(cartella_replay_).filename().string(); !copia.empty() && !dir.empty()) copia = dir + "/" + copia;
+    }
+    if (!avviso_dato_) avviso_campagna_ = prizrak::avviso_campagna(c, copia), avviso_rosso_ = c.da_conservare();
+    avviso_dato_ = true;
 }
 
 void ScenaMissione::scegli_ordine(int i) {
     da_addestramento_ = false;
+    avviso_campagna_.clear();   // 1.16.1: letto
     const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
@@ -1340,6 +1369,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 // due volte, perché butta via la guerra
                 if (chiede_nuova_guerra_) {
                     stato_ = {};
+                    avviso_campagna_.clear();
                     volo_->imposta_stato(stato_);
                     salva_stato();
                     aggiorna_ordini();

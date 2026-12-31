@@ -86,4 +86,7 @@ private:
     std::vector<CotturaCorpo> cotture_;
 };
 
+// Il genere di una struttura del catalogo dei luoghi per i danni, dal file del modello: «ponte», «serbatoio», «edificio»…; vuoto: non si rompe
+std::string genere_struttura(const std::string& modello);
+
 }  // namespace prizrak

@@ -93,6 +93,8 @@ std::string cambia_estensione(const std::string& nastro, const char* e) {
     return p.string();
 }
 
+}  // namespace
+
 bool scrivi_intero(const std::string& file, const char* dati, std::size_t n, std::string* perche) {
     const auto no = [&](const char* p) {
         if (perche) *perche = file + ": " + p;
@@ -116,8 +118,6 @@ bool scrivi_intero(const std::string& file, const char* dati, std::size_t n, std
     std::filesystem::remove(provvisorio, e2);
     return no("non riesco a dargli il suo nome");
 }
-
-}  // namespace
 
 const DatiCampoTel& dati_campo(CampoTel c) {
     // Le portate sono state misurate sui 109 nastri di riferimento (nodo 121): il manuale, volume 2, ha la tabella

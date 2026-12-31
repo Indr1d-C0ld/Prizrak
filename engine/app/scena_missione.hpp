@@ -296,6 +296,7 @@ public:
     // Lo stato del teatro (nodo 27): con la scheda degli ordini le sortite si seguono, e quel che si rompe resta rotto. Si salva in teatro.txt, accanto ai nastri
     const StatoTeatro& stato_teatro() const { return stato_; }
     void imposta_stato(StatoTeatro s);
+    const std::string& avviso_campagna() const { return avviso_campagna_; }   // 1.16.1: da che versione continua la guerra, o dov'è quella di prima
     int ordine_scelto() const { return ordine_scelto_; }
     void scegli_ordine(int i);   // carica quella missione e va al briefing
     const DatiMissione& dati_missione() const { return dm_; }
@@ -742,8 +743,15 @@ private:
     bool chiede_nuova_guerra_ = false;
     void aggiorna_ordini();
     void applica_quando();   // l'ordine e la data all'ora di guerra
-    void salva_stato() const;
+    void salva_stato();
     void carica_stato();
+    // 1.16.1 (D118, app/campagna.hpp): la guerra di un'altra versione continua, e quel che non si riporta si dice e si conserva
+    std::string avviso_campagna_;        // la riga sulla scheda degli ordini, finché non se ne apre uno
+    bool avviso_dato_ = false;           // una volta per avvio
+    bool avviso_rosso_ = false;          // qualcosa non si è riportato
+    bool campagna_da_copiare_ = false;   // teatro.txt non si è letto per intero e non ce n'è ancora una copia: non ci si scrive sopra
+    std::string versione_campagna_;
+    std::string copia_campagna();        // la fa, e ne dà il nome; vuoto se non ci riesce
     int ordine_scelto_ = 0;
     int matita_ = 0;
     std::vector<std::uint8_t> legno_;   // il tavolo, grande quanto la tela
