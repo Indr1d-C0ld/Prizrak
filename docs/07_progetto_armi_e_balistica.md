@@ -1786,6 +1786,51 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 
 **Fine del nodo:** nessuno strumento, lanciato senza opzioni, cambia un byte di `data/`; ogni modello è uguale alla sua sorgente o è dichiarato; aggiungere un modello nuovo è una riga di comando, e il modello esce col suo corpo.
 
+#### Nodo 124 — Il campione dei modelli curati: il Prizrak, un caccia e un carro (nessuna versione nuova; decide l'utente guardando)
+
+> *Preambolo comune* (impronta: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; 112 nastri di riferimento in `prova_a_mano/nastri_riferimento/` del repo principale, più `data/regia/porta_aperta.prz`: 113), poi:
+>
+> **Compito:** richiesta dell'utente del 31/12/2026: il nostro aereo e tutti i mezzi «più curati e dettagliati», dentro il nostro motore, a 960 × 540 e 256 colori; il metro è **Ali di Rame** (`/media/randolph/Data/Claude/melchior-kots`, **si legge soltanto**: è di un'altra sessione). Questo nodo è un **campione**: tre modelli rifatti e una resa nuova, dietro un'opzione **spenta di serie**, con immagini prima e dopo e il costo misurato. Se convince, si estende; se no, si butta senza danno. Vale la direttiva: pixel art estremamente dettagliata e curata.
+>
+> **Perché oggi sono poveri** (misurato): una faccia ha un colore solo (`ResaTerreno::triangoli_istanze`, `rasterizza_triangoli`), senza sfumatura, ombre proprie, pannelli o vernici; il Prizrak ha 836 facce, l'F-15C 124, l'M1A1 58. Ali di Rame ha da 4.000 a oltre 9.000 triangoli per aereo e colora **per pixel**: normale interpolata, carta delle ombre propria, materiale calcolato nel punto, riflesso, retino fra gradini vicini della rampa.
+>
+> **I tre modelli:** `prizrak`; `u001_f_15c_d_eagle` (il caccia di Bitburg); `u119_m1a1_abrams`.
+>
+> **Vincoli:**
+> - **L'aspetto è separato dal corpo.** `data/modelli` non cambia di un byte: da lì vengono volume, massa, ingombro, danni, parti, letture di foto. L'aspetto sta in una cartella nuova, `data/aspetto/<nome del modello>.…`, che **non** entra in `impronta_dati` (`replay.cpp`): i nastri vecchi non devono dire «altri dati». Se manca l'aspetto, si disegna il modello di sempre. Una prova lo controlla.
+> - **Niente della simulazione guarda l'aspetto.** Ogni posto che oggi legge `vertici` o `facce` per misurare continua a leggere il modello fisico. Impronta, nastri e telemetria uguali con l'opzione accesa e spenta.
+> - **A opzione spenta l'immagine è identica pixel per pixel a oggi**, in cabina, fuori, TV, termico, foto.
+> - Ingombro, posizione delle ruote, dei perni e degli assi dell'aspetto combaciano col modello fisico (scarto massimo dichiarato e provato: 5 cm per il Prizrak; per gli altri due si dichiara dove la fonte corregge la forma). **Le parti hanno gli stessi nomi**, perni e assi: portelli delle baie, torretta, sportello del cannone, flap, elevoni, timoni, carrello coi vani, aerofreno, sonda, ali e derive che si staccano. Devono muoversi, sparire e rompersi come ora.
+> - La palette a 256 colori **non cambia**. Se una rampa manca davvero, lo scrivi e mostri che cosa cambierebbe: non la tocchi.
+> - Limiti reali: forme, pannelli, insegne e mimetiche dalle fonti (dossier 01, 11, 12, 14 e `docs/01`; la ricerca in rete è autorizzata, si dice che cosa si è letto). Il Prizrak è un aereo nostro: la forma è quella di `data/modelli/prizrak.toml` e di `tavole/prizrak`, col dettaglio che un aereo sovietico di bassa osservabilità del 1986 avrebbe (giunti a denti, sportelli, prese, ugelli, scritte tecniche in russo). Quello che non ha fonte si dichiara STIMA. Nessun apparato inventato. Immagini scaricate: solo guardate, mai nel repo né ricalcate.
+> - Ali di Rame è dello stesso autore e GPL-3.0: si possono riprendere idee e pezzi di codice, dicendo quali. Là però ogni aereo è scritto in C++; **noi abbiamo 1208 modelli: il nostro aspetto dev'essere dato, non codice**, con generatori in `tools/aspetto/` che seguono la guardia comune `tools/guardia.py` (senza opzioni si confronta, si scrive solo coi nomi).
+>
+> **Che cosa fare, in quest'ordine:**
+> 0. **Primo passo, prima del codice** (nella consegna): come disegna oggi e quanto costa ogni parte; il progetto della resa nuova e del formato; il confronto fra due strade se ce ne sono due serie; il conto dei millisecondi che ti dai. Poi prosegui.
+> 1. **La resa nuova** in `engine/grafica`, usata solo dai modelli **vicini** (in pixel sullo schermo, non in metri): normali per vertice con angolo di spigolo (gli spigoli vivi restano vivi: il Prizrak è sfaccettato e deve restarlo), materiale calcolato per pixel, ombre proprie, riflesso, retino, foschia come ora. Il dettaglio più fine di un pixel **svanisce** e non sfarfalla. Lontano si passa al modello di sempre senza salto visibile. Notte, crepuscolo, luci dinamiche, relitti anneriti, canale termico: tutti coperti, anche se il termico resta semplice.
+> 2. **I materiali come dati:** vernice opaca, metallo nudo e bruciato dell'ugello, vetro della calotta, gomma, tela; pannelli e giunti, ribattini dove si vedono, sporco e colature, usura; mimetiche (Compass Ghost per l'F-15C, MERDC o CARC a tre toni per l'M1A1 secondo la data e la fonte: 1986); insegne, numeri e scritte come piccole immagini in pixel art, disegnate da noi.
+> 3. **I tre modelli.** Ordine di grandezza: Prizrak 4.000–9.000 triangoli, F-15C 2.500–5.000, M1A1 1.500–4.000. Forma vera, riconoscibile a colpo d'occhio: prese, ugelli, abitacolo col pilota e il seggiolino, carrello coi particolari, armi e serbatoi dove il modello li ha; per il carro treno di rotolamento, cingoli, torre, mitragliatrici, cestelli. Almeno **due livelli** di dettaglio, più il modello di oggi in lontananza.
+> 4. **Quanto guadagna chi non è stato rifatto:** la stessa resa applicata, senza aspetto proprio, a sei modelli di oggi (un trasporto, un elicottero, un camion, una nave, un lanciatore, un edificio): serve a decidere come estendere ai 1208. Se peggiora, lo mostri.
+> 5. **L'opzione:** `--modelli curati|semplici` dalla riga di comando, `semplici` di serie. Nessuna voce nuova nel menu, nessun tasto: arrivano se l'utente dice sì.
+> 6. **Costo.** Tempo di processore per fotogramma, a opzione spenta e accesa **alternate**, stessa scena e stesso passo: cabina sopra una città, esterna dietro e di fianco al Prizrak, F-15C a 50 m, un reparto di carri a bassa quota, il caso peggiore che trovi. Obiettivo: cabina +0,5 ms al massimo, esterna +3 ms. Anche memoria e tempo di avvio. La macchina è carica: tempi di CPU, non d'orologio.
+> 7. **Immagini** in `istantanee_124/`, a 960 × 540 e con un ritaglio ingrandito a pixel interi, **prima e dopo dallo stesso punto**: Prizrak dietro, di fianco, davanti, sopra, sotto con le baie aperte, a terra col carrello, di notte, al tramonto; F-15C di fianco e in virata; M1A1 da vicino e da bassa quota; i sei del punto 4; una scena in cabina dove compaiono da lontano. In più un giro completo di 360 gradi attorno a ciascuno dei tre (gif o mp4) per vedere se sfarfalla. Guardale tutte tu, ingrandite, e correggi prima di consegnare: qui il giudizio è l'occhio. Scrivi con franchezza dove Ali di Rame resta meglio.
+> 8. **Prove** nuove in `engine/test/prove_aspetto_124.cpp`: caricamento e difetti (facce degeneri, parti mancanti, materiali sconosciuti), ingombro e perni contro il modello fisico, immagine identica a opzione spenta, impronta di un volo uguale con opzione accesa e spenta, `impronta_dati` che non cambia con `data/aspetto`. Niente dipendenza dal tempo del muro o da altre prove.
+> 9. **Stima dell'estensione** (nella consegna): che cosa si riusa, quanti modelli copre ogni generatore di forma, un ordine di priorità per quello che si incontra davvero nel mondo (`engine/test/modelli_congelati_123.txt` ha i nomi), i rischi. Niente tempi senza una base.
+>
+> **Da leggere:** `engine/grafica/src/resa_terreno.cpp` (`triangoli_istanze`, `rasterizza_triangoli`, `disegna_ombre`, `posata`) e `modello.*`; `data/modelli/FORMATO.md`; `tools/stile/palette.py`; `docs/01_tavole_di_prova.md`; `tavole/prizrak`; chi fabbrica modelli al volo (`volo_rifornimento.cpp`, `volo_cestello.cpp`, `volo_danni.cpp`); il dossier 14 §10. In Ali di Rame: `engine/grafica/src/raster.hpp`, `pittore.cpp`, `materiali_terra.cpp`, `figura_mezzo.cpp`, `fabbrica.hpp`, `insegne.cpp`, e le immagini in `docs/immagini`.
+>
+> **Non fare:** toccare `data/modelli`, siti, luoghi, mondo, lotti; altri modelli oltre ai tre; terreno, cielo, città, abitacolo; menu e tasti; numero di versione; README della radice, manuale, `docs/07` §7 e `docs/09` (il campione non è ancora del gioco: i documenti arrivano se passa; `tools/aspetto/README.md` e il formato sì).
+>
+> **Verifica tua:** le prove nuove, quelle della grafica e dei modelli, impronta di «Porta aperta» e una decina di nastri con l'opzione accesa e spenta. La suite intera la rifà l'orchestratore, se il campione passa.
+>
+> **Macchina condivisa:** all'inizio gira ancora la verifica del nodo 123 con 9–14 processi: `nice` per tutto, build con `-j 8`, al più 8 processi insieme; mai fermare processi per nome, solo i tuoi col loro numero. `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy` per ogni avvio del gioco. Le uscite pesanti in `/home/randolph/.cache/prizrak_nodi/lavoro_124/`, mai in `/tmp`, non oltre **5 GB** in tutto. **Sul disco Data si legge soltanto.** Python con `-B`. Per cancellare, percorsi assoluti scritti per intero. I giri lunghi staccati (`setsid nohup`, esito su file).
+>
+> **Filtro di sicurezza:** se una tua risposta viene bloccata, fermati subito e riferisci; non riformulare, non dividere e non spostare il pezzo bloccato.
+>
+> **Consegna** nella radice del worktree, senza commit: `nodo_124_consegna.md` (in breve, primo passo, punto per punto, tabella dei costi, scelte da guardare, dove resta peggio di Ali di Rame, non provato, estensione, fonti, file) e `istantanee_124/`. `tools/deps` tolto.
+
+**Fine del nodo:** l'utente ha davanti le immagini prima e dopo dei tre modelli e il loro costo, e può dire sì, no o «così no».
+
 #### Correzione 1.5.1 — Le piccole incoerenze della ricognizione
 
 > *Preambolo comune* (impronta di partenza: **`6A78DFAAD2A08B30`**, 28.776 passi, PARZIALE 3, 479,6 s; nastri di riferimento `prova_a_mano/nastri_riferimento/`, gli ultimi `v1.5.0_pilota.prz` e `v1.5.0_occhio_della_rhon.prz` col suo `.tav`), poi:
