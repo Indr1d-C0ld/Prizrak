@@ -144,7 +144,7 @@ Questioni da sciogliere dentro i nodi:
 | D10 | Crateri: case, strade e relitti non seguono la buca; piste e strade non cambiano | README 0.43.1 | DA FARE |
 | D11 | Traffico: niente code né deviazioni per un ponte rotto; i danni al traffico non passano alla sortita dopo | README 41, 43 | DA FARE |
 | D12 | Rigenerare `mondo.bin` sposta i corpi e i danni delle partite vecchie | README 38, 41 | limite dichiarato; da risolvere prima di popolare il teatro (E1). Soluzione scelta in `docs/16` §1: mondo congelato e lotti (22/12/2026), confermata dall'utente e **FATTA nel nodo 122 (1.16.0, 31/12/2026)** per i corpi; per le strutture del catalogo vedi D118 |
-| D13 | `tools/modelli/costruisci.py` non va lanciato: i blocchi `[corpo]` e alcuni modelli sono scritti a mano; `anteprime.py` cade | README 56, mem | DA FARE prima di E1. Misurato in `docs/16` §2: 7 modelli a mano su 1208 (22/12/2026) |
+| D13 | `tools/modelli/costruisci.py` non va lanciato: i blocchi `[corpo]` e alcuni modelli sono scritti a mano; `anteprime.py` cade | README 56, mem | IN CORSO, nodo 123 (31/12/2026). Misurato in `docs/16` §2: 7 modelli a mano su 1208 (22/12/2026) |
 | D14 | Terreno squilibrato fra le fasce di disegno; 12–17 ms sopra le città | README 0.72.3, 37 | DA FARE con la rifinitura |
 | D15 | Difetti nel codice elencati dal dossier 27 §5: massa tolta isolando un serbatoio, capacità, limite di g fisso, `estrai()` con un contatore unico, estintore troppo efficace | 27 | DA VERIFICARE se la 0.58.1 li ha chiusi |
 | D16 | Turbolenza senza raffiche di rotazione; sopra i 600 m usa la σ dei 300 m | README 16 | DA FARE |
